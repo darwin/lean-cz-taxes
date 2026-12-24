@@ -58,12 +58,12 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 26 | 185 | 1428 | 1212 | 37 | 4 |
-| úřední příklad | 30 | 258 | 679 | 612 | 6 | 28 |
+| úřední příklad | 31 | 263 | 686 | 619 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 36 | 104 | 471 | 456 | 25 | 8 |
-| **celkem** | **97** | **564** | **2644** | **2344** | **69** | **48** |
+| **celkem** | **98** | **569** | **2651** | **2351** | **69** | **48** |
 
-Z 728 deklarací s oporou pravidla se varianty vnějších případů dotknou 537.
+Z 736 deklarací s oporou pravidla se varianty vnějších případů dotknou 544.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -126,6 +126,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Finanční správa, Povinnosti nově registrovaných plátců DPH dle § 79 odst. 7 ZDPH](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/informace-stanoviska-a-sdeleni/informace-ke-zmenam-v-oblasti-dph-od-01012025/povinnosti-nove-registrovanych-platcu-dph) | úřední příklad | `dph` | 1 | 6 | 0 | [fs-dph-registrace-2025.json](../validation/priklady/fs-dph-registrace-2025.json) |
 | [Finanční správa, Kontrolní hlášení DPH, časté dotazy a odpovědi, oddíly III, IV, VI, VIII, X, XI a XVI](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/caste-dotazy-a-odpovedi) | úřední příklad | `dph` | 18 | 82 | 1 | [fs-kontrolni-hlaseni-dotazy.json](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json) |
 | [Finanční správa, lhůty přiznání za roky 2023 až 2025, žádosti o roční zúčtování za rok 2025 a oznámení o paušálním režimu pro roky 2024 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 13 | 15 | 1 | [fs-lhuty-tiskove-zpravy.json](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
+| [Finanční správa, termíny přiznání a placení daně z nemovitých věcí v letech 2025 až 2027](https://financnisprava.gov.cz/cs/dane/dane/dan-z-nemovitych-veci/danove-priznani/termin-podani-danoveho-priznani) | úřední příklad | `nemovitosti` | 5 | 7 | 0 | [fs-nemovitosti-terminy.json](../validation/priklady/fs-nemovitosti-terminy.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 13 | 19 | 0 | [fs-pausalni-dan-dotazy.json](../validation/priklady/fs-pausalni-dan-dotazy.json) |
 | [Finanční správa, měsíční paušální záloha v roce 2021](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/MP_k_poseckani_pausalnich_zaloh_c.j._71624_21.pdf#page=1) | úřední příklad | `pausalni-zaloha` | 1 | 4 | 0 | [fs-pausalni-zalohy-2021.json](../validation/priklady/fs-pausalni-zalohy-2021.json) |
 | [Finanční správa, měsíční paušální záloha v roce 2022](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/zmena-castky-pausalni-dane-a-pausalnich) | úřední příklad | `pausalni-zaloha` | 1 | 4 | 0 | [fs-pausalni-zalohy-2022.json](../validation/priklady/fs-pausalni-zalohy-2022.json) |
@@ -444,7 +445,7 @@ Jeden soubor JSON popisuje jeden zdroj a jeho případy.
 | Pole | Význam |
 | --- | --- |
 | `zdroj` | Druh zdroje (`druh`), název (`nazev`) a adresa včetně strany (`url`). Formulář uvádí navíc označení a verzi struktury (`struktura`). |
-| `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `propojene`, `sro`, `dph`, `terminy` nebo `pausalni-zaloha`. |
+| `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `propojene`, `sro`, `dph`, `nemovitosti`, `terminy` nebo `pausalni-zaloha`. |
 | `radky` | Řádky zdroje podle čísla nebo krátkého klíče. `model` říká, s čím se hodnota porovnává. Řádky bez něj se jen uchovávají. |
 | `priklady[].varianta` | Syntetický vstup ročního výpočtu ve [formátu variant](vstup.md). Volitelný `odhad` doplní předpoklad pro rok bez vyhlášených parametrů. |
 | `priklady[].korekce`, `duvodKorekci` | U ročního výpočtu výchozí `formulare`. Volba `zadne` vyžaduje neprázdný důvod. |
@@ -464,7 +465,7 @@ Selektor `model` závisí na výstupu příkazu.
   nebo oběma pro součet a rozdíl řádků.
 - U `propojene` zadejte cestu v jediné variantě, například `firmy.matka.souvisejici`. Pro převod
   použijte `prevod.<plátce>.<platba>.<příjemce>.<pole>`. Všechna tři ID musí určit jediný převod.
-- U `sro`, `terminy` a JSON z `dph` zadejte cestu ve výstupu, například `priznani.den`,
+- U `sro`, `terminy`, `nemovitosti` a JSON z `dph` zadejte cestu ve výstupu, například `priznani.den`,
   `zdravotniZalohy[0].den`, `priznani[0].radky.64` nebo `nakupy[0].lhuta`.
 - Pro `pausalni-zaloha` a krátký výpočet registrace `dph` se seznamem `plneni` použijte název
   řádku textového výstupu před dvojtečkou.

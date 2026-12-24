@@ -1,12 +1,15 @@
 import CzTax.Format
 import CzTax.Vat.Input
+import CzLaw.Dnv.Osvobozeni.Model
+import CzLaw.Dnv.Priznani.Theorems
 
 /-! Evidence nemovitosti. Rozdeli pozemky, stavby a jednotky na listy priznani a kazdy list spocita pravidly `CzLaw.Dnv`. -/
 
 namespace CzTax.Property
 
 open Lean (Json toJson)
-open CzLaw.Dnv.Vypocet CzLaw.Dnv.Osvobozeni
+open CzLaw.Dnv.Vypocet CzLaw.Dnv.Osvobozeni CzLaw.Dnv.Priznani
+open CzLaw.DanovyRad.Deadlines (Deadline)
 open CzTax.Vat (code given money)
 
 /-- Katastralni uzemi a jeho koeficienty. -/
@@ -37,6 +40,13 @@ inductive Kind where
   | building (u : Use)
   | unit (u : Use)
 
+/-- Zmena nemovitosti proti poslednimu priznani. -/
+inductive Change where
+  | acquired
+  /-- Nabyta nemovitost, jejiz vklad katastr zapsal az v tomto roce. -/
+  | registered (d : Std.Time.PlainDate)
+  | altered
+
 /-- Jedna nemovitost po kontrole vstupu. -/
 structure Item where
   id : String
@@ -51,12 +61,16 @@ structure Item where
   outside : Option String := none
   /-- Uplatnene osvobozeni pro vystup. -/
   relief : Option (List (String × Json)) := none
+  /-- Casove omezene osvobozeni, ktere se letos v priznani uplatni poprve. -/
+  firstClaim : Bool := false
+  change : Option Change := none
 
 def areaKeys := ["id", "koeficientObce", "mistniKoeficient", "cenaPudy", "kraj"]
-def commonKeys := ["id", "uzemi", "druh", "podil", "koeficientObce", "mistniKoeficient", "osvobozeni"]
+def commonKeys := ["id", "uzemi", "druh", "podil", "koeficientObce", "mistniKoeficient", "osvobozeni", "zmena", "zapsano"]
 def groundKeys := commonKeys ++ ["vyuziti", "podnikani", "vymera", "zastaveno"]
 def buildingKeys := commonKeys ++ ["podnikani", "zastavenaPlocha", "dalsiPodlazi", "chraneneUzemi", "podnikaniPlocha"]
 def unitKeys := commonKeys ++ ["podnikani", "podlahovaPlocha", "podilNaPozemku", "budova", "podnikaniPlocha"]
+def soldKeys := ["id", "uzemi"]
 def reliefKeys := ["pismeno", "vymera", "podlahovaPlocha", "celkovaPodlahovaPlocha", "rokUdalosti"]
 
 def groundKinds := ["ornaPuda", "chmelnice", "vinice", "zahrada", "ovocnySad", "trvalyTravniPorost", "lesniPozemek",
@@ -64,6 +78,7 @@ def groundKinds := ["ornaPuda", "chmelnice", "vinice", "zahrada", "ovocnySad", "
 def groundUses := ["neplodnaPuda", "zamokrenaPlocha", "mezStran", "zelen", "jinaPlocha", "ostatni"]
 def buildingKinds := ["obytnyDum", "prislusenstviDomu", "rekreace", "prislusenstviRekreace", "garaz", "podnikani", "ostatniStavba"]
 def unitKinds := ["byt", "garaz", "podnikani", "ostatniJednotka"]
+def changeKinds := ["nabyti", "uprava"]
 def businessKinds := ["zemedelstvi", "prumysl", "ostatni"]
 
 private def square (a : InputObj) (key : String) : Except String Rat := preciseAmount a key 2
@@ -102,13 +117,14 @@ private def share (a : InputObj) : Except String Rat := do
   return (numerator : Rat) / denominator
 
 /-- Osvobozeni plati pro zadany rok. Skoncene nebo jeste nezacate se vynecha s duvodem. -/
-private def reliefTerm (a : InputObj) (year : Nat) (years : Option Nat) : Except String (Bool × List (String × Json)) := do
+private def reliefTerm (a : InputObj) (year : Nat) (years : Option Nat) (claimed : Bool) :
+    Except String (Bool × Bool × List (String × Json)) := do
   let some years := years | do
     if given a "rokUdalosti" then throw s!"{a.path}.rokUdalosti patří jen k časově omezenému osvobození"
-    return (true, [])
+    return (true, false, [])
   let event := (← requiredAmount a "rokUdalosti").toNat
   if event < 1900 || year < event then throw s!"{a.path}.rokUdalosti: očekávám rok nejpozději {year}"
-  return (inForce year event years, [("posledniRok", toJson (lastYear event years))])
+  return (inForce year event years, claimsRelief year event claimed, [("posledniRok", toJson (lastYear event years))])
 
 private def refuseBusiness (a : InputObj) : Except String Unit := do
   if given a "podnikani" then throw s!"{a.path}.podnikani patří jen k ploše nebo stavbě pro podnikání"
@@ -212,11 +228,11 @@ private def ground (year : Nat) (areas : List Area) (a : InputObj) : Except Stri
   if !landAllows g reason then throw s!"{r.path}.pismeno: důvod {reason} se tohoto druhu pozemku netýká"
   let exempt ← if given r "vymera" then positiveSquare r "vymera" else pure size
   if size < exempt then throw s!"{r.path}.vymera převyšuje zdaňovanou výměru {fmtAmount size} m²"
-  let (active, term) ← reliefTerm r year (landYears g reason)
+  let (active, firstClaim, term) ← reliefTerm r year (landYears g reason) (landClaimed reason)
   let relief := some (reliefJson reason (landClaimed reason) active term)
   if active && exempt = size && !landClaimed reason then
     return { item with relief, outside := some "Celý pozemek je osvobozený a do přiznání nepatří." }
-  return { item with relief, exempt := if active then exempt else 0 }
+  return { item with relief, firstClaim, exempt := if active then exempt else 0 }
 
 /-- Podil osvobozene podlahove plochy. Bez vymery jde o osvobozeni cele stavby nebo jednotky. -/
 private def reliefRatio (r : InputObj) : Except String Rat := do
@@ -236,14 +252,14 @@ private def withRelief (year : Nat) (a : InputObj) (item : Item) (u : Use) (unit
   if ratio < 1 && ["i", "j"].contains reason then throw s!"{r.path}: podle písmene {reason} je osvobozená celá stavba"
   if ratio < 1 && reason == "n" && item.key.terms.share < 1 then
     throw s!"{r.path}: částečné osvobození podle písmene n) u spoluvlastníka nepočítáme"
-  let (active, term) ← reliefTerm r year (buildingYears reason)
+  let (active, firstClaim, term) ← reliefTerm r year (buildingYears reason) (buildingClaimed reason)
   let relief := some (reliefJson reason (buildingClaimed reason) active term)
   if !active then return { item with relief }
   if ratio = 1 && 0 < item.business then
     throw s!"{a.path}.podnikaniPlocha: u celé osvobozené nemovitosti plochu pro podnikání neuvádějte"
   if ratio = 1 && !buildingClaimed reason then
     return { item with relief, outside := some "Celá nemovitost je osvobozená a do přiznání nepatří." }
-  return { item with relief, exempt := ratio, key := { item.key with alone := item.id } }
+  return { item with relief, firstClaim, exempt := ratio, key := { item.key with alone := item.id } }
 
 private def businessArea (a : InputObj) (allowed : Bool) : Except String Rat := do
   if !given a "podnikaniPlocha" then return 0
@@ -282,6 +298,21 @@ private def unit (year : Nat) (areas : List Area) (a : InputObj) : Except String
                      -- Do roku 2025 tiskopis vyzadoval pro kazdou budovu samostatny list.
                      alone := if year ≤ 2025 then "budova " ++ house else "" }
   withRelief year a { id, key, kind := .unit u, size, business } u true
+
+/-- Doplni k nemovitosti zmenu proti poslednimu priznani. -/
+private def withChange (year : Nat) (a : InputObj) (item : Item) : Except String Item := do
+  if !given a "zmena" then
+    if given a "zapsano" then throw s!"{a.path}.zapsano patří jen k nemovitosti se zmena nabyti"
+    return item
+  match ← code a "zmena" changeKinds with
+  | "uprava" =>
+    if given a "zapsano" then throw s!"{a.path}.zapsano patří jen k nemovitosti se zmena nabyti"
+    return { item with change := some .altered }
+  | _ =>
+    let some day ← optionalDate a "zapsano" | return { item with change := some .acquired }
+    if day.year.toInt != year then
+      throw s!"{a.path}.zapsano: očekávám den v roce {year}. Vklad zapsaný do konce minulého roku neuvádějte"
+    return { item with change := some (.registered day) }
 
 /-- Nemovitosti se shodnym klicem patri na jeden list v poradi, ve kterem se klice objevily. -/
 def sheets (items : List Item) : List (Key × List Item) :=
@@ -325,13 +356,23 @@ def sheet (areas : List Area) (key : Key) (items : List Item) : Sheet × List (S
       ++ (if 0 < business then [("318", money (roundCents (business * unitFactor key.sharedLand))), ("319", money s.surcharge)] else [])
       ++ (if 0 < exempt && exempt < 1 then [("320", money (roundCents exempt))] else []) ++ common s 321 (0 < exempt))
 
-/-- Dan u jednoho financniho uradu, radky 401 az 403. -/
+/-- Priznani nebo oznameni s lhutou a nemovitostmi, kterych se tyka. -/
+structure Submission where
+  filing : Filing
+  day : Deadline
+  ids : List String
+
+/-- Dan u jednoho financniho uradu, radky 401 az 403, podani a platby. -/
 structure Office where
   region : Option String
   land : Int
   buildings : Int
   /-- Kde se dan za podil zvysila na nejnizsi dan. -/
   raised : List String
+  submissions : List Submission
+  payments : List (Deadline × Int)
+  /-- Proc platby chybi. -/
+  unpaid : Option String
 
 /-- Cela nemovitost osvobozena ve vymere nebo plose, ktera by se jinak zdanila. -/
 def Item.whollyExempt (i : Item) : Bool :=
@@ -339,7 +380,49 @@ def Item.whollyExempt (i : Item) : Bool :=
   | .ground _ => i.size ≤ i.exempt
   | _ => 1 ≤ i.exempt
 
-private def office (region : Option String) (part : List (Key × List Item × Sheet × List (String × Json))) : Office :=
+private def Item.late (i : Item) : Option Deadline :=
+  match i.change with
+  | some (.registered d) => some (lateFilingDay d)
+  | _ => none
+
+private def Item.changed (i : Item) : Bool := !i.late.isSome && (i.change matches some .altered || (i.change.isNone && i.firstClaim))
+
+private def Item.acquired (i : Item) : Bool := !i.late.isSome && i.outside.isNone && i.change matches some .acquired
+
+private def sameDay (a b : Deadline) : Bool := toString a.last == toString b.last
+
+/-- Bezne zmeny patri do priznani na zacatku roku, pozdeji zapsane vklady maji kazdy vlastni lhutu. -/
+private def submissions (year : Nat) (items : List Item) (sold : List String) : List Submission :=
+  let listed := items.filter (·.outside.isNone)
+  let kept (ids : List String) := listed.any fun i => !ids.contains i.id
+  let now := items.filter fun i => i.changed || i.acquired
+  let ids := now.map (·.id)
+  let start : Submission := { ids := ids ++ sold, day := filingDay year
+                              filing := filing { acquired := now.any (·.acquired), altered := now.any (·.changed)
+                                                 lost := !sold.isEmpty, kept := kept ids } }
+  let late := listed.filterMap fun i => i.late.map fun d => (i.id, d)
+  let days := late.foldl (init := []) fun seen (_, d) => if seen.any (sameDay d) then seen else seen ++ [d]
+  (if start.filing == .nothing then [] else [start]) ++ days.map fun d =>
+    let ids := (late.filter fun e => sameDay e.2 d).map (·.1)
+    { ids, day := d, filing := filing { acquired := true, kept := kept ids, lost := !sold.isEmpty } }
+
+/-- Pozdejsi lhuta pro priznani posune i splatnost. Kdyz se tyka jen casti nemovitosti, na ostatni dan nema vliv a jeden
+rozpis plateb sestavit nelze. -/
+private def paymentsFor (year : Nat) (farming : Bool) (tax : Int) (items : List Item) : List (Deadline × Int) × Option String :=
+  let listed := items.filter (·.outside.isNone)
+  if 0 < tax && tax < collectedFrom then ([], some s!"Daň nižší než {fmtAmount collectedFrom} Kč se nepředepíše a neplatí.") else
+  let usual := payments year tax farming (filingDay year)
+  let shifted (d : Deadline) := payments year tax farming d
+  let same (a b : List (Deadline × Int)) := a.length = b.length && (a.zip b).all fun (x, y) => sameDay x.1 y.1
+  match listed.filterMap fun i => i.late.bind fun d => if same (shifted d) usual then none else some (i.id, d) with
+  | [] => (usual, none)
+  | (id, d) :: rest =>
+    if rest.length + 1 = listed.length && rest.all (fun e => sameDay e.2 d) then (shifted d, none)
+    else
+      let parts := ((id, d) :: rest).map fun e => s!"za {e.1} nejdříve {toString e.2.last}"
+      ([], some s!"Platby se dělí: {String.intercalate ", " parts}, za ostatní nemovitosti v běžných termínech.")
+
+private def office (year : Nat) (farming : Bool) (region : Option String) (items : List Item) (sold : List String) (part : List (Key × List Item × Sheet × List (String × Json))) : Office :=
   let tax (land : Bool) : Int × Bool :=
     let own := part.filter (·.1.land == land)
     let sheets := own.map (·.2.2.1.tax)
@@ -347,7 +430,22 @@ private def office (region : Option String) (part : List (Key × List Item × Sh
     (settled, settled != sheets.sum)
   let (land, landRaised) := tax true
   let (buildings, buildingsRaised) := tax false
-  { region, land, buildings, raised := (if landRaised then ["pozemky"] else []) ++ (if buildingsRaised then ["stavby"] else []) }
+  let (payments, unpaid) := paymentsFor year farming (land + buildings) items
+  { region, land, buildings, raised := (if landRaised then ["pozemky"] else []) ++ (if buildingsRaised then ["stavby"] else [])
+    submissions := submissions year items sold, payments, unpaid }
+
+private def filingName : Filing → String
+  | .first => "prvniPriznani"
+  | .notice => "oznameni"
+  | _ => "priznaniSeZmenami"
+
+private def officeJson (o : Office) : List (String × Json) :=
+  [("kraj", toJson o.region), ("nejnizsiDan", toJson o.raised),
+    ("podani", toJson (o.submissions.map fun (s : Submission) => Json.mkObj [
+      ("druh", toJson (filingName s.filing)), ("lhuta", toJson (toString s.day.last)), ("nemovitosti", toJson s.ids)])),
+    ("platby", toJson (o.payments.map fun ((d, amount) : Deadline × Int) => Json.mkObj [
+      ("splatnost", toJson (toString d.last)), ("castka", toJson amount)])),
+    ("bezPlateb", toJson o.unpaid)]
 
 private def amounts (offices : List Office) : List (String × Json) :=
   let land := (offices.map (·.land)).sum
@@ -356,7 +454,7 @@ private def amounts (offices : List Office) : List (String × Json) :=
 
 def years : List Nat := [2025, 2026, 2027]
 
-def keys := ["rok", "uzemi", "pozemky", "stavby", "jednotky"]
+def keys := ["rok", "uzemi", "pozemky", "stavby", "jednotky", "prodane", "zemedelskaVyroba"]
 
 def run (data : Json) : Except String Json := do
   let root ← inputObj "$" data keys
@@ -366,23 +464,27 @@ def run (data : Json) : Except String Json := do
   uniqueIds "$.uzemi" (areas.map (·.id))
   if areas.any (·.region.isSome) then
     if let some missing := areas.find? (·.region.isNone) then throw s!"$.uzemi: u území {missing.id} doplňte kraj"
-  let items := (← (← root.entries "pozemky" groundKeys).mapM (ground year areas))
-    ++ (← (← root.entries "stavby" buildingKeys).mapM (building year areas))
-    ++ (← (← root.entries "jednotky" unitKeys).mapM (unit year areas))
-  if items.isEmpty then throw "$: zadejte alespoň jeden pozemek, stavbu nebo jednotku"
-  uniqueIds "$" (items.map (·.id))
+  let read (table : String) (keys : List String) (parse : InputObj → Except String Item) : Except String (List Item) := do
+    (← root.entries table keys).mapM fun a => do withChange year a (← parse a)
+  let items := (← read "pozemky" groundKeys (ground year areas)) ++ (← read "stavby" buildingKeys (building year areas))
+    ++ (← read "jednotky" unitKeys (unit year areas))
+  let sold ← (← root.entries "prodane" soldKeys).mapM fun a => return (← label a "id", (← findArea a areas).id)
+  if items.isEmpty && sold.isEmpty then throw "$: zadejte alespoň jeden pozemek, stavbu nebo jednotku"
+  uniqueIds "$" (items.map (·.id) ++ sold.map (·.1))
+  let farming ← flag root "zemedelskaVyroba"
   let done := (sheets items).map fun (key, group) => (key, group, sheet areas key group)
   let region (id : String) := (areas.find? (·.id == id)).bind (·.region)
-  let regions := (areas.map (·.region)).eraseDups.filter fun r => done.any fun d => region d.1.area == r
-  let taxed := regions.map fun r => office r (done.filter fun d => region d.1.area == r)
+  let regions := (areas.map (·.region)).eraseDups.filter fun r =>
+    items.any (fun i => region i.key.area == r) || sold.any fun s => region s.2 == r
+  let taxed := regions.map fun r => office year farming r (items.filter fun i => region i.key.area == r)
+    ((sold.filter fun s => region s.2 == r).map (·.1)) (done.filter fun d => region d.1.area == r)
   return Json.mkObj ([("rok", toJson year),
     ("listy", toJson (done.map fun ((key, group, s, rows) : Key × List Item × Sheet × List (String × Json)) => Json.mkObj ([
       ("pismeno", toJson key.letter), ("predmet", toJson key.object), ("uzemi", toJson key.area),
       ("nemovitosti", toJson (group.map fun (i : Item) => i.id)), ("radky", Json.mkObj rows), ("dan", toJson s.tax)]))),
     ("osvobozeni", toJson (items.filterMap fun (i : Item) => i.relief.map fun r => Json.mkObj (("id", toJson i.id) :: r))),
     ("mimoListy", toJson (items.filterMap fun (i : Item) => i.outside.map fun why => Json.mkObj [("id", toJson i.id), ("duvod", toJson why)])),
-    ("kraje", toJson (taxed.map fun (o : Office) => Json.mkObj ([("kraj", toJson o.region),
-      ("nejnizsiDan", toJson o.raised)] ++ amounts [o])))] ++ amounts taxed)
+    ("kraje", toJson (taxed.map fun (o : Office) => Json.mkObj (officeJson o ++ amounts [o])))] ++ amounts taxed)
 
 def command (data : Json) : Except String String := return (← run data).compress
 

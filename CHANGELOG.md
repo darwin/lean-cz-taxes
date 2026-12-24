@@ -6,6 +6,8 @@
 
 - Nový příkaz `nemovitosti` spočítá daň z bytu, domu, garáže nebo pozemku na roky 2025 až 2027. Umí podíly, místní
   koeficienty, podnikání v domě i osvobození a ukáže řádky přiznání. [Jak nemovitosti zapsat](doc/nemovitosti.md)
+- Za každý kraj řekne, zda podat přiznání nebo jen oznámení, do kdy a kdy zaplatit splátky. Stačí označit koupené,
+  změněné a prodané nemovitosti. [Přiznání a platby](doc/nemovitosti.md#přiznání-a-platby)
 
 ### Vrácení odpočtu DPH z nezaplacené faktury
 

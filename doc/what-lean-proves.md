@@ -22,10 +22,10 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 430 | Public theorems, 260 with parameters and 170 about concrete cases |
-| Rules | 728 | Lean declarations backed by a quotation of the rule, including constants |
-| Quotations | 2520 | Verbatim excerpts, including conditions and provisions left out of the model |
-| Outside cases | 564 | Synthetic inputs with a published result, including explained differences |
+| Theorems | 437 | Public theorems, 264 with parameters and 173 about concrete cases |
+| Rules | 736 | Lean declarations backed by a quotation of the rule, including constants |
+| Quotations | 2546 | Verbatim excerpts, including conditions and provisions left out of the model |
+| Outside cases | 569 | Synthetic inputs with a published result, including explained differences |
 
 <!-- rozsah:konec -->
 

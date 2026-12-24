@@ -5,6 +5,19 @@ import scenario_ledgers
 
 
 LABELS = {"pozemky": "pozemky", "stavby": "stavby a jednotky"}
+FILINGS = {"prvniPriznani": "První přiznání", "priznaniSeZmenami": "Přiznání se změnami",
+           "oznameni": "Jen oznámení, že u úřadu už žádnou nemovitost nemáte,"}
+
+
+def duties(part):
+    """Podani a platby u jednoho financniho uradu."""
+    for entry in part["podani"]:
+        yield f"{FILINGS[entry['druh']]} do {entry['lhuta']} · {', '.join(entry['nemovitosti'])}"
+    if not part["podani"]:
+        yield "Přiznání nepodáváte, žádná nemovitost nemá uvedenou změnu"
+    yield from (f"Platba {display(entry['castka'])} Kč do {entry['splatnost']}" for entry in part["platby"])
+    if part["bezPlateb"]:
+        yield part["bezPlateb"]
 
 def calculate(data):
     result, records = [], []
@@ -35,12 +48,12 @@ def totals(part):
 def lines(tax):
     """Dan, listy s radky priznani, uplatnena osvobozeni a nemovitosti mimo listy."""
     yield f"Daň {totals(tax)}"
-    if len(tax["kraje"]) > 1:
-        yield from (f"  {part['kraj']}  {totals(part)}" for part in tax["kraje"])
     for part in tax["kraje"]:
-        for kind in part["nejnizsiDan"]:
-            place = f" · {part['kraj']}" if part["kraj"] else ""
-            yield f"Nejnižší daň za podíl {display(part[kind])} Kč · {LABELS[kind]}{place}"
+        indent = "  " if part["kraj"] else ""
+        if part["kraj"]:
+            yield f"{part['kraj']} · {totals(part)}"
+        yield from (f"{indent}Nejnižší daň za podíl {display(part[kind])} Kč · {LABELS[kind]}" for kind in part["nejnizsiDan"])
+        yield from (indent + line for line in duties(part))
     for sheet in tax["listy"]:
         yield (f"List {sheet['pismeno']} · {sheet['predmet']} · {sheet['uzemi']} · {', '.join(sheet['nemovitosti'])}  "
                f"daň {display(sheet['dan'])} Kč")

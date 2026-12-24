@@ -210,6 +210,101 @@ class ReliefTests(unittest.TestCase):
         self.assertEqual(tax(stavby=[house(podil=third, osvobozeni={"pismeno": "n"})])["celkem"], 0)
 
 
+def office(year=2027, areas=(TOWN,), **tables):
+    part, = tax(year, areas, **tables)["kraje"]
+    return part
+
+
+def filings(part):
+    return [(entry["druh"], entry["lhuta"], entry["nemovitosti"]) for entry in part["podani"]]
+
+
+def dues(part):
+    return [(entry["splatnost"], entry["castka"]) for entry in part["platby"]]
+
+
+class FilingTests(unittest.TestCase):
+    new = {"zmena": "nabyti"}
+
+    def test_kinds(self):
+        """Kdo ma u uradu prvni nemovitost, podava prvni priznani. Beze zmeny se nepodava nic."""
+        day = "2027-02-01"
+        self.assertEqual(filings(office(jednotky=[flat()])), [])
+        self.assertEqual(filings(office(jednotky=[flat(**self.new)])), [("prvniPriznani", day, ["byt"])])
+        self.assertEqual(filings(office(jednotky=[flat(**self.new)], pozemky=[field()])),
+                         [("priznaniSeZmenami", day, ["byt"])])
+        self.assertEqual(filings(office(jednotky=[flat(zmena="uprava")])), [("priznaniSeZmenami", day, ["byt"])])
+
+    def test_sold(self):
+        """Prodej posledni nemovitosti u uradu se jen oznamuje, prodej casti majetku se priznava."""
+        chalet = {"id": "chata", "uzemi": "obec"}
+        gone = office(prodane=[chalet])
+        self.assertEqual((filings(gone), dues(gone), gone["celkem"]), ([("oznameni", "2027-02-01", ["chata"])], [], 0))
+        self.assertEqual(filings(office(prodane=[chalet], jednotky=[flat()])),
+                         [("priznaniSeZmenami", "2027-02-01", ["chata"])])
+        self.assertEqual(filings(office(prodane=[chalet], jednotky=[flat(**self.new)])),
+                         [("priznaniSeZmenami", "2027-02-01", ["byt", "chata"])])
+
+    def test_offices(self):
+        areas = [dict(TOWN, kraj="Vysočina"), dict(TOWN, id="praha", kraj="Praha"), dict(TOWN, id="jinde", kraj="Plzeňský")]
+        result = tax(2027, areas, jednotky=[flat(**dict(self.new, uzemi="praha"))], prodane=[{"id": "chata", "uzemi": "obec"}])
+        self.assertEqual([(part["kraj"], part["podani"][0]["druh"]) for part in result["kraje"]],
+                         [("Vysočina", "oznameni"), ("Praha", "prvniPriznani")])
+
+    def test_relief(self):
+        """Casove omezene osvobozeni se priznava v prvnim roce, jeho konec uplynutim lhuty ne."""
+        for event, expected in ((2026, 1), (2025, 0), (2022, 0), (2021, 0)):
+            with self.subTest(event=event):
+                part = office(jednotky=[flat(osvobozeni={"pismeno": "r", "rokUdalosti": event})])
+                self.assertEqual(len(part["podani"]), expected)
+                self.assertEqual(part["celkem"] == 0, event > 2021)
+
+    def test_relief_by_town(self):
+        """Pudu osvobozenou vyhlaskou obec oznami uradu sama, ani koupeny pozemek se nepriznava."""
+        part = office(pozemky=[field(**self.new, osvobozeni={"pismeno": "v"})])
+        self.assertEqual((filings(part), part["celkem"]), ([], 0))
+
+    def test_late_registration(self):
+        """Vklad zapsany az v dalsim roce ma lhutu tri mesice po mesici zapisu a s ni i splatnost."""
+        late = dict(self.new, zapsano="2027-03-10")
+        part = office(jednotky=[flat(**late)])
+        self.assertEqual((filings(part), dues(part)), ([("prvniPriznani", "2027-06-30", ["byt"])], [("2027-06-30", 858)]))
+        part = office(jednotky=[flat(**late)], pozemky=[field(**self.new)])
+        self.assertEqual(filings(part), [("priznaniSeZmenami", "2027-02-01", ["pole"]),
+                                         ("priznaniSeZmenami", "2027-06-30", ["byt"])])
+        self.assertEqual(dues(part), [])
+        self.assertIn("za byt nejdříve 2027-06-30, za ostatní", part["bezPlateb"])
+        early = office(jednotky=[flat(**dict(late, zapsano="2027-02-15"))], pozemky=[field()])
+        self.assertEqual((filings(early), dues(early)),
+                         ([("priznaniSeZmenami", "2027-05-31", ["byt"])], [("2027-05-31", early["celkem"])]))
+        big = office(jednotky=[flat(area=700, **dict(late, zapsano="2027-09-01"))])
+        self.assertEqual(dues(big), [("2027-12-31", big["celkem"])])
+
+    def test_payments(self):
+        """Hranice 50 a 5 000 Kc se posuzuji u kazdeho uradu zvlast, termin o vikendu se posouva."""
+        yard = {"uzemi": "obec", "druh": "zastavenaPlocha"}
+        plot = lambda area: [{"id": "dvur", **yard, "vymera": area}]
+        for area, total, expected in ((140, 49, []), (142, 50, [("2026-06-01", 50)]),
+                                      (14285, 5000, [("2026-06-01", 5000)]),
+                                      (14286, 5001, [("2026-06-01", 2501), ("2026-11-30", 2500)])):
+            with self.subTest(total=total):
+                part = office(2026, pozemky=plot(area))
+                self.assertEqual((part["celkem"], dues(part)), (total, expected))
+        self.assertIn("50 Kč", office(2026, pozemky=plot(140))["bezPlateb"])
+        self.assertEqual(dues(office(2025, pozemky=plot(20000))), [("2025-06-02", 3500), ("2025-12-01", 3500)])
+        farm = tax(2025, pozemky=plot(20000), zemedelskaVyroba=True)["kraje"][0]
+        self.assertEqual([day for day, _ in dues(farm)], ["2025-09-01", "2025-12-01"])
+
+    def test_errors(self):
+        for change, message in ((dict(zmena="koupe"), "zmena"), (dict(zapsano="2027-03-10"), "patří jen k nemovitosti"),
+                                (dict(zmena="uprava", zapsano="2027-03-10"), "patří jen k nemovitosti"),
+                                (dict(self.new, zapsano="2026-12-30"), "očekávám den v roce 2027")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, message):
+                office(jednotky=[flat(**change)])
+        with self.assertRaisesRegex(ValueError, "duplicitní"):
+            office(jednotky=[flat()], prodane=[{"id": "byt", "uzemi": "obec"}])
+
+
 class ScenarioTests(ScenarioCase):
     CODE = """rok 2026
 varianta Dnes
@@ -244,6 +339,19 @@ varianta "Vyšší koeficient" z Dnes
         self.assertEqual(taxes, [({"zahrada": 35, "byt": 858, "garaz": 334}, 1282),
                                  ({"zahrada": 35, "byt": 2574, "garaz": 1002}, 3666)])
         self.assertEqual([v["pozemky"] for v in result["varianty"]], [90, 90])
+
+    def test_changes_example(self):
+        """Pribeh v doc/nemovitosti.md o koupene garazi a prodane chate."""
+        path = ROOT / "examples/scenare/nemovitosti-zmeny.md"
+        first, second = json.loads(self.cli("nemovitosti", path, "--json"))["varianty"]
+        city, chalet = first["kraje"]
+        self.assertEqual((filings(city), filings(chalet)), ([("priznaniSeZmenami", "2027-02-01", ["garaz"])],
+                                                            [("oznameni", "2027-02-01", ["chata"])]))
+        self.assertEqual(dues(city), [("2027-05-31", first["celkem"])])
+        self.assertEqual(filings(second["kraje"][0]), [("priznaniSeZmenami", "2027-06-30", ["garaz"])])
+        text = self.cli("nemovitosti", path)
+        self.assertIn("Jen oznámení, že u úřadu už žádnou nemovitost nemáte, do 2027-02-01 · chata", text)
+        self.assertIn("Platby se dělí: za garaz nejdříve 2027-06-30", text)
 
     def test_diagnostics(self):
         path = self.write(self.CODE.replace("druh = byt", "druh = dum"))

@@ -1,0 +1,65 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, termíny přiznání a placení daně z nemovitých věcí v letech 2025 až 2027",
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-nemovitych-veci/danove-priznani/termin-podani-danoveho-priznani"
+  },
+  "prikaz": "nemovitosti",
+  "radky": {
+    "priznani": {"nazev": "Lhůta pro přiznání po koupi", "model": "kraje[0].podani[0].lhuta"},
+    "prvni": {"nazev": "Splatnost celé daně nebo první splátky", "model": "kraje[0].platby[0].splatnost"},
+    "druha": {"nazev": "Splatnost druhé splátky", "model": "kraje[0].platby[1].splatnost"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "nazev": "Dvě splátky v roce 2025",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/do-2-cervna-zaplatili-lide-a-firmy-14-7-miliard-dnv",
+      "popis": "Daň nad 5 000 Kč. Zdroj uvádí termíny 2. června a 1. prosince.",
+      "vstup": {"rok": 2025, "uzemi": [{"id": "obec", "cenaPudy": 10}], "pozemky": [{"id": "pole", "uzemi": "obec", "druh": "ornaPuda", "vymera": 60000}]},
+      "hodnoty": {"prvni": "2025-06-02", "druha": "2025-12-01"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "nazev": "Zemědělská výroba v roce 2025",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/do-2-cervna-zaplatili-lide-a-firmy-14-7-miliard-dnv",
+      "popis": "Zdroj uvádí termíny 1. září a 1. prosince.",
+      "vstup": {"rok": 2025, "uzemi": [{"id": "obec", "cenaPudy": 10}], "pozemky": [{"id": "pole", "uzemi": "obec", "druh": "ornaPuda", "vymera": 60000}], "zemedelskaVyroba": true},
+      "hodnoty": {"prvni": "2025-09-01", "druha": "2025-12-01"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "nazev": "Daň do 5 000 Kč v roce 2026",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/financni-sprava-zacala-rozesilat-informace-k-platbe-dnv",
+      "popis": "Celá daň je splatná do 1. června.",
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "cenaPudy": 10}], "pozemky": [{"id": "pole", "uzemi": "obec", "druh": "ornaPuda", "vymera": 30000}]},
+      "hodnoty": {"prvni": "2026-06-01"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "nazev": "Druhá splátka v roce 2026",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/financni-sprava-pripomina-druhou-splatku-dnv",
+      "popis": "Druhá splátka musí být na účtu úřadu do pondělí 30. listopadu.",
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "cenaPudy": 10}], "pozemky": [{"id": "pole", "uzemi": "obec", "druh": "ornaPuda", "vymera": 60000}]},
+      "hodnoty": {"druha": "2026-11-30"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "nazev": "Pozemek koupený v roce 2026",
+      "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-nemovitych-veci/danove-priznani/termin-podani-danoveho-priznani",
+      "popis": "Přiznání na rok 2027 se podává do 1. února, protože 31. leden je neděle.",
+      "vstup": {"rok": 2027, "uzemi": [{"id": "obec", "cenaPudy": 10}], "pozemky": [{"id": "pole", "uzemi": "obec", "druh": "ornaPuda", "vymera": 1000, "zmena": "nabyti"}]},
+      "hodnoty": {"priznani": "2027-02-01"}
+    }
+  ]
+}

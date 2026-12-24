@@ -13,9 +13,9 @@ a vybrané úkoly přesuneme do oddílu [Připraveno](#připraveno).
 
 ### Daň z nemovitých věcí
 
-[Evidence nemovitostí](doc/nemovitosti.md) počítá daň i řádky přiznání z doložených koeficientů.
+[Evidence nemovitostí](doc/nemovitosti.md) počítá daň, řádky přiznání, lhůty a splátky pro jeden rok.
 
-- [Změny mezi roky, přiznání a splátky daně z nemovitých věcí](backlog/backlog_dnv_priznani.md)
+- [Daň z nemovitých věcí ve více letech a v kalendáři plateb](backlog/backlog_dnv_priznani.md)
 - [Přednost místních koeficientů a jejich doklad](backlog/backlog_dnv_koeficienty.md)
 - [Poplatník a předmět daně z nemovitých věcí](backlog/backlog_dnv_predmet.md)
 

@@ -1516,7 +1516,9 @@
         "uzemi": {"typ": [{"seznam": "uzemiNemovitosti"}, {"mapa": "uzemiNemovitosti", "klic": "řádek", "idZKlice": true}], "vychozi": []},
         "pozemky": {"typ": [{"seznam": "pozemek"}, {"mapa": "pozemek", "klic": "řádek", "idZKlice": true}], "vychozi": []},
         "stavby": {"typ": [{"seznam": "stavba"}, {"mapa": "stavba", "klic": "řádek", "idZKlice": true}], "vychozi": []},
-        "jednotky": {"typ": [{"seznam": "jednotka"}, {"mapa": "jednotka", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Byty a jiné jednotky zapsané v katastru."}
+        "jednotky": {"typ": [{"seznam": "jednotka"}, {"mapa": "jednotka", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Byty a jiné jednotky zapsané v katastru."},
+        "prodane": {"typ": [{"seznam": "prodanaNemovitost"}, {"mapa": "prodanaNemovitost", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Nemovitosti, ze kterých jste loni platili daň a k 1. lednu už je nemáte."},
+        "zemedelskaVyroba": {"typ": "priznak", "vychozi": false, "popis": "Provozujete zemědělskou výrobu. První splátka je pak splatná až koncem srpna."}
       }
     },
     "uzemiNemovitosti": {
@@ -1539,6 +1541,8 @@
         "koeficientObce": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Přednostní koeficient podle velikosti obce, má-li ho nemovitost jiný než území."},
         "mistniKoeficient": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Koeficient vyhlášený pro skupinu nebo pozemek. U zemědělské půdy a nevyužitelných ploch nejvýše 1,5."},
         "osvobozeni": {"typ": "osvobozeniNemovitosti", "priVynechani": "Bez osvobození."},
+        "zmena": {"typ": "text", "hodnoty": ["nabyti", "uprava"], "priVynechani": "Beze změny proti poslednímu přiznání.", "popis": "Nabytí zahrnuje koupi, dar, dědictví i novou stavbu. Úprava je změna výměry, druhu, užívání, podílu nebo osvobození, ne změna koeficientu."},
+        "zapsano": {"typ": "datum", "priVynechani": "Vklad je zapsaný do konce minulého roku.", "popis": "Den, kdy katastr zapsal váš vklad, pokud o něm do konce minulého roku nerozhodl."},
         "vyuziti": {"typ": "text", "hodnoty": ["neplodnaPuda", "zamokrenaPlocha", "mezStran", "zelen", "jinaPlocha", "ostatni"], "priVynechani": "Jen u druhu ostatniPlocha.", "popis": "Způsob využití z katastru.", "povinneKdyz": {"druh": "ostatniPlocha"}},
         "podnikani": {"typ": "text", "hodnoty": ["zemedelstvi", "prumysl", "ostatni"], "priVynechani": "Jen u druhu zpevnenaPlocha.", "popis": "Zemědělství zahrnuje i lesní a vodní hospodářství, průmysl i stavebnictví, dopravu a energetiku.", "povinneKdyz": {"druh": "zpevnenaPlocha"}},
         "vymera": {"typ": "vymera", "povinne": true},
@@ -1555,6 +1559,8 @@
         "koeficientObce": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Přednostní koeficient podle velikosti obce, má-li ho nemovitost jiný než území."},
         "mistniKoeficient": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Koeficient vyhlášený pro skupinu nebo stavbu."},
         "osvobozeni": {"typ": "osvobozeniNemovitosti", "priVynechani": "Bez osvobození."},
+        "zmena": {"typ": "text", "hodnoty": ["nabyti", "uprava"], "priVynechani": "Beze změny proti poslednímu přiznání.", "popis": "Nabytí zahrnuje koupi, dar, dědictví i novou stavbu. Úprava je změna výměry, druhu, užívání, podílu nebo osvobození, ne změna koeficientu."},
+        "zapsano": {"typ": "datum", "priVynechani": "Vklad je zapsaný do konce minulého roku.", "popis": "Den, kdy katastr zapsal váš vklad, pokud o něm do konce minulého roku nerozhodl."},
         "podnikani": {"typ": "text", "hodnoty": ["zemedelstvi", "prumysl", "ostatni"], "priVynechani": "Jen u druhu podnikani.", "popis": "Zemědělství zahrnuje i lesní a vodní hospodářství, průmysl i stavebnictví, dopravu a energetiku.", "povinneKdyz": {"druh": "podnikani"}},
         "zastavenaPlocha": {"typ": "vymera", "povinne": true, "popis": "U příslušenství domu celá plocha. Prvních 16 m² každé budovy odečte model."},
         "dalsiPodlazi": {"typ": "cislo", "vychozi": 0, "popis": "Nadzemní podlaží nad první, která přesahují dvě třetiny zastavěné plochy, u staveb pro podnikání jednu třetinu."},
@@ -1572,11 +1578,20 @@
         "koeficientObce": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Přednostní koeficient podle velikosti obce, má-li ho nemovitost jiný než území."},
         "mistniKoeficient": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Koeficient vyhlášený pro skupinu nebo jednotku."},
         "osvobozeni": {"typ": "osvobozeniNemovitosti", "priVynechani": "Bez osvobození."},
+        "zmena": {"typ": "text", "hodnoty": ["nabyti", "uprava"], "priVynechani": "Beze změny proti poslednímu přiznání.", "popis": "Nabytí zahrnuje koupi, dar, dědictví i novou stavbu. Úprava je změna výměry, druhu, užívání, podílu nebo osvobození, ne změna koeficientu."},
+        "zapsano": {"typ": "datum", "priVynechani": "Vklad je zapsaný do konce minulého roku.", "popis": "Den, kdy katastr zapsal váš vklad, pokud o něm do konce minulého roku nerozhodl."},
         "podnikani": {"typ": "text", "hodnoty": ["zemedelstvi", "prumysl", "ostatni"], "priVynechani": "Jen u druhu podnikani.", "popis": "Zemědělství zahrnuje i lesní a vodní hospodářství, průmysl i stavebnictví, dopravu a energetiku.", "povinneKdyz": {"druh": "podnikani"}},
         "podlahovaPlocha": {"typ": "vymera", "povinne": true},
         "podilNaPozemku": {"typ": "priznak", "povinne": true, "popis": "K jednotce v bytovém domě patří podíl na pozemku. Plocha se pak násobí 1,22, jinak 1,20."},
         "budova": {"typ": "text", "priVynechani": "Všechny jednotky jsou ve stejné budově.", "popis": "Označení domu. Do roku 2025 má každá budova vlastní list."},
         "podnikaniPlocha": {"typ": "vymera", "priVynechani": "Nic se k podnikání neužívá.", "popis": "Podlahová plocha nebytového prostoru k podnikání, nejvýše plocha jednotky."}
+      }
+    },
+    "prodanaNemovitost": {
+      "zdroj": "model/CzTax/Property.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "uzemi": {"typ": "text", "povinne": true, "popis": "ID katastrálního území z téže evidence. Koeficienty u něj být nemusí."}
       }
     },
     "osvobozeniNemovitosti": {

@@ -1,6 +1,7 @@
 # Daň z nemovitých věcí
 
-[Ukázka scénáře](../examples/scenare/nemovitosti.md) · [Co zadat](#co-zadat) · [Koeficienty](#koeficienty) · [Osvobození](#osvobození) · [Listy a řádky přiznání](#listy-a-řádky-přiznání) · [Hranice modelu](hranice-modelu.md#daň-z-nemovitých-věcí)
+[Ukázka scénáře](../examples/scenare/nemovitosti.md) · [Co zadat](#co-zadat) · [Koeficienty](#koeficienty) · [Osvobození](#osvobození) · [Přiznání a platby](#přiznání-a-platby) · [Listy a řádky přiznání](#listy-a-řádky-přiznání) ·
+[Hranice modelu](hranice-modelu.md#daň-z-nemovitých-věcí)
 
 Kolik zaplatíte za byt, dům, garáž nebo pozemek a co napsat do přiznání? Evidence nemovitostí spočítá daň na roky 2025
 až 2027 a rozdělí nemovitosti na výpočtové listy i s čísly řádků.
@@ -114,6 +115,37 @@ splňujete, ověřte v [zákoně](../sources/esbirka/sb-1992-338/2027-01-01.md#-
 - **Přiznání.** Většinu nároků uplatníte v přiznání a nemovitost v něm zůstane i s nulovou daní. Osvobození podle
   vyhlášky platí samo a nemovitost do přiznání nepatří.
 
+## Přiznání a platby
+
+Přiznání podáváte jen tehdy, když se proti poslednímu něco změnilo. Každý kraj má vlastní finanční úřad, proto se
+posuzuje zvlášť.
+
+<!-- overit -->
+```bash
+./berne nemovitosti examples/scenare/nemovitosti-zmeny.md
+```
+
+V ukázce jste koupili garáž ve městě, kde už máte byt, a prodali jedinou chatu v jiném kraji. Nejpozději 1. února 2027
+podáte za garáž přiznání se změnami, prodej chaty jen oznámíte. Zapíše-li katastr garáž až v březnu, prodlouží se lhůta
+pro její přiznání do 30. června.
+
+| Co se stalo | Zápis | Co podat |
+| --- | --- | --- |
+| Koupě, dar, dědictví nebo nová stavba | `zmena = nabyti` | První přiznání u úřadu, nebo přiznání se změnami |
+| Jiná výměra, druh, užívání, podíl nebo osvobození | `zmena = uprava` | Přiznání se změnami |
+| Prodej, darování nebo zánik | řádek v `prodane` s polem `uzemi` | Přiznání se změnami, u poslední nemovitosti v kraji jen oznámení |
+| Nové osvobození na omezenou dobu | `osvobozeni.rokUdalosti` | Přiznání se změnami v prvním roce |
+| Jiný koeficient, sazba nebo cena půdy | nic neoznačujte | Nic, úřad daň upraví sám |
+
+- **Lhůta.** Přiznání i oznámení se podávají do 31. ledna. Pokud katastr do konce roku nerozhodl o vašem návrhu na
+  vklad, doplňte den zápisu do `zapsano`. Lhůta pak končí třetím měsícem po měsíci zápisu.
+- **Splátky.** Daň do 5 000 Kč se platí celá do 31. května, vyšší ve dvou splátkách do 31. května a 30. listopadu. S
+  polem `zemedelskaVyroba = ano` je první splátka až do 31. srpna. Termíny o víkendu model posune.
+- **Malá daň.** Méně než 50 Kč u jednoho úřadu se neplatí, změny ale přiznáváte dál.
+
+Bez pole `zmena` model předpokládá, že poslední přiznání stále platí. Kdo vlastní nemovitosti od loňska a přiznání ještě
+nepodal, označí je všechny jako `nabyti`.
+
 ## Listy a řádky přiznání
 
 Nemovitosti se stejným druhem, územím, koeficienty, podlažími a podílem patří na společný list. Každý krok listu se
@@ -123,9 +155,10 @@ zaokrouhluje na celé koruny nahoru, proto na rozdělení záleží. Společný 
 - Stavba nebo jednotka s osvobozením má vždy vlastní list.
 - Za rok 2025 má vlastní list i každá budova s jednotkami. Pole `budova` proto vyplňte, máte-li byty ve více domech.
 
-S `--json` má každý list `pismeno` předmětu daně, seznam `nemovitosti` a `radky` podle tiskopisu. Řádky 210 až 226
-patří pozemkům, 307 až 328 stavbám a jednotkám. Pole `pozemky`, `stavby` a `celkem` v `kraje` odpovídají řádkům 401 až
-403 přiznání pro daný finanční úřad. V `mimoListy` najdete nemovitosti, které do přiznání nepatří, a důvod.
+S `--json` má každý list `pismeno` předmětu daně, seznam `nemovitosti` a `radky` podle tiskopisu. Řádky 210 až 226 patří
+pozemkům, 307 až 328 stavbám a jednotkám. Pole `pozemky`, `stavby` a `celkem` v `kraje` odpovídají řádkům 401 až 403
+přiznání pro daný finanční úřad, `podani` a `platby` jeho termínům. V `mimoListy` najdete nemovitosti, které do přiznání
+nepatří, a důvod.
 
 Výpočet jsme porovnali s [formulářem EPO za rok 2026](../validation/formulare/dnedp6.json).
 [Přehled ověření](overeni.md#přehled-a-pokrytí)

@@ -866,6 +866,13 @@ nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
   neupravuje.
 - **property.landZone**, **property.buildingZone** · Osvobození ve zvýhodněných průmyslových zónách (§ 4 odst. 1 písm.
   x, § 9 odst. 1 písm. w) a při mimořádné události (§ 17a) nepočítáme.
+- **property.instalments** · Zákon mluví o dvou stejných splátkách. Lichou daň dělíme na celé koruny a první splátka je
+  o korunu vyšší.
+
+O podání rozhodují změny, které označíte. S minulým rokem evidenci neporovnáváme. Nepočítáme prodloužení lhůty při úmrtí
+(§ 13a odst. 3), oznámení jiných údajů do 30 dnů (§ 13a odst. 10), doměření (§ 16) ani pokuty. Přiznání po dražbě (§ 13a
+odst. 12) zadejte jako později zapsaný vklad. Pokud se pozdější lhůta týká jen části nemovitostí u jednoho úřadu, rozpis
+plateb nesestavíme.
 
 Podmínky osvobození přebíráme ze vstupu včetně zákazu podnikání a pronájmu (§ 4 odst. 3 a § 9 odst. 4). Jedna nemovitost
 může mít jen jeden důvod. Částečné osvobození bydlení držitele průkazu ZTP u spoluvlastníka výpočet odmítne, protože má

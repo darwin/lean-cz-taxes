@@ -40,6 +40,7 @@ COMPANY = "CzLaw.Zdp.Dppo."
 ACCIDENT = "CzLaw.UrazovePojisteni.Zamestnavatel."
 SAVINGS = [(receipt.RULES[group][0], receipt.RULES[group][1]) for group in ("savings", "savings-payment")]
 PROPERTY = "CzLaw.Dnv.Vypocet."
+PROPERTY_FILING = "CzLaw.Dnv.Priznani."
 # Sazby podle pismene listu. Ostatni pravidla se poznaji z jeho radku.
 PROPERTY_RATES = {
     "A": "farmlandRate", "B": "grasslandRate", "C": "forestRate forestPrice", "E": "courtyardRate", "F": "buildingPlotRate",
@@ -54,7 +55,7 @@ COMMAND_RULES = {
             ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
             ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month")],
     "dph": [("CzLaw.Dph.Registrace.", "Registration.starts crossings immediateLimit turnoverLimit")],
-    "nemovitosti": [(PROPERTY, "gross settle localFactor inflation total")],
+    "nemovitosti": [(PROPERTY, "gross settle localFactor inflation officeTax"), (PROPERTY_FILING, "filing payments singleLimit collectedFrom")],
     "terminy": [(DEADLINES, "Deadline.of holidays isWorkingDay lastDay monthsAfter")],
     "pausalni-zaloha": [(FLAT, "monthlyByYear flatAdvance taxAdvance"), (HEALTH, "flatAdvance flatBase ratePct advanceParts"),
                         (PENSION, "flatAdvance flatMonthlyBase advanceFor ratePct")],
@@ -280,10 +281,10 @@ def annual_input(case):
     return data
 
 
-def property_rules(data, sheets):
+def property_rules(data, result):
     """Pravidla dane z nemovitych veci, ktera se na listech opravdu uplatnila."""
-    rules = set()
-    for sheet in sheets:
+    rules = {"shareMinimum"} if any(office["nejnizsiDan"] for office in result["kraje"]) else set()
+    for sheet in result["listy"]:
         rows = sheet["radky"]
         rules.update(PROPERTY_RATES[sheet["pismeno"]].split())
         if "226" in rows:
@@ -301,7 +302,8 @@ def property_rules(data, sheets):
             rules.update(["buildingSheet", "buildingArea"] + (["houseBusinessRate"] if "319" in rows else []))
     if any("zastaveno" in x for x in data.get("pozemky", [])):
         rules.add("taxableArea")
-    return names([(PROPERTY, " ".join(rules))])
+    submitted = any(office["podani"] for office in result["kraje"])
+    return names([(PROPERTY, " ".join(rules)), (PROPERTY_FILING, "filingDay" if submitted else "")])
 
 
 def evaluate(command, cases):
@@ -407,7 +409,7 @@ def evaluate(command, cases):
             if "eetOff" in data:
                 declared |= names(SURCHARGE_RULES)
         if command == "nemovitosti":
-            declared |= property_rules(data, json.loads(output, parse_float=form_number)["listy"])
+            declared |= property_rules(data, json.loads(output, parse_float=form_number))
         if command == "dph" and '"vyrovnani"' in output:
             declared |= names([("CzLaw.Dph.Majetek.", "levelled levelling")])
         if command == "dph" and '"neuhrazeno"' in output:

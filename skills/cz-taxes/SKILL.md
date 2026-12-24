@@ -88,7 +88,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   zahraniční firmy nebo prodává do zahraničí. Služba koupená v zahraničí není nákup s nulovou daní, ani u neplátce.
 - U [daně z nemovitých věcí](../../doc/nemovitosti.md) počítej přes `./berne nemovitosti CESTA.md --json`. Zjisti stav
   k 1. lednu, výměry z listu vlastnictví, podíl a důvod osvobození. Koeficienty obce neodhaduj, uživatel je najde ve
-  vyhledávači Finanční správy.
+  vyhledávači Finanční správy. Zeptej se i na koupě, prodeje a úpravy od posledního přiznání. Bez pole `zmena` model
+  předpokládá, že poslední přiznání platí.
 - U [daně firmy](../../doc/dppo.md) použij `model/.lake/build/bin/berne-model dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).

@@ -10,7 +10,7 @@ from scenario_values import KEY
 
 # Pole varianty s evidenci a jeji tabulky. Evidence ma vlastni prikaz stejneho jmena.
 TABLES = {"dph": tuple(name for name in COLUMNS if name not in PARENTS and name not in BROKER_TABLES),
-          "nemovitosti": ("uzemi", "pozemky", "stavby", "jednotky")}
+          "nemovitosti": ("uzemi", "pozemky", "stavby", "jednotky", "prodane")}
 LABELS = {"dph": "evidence DPH", "nemovitosti": "evidence nemovitostí"}
 # Tabulky, jejichz radky maji pole id.
 IDENTIFIED = {"prodeje", "nakupy", "opravy", *TABLES["nemovitosti"]}

@@ -1,13 +1,12 @@
-# [backlog_dnv_priznani] Změny mezi roky, přiznání a splátky daně z nemovitých věcí
+# [backlog_dnv_priznani] Daň z nemovitých věcí ve více letech a v kalendáři plateb
 
-K výsledku za jednotlivé správce daně přidat srovnání let a rozhodnutí o podání podle
-[§ 13a až § 15 zákona č. 338/1992 Sb.](https://e-sbirka.gov.cz/sb/1992/338). Využít [výpočet lhůt](../model/CzLaw/DanovyRad/Deadlines/) a [přenosy mezi roky](../tools/years.py).
+[Evidence nemovitostí](../doc/nemovitosti.md#přiznání-a-platby) určí podání a splátky pro jeden rok z označených změn.
+Zbývá navázat roky na sebe a promítnout platby do [kalendáře](../doc/nastroje.md#platební-kalendář).
 
-- Rozlišit koupi, prodej části majetku i poslední nemovitosti, změnu využití a samotnou změnu koeficientu. Vyhodnotit
-  přiznání, možnost dílčího podání, oznámení a příslušné lhůty.
-- Určit částku k úhradě, rozdělení do splátek a splatnost včetně zvláštních případů. V kalendáři rozlišit vznik
-  povinnosti a skutečnou platbu.
-- Připravit víceletý scénář domácnosti s bytem, garáží a pozemkem ve dvou krajích. Porovnat přiznání s EPO a termíny s
-  [Finanční správou](https://financnisprava.gov.cz/cs/dane/dane/dan-z-nemovitych-veci/danove-priznani/termin-podani-danoveho-priznani).
-- Pro rok 2026 u jediného vlastníka porovnat stanovenou daň 49 a 50 Kč u téhož správce. Na částkách 5 000 a 5 001 Kč
-  ověřit počet splátek, jejich součet a posun nedělního termínu 31. května.
+- Porovnat dvě po sobě jdoucí evidence a změny odvodit bez pole `zmena`. Změnu koeficientu, sazby a ceny půdy odlišit od
+  okolností, které přiznání vyžadují.
+- Do kalendáře převzít lhůty pro podání i splátky za jednotlivé kraje a odlišit vznik povinnosti od skutečné platby.
+- Rozdělit daň, když se pozdější zápis vkladu týká jen části nemovitostí u jednoho úřadu (§ 13a odst. 11 a § 15 odst.
+  5).
+- Doplnit úmrtí poplatníka a doměření podle § 13a odst. 3 a § 16.
+- Připravit víceletý scénář domácnosti s nemovitostmi ve dvou krajích.
