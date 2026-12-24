@@ -1571,5 +1571,126 @@ class PartialDeductionTests(StatementCase):
                 payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[bought])
 
 
+def stock(name="zasoby", day="2025-11-10", base=100000, left=None, **fields):
+    """Nakup neplatce, ktery ma ke dni registrace cely nebo zcasti v obchodnim majetku."""
+    return {"id": name, "datum": day, "doruceno": day, "sazba": 21, "zaklad": base, "dan": base * 21 // 100, "ucel": "plny",
+            "zbyvaKRegistraci": base if left is None else left, **fields}
+
+
+class RegistrationTests(StatementCase):
+    """§ 79: odpocet z nakupu pred vznikem platcovstvi."""
+
+    def opened(self, *purchases, start="2026-03-01", **fields):
+        return vat(**{"rok": int(start[:4]), "platceOd": start, "nakupy": list(purchases), **fields})
+
+    def claimed(self, *purchases, **fields):
+        return [entry["registrace"]["odpocet"] for entry in self.opened(*purchases, **fields)["nakupy"]]
+
+    def test_first_return(self):
+        """Zasoby celou dani, majetek za zbyvajici roky. Vse na radku 45 prvniho priznani, do hlaseni nic."""
+        result = self.opened(stock(left=50000), stock("stroj", majetek=True),
+                             stock("dum", majetek=True, nemovitost=True), stock("letos", "2026-01-15", majetek=True))
+        self.assertEqual([x["registrace"]["odpocet"] for x in result["nakupy"]], [10500, 16800, 18900, 21000])
+        self.assertEqual([(x["registrace"].get("zbyvaLet"), x["registrace"].get("lhutaLet")) for x in result["nakupy"]],
+                         [(None, None), (4, 5), (9, 10), (5, 5)])
+        self.assertEqual(forms(result), {"2026-03-31": {45: {"dan": 67200}}})
+        first = result["priznani"][0]
+        self.assertEqual((first["odpocet"], first["nadmernyOdpocet"], first["radky"]["46"]), (67200, 67200, 67200))
+        self.assertNotIn("kontrolniHlaseni", result)
+        self.assertEqual({x["stav"] for x in result["nakupy"]}, {"priRegistraci"})
+
+    def test_twelve_months(self):
+        """Prvni den obdobi patri do dvanacti mesicu, den registrace uz je bezny nakup."""
+        start = "2026-05-01"
+        self.assertEqual(self.claimed(stock(day="2025-05-01"), stock("b", "2025-04-30"), stock("c", "2026-04-30"), start=start),
+                         [21000, 0, 21000])
+        old = self.opened(stock(day="2025-04-30"), start=start)["nakupy"][0]
+        self.assertEqual((old["stav"], old["vydaj"]), ("bezNaroku", 121000))
+        self.assertEqual(old["registrace"], {"datum": start, "zbyva": 100000, "odpocet": 0, "duvod": "Nákup je starší než 12 měsíců"})
+        with self.assertRaisesRegex(ValueError, "zbyvaKRegistraci: nákup následuje po registraci"):
+            self.opened(stock(day=start), start=start)
+
+    def test_unfinished_asset(self):
+        """§ 79 odst. 2: casti majetku do 60 mesicu. Uvedeni do uzivani az po registraci staci od roku 2025."""
+        def part(day, used, start, **fields):
+            return self.claimed(stock(day=day, majetek=True, uvedenoDoUzivani=used, **fields), start=start,
+                                **({"obrat2023": []} if start < "2025" else {}))[0]
+        self.assertEqual(part("2023-02-10", "2026-02-20", "2026-03-01"), 21000)
+        self.assertEqual(part("2023-02-10", "2025-06-20", "2026-03-01"), 16800)
+        self.assertEqual(part("2023-02-10", "2025-02-20", "2026-03-01"), 0)
+        self.assertEqual(part("2021-02-28", "2026-01-20", "2026-03-01"), 0)
+        self.assertEqual(part("2021-03-01", "2026-01-20", "2026-03-01"), 21000)
+        self.assertEqual(part("2023-02-10", "2026-09-20", "2026-03-01", nemovitost=True), 21000)
+        self.assertEqual(part("2022-02-10", "2024-09-20", "2024-03-01"), 0)
+        self.assertEqual(part("2022-02-10", "2024-02-20", "2024-03-01"), 21000)
+        reasons = [x["registrace"]["duvod"] for x in self.opened(
+            stock(day="2023-02-10", majetek=True), stock("stary", "2021-02-28", majetek=True))["nakupy"]]
+        self.assertEqual(reasons, ["Nákup je starší než 12 měsíců a majetek nezačal sloužit v posledních 12 měsících před registrací",
+                                   "Nákup je starší než 60 měsíců"])
+
+    def test_document(self):
+        """Doklad musi dojit do konce prvniho obdobi, jindy uz odpocet uplatnit nejde."""
+        self.assertEqual(self.claimed(stock(doruceno="2026-03-31"), stock("b", doruceno="2026-04-01")), [21000, 0])
+        self.assertEqual(self.claimed(without(stock(), "doruceno")), [0])
+
+    def test_partial_use(self):
+        """Pomer i koeficient plati take pri registraci, vyporadani ji zahrne."""
+        result = self.opened(stock(majetek=True, pomer=80, ucel="kraceny"), zalohovyKoeficient=50,
+                             prodeje=[sale("dan", "2026-04-10", 100000), exempt("byt", "2026-04-15", 300000)])
+        self.assertEqual(result["nakupy"][0]["registrace"]["odpocet"], 13440)
+        rows = forms(result)
+        self.assertEqual(rows["2026-03-31"][45], {"dan": 0, "kraceny": 13440})
+        self.assertEqual(result["priznani"][0]["radky"]["52"], {"kraceny": 13440, "koeficient": 50, "odpocet": 6720})
+        self.assertEqual(result["priznani"][-1]["radky"]["53"], {"koeficient": 25, "zmena": -3360})
+        self.assertEqual(result["nakupy"][0]["kraceni"]["odpocet"], 3360)
+        self.assertEqual(result["penize"]["porizovaciCena"], -3360)
+
+    def test_costs(self):
+        """Loni stal nakup 121 000 Kc. Odpocet snizi vydaje az v roce registrace a dalsi rok uz nic nemeni."""
+        paid = stock(zaplaceno="2025-11-20")
+        def flow(year, **fields):
+            return vat(rok=year, platceOd="2026-03-01", nakupy=[paid], **fields)["penize"]
+        self.assertEqual([(flow(y)["vydaje"], flow(y)["naklady"]) for y in (2025, 2026, 2027)],
+                         [(121000, 121000), (-21000, -21000), (0, 0)])
+        late = vat(rok=2026, platceOd="2026-03-01", nakupy=[stock(day="2026-01-10", zaplaceno="2026-01-10")])
+        self.assertEqual((late["penize"]["vydaje"], late["nakupy"][0]["vydaj"]), (100000, 100000))
+        # Faktura zaplacena az po roce registrace je vydajem bez odectene dane.
+        later = dict(rok=2027, platceOd="2026-03-01", nakupy=[stock(zaplaceno="2027-01-05")])
+        self.assertEqual(vat(**later)["penize"]["vydaje"], 100000)
+        self.assertEqual(vat(**{**later, "rok": 2026})["penize"]["vydaje"], 0)
+
+    def test_workshop_example(self):
+        """Tabulka v prikladu truhlare: odpocet z kazdeho nakupu pri registraci v breznu a v cervenci."""
+        path = ROOT / "examples/scenare/dph-registrace.md"
+        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        rows = [[x["registrace"]["odpocet"] for x in v["nakupy"]] for v in found]
+        self.assertEqual(rows, [[8400, 50400, 37800], [0, 0, 37800]])
+        totals = [v["priznani"][0]["radky"]["45"]["dan"] for v in found]
+        self.assertEqual(totals, [sum(row) for row in rows])
+        text = path.read_text()
+        for value in [*rows[0], *totals, totals[0] - totals[1]]:
+            self.assertIn(f"{value:,} Kč".replace(",", " "), text)
+
+    def test_never_registered(self):
+        """Kdo se platcem nestal, plati nakup vcetne dane a na zadani se nic nemeni."""
+        result = vat(nakupy=[stock(day="2026-01-10")])
+        self.assertEqual((result["nakupy"][0]["stav"], result["nakupy"][0]["vydaj"]), ("bezNaroku", 121000))
+        self.assertNotIn("registrace", result["nakupy"][0])
+
+    def test_inputs(self):
+        for bad, message in (
+                (stock(left=100001), "zbytek převyšuje základ"),
+                (stock(uplatneni=[claim("2026-03-31", 21000)]), "patří celý do prvního přiznání"),
+                (stock(skutecnyPomer=50), "patří celý do prvního přiznání"),
+                (stock(nemovitost=True), "majetek = ano"),
+                (stock(majetek=True, uvedenoDoUzivani="2025-11-09"), "předchází nákupu"),
+                (without(stock(majetek=True, uvedenoDoUzivani="2025-12-09"), "zbyvaKRegistraci"), "doplňte zbyvaKRegistraci"),
+                (service(datum="2025-11-10", zbyvaKRegistraci=1), "daň účtoval dodavatel")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.opened(bad)
+        with self.assertRaisesRegex(ValueError, "odpočtu uplatněného při registraci"):
+            self.opened(stock(), opravy=[correction("d", "sleva", puvodni="zasoby")])
+
+
 if __name__ == "__main__":
     unittest.main()

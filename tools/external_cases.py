@@ -308,7 +308,11 @@ def evaluate(command, cases):
             foreign = [x for x in data.get("nakupy", []) if x.get("dodavatel", "tuzemsky") != "tuzemsky"]
             transferred = [x for x in data.get("prodeje", []) + data.get("nakupy", []) if "preneseni" in x]
             assumed = [x for x in data.get("nakupy", []) if x in transferred and not x.get("dan")]
-            domestic = [x for x in data.get("nakupy", []) if x not in foreign + assumed]
+            opened = [x for x in data.get("nakupy", []) if "zbyvaKRegistraci" in x]
+            domestic = [x for x in data.get("nakupy", []) if x not in foreign + assumed + opened]
+            if opened:
+                declared |= names([("CzLaw.Dph.Majetek.", "eligible within recentMonths opening" +
+                                    (" remaining span movableYears" if any(x.get("majetek") for x in opened) else ""))])
             if data.get("nakupy"):
                 rules += " entitlement"
             if domestic:

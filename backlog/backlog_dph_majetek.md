@@ -1,13 +1,13 @@
-# [backlog_dph_majetek] Změny odpočtu u majetku a při registraci či jejím zrušení
+# [backlog_dph_majetek] Změny odpočtu u majetku a při zrušení registrace
 
 Evidence samotné faktury nestačí při změně užívání majetku. Vést u položky původní odpočet, způsob využití, rok pořízení
 a historii oprav podle [§ 77 až § 79e](../sources/esbirka/sb-2004-235/2026-01-01.md#-77).
 
 - Rozlišit vyrovnání odpočtu, víceletou úpravu a jednorázovou změnu při prodeji. Zohlednit odlišnosti nemovitých věcí a
   limit u vybraného osobního automobilu.
-- Při vzniku a zrušení registrace vyhodnotit zásoby i dlouhodobý majetek k rozhodnému dni. Vysvětlit zahrnutí do prvního
-  nebo posledního přiznání.
-- Ověřit nákup před registrací, střídání využití ve dvou letech, prodej v posledním sledovaném roce a po něm. Při
+- Navázat na [odpočet při registraci](../doc/dph.md#nákupy-před-registrací) a při zrušení registrace vyhodnotit zásoby
+  i dlouhodobý majetek k rozhodnému dni. Vysvětlit zahrnutí do posledního přiznání.
+- Ověřit střídání využití ve dvou letech, prodej v posledním sledovaném roce a po něm. Při
   nezměněném plném využití bez jiné rozhodné události musí další úprava vyjít nulová.
 - Navázat na [částečný odpočet](../doc/dph.md#krácený-a-poměrný-odpočet) v roce pořízení. Doplnit vypořádání při zrušení
   registrace, zálohový koeficient změněný během roku a opravu odpočtu, kterou plátce zjistí až po vypořádání

@@ -763,31 +763,124 @@
     },
     {
       "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 7",
-      "cil": "§ 79 odst. 1",
+      "misto": "§ 78 odst. 3",
+      "cil": "§ 4 odst. 4 písm. c) bod 4",
       "od": "2025-01-01",
-      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
+      "duvod": "Zda jde o technické zhodnocení stavby, určuje vstup v poli nemovitost."
     },
     {
       "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 7",
-      "cil": "§ 79 odst. 2",
-      "od": "2025-01-01",
-      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
+      "misto": "§ 78 odst. 3",
+      "cil": "§ 4 odst. 4 písm. d) bod 4",
+      "od": "2021-01-01",
+      "do": "2024-01-01",
+      "duvod": "Zda jde o technické zhodnocení stavby, určuje vstup v poli nemovitost."
     },
     {
       "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 7",
-      "cil": "§ 79 odst. 3",
+      "misto": "§ 78a odst. 1",
+      "cil": "§ 4 odst. 4 písm. c) bod 4",
       "od": "2025-01-01",
-      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
+      "duvod": "Zda jde o technické zhodnocení stavby, určuje vstup v poli nemovitost."
     },
     {
       "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 7",
-      "cil": "§ 79 odst. 4",
+      "misto": "§ 78a odst. 1",
+      "cil": "§ 4 odst. 4 písm. d) bod 4",
+      "od": "2021-01-01",
+      "do": "2024-01-01",
+      "duvod": "Zda jde o technické zhodnocení stavby, určuje vstup v poli nemovitost."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 78d odst. 2",
+      "cil": "§ 78a odst. 4",
+      "duvod": "Úpravu odpočtu v letech po pořízení a při prodeji model nepočítá. Z odstavce 2 používáme jen počet zbývajících let."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 78d odst. 2",
+      "cil": "§ 78d odst. 1",
+      "duvod": "Úpravu odpočtu v letech po pořízení a při prodeji model nepočítá. Z odstavce 2 používáme jen počet zbývajících let."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 5",
+      "cil": "§ 74a",
+      "do": "2024-01-01",
+      "duvod": "Opravy po zrušení registrace jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 5",
+      "cil": "§ 77",
+      "do": "2024-01-01",
+      "duvod": "Vyrovnání odpočtu při jiném použití nespotřebovaných nákupů model nepočítá."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 5",
+      "cil": "§ 77a",
+      "od": "2024-01-01",
+      "do": "2024-01-01",
+      "duvod": "Limit odpočtu u vybraného osobního automobilu model nepočítá."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 5",
+      "cil": "§ 78b",
+      "do": "2024-01-01",
+      "duvod": "Každý doklad k majetku vznikajícímu postupně se počítá zvlášť, součet daně není potřeba."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 5",
+      "cil": "§ 78c",
+      "do": "2024-01-01",
+      "duvod": "Majetek nabytý se závodem, přeměnou, děděním nebo privatizací je mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 6",
+      "cil": "§ 74a",
       "od": "2025-01-01",
-      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
+      "duvod": "Opravy po zrušení registrace jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 6",
+      "cil": "§ 74b",
+      "od": "2025-01-01",
+      "duvod": "Snížení odpočtu z neuhrazených závazků model nepočítá."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 6",
+      "cil": "§ 77",
+      "od": "2025-01-01",
+      "duvod": "Vyrovnání odpočtu při jiném použití nespotřebovaných nákupů model nepočítá."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 6",
+      "cil": "§ 77a",
+      "od": "2025-01-01",
+      "do": "2026-01-01",
+      "duvod": "Limit odpočtu u vybraného osobního automobilu model nepočítá."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 6",
+      "cil": "§ 78b",
+      "od": "2025-01-01",
+      "duvod": "Každý doklad k majetku vznikajícímu postupně se počítá zvlášť, součet daně není potřeba."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 6",
+      "cil": "§ 78c",
+      "od": "2025-01-01",
+      "duvod": "Majetek nabytý se závodem, přeměnou, děděním nebo privatizací je mimo model."
     }
   ],
   "presunute": [
@@ -933,6 +1026,24 @@
       "od": "2025-01-01",
       "do": "2024-07-01",
       "duvod": "Konečná sazba je pro obě skupiny stejná, pro práci 4. kategorie platí od roku 2028. Věty se liší rokem a odkazem na písmeno."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 1 písm. a)",
+      "cil": "§ 79 odst. 2 písm. a)",
+      "deklarace": "CzLaw.Dph.Majetek.recentMonths",
+      "od": "2025-01-01",
+      "do": "2024-01-01",
+      "duvod": "Každá lhůta má vlastní deklaraci a tu v novém znění dokládá její ustanovení. Úvodní slova obou písmen se shodují."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 2 písm. a)",
+      "cil": "§ 79 odst. 1 písm. a)",
+      "deklarace": "CzLaw.Dph.Majetek.constructionMonths",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Každá lhůta má vlastní deklaraci a tu v novém znění dokládá její ustanovení. Úvodní slova obou písmen se shodují."
     }
   ],
   "zmenene": [
@@ -1182,6 +1293,13 @@
       "od": "2024-01-01",
       "do": "2025-01-01",
       "duvod": "Od roku 2025 zákon výslovně zahrnuje i plnění v režimu pro malé podniky. Citujeme obě podoby."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 2 písm. b)",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 stačí i uvedení do užívání po registraci. Obě podoby citujeme a rozlišuje je `eligible`."
     }
   ]
 }

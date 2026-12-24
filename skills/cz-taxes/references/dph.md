@@ -31,6 +31,13 @@ Má-li plátce i osvobozené prodeje, například nájem bytů nebo ordinací, z
 slouží, a zvol `ucel` podle [návodu](../../../doc/dph.md#krácený-a-poměrný-odpočet). U věcí užívaných i soukromě zjisti podíl a z čeho vychází. Zeptej se na loňský
 vypořádací koeficient, sám ho neodhaduj. Uživateli řekni, že prosincové přiznání odpočet srovná.
 
+## Nákupy před registrací
+
+Kdo se stává plátcem, může odečíst i daň ze zásob a majetku, které už má. Zeptej se na nákupy za posledních dvanáct
+měsíců, co z nich ke dni registrace zbývá, a u majetku, kdy začal sloužit. Doplň pole podle
+[návodu](../../../doc/dph.md#nákupy-před-registrací). Uživateli řekni, že odpočet uplatní jen v prvním přiznání, a pokud
+den registrace volí, porovnej víc možností.
+
 ## Stavební práce a přenesení daňové povinnosti
 
 U stavebních prací, odpadu, kovů, plodin, telefonů, počítačů a prodeje nemovité věci mezi plátci se zeptej, zda je

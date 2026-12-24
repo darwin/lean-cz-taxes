@@ -639,7 +639,7 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Mimo model zůstává
-  omezení vybraných vozidel, změny nároku při registraci a neuhrazené pohledávky. Nabídka přiznání
+  omezení vybraných vozidel a neuhrazené pohledávky. Nabídka přiznání
   pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43 až 46, 50 až 53 a 62 až 65. Nezahrnuje řádek 47 s hodnotou
   pořízeného majetku ani řádek 60 s úpravou odpočtu.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
@@ -687,6 +687,23 @@ Vstupy · [Krácený a poměrný odpočet](dph.md#krácený-a-poměrný-odpočet
   Soukromou část ceny z nákladů nevylučujeme, daň z příjmů ji neuznává.
 - Změny použití majetku po roce pořízení (§ 77 až § 78e) a přechodná pravidla pro majetek vytvořený vlastní činností
   před rokem 2025 nepočítáme.
+
+### Nákupy před registrací
+
+Vstupy · [Nákupy před registrací](dph.md#nákupy-před-registrací) · Roky 2020 až 2027
+
+- Zda byl nákup nebo jeho část ke dni registrace v obchodním majetku, přebíráme ze vstupu. Stejně tak den, kdy majetek
+  mohl začít sloužit.
+- U majetku, který vznikal postupně, počítáme lhůtu od roku uvedení do užívání. U majetku dokončeného až po registraci
+  odečteme celou daň.
+- Počítáme jen nákupy, u kterých daň účtoval tuzemský dodavatel. Mimo model zůstává daň přiznaná identifikovanou osobou,
+  zboží použité k vývozu (§ 79 odst. 3), daň, kterou by šlo získat vrácením (odst. 4 a 8), a přeměna právnické osoby
+  (odst. 5).
+- Doklad, který do konce prvního přiznání nedorazil, odpočet nezaloží. Doměření dodatečným přiznáním neposuzujeme.
+- Vliv odpočtu na daň z příjmů počítáme jako snížení nákladů, výdajů nebo pořizovací ceny v roce registrace. Zákon to
+  výslovně neupravuje. U majetku, který už odpisujete, proto postup ověřte.
+- Limit daně u vybraného osobního automobilu a opravu ceny nákupu, ze kterého jste odpočet uplatnili při registraci,
+  nepočítáme.
 
 ### Služby přes hranice
 

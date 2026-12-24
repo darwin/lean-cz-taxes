@@ -1296,6 +1296,21 @@ varianta "B" z "A"
                      "ř. 53 roční vypořádání 2 100 Kč, koeficient 30 %"):
             self.assertIn(part, text)
 
+    def test_registration_from_csv(self):
+        """Sloupce nakupu pred registraci. Vypis uvede odpocet, zbyvajici roky i duvod, proc narok nevznikl."""
+        (self.root / "nakupy.csv").write_text(
+            "id;datum;doruceno;zaklad;dan;sazba;ucel;majetek;zbyvaKRegistraci;uvedenoDoUzivani;nemovitost\n"
+            "zbozi;10.12.2025;10.12.2025;100 000,00;21 000,00;21;plny;;50 000,00;;\n"
+            "stare;10.12.2024;10.12.2024;1000;210;21;plny;;1000;;\n"
+            "dilna;10.03.2024;10.03.2024;200000;42000;21;plny;ano;200000;01.10.2025;ano\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 01.03.2026\n    dph.nakupy = csv nakupy.csv")
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Nákup zbozi · odpočet při registraci 2026-03-01 10 500 Kč Nákup",
+                     "Nákup stare · odpočet při registraci 2026-03-01 0 Kč. Nákup je starší než 12 měsíců Nákup",
+                     "Nákup dilna · odpočet při registraci 2026-03-01 37 800 Kč, zbývá 9 z 10 let",
+                     "ř. 45 dilna registrace"):
+            self.assertIn(part, text)
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

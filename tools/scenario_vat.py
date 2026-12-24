@@ -155,7 +155,7 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + reduction_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + opening_lines(vat) + reduction_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
 def reduced_row(number, row):
@@ -178,6 +178,17 @@ def reduction_lines(vat):
         if (share := entry.get("pomer")) and share["skutecny"] is not None:
             lines.append(f"Nákup {entry['id']} · poměr {share['uplatneny']} %, skutečný {share['skutecny']} %, "
                          f"oprava odpočtu {display(share['oprava'])} Kč")
+    return lines
+
+
+def opening_lines(vat):
+    """Odpocet z nakupu pred registraci a duvod, proc nevznikl."""
+    lines = []
+    for entry in vat["nakupy"]:
+        if opened := entry.get("registrace"):
+            years = f", zbývá {opened['zbyvaLet']} z {opened['lhutaLet']} let" if "zbyvaLet" in opened else ""
+            lines.append(f"Nákup {entry['id']} · odpočet při registraci {opened['datum']} {display(opened['odpocet'])} Kč{years}" +
+                         (f". {opened['duvod']}" if opened["duvod"] else ""))
     return lines
 
 

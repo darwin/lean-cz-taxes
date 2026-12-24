@@ -59,6 +59,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0045 | 2026-12-24 | [Kontrolní hlášení z evidence DPH](0045-2026-12-24-kontrolni-hlaseni.md) |
 | 0046 | 2026-12-24 | [Přenesení daňové povinnosti z podkladů obou stran](0046-2026-12-24-preneseni-danove-povinnosti.md) |
 | 0047 | 2026-12-24 | [Částečný odpočet DPH ve dvou krocích a roční vypořádání](0047-2026-12-24-castecny-odpocet.md) |
+| 0048 | 2026-12-24 | [Odpočet z nákupů před registrací k DPH](0048-2026-12-24-odpocet-pri-registraci.md) |
 
 ## Kdy zapsat rozhodnutí
 

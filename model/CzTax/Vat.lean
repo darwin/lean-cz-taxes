@@ -40,7 +40,7 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let settled (f : Period) :=
     ((payments.filter (f.contains ·.period)).foldl (fun acc t => firstDate acc (some t.date)) none).any during
   let own (dues : List (Period × Rat)) := ((dues.filter (settled ·.1)).map (·.2)).sum
-  let cost (p : Purchase) := p.cost year k
+  let cost (p : Purchase) := p.charged year k
   -- Dan, kterou prijemce po kraceni neodecte.
   let kept (p : Purchase) := p.reducible.map fun (f, x) => (f, cents (x * (100 - p.coefficient year k) / 100))
   let corrected (ps : List Purchase) := (ps.map (·.correction k)).sum

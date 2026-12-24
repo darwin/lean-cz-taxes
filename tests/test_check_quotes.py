@@ -79,6 +79,12 @@ class StatedValuesTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "flatCraftCap.*600000"):
                 check_quotes.main()
 
+    def test_periods_in_months_and_years(self):
+        """Delka lhuty je hodnota, obecna zminka o letech ne."""
+        self.assertEqual(stated_values("v období zahrnujícím 60 po sobě jdoucích měsíců"), {60})
+        self.assertEqual(stated_values("Lhůta činí 5 let a počíná běžet"), {5})
+        self.assertEqual(stated_values("lhůta se prodlužuje na 10 let"), {10})
+
     def test_references_are_not_values(self):
         for text in ("příjem podle § 6 nebo 7", "se použijí § 15 odst. 3 a 4", "let 2022 až 2026",
                      "bodů 1, 2, 7, 10, 17", "přesáhne dobu 3 let"):

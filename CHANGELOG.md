@@ -2,6 +2,12 @@
 
 ## 24. prosince 2026
 
+### Odpočet DPH z nákupů před registrací
+
+- Evidence `dph` spočítá novému plátci odpočet ze zásob a dlouhodobého majetku, které měl ke dni registrace, a zařadí ho
+  na řádek 45 prvního přiznání. [Jak nákup zapsat](doc/dph.md#nákupy-před-registrací)
+- Nákup má nová nepovinná pole `zbyvaKRegistraci`, `uvedenoDoUzivani` a `nemovitost`. Dosavadní evidence počítají totéž.
+
 ### Krácený a poměrný odpočet DPH
 
 - Evidence `dph` počítá částečný odpočet u nákupů společných pro zdaněná a osvobozená plnění (`ucel = kraceny`)

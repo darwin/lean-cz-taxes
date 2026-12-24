@@ -1,7 +1,8 @@
 # DPH z dokladů
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
-[Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) ·
+[Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -328,6 +329,42 @@ s nárokem (`sNarokem`) a bez nároku (`bezNaroku`) a částku ročního vypoř�
 odpočet za rok a v `pomer.oprava` opravu odhadu. Neodečtená daň zvyšuje náklad nebo pořizovací cenu.
 
 Výpočet odpovídá [příkladům Finanční správy](../validation/priklady/fs-dph-castecny-odpocet.json), [článkům portálu POHODA](../validation/priklady/pohoda-dph-castecny-odpocet.json) a [formuláři EPO](../validation/formulare/dphdp3.json). [Co výpočet neposuzuje](hranice-modelu.md#krácený-a-poměrný-odpočet)
+
+## Nákupy před registrací
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-registrace.md
+```
+
+Kdo se stane plátcem, odečte i daň z věcí, které koupil dřív a ke dni registrace je má v obchodním majetku (§ 79).
+[Příklad](../examples/scenare/dph-registrace.md) porovnává registraci od března a od července u materiálu, stroje
+a přestavby dílny.
+
+| Co ke dni registrace máte | Jak starý smí být nákup | Kolik daně odečtete |
+| --- | --- | --- |
+| Zásoby, materiál a drobné věci | 12 měsíců | Celou |
+| Dlouhodobý majetek | 12 měsíců | Podíl za roky, které zbývají z pětileté lhůty, u nemovitosti z desetileté |
+| Dlouhodobý majetek vznikající postupně | 60 měsíců, pokud začal sloužit v posledních 12 měsících. Od roku 2025 i po registraci. | Stejný podíl podle roku, kdy začal sloužit |
+
+| Pole nákupu | Hodnota |
+| --- | --- |
+| `zbyvaKRegistraci` | Základ bez daně té části nákupu, kterou máte ke dni registrace. Bez tohoto pole se odpočet nepočítá. |
+| `majetek` | `ano` u dlouhodobého majetku |
+| `nemovitost` | `ano` u stavby, jednotky, jejich technického zhodnocení a pozemku |
+| `uvedenoDoUzivani` | Den, kdy majetek mohl začít sloužit, pokud se liší ode dne nákupu |
+
+- **Celý odpočet** patří do přiznání za období registrace, na řádek 45. Později ho uplatnit nejde, `uplatneni` proto
+  vynechte. Doklad musíte mít do konce tohoto období. Do kontrolního hlášení se odpočet neuvádí.
+- **Rok nákupu** se do lhůty počítá. Ze stroje koupeného loni odečtete čtyři pětiny daně, z letošního všechno.
+- **Částečné použití** vyjádří [`ucel` a `pomer`](#krácený-a-poměrný-odpočet) stejně jako u ostatních nákupů.
+- **Náklady.** Nákup zůstane v ceně včetně daně. Odpočet náklady, výdaje nebo pořizovací cenu sníží až v roce
+  registrace.
+
+Nákup má v `registrace` odpočet, zbývající roky a případně `duvod`, proč nárok nevznikl. Výpočet odpovídá
+[příkladu Finanční správy](../validation/priklady/fs-dph-registrace-2025.json) a
+[článku portálu POHODA](../validation/priklady/pohoda-dph-registrace.json).
+[Co výpočet neposuzuje](hranice-modelu.md#nákupy-před-registrací)
 
 ## Přenesení daňové povinnosti
 

@@ -1,0 +1,43 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, článek Odpočet DPH 12 měsíců zpětně od registrace (2015)",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-12-mesicu-zpetne-od-registrace/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "45": {"nazev": "První přiznání, řádek 45", "model": "priznani[0].radky.45.dan"}
+  },
+  "priklady": [
+    {
+      "nazev": "Polovina zboží na skladě",
+      "popis": "Článek uvádí nákup za 200 000 Kč, daň 42 000 Kč, zásobu za 100 000 Kč a den registrace. Den nákupu v lednu je zvolený.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Nárok z nákupů za 12 měsíců před registrací a výpočet podle § 78d odst. 2 se pro tyto případy nezměnily. Dny jsou posunuté o jedenáct let, sazba 21 % je stejná.",
+      "vstup": {"rok": 2026, "platceOd": "2026-02-27", "nakupy": [{"id": "zbozi", "datum": "2026-01-15", "doruceno": "2026-01-15", "sazba": 21, "zaklad": 200000, "dan": 42000, "ucel": "plny", "zbyvaKRegistraci": 100000}]},
+      "hodnoty": {"45": 21000}
+    },
+    {
+      "nazev": "Soustruh z listopadu předchozího roku",
+      "popis": "Článek uvádí cenu 121 000 Kč včetně daně, měsíc nákupu a den registrace. Den nákupu je zvolený.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Nárok z nákupů za 12 měsíců před registrací a výpočet podle § 78d odst. 2 se pro tyto případy nezměnily. Dny jsou posunuté o jedenáct let, sazba 21 % je stejná.",
+      "vstup": {"rok": 2026, "platceOd": "2026-03-01", "nakupy": [{"id": "soustruh", "datum": "2025-11-14", "doruceno": "2025-11-14", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "majetek": true, "zbyvaKRegistraci": 100000}]},
+      "hodnoty": {"45": 16800}
+    },
+    {
+      "nazev": "Osobní automobil užívaný z 80 % pro podnikání",
+      "popis": "Článek uvádí cenu bez daně, daň, měsíc nákupu a podíl použití. Dny nákupu a registrace jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Nárok z nákupů za 12 měsíců před registrací a výpočet podle § 78d odst. 2 se pro tyto případy nezměnily. Dny jsou posunuté o jedenáct let, sazba 21 % je stejná.",
+      "vstup": {"rok": 2026, "platceOd": "2026-03-01", "nakupy": [{"id": "automobil", "datum": "2025-09-14", "doruceno": "2025-09-14", "sazba": 21, "zaklad": 200000, "dan": 42000, "ucel": "plny", "majetek": true, "pomer": 80, "zbyvaKRegistraci": 200000}]},
+      "hodnoty": {"45": 26880}
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import CzTax.Input
-import CzLaw.Dph.Kraceni.Model
+import CzLaw.Dph.Majetek.Model
 
 namespace CzTax.Vat
 
