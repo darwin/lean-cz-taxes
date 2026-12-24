@@ -69,6 +69,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0055 | 2026-12-24 | [Oprava daně z nezaplacených prodejů](0055-2026-12-24-nezaplacene-prodeje.md) |
 | 0056 | 2026-12-24 | [Oprava odpočtu podle opravy u dodavatele](0056-2026-12-24-oprava-odpoctu-podle-dodavatele.md) |
 | 0057 | 2026-12-24 | [Prodej spotřebitelům do EU a režim OSS](0057-2026-12-24-prodej-spotrebitelum-do-eu.md) |
+| 0059 | 2026-12-25 | [Souběžná kontrola](0059-2026-12-25-soubezna-kontrola.md) |
 
 ## Kdy zapsat rozhodnutí
 

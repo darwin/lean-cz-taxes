@@ -21,10 +21,8 @@ rumdl-fmt:
     python3 -BEs tools/check_markdown.py --fmt
 
 # overi Markdown, mistni odkazy, kotvy, prikazy a vysledky prikladu v dokumentaci
-check-docs: rumdl build
-    python3 -BEs tests/test_docs.py
-    python3 -BEs tests/test_grammar.py
-    python3 -BEs tests/test_links.py
+check-docs *args: rumdl build
+    python3 -BEs tools/run_checks.py dokumentace "$@"
 
 # overi webove odkazy, otisky urednich podkladu a historicke revize
 check-links *args:
@@ -72,40 +70,8 @@ bench: build
     python3 -BEs tools/benchmark.py
 
 # overi model, prilozene texty, citace, odkazy mezi ustanovenimi, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
-check: check-docs
-    cd model && lake env lean ../tests/Views.lean
-    cd model && lake env lean ../tests/Proofs.lean
-    python3 -BEs tests/test_proofs.py
-    python3 -BEs tools/source_manifest.py verify
-    python3 -BEs tools/check_quotes.py
-    python3 -BEs tests/test_check_quotes.py
-    python3 -BEs tools/check_references.py
-    python3 -BEs tests/test_check_references.py
-    python3 -BEs tests/test_esel_extract.py
-    python3 -BEs tools/findings.py
-    python3 -I tests/test_cli.py
-    python3 -BEs tests/test_settlement.py
-    python3 -BEs tests/test_premium_discounts.py
-    python3 -BEs tests/test_hazardous_work.py
-    python3 -BEs tests/test_remittances.py
-    python3 -BEs tests/test_accident_insurance.py
-    python3 -BEs tests/test_business.py
-    python3 -BEs tests/test_linked.py
-    python3 -BEs tests/test_vat.py
-    python3 -BEs tests/test_property.py
-    python3 -BEs tests/test_broker.py
-    python3 -BEs tests/test_views.py
-    python3 -BEs tests/test_names.py
-    python3 -BEs tests/test_scenarios.py
-    python3 -BEs tests/test_epo.py
-    python3 -BEs tests/test_terminal.py
-    python3 -BEs tests/test_presentation.py
-    python3 -BEs tests/test_environment.py
-    python3 -BEs tests/test_aliases.py
-    python3 -BEs tests/test_planning.py
-    python3 -BEs tests/test_e2e.py
-    python3 -BEs tests/test_external_cases.py
-    python3 -BEs tools/external_cases.py
+check *args: rumdl build
+    python3 -BEs tools/run_checks.py vse "$@"
 
 # stahne a overi vsechny exporty vydani v manifestu
 fetch:

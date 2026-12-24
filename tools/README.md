@@ -54,6 +54,7 @@ Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardn
 ## Jak změnu ověřit
 
 Příkazy pro jednotlivé fáze práce uvádí [Kontrola při vývoji](../doc/vyvoj.md#kontrola-při-vývoji).
+Kroky úplné kontroly spouští souběžně [run_checks.py](run_checks.py).
 [Přehled testů](../tests/README.md) ukazuje, které sady ověřují jednotlivé nástroje a jak je spustit samostatně.
 [Kontrola Markdownu](../doc/vyvoj.md#kontrola-markdownu) používá [check_markdown.py](check_markdown.py) i bez sestaveného modelu.
 Rychlost příkazů na syntetických datech změří `just bench` pomocí [benchmark.py](benchmark.py).

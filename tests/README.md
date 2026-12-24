@@ -5,7 +5,8 @@
 
 Z kořene projektu spusťte `just check-fast` pro rychlou kontrolu nebo `just check` pro všechny místní testy
 včetně sestavení modelu, kontroly citací a porovnání s vnějšími případy.
-[Přesné příkazy](../justfile) používá i [CI](../.github/workflows/check.yml).
+[Stejný seznam kroků](../tools/run_checks.py) používá i [CI](../.github/workflows/check.yml). Novou sadu do něj doplňte,
+jinak kontrola selže.
 
 Po `./berne sestav` můžete spustit jednu sadu nebo jediný test.
 
@@ -27,6 +28,7 @@ python3 -I tests/test_cli.py
 | Rozhraní | [Shoda českých a anglických názvů](test_aliases.py), [instalace, přenos modelu, soukromý plán a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
 | Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py), [odkazy mezi ustanoveními](test_check_references.py) a [vnější případy](test_external_cases.py) |
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py), [přehled příkazů](command_reference.py) a [gramatika a katalog polí](test_grammar.py) |
+| Spouštění kontrol | [Úplnost seznamu a rozdělených sad, hlášení selhání](test_run_checks.py) |
 | Web | [Kontrola odkazů a otisků](check_links.py) a [testy odpovědí serveru bez sítě](test_links.py) |
 | Prohlížeč | [Ovládání a tisk HTML zpráv](test_report.py) |
 

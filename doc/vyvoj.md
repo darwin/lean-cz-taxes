@@ -130,6 +130,11 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů, sestavení výstupu a jeho velikost v bajtech.
   Zvlášť měří plný doklad a souhrn pro OSVČ i společníka. Výstupy zůstávají jen v paměti.
 
+Kroky `just check` i `just check-docs` běží souběžně, podle počtu jader nejvýš šest najednou. Dlouhé sady se rozdělí
+na části. Selhání jednoho kroku ostatní nezastaví a všechna shrne závěr výpisu. Postupný běh spustí
+`just check --soubezne 1`. [Seznam kroků](../tools/run_checks.py) používá i CI, důvody uvádí
+[rozhodnutí 0059](rozhodnuti/0059-2026-12-25-soubezna-kontrola.md).
+
 `berne-model --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
 `berne` z nich sestaví stejný doklad jako `berne-model --json`. Při hledání hranic se znovu použije výchozí
 výsledek, další body propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý

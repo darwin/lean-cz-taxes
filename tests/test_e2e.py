@@ -3,8 +3,9 @@
 
 from collections import Counter
 from copy import deepcopy
-from functools import cache
+from functools import cache, partialmethod
 from hashlib import sha256
+import re
 import unittest
 
 from e2e_index import CRITERIA, E2E, RATINGS, VISITS, assignments, description, rating, read_json, render
@@ -20,6 +21,9 @@ from source_batch import manifest
 
 # Snimky pred rozsirenim na rok 2024. Na nove zaznamy stejneho zadani zmeny neaplikujeme.
 MANIFEST_2025_2027 = "c611a239bc41749d876acd04abb1fd421600b0c3c073083ab3ffdebc60584685"
+
+
+RECORDS = sorted((E2E / "vysledky").glob("*/*/beh.json"))
 
 
 def amounts(result):
@@ -227,18 +231,21 @@ class E2ETests(unittest.TestCase):
         self.assertFalse(preserves_history(previous, [dict(first, hodnota=0), added, last]))
         self.assertFalse(preserves_history(previous, [last, added, first]))
 
-    def test_records(self):
-        for path in sorted((E2E / "vysledky").glob("*/*/beh.json")):
-            folder = path.parent
-            case = folder.parent.name
-            with self.subTest(case=case, profile=folder.name):
-                record = read_json(path)
-                text = (folder / "rozhovor.md").read_text(encoding="utf-8")
-                self.assertTrue(text.startswith(f"# {case} · "))
-                self.assertIn(f"](../../../zadani/{case}.md)", text)
-                self.assertIn("](beh.json)", text)
-                self.assertEqual(record["druh"], "rozhovor")
-                self.check_conversation(folder, record, text)
+    def check_record(self, path):
+        folder = path.parent
+        case = folder.parent.name
+        record = read_json(path)
+        text = (folder / "rozhovor.md").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith(f"# {case} · "))
+        self.assertIn(f"](../../../zadani/{case}.md)", text)
+        self.assertIn("](beh.json)", text)
+        self.assertEqual(record["druh"], "rozhovor")
+        self.check_conversation(folder, record, text)
+
+    def test_every_record_has_test(self):
+        methods = [name for name in dir(self) if name.startswith("test_record_")]
+        self.assertTrue(RECORDS)
+        self.assertEqual(len(methods), len(RECORDS))
 
     def check_conversation(self, folder, record, text):
         scores = record["hodnoceni"]
@@ -361,6 +368,12 @@ class E2ETests(unittest.TestCase):
                 if "volbaVykladu" in person:
                     self.assertEqual(person.pop("volbaVykladu"), {"seskupeni": choice})
         return doc.data["varianty"], result["vetve"]
+
+
+# Kazdy zaznam ma vlastni test. Prehrani trva nejdele z cele sady a kontrola ho tak rozdeli mezi vic procesu.
+for record_path in RECORDS:
+    name = re.sub(r"\W", "_", f"test_record_{record_path.parent.parent.name}_{record_path.parent.name}")
+    setattr(E2ETests, name, partialmethod(E2ETests.check_record, record_path))
 
 
 if __name__ == "__main__":
