@@ -639,9 +639,8 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Mimo model zůstává
-  neuhrazené pohledávky. Nabídka přiznání
-  pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43 až 46, 50 až 53 a 62 až 65. Nezahrnuje řádek 47 s hodnotou
-  pořízeného majetku ani řádek 60 s úpravou odpočtu.
+  neuhrazené pohledávky. Nabídka přiznání pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43 až 46, 50 až 53, 60
+  a 62 až 65. Nezahrnuje řádek 47 s hodnotou pořízeného majetku.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -685,8 +684,8 @@ Vstupy · [Krácený a poměrný odpočet](dph.md#krácený-a-poměrný-odpočet
   odpočtem nepočítáme. Změnu ceny osvobozeného prodeje zapište přímo do něj, opravu v pozdějším období nevytvoříme.
 - Neodečtenou daň počítáme do nákladů, výdajů nebo pořizovací ceny už ke dni nákupu podle vypořádacího koeficientu.
   Soukromou část ceny z nákladů nevylučujeme, daň z příjmů ji neuznává.
-- Změny použití majetku po roce pořízení (§ 77 až § 78e) a přechodná pravidla pro majetek vytvořený vlastní činností
-  před rokem 2025 nepočítáme.
+- Přechodná pravidla pro majetek vytvořený vlastní činností před rokem 2025 nepočítáme. Pozdější změny použití mají
+  [vlastní oddíl](#změny-u-majetku).
 
 ### Nákupy před registrací
 
@@ -714,6 +713,23 @@ Vstupy · [Automobil s limitem odpočtu](dph.md#automobil-s-limitem-odpočtu) ·
   ještě v roce 2026, uplatní nejdřív omezený odpočet a zbytek doplní dodatečným přiznáním. To nesestavujeme.
 - Snížení odpočtu u automobilu, který jste koupili jako zboží a později zařadili do majetku (§ 77a), nepočítáme.
   Nepočítáme ani automobil, u kterého daň přiznává kupující.
+
+### Změny u majetku
+
+Vstupy · [Změny u majetku](dph.md#změny-u-majetku) · Roky 2020 až 2027, majetek pořízený od roku 2020
+
+- Použití majetku, důvod vyřazení i to, zda je prodej osvobozený, přebíráme ze vstupu. Soulad s položkou v `prodeje`
+  neověřujeme.
+- Způsob, jak zohlednit změnu během roku (§ 78a odst. 5), zákon neurčuje. Počítáme celé měsíce stejně jako
+  [příklad DAUČ](../validation/priklady/dauc-dph-uprava-odpoctu.json).
+- Zvýšení odpočtu je právo plátce. Kdo změnu zadá, tomu ho započteme.
+- Rok pořízení bereme podle dne nákupu nebo uvedení do užívání. Majetek z více dokladů (§ 78b) počítáme po jednotlivých
+  dokladech, výsledek se může lišit o zaokrouhlení.
+- Majetek, který jste pořídili jako neplátce a při registraci z něj neměli odpočet, neupravujeme. Mimo model je
+  i majetek získaný s obchodním závodem, přeměnou, děděním nebo privatizací (§ 78c).
+- Vyrovnání odpočtu u zboží, zásob a drobného majetku (§ 77) nepočítáme.
+- Vliv na daň z příjmů počítáme jako změnu nákladů nebo výdajů roku, za který úprava patří. Pořizovací cenu ani odpisy
+  neměníme.
 
 ### Služby přes hranice
 

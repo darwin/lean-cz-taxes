@@ -11,7 +11,7 @@ from scenario_values import KEY
 
 TABLES = tuple(name for name in COLUMNS if name not in PARENTS and name not in BROKER_TABLES)
 # Seznamy uvnitr dokladu, ktere lze zapsat pojmenovanymi radky. Rocni casti nemaji vlastni tabulku CSV.
-NESTED = {"prodeje": ("platby", "rocniCasti"), "nakupy": ("platby", "uplatneni", "rocniCasti")}
+NESTED = {"prodeje": ("platby", "rocniCasti"), "nakupy": ("platby", "uplatneni", "vyuziti", "rocniCasti")}
 ROW = re.compile(rf"((?:{KEY}\.)?dph\.({'|'.join(TABLES)}))\.({KEY})(?:\.({KEY})(?:\.({KEY}))?)?")
 
 
@@ -155,15 +155,18 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + opening_lines(vat) + reduction_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
 def reduced_row(number, row):
-    """Radky 51 az 53, ktere nevznikaji z jednotlivych dokladu."""
+    """Radky 51 az 53 a 60, ktere nevznikaji z jednotlivych dokladu."""
     if number == 51:
         return f"mimo koeficient  s nárokem {display(row['sNarokem'])} Kč  bez nároku {display(row['bezNaroku'])} Kč"
     if number == 52:
         return f"krácený odpočet {display(row['odpocet'])} Kč z {display(row['kraceny'])} Kč, koeficient {row['koeficient']} %"
+    if number == 60:
+        parts = ", ".join(f"{x['id']} {display(x['castka'])} Kč" for x in row["majetek"])
+        return f"úprava odpočtu z majetku {display(row['uprava'])} Kč ({parts})"
     return f"roční vypořádání {display(row['zmena'])} Kč, koeficient {row['koeficient']} %"
 
 
@@ -189,6 +192,17 @@ def opening_lines(vat):
             years = f", zbývá {opened['zbyvaLet']} z {opened['lhutaLet']} let" if "zbyvaLet" in opened else ""
             lines.append(f"Nákup {entry['id']} · odpočet při registraci {opened['datum']} {display(opened['odpocet'])} Kč{years}" +
                          (f". {opened['duvod']}" if opened["duvod"] else ""))
+    return lines
+
+
+def adjustment_lines(vat):
+    """Uprava odpoctu pri zmene pouziti, prodeji a ztrate majetku i to, ze letos zadna nevysla."""
+    lines = []
+    for entry in vat["nakupy"]:
+        if change := entry.get("uprava"):
+            whole = "za všechny zbývající roky" if change["jednorazova"] else "za rok"
+            lines.append(f"Nákup {entry['id']} · úprava odpočtu {whole} {display(change['castka'])} Kč, "
+                         f"zbývá {change['zbyvaLet']} z {change['lhutaLet']} let")
     return lines
 
 

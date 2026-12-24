@@ -223,7 +223,7 @@ structure Balance where
 def deductions (rs : List Record) (reduced : Bool) : Int :=
   (inputLines.map fun n => rounded (lineAmount (rs.filter (·.reduced == reduced)) n).tax).sum
 
-/-- § 4 odst. 1, § 72, § 76 odst. 2 a § 101. Rady 46, 52 a 62 az 65. `settled` je vyporadani na radku 53. -/
+/-- § 4 odst. 1, § 72, § 76 odst. 2 a § 101. Rady 46, 52 a 62 az 65. `settled` jsou radky 53 a 60. -/
 def balance (rs : List Record) (coefficient : Int := 100) (settled : Int := 0) : Balance :=
   let output := (outputLines.map fun n => rounded (lineAmount rs n).tax).sum
   let reducible := deductions rs true

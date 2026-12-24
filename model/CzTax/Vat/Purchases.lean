@@ -38,6 +38,35 @@ structure Reduction where
   credit : Rat
   exempt : Rat
 
+/-- K cemu majetek slouzi od daneho dne. -/
+structure Usage where
+  since : PlainDate
+  deductible : Bool
+  reduced : Bool
+  share : Rat
+
+def Usage.indicator (u : Usage) (coefficient : Int) : Rat :=
+  Majetek.indicator u.deductible u.share (if u.reduced then coefficient else 100)
+
+/-- Podklady pro upravu odpoctu v dalsich letech. -/
+structure Asset where
+  immovable : Bool
+  /-- Rok, od ktereho bezi lhuta. -/
+  acquired : Int
+  /-- Rok puvodniho odpoctu, bez naroku rok porizeni. -/
+  claimed : Int
+  /-- Dan na vstupu. -/
+  tax : Rat
+  origin : Usage
+  /-- Zmeny pouziti podle dne. -/
+  changes : List Usage
+  /-- Den prodeje nebo nedolozene ztraty a zda ma plneni narok na odpocet. -/
+  ended : Option (PlainDate × Bool)
+  /-- Vyznamna oprava nemovite veci se upravuje jen pri jejim prodeji. -/
+  repair : Bool
+  /-- Puvodni odpocet platce uplatnil cely. -/
+  complete : Bool
+
 structure Purchase where
   id : String
   date : PlainDate
@@ -74,6 +103,8 @@ structure Purchase where
   reducible : List (Period × Rat) := []
   /-- Rok registrace, za ktery platce odpocet uplatnil podle § 79. -/
   opened : Option Int := none
+  /-- Dlouhodoby majetek nebo vyznamna oprava, u kterych se odpocet dal sleduje. -/
+  asset : Option Asset := none
 
 /-- Koeficient, kterym platce nakup kratil naposledy pred letosnim dorovnanim. Loni pouzity vyporadaci koeficient je letos
 zalohovy, starsi musi uvest vstup.
@@ -88,6 +119,37 @@ def Purchase.needsAdvance (p : Purchase) (year : Int) : Bool := p.reduced && p.c
 /-- § 76 odst. 10: dorovnani odpoctu z minulych let. -/
 def Purchase.alignment (p : Purchase) (final : Int) : Rat :=
   if p.aligns then Kraceni.alignment p.used (p.before.getD 100) final else 0
+
+/-- Uprava odpoctu na radku 60. -/
+structure Adjusted where
+  id : String
+  date : PlainDate
+  tax : Rat
+  details : Json
+
+/-- § 78 az § 78e: uprava za zvoleny rok. V roce prodeje nebo ztraty nahrazuje jednorazova uprava rocni. -/
+def Purchase.adjusted (p : Purchase) (year : Int) (k : Reduction) : Option Adjusted := do
+  let x ← p.asset
+  -- Dorovnani v roce porizeni uz pouzilo letosni koeficient.
+  let first := x.origin.indicator (if p.aligns then k.final else p.coefficient year k)
+  let left := Majetek.remaining x.immovable x.acquired year
+  let result (date : PlainDate) (exact : Rat) (rest : List (String × Json)) : Adjusted :=
+    let tax := cents exact
+    { id := p.id, date, tax, details := Json.mkObj ([("datum", toJson (toString date)), ("castka", money tax),
+        ("puvodniUkazatel", exactNumber first), ("zbyvaLet", toJson left), ("lhutaLet", toJson (Majetek.span x.immovable))] ++ rest) }
+  let ending := x.ended.filter (·.1.year.toInt ≤ year)
+  if let some (date, credit) := ending then
+    guard (date.year.toInt == year && x.claimed ≤ year)
+    let current : Rat := if credit then 100 else 0
+    return result date (Majetek.single x.tax x.immovable first current x.acquired year)
+      [("jednorazova", toJson true), ("ukazatel", exactNumber current)]
+  guard (!x.repair && Majetek.adjustable x.immovable x.acquired x.claimed year)
+  let use (m : Nat) : Usage := (x.changes.filter fun u =>
+    u.since.year.toInt < year || (u.since.year.toInt == year && u.since.month.val.toNat ≤ m)).getLast?.getD x.origin
+  let months := (List.range 12).map fun m => (use (m + 1)).indicator k.final
+  let parts := months.eraseDups.map fun value => (((months.filter (· == value)).length : Int), value)
+  return result (Kraceni.settlementDay year) (Majetek.annual x.tax x.immovable first parts) [("jednorazova", toJson false),
+    ("pouziti", toJson (parts.map fun (n, value) => Json.mkObj [("mesicu", toJson n), ("ukazatel", exactNumber value)]))]
 
 def Purchase.deduction (p : Purchase) (year : Int) (k : Reduction) : Rat :=
   cents (p.entitlement * p.coefficient year k / 100)
@@ -108,11 +170,14 @@ def useKeys := ["pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni"]
 /-- Vybrany osobni automobil s limitem odpoctu. -/
 def carKeys := ["vybranyAutomobil", "drivejsiDanAutomobilu"]
 
+/-- Zivot dlouhodobeho majetku a vyznamne opravy po nakupu. -/
+def assetKeys := ["nemovitost", "uvedenoDoUzivani", "vyuziti", "vyrazeno", "duvodVyrazeni", "hodnotaOpravy"]
+
 /-- Nakup pred registraci. -/
-def openingKeys := ["zbyvaKRegistraci", "uvedenoDoUzivani", "nemovitost"]
+def openingKeys := ["zbyvaKRegistraci"]
 
 def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel",
-  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ openingKeys ++ crossKeys ++ reverseKeys
+  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ assetKeys ++ openingKeys ++ crossKeys ++ reverseKeys
 
 /-- Nakup, u ktereho dan nepriznava dodavatel, pred tim, nez vime, kdo ji priznava za prijemce. -/
 structure Incoming where
@@ -263,8 +328,8 @@ private def revision (r : Regime) (a : InputObj) (use : Use) (capital : Bool) (c
   if use.reduced && capital && year == r.year && last < year && use.coefficient.isNone then
     throw (s!"{a.path}.koeficientUplatneni: chybí vypořádací koeficient roku {last}, kterým jste odpočet krátili. " ++
       "Uplatnili-li jste ho celý, zadejte 100")
-  if use.coefficient.isSome && last ≥ year then
-    throw s!"{a.path}.koeficientUplatneni: pole patří jen k odpočtu uplatněnému před rokem pořízení majetku"
+  if use.coefficient.isSome && last ≥ year && r.year ≤ last then
+    throw s!"{a.path}.koeficientUplatneni: pole patří jen k odpočtu uplatněnému v některém z minulých let"
   let some actual := use.actual | return none
   if year != r.year || !Kraceni.revises capital year use.estimate actual then return none
   if !complete then
@@ -276,11 +341,18 @@ private def revisionRecord (r : Regime) (id : String) (rate : Int) (use : Use) (
   { date := Kraceni.settlementDay r.year, rate, amount, id, source := "opravaPomeru", input := true, scope := .revision
     reduced := use.reduced }
 
+private def readyDay (a : InputObj) (d : PlainDate) : Except String (Option PlainDate) := do
+  let ready ← optionalDate a "uvedenoDoUzivani"
+  if ready.any (day · < day d) then throw s!"{a.path}.uvedenoDoUzivani: den předchází nákupu"
+  return ready
+
 /-- § 79: co z nakupu zbylo v obchodnim majetku ke dni registrace a jaky z toho ma platce odpocet. -/
 structure Opening where
   start : PlainDate
   left : Rat
   tax : Rat
+  /-- Cela dan ze zbyvajici casti nakupu. -/
+  whole : Rat
   /-- Zbyvajici a cela lhuta dlouhodobeho majetku v letech. -/
   years : Option (Int × Int)
   /-- Proc odpocet nevznikl. -/
@@ -288,10 +360,7 @@ structure Opening where
 
 private def openingOf (r : Regime) (start : Option PlainDate) (a : InputObj) (d : PlainDate) (doc used : Option PlainDate)
     (use : Use) (capital : Bool) (base tax : Rat) : Except String (Option Opening) := do
-  if !given a "zbyvaKRegistraci" then
-    forbid a ["nemovitost"] "pole patří k nákupu před registrací, doplňte zbyvaKRegistraci"
-    return none
-  if !capital then forbid a ["uvedenoDoUzivani", "nemovitost"] "pole patří jen k dlouhodobému majetku, doplňte majetek = ano"
+  if !given a "zbyvaKRegistraci" then return none
   forbid a ("uplatneni" :: useKeys.filter (· != "pomer"))
     "odpočet při registraci patří celý do prvního přiznání, pole vynechte. Podíl použití pro podnikání vyjádří pomer"
   let left ← requiredMoney a "zbyvaKRegistraci"
@@ -312,8 +381,64 @@ private def openingOf (r : Regime) (start : Option PlainDate) (a : InputObj) (d 
     else if !doc.any (day · ≤ day filed.finish) then some s!"Doklad nebyl doručen do {filed.finish}, tedy do konce prvního přiznání"
     else none
   let share := if base == 0 then tax else tax * left / base
-  return some { start, left, reason, years := (asset.filter fun _ => reason.isNone).map fun (real, acquired) => (Majetek.remaining real acquired year, Majetek.span real)
+  return some { start, left, reason, whole := share, years := (asset.filter fun _ => reason.isNone).map fun (real, acquired) => (Majetek.remaining real acquired year, Majetek.span real)
                 tax := if reason.isSome then 0 else cents (Majetek.opening (share * use.estimate / 100) asset year) }
+
+/-- Puvodni odpocet a historie pouziti. `tax` je cela dan na vstupu, `claimed` rok puvodniho odpoctu a `complete` rika,
+ze ho platce uplatnil cely. -/
+private def assetOf (r : Regime) (start : Option PlainDate) (a : InputObj) (d : PlainDate) (use : Use) (capital : Bool) (tax used : Rat)
+    (claimed : Option Int) (complete : Bool) : Except String (Option Asset) := do
+  let total ← if given a "hodnotaOpravy" then some <$> requiredMoney a "hodnotaOpravy" else pure none
+  if total.isSome && capital then throw s!"{a.path}.hodnotaOpravy: oprava není dlouhodobý majetek, vynechte majetek"
+  if !capital && total.isNone then
+    forbid a assetKeys "pole patří jen k dlouhodobému majetku, doplňte majetek = ano"
+    return none
+  if total.isSome then forbid a ["nemovitost", "vyuziti"] "oprava nemovité věci se upravuje jen při jejím prodeji, pole vynechte"
+  let ready ← readyDay a d
+  let immovable ← flag a "nemovitost"
+  let acquired := (ready.map (·.year.toInt)).getD (use.year.getD d.year.toInt)
+  let changes ← (← a.entries "vyuziti" ["od", "ucel", "pomer"]).mapM fun x => do
+    let since ← requiredDate x "od"
+    if day since ≤ day d then throw s!"{x.path}.od: změna použití musí následovat po nákupu"
+    let purpose ← code x "ucel" ["plny", "kraceny", "bezNaroku"]
+    if purpose == "bezNaroku" then forbid x ["pomer"] "pole patří jen k použití s nárokem na odpočet"
+    let share : Int ← if given x "pomer" then wholePercent x "pomer" else pure 100
+    return ({ since, deductible := purpose != "bezNaroku", reduced := purpose == "kraceny", share } : Usage)
+  for (x, y) in changes.zip (changes.drop 1) do
+    if day y.since ≤ day x.since then throw s!"{a.path}.vyuziti: změny seřaďte podle dne a každý den uveďte jen jednou"
+  let ended ← match ← optionalDate a "vyrazeno" with
+    | none => forbid a ["duvodVyrazeni"] "doplňte také den vyrazeno"; pure none
+    | some date =>
+      if day date < day d then throw s!"{a.path}.vyrazeno: den předchází nákupu"
+      let reason ← code a "duvodVyrazeni" ["prodejSNarokem", "prodejBezNaroku", "nedolozenaZtrata"]
+      if total.isSome && reason == "nedolozenaZtrata" then
+        throw s!"{a.path}.duvodVyrazeni: oprava se upravuje jen při prodeji nemovité věci"
+      pure (some (date, reason == "prodejSNarokem"))
+  if ended.any fun (date, _) => changes.any (day date ≤ day ·.since) then
+    throw s!"{a.path}.vyuziti: změna použití musí předcházet dni vyrazeno"
+  -- Nakup neplatce upravam nepodleha, dokud z nej pri registraci neuplatnil odpocet.
+  if !active start d && claimed.isNone then
+    if !changes.isEmpty || ended.isSome then
+      throw s!"{a.path}: změnu použití i prodej počítáme jen u majetku pořízeného plátcem nebo s odpočtem při registraci"
+    return none
+  if use.deductible && claimed.isNone then
+    if !changes.isEmpty || ended.isSome then throw s!"{a.path}.uplatneni: změnu použití i prodej spočítáme až z uplatněného odpočtu"
+    return none
+  if total.any (· ≤ (Majetek.majorRepair : Rat)) then return none
+  let share := match use.actual with
+    | some actual => if Kraceni.revises capital acquired use.estimate actual then actual else use.estimate
+    | none => use.estimate
+  -- § 78da odst. 3: u opravy rozhoduje skutecne uplatneny podil dane.
+  let portion : Rat := if total.isSome && tax != 0 then 100 * used / tax else share
+  let long := immovable || total.isSome
+  let settled := max acquired (claimed.getD acquired)
+  let done := ended.any (·.1.year.toInt < r.year) || (total.isSome && !ended.any (·.1.year.toInt == r.year))
+  if use.reduced && use.coefficient.isNone && settled + 1 < r.year && !done && 0 < Majetek.remaining long acquired r.year then
+    throw (s!"{a.path}.koeficientUplatneni: zadejte vypořádací koeficient roku {settled}, se kterým porovnáme letošní. " ++
+      "Do rokPouziti patří rok pořízení majetku")
+  return some { immovable := long, acquired, claimed := settled, tax, changes, ended
+                origin := ⟨d, use.deductible, use.reduced, portion⟩, repair := total.isSome
+                complete := complete || total.isSome }
 
 private def Opening.json (o : Opening) : Json :=
   Json.mkObj ([("datum", toJson (toString o.start)), ("zbyva", money o.left), ("odpocet", money o.tax), ("duvod", toJson o.reason)] ++
@@ -370,10 +495,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   if !car then forbid a ["drivejsiDanAutomobilu"] "pole doplňuje vybranyAutomobil"
   let earlier ← centAmount a "drivejsiDanAutomobilu"
   -- Limit meni dan na vstupu, ze ktere vychazi pomer, kraceni i odpocet pri registraci.
-  let ready ← optionalDate a "uvedenoDoUzivani"
-  if ready.any (day · < day d) then throw s!"{a.path}.uvedenoDoUzivani: den předchází nákupu"
-  if !car && !given a "zbyvaKRegistraci" then
-    forbid a ["uvedenoDoUzivani"] "pole patří k nákupu před registrací nebo k automobilu s limitem odpočtu"
+  let ready ← readyDay a d
   let limited (tax : Rat) := if car then Majetek.carTax d (ready.getD d) tax earlier else tax
   let paid ← optionalDate a "zaplaceno"
   -- Narok noveho platce posuzujeme ke dni registrace.
@@ -386,6 +508,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
       entries := if o.tax == 0 then [] else [{
         date := o.start, rate := n, amount := ⟨0, o.tax⟩, source := "registrace", id, input := true, scope := .revision
         reduced := use.reduced, number, partner }]
+      asset := ← assetOf r start a d use capital o.whole o.tax (if o.tax == 0 then none else some year) true
       claimed := if o.tax == 0 then none else some year, opened := if o.tax == 0 then none else some year }
     let status := if o.tax == 0 then "bezNaroku" else "priRegistraci"
     return { result with details := Json.mkObj (purchaseJson result use.purpose status issued doc paid none ++
@@ -428,6 +551,8 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
     payments := paid.toList.map (·, amount.gross), details := .null, number, partner, paper
     entries := records ++ revised.toList.map (revisionRecord r id n use)
     under := transfer.bind (·.under d), reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
+    asset := ← assetOf r start a d use capital (limited (entitlement start d true computed amount.tax)) claimed
+      (claims.map (·.period.finish.year.toInt)).max? (claimed == approved)
     revised := (revised.map (·.tax)).getD 0, claimed := (claims.map (·.period.finish.year.toInt)).max?
     before := use.coefficient, aligns := use.coefficient.isSome && use.year == some r.year && claimed > 0 }
   let latest (q : Bool) : Period :=
@@ -448,7 +573,11 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
 
 /-- Naklad a odpocet po kraceni zname az podle plneni celeho roku. -/
 def Purchase.report (p : Purchase) (year : Int) (k : Reduction) : Json :=
-  if !p.reduced then p.details else
+  let adjusted (j : Json) := match p.adjusted year k with
+    | some x => if x.tax != 0 || p.asset.any (fun a => !a.changes.isEmpty || a.ended.isSome) then
+        j.setObjVal! "uprava" x.details else j
+    | none => j
+  adjusted <| if !p.reduced then p.details else
     let cost := p.cost year k
     let left (j : Json) := if p.assessed.isNone then j else j.setObjVal! "neodpoctenaDan" (money (p.amount.tax - p.deduction year k))
     left <| (p.details.setObjVal! "porizovaciCena" (money (if p.capital then cost else 0))).setObjVal! "vydaj"
@@ -528,6 +657,9 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
     id, date := supply, rate := x.terms.service.rate, amount := eventsTotal events, entitlement := approved, used := claimed
     payments := x.terms.payments, capital, details := .null, dues
     entries := own ++ records ++ revised.toList.map (revisionRecord r id x.terms.service.rate use)
+    asset := ← assetOf r who.payer a supply use capital
+      (if x.taxed then ((events.filter (active who.payer ·.date)).map (·.amount.tax)).sum else 0)
+      claimed (claims.map (·.period.finish.year.toInt)).max? (claimed == approved)
     assessed := some ⟨x.scope, events⟩, reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
     revised := (revised.map (·.tax)).getD 0, claimed := (claims.map (·.period.finish.year.toInt)).max?
     before := use.coefficient, aligns := use.coefficient.isSome && use.year == some r.year && claimed > 0

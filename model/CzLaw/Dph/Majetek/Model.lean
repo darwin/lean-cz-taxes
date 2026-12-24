@@ -3,6 +3,9 @@ import CzLaw.Dph.Kraceni.Model
 /-!
 # CzLaw.Dph.Majetek — odpocet z majetku a pri registraci
 
+Odpocet z dlouhodobeho majetku se sleduje pet nebo deset let. Kdyz se v nekterem dalsim roce zmeni pouziti, platce za tento
+rok upravi petinu nebo desetinu dane. Pri prodeji a nedolozene ztrate upravi vsechny zbyvajici roky najednou.
+
 Kdo se stane platcem, odecte dan i z drivejsich nakupu, ktere ma k tomu dni v obchodnim majetku. U zasob a drobnych veci
 celou, u dlouhodobeho majetku jen za roky, ktere zbyvaji do konce lhuty pro upravu odpoctu.
 -/
@@ -75,6 +78,36 @@ theorem car_examples :
         carTax (dayOf 2025 5 1) (dayOf 2025 5 1) tax earlier) = [0, 105000, 105000] := by
   decide +kernel
 
+/-- § 78a odst. 3: rozdil ukazatelu v procentnich bodech, do ktereho vcetne se odpocet neupravuje. -/
+def tolerance : Int := 10
+
+/-- § 78a odst. 2: ukazatel naroku na odpocet v procentech. Bez naroku je nulovy, pri soubehu pomerneho a kraceneho
+odpoctu je soucinem obou koeficientu. -/
+def indicator (deductible : Bool) (share coefficient : Rat) : Rat :=
+  if deductible then share * coefficient / 100 else 0
+
+/-- § 78a odst. 1 a 3: uprava odpoctu za jeden kalendarni rok. Zaporna castka je povinnosti platce, kladna jeho pravem.
+-- MODEL: [vat.asset-increase] kladnou upravu uplatnime vzdy, kdyz vstup zmenu pouziti uvadi. -/
+def adjustment (tax : Rat) (immovable : Bool) (original current : Rat) : Rat :=
+  if current - original ≤ tolerance && original - current ≤ tolerance then 0
+  else tax * (current - original) / 100 / span immovable
+
+/-- § 78a odst. 5: uprava za rok, ve kterem se pouziti menilo. `parts` jsou pocty mesicu a ukazatel, ktery v nich platil.
+-- MODEL: [vat.asset-months] cast roku pocitame v celych mesicich a mesic zmeny pocita uz k novemu pouziti. -/
+def annual (tax : Rat) (immovable : Bool) (original : Rat) (parts : List (Int × Rat)) : Rat :=
+  (parts.map fun (months, current) => adjustment tax immovable original current * months / 12).sum
+
+/-- § 78 odst. 1 az 3: rok, za ktery se uprava provadi. Rok porizeni ani rok puvodniho odpoctu mezi ne nepatri. -/
+def adjustable (immovable : Bool) (acquired claimed year : Int) : Bool :=
+  acquired < year && claimed < year && 0 < remaining immovable acquired year
+
+/-- § 78d odst. 2 a § 78e odst. 2: jednorazova uprava pri prodeji nebo nedolozene ztrate za vsechny zbyvajici roky. -/
+def single (tax : Rat) (immovable : Bool) (original current : Rat) (acquired year : Int) : Rat :=
+  adjustment tax immovable original current * remaining immovable acquired year
+
+/-- § 78da odst. 4: hodnota vyznamne opravy nemovite veci bez dane musi byt vyssi. -/
+def majorRepair : Int := 200000
+
 theorem remaining_range (immovable : Bool) (acquired year : Int) :
     0 ≤ remaining immovable acquired year ∧ remaining immovable acquired year ≤ span immovable := by
   cases immovable <;> simp only [remaining, span, pos, movableYears, immovableYears] <;> simp <;> omega
@@ -108,6 +141,59 @@ theorem eligible_examples :
       eligible (dayOf 2024 5 1) (dayOf 2022 3 1) (some (dayOf 2024 9 1)) = false ∧
       eligible start (dayOf 2021 4 30) (some (dayOf 2026 1 1)) = false := by decide +kernel
 
-attribute [law_rule] recentMonths constructionMonths movableYears immovableYears span remaining within eligible opening carLimit carLimited carTax
+/-- Kdo majetek pouziva stejne jako na zacatku, nic neupravuje. Plati to i pro jeho zdaneny prodej pri plnem odpoctu. -/
+theorem unchanged (tax : Rat) (immovable : Bool) (original : Rat) (acquired year : Int) (parts : List (Int × Rat))
+    (h : ∀ p ∈ parts, p.2 = original) :
+    annual tax immovable original parts = 0 ∧ single tax immovable original original acquired year = 0 := by
+  have same : adjustment tax immovable original original = 0 := by
+    have : original - original = 0 := by grind
+    simp only [adjustment, this, tolerance]
+    rw [ite_eq_left_iff.2]; intro h; exact absurd (by decide +kernel) h
+  constructor
+  · unfold annual
+    have : parts.map (fun (months, current) => adjustment tax immovable original current * months / 12) =
+        parts.map fun _ => 0 := by
+      apply List.map_congr_left
+      intro p hp
+      show adjustment tax immovable original p.2 * p.1 / 12 = 0
+      rw [h p hp, same]; grind
+    rw [this]
+    clear this h
+    induction parts with
+    | nil => rfl
+    | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]; grind
+  · simp only [single, same]; grind
+
+/-- Po uplynuti lhuty uz prodej ani ztrata odpocet nemeni. -/
+theorem single_expired (tax : Rat) (immovable : Bool) (original current : Rat) (acquired year : Int)
+    (h : acquired + span immovable ≤ year) : single tax immovable original current acquired year = 0 := by
+  have : remaining immovable acquired year = 0 := by
+    cases immovable <;> simp only [remaining, span, pos, movableYears, immovableYears] at h ⊢ <;> simp at h ⊢ <;> omega
+  simp only [single, this]; grind
+
+/-- Celorocni zmena je dvanact dvanactin a prodej v poslednim sledovanem roce upravi totez co jeden cely rok. -/
+theorem last_year (tax : Rat) (immovable : Bool) (original current : Rat) (acquired : Int) :
+    annual tax immovable original [(12, current)] = adjustment tax immovable original current ∧
+      single tax immovable original current acquired (acquired + span immovable - 1) =
+        adjustment tax immovable original current := by
+  have : remaining immovable acquired (acquired + span immovable - 1) = 1 := by
+    cases immovable <;> simp only [remaining, span, pos, movableYears, immovableYears] <;> simp <;> omega
+  constructor
+  · simp only [annual, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]; grind
+  · simp only [single, this]; grind
+
+/-- Notebook s dani 10 000 Kc: polovicni soukrome uziti vrati za rok 1 000 Kc, petinove 400 Kc, desetinove nic. Dum s dani
+2 100 000 Kc a 12 % bez naroku od dubna vrati 18 900 Kc. -/
+theorem annual_examples :
+    ([50, 80, 90, 100].map fun x => annual 10000 false 100 [(12, x)]) = [-1000, -400, 0, 0] ∧
+      annual 2100000 true 100 [(3, 100), (9, 88)] = -18900 := by decide +kernel
+
+/-- Snezna freza z roku 2016 ztracena v roce 2018: tri petiny z 42 000 Kc. Auto s odpoctem ze 70 % prodane s dani ve tretim
+roce: tri petiny ze zbylych 30 %. -/
+theorem single_examples :
+    single 42000 false 100 0 2016 2018 = -25200 ∧ single 168000 false 70 100 2019 2021 = 30240 ∧
+      [2020, 2021].map (single 42000 false 100 0 2016) = [-8400, 0] := by decide +kernel
+attribute [law_rule] recentMonths constructionMonths movableYears immovableYears span remaining within eligible opening carLimit carLimited carTax tolerance
+  indicator adjustment annual adjustable single majorRepair
 
 end CzLaw.Dph.Majetek

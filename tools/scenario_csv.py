@@ -31,29 +31,31 @@ COLUMNS = {
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
               "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu preneseni dodavatelPlatce ekonomickaCinnost "
               "nucenyProdej dohodaPreneseni zdanenyZaklad pomer skutecnyPomer rokPouziti koeficientUplatneni "
-              "zbyvaKRegistraci uvedenoDoUzivani nemovitost vybranyAutomobil drivejsiDanAutomobilu",
+              "zbyvaKRegistraci uvedenoDoUzivani nemovitost vybranyAutomobil drivejsiDanAutomobilu "
+              "vyrazeno duvodVyrazeni hodnotaOpravy",
     "opravy": "puvodni cisloDokladu duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
     "vyporadani": "obdobi datum odvod vratka",
     "platby": "datum castka urcite sazba cisloDokladu castkaKc kurz denKurzu kurzPodlePredpisu ocekavanoPreneseni",
     "uplatneni": "obdobi castka podano ctvrtletne",
+    "vyuziti": "od ucel pomer",
 }
 BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby",
                  "mezisoucty", "konecnePozice"}
 YEAR_TABLES = BROKER_TABLES - {"udalosti", "poplatky"}
 # Sloupec s ID rodice a tabulka, do ktere ukazuje. Platba patri prave k jednomu z nabizenych dokladu.
 PARENTS = {"nakladyKontraktu": {"udalost": "kontrakty"}, "poplatky": {"prodej": "udalosti"},
-           "platby": {"prodej": "prodeje", "nakup": "nakupy"}, "uplatneni": {"nakup": "nakupy"}}
+           "platby": {"prodej": "prodeje", "nakup": "nakupy"}, "uplatneni": {"nakup": "nakupy"}, "vyuziti": {"nakup": "nakupy"}}
 AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "dan", "castka", "odvod", "vratka",
-           "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "drivejsiDanAutomobilu"}
+           "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "drivejsiDanAutomobilu", "hodnotaOpravy"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
                 "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu", "bezDic",
                 "odberatelPlatce", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "ocekavanoPreneseni",
                 "nemovitost", "vybranyAutomobil"}
 DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano",
-         "zahajeni", "denKurzu", "uvedenoDoUzivani"}
+         "zahajeni", "denKurzu", "uvedenoDoUzivani", "vyrazeno", "od"}
 
 
 def cell(column, text, site, key):

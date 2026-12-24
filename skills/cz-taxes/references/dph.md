@@ -43,6 +43,12 @@ den registrace volí, porovnej víc možností.
 U automobilu v dlouhodobém majetku se zeptej na den nákupu a den, kdy začal sloužit. Limit odpočtu i výjimky popisuje
 [návod](../../../doc/dph.md#automobil-s-limitem-odpočtu). U technického zhodnocení zjisti i daň z pořízení.
 
+## Prodej a změna použití majetku
+
+Než uživatel majetek prodá, daruje nebo začne používat pro osvobozená plnění či soukromě, zjisti rok pořízení, odečtenou
+daň a dosavadní použití. Porovnej varianty podle [návodu](../../../doc/dph.md#změny-u-majetku), protože prodej bez daně
+může vrátit odpočet za několik let najednou. Zda je prodej osvobozený, výpočet neurčí.
+
 ## Stavební práce a přenesení daňové povinnosti
 
 U stavebních prací, odpadu, kovů, plodin, telefonů, počítačů a prodeje nemovité věci mezi plátci se zeptej, zda je

@@ -311,7 +311,7 @@ def evaluate(command, cases):
             opened = [x for x in data.get("nakupy", []) if "zbyvaKRegistraci" in x]
             domestic = [x for x in data.get("nakupy", []) if x not in foreign + assumed + opened]
             if any(x.get("vybranyAutomobil") for x in data.get("nakupy", [])):
-                declared |= names([("CzLaw.Dph.Majetek.", "carLimit carTax")])
+                declared |= names([("CzLaw.Dph.Majetek.", "carLimit carLimited carTax")])
             if opened:
                 declared |= names([("CzLaw.Dph.Majetek.", "eligible within recentMonths opening" +
                                     (" remaining span movableYears" if any(x.get("majetek") for x in opened) else ""))])
@@ -373,6 +373,12 @@ def evaluate(command, cases):
             declared |= names(receipt.BAND_RULES[("band-first", "band-second", "band-third")[data["pasmo"] - 1]])
             if "eetOff" in data:
                 declared |= names(SURCHARGE_RULES)
+        if command == "dph" and '"uprava"' in output:
+            changed = "indicator adjustment tolerance remaining span " + ("immovableYears" if '"lhutaLet":10' in output.replace(" ", "") else "movableYears")
+            changed += " single" if '"jednorazova":true' in output.replace(" ", "") else " annual adjustable"
+            if any("hodnotaOpravy" in x for x in data.get("nakupy", [])):
+                changed += " majorRepair"
+            declared |= names([("CzLaw.Dph.Majetek.", changed)])
         if command == "dph" and '"kontrolniHlaseni"' in output:
             control = "stated statementPeriod statementDeadline amendment"
             if '"nasledna"' in output:

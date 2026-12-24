@@ -134,8 +134,14 @@ structure Cut where
   settlement : Option (Int × Int) := none
   /-- Tataz zmena bez dodatecne opravenych chyb. -/
   before : Int := 0
+  /-- Upravy odpoctu z majetku na radku 60. -/
+  adjusted : List Adjusted := []
+  adjustedBefore : Int := 0
 
-/-- Cast plneni, kterou platce do koeficientu nezapocte, a oba kroky kraceni. -/
+/-- Radek 60 v celych korunach. -/
+def Cut.adjustment (c : Cut) : Int := rounded (c.adjusted.map (·.tax)).sum
+
+/-- Cast plneni, kterou platce do koeficientu nezapocte, oba kroky kraceni a uprava odpoctu z majetku. -/
 def reducedRows (rs : List Record) (r : Balance) (c : Cut) : List (String × Json) :=
   let aside := rs.filter (·.uncounted)
   let part (n : Record → Bool) := rounded (Kraceni.volume n (aside.map fun x => { x with uncounted := false }))
@@ -143,12 +149,14 @@ def reducedRows (rs : List Record) (r : Balance) (c : Cut) : List (String × Jso
     [("51", Json.mkObj [("sNarokem", toJson (part Kraceni.credits)), ("bezNaroku", toJson (part Kraceni.exempts))])]) ++
   (if !rs.any (·.reduced) then [] else [("52", Json.mkObj [("kraceny", toJson r.reducible), ("koeficient", toJson c.advance),
     ("odpocet", toJson r.reduced)])]) ++
-  c.settlement.toList.map fun (k, change) => ("53", Json.mkObj [("koeficient", toJson k), ("zmena", toJson change)])
+  (c.settlement.toList.map fun (k, change) => ("53", Json.mkObj [("koeficient", toJson k), ("zmena", toJson change)])) ++
+  (if c.adjusted.isEmpty then [] else [("60", Json.mkObj [("uprava", toJson c.adjustment),
+    ("majetek", toJson (c.adjusted.map fun x => Json.mkObj [("id", toJson x.id), ("castka", money x.tax)]))])])
 
 def returnJson (records : List Record) (payments : List Transfer) (p : Period) (identified := false) (cut : Cut := {}) : Json :=
   let rs := records.filter (p.contains ·.date)
-  let r := balance rs cut.advance ((cut.settlement.map (·.2)).getD 0)
-  let before := balance (rs.filter (·.source != "chyba")) cut.advance cut.before
+  let r := balance rs cut.advance ((cut.settlement.map (·.2)).getD 0 + cut.adjustment)
+  let before := balance (rs.filter (·.source != "chyba")) cut.advance (cut.before + cut.adjustedBefore)
   let movements := payments.filter (p.contains ·.period)
   let lines := ((outputLines ++ valueLines ++ inputLines).filter (shown rs)).map fun n => (toString n, rowJson rs n)
   -- Obdobi identifikovane osoby je cely mesic, i kdyz se behem nej stala platcem.

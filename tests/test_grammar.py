@@ -358,10 +358,10 @@ class CatalogTests(unittest.TestCase):
                 ("Employment", "prace vztahy slozky zdravotni doby potvrzeni"),
                 ("Company", "zmena polozky zalohy"),
                 ("Linked/Payments", "dppo"), ("Linked/Trusts", "platnost"),
-                ("Vat/Purchases", "uplatneni"), ("Vat/Returns", "vyporadani")]:
+                ("Vat/Purchases", "uplatneni"), ("Vat/Purchases", "vyuziti"), ("Vat/Returns", "vyporadani")]:
             aliases = dict(zahajeniOsvc="zahajeni", zaplaceneZalohy="pausalniPlatby", vztahy="vztah",
                            slozky="slozka", zdravotni="kryti", doby="doba", zmena="zmenaFirmy", polozky="polozkaFirmy",
-                           zalohy="zalohaFirmy", platnost="platnostRoli")
+                           zalohy="zalohaFirmy", platnost="platnostRoli", vyuziti="vyuzitiMajetku")
             for key in names.split():
                 with self.subTest(module=module, field=key):
                     self.assertEqual(self.keys(aliases.get(key, key)), lean_keys(module, f'"{key}" ['))
@@ -395,7 +395,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") | shared)
         self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") |
                          lean_keys("Vat/Purchases", "def useKeys") | lean_keys("Vat/Purchases", "def openingKeys") |
-                         lean_keys("Vat/Purchases", "def carKeys") | shared)
+                         lean_keys("Vat/Purchases", "def carKeys") | lean_keys("Vat/Purchases", "def assetKeys") | shared)
         self.assertEqual(self.keys("rocniCast"), lean_keys("Vat/CrossBorder", '"rocniCasti" ([') | quoted_keys)
         self.assertEqual(self.keys("platbaDph"), lean_keys("Vat/CrossBorder", "def paymentKeys") | quoted_keys |
                          lean_keys("Vat/Sales", 'a.entries "platby"'))

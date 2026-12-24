@@ -809,18 +809,6 @@
     },
     {
       "predpis": "235/2004 Sb.",
-      "misto": "§ 78d odst. 2",
-      "cil": "§ 78a odst. 4",
-      "duvod": "Úpravu odpočtu v letech po pořízení a při prodeji model nepočítá. Z odstavce 2 používáme jen počet zbývajících let."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 78d odst. 2",
-      "cil": "§ 78d odst. 1",
-      "duvod": "Úpravu odpočtu v letech po pořízení a při prodeji model nepočítá. Z odstavce 2 používáme jen počet zbývajících let."
-    },
-    {
-      "predpis": "235/2004 Sb.",
       "misto": "§ 79 odst. 5",
       "cil": "§ 74a",
       "do": "2024-01-01",
@@ -840,20 +828,6 @@
       "od": "2024-01-01",
       "do": "2024-01-01",
       "duvod": "Limit odpočtu u vybraného osobního automobilu model nepočítá."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 5",
-      "cil": "§ 78b",
-      "do": "2024-01-01",
-      "duvod": "Každý doklad k majetku vznikajícímu postupně se počítá zvlášť, součet daně není potřeba."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 5",
-      "cil": "§ 78c",
-      "do": "2024-01-01",
-      "duvod": "Majetek nabytý se závodem, přeměnou, děděním nebo privatizací je mimo model."
     },
     {
       "predpis": "235/2004 Sb.",
@@ -883,20 +857,6 @@
       "od": "2025-01-01",
       "do": "2026-01-01",
       "duvod": "Limit odpočtu u vybraného osobního automobilu model nepočítá."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 6",
-      "cil": "§ 78b",
-      "od": "2025-01-01",
-      "duvod": "Každý doklad k majetku vznikajícímu postupně se počítá zvlášť, součet daně není potřeba."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 6",
-      "cil": "§ 78c",
-      "od": "2025-01-01",
-      "duvod": "Majetek nabytý se závodem, přeměnou, děděním nebo privatizací je mimo model."
     }
   ],
   "presunute": [

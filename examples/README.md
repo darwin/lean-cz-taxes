@@ -23,6 +23,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Kolik mě stojí software ze zahraničí? | [Neplátce a plátce](scenare/dph-software.md) | [Identifikovaná osoba](../doc/dph.md#služby-ze-zahraničí), lhůty, daň a odpočet |
 | Co s fakturou pro firmu z EU? | [Tři služby pro rakouskou firmu](scenare/dph-konzultace-eu.md) | [Místo plnění](../doc/dph.md#služby-do-zahraničí), obrat, řádky 21 a 26 a souhrnné hlášení |
 | Kolik DPH dostanu zpět z nákupů před registrací? | [Truhlářská dílna](scenare/dph-registrace.md) | [Odpočet při registraci](../doc/dph.md#nákupy-před-registrací) ze zásob, stroje a přestavby od března a od července |
+| Kolik DPH vrátím, když majetek prodám nebo začnu používat jinak? | [Ateliér fotografky](scenare/dph-majetek.md) | [Úprava odpočtu](../doc/dph.md#změny-u-majetku) při pronájmu a při prodeji s daní i bez ní |
 | Kolik DPH odečtu, když část domu pronajímám bez daně? | [Oprava střechy](scenare/dph-najem.md) | [Krácený a poměrný odpočet](../doc/dph.md#krácený-a-poměrný-odpočet) u kanceláří, ordinací a vlastního bytu s prosincovým vypořádáním |
 | Kdo odvede DPH ze stavebních prací? | [Oprava domu u obou firem](scenare/dph-stavba.md) | [Přenesení daňové povinnosti](../doc/dph.md#přenesení-daňové-povinnosti), odběratel s odpočtem, bez něj a neplátce |
 | Co patří do kontrolního hlášení? | [Čtvrtletní plátce](scenare/dph-kontrolni-hlaseni.md) | [Měsíční hlášení firmy a čtvrtletní u živnostníka](../doc/dph.md#kontrolní-hlášení), záloha na hranici 10 000 Kč a následné hlášení po chybné sazbě |

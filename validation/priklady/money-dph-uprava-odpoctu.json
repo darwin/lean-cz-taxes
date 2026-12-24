@@ -1,0 +1,44 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Money.cz, článek DPH za poslední zdaňovací období roku 2020, 2. díl",
+    "url": "https://money.cz/novinky-a-tipy/dane/dph-za-posledni-zdanovaci-obdobi-roku-2020-2-dil/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "60": {"nazev": "Přiznání, řádek 60", "model": "nakupy[0].uprava.castka"},
+    "45": {"nazev": "Nákup, oprava odpočtu na řádku 45", "model": "nakupy[0].pomer.oprava"}
+  },
+  "priklady": [
+    {
+      "nazev": "Automobil v roce pořízení",
+      "popis": "Zdroj uvádí daň, odhad 80 % a skutečný podíl 50 %. Den nákupu je zvolený.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2024,
+      "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o pět let, sazba 21 % je stejná.",
+      "vstup": {"rok": 2024, "platceOd": "2020-01-01", "nakupy": [{"id": "automobil", "datum": "2024-08-15", "doruceno": "2024-08-15", "sazba": 21, "zaklad": 1000000, "dan": 210000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "pomer": 80, "skutecnyPomer": 50, "vyuziti": [{"od": "2025-01-01", "ucel": "plny", "pomer": 42}, {"od": "2026-01-01", "ucel": "plny", "pomer": 90}], "uplatneni": [{"obdobi": "2024-08-15", "castka": 168000, "ctvrtletne": false}]}]},
+      "hodnoty": {"45": -63000}
+    },
+    {
+      "nazev": "Automobil v dalším roce bez úpravy",
+      "popis": "Zdroj uvádí podíl 42 % proti skutečným 50 % v roce pořízení. Den nákupu je zvolený.",
+      "obdobi": 2020,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o pět let, sazba 21 % je stejná.",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "automobil", "datum": "2024-08-15", "doruceno": "2024-08-15", "sazba": 21, "zaklad": 1000000, "dan": 210000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "pomer": 80, "skutecnyPomer": 50, "vyuziti": [{"od": "2025-01-01", "ucel": "plny", "pomer": 42}, {"od": "2026-01-01", "ucel": "plny", "pomer": 90}], "uplatneni": [{"obdobi": "2024-08-15", "castka": 168000, "ctvrtletne": false}]}]},
+      "hodnoty": {"60": 0}
+    },
+    {
+      "nazev": "Automobil ve třetím roce",
+      "popis": "Zdroj uvádí podíl 90 % proti skutečným 50 % v roce pořízení. Den nákupu je zvolený.",
+      "obdobi": 2021,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o pět let, sazba 21 % je stejná.",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "automobil", "datum": "2024-08-15", "doruceno": "2024-08-15", "sazba": 21, "zaklad": 1000000, "dan": 210000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "pomer": 80, "skutecnyPomer": 50, "vyuziti": [{"od": "2025-01-01", "ucel": "plny", "pomer": 42}, {"od": "2026-01-01", "ucel": "plny", "pomer": 90}], "uplatneni": [{"obdobi": "2024-08-15", "castka": 168000, "ctvrtletne": false}]}]},
+      "hodnoty": {"60": 16800}
+    }
+  ]
+}

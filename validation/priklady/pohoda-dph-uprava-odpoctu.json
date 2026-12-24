@@ -1,0 +1,53 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, článek Úprava odpočtu daně (2013)",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/uprava-odpoctu-dane"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "60": {"nazev": "Přiznání, řádek 60", "model": "nakupy[0].uprava.castka"}
+  },
+  "priklady": [
+    {
+      "nazev": "Notebook, 1. rok po nákupu",
+      "popis": "Zdroj uvádí měsíc nákupu, daň a podíl použití v každém roce. Den nákupu je zvolený.",
+      "obdobi": 2013,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o deset let. Základ odpovídá dani 10 000 Kč při dnešní sazbě 21 %, zdroj ho uvádí při sazbě 20 %.",
+      "vstup": {"rok": 2023, "platceOd": "2020-01-01", "nakupy": [{"id": "notebook", "datum": "2022-05-15", "doruceno": "2022-05-15", "sazba": 21, "zaklad": 47619.05, "dan": 10000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "vyuziti": [{"od": "2023-01-01", "ucel": "plny", "pomer": 50}, {"od": "2024-01-01", "ucel": "plny", "pomer": 80}, {"od": "2025-01-01", "ucel": "plny"}, {"od": "2026-01-01", "ucel": "plny", "pomer": 50}], "uplatneni": [{"obdobi": "2022-05-15", "castka": 10000, "ctvrtletne": false}]}], "obrat2022": []},
+      "hodnoty": {"60": -1000}
+    },
+    {
+      "nazev": "Notebook, 2. rok po nákupu",
+      "popis": "Zdroj uvádí měsíc nákupu, daň a podíl použití v každém roce. Den nákupu je zvolený.",
+      "obdobi": 2014,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2024,
+      "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o deset let. Základ odpovídá dani 10 000 Kč při dnešní sazbě 21 %, zdroj ho uvádí při sazbě 20 %.",
+      "vstup": {"rok": 2024, "platceOd": "2020-01-01", "nakupy": [{"id": "notebook", "datum": "2022-05-15", "doruceno": "2022-05-15", "sazba": 21, "zaklad": 47619.05, "dan": 10000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "vyuziti": [{"od": "2023-01-01", "ucel": "plny", "pomer": 50}, {"od": "2024-01-01", "ucel": "plny", "pomer": 80}, {"od": "2025-01-01", "ucel": "plny"}, {"od": "2026-01-01", "ucel": "plny", "pomer": 50}], "uplatneni": [{"obdobi": "2022-05-15", "castka": 10000, "ctvrtletne": false}]}]},
+      "hodnoty": {"60": -400}
+    },
+    {
+      "nazev": "Notebook, 3. rok po nákupu",
+      "popis": "Zdroj uvádí měsíc nákupu, daň a podíl použití v každém roce. Den nákupu je zvolený.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o deset let. Základ odpovídá dani 10 000 Kč při dnešní sazbě 21 %, zdroj ho uvádí při sazbě 20 %.",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "notebook", "datum": "2022-05-15", "doruceno": "2022-05-15", "sazba": 21, "zaklad": 47619.05, "dan": 10000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "vyuziti": [{"od": "2023-01-01", "ucel": "plny", "pomer": 50}, {"od": "2024-01-01", "ucel": "plny", "pomer": 80}, {"od": "2025-01-01", "ucel": "plny"}, {"od": "2026-01-01", "ucel": "plny", "pomer": 50}], "uplatneni": [{"obdobi": "2022-05-15", "castka": 10000, "ctvrtletne": false}]}]},
+      "hodnoty": {"60": 0}
+    },
+    {
+      "nazev": "Notebook, 4. rok po nákupu",
+      "popis": "Zdroj uvádí měsíc nákupu, daň a podíl použití v každém roce. Den nákupu je zvolený.",
+      "obdobi": 2016,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o deset let. Základ odpovídá dani 10 000 Kč při dnešní sazbě 21 %, zdroj ho uvádí při sazbě 20 %.",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "notebook", "datum": "2022-05-15", "doruceno": "2022-05-15", "sazba": 21, "zaklad": 47619.05, "dan": 10000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "vyuziti": [{"od": "2023-01-01", "ucel": "plny", "pomer": 50}, {"od": "2024-01-01", "ucel": "plny", "pomer": 80}, {"od": "2025-01-01", "ucel": "plny"}, {"od": "2026-01-01", "ucel": "plny", "pomer": 50}], "uplatneni": [{"obdobi": "2022-05-15", "castka": 10000, "ctvrtletne": false}]}]},
+      "hodnoty": {"60": -1000}
+    }
+  ]
+}

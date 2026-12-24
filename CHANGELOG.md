@@ -2,6 +2,16 @@
 
 ## 24. prosince 2026
 
+### Úprava odpočtu DPH při změně použití a prodeji majetku
+
+- Evidence `dph` upraví odpočet z dlouhodobého majetku v dalších letech, když se změní jeho použití, když ho prodáte
+  nebo když ztrátu nedoložíte. Totéž platí pro velkou opravu prodané nemovité věci. Přiznání doplní o řádek 60.
+  [Jak změnu zapsat](doc/dph.md#změny-u-majetku)
+- Nákup má nová nepovinná pole `vyuziti`, `vyrazeno`, `duvodVyrazeni` a `hodnotaOpravy`. `uvedenoDoUzivani`
+  a `nemovitost` jdou zadat u každého majetku.
+- U majetku s kráceným odpočtem z minulých let se nově projeví i změna vypořádacího koeficientu o víc než 10 procentních
+  bodů. Pokud jste ho krátili dřív než loni, zadejte proto `rokPouziti` a `koeficientUplatneni`.
+
 ### Limit odpočtu DPH u osobního automobilu
 
 - Evidence `dph` omezí odpočet u automobilu a jeho technického zhodnocení na 420 000 Kč podle dne nákupu a dne, kdy

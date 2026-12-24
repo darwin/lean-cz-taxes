@@ -43,6 +43,8 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let cost (p : Purchase) := p.charged year k
   -- Dan, kterou prijemce po kraceni neodecte.
   let kept (p : Purchase) := p.reducible.map fun (f, x) => (f, cents (x * (100 - p.coefficient year k) / 100))
+  -- MODEL: [vat.adjustment-cost] uprava odpoctu z majetku meni naklady nebo vydaje roku, za ktery patri. Porizovaci cenu nemeni.
+  let changed := (purchases.filterMap fun p => (p.adjusted year k).map (·.tax)).sum
   let corrected (ps : List Purchase) := (ps.map (·.correction k)).sum
   -- Tuzemsky doklad se plati najednou, a jeho vydaj proto obsahuje i dan bez odpoctu. Kde dan priznava
   -- prijemce, jsou vydajem skutecne zaplacene koruny a samostatne vyporadana dan.
@@ -61,14 +63,14 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let supplied := bills.filter (fun b => during ((booked.lookup b.sale.id).getD b.sale.point))
   let adjusted := outgoing.filter (during ·.fact)
   let companyRevenue := (supplied.map (·.amount.base)).sum + (adjusted.map (·.delta.base)).sum
-  let companyExpense := ((goods.filter (!·.capital)).map cost).sum - corrected (purchases.filter (!·.capital)) +
+  let companyExpense := ((goods.filter (!·.capital)).map cost).sum - changed - corrected (purchases.filter (!·.capital)) +
     ((incoming.filter (fun c => !c.capital && during c.fact)).map (·.expense k)).sum
   let capital := ((goods.filter (·.capital)).map cost).sum - corrected (purchases.filter (·.capital)) +
     ((incoming.filter (fun c => c.capital && during c.fact)).map (·.expense k)).sum
   let selfIncome := (bills.map (receivedNet year start)).sum +
     ((outgoing.filter (·.received.any during)).map (·.delta.base)).sum
   let settledBy (p : Purchase) := p.payments.any (·.1.year.toInt ≤ year)
-  let selfExpense := ((purchases.filter (!·.capital)).map spent).sum -
+  let selfExpense := ((purchases.filter (!·.capital)).map spent).sum - changed -
     corrected (purchases.filter fun p => !p.capital && settledBy p) +
     ((incoming.filter (!·.capital)).map refunded).sum
   Json.mkObj [("fakturace", money ((billed.map (·.amount.gross)).sum + (adjusted.map (·.delta.gross)).sum)),
@@ -141,6 +143,13 @@ def compute (data : Json) : Except String Json := do
   let cut (p : Period) : Cut := if !settles then {} else if regular.getLast?.all (·.start != p.start) then { advance := k.advance }
     else { advance := k.advance, settlement := some (k.final, final)
            before := settled regular undone ((purchases.map (·.alignment undone.final)).sum) proper }
+  let upkeep (k : Reduction) := (purchases.filterMap (·.adjusted year k)).filter (·.tax != 0)
+  for x in upkeep k do
+    if purchases.any (fun p => p.id == x.id && p.asset.any (!·.complete)) then
+      throw s!"$.nakupy.{x.id}.uplatneni: úpravu odpočtu spočítáme až z celého uplatněného odpočtu"
+  let cut (p : Period) : Cut :=
+    let inside (xs : List Adjusted) := xs.filter (p.contains ·.date)
+    { cut p with adjusted := inside (upkeep k), adjustedBefore := rounded ((inside (upkeep undone)).map (·.tax)).sum }
   let returns := identified.map (returnJson records movements · true) ++
     regular.map fun p => returnJson records movements p (cut := cut p)
   let summary := reports schedule who records
