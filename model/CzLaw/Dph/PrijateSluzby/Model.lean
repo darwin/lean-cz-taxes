@@ -120,7 +120,7 @@ def events (declares : PlainDate → Bool) (s : Service) : List Event :=
 /-- § 97: patnact dnu ode dne, ve kterem se osoba stala identifikovanou, s posunem na pracovni den. -/
 def registrationDeadline (start : PlainDate) : Deadline := .of (start.addDays 15)
 
-/-- § 73 odst. 1 pism. b), odst. 2 a 3: odpocet dane, kterou platce sam priznal. Doklad lze nahradit jinym
+/-- § 73 odst. 1 pism. b), odst. 2 a 3: odpocet dane, kterou platce sam priznal. Doklad lze mimo dovoz nahradit jinym
 dukazem a po uplynuti lhuty narok trva, protoze platci vznikla povinnost dan priznat. -/
 def claimable (p : Period) (taxed : PlainDate) (submitted : Option PlainDate) : Bool :=
   day taxed ≤ day p.finish && submitted.all (day p.finish < day ·)

@@ -36,6 +36,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [23. Příspěvek při více vztazích](#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele) | Otevřeno | Model směny i základy u zaměstnavatele sčítá. Samostatné posouzení může příspěvek snížit nebo zrušit. |
 | [24. Lhůta u starších nákupů](#24-lhůta-pro-zaplacení-u-nákupů-před-rokem-2027--74b) | Otevřeno | Nákupům z doby před rokem 2027 model nechává šest měsíců. Jiné čtení by odpočet vrátilo až o tři měsíce dřív. |
 | [25. Vrácený odpočet a daň z příjmů](#25-vrácený-odpočet-z-nezaplacené-faktury-v-dani-z-příjmů) | Otevřeno | Model náklady nemění. Rozdíl nastane u dluhu, který trvá přes konec roku. |
+| [26. Faktura před dodáním zboží z EU](#26-faktura-vystavená-před-dodáním-zboží-z-eu--22-a--25) | Otevřeno | Model přizná zboží už k předčasné faktuře. Jiné čtení posune daň i odpočet na dobu po dodání, výši nemění. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -582,3 +583,17 @@ Dlužník vrátí odpočet podle [§ 74b zákona o DPH](../sources/esbirka/sb-20
 
 Model používá první čtení a náklady ani výdaje kvůli vrácenému odpočtu nemění. Rozdíl vznikne jen tehdy, když dluh trvá
 i na konci roku. Informace GFŘ k § 74b daň z příjmů neřeší. Zbývá doložit účetní a daňový postup.
+
+## 26. Faktura vystavená před dodáním zboží z EU (§ 22 a § 25)
+
+U zboží z jiného státu EU vzniká povinnost přiznat daň 15. den měsíce po pořízení. Byl-li doklad vystaven dřív,
+rozhoduje den vystavení [podle § 25 odst. 1](../sources/esbirka/sb-2004-235/2026-01-01.md#-25). Pro prodej platí totéž podle § 22. Zákon neříká, zda se to týká i faktury,
+která přišla ještě před zbožím.
+
+1. Rozhoduje každá dříve vystavená faktura? Svědčí pro to doslovné znění. Zboží dodané v červnu s fakturou z března by
+   patřilo do března.
+2. Nebo smí rozhodnout jen faktura z doby po dodání? Bez dodání zboží totiž není co danit.
+
+Model používá první čtení. Stejně odpověděli účetní v [diskusi z roku 2017](https://businesscenter.podnikatel.cz/diskuse/1481758/vlakno/1/) (ověřeno 24. 12. 2026), úřední zdroj jsme
+nenašli. Plátci s plným odpočtem se výsledná daň nemění, jen období. U neplátce vzniká daň v obou čteních nejdřív dnem
+pořízení.

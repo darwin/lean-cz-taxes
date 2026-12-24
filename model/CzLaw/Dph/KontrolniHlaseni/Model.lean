@@ -12,14 +12,14 @@ namespace CzLaw.Dph.KontrolniHlaseni
 open Std.Time DanovyRad.Deadlines Tuzemsko
 
 /-- § 101c: povinnost zaklada zdanitelne plneni s mistem plneni v tuzemsku, dan priznana prijemcem a odpocet dane,
-kterou uplatnil jiny platce. Vlastni sluzba mimo tuzemsko, osvobozene plneni, odpocet dane, kterou platce priznal sam,
+kterou uplatnil jiny platce. Dovoz, vyvoz, dodani zbozi do jineho clenskeho statu, vlastni sluzba mimo tuzemsko, osvobozene plneni, odpocet dane, kterou platce priznal sam,
 ani rocni oprava pomerneho odpoctu sem nepatri. Odpocet krateny koeficientem se hlasi cely.
--- MODEL: [vat.statement-scope] bez zbozi pres hranice a zvlastniho rezimu pro investicni zlato. -/
+-- MODEL: [vat.statement-scope] bez zvlastniho rezimu pro investicni zlato. -/
 def stated (r : Record) : Bool :=
   match r.scope with
   | .domestic | .transferred => true
-  | .member | .foreign | .assumed => !r.input
-  | .reported | .abroad | .credited | .exempt | .revision => false
+  | .member | .foreign | .assumed | .acquired => !r.input
+  | .imported | .reported | .abroad | .shipped | .exported | .credited | .exempt | .revision => false
 
 /-- § 101e odst. 1 a 2: pravnicka osoba hlasi za kalendarni mesic, i kdyz priznani podava za ctvrtleti. Fyzicka osoba
 hlasi za sve zdanovaci obdobi. -/
@@ -64,7 +64,7 @@ def part (r : Record) (whole : Rat) : Part :=
 def column (rate : Int) : Nat := if rate == standardRate then 1 else if rate == 10 then 3 else 2
 
 /-- Do hlaseni patri prave zaznamy z techto radku priznani. -/
-theorem stated_lines (r : Record) : stated r = true ↔ line r ∈ [1, 2, 5, 6, 10, 11, 12, 13, 25, 40, 41] := by
+theorem stated_lines (r : Record) : stated r = true ↔ line r ∈ [1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 25, 40, 41] := by
   unfold stated line
   cases r.scope <;> cases r.input <;> by_cases h : r.rate == standardRate <;> simp [h]
 
@@ -80,7 +80,7 @@ theorem split_total (f : Record → Bool) (rs : List Record) (n : Nat) :
     cases hf : f r <;> cases hn : line r == n <;> simp_all <;> grind
 
 /-- Zaznamy mimo hlaseni nemeni zadny radek, ktery hlaseni opisuje. -/
-theorem stated_total (rs : List Record) (n : Nat) (h : n ∈ [1, 2, 5, 6, 10, 11, 12, 13, 25, 40, 41]) :
+theorem stated_total (rs : List Record) (n : Nat) (h : n ∈ [1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 25, 40, 41]) :
     lineAmount (rs.filter stated) n = lineAmount rs n := by
   have same : (rs.filter stated).filter (line · == n) = rs.filter (line · == n) := by
     rw [List.filter_filter]

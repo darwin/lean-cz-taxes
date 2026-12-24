@@ -9,6 +9,10 @@ open Std.Time CzLaw.Dph CzLaw.Dph.Tuzemsko CzLaw.Dph.MistoPlneni CzLaw.Dph.Prija
 structure Assessed where
   scope : Option Scope
   events : List Event
+  /-- Den uskutecneni, u zbozi z jineho clenskeho statu den, ke kteremu vznikla povinnost dan priznat. -/
+  day : PlainDate
+  /-- Dovoz. Zmenu jeho zakladu urcuje rozhodnuti celniho uradu. -/
+  imported : Bool := false
 
 /-- K cemu nakup slouzi a v jake casti. -/
 structure Use where
@@ -256,7 +260,7 @@ def closingKeys := ["zbyvaKeZruseni", "vUzivani", "dluhKeZruseni"]
 def dueKeys := ["splatnost", "splatky"]
 
 def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel",
-  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ assetKeys ++ openingKeys ++ closingKeys ++ dueKeys ++ crossKeys ++ reverseKeys
+  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ assetKeys ++ openingKeys ++ closingKeys ++ dueKeys ++ crossKeys ++ reverseKeys ++ arrivalKeys
 
 /-- Nakup, u ktereho dan nepriznava dodavatel, pred tim, nez vime, kdo ji priznava za prijemce. -/
 structure Incoming where
@@ -270,12 +274,14 @@ structure Incoming where
   /-- DIC dodavatele. -/
   partner : Option String
   reverse : Option Reverse := none
+  goods : Option Arrival := none
 
 def Incoming.taxed (x : Incoming) : Bool := x.scope.isSome
 
 /-- § 6h: sluzba zdarma neni zdanitelnym plnenim, a identifikovanou osobu proto nezalozi. Preneseni se tyka jen platcu. -/
 def Incoming.status (x : Incoming) : Option PlainDate :=
-  if x.place.isSome && x.taxed && x.terms.service.value != 0 then some (statusDay x.terms.service) else none
+  if let some goods := x.goods then goods.status
+  else if x.place.isSome && x.taxed && x.terms.service.value != 0 then some (statusDay x.terms.service) else none
 
 /-- Kdo dan z nakupu uctuje nebo priznava. -/
 inductive Source where
@@ -328,22 +334,29 @@ private def assumed (a : InputObj) (date : PlainDate) (r : Reverse) : Except Str
   return { scope := some .assumed, place := none, unidentified := false, partner := ← czechVatId a, reverse := some r
            terms := ⟨service, paid, (paid.map (·.2)).sum, none, none, []⟩ }
 
-/-- `offered` jsou podklady vsech nakupu, protoze o hranici rozhoduje cely doklad. -/
-def incoming (payer ended : Option PlainDate) (offered : List Offered) (a : InputObj) : Except String Source := do
+/-- `offered` jsou podklady vsech nakupu, protoze o hranici rozhoduje cely doklad. `acquired` je den, od ktereho neplatci
+podleha dani zbozi porizene z jineho clenskeho statu. -/
+def incoming (payer ended acquired : Option PlainDate) (offered : List Offered) (a : InputObj) : Except String Source := do
   let origin ← supplier a
   if origin == .domestic then
-    forbid a ("urcite" :: crossKeys) "pole patří jen k dodavateli neusazenému v tuzemsku"
+    forbid a ("urcite" :: crossKeys ++ arrivalKeys) "pole patří jen k dodavateli neusazenému v tuzemsku"
     let some own ← purchaseOffered a | return .supplier none
     let date ← requiredDate a "datum"
     let r := own.reverse.settle (active (standing payer ended date) date) offered own.key
     if r.applies date then return .recipient (← assumed a date r)
     return .supplier (some r)
   let what ← subject a
+  if let .goods := what then
+    if origin != .registered then forbid a ["dic"] "pole patří jen k dodavateli registrovanému v tuzemsku nebo v jiném státě EU"
+    let partner ← if given a "dic" then some <$> vatId a (goods := true) else pure none
+    let x ← arrival (standing payer ended (← requiredDate a "datum")) acquired origin a
+    return .recipient { scope := x.scope, place := some x.place, unidentified := origin != .registered, terms := x.terms, partner, goods := some x }
+  forbid a arrivalKeys "pole patří jen ke zboží, doplňte plneni = zbozi"
   -- Prijemcem je tuzemska osoba, obecne pravidlo proto vede do tuzemska.
   let site ← territory a what .domestic
   let (rule, exempt) := match what with
     | .service r => (r, false)
-    | .exempt => (Rule.recipient, true)
+    | _ => (Rule.recipient, true)
   if origin != .registered then forbid a ["dic"] "pole patří jen k dodavateli registrovanému v tuzemsku nebo v jiném státě EU"
   let partner ← if given a "dic" then some <$> vatId a else pure none
   let taxed := site == .domestic && !exempt
@@ -821,6 +834,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
     forbid a ["vyuziti"] "vyrovnání u zboží počítáme jen z nákupu, u kterého daň účtoval dodavatel"
   forbid a carKeys "limit u automobilu počítáme jen z nákupu, u kterého daň účtoval dodavatel"
   let supply := x.terms.service.date
+  let acquired := x.goods.elim supply (·.day)
   let events ← x.terms.events a (if x.taxed then liable who.payer who.start else fun _ => false) yearEnds
   if (supply :: events.map (·.date)).any (fun d => d.year.toInt < 2020 || d.year.toInt > 2027) then
     throw s!"{a.path}.datum: podporujeme nároky od roku 2020 do 2027"
@@ -863,7 +877,8 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
     if c.value ≤ 0 || left > 0 then throw (overclaimed c)
     pool := next
   let claimed := (pool.map (·.2)).sum
-  let status := if !x.taxed then "bezDane" else if approved == 0 then "bezNaroku" else
+  let cost := (x.goods.bind (·.cost)).getD (eventsTotal events)
+  let status := if !x.taxed && cost.tax == 0 then "bezDane" else if approved == 0 then "bezNaroku" else
     if claimed == approved then "vycerpano" else "kUplatneni"
   let own : List Record := if !x.taxed then [] else events.zipIdx.map fun (e, i) =>
     { date := e.date, rate := e.rate, amount := e.amount, id, scope := lines, number := e.number, partner := x.partner
@@ -877,13 +892,13 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   let revised ← revision r a use capital claims (claimed == approved)
     ((events.filter fun e => x.taxed && active who.payer e.date).map (·.amount))
   let result : Purchase := {
-    id, date := supply, rate := x.terms.service.rate, amount := eventsTotal events, entitlement := approved, used := claimed
+    id, date := acquired, rate := x.terms.service.rate, amount := cost, entitlement := approved, used := claimed
     payments := x.terms.payments, capital, details := .null, dues
     entries := own ++ records ++ revised.toList.map (revisionRecord r id x.terms.service.rate use)
-    asset := ← assetOf r who.payer a supply use capital
+    asset := ← assetOf r who.payer a acquired use capital
       (if x.taxed then ((events.filter (active who.payer ·.date)).map (·.amount.tax)).sum else 0)
       claimed (claims.map (·.period.finish.year.toInt)).max? (claimed == approved)
-    assessed := some ⟨x.scope, events⟩, reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
+    assessed := some { scope := x.scope, events, day := supply, imported := x.goods.any (·.origin == .third) }, reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
     revised := (revised.map (·.tax)).getD 0, claimed := (claims.map (·.period.finish.year.toInt)).max?
     revisedBefore := use.revisedBefore r capital claims (claimed == approved)
       ((events.filter fun e => x.taxed && active who.payer e.date).map (·.amount))
@@ -893,7 +908,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
       return (← who.filing quarter e.date, granted e)
     number := x.terms.service.number, partner := x.partner
     paper := { key := paperKey true x.partner x.terms.service.number id, unidentified := x.unidentified, subject } }
-  let (held, _) ← heldOf r a supply capital (eventsTotal events).base 0 0 0 false
+  let (held, _) ← heldOf r a acquired capital (eventsTotal events).base 0 0 0 false
   let result := { result with held }
   let first := (events.find? (0 < granted ·)).bind fun e => who.filing quarter e.date
   let taxes := own.map fun e => (recordJson e).setObjVal! "priznava" (toJson (who.role e.date)) |>.setObjVal! "obdobi"
@@ -908,7 +923,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
     ("neodpoctenaDan", money (result.amount.tax - approved)), ("udalosti", toJson taxes),
     paymentsJson x.terms.payments] ++ useJson use revised ++
     (x.place.elim [] fun site => [("dodavatel", a.field "dodavatel" .null), ("plneni", a.field "plneni" .null),
-      ("mistoPlneni", toJson (territoryCode site))]) ++ reverseJson x.reverse supply ++ x.terms.currencyFields x.terms.service.value
+      ("mistoPlneni", toJson (territoryCode site))]) ++ x.goods.elim [] (·.details) ++ reverseJson x.reverse supply ++ x.terms.currencyFields x.terms.service.value
   return { result with details := Json.mkObj details }
 
 end CzTax.Vat

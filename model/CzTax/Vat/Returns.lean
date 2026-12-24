@@ -1,4 +1,5 @@
 import CzTax.Vat.Overdue
+import CzLaw.Dph.Zbozi.Model
 
 namespace CzTax.Vat
 
@@ -177,21 +178,22 @@ def returnJson (records : List Record) (payments : List Transfer) (p : Period) (
     ("lhuta", deadlineJson due ``deadline "§ 101 ZDPH, § 136 odst. 4 a § 135 odst. 3 DŘ"),
     ("odvedeno", money (movements.map (·.paid)).sum), ("vraceno", money (movements.map (·.refund)).sum)])
 
-/-- § 102: souhrnne hlaseni za kazde obdobi roku, ve kterem byla sluzba nebo jeji oprava. Osoba, ktera se behem mesice
+/-- § 102: souhrnne hlaseni za kazde obdobi roku, ve kterem byla sluzba, dodani zbozi nebo jejich oprava. Osoba, ktera se behem mesice
 stane platcem, podava za mesic jedine hlaseni. -/
 def reports (r : Regime) (who : Identity) (records : List Record) : List Json :=
-  let rows := (records.filter fun x => x.scope == .reported && x.date.year.toInt == r.year).mergeSort
+  let rows := (records.filter fun x => (x.scope == .reported || x.scope == .shipped) && x.date.year.toInt == r.year).mergeSort
     fun a b => day a.date ≤ day b.date
+  let goods := (rows.find? fun x => x.scope == .shipped && x.original.isNone).map (·.date)
   let distinct (known : List Period) (p : Period) := if known.any (·.start == p.start) then known else known ++ [p]
-  let grouped := (rows.map fun x => reportPeriod r who.payer x.date).foldl distinct []
+  let grouped := (rows.map fun x => Zbozi.reportPeriod r who.payer goods x.date).foldl distinct []
   grouped.map fun p =>
     let here := rows.filter (p.contains ·.date)
-    let lines := (here.map (·.partner)).eraseDups.map fun id =>
-      let own := here.filter (·.partner == id)
+    let lines := (here.map fun (x : Record) => (x.partner, x.scope)).eraseDups.map fun (id, scope) =>
+      let own := here.filter fun (x : Record) => x.partner == id && x.scope == scope
       let (count, value) := reportTotal own
-      Json.mkObj [("dic", toJson id), ("kod", toJson (3 : Nat)), ("pocet", toJson count), ("hodnota", toJson value),
+      Json.mkObj [("dic", toJson id), ("kod", toJson (if scope == Scope.shipped then 0 else 3 : Nat)), ("pocet", toJson count), ("hodnota", toJson value),
         ("doklady", toJson (own.map recordJson))]
     Json.mkObj (periodFields p ++ [("podava", toJson (who.role p.finish)), ("radky", toJson lines),
-      ("lhuta", deadlineJson (deadline p) ``deadline "§ 102 ZDPH, § 136 odst. 4 DŘ")])
+      ("lhuta", deadlineJson (Zbozi.reportDeadline r goods p) ``Zbozi.reportDeadline "§ 102 ZDPH, § 136 odst. 4 DŘ")])
 
 end CzTax.Vat

@@ -57,13 +57,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 26 | 185 | 1428 | 1212 | 37 | 4 |
-| úřední příklad | 31 | 263 | 686 | 619 | 6 | 28 |
+| formulář | 26 | 186 | 1449 | 1217 | 37 | 4 |
+| úřední příklad | 33 | 265 | 693 | 626 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 36 | 104 | 471 | 456 | 25 | 8 |
-| **celkem** | **98** | **569** | **2651** | **2351** | **69** | **48** |
+| výuka | 37 | 105 | 472 | 457 | 25 | 8 |
+| **celkem** | **101** | **573** | **2680** | **2364** | **69** | **48** |
 
-Z 736 deklarací s oporou pravidla se varianty vnějších případů dotknou 544.
+Z 747 deklarací s oporou pravidla se varianty vnějších případů dotknou 544.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -92,7 +92,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Přiznání k dani z příjmů fyzických osob za rok 2020, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1) | formulář | `dpfo` | 1 | 14 | 0 | [dpfzc1-2020.json](../validation/formulare/dpfzc1-2020.json) |
 | [Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1) | formulář | `dpfo` | 3 | 33 | 0 | [dpfzc1.json](../validation/formulare/dpfzc1.json) |
 | [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 8 | 76 | 13 | [dpfzc2.json](../validation/formulare/dpfzc2.json) |
-| [EPO, přiznání k dani z přidané hodnoty za roky 2020, 2021, 2022, 2023, 2024 a 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 20 | 200 | 0 | [dphdp3.json](../validation/formulare/dphdp3.json) |
+| [EPO, přiznání k dani z přidané hodnoty za roky 2020, 2021, 2022, 2023, 2024 a 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 21 | 221 | 0 | [dphdp3.json](../validation/formulare/dphdp3.json) |
 | [EPO, kontrolní hlášení DPH za květen 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_KH1) | formulář | `dph` | 2 | 19 | 0 | [dphkh1.json](../validation/formulare/dphkh1.json) |
 | [EPO, daň z příjmů právnických osob za rok 2026, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_D10) | formulář | `sro` | 2 | 12 | 0 | [dppd10.json](../validation/formulare/dppd10.json) |
 | [EPO, daň z příjmů právnických osob za rok 2020, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP8) | formulář | `sro` | 1 | 6 | 0 | [dppdp8.json](../validation/formulare/dppdp8.json) |
@@ -125,6 +125,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 6 | 8 | 0 | [fs-dph-platcovstvi-2025.json](../validation/priklady/fs-dph-platcovstvi-2025.json) |
 | [Finanční správa, Povinnosti nově registrovaných plátců DPH dle § 79 odst. 7 ZDPH](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/informace-stanoviska-a-sdeleni/informace-ke-zmenam-v-oblasti-dph-od-01012025/povinnosti-nove-registrovanych-platcu-dph) | úřední příklad | `dph` | 1 | 6 | 0 | [fs-dph-registrace-2025.json](../validation/priklady/fs-dph-registrace-2025.json) |
 | [Finanční správa, Kontrolní hlášení DPH, časté dotazy a odpovědi, oddíly III, IV, VI, VIII, X, XI a XVI](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/caste-dotazy-a-odpovedi) | úřední příklad | `dph` | 18 | 82 | 1 | [fs-kontrolni-hlaseni-dotazy.json](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json) |
+| [Finanční správa, Metodická informace k vyplnění kontrolního hlášení (platná od 1. 1. 2024), strana 14, příklad k části A.2](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Metodicka_informace_k_vyplneni_KH_20240101.pdf#page=14) | úřední příklad | `dph` | 1 | 4 | 0 | [fs-kontrolni-hlaseni-metodika.json](../validation/priklady/fs-kontrolni-hlaseni-metodika.json) |
 | [Finanční správa, lhůty přiznání za roky 2023 až 2025, žádosti o roční zúčtování za rok 2025 a oznámení o paušálním režimu pro roky 2024 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 13 | 15 | 1 | [fs-lhuty-tiskove-zpravy.json](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
 | [Finanční správa, termíny přiznání a placení daně z nemovitých věcí v letech 2025 až 2027](https://financnisprava.gov.cz/cs/dane/dane/dan-z-nemovitych-veci/danove-priznani/termin-podani-danoveho-priznani) | úřední příklad | `nemovitosti` | 5 | 7 | 0 | [fs-nemovitosti-terminy.json](../validation/priklady/fs-nemovitosti-terminy.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 13 | 19 | 0 | [fs-pausalni-dan-dotazy.json](../validation/priklady/fs-pausalni-dan-dotazy.json) |
@@ -134,6 +135,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Finanční správa, měsíční zálohy podle pásma paušálního režimu v roce 2024](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-zakladnim-zmenam-v) | úřední příklad | `pausalni-zaloha` | 3 | 12 | 0 | [fs-pausalni-zalohy-2024.json](../validation/priklady/fs-pausalni-zalohy-2024.json) |
 | [Finanční správa, informace k institutu paušální daně pro rok 2025, 2026 a 2027, měsíční zálohy podle pásma](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) | úřední příklad | `pausalni-zaloha` | 10 | 40 | 0 | [fs-pausalni-zalohy.json](../validation/priklady/fs-pausalni-zalohy.json) |
 | [Generální finanční ředitelství, Informace k aplikaci režimu přenesení daňové povinnosti na vybraná plnění v letech 2015 a 2016, části 3 a 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf) | úřední příklad | `dph` | 8 | 22 | 4 | [fs-preneseni-danove-povinnosti.json](../validation/priklady/fs-preneseni-danove-povinnosti.json) |
+| [Finanční správa, pokyny k vyplnění souhrnného hlášení (tiskopis 25 5525, vzor 7), strana 1, příklad 1](https://financnisprava.gov.cz/assets/tiskopisy/5525_7.pdf#page=1) | úřední příklad | `dph` | 1 | 3 | 0 | [fs-souhrnne-hlaseni-pokyny.json](../validation/priklady/fs-souhrnne-hlaseni-pokyny.json) |
 | [Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace) | úřední příklad | `dpfo` | 9 | 10 | 0 | [fs-zalohy-ze-mzdy.json](../validation/priklady/fs-zalohy-ze-mzdy.json) |
 | [Generální finanční ředitelství, Informace č. j. 2032/24/7100-30116-010207 k uplatňování DPH u vybraného osobního automobilu](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf) | úřední příklad | `dph` | 7 | 11 | 0 | [gfr-dph-automobil.json](../validation/priklady/gfr-dph-automobil.json) |
 | [Generální finanční ředitelství, Informace č. j. 39365/25/7100-30116-051722 k opravě odpočtu daně podle § 74b](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf) | úřední příklad | `dph` | 11 | 40 | 0 | [gfr-dph-nezaplaceny-nakup.json](../validation/priklady/gfr-dph-nezaplaceny-nakup.json) |
@@ -160,6 +162,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Portál POHODA, články o zrušení registrace k DPH (2015, 2019 a 2023)](https://portal.pohoda.cz/?p=15176) | výuka | `dph` | 3 | 10 | 0 | [pohoda-dph-zruseni-registrace.json](../validation/priklady/pohoda-dph-zruseni-registrace.json) |
 | [Portál POHODA, Svěřenský fond v účetnictví a daních, výplata obmyšlenému](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/sverenecky-fond-v-ucetnictvi-a-danich/#:~:text=Vybran%C3%A9%20%C3%BA%C4%8Detn%C3%AD%20z%C3%A1pisy) | výuka | `propojene` | 1 | 5 | 0 | [pohoda-fond.json](../validation/priklady/pohoda-fond.json) |
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../validation/priklady/pohoda-osvc-2025.json) |
+| [Portál POHODA, Souhrnné hlášení, příklad počtu plnění u deseti dodávek a jednoho dobropisu](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/souhrnne-hlaseni) | výuka | `dph` | 1 | 1 | 0 | [pohoda-souhrnne-hlaseni.json](../validation/priklady/pohoda-souhrnne-hlaseni.json) |
 | [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../validation/priklady/pohoda-srazka-podil.json) |
 | [Portál POHODA, Zákonné pojištění odpovědnosti za pracovní úrazy](https://portal.pohoda.cz/zakon-a-pravo/pracovni-pravo/zakonne-pojisteni-odpovednosti-za-pracovni-urazy/) | výuka | `propojene` | 2 | 3 | 0 | [pohoda-urazove-pojisteni.json](../validation/priklady/pohoda-urazove-pojisteni.json) |
 | [Poradce, Podíl na zisku, příklad Neuznané náklady závisí na výši podílu na zisku](https://www.i-poradce.cz/dokument/podil-na-zisku/165702#:~:text=Neuznan%C3%A9%20n%C3%A1klady) | výuka | `propojene` | 1 | 2 | 0 | [poradce-holding.json](../validation/priklady/poradce-holding.json) |

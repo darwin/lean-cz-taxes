@@ -9,6 +9,15 @@
 - Za každý kraj řekne, zda podat přiznání nebo jen oznámení, do kdy a kdy zaplatit splátky. Stačí označit koupené,
   změněné a prodané nemovitosti. [Přiznání a platby](doc/nemovitosti.md#přiznání-a-platby)
 
+### DPH u zboží z EU, dovozu a vývozu
+
+- Evidence `dph` přijme zboží koupené v EU i mimo ni a zboží prodané do zahraničí. Určí den přiznání, řádky 3, 4, 7, 8,
+  20 a 22, souhrnné i kontrolní hlášení. [Jak zboží zapsat](doc/dph.md#zboží-přes-hranice)
+- U neplátce sleduje roční limit 326 000 Kč pro zboží z EU a řekne, kdy se stane identifikovanou osobou.
+- Nákup má nová pole `odkud`, `celniHodnota`, `clo`, `vedlejsi` a `spotrebniDan`, prodej `kam`, `prepravaDolozena`
+  a `vyvezeno`, evidence `porizeniZboziOd`.
+- U prodeje zboží se zadaným `odberatel` je nově povinné `kam`. Zboží předané v Česku má `kam = tuzemsko`.
+
 ### Vrácení odpočtu DPH z nezaplacené faktury
 
 - Evidence `dph` po uplynutí lhůty sníží odpočet z nákupu, který jste nezaplatili, a po úhradě ho zase zvýší. Přiznání

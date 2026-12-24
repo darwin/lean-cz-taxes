@@ -36,8 +36,7 @@ def ownYearEnds (inReport : Bool) (start supply : PlainDate) (paid : List PlainD
 def ownScope (inReport : Bool) : Scope := if inReport then .reported else .abroad
 
 /-- § 102 odst. 5 a 6: identifikovana osoba hlasi za mesic, platce s vyhradne temito sluzbami za sve zdanovaci obdobi.
--- MODEL: [vat.report-period] bez dodani a premisteni zbozi do jineho clenskeho statu, ktera i ctvrtletniho platce
--- prevedou na mesicni hlaseni. -/
+Prechod na mesicni hlaseni po dodani zbozi resi `Zbozi.reportPeriod`. -/
 def reportPeriod (r : Regime) (payer : Option PlainDate) (d : PlainDate) : Period :=
   containing d (active payer d && quarterlyAt r d)
 

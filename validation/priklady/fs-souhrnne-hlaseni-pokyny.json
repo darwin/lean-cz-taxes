@@ -1,0 +1,75 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, pokyny k vyplnění souhrnného hlášení (tiskopis 25 5525, vzor 7), strana 1, příklad 1",
+    "url": "https://financnisprava.gov.cz/assets/tiskopisy/5525_7.pdf#page=1"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "kod": {
+      "nazev": "Kód plnění",
+      "model": "souhrnnaHlaseni[0].radky[0].kod"
+    },
+    "pocet": {
+      "nazev": "Počet plnění",
+      "model": "souhrnnaHlaseni[0].radky[0].pocet"
+    },
+    "hodnota": {
+      "nazev": "Celková hodnota plnění",
+      "model": "souhrnnaHlaseni[0].radky[0].hodnota"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Tři dodání zboží německé firmě",
+      "popis": "Příklad uvádí DIČ, kód, počet a součet. Rozdělení na tři dodávky a jejich dny jsou zvolené pro běh modelu.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2023-01-01",
+        "prodeje": [
+          {
+            "id": "a",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 200000
+          },
+          {
+            "id": "b",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 200000
+          },
+          {
+            "id": "c",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 99999.5
+          }
+        ]
+      },
+      "hodnoty": {
+        "kod": 0,
+        "pocet": 3,
+        "hodnota": 500000
+      }
+    }
+  ]
+}

@@ -641,7 +641,7 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Opravu daně u nezaplacené
-  faktury, kterou jste vystavili (§ 46), nepočítáme. Nabídka přiznání pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26,
+  faktury, kterou jste vystavili (§ 46), nepočítáme. Nabídka přiznání pokrývá řádky 1 až 8, 10 až 13, 20 až 22, 25, 26,
   34, 40, 41, 43 až 46, 50 až 53, 60 a 62 až 65. Nezahrnuje řádek 47 s hodnotou pořízeného majetku.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
@@ -780,11 +780,9 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
 - Podnikatel má sídlo v tuzemsku a nemá provozovnu v jiném státě. Postavení protistrany, druh služby i místo plnění
   u výjimek podle § 10 až 10d přebíráme ze vstupu. Další výjimky (§ 9a, § 10ba a § 10e až 10i) nepočítáme. Přeprava osob
   přes více států potřebuje samostatný doklad za každý úsek. Český úsek mezinárodní přepravy je osvobozený (§ 70).
-  Pořízení, dodání a dovoz zboží výpočet odmítne.
 - Osvobození služby i nárok na odpočet podle § 72 odst. 1 přebíráme ze vstupu. Službu osvobozenou ve státě odběratele
   zapište jako `osvobozenaSluzba`, do hlášení pak nepatří.
-- Registraci identifikované osoby neumíme zrušit a pořízení zboží z jiného členského státu jako důvod jejího vzniku
-  (§ 6g) nesledujeme. Dřívější postavení doložte v `identifikovanaOd`.
+- Registraci identifikované osoby neumíme zrušit. Dřívější postavení doložte v `identifikovanaOd`.
 - Stane-li se identifikovaná osoba během měsíce plátcem, vedeme její daň v samostatném přiznání.
   Výslovný úřední postup jsme nenašli. [Otázka 19](otazky.md#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem)
 - Kurz ani jeho zdroj neověřujeme. Kontrolujeme jen, že jde o poslední kurz vyhlášený do dne povinnosti.
@@ -799,11 +797,32 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
   a část už plátci s odpočtem.
 - Na řádek 26 dáváme všechny ostatní služby plátce s místem mimo tuzemsko. Od roku 2025 váže § 24a odst. 1 písm. a) tuto
   povinnost na související nákupy s nárokem na odpočet. Výše daně se tím nemění.
-- Souhrnné hlášení obsahuje jen služby s kódem 3. Dodání nebo přemístění zboží do EU by čtvrtletního plátce převedlo na
-  měsíční hlášení (§ 102 odst. 6), výpočet ho nezná. Počet plnění je počet záloh, vyúčtování a oprav v období. Následné
+- Počet plnění v souhrnném hlášení je počet záloh, vyúčtování a oprav v období. Následné
   souhrnné hlášení po opravě chyby model nesestavuje.
 - V daňové evidenci započteme neodečtenou daň v haléřích do výdajů dnem prvního vypořádání přiznání. Zaplacená částka
   v celých korunách se může o haléře lišit. Kurzové rozdíly v účetnictví firmy neúčtujeme.
+
+### Zboží přes hranice
+
+Vstupy · [Zboží přes hranice](dph.md#zboží-přes-hranice) · Roky 2020 až 2027
+
+- Evidence zná jen běžný nákup a prodej, u kterého zboží vezl prodávající nebo kupující. Mimo model je třístranný obchod
+  (§ 17), sklad v jiném státě (§ 18), přemístění vlastního zboží (§ 13 odst. 6, § 16 odst. 3), dodání s montáží nebo
+  sítěmi, nové dopravní prostředky (§ 19) a zboží s podmíněným osvobozením od spotřební daně (§ 41).
+- Odkud a kam zboží putovalo, zda je přeprava doložená a kdy zboží opustilo EU, přebíráme ze vstupu.
+  Doklady k přepravě podle čl. 45a prováděcího nařízení neposuzujeme.
+- Do limitu 326 000 Kč počítáme všechno zboží z EU, které je v evidenci. Zboží se spotřební daní limit nemá a stejně tak
+  některé osoby s pouze osvobozenými plněními a vyšším obratem (§ 2a odst. 2 a 5). Evidence je nepozná, takové
+  pořízení zdaňte přes `porizeniZboziOd`.
+- Prodej spotřebiteli do jiného státu EU daníme v Česku. Limit 10 000 EUR (§ 8), v zákoně od října 2021, ani předchozí
+  limity jednotlivých států nesledujeme a [režim jednoho správního místa](../backlog/backlog_dph_oss.md) nepočítáme. U každého takového prodeje na to
+  upozorníme.
+- Vývoz v osobním zavazadle cestujícího s vrácením daně (§ 84) nepočítáme.
+- U dovozu přebíráme celní hodnotu i clo z rozhodnutí. Osvobození dovozu (§ 71 až 71g), zvláštní režim pro zásilky nízké
+  hodnoty ani opravu celní hodnoty nepočítáme. Den propuštění bereme i jako den zaplacení cla a daně vyměřené neplátci.
+- Faktura vystavená ještě před dodáním rozhoduje o dni přiznání stejně jako pozdější. Neplátce přesto zdaní zboží
+  nejdřív dnem pořízení. [Otázka 26](otazky.md#26-faktura-vystavená-před-dodáním-zboží-z-eu--22-a--25)
+- Do souhrnného hlášení patří zboží za měsíc, ve kterém vznikla povinnost dodání přiznat.
 
 ### Přenesení daňové povinnosti
 
@@ -828,8 +847,7 @@ Vstupy · [Přenesení daňové povinnosti](dph.md#přenesení-daňové-povinnos
 
 Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až 2027
 
-- Hlášení neobsahuje část A.3 pro osvobozené investiční zlato ani pořízení zboží z EU v části A.2. Evidence taková
-  plnění nezná, doplňte je ručně.
+- Hlášení neobsahuje část A.3 pro osvobozené investiční zlato. Evidence taková plnění nezná, doplňte je ručně.
 - Hranici 10 000 Kč zákon neuvádí. Je v pokynech k tiskopisu 25 5564, které tvoří přílohu vyhlášky č. 457/2020 Sb.
   Otevřená data e-Sbírky text přílohy neobsahují, hranici proto dokládají
   [odpovědi Finanční správy](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json), ne citace.

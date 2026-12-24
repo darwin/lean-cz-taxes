@@ -27,12 +27,12 @@ COLUMNS = {
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
                "sazba zarazeni puvod cena sDani vedlejsi sleva odberatel dic bezDic cisloDokladu plneni misto zahajeni "
                "mena jednotek kurz denKurzu kurzPodlePredpisu preneseni odberatelPlatce ekonomickaCinnost nucenyProdej "
-               "dohodaPreneseni zdanenyZaklad",
+               "dohodaPreneseni zdanenyZaklad kam prepravaDolozena vyvezeno",
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
               "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu preneseni dodavatelPlatce ekonomickaCinnost "
               "nucenyProdej dohodaPreneseni zdanenyZaklad pomer skutecnyPomer rokPouziti koeficientUplatneni "
               "zbyvaKRegistraci zbyvaKeZruseni vUzivani dluhKeZruseni splatnost uvedenoDoUzivani nemovitost vybranyAutomobil drivejsiDanAutomobilu "
-              "vyrazeno duvodVyrazeni hodnotaOpravy",
+              "vyrazeno duvodVyrazeni hodnotaOpravy odkud celniHodnota clo vedlejsi spotrebniDan",
     "opravy": "puvodni cisloDokladu duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
     "vyporadani": "obdobi datum odvod vratka",
@@ -48,14 +48,14 @@ PARENTS = {"nakladyKontraktu": {"udalost": "kontrakty"}, "poplatky": {"prodej": 
            "platby": {"prodej": "prodeje", "nakup": "nakupy"}, "uplatneni": {"nakup": "nakupy"}, "vyuziti": {"nakup": "nakupy"}}
 AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
-           "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "dan", "castka", "odvod", "vratka",
+           "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "celniHodnota", "clo", "spotrebniDan", "dan", "castka", "odvod", "vratka",
            "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "zbyvaKeZruseni", "dluhKeZruseni", "drivejsiDanAutomobilu", "hodnotaOpravy"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
                 "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu", "bezDic",
                 "odberatelPlatce", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "ocekavanoPreneseni",
-                "nemovitost", "vybranyAutomobil", "vUzivani"}
+                "nemovitost", "vybranyAutomobil", "vUzivani", "prepravaDolozena"}
 DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano",
-         "zahajeni", "denKurzu", "splatnost", "uvedenoDoUzivani", "vyrazeno", "od"}
+         "zahajeni", "denKurzu", "splatnost", "uvedenoDoUzivani", "vyrazeno", "vyvezeno", "od"}
 
 
 def cell(column, text, site, key):

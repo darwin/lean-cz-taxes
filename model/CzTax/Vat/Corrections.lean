@@ -210,13 +210,18 @@ structure CrossReference where
   reduced : Option PlainDate := none
   /-- Prodej nevstupuje do koeficientu. -/
   uncounted : Bool := false
+  imported : Bool := false
+  /-- Zbozi, u ktereho povinnost priznat plneni vznika az po dodani. -/
+  goods : Bool := false
 
 def crossReferences (bills : List Bill) (purchases : List Purchase) : List CrossReference :=
   let out := bills.filterMap fun b => do
     let x ← b.sale.abroad
     let scope := b.entries.head?.map (·.scope)
-    return { id := b.sale.id, date := b.sale.point, events := b.events, amount := b.amount, scope, partner := x.vatId
-             sold := true, uncounted := b.sale.uncounted }
+    -- Oprava navazuje na den, ke kteremu platce dodani zbozi priznal.
+    let date := if x.goods.isSome then x.terms.service.date else b.sale.point
+    return { id := b.sale.id, date, events := b.events, amount := b.amount, scope, partner := x.vatId
+             sold := true, uncounted := b.sale.uncounted, turn := b.turn, goods := x.goods.isSome }
   let transferred := bills.filterMap fun b => do
     guard (!b.entries.isEmpty && b.entries.all (·.scope == .transferred))
     return { id := b.sale.id, date := b.sale.point, amount := b.amount, scope := some .transferred, partner := b.sale.partner
@@ -224,11 +229,12 @@ def crossReferences (bills : List Bill) (purchases : List Purchase) : List Cross
              subject := b.sale.reverse.map (Preneseni.code ·.supply), uncounted := b.sale.uncounted }
   let inputs := purchases.filterMap fun p => do
     let x ← p.assessed
-    return { id := p.id, date := p.date, events := x.events, amount := p.amount, scope := x.scope, capital := p.capital
+    return { id := p.id, date := x.day, events := x.events, amount := p.amount, scope := x.scope, capital := p.capital
              partner := p.partner, unidentified := p.paper.unidentified
              deductible := p.entitlement > 0 && p.used == p.entitlement, unsettled := p.used != p.entitlement
              mixed := 0 < p.entitlement && p.entitlement < p.amount.tax, subject := p.paper.subject
-             reduced := if p.reduced then ((p.entries.filter (·.input)).getLast?.map (·.date)) else none }
+             reduced := if p.reduced then ((p.entries.filter (·.input)).getLast?.map (·.date)) else none
+             imported := x.imported, goods := x.scope == some .acquired }
   out ++ transferred ++ inputs
 
 /-- Zmena ceny sluzby pres hranice nebo plneni v tuzemskem preneseni. Castka je v mene puvodniho dokladu a pouzije jeho sazbu i kurz. -/
@@ -236,7 +242,7 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
     (done : List Adjustment) : Except String Adjustment := do
   if reason == "chyba" then
     throw s!"{x.path}.duvod: chybu opravte přímo u původního dokladu {r.id}. Hlášení a přiznání pak podejte znovu"
-  forbid x ["spravnaSazba", "protistranaCtvrtletne"] "pole nepatří k opravě služby přes hranice ani plnění v režimu přenesení"
+  forbid x ["spravnaSazba", "protistranaCtvrtletne"] "pole nepatří k opravě plnění přes hranice ani v režimu přenesení"
   let received := r.scope.any (·.selfAssessed)
   let declared := r.sold && r.scope.isSome
   let decrease := reason != "zvyseni"
@@ -245,6 +251,10 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
   let effort ← if declared && decrease then some <$> requiredDate x "usili" else optionalDate x "usili"
   let learned ← if r.deductible && decrease then some <$> requiredDate x "zjisteno" else optionalDate x "zjisteno"
   let receipt ← if r.deductible && !decrease then some <$> requiredDate x "doruceno" else optionalDate x "doruceno"
+  if r.imported then
+    throw s!"{x.path}.puvodni: základ daně při dovozu mění celní úřad. Změnu ceny dovezeného zboží evidence neumí"
+  if r.goods && day fact < day r.date then
+    throw s!"{x.path}.datum: do dne povinnosti přiznat plnění {r.date} zapište změnu ceny přímo k původnímu dokladu"
   afterSupply x fact r.date
   if [issued, effort, learned, receipt].any (·.any (day · < day fact)) ||
       issued.any (fun i => [effort, receipt].any (·.any (day · < day i))) || fact.year.toInt > 2027 then

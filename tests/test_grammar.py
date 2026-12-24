@@ -219,9 +219,10 @@ class CatalogTests(unittest.TestCase):
                 ("prodej", "misto", "Vat/CrossBorder", 'code a "misto"')]:
             with self.subTest(group=group, key=key):
                 allowed = lean_keys(module, marker)
-                if group in ("nakup", "prodej"):
-                    # Tyto volby jsou rozpoznane jen pro hlaseni, ze jsou mimo model.
-                    allowed -= {"smiseny", "zbozi"}
+                # Tyto volby jsou rozpoznane jen kvuli navodu, co zapsat misto nich.
+                allowed -= {"ucel": {"smiseny"}}.get(key, set())
+                if (group, key) == ("prodej", "plneni"):
+                    allowed -= {"zbozi"}
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
 
     def test_vocabulary(self):
@@ -392,10 +393,12 @@ class CatalogTests(unittest.TestCase):
         quoted_keys = lean_keys("Vat/CrossBorder", "def quoteKeys")
         cross = lean_keys("Vat/CrossBorder", "def crossKeys") | quoted_keys
         shared = cross | lean_keys("Vat/Reverse", "def limitKeys") | lean_keys("Vat/Reverse", "def reverseKeys")
-        self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") | shared)
+        self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") |
+                         lean_keys("Vat/Goods", "def dispatchKeys") | shared)
         self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") |
                          lean_keys("Vat/Purchases", "def useKeys") | lean_keys("Vat/Purchases", "def openingKeys") | lean_keys("Vat/Purchases", "def closingKeys") | lean_keys("Vat/Purchases", "def dueKeys") |
-                         lean_keys("Vat/Purchases", "def carKeys") | lean_keys("Vat/Purchases", "def assetKeys") | shared)
+                         lean_keys("Vat/Purchases", "def carKeys") | lean_keys("Vat/Purchases", "def assetKeys") |
+                         lean_keys("Vat/Goods", "def arrivalKeys") | lean_keys("Vat/Goods", "def importKeys") | shared)
         self.assertEqual(self.keys("rocniCast"), lean_keys("Vat/CrossBorder", '"rocniCasti" ([') | quoted_keys)
         self.assertEqual(self.keys("platbaDph"), lean_keys("Vat/CrossBorder", "def paymentKeys") | quoted_keys |
                          lean_keys("Vat/Sales", 'a.entries "platby"'))

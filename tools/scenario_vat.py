@@ -27,7 +27,8 @@ def assumed(vat):
     for kind, table in (("Prodej", "prodeje"), ("Nákup", "nakupy")):
         for entry in vat[table]:
             if "predpoklad" in entry:
-                field = "dodavatel" if table == "nakupy" else "misto" if entry["rezim"] == "mimoTuzemsko" else "odberatel"
+                field = (entry.get("predpokladPole") or
+                         ("dodavatel" if table == "nakupy" else "misto" if entry["rezim"] == "mimoTuzemsko" else "odberatel"))
                 yield kind, f"dph.{table}.{entry['id']}.{field}", entry
 
 
@@ -37,7 +38,7 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + overdue_lines(vat) + closing_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + overdue_lines(vat) + closing_lines(vat) + transfer_lines(vat) + goods_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
 def reduced_row(number, row):
@@ -135,6 +136,26 @@ def transfer_lines(vat):
             for entry in vat[table] if "preneseni" in entry]
 
 
+def goods_lines(vat):
+    """Kdo a kdy priznava zbozi pres hranice. U dovozu se zaklad dane lisi od ceny."""
+    lines = []
+    for entry in vat["nakupy"]:
+        if customs := entry.get("dovoz"):
+            who = "přiznává plátce" if customs["vymeruje"] == "platce" else "vyměřuje celní úřad"
+            lines.append(f"Nákup {entry['id']} · dovoz {entry['datum']}, základ daně {display(customs['zaklad'])} Kč, "
+                         f"daň {display(entry['dan'])} Kč {who}")
+        elif entry.get("odkud") == "jinyStatEU":
+            days = ", ".join(event["datum"] for event in entry["udalosti"])
+            lines.append(f"Nákup {entry['id']} · pořízení z EU {entry['datum']}, " +
+                         (f"daň {display(entry['dan'])} Kč přiznáváte k {days}" if days else "v Česku se nedaní"))
+    for entry in vat["prodeje"]:
+        if entry["rezim"] in ("dodaniDoEu", "vyvoz"):
+            name = "dodání do EU" if entry["rezim"] == "dodaniDoEu" else "vývoz"
+            lines.append(f"Prodej {entry['id']} · {name} {entry['uskutecneni']} bez české daně" +
+                         (f", přiznáváte k {entry['priznano']}" if entry["priznano"] else ""))
+    return lines
+
+
 def part_name(code):
     return f"{code[0]}.{code[1]}"
 
@@ -165,7 +186,8 @@ def report_lines(vat):
 
 def assumption_notices(vat, prefix=""):
     """Predpoklady o dodavateli, miste plneni a pravni forme pro kontrolu uplnosti."""
-    return [dict(id="dph." + ("dodavatel" if field.endswith(".dodavatel") else "mistoPlneni"), druh="predpoklad",
+    return [dict(id="dph." + ("zbozi" if "predpokladPole" in entry else "dodavatel" if field.endswith(".dodavatel")
+                             else "mistoPlneni"), druh="predpoklad",
                  pole=prefix + field, zprava=entry["predpoklad"]) for _, field, entry in assumed(vat)] + [
         dict(id="dph.pravnickaOsoba", druh="predpoklad", pole=prefix + "dph.pravnickaOsoba", zprava=report["predpoklad"])
         for report in [r for r in vat.get("kontrolniHlaseni", []) if "predpoklad" in r][:1]] + [

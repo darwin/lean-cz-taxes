@@ -48,7 +48,7 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 
 - [Opravy odpočtu po vypořádání a méně časté změny u majetku](backlog/backlog_dph_majetek.md)
 - [DPH u nedobytných pohledávek dodavatele](backlog/backlog_dph_pohledavky.md)
-- [Pořízení a dodání zboží v EU, dovoz a vývoz](backlog/backlog_dph_zbozi.md)
+- [Třístranný obchod, sklad v EU a zvláštní případy dovozu](backlog/backlog_dph_zbozi.md)
 - [Prodej na dálku a režim jednoho správního místa](backlog/backlog_dph_oss.md)
 - [Přeshraniční režim DPH pro malé podniky](backlog/backlog_dph_sme.md)
 - [DPH při výstavbě, prodeji a nájmu nemovitostí](backlog/backlog_dph_nemovitosti.md)

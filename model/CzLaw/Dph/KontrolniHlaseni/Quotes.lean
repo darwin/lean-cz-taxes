@@ -9,7 +9,7 @@ def quotes : List Quote := [
     "b) ze zdanitelného plnění s místem plnění v tuzemsku, které přijal, nebo z úplaty, kterou přede dnem uskutečnění takového plnění poskytl,"⟩,
   ⟨.rule, [``stated], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_101c/pism_b/bod_1",
     "1. vznikla tomuto plátci povinnost přiznat daň podle § 108 odst. 2, 3 nebo § 108 odst. 4 písm. a) nebo"⟩,
-  ⟨.excluded, [``stated], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_108/odst_2",
+  ⟨.rule, [``stated], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_108/odst_2",
     "(2) Při pořízení zboží z jiného členského státu s místem plnění v tuzemsku jsou povinni přiznat daň plátce nebo identifikovaná osoba, kteří toto zboží pořizují."⟩,
   ⟨.rule, [``stated], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_108/odst_4/pism_a",
     "a) plátce, kterému je poskytnuto plnění v režimu přenesení daňové povinnosti,"⟩,

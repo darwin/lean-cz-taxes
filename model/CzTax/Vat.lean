@@ -85,7 +85,7 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
     ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
-def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "platceDo", "zruseniBezSnizeni", "identifikovanaOd", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "platceDo", "zruseniBezSnizeni", "identifikovanaOd", "porizeniZboziOd", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
   "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "pravnickaOsoba", "zalohovyKoeficient", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
 /-- Co po zruseni registrace nepocitame.
@@ -96,9 +96,9 @@ def closes (a : InputObj) (last : PlainDate) (bills : List Bill) (purchases : Li
   if let some c := changes.find? fun c => later (c.fact :: c.entries.map (·.date)) then
     throw s!"{a.path}.opravy.{c.id}: opravu po zrušení registrace {last} evidence neumí"
   if let some b := bills.find? fun b => b.sale.abroad.isSome && later (b.sale.point :: b.events.map (·.date)) then
-    throw s!"{a.path}.prodeje.{b.sale.id}: přeshraniční službu po zrušení registrace {last} evidence neumí"
-  if let some p := purchases.find? fun p => p.assessed.any fun x => later (p.date :: x.events.map (·.date)) then
-    throw s!"{a.path}.nakupy.{p.id}: přeshraniční službu po zrušení registrace {last} evidence neumí"
+    throw s!"{a.path}.prodeje.{b.sale.id}: přeshraniční plnění po zrušení registrace {last} evidence neumí"
+  if let some p := purchases.find? fun p => p.assessed.any fun x => later (p.date :: x.day :: x.events.map (·.date)) then
+    throw s!"{a.path}.nakupy.{p.id}: přeshraniční plnění po zrušení registrace {last} evidence neumí"
 
 /-- Souhrn snizeni odpoctu. `neuvedeno` jsou nakupy s odpoctem, u kterych vstup nerika, ze z nich neco zbylo. -/
 def closingJson (last : PlainDate) (succeeded : Bool) (purchases : List Purchase) (closings : List Closing) : Json :=
@@ -124,7 +124,8 @@ def compute (data : Json) : Except String Json := do
   let schedule ← regime a year initial.start
   let entries ← a.entries "nakupy" purchaseKeys
   let offered := (← entries.mapM purchaseOffered).filterMap id
-  let bought ← entries.mapM fun x => do return (x, ← incoming initial.start schedule.ended offered x)
+  let acquired ← acquisitionsFrom a year entries
+  let bought ← entries.mapM fun x => do return (x, ← incoming initial.start schedule.ended acquired offered x)
   let who ← identification a initial.start schedule.ended
     (bought.filterMap (match ·.2 with | .recipient x => x.status | _ => none) ++ sales.filterMap (·.2.status))
   let own := sales.filterMap (·.2.offered)

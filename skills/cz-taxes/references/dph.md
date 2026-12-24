@@ -31,6 +31,13 @@ Má-li plátce i osvobozené prodeje, například nájem bytů nebo ordinací, z
 slouží, a zvol `ucel` podle [návodu](../../../doc/dph.md#krácený-a-poměrný-odpočet). U věcí užívaných i soukromě zjisti podíl a z čeho vychází. Zeptej se na loňský
 vypořádací koeficient, sám ho neodhaduj. Uživateli řekni, že prosincové přiznání odpočet srovná.
 
+## Zboží ze zahraničí a do zahraničí
+
+Zjisti, odkud a kam zboží skutečně putovalo a kdo ho vezl, sídlo partnera nestačí. U zboží z EU se zeptej na den
+faktury, u dovozu na celní rozhodnutí, u prodeje na DIČ odběratele a doklad o přepravě nebo o výstupu z EU. Bez dokladu
+neuváděj `prepravaDolozena` ani `vyvezeno`. Neplátce se zeptej na všechno zboží z EU za letošek a loňsko kvůli limitu.
+Zápis popisuje [návod](../../../doc/dph.md#zboží-přes-hranice). `predpoklad` u dokladu uživateli přečti a potvrď.
+
 ## Nákupy před registrací
 
 Kdo se stává plátcem, může odečíst i daň ze zásob a majetku, které už má. Zeptej se na nákupy za posledních dvanáct

@@ -107,7 +107,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
 | [`Remittance.lean`](Remittance.lean) | Druhy mzdových odvodů a jejich splatnost společná pro `terminy` a propojenou firmu. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |
-| [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [prodeje](Vat/Sales.lean), [nákupy](Vat/Purchases.lean), [služby přes hranice](Vat/CrossBorder.lean), [podklady pro přenesení](Vat/Reverse.lean) a [opravy](Vat/Corrections.lean), počítají [odpočet z nezaplacených nákupů](Vat/Overdue.lean) a sestavují [přiznání a souhrnná hlášení](Vat/Returns.lean) i [kontrolní hlášení](Vat/Statement.lean). |
+| [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [prodeje](Vat/Sales.lean), [nákupy](Vat/Purchases.lean), [služby](Vat/CrossBorder.lean) a [zboží přes hranice](Vat/Goods.lean), [podklady pro přenesení](Vat/Reverse.lean) a [opravy](Vat/Corrections.lean), počítají [odpočet z nezaplacených nákupů](Vat/Overdue.lean) a sestavují [přiznání a souhrnná hlášení](Vat/Returns.lean) i [kontrolní hlášení](Vat/Statement.lean). |
 | [`Property.lean`](Property.lean) | Evidence nemovitostí, rozdělení na výpočtové listy a jejich řádky v přiznání. |
 
 Samotnou knihovnu sestavíte příkazem `lake build CzTax`. Jak na roční výpočet navazují

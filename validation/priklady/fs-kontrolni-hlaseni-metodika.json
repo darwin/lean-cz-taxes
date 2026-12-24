@@ -1,0 +1,73 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, Metodická informace k vyplnění kontrolního hlášení (platná od 1. 1. 2024), strana 14, příklad k části A.2",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Metodicka_informace_k_vyplneni_KH_20240101.pdf#page=14"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "zaklad1": {
+      "nazev": "A.2, základ daně 1",
+      "model": "kontrolniHlaseni[0].casti.A2[0].sazby.1.zaklad"
+    },
+    "dan1": {
+      "nazev": "A.2, daň 1",
+      "model": "kontrolniHlaseni[0].casti.A2[0].sazby.1.dan"
+    },
+    "zaklad2": {
+      "nazev": "A.2, základ daně 2",
+      "model": "kontrolniHlaseni[0].casti.A2[0].sazby.2.zaklad"
+    },
+    "dan2": {
+      "nazev": "A.2, daň 2",
+      "model": "kontrolniHlaseni[0].casti.A2[0].sazby.2.dan"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Doklad německého dodavatele se dvěma sazbami, únor 2024",
+      "popis": "Den povinnosti 4. února 2024 vychází z faktury za lednové zboží. DIČ v příkladu má jen osm číslic, pro běh modelu je doplněné na devět. Den dodání je zvolený.",
+      "obdobi": 2024,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2024,
+      "vstup": {
+        "rok": 2024,
+        "platceOd": "2023-01-01",
+        "nakupy": [
+          {
+            "id": "zakladni",
+            "plneni": "zbozi",
+            "dodavatel": "registrovanyVEu",
+            "dic": "DE123456977",
+            "cisloDokladu": "201612365",
+            "odkud": "jinyStatEU",
+            "datum": "2024-01-24",
+            "vystaveno": "2024-02-04",
+            "zaklad": 200,
+            "sazba": 21,
+            "ucel": "plny"
+          },
+          {
+            "id": "snizena",
+            "plneni": "zbozi",
+            "dodavatel": "registrovanyVEu",
+            "dic": "DE123456977",
+            "cisloDokladu": "201612365",
+            "odkud": "jinyStatEU",
+            "datum": "2024-01-24",
+            "vystaveno": "2024-02-04",
+            "zaklad": 200,
+            "sazba": 12,
+            "ucel": "plny"
+          }
+        ]
+      },
+      "hodnoty": {
+        "zaklad1": 200,
+        "dan1": 42,
+        "zaklad2": 200,
+        "dan2": 24
+      }
+    }
+  ]
+}

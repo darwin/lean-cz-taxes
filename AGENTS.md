@@ -111,7 +111,7 @@ Scope je oblast repa, ne typ změny.
   | --- | --- |
   | `dpfo` | model DPFO v `model/CzLaw/Zdp/Dpfo/` a mzdy v `model/CzLaw/Zdp/Mzdy/` |
   | `dppo` | daň firmy, odpisy a výplata zisku (`model/CzLaw/Zdp/Dppo/` a `model/CzLaw/Zdp/Odpisy/`) |
-  | `dph` | registrace, doklady, přiznání, částečný odpočet, nezaplacené nákupy, přenesení daňové povinnosti, kontrolní hlášení a služby přes hranice v `model/CzLaw/Dph/` |
+  | `dph` | registrace, doklady, přiznání, částečný odpočet, nezaplacené nákupy, přenesení daňové povinnosti, kontrolní hlášení a zboží i služby přes hranice v `model/CzLaw/Dph/` |
   | `dnv` | daň z nemovitých věcí v `model/CzLaw/Dnv/` |
   | `pausal` | paušální režim v `model/CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
   | `rad` | témata v `model/CzLaw/DanovyRad/` |

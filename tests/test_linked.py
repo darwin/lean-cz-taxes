@@ -861,6 +861,25 @@ varianta Smlouva z Bez smlouvy
         with self.assertRaisesRegex(ValueError, "zahraničnímu odběrateli nelze propojit"):
             compute(shared)
 
+    def test_goods_across_borders(self):
+        """Dovoz zatizi firmu cenou a clem, platce ne dani. Dodani do EU zvysi vysledek bez dane a patri do hlaseni."""
+        plan = example("obchod")
+        plan["varianty"].pop()
+        buyer, seller = (plan["varianty"][0]["udaje"][who]["dph"] for who in ("dilna", "atelier"))
+        buyer["zahrnuto"] = seller["zahrnuto"] = False
+        before = compute(plan)["varianty"][0]["firmy"]
+        buyer["nakupy"].append(dict(id="kovani", plneni="zbozi", dodavatel="ostatniNeusazeny", odkud="tretiZeme", datum="2026-11-20",
+                                    zaplaceno="2026-11-20", zaklad=1000, celniHodnota=1000, clo=100, vedlejsi=50, sazba=21, ucel="plny",
+                                    uplatneni=[dict(obdobi="2026-11-20", castka=241.5)]))
+        seller["prodeje"].append(dict(id="stul", druh="zbozi", odberatel="registrovanyVEu", dic="DE123456789", kam="jinyStatEU",
+                                      prepravaDolozena=True, datum="2026-11-20", vystaveno="2026-11-20", cena=5000,
+                                      platby=[dict(datum="2026-12-10", castka=5000)]))
+        row, = compute(plan)["varianty"]
+        change = [[row["firmy"][who][k] - before[who][k] for k in ("vysledek", "tokDph")] for who in ("dilna", "atelier")]
+        self.assertEqual(change, [[-1100, -1100], [5000, 5000]])
+        lines = [line.replace("\u00a0", " ") for line in linked_report.transfers(row)]
+        self.assertIn("atelier · Souhrnné hlášení 2026-11-01 až 2026-11-30  DE123456789  kód 0  počet 1  hodnota 5 000 Kč  lhůta 2026-12-28", lines)
+
     def test_vat_self_employed(self):
         plan = example("dite", names=["Klárku uplatňuje Jan"])
         values = plan["varianty"][0]["udaje"]

@@ -1,0 +1,155 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, Souhrnné hlášení, příklad počtu plnění u deseti dodávek a jednoho dobropisu",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/souhrnne-hlaseni"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "pocet": {
+      "nazev": "Počet plnění",
+      "model": "souhrnnaHlaseni[0].radky[0].pocet"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Deset faktur za zboží a jeden dobropis",
+      "popis": "Zdroj uvádí jen počet dokladů. Ceny, dny a DIČ jsou zvolené pro běh modelu.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2023-01-01",
+        "prodeje": [
+          {
+            "id": "f1",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f2",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f3",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f4",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f5",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f6",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f7",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f8",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f9",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          },
+          {
+            "id": "f10",
+            "druh": "zbozi",
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456789",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true,
+            "datum": "2026-11-10",
+            "vystaveno": "2026-11-10",
+            "cena": 1000
+          }
+        ],
+        "opravy": [
+          {
+            "id": "dobropis",
+            "puvodni": "f1",
+            "duvod": "sleva",
+            "zaklad": 100,
+            "datum": "2026-11-20",
+            "vystaveno": "2026-11-20",
+            "usili": "2026-11-20",
+            "zjisteno": "2026-11-20",
+            "doruceno": "2026-11-20"
+          }
+        ]
+      },
+      "hodnoty": {
+        "pocet": 11
+      }
+    }
+  ]
+}

@@ -1622,6 +1622,18 @@ varianta Sleva z Služba
         self.assertEqual(data["opravy"][0]["id"], "sleva")
         self.assertEqual(data["opravy"][0]["puvodni"], "servis")
 
+    def test_goods_columns(self):
+        """Zbozi pres hranice jde zapsat i v tabulce: pohyb zbozi, castky z celniho rozhodnuti, dolozeni a den vystupu z EU."""
+        self.csv("id;plneni;dodavatel;odkud;datum;zaklad;celniHodnota;clo;vedlejsi;spotrebniDan;sazba;ucel\n"
+                 "dovoz;zbozi;ostatniNeusazeny;tretiZeme;14.04.2026;40 000,00;42 000,00;2 000,00;1 000,00;0;21;plny")
+        self.csv("id;druh;odberatel;dic;kam;prepravaDolozena;vyvezeno;datum;vystaveno;cena\n"
+                 "stul;zbozi;registrovanyVEu;ATU12345678;jinyStatEU;ano;;12.05.2026;14.05.2026;60000\n"
+                 "zidle;zbozi;mimoEu;;tretiZeme;;03.06.2026;01.06.2026;;30000", "prodeje.csv")
+        main = self.write('rok 2026\nvarianta "A"\ndph.platceOd = "2025-01-01"\ndph.nakupy = csv "data.csv"\ndph.prodeje = csv "prodeje.csv"')
+        result, = json.loads(self.cli("dph", main, "--json"))["varianty"]
+        self.assertEqual((result["nakupy"][0]["dovoz"]["zaklad"], result["nakupy"][0]["dan"]), (45000, 9450))
+        self.assertEqual([(p["rezim"], p["priznano"]) for p in result["prodeje"]], [("dodaniDoEu", "2026-05-14"), ("vyvoz", "2026-06-03")])
+
     def test_compare_vat_rates(self):
         main = self.write('rok 2026\nvarianta "A"\ndph.platceOd = "2025-01-01"\ndph.prodeje = csv "data.csv"')
         table = "id;druh;datum;cena;sDani;zarazeni;puvod;sazba\ns;sluzba;2026-03-01;1000;false;Servis;Dílna;"

@@ -1,9 +1,9 @@
 # DPH z dokladů
 
-[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
-[Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Změny u majetku](#změny-u-majetku) ·
-[Zboží použité jinak](#zboží-použité-jinak) · [Nezaplacený nákup](#nezaplacený-nákup) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) ·
-[Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) · [Zboží přes hranice](#zboží-přes-hranice)
+· [Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Změny u majetku](#změny-u-majetku) ·
+[Zboží použité jinak](#zboží-použité-jinak) · [Nezaplacený nákup](#nezaplacený-nákup) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení)
+· [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -269,9 +269,9 @@ vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsící
 
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady, součty 46 a 62 až 65, lhůtu
 podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí) přidají řádky 5, 6, 12, 13, 43 a 44,
-[služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26, [částečný odpočet](#krácený-a-poměrný-odpočet) řádky 45 a 50 až 53, [zboží použité jinak](#zboží-použité-jinak) řádek 45,
-[změny u majetku](#změny-u-majetku) řádek 60 a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti) řádky 10, 11, 25, 43 a 44. I prázdné období plátce má
-přiznání.
+[služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26, [zboží přes hranice](#zboží-přes-hranice) řádky 3, 4, 7, 8, 20 a 22, [částečný odpočet](#krácený-a-poměrný-odpočet) řádky 45 a 50 až
+53, [zboží použité jinak](#zboží-použité-jinak) řádek 45, [změny u majetku](#změny-u-majetku) řádek 60 a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti) řádky 10, 11, 25, 43 a
+44. I prázdné období plátce má přiznání.
 
 Do `vyporadani` patří skutečné platby finančnímu úřadu a od něj. `obdobi` je libovolný den uvnitř období přiznání,
 `datum` den platby a částka patří buď do `odvod`, nebo do `vratka`. Den, ke kterému žádné přiznání nepatří, výpočet
@@ -691,12 +691,11 @@ U prodeje doplňte `odberatel`, `plneni` a u služby do hlášení také `dic`.
   i daň, například ze zahraničního softwaru. Službu z řádku 21 pak v přiznání uvede také.
 - Zálohu na službu, která je dost určitá, přizná plátce ke dni přijetí. Identifikovaná osoba ji hlásí od roku 2025,
   dříve ohlásila až dokončenou službu.
-- `souhrnnaHlaseni` obsahuje za každé období řádek pro každé DIČ s kódem plnění 3, počtem, hodnotou a doklady.
+- `souhrnnaHlaseni` obsahuje za každé období řádek pro každé DIČ s kódem plnění, počtem, hodnotou a doklady.
   Identifikovaná osoba podává za měsíc, plátce jen s takovými službami za své zdaňovací období. Lhůta je 25 dnů po jeho
-  konci. Hodnota se zaokrouhluje na koruny nahoru a oprava se odečte. Do počtu vstupuje každá záloha, vyúčtování i
-  oprava.
-- Zboží předané zákazníkovi z ciziny v Česku zapište jako běžný prodej bez polí `odberatel` a `plneni`. Zboží odeslané
-  přes hranice výpočet neposuzuje.
+  konci. Služby mají kód 3, [zboží](#prodej-zboží-do-zahraničí) kód 0. Hodnota se zaokrouhluje na koruny nahoru a oprava se odečte. Do počtu
+  vstupuje každá záloha, vyúčtování i oprava.
+- Prodej zboží zákazníkovi z ciziny má [vlastní pravidla](#prodej-zboží-do-zahraničí).
 - U osvobozené služby, například finanční, zadá plátce `rezim`. Hodnota `osvobozenoSNarokem` patří ke službám s nárokem
   na odpočet, třeba finančním a pojišťovacím s místem plnění mimo EU (§ 72 odst. 1), a vede na řádek 26. S hodnotou
   `osvobozenoOstatni` služba patří na řádek 50 a [krátí odpočet](#krácený-a-poměrný-odpočet).
@@ -725,9 +724,74 @@ a do pole `misto` proto zapište `tuzemsko`, `jinyStatEU` nebo `tretiZeme`.
 - Vaše vlastní služba s místem v jiném státě nevstupuje do českého obratu, ani když ji koupí český zákazník.
   Může ale vyžadovat registraci v tom státě. Výpočet na to upozorní v `over` i `dph`.
 
+## Zboží přes hranice
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-zbozi.md
+```
+
+U zboží nerozhoduje jen to, odkud je obchodní partner, ale hlavně odkud a kam zboží putovalo. [Příklad](../examples/scenare/dph-zbozi.md) sleduje
+truhlárnu, která nakoupí v Německu a v Číně a prodá do Rakouska a do Švýcarska.
+
+| | Neplátce | Plátce |
+| --- | --- | --- |
+| Fréza z Německa za 8 000 EUR | Německá daň 1 520 EUR v ceně, v Česku nic | Řádky 3 a 43, daň i odpočet 42 000 Kč |
+| Kování z Číny za 40 000 Kč | Celní úřad vyměří 9 450 Kč | Řádky 7 a 43, daň i odpočet 9 450 Kč |
+| Stůl do Rakouska | Bez české daně, nic nehlásí | Řádek 20, hodnota 60 000 Kč, a souhrnné hlášení |
+| Židle do Švýcarska | Bez české daně, nic nehlásí | Řádek 22, hodnota 30 000 Kč |
+| Oba nákupy ho stojí | 289 450 Kč | 242 000 Kč |
+
+### Nákup zboží ze zahraničí
+
+K běžným údajům nákupu přidejte `plneni = zbozi`, [`dodavatel`](#služby-ze-zahraničí) a `odkud`.
+
+| `odkud` | Co se stalo | Kdo přizná daň |
+| --- | --- | --- |
+| `jinyStatEU` | Zboží přijelo z jiného státu EU od firmy s tamním DIČ | Plátce na řádku 3 nebo 4, neplátce až nad limitem |
+| `tretiZeme` | Dovoz ze země mimo EU | Plátce na řádku 7 nebo 8, neplátci daň vyměří celní úřad |
+| `tuzemsko` | Zahraniční firma prodala zboží, které už v Česku bylo | Jen plátce na řádku 12 nebo 13 |
+
+- **Den přiznání u zboží z EU** určuje faktura, nejpozději je to 15. den měsíce po dodání (§ 25). Proto doplňte
+  `vystaveno`. Zaplacená záloha den nemění. Kurz u ceny v eurech patří ke dni přiznání.
+- **Neplátce** zboží z EU do 326 000 Kč za rok nedaní. Německou nebo jinou cizí daň zapíše do `dan`, patří mu do
+  nákladů. Pořízením, které limit překročí, se stane identifikovanou osobou. Zdaní je celé a s ním i všechno další do
+  konce příštího roku, odpočet nemá.
+- **Limit počítá výpočet z evidence**, proto do ní patří všechno zboží z EU za letošek i loňsko. Starší překročení nebo
+  dobrovolné zdanění (§ 2b) zapište dnem do `porizeniZboziOd`.
+- **Dovoz** má jako `datum` den propuštění zboží. Základ daně tvoří `celniHodnota` a `clo` z celního rozhodnutí,
+  `spotrebniDan` a `vedlejsi`. To je doprava do prvního místa určení, která v celní hodnotě není. `zaklad` je dál cena
+  od dodavatele. Fakturu dopravce zapište jako samostatný nákup.
+- **Daň při dovozu** vyměřenou neplátci výpočet odhadne. Přesnou částku z celního rozhodnutí zadejte do `dan`.
+- **Zboží od zahraniční firmy bez DIČ v EU**, které z jiného státu EU přijelo, se v Česku nedaní. Celní řízení proběhlo
+  jinde.
+
+### Prodej zboží do zahraničí
+
+U prodeje s `druh = zbozi` doplňte [`odberatel`](#služby-do-zahraničí) a `kam`. Pole `plneni` vynechte.
+
+| `kam` | `odberatel` | Co doplnit | Výsledek |
+| --- | --- | --- | --- |
+| `jinyStatEU` | `registrovanyVEu` | `dic` a `prepravaDolozena = ano` | Bez české daně, řádek 20 a souhrnné hlášení s kódem 0 |
+| `jinyStatEU` | Ostatní zákazníci z ciziny | `sazba` jako v tuzemsku | Česká daň, dokud nepřekročíte limit prodeje na dálku |
+| `tretiZeme` | Kdokoli | `vyvezeno`, den výstupu z EU | Bez české daně, řádek 22 v období výstupu |
+| `tuzemsko` | Kdokoli | `sazba` jako v tuzemsku | Česká daň, zboží jste předali v Česku |
+
+- Bez doložené přepravy nebo bez dne výstupu z EU zůstává česká daň. Pro oba případy tedy potřebujete i sazbu.
+- Dodání do EU se přiznává dnem faktury, nejpozději 15. den měsíce po dodání (§ 22). Do souhrnného hlášení patří za
+  stejný měsíc.
+- Na rozdíl od služeb vstupuje osvobozené dodání i vývoz do [obratu pro plátcovství](#roční-evidence-a-registrace).
+  Neplátce je nikam nehlásí a identifikovanou osobou se kvůli nim nestane.
+- Čtvrtletní plátce začne po prvním zboží do EU podávat souhrnné hlášení každý měsíc až do konce roku. Uplynulé měsíce
+  téhož čtvrtletí dohlásí ve stejné lhůtě (§ 102 odst. 7).
+- Zboží ze Severního Irska a do něj se počítá jako obchod v EU. DIČ má předponu `XI`.
+
+Řádky přiznání ověřil [formulář EPO](../validation/formulare/dphdp3.json), kód a zaokrouhlení hlášení [pokyny Finanční správy](../validation/priklady/fs-souhrnne-hlaseni-pokyny.json).
+[Co výpočet neposuzuje](hranice-modelu.md#zboží-přes-hranice)
+
 ## Cizí měna, více plateb a dlouhé služby
 
-Pole platí pro služby ze zahraničí i do zahraničí. U dokladu v eurech uveďte cenu v eurech a kurz.
+Pole platí pro služby i zboží ze zahraničí a do zahraničí. U dokladu v eurech uveďte cenu v eurech a kurz.
 
 | Pole | Hodnota |
 | --- | --- |
@@ -798,6 +862,8 @@ snižují `penize.inkaso`. Položka `penize.vraceno` patří k vypořádání s 
 - U služby z let 2020 až 2024 opravované v pozdějším roce zadá plátce vždy `puvodneCtvrtletne`, i když jde o nákup.
 - Skládá-li se cena z částí s různou sazbou nebo kurzem, lze zadat jen `storno` celého dokladu.
 - Chybu v zápisu opravte přímo u původního dokladu. Důvod `chyba` tu nelze použít.
+- Stejně se opravuje [zboží z EU a do zahraničí](#zboží-přes-hranice). Změnu ceny přede dnem, ke kterému plnění přiznáváte, zapište rovnou do
+  původního dokladu. Cenu dovozu opravit nejde, základ daně tam mění celní úřad.
 
 ## Kontrolní hlášení
 
@@ -825,13 +891,14 @@ O části hlášení rozhoduje cena celého dokladu včetně daně.
 | Prodej s `bezDic` nebo zákazníkovi z ciziny bez českého DIČ | A.5 souhrnně | A.5 souhrnně |
 | Nákup s odpočtem | B.3 souhrnně | B.2 na vlastním řádku |
 | [Služba ze zahraničí](#služby-ze-zahraničí) s českou daní | A.2 na vlastním řádku | A.2 na vlastním řádku |
+| [Zboží z EU](#nákup-zboží-ze-zahraničí) a zboží zahraniční firmy koupené v Česku | A.2 na vlastním řádku | A.2 na vlastním řádku |
 | [Přenesení daňové povinnosti](#přenesení-daňové-povinnosti) | A.1 u dodavatele, B.1 u odběratele | A.1 u dodavatele, B.1 u odběratele |
 
 - Do ceny dokladu se počítají i osvobozené položky, nákupy bez odpočtu a položky v přenesení, ty bez daně. Položky
   jednoho dokladu a splátky z jednoho kalendáře spojí stejné `cisloDokladu`, u nákupů spolu s `dic`. Záloha a vyúčtování
   jsou dva doklady.
-- Osvobozené prodeje, nákupy bez odpočtu, služby do zahraničí ani odpočet daně, kterou jste sami přiznali, se
-  nehlásí. Poslední dva případy najdete v `mimoHlaseni` s řádkem přiznání a důvodem.
+- Osvobozené prodeje, nákupy bez odpočtu, dovoz, zboží a služby do zahraničí ani odpočet daně, kterou jste sami
+  přiznali, se nehlásí. Co je v přiznání, a v hlášení ne, najdete v `mimoHlaseni` s řádkem a důvodem.
 - [Krácený odpočet](#krácený-a-poměrný-odpočet) se hlásí celý, koeficient do hlášení nepatří. Z poměrného odpočtu se hlásí jen uplatněná část
   základu a daně, řádek v B.2 má `pouzitPomer`. Hranici 10 000 Kč určuje vždy celý doklad.
 - U firmy se čtvrtletním přiznáním určí měsíc odpočtu den `obdobi` v `uplatneni`, nejdřív však měsíc, kdy doklad došel.

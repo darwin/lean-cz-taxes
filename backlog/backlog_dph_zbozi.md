@@ -1,11 +1,9 @@
-# [backlog_dph_zbozi] Pořízení a dodání zboží v EU, dovoz a vývoz
+# [backlog_dph_zbozi] Třístranný obchod, sklad v EU a zvláštní případy dovozu
 
-Vedle služeb vyhodnotit pohyb zboží podle [§ 7, § 11 až § 13, § 16, § 20, § 22 až § 25, § 38, § 40, § 64 a § 66](../sources/esbirka/sb-2004-235/2026-01-01.md#-11).
-Oddělit stát dodavatele, odeslání a ukončení přepravy.
+[Běžný nákup a prodej zboží přes hranice](../doc/dph.md#zboží-přes-hranice) už evidence počítá. Zbývají případy podle
+[§ 13, § 16 až § 19, § 71 až § 71g a § 84](../sources/esbirka/sb-2004-235/2026-01-01.md#-13).
 
-- U obchodu v EU posoudit registraci, okamžik přiznání a podmínky osvobození včetně doložení přepravy. Rozlišit pořízení
-  plátcem a identifikovanou osobou.
-- Při dovozu převzít údaje o celní hodnotě a clu z podkladu. Z nich odvodit základ DPH a promítnout jej spolu s odpočtem
-  do přiznání. U vývozu vyžadovat údaje k výstupu z EU.
-- Ověřit pořízení s dokladem v dalším měsíci, nedoložené dodání do EU a dovoz s vedlejšími výdaji. Stejnou přepravu
-  nezapočítat dvakrát.
+- Přemístění vlastního zboží a sklad u odběratele v jiném státě včetně evidence a kódu 1 v souhrnném hlášení.
+- Třístranný obchod s řádky 30 a 31 a kódem 2, dodání s montáží a nové dopravní prostředky na řádcích 9 a 23.
+- Osvobozený dovoz na řádku 32, zásilky nízké hodnoty a dodatečná změna celní hodnoty s opravou odpočtu.
+- Zboží se spotřební daní mimo limit 326 000 Kč.

@@ -124,17 +124,20 @@ def correction (rate : Int) (openAmount : Amount) (value : Rat) (decrease : Bool
 v jinem clenskem state a ostatni sluzby od osoby neusazene v tuzemsku, ze kterych dan priznava prijemce.
 V tuzemskem preneseni danove povinnosti je `assumed` strana prijemce a `transferred` strana dodavatele.
 Vlastni sluzby s mistem plneni mimo tuzemsko jsou `reported` v souhrnnem hlaseni a `abroad` ostatni. Osvobozena plneni
-jsou `credited` s narokem na odpocet a `exempt` bez nej. Rocni oprava pomerneho odpoctu je `revision`. -/
+jsou `credited` s narokem na odpocet a `exempt` bez nej. Rocni oprava pomerneho odpoctu je `revision`.
+Zbozi porizene z jineho clenskeho statu je `acquired`, dovezene ze treti zeme `imported`, dodane do jineho clenskeho statu
+`shipped` a vyvezene `exported`. -/
 inductive Scope where
-  | domestic | member | foreign | assumed | transferred | reported | abroad | credited | exempt | revision
+  | domestic | member | foreign | assumed | acquired | imported | transferred | reported | abroad | shipped | exported
+  | credited | exempt | revision
   deriving DecidableEq, Repr
 
 /-- Dan priznava prijemce plneni. -/
-def Scope.selfAssessed (s : Scope) : Bool := s == .member || s == .foreign || s == .assumed
+def Scope.selfAssessed (s : Scope) : Bool := s == .member || s == .foreign || s == .assumed || s == .acquired || s == .imported
 
 /-- Vlastni plneni, ze ktereho dodavatel ceskou dan nepriznava. -/
 def Scope.untaxed (s : Scope) : Bool :=
-  s == .transferred || s == .reported || s == .abroad || s == .credited || s == .exempt
+  s == .transferred || s == .reported || s == .abroad || s == .shipped || s == .exported || s == .credited || s == .exempt
 
 /-- Danovy doklad, ze ktereho zaznam vychazi. Priznani ho nepotrebuje, kontrolni hlaseni podle nej zaznamy radi. -/
 structure Paper where
@@ -175,32 +178,37 @@ structure Record extends Posting where
   uncounted : Bool := false
   deriving Repr
 
-/-- § 100 a § 101. Radky 1, 2, 40 a 41 tuzemskych plneni, 5 a 6 sluzeb podle § 9 odst. 1 od osoby registrovane
+/-- § 100 a § 101. Radky 1, 2, 40 a 41 tuzemskych plneni, 3 a 4 porizeni zbozi z jineho clenskeho statu, 7 a 8 dovozu, 5 a 6 sluzeb podle § 9 odst. 1 od osoby registrovane
 k dani v jinem clenskem state, 12 a 13 od ostatnich neusazenych osob a 43 a 44 odpoctu dane, kterou priznal prijemce.
-Na radky 21 a 26 patri vlastni sluzby s mistem plneni mimo tuzemsko, na radek 26 i tuzemska plneni osvobozena s narokem
+Na radku 20 je dodani zbozi do jineho clenskeho statu a na radku 22 vyvoz. Na radky 21 a 26 patri vlastni sluzby s mistem plneni mimo tuzemsko, na radek 26 i tuzemska plneni osvobozena s narokem
 na odpocet. V tuzemskem preneseni ma prijemce radky 10 a 11, dodavatel jen hodnotu na radku 25. Na radku 45 je oprava
 pomerneho odpoctu a na radku 50 plneni osvobozena bez naroku.
--- MODEL: [vat.lines] samostatne soucty po sazbach, vyvoz a dodani zbozi do EU na radcich 20 az 24 evidence nezna.
+-- MODEL: [vat.lines] samostatne soucty po sazbach. Nove dopravni prostredky, tristranny obchod a rezim jednoho spravniho mista
+-- na radcich 9, 23, 24, 30 a 31 evidence nezna.
 -- Cele koruny podle pokynu k priznani DPHDP3, matematicky po secteni radku. -/
 def line (r : Record) : Nat :=
   let shift := if r.rate == standardRate then 0 else 1
   match r.scope, r.input with
+  | .shipped, _ => 20
   | .reported, _ => 21
+  | .exported, _ => 22
   | .transferred, _ => 25
   | .abroad, _ | .credited, _ => 26
   | .revision, _ => 45
   | .exempt, _ => 50
   | .domestic, false => 1 + shift
+  | .acquired, false => 3 + shift
   | .member, false => 5 + shift
+  | .imported, false => 7 + shift
   | .assumed, false => 10 + shift
   | .foreign, false => 12 + shift
   | .domestic, true => 40 + shift
   | _, true => 43 + shift
 
 /-- Radky dane na vystupu v poradi tiskopisu. -/
-def outputLines : List Nat := [1, 2, 5, 6, 10, 11, 12, 13]
+def outputLines : List Nat := [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]
 /-- Radky hodnoty plneni bez dane v poradi tiskopisu. -/
-def valueLines : List Nat := [21, 25, 26, 50]
+def valueLines : List Nat := [20, 21, 22, 25, 26, 50]
 /-- Radky naroku na odpocet v poradi tiskopisu. -/
 def inputLines : List Nat := [40, 41, 43, 44, 45]
 
@@ -249,10 +257,10 @@ theorem untaxed_neutral (r : Record) (rs : List Record) (coefficient settled : I
     balance (r :: rs) coefficient settled = balance rs coefficient settled := by
   have known := line_known r
   simp only [h, ite_true, valueLines, List.mem_cons, List.not_mem_nil, or_false] at known
-  have skip (l : List Record) (n : Nat) (hn : n ≠ 21 ∧ n ≠ 25 ∧ n ≠ 26 ∧ n ≠ 50) :
+  have skip (l : List Record) (n : Nat) (hn : n ≠ 20 ∧ n ≠ 21 ∧ n ≠ 22 ∧ n ≠ 25 ∧ n ≠ 26 ∧ n ≠ 50) :
       lineAmount (r :: l) n = lineAmount l n := by
     have : (line r == n) = false := by
-      rcases known with k | k | k | k <;> simp [k] <;> omega
+      rcases known with k | k | k | k | k | k <;> simp [k] <;> omega
     simp [lineAmount, this]
   have same (reduced : Bool) : deductions (r :: rs) reduced = deductions rs reduced := by
     unfold deductions

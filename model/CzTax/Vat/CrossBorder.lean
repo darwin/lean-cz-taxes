@@ -2,7 +2,7 @@ import CzTax.Vat.Input
 import CzLaw.Dph.PoskytnuteSluzby.Model
 
 /-! Cteni sluzeb se zahranicni protistranou. Prodej i nakup sdileji pravidlo mista plneni, menu, uplaty predem
-a rocni casti. Kdo a kdy je priznava, rozhoduji pravidla v CzLaw. -/
+a rocni casti. Zbozi z nich pouziva menu a platby. Kdo a kdy je priznava, rozhoduji pravidla v CzLaw. -/
 
 namespace CzTax.Vat
 
@@ -18,9 +18,8 @@ def quoteKeys := ["kurz", "denKurzu", "kurzPodlePredpisu"]
 def crossKeys := ["plneni", "misto", "zahajeni", "rocniCasti", "mena", "jednotek"] ++ quoteKeys
 
 inductive Subject where
-  | service (rule : Rule) | exempt
+  | service (rule : Rule) | exempt | goods
 
-/-- Zbozi se zahranicni protistranou ma vlastni pravidla mimo tuto evidenci. -/
 def subject (a : InputObj) : Except String Subject := do
   match ← code a "plneni" ["sluzbaPodleOdberatele", "nemovitost", "prepravaOsob", "vstupNaAkci", "stravovani",
       "najemVozidla", "osvobozenaSluzba", "zbozi"] with
@@ -31,11 +30,12 @@ def subject (a : InputObj) : Except String Subject := do
   | "stravovani" => return .service .catering
   | "najemVozidla" => return .service .rental
   | "osvobozenaSluzba" => return .exempt
-  | _ => throw s!"{a.path}.plneni: pořízení, dovoz a dodání zboží přes hranice výpočet neposuzuje"
+  | _ => return .goods
 
 /-- Misto se zadava jen u vyjimek § 10 az 10d. U obecneho pravidla plyne z protistrany. -/
 def territory (a : InputObj) (s : Subject) (customer : Customer) : Except String Territory := do
   match s with
+  | .goods => throw s!"{a.path}.plneni: zboží nemá místo podle sídla zákazníka ani podle výjimek pro služby"
   | .exempt | .service .recipient =>
     forbid a ["misto"] "místo plnění zde plyne ze sídla zákazníka, u spotřebitele ze sídla dodavatele. Pole vynechte"
     return general customer
@@ -67,17 +67,18 @@ def customer (a : InputObj) : Except String Customer := do
   | "spotrebitel" => return .consumer
   | _ => return .domestic
 
-/-- Kody statu a delky DIC podle pokynu k souhrnnemu hlaseni 25 5525, vzor 7. Severni Irsko (XI) je tam jen pro zbozi,
-tuzemske DIC do hlaseni nepatri. -/
+/-- Kody statu a delky DIC podle pokynu k souhrnnemu hlaseni 25 5525, vzor 7. Tuzemske DIC do hlaseni nepatri. -/
 def vatIdLengths : List (String × List Nat) := [("AT", [9]), ("BE", [10]), ("BG", [9, 10]), ("CY", [9]), ("DE", [9]),
   ("DK", [8]), ("EE", [9]), ("EL", [9]), ("ES", [9]), ("FI", [8]), ("FR", [11]), ("HR", [11]), ("HU", [8]), ("IE", [8, 9]),
   ("IT", [11]), ("LT", [9, 12]), ("LU", [8]), ("LV", [11]), ("MT", [8]), ("NL", [12]), ("PL", [10]), ("PT", [9]),
   ("RO", [2, 3, 4, 5, 6, 7, 8, 9, 10]), ("SE", [12]), ("SI", [8]), ("SK", [10])]
 
-def vatId (a : InputObj) : Except String String := do
+/-- Severni Irsko patri k jinym clenskym statum jen u zbozi. -/
+def vatId (a : InputObj) (goods := false) : Except String String := do
   let v ← requiredText a "dic"
   let (state, number) := ((v.take 2).toString, (v.drop 2).toString)
-  let some lengths := vatIdLengths.lookup state
+  if state == "XI" && !goods then throw s!"{a.path}.dic: DIČ Severního Irska (XI) patří jen ke zboží, u služeb je to třetí země"
+  let some lengths := (("XI", [5, 9, 12]) :: vatIdLengths).lookup state
     | throw s!"{a.path}.dic: začněte kódem jiného členského státu, například DE nebo EL pro Řecko"
   if !lengths.contains number.length ||
       !number.toList.all (fun c => c.isDigit || c.isUpper || (state == "NL" && (c == '+' || c == '*'))) then
@@ -115,6 +116,16 @@ structure Terms where
   started : Option PlainDate
   quotes : List (Cause × PlainDate × Option Quote)
 
+/-- Kolik jednotek cizi meny kurz oceni. Doklad v korunach menu neuvadi. -/
+def currencyUnits (a : InputObj) : Except String (Option Int) := do
+  if !given a "mena" then
+    forbid a ["jednotek"] "pole patří jen k dokladu s polem mena"
+    return none
+  let c ← requiredText a "mena"
+  if c.length != 3 || !c.toList.all Char.isUpper || c == "CZK" then
+    throw s!"{a.path}.mena: uveďte třípísmenný kód cizí měny, například EUR. Doklad v Kč pole vynechá"
+  if given a "jednotek" then some <$> requiredAmount a "jednotek" else pure (some 1)
+
 def paymentKeys := ["datum", "castka", "urcite", "sazba", "castkaKc", "cisloDokladu"] ++ quoteKeys
 /-- Uplata bez povinnosti priznat dan danovy doklad nema. -/
 def advanceOnly := "číslo dokladu patří jen k určité záloze, ze které vzniká povinnost přiznat daň nebo plnění"
@@ -125,7 +136,7 @@ def longDomestic := "plnění s českou daní delší než 12 měsíců rozepiš
 
 private def stepRate (a : InputObj) (taxed : Bool) (fallback : Int) : Except String Int := do
   if !taxed then
-    forbid a ["sazba"] "služba bez české daně sazbu nemá"
+    forbid a ["sazba"] "plnění bez české daně sazbu nemá"
     return 0
   if given a "sazba" then requiredAmount a "sazba" else pure fallback
 
@@ -133,14 +144,8 @@ private def stepRate (a : InputObj) (taxed : Bool) (fallback : Int) : Except Str
 nepriznava, na urcitosti uplaty predem nezalezi. -/
 def terms (a : InputObj) (supply : PlainDate) (value : Rat) (taxed declared longAllowed : Bool)
     (whole : Option (PlainDate × Bool) := none) : Except String Terms := do
-  let currency : Option String ← if given a "mena" then some <$> requiredText a "mena" else pure none
-  if let some c := currency then
-    if c.length != 3 || !c.toList.all Char.isUpper || c == "CZK" then
-      throw s!"{a.path}.mena: uveďte třípísmenný kód cizí měny, například EUR. Doklad v Kč pole vynechá"
-  if currency.isNone then forbid a ["jednotek"] "pole patří jen k dokladu s polem mena"
-  let units : Option Int ← match currency with
-    | none => pure none
-    | some _ => if given a "jednotek" then some <$> requiredAmount a "jednotek" else pure (some 1)
+  let units ← currencyUnits a
+  let currency : Option String ← if units.isSome then some <$> requiredText a "mena" else pure none
   let n ← stepRate a taxed 0
   if taxed && !given a "sazba" then throw s!"{a.path}.sazba je povinné"
   let own ← quote a units
@@ -245,7 +250,7 @@ def identification (a : InputObj) (payer ended : Option PlainDate) (days : List 
     throw s!"{a.path}.identifikovanaOd: v tento den už jde o plátce"
   if let some d := identifiedFrom payer none days then
     if registered.any (day d < day ·) then
-      throw s!"{a.path}.identifikovanaOd: podle přeshraničních služeb jde o identifikovanou osobu už od {d}"
+      throw s!"{a.path}.identifikovanaOd: podle přeshraničních plnění jde o identifikovanou osobu už od {d}"
   return ⟨payer, identifiedFrom payer registered days, registered.isSome, ended⟩
 
 def Identity.json (i : Identity) : List (String × Json) :=

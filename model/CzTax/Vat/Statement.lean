@@ -53,7 +53,7 @@ private def missing (row : Record) (part : Part) : List Json :=
   let number := if row.source == "zaloha" then s!"{own}.platby.cisloDokladu" else s!"{own}.cisloDokladu"
   let field (path : String) := Json.mkObj [("pole", toJson path), ("den", toJson (toString row.date))]
   (if row.partner.isNone && !row.paper.unidentified then [field s!"{table}.{row.original.getD row.id}.dic"] else []) ++
-    -- U sluzby od osoby neusazene v tuzemsku pokyny dovoluji cislo vynechat.
+    -- U sluzby a zbozi od osoby neusazene v tuzemsku pokyny dovoluji cislo vynechat.
     (if row.number.isNone && part != .a2 then [field number] else [])
 
 private def pair (x : Amount) : Json := Json.mkObj [("zaklad", money x.base), ("dan", money x.tax)]
@@ -121,6 +121,9 @@ private def omitted (r : Record) : String :=
   else if r.paper.overdue then "Oprava odpočtu z neuhrazeného nákupu"
   else if r.scope == .revision then "Roční oprava poměrného odpočtu"
   else if r.input then "Odpočet daně, kterou plátce přiznal sám"
+  else if r.scope == .imported then "Dovoz zboží"
+  else if r.scope == .exported then "Vývoz zboží"
+  else if r.scope == .shipped then "Dodání zboží do jiného státu EU"
   else if r.scope == .credited || r.scope == .exempt then "Osvobozené plnění"
   else "Plnění s místem mimo tuzemsko"
 

@@ -605,7 +605,7 @@
       "misto": "§ 4 odst. 1 písm. c)",
       "cil": "§ 13a",
       "od": "2021-10-01",
-      "duvod": "Počítáme tuzemská plnění a služby přes hranice. Pohyb zboží přes hranice, prodej na dálku a poukazy jsou mimo model."
+      "duvod": "Počítáme tuzemská plnění a běžný obchod se zbožím a službami přes hranice. Přemístění, sklad, třístranný obchod, prodej na dálku a poukazy jsou mimo model."
     },
     {
       "predpis": "235/2004 Sb.",
@@ -620,19 +620,17 @@
         "§ 15",
         "§ 15a",
         "§ 15b",
-        "§ 16",
         "§ 17",
-        "§ 19",
-        "§ 20"
+        "§ 19"
       ],
-      "duvod": "Počítáme tuzemská plnění a služby přes hranice. Pohyb zboží přes hranice, prodej na dálku a poukazy jsou mimo model."
+      "duvod": "Počítáme tuzemská plnění a běžný obchod se zbožím a službami přes hranice. Přemístění, sklad, třístranný obchod, prodej na dálku a poukazy jsou mimo model."
     },
     {
       "predpis": "235/2004 Sb.",
       "misto": "§ 4 odst. 1 písm. c)",
       "cil": "§ 18",
       "od": "2020-09-01",
-      "duvod": "Počítáme tuzemská plnění a služby přes hranice. Pohyb zboží přes hranice, prodej na dálku a poukazy jsou mimo model."
+      "duvod": "Počítáme tuzemská plnění a běžný obchod se zbožím a službami přes hranice. Přemístění, sklad, třístranný obchod, prodej na dálku a poukazy jsou mimo model."
     },
     {
       "predpis": "235/2004 Sb.",
@@ -644,7 +642,7 @@
         "§ 19d"
       ],
       "od": "2025-01-01",
-      "duvod": "Počítáme tuzemská plnění a služby přes hranice. Pohyb zboží přes hranice, prodej na dálku a poukazy jsou mimo model."
+      "duvod": "Počítáme tuzemská plnění a běžný obchod se zbožím a službami přes hranice. Přemístění, sklad, třístranný obchod, prodej na dálku a poukazy jsou mimo model."
     },
     {
       "predpis": "235/2004 Sb.",
@@ -725,7 +723,7 @@
         "§ 24a odst. 1 písm. c)"
       ],
       "od": "2025-01-01",
-      "duvod": "Dodání zboží přes hranice je mimo model."
+      "duvod": "Instalaci, montáž a dodání soustavami nebo sítěmi mimo tuzemsko evidence nezná."
     },
     {
       "predpis": "235/2004 Sb.",
@@ -735,7 +733,7 @@
         "§ 24a odst. 1 písm. c)"
       ],
       "od": "2025-01-01",
-      "duvod": "Dodání zboží přes hranice je mimo model."
+      "duvod": "Instalaci, montáž a dodání soustavami nebo sítěmi mimo tuzemsko evidence nezná."
     },
     {
       "predpis": "235/2004 Sb.",
@@ -899,6 +897,49 @@
       "od": "2025-01-01",
       "do": "2026-01-01",
       "duvod": "Snížení odpočtu u vozu koupeného jako zboží a později zařazeného do majetku model nepočítá."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 25 odst. 2",
+      "cil": "§ 16 odst. 3",
+      "od": "2020-09-01",
+      "do": "2024-01-01",
+      "duvod": "Přemístění vlastního zboží a sklad v jiném členském státě evidence nezná."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 25 odst. 2",
+      "cil": "§ 16 odst. 4",
+      "od": "2025-01-01",
+      "duvod": "Přemístění vlastního zboží a sklad v jiném členském státě evidence nezná."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 25 odst. 2",
+      "cil": [
+        "§ 18 odst. 4",
+        "§ 18 odst. 5",
+        "§ 18 odst. 7",
+        "§ 18 odst. 8"
+      ],
+      "od": "2020-09-01",
+      "duvod": "Přemístění vlastního zboží a sklad v jiném členském státě evidence nezná."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 25 odst. 3",
+      "cil": [
+        "§ 16 odst. 4",
+        "§ 16 odst. 5"
+      ],
+      "do": "2020-07-01",
+      "duvod": "Přemístění vlastního zboží a sklad v jiném členském státě evidence nezná."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 38 odst. 1 písm. c)",
+      "cil": "§ 41",
+      "duvod": "Režim podmíněného osvobození od spotřební daně evidence nezná. Spotřební daň zahrnutou do základu zadává uživatel."
     },
     {
       "predpis": "338/1992 Sb.",
@@ -1342,6 +1383,23 @@
       "od": "2024-01-01",
       "do": "2025-01-01",
       "duvod": "Od roku 2025 stačí i uvedení do užívání po registraci. Obě podoby citujeme a rozlišuje je `eligible`."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": [
+        "§ 2a odst. 2",
+        "§ 2a odst. 2 písm. a)"
+      ],
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Novela přesunula hodnotu 326 000 Kč z písmene a) do návětí a do písmene a) dala vymezení pořizovatele. Limit se nezměnil a obě podoby citujeme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 66 odst. 1",
+      "od": "2020-07-01",
+      "do": "2020-09-01",
+      "duvod": "Do srpna 2020 text jmenoval celní režimy. Model přebírá den výstupu z EU ze vstupu a obě podoby citujeme."
     }
   ]
 }
