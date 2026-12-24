@@ -65,6 +65,10 @@ U každé faktury s odpočtem se zeptej na splatnost a dny úhrad, i částečn�
 zaplacení a nákup uvede v `bezSplatnosti`. Tento seznam projdi s uživatelem, protože po [lhůtě](../../../doc/dph.md#nezaplacený-nákup) se odpočet vrací. Řekni
 mu den ze `zaplatitDo` a kolik daně by jinak vrátil.
 
+U vystavených faktur po splatnosti se zeptej na výzvy, exekuci, insolvenci a na DIČ odběratele. Bez opravy čti
+`moznaOprava` u prodeje. Důvod, dny a opravný doklad zapiš podle [návodu](../../../doc/dph.md#nezaplacený-prodej). Vždy
+ověř, že nejde o spojenou osobu ani nespolehlivého plátce, protože tyto překážky výpočet nezná.
+
 ## Zrušení registrace
 
 Zjisti poslední den plátcovství, zásoby a drobný majetek s cenou bez daně, dlouhodobý majetek z posledních pěti let

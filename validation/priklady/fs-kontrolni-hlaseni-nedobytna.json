@@ -1,0 +1,73 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, Metodická informace k vyplnění kontrolního hlášení (platná od 1. 1. 2024), strana 19, příklad opravy podle § 46",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Metodicka_informace_k_vyplneni_KH_20240101.pdf#page=19"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "den": {
+      "nazev": "Den povinnosti přiznat daň",
+      "model": "kontrolniHlaseni[1].casti.A4[0].den"
+    },
+    "zaklad1": {
+      "nazev": "Základ daně, základní sazba",
+      "model": "kontrolniHlaseni[1].casti.A4[0].sazby.1.zaklad"
+    },
+    "dan1": {
+      "nazev": "Daň, základní sazba",
+      "model": "kontrolniHlaseni[1].casti.A4[0].sazby.1.dan"
+    },
+    "priznak": {
+      "nazev": "Oprava u nedobytné pohledávky",
+      "model": "kontrolniHlaseni[1].casti.A4[0].priznak"
+    },
+    "cislo": {
+      "nazev": "Evidenční číslo dokladu",
+      "model": "kontrolniHlaseni[1].casti.A4[0].cisloDokladu"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Oprava daně z nezaplaceného prodeje, květen 2020",
+      "popis": "Zdroj uvádí základ daně 2 000 Kč, nezaplacenou část, den doručení dokladu a řádek hlášení. DIČ, den prodeje a důvod opravy jsou zvolené.",
+      "obdobi": 2020,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2020,
+      "vstup": {
+        "rok": 2020,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-01-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 2000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "nedobytnost": [
+              {
+                "duvod": "insolvence",
+                "datum": "2020-05-01",
+                "doruceno": "2020-05-02",
+                "cisloDokladu": "2016A013",
+                "neobdrzeno": 1210
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "den": "2020-05-02",
+        "zaklad1": -1000,
+        "dan1": -210,
+        "priznak": "P",
+        "cislo": "2016A013"
+      }
+    }
+  ]
+}

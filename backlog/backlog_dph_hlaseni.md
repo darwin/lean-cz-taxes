@@ -6,7 +6,6 @@ případy, které závisejí na dalších druzích plnění, a následné souhrn
 
 - Po chybě v plnění pro firmu z EU sestavit následné souhrnné hlášení a jeho lhůtu. Oddělit ho od změny ceny v dalším
   období.
-- Do kontrolního hlášení přidat příznaky [nedobytných pohledávek](backlog_dph_pohledavky.md).
 - Opravu chybné sazby rozdělit mezi doklady k zálohám a vyúčtování.
 - Ověřit výsledek podle [pokynů k hlášení](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-DPH)
   a v EPO.

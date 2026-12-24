@@ -640,9 +640,9 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
-  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Opravu daně u nezaplacené
-  faktury, kterou jste vystavili (§ 46), nepočítáme. Nabídka přiznání pokrývá řádky 1 až 8, 10 až 13, 20 až 22, 25, 26,
-  34, 40, 41, 43 až 46, 50 až 53, 60 a 62 až 65. Nezahrnuje řádek 47 s hodnotou pořízeného majetku.
+  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Nabídka přiznání pokrývá
+  řádky 1 až 8, 10 až 13, 20 až 22, 25, 26, 33, 34, 40, 41, 43 až 46, 50 až 53, 60 a 62 až 65. Nezahrnuje řádek 47 s
+  hodnotou pořízeného majetku.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -755,6 +755,26 @@ Vstupy · [Nezaplacený nákup](dph.md#nezaplacený-nákup) · Roky 2025 až 202
   mezi spojenými osobami a v insolvenci proto posuďte zvlášť.
 - Dluh spolu se změnou použití nákupu, s opravou chybné sazby nebo se zvýšením ceny výpočet odmítne.
 
+### Nezaplacené prodeje
+
+Vstupy · [Nezaplacený prodej](dph.md#nezaplacený-prodej) · Roky 2020 až 2027
+
+- Průběh exekuce, insolvence a dědictví, obsah výzev i doručení dokladu přebíráme ze vstupu. Nekontrolujeme, zda u malé
+  faktury nenastal jiný důvod, který má před výzvami přednost (§ 46 odst. 1 písm. i) bod 4).
+- Překážky opravy neposuzujeme (§ 46 odst. 3 a 4). Jde hlavně o spojené a blízké osoby, neznámého nebo nespolehlivého
+  odběratele a o prodej, u kterého jste nezaplacení čekali. Přílohu k přiznání (§ 46f) nesestavíme.
+- Na prodeje do konce roku 2024 používáme pravidla platná před rokem 2025. Zákon pro ně zvláštní přechodné ustanovení
+  nemá, vycházíme z obecného.
+- Limit malé faktury porovnáváme s nezaplacenou částí ceny.
+  [Otázka 27](otazky.md#27-limit-malé-pohledávky-po-částečné-úhradě--46)
+- Tříletou lhůtu počítáme od konce období prodeje i u dílčích plnění na jednom díle. U prodejů do konce roku 2024 mohla
+  běžet až od převzetí celého díla.
+- Třicetidenní lhůtu pro první opravný doklad neukazujeme, protože závisí na dni, kdy jste důvod zjistili.
+- Opravu ceny počítáme jen při jejím snížení. Pohledávku s chybnou sazbou, se zvýšením ceny, s víc sazbami, v přenesení
+  daňové povinnosti nebo za hranice výpočet odmítne.
+- Opravu po zrušení registrace (§ 46fa) nepočítáme.
+- Výnosy, náklady ani příjmy se opravou nemění. Odpis nebo opravnou položku k pohledávce posuďte zvlášť.
+
 ### Zrušení registrace
 
 Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2027, neuhrazené nákupy od roku 2022
@@ -859,8 +879,8 @@ Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až
   odpověď Finanční správy vycházela z konce období.
 - Opravu chybné sazby u prodeje se zálohami na samostatných dokladech ani dvě opravy téhož dokladu mezi řádky
   nerozdělíme. Hlášení pak označíme jako neúplné.
-- Neurčujeme kód zvláštního režimu ani příznak nedobytné pohledávky, evidence tato plnění
-  nepřijímá. Výzvy správce daně a pokuty (§ 101g až § 101k) nepočítáme. Podepsaný soubor pro EPO nevytváříme.
+- Neurčujeme kód zvláštního režimu, evidence tato plnění nepřijímá. Výzvy správce daně a pokuty (§ 101g až § 101k)
+  nepočítáme. Podepsaný soubor pro EPO nevytváříme.
 
 ## Daň z nemovitých věcí
 

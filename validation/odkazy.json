@@ -1127,6 +1127,24 @@
       "od": "2025-01-01",
       "do": "2024-01-01",
       "duvod": "Skupina přestává být plátcem ke stejnému dni podle vlastního ustanovení. Model počítá s jednotlivým plátcem."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 46 odst. 2 písm. b)",
+      "cil": "§ 46 odst. 1",
+      "deklarace": "CzLaw.Dph.NedobytnePohledavky.Receivable.after",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Právo dál snížit základ daně měl do roku 2024 vlastní text. Od roku 2025 plyne přímo z odstavce 1, který pravidlo cituje také."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 46 odst. 2 písm. b)",
+      "cil": "§ 46 odst. 1",
+      "deklarace": "CzLaw.Dph.NedobytnePohledavky.movements",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Právo dál snížit základ daně měl do roku 2024 vlastní text. Od roku 2025 plyne přímo z odstavce 1, který pravidlo cituje také."
     }
   ],
   "zmenene": [
@@ -1400,6 +1418,13 @@
       "od": "2020-07-01",
       "do": "2020-09-01",
       "duvod": "Do srpna 2020 text jmenoval celní režimy. Model přebírá den výstupu z EU ze vstupu a obě podoby citujeme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 46 odst. 2",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Novela sloučila písmeno a) do jediné věty o povinnosti opravu provést a vypustila písmeno b). Obě podoby citujeme."
     }
   ]
 }

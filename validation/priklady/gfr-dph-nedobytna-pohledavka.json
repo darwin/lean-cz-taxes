@@ -1,0 +1,592 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, Informace č. j. 86122/19/7100-20116-050485 k opravě základu daně v případě nedobytné pohledávky",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "1z.unor": {
+      "nazev": "Únor, řádek 1, základ",
+      "model": "priznani[1].radky.1.zaklad"
+    },
+    "1.unor": {
+      "nazev": "Únor, řádek 1, daň",
+      "model": "priznani[1].radky.1.dan"
+    },
+    "33.unor": {
+      "nazev": "Únor, řádek 33",
+      "model": "priznani[1].radky.33.opravaDane"
+    },
+    "1z.brezen": {
+      "nazev": "Březen, řádek 1, základ",
+      "model": "priznani[2].radky.1.zaklad"
+    },
+    "1.brezen": {
+      "nazev": "Březen, řádek 1, daň",
+      "model": "priznani[2].radky.1.dan"
+    },
+    "33.brezen": {
+      "nazev": "Březen, řádek 33",
+      "model": "priznani[2].radky.33.opravaDane"
+    },
+    "1z.kveten": {
+      "nazev": "Květen, řádek 1, základ",
+      "model": "priznani[4].radky.1.zaklad"
+    },
+    "1.kveten": {
+      "nazev": "Květen, řádek 1, daň",
+      "model": "priznani[4].radky.1.dan"
+    },
+    "33.kveten": {
+      "nazev": "Květen, řádek 33",
+      "model": "priznani[4].radky.33.opravaDane"
+    },
+    "1z.srpen": {
+      "nazev": "Srpen, řádek 1, základ",
+      "model": "priznani[7].radky.1.zaklad"
+    },
+    "1.srpen": {
+      "nazev": "Srpen, řádek 1, daň",
+      "model": "priznani[7].radky.1.dan"
+    },
+    "33.srpen": {
+      "nazev": "Srpen, řádek 33",
+      "model": "priznani[7].radky.33.opravaDane"
+    },
+    "1z.rijen": {
+      "nazev": "Říjen, řádek 1, základ",
+      "model": "priznani[9].radky.1.zaklad"
+    },
+    "1.rijen": {
+      "nazev": "Říjen, řádek 1, daň",
+      "model": "priznani[9].radky.1.dan"
+    },
+    "33.rijen": {
+      "nazev": "Říjen, řádek 33",
+      "model": "priznani[9].radky.33.opravaDane"
+    },
+    "33.prvni": {
+      "nazev": "Červenec, řádek 33 po odhadu",
+      "model": "priznani[6].radky.33.opravaDane"
+    },
+    "zaklad1": {
+      "nazev": "První dodatečná oprava, základ",
+      "model": "prodeje[0].nedobytnost.zmeny[1].zaklad"
+    },
+    "dan1": {
+      "nazev": "První dodatečná oprava, daň",
+      "model": "prodeje[0].nedobytnost.zmeny[1].dan"
+    },
+    "zaklad2": {
+      "nazev": "Druhá dodatečná oprava, základ",
+      "model": "prodeje[0].nedobytnost.zmeny[2].zaklad"
+    },
+    "dan2": {
+      "nazev": "Druhá dodatečná oprava, daň",
+      "model": "prodeje[0].nedobytnost.zmeny[2].dan"
+    },
+    "lhuta": {
+      "nazev": "Poslední den lhůty pro opravu",
+      "model": "prodeje[0].nedobytnost.opravitDo"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Lhůta u díla převzatého 30. června 2020",
+      "popis": "Zdroj uvádí den převzetí díla a poslední den lhůty. Částky a důvod opravy jsou zvolené, dílčí plnění model samostatně neposuzuje.",
+      "obdobi": 2020,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2020,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=7",
+      "vstup": {
+        "rok": 2020,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-06-30",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 100000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "nedobytnost": [
+              {
+                "duvod": "insolvence",
+                "datum": "2020-09-10",
+                "doruceno": "2020-09-10"
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "lhuta": "2023-07-03"
+      }
+    },
+    {
+      "nazev": "Exekuce s částečným vymožením a pojistným plněním",
+      "popis": "Zdroj uvádí původní pohledávku, vymoženou částku, pojistné plnění, opravu a řádky 1 a 33.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "srovnatelnost": "Na prodeje do konce roku 2024 platí pravidla, která informace vykládá. Dny jsou zvolené, zdroj uvádí jen částky.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=12",
+      "vstup": {
+        "rok": 2023,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-06-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 120000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "platby": [
+              {
+                "datum": "2023-03-01",
+                "castka": 102850
+              }
+            ],
+            "nahrady": [
+              {
+                "datum": "2023-04-03",
+                "castka": 14520
+              }
+            ],
+            "nedobytnost": [
+              {
+                "duvod": "exekuce",
+                "datum": "2023-05-05",
+                "doruceno": "2023-05-10",
+                "exekucniPrikaz": "2021-05-03"
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z.kveten": -23000,
+        "1.kveten": -4830,
+        "33.kveten": 4830
+      }
+    },
+    {
+      "nazev": "Zvýšení opravy proti kvalifikovanému odhadu",
+      "popis": "Zdroj uvádí odhad, celou neuhrazenou pohledávku, rozdíl a řádky 1 a 33.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Na prodeje do konce roku 2024 platí pravidla, která informace vykládá. Dny jsou zvolené, zdroj uvádí jen částky.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=14",
+      "vstup": {
+        "rok": 2025,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-06-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 250000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "puvodneCtvrtletne": false,
+            "rizeni": [
+              {
+                "od": "2021-01-10"
+              }
+            ],
+            "nedobytnost": [
+              {
+                "duvod": "odhad",
+                "datum": "2025-07-02",
+                "doruceno": "2025-07-10",
+                "neobdrzeno": 181500
+              },
+              {
+                "duvod": "zastavenaExekuce",
+                "datum": "2025-10-01",
+                "doruceno": "2025-10-10"
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "33.prvni": 31500,
+        "1z.rijen": -100000,
+        "1.rijen": -21000,
+        "33.rijen": 21000
+      }
+    },
+    {
+      "nazev": "Snížení opravy proti kvalifikovanému odhadu",
+      "popis": "Zdroj uvádí odhad, skutečnou opravu podle zprávy pro oddlužení, rozdíl a řádky 1 a 33. Neobdržená částka 39 930 Kč odpovídá základu 33 000 Kč.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Na prodeje do konce roku 2024 platí pravidla, která informace vykládá. Dny jsou zvolené, zdroj uvádí jen částky.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=15",
+      "vstup": {
+        "rok": 2025,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-06-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 95000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "puvodneCtvrtletne": false,
+            "rizeni": [
+              {
+                "od": "2021-01-10"
+              }
+            ],
+            "nedobytnost": [
+              {
+                "duvod": "odhad",
+                "datum": "2025-07-02",
+                "doruceno": "2025-07-10",
+                "neobdrzeno": 90750
+              },
+              {
+                "duvod": "insolvence",
+                "datum": "2025-10-01",
+                "neobdrzeno": 39930
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "33.prvni": 15750,
+        "1z.rijen": 42000,
+        "1.rijen": 8820,
+        "33.rijen": -8820
+      }
+    },
+    {
+      "nazev": "Vymožená částka a pojistné plnění po opravě celé pohledávky",
+      "popis": "Zdroj uvádí vymoženou částku, pojistné plnění, celkovou dodatečnou opravu a řádky 1 a 33. Obě částky jsou proto zadané ve stejném měsíci.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "srovnatelnost": "Na prodeje do konce roku 2024 platí pravidla, která informace vykládá. Dny jsou zvolené, zdroj uvádí jen částky.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=17",
+      "vstup": {
+        "rok": 2023,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-06-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 50000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "platby": [
+              {
+                "datum": "2023-08-01",
+                "castka": 42350
+              }
+            ],
+            "nahrady": [
+              {
+                "datum": "2023-08-15",
+                "castka": 6050
+              }
+            ],
+            "nedobytnost": [
+              {
+                "duvod": "exekuce",
+                "datum": "2023-05-05",
+                "doruceno": "2023-05-10",
+                "exekucniPrikaz": "2021-05-03"
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z.srpen": 40000,
+        "1.srpen": 8400,
+        "33.srpen": -8400
+      }
+    },
+    {
+      "nazev": "Úhrada nad odhad a pojistné plnění",
+      "popis": "Zdroj uvádí odhad, vymoženou částku, pojistné plnění, celkovou dodatečnou opravu a řádky 1 a 33.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Na prodeje do konce roku 2024 platí pravidla, která informace vykládá. Dny jsou zvolené, zdroj uvádí jen částky.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=18",
+      "vstup": {
+        "rok": 2025,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-06-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 50000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "platby": [
+              {
+                "datum": "2025-08-01",
+                "castka": 24200
+              }
+            ],
+            "nahrady": [
+              {
+                "datum": "2025-08-15",
+                "castka": 6050
+              }
+            ],
+            "puvodneCtvrtletne": false,
+            "rizeni": [
+              {
+                "od": "2021-01-10"
+              }
+            ],
+            "nedobytnost": [
+              {
+                "duvod": "odhad",
+                "datum": "2025-07-02",
+                "doruceno": "2025-07-10",
+                "neobdrzeno": 42350
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z.srpen": 10000,
+        "1.srpen": 2100,
+        "33.srpen": -2100
+      }
+    },
+    {
+      "nazev": "Úhrada nižší než předpoklad",
+      "popis": "Zdroj uvádí odhad opravy 34 000 Kč, skutečnou úhradu a zvýšení opravy. Neobdržená částka 44 770 Kč odpovídá základu 37 000 Kč.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Na prodeje do konce roku 2024 platí pravidla, která informace vykládá. Dny jsou zvolené, zdroj uvádí jen částky.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=18",
+      "vstup": {
+        "rok": 2025,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-06-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 60000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "platby": [
+              {
+                "datum": "2025-08-01",
+                "castka": 27830
+              }
+            ],
+            "puvodneCtvrtletne": false,
+            "rizeni": [
+              {
+                "od": "2021-01-10"
+              }
+            ],
+            "nedobytnost": [
+              {
+                "duvod": "odhad",
+                "datum": "2025-07-02",
+                "doruceno": "2025-07-10",
+                "neobdrzeno": 41140
+              },
+              {
+                "duvod": "dodatecna",
+                "datum": "2025-10-01",
+                "doruceno": "2025-10-10",
+                "neobdrzeno": 44770
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z.rijen": -3000,
+        "1.rijen": -630,
+        "33.rijen": 630
+      }
+    },
+    {
+      "nazev": "Exekuce zastavená pro nemajetnost",
+      "popis": "Zdroj uvádí pohledávku, dny zastavení exekuce a doručení dokladu a řádky 1 a 33 za únor. Den prodeje je zvolený.",
+      "obdobi": 2020,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "srovnatelnost": "Pravidla se pro prodeje do konce roku 2024 nezměnila. Všechny dny jsou posunuté o dva roky, protože evidence prodejů začíná rokem 2020.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=21",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2021-03-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 120000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "nedobytnost": [
+              {
+                "duvod": "zastavenaExekuce",
+                "datum": "2022-01-08",
+                "doruceno": "2022-02-07",
+                "cisloDokladu": "2"
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z.unor": -120000,
+        "1.unor": -25200,
+        "33.unor": 25200
+      }
+    },
+    {
+      "nazev": "Vymožená částka a pojistné plnění v různých dnech",
+      "popis": "Zdroj uvádí opravu z března, dny a částky obou příjmů a obě dodatečné opravy. Den prodeje a vydání exekučního příkazu jsou zvolené.",
+      "obdobi": 2020,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "srovnatelnost": "Pravidla se pro prodeje do konce roku 2024 nezměnila. Všechny dny jsou posunuté o dva roky, protože evidence prodejů začíná rokem 2020.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=22",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2020-01-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 150000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "platby": [
+              {
+                "datum": "2022-10-26",
+                "castka": 81070
+              }
+            ],
+            "nahrady": [
+              {
+                "datum": "2022-10-16",
+                "castka": 15730
+              }
+            ],
+            "nedobytnost": [
+              {
+                "duvod": "exekuce",
+                "datum": "2022-03-04",
+                "doruceno": "2022-03-04",
+                "exekucniPrikaz": "2020-03-02"
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "zaklad1": 13000,
+        "dan1": 2730,
+        "zaklad2": 67000,
+        "dan2": 14070
+      }
+    },
+    {
+      "nazev": "Zrušený konkurs",
+      "popis": "Zdroj uvádí opravu za červen, den právní moci zrušení konkursu a řádky 1 a 33 za březen. Den prodeje je zvolený.",
+      "obdobi": 2020,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "srovnatelnost": "Pravidla se pro prodeje do konce roku 2024 nezměnila. Všechny dny jsou posunuté o dva roky, protože evidence prodejů začíná rokem 2020.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=22",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2019-01-01",
+        "prodeje": [
+          {
+            "id": "faktura",
+            "datum": "2021-02-10",
+            "druh": "sluzba",
+            "sazba": 21,
+            "zarazeni": "Příklad GFŘ",
+            "puvod": "Informace GFŘ",
+            "cena": 95000,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "nedobytnost": [
+              {
+                "duvod": "insolvence",
+                "datum": "2021-06-10",
+                "doruceno": "2021-06-10"
+              },
+              {
+                "duvod": "zruseniKonkursu",
+                "datum": "2022-03-19"
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z.brezen": 95000,
+        "1.brezen": 19950,
+        "33.brezen": -19950
+      }
+    }
+  ]
+}

@@ -111,7 +111,7 @@ nebo zkontrolovat za **roky 2020 až 2026**.
 | [Kapitál, nájem a prodeje](doc/vstup/ostatni.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
 | [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
 | [Rodina a více firem](doc/propojene-scenare.md) | Kdo uplatní dítě a úroky, [ze které firmy vyplatit zisk](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk), [fond a holding](doc/fond-a-holding.md) |
-| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně [kráceného odpočtu](doc/dph.md#krácený-a-poměrný-odpočet), [odpočtu při registraci](doc/dph.md#nákupy-před-registrací), [zboží přes hranice](doc/dph.md#zboží-přes-hranice), [změn u majetku](doc/dph.md#změny-u-majetku), [nezaplacených nákupů](doc/dph.md#nezaplacený-nákup), [zrušení registrace](doc/dph.md#zrušení-registrace), [přenesení daňové povinnosti](doc/dph.md#přenesení-daňové-povinnosti), [kontrolního hlášení](doc/dph.md#kontrolní-hlášení) a služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
+| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně [kráceného odpočtu](doc/dph.md#krácený-a-poměrný-odpočet), [odpočtu při registraci](doc/dph.md#nákupy-před-registrací), [zboží přes hranice](doc/dph.md#zboží-přes-hranice), [změn u majetku](doc/dph.md#změny-u-majetku), [nezaplacených nákupů](doc/dph.md#nezaplacený-nákup) i [prodejů](doc/dph.md#nezaplacený-prodej), [zrušení registrace](doc/dph.md#zrušení-registrace), [přenesení daňové povinnosti](doc/dph.md#přenesení-daňové-povinnosti), [kontrolního hlášení](doc/dph.md#kontrolní-hlášení) a služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
 | [Nemovitosti](doc/nemovitosti.md) | Daň z bytu, domu, garáže a pozemku, místní koeficienty, podíly, osvobození, řádky přiznání, lhůty a splátky |
 
 [Hranice modelu](doc/hranice-modelu.md) · [Výpis brokera](doc/vstup/prijmy.md#výpis-brokera) ·
@@ -146,10 +146,10 @@ Na [příkladu dílny](examples/scenare/roky-historie.md) uvidíte, jak se mezi 
 
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
-| [Pravidla](doc/overeni.md#citace) | 747 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 444 | Veřejné věty v Leanu, z toho 268 obecných a 176 konkrétních příkladů |
-| [Citace](doc/overeni.md#citace) | 2674 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 573 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Pravidla](doc/overeni.md#citace) | 777 | Deklarace s citací pravidla včetně konstant |
+| [Důkazy](doc/overeni.md#věty) | 454 | Veřejné věty v Leanu, z toho 272 obecných a 182 konkrétních příkladů |
+| [Citace](doc/overeni.md#citace) | 2847 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 585 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 

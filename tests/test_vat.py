@@ -1,5 +1,6 @@
 """DPH od zarazeni plneni po radky priznani a inkaso, vcetne sluzeb pres hranice."""
 
+from datetime import date, timedelta
 from decimal import Decimal
 import json
 import subprocess
@@ -2540,6 +2541,227 @@ class OverdueTests(AssetCase):
         result = self.adjusted(abroad)
         self.assertNotIn("neuhrazeno", result["nakupy"][0])
         self.assertNotIn("neuhrazeneNakupy", result)
+
+
+def owed(*steps, name="dluh", day="2025-06-10", due="2025-06-24", base=8000, **fields):
+    """Nezaplaceny prodej s duvody opravy podle § 46."""
+    return {**sale(name, day, base, dic=OURS, cisloDokladu=name, splatnost=due), "nedobytnost": list(steps), **fields}
+
+
+def ground(reason, fact, delivered=None, **fields):
+    return {"duvod": reason, "datum": fact, "doruceno": delivered or fact, **fields}
+
+
+class BadDebtTests(StatementCase):
+    """§ 46 az 46g: dan z nezaplaceneho prodeje, radek 33 priznani a priznak P v casti A.4 kontrolniho hlaseni."""
+
+    def found(self, *sales, year=2027, **fields):
+        """Zmeny dane podle dne u prvniho prodeje. Radek 33 je opakem zmeny dane na radcich 1 a 2."""
+        result = payer(**{"rok": year, "prodeje": list(sales), **fields})
+        self.matched(result)
+        for period in result["priznani"]:
+            rows = [d for n in ("1", "2") for d in period["radky"][n]["doklady"]
+                    if d["druh"] in ("nedobytnost", "uhrada", "nahrada", "zmenaCeny")]
+            shown = period["radky"].get("33", {"opravaDane": 0})["opravaDane"]
+            self.assertLessEqual(abs(shown + sum(d["dan"] for d in rows)), Decimal("0.5"))
+        return {x["datum"]: x["dan"] for x in result["prodeje"][0]["nedobytnost"]["zmeny"]}
+
+    def refused(self, message, *sales, year=2027, **fields):
+        with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+            payer(**{"rok": year, "prodeje": list(sales), **fields})
+
+    def test_waiting(self):
+        """Kazdy duvod ma vlastni cekaci dobu. Den pred jejim koncem oprava neprojde."""
+        order = {"exekucniPrikaz": "2025-09-01"}
+        cases = [("exekuce", "2026-09-03", order), ("zastavenaExekuce", "2025-07-10", {}), ("insolvence", "2025-07-10", {}),
+                 ("pozustalost", "2025-07-10", {}), ("neprihlaseno", "2025-07-10", {"neobdrzeno": 9680}),
+                 ("zastavenaJinaExekuce", "2025-10-01", {"konecExekuce": "2024-01-02"}),
+                 ("jinaExekuce", "2026-09-03", order), ("jinaExekuce", "2025-10-01", {"exekucniPrikaz": "2024-05-02"})]
+        for reason, first, extra in cases:
+            with self.subTest(reason=reason, first=first):
+                year = int(first[:4])
+                self.assertEqual(self.found(owed(ground(reason, first, **extra), base=50000), year=year),
+                                 {first: -1680 if reason == "neprihlaseno" else -10500})
+                if reason in ("exekuce", "zastavenaJinaExekuce", "jinaExekuce"):
+                    before = str(date.fromisoformat(first) - timedelta(days=1))
+                    self.refused(f"nejdřív {first}", owed(ground(reason, before, first, **extra), base=50000), year=year)
+
+    def test_estimate(self):
+        """Odhad po trech letech od konce obdobi plneni, u starsich plneni po peti. Nasledne zpresneni pod 1 000 Kc se neprovede."""
+        running = {"rizeni": [{"od": "2021-01-10"}], "puvodneCtvrtletne": False}
+        old = dict(day="2020-06-10", due="2020-06-24", base=50000, **running)
+        guess = ground("odhad", "2025-07-02", neobdrzeno=36300)
+        since = dict(platceOd="2019-01-01")
+        self.assertEqual(self.found(owed(guess, **old), year=2025, **since), {"2025-07-02": -6300})
+        self.refused("nejdřív 2025-07-02", owed({**guess, "datum": "2025-07-01"}, **old), year=2025, **since)
+        self.refused("nejdřív 2025-10-02", owed(guess, **{**old, "puvodneCtvrtletne": True, "day": "2020-07-10"}), year=2025, **since)
+        self.refused("puvodneCtvrtletne", owed(guess, **without(old, "puvodneCtvrtletne")), year=2025, **since)
+        for value, change in ((37500, {}), (37510, {"2026-03-10": -210}), (35090, {"2026-02-10": 210}), (0, {"2026-02-10": 6300})):
+            with self.subTest(value=value):
+                after = ground("insolvence", "2026-02-10", "2026-03-10", neobdrzeno=value)
+                self.assertEqual(self.found(owed(guess, after, **old), year=2026, **since), {"2025-07-02": -6300, **change})
+
+    def test_small_claims(self):
+        """Dve vyzvy: do roku 2026 jen v poslednim obdobi roku, od roku 2027 kdykoli a s vyssim limitem i pro plneni od roku 2025."""
+        self.assertEqual(self.found(owed(ground("vyzvy", "2025-12-29")), year=2025), {"2025-12-29": -1680})
+        self.assertEqual(self.found(owed(ground("vyzvy", "2026-02-10", "2026-12-01")), year=2026), {"2026-12-01": -1680})
+        self.refused("posledního období roku", owed(ground("vyzvy", "2026-02-10", "2026-11-30")), year=2026)
+        self.refused("posledního období roku", owed(ground("vyzvy", "2025-12-30", "2026-12-10")), year=2026)
+        self.assertEqual(self.found(owed(ground("vyzvy", "2026-02-10", "2026-10-01")), year=2026, **QUARTERLY), {"2026-10-01": -1680})
+        self.assertEqual(self.found(owed(ground("vyzvy", "2025-12-30", "2027-01-04"))), {"2027-01-04": -1680})
+        limit = lambda gross: dict(cena=gross, sDani=True)
+        self.assertEqual(self.found(owed(ground("vyzvy", "2027-01-04"), **limit(20000))), {"2027-01-04": Decimal("-3471.07")})
+        self.refused("nejvýš 20 000 Kč", owed(ground("vyzvy", "2027-01-04"), **limit(Decimal("20000.01"))))
+        self.refused("nejvýš 10 000 Kč", owed(ground("vyzvy", "2026-12-04"), **limit(Decimal("10000.01"))), year=2026)
+        late = dict(day="2026-12-10", due="2026-12-20")
+        self.assertEqual(self.found(owed(ground("vyzvy", "2027-03-22"), **late)), {"2027-03-22": -1680})
+        self.refused("nejdřív 2027-03-22", owed(ground("vyzvy", "2027-03-21"), **late))
+        # Cast uz zaplacena do pohledavky nepatri.
+        partly = owed(ground("vyzvy", "2027-01-04"), base=50000, platby=[{"datum": "2025-07-01", "castka": 48400}])
+        self.assertEqual(self.found(partly), {"2027-01-04": -2100})
+
+    def test_yearly_total(self):
+        """Souhrn za dluznika a rok. Do roku 2026 obsahuje i opravy z jinych duvodu, od roku 2027 jen male pohledavky."""
+        def several(*bases, year, **fields):
+            return [owed(ground("vyzvy", f"{year}-12-04"), name=f"d{i}", base=base, **fields) for i, base in enumerate(bases)]
+        self.assertEqual(self.found(*several(8000, 8000, year=2026), year=2026), {"2026-12-04": -1680})
+        self.refused("29 040 Kč.*20 000 Kč", *several(8000, 8000, 8000, year=2026), year=2026)
+        self.found(*several(8000, 8000, 8000, year=2027))
+        other = owed(ground("insolvence", "2026-03-10"), name="velka", base=50000)
+        self.refused("70 180 Kč", *several(8000, year=2026), other, year=2026)
+        self.found(*several(8000, year=2027), {**other, "nedobytnost": [ground("insolvence", "2027-03-10")]})
+        # Pohledavka opravena v roce ze dvou duvodu se do souhrnu pocita jednou.
+        twice = owed(ground("insolvence", "2026-02-10", neobdrzeno=3025), ground("zastavenaExekuce", "2026-06-10"), name="dvakrat", base=5000)
+        self.assertEqual(self.found(twice, *several(8000, year=2026), year=2026), {"2026-02-10": -525, "2026-06-10": -525})
+        self.refused("101 640 Kč.*100 000 Kč", *several(*[14000] * 6, year=2027))
+        # Kazdy odberatel ma vlastni souhrn, bez DIC ho rozlisi oznaceni.
+        named = [{**without(row, "dic"), "bezDic": True, "dluznik": name} for row, name in zip(several(8000, 8000, 8000, year=2026), "aab")]
+        self.found(*named, year=2026)
+        self.refused("dluznik: doplňte", without(named[0], "dluznik"), year=2026)
+
+    def test_deadline(self):
+        """Tri roky od konce obdobi plneni. Rizeni lhutu prodlouzi o sve dny a bez konce ji zastavi."""
+        row = dict(day="2024-02-10", due="2024-02-24", base=50000)
+        self.assertEqual(self.found(owed(ground("insolvence", "2027-02-10", "2027-03-01"), **row)), {"2027-03-01": -10500})
+        late = ground("insolvence", "2027-02-10", "2027-03-02")
+        self.refused("skončila 2027-03-01", owed(late, **row))
+        for finish in ({"do": "2026-01-01"}, {}):
+            with self.subTest(finish=finish):
+                self.assertEqual(self.found(owed(late, rizeni=[{"od": "2026-01-01", **finish}], **row)), {"2027-03-02": -10500})
+        result = payer(rok=2027, prodeje=[owed(ground("insolvence", "2027-02-10"), rizeni=[{"od": "2026-01-01"}], **row)])
+        self.assertIsNone(result["prodeje"][0]["nedobytnost"]["opravitDo"])
+
+    def test_later_payment(self):
+        """Uhrada, pojistne a zruseny konkurs vrati dan ke svemu dni. Lhuta pro dodatecnou opravu je pet let."""
+        first = ground("insolvence", "2026-02-10", "2026-03-10")
+        changed = dict(platby=[{"datum": "2026-01-05", "castka": 12100}, {"datum": "2026-05-04", "castka": 24200, "cisloDokladu": "o2"}],
+                       nahrady=[{"datum": "2026-06-10", "castka": 6050}])
+        self.assertEqual(self.found(owed(first, base=50000, **changed), year=2026),
+                         {"2026-03-10": -8400, "2026-05-04": 4200, "2026-06-10": 1050})
+        cancelled = owed(first, without(ground("zruseniKonkursu", "2026-08-04"), "doruceno"), base=50000, **changed)
+        self.assertEqual(self.found(cancelled, year=2026), {"2026-03-10": -8400, "2026-05-04": 4200, "2026-06-10": 1050, "2026-08-04": 3150})
+        old = owed(ground("insolvence", "2020-05-10"), day="2020-02-10", due="2020-02-24", base=50000)
+        for day, change in (("2025-06-02", {"2025-06-02": 2100}), ("2025-06-03", {})):
+            with self.subTest(day=day):
+                self.assertEqual(self.found({**old, "platby": [{"datum": day, "castka": 12100}]}, year=2025, platceOd="2019-01-01"), {"2020-05-10": -10500, **change})
+
+    def test_revised(self):
+        """Dalsi zvyseni neobdrzene castky potrebuje novy opravny doklad."""
+        plan = ground("insolvence", "2026-02-10", neobdrzeno=24200)
+        more = ground("dodatecna", "2026-07-01", "2026-07-20", neobdrzeno=36300)
+        self.assertEqual(self.found(owed(plan, more, base=50000), year=2026), {"2026-02-10": -4200, "2026-07-20": -2100})
+        self.assertEqual(self.found(owed(plan, base=50000, platby=[{"datum": "2026-05-04", "castka": 36300}]), year=2026), {"2026-02-10": -4200})
+        self.refused("vyplyne z plateb", owed(plan, {**more, "neobdrzeno": 12100}, base=50000), year=2026)
+
+    def test_price_change(self):
+        """Sleva po oprave dan z nezaplacene ceny vrati a snizi ji podle § 42. Celkem zustane oprava jen jednou."""
+        reduction = dict(correction("s", "sleva", "2026-05-20", zaklad=10000), puvodni="dluh", usili="2026-05-20", doruceno="2026-05-20")
+        row = owed(ground("insolvence", "2026-02-10"), base=50000)
+        self.assertEqual(self.found(row, year=2026, opravy=[reduction]), {"2026-02-10": -10500, "2026-05-20": 2100})
+        result = payer(prodeje=[row], opravy=[{**reduction, "cisloDokladu": "s"}])
+        rows = next(x for x in result["kontrolniHlaseni"] if x["do"] == "2026-05-31")["casti"]["A4"]
+        self.assertEqual([(x.get("priznak"), x["cisloDokladu"], x["celkem"]) for x in rows], [(None, "s", -12100), ("P", "s", 12100)])
+        self.refused("zvýšením ceny", row, year=2026, opravy=[dict(reduction, id="z", duvod="zvyseni")])
+
+    def test_statement(self):
+        """Radek A.4 pod hranici 10 000 Kc, bez DIC souhrnna cast. Chybejici cislo ukaze presne pole."""
+        paid = dict(platby=[{"datum": "2026-05-04", "castka": 1210}], nahrady=[{"datum": "2026-05-05", "castka": 1210}])
+        full = payer(prodeje=[owed(ground("insolvence", "2026-02-10", cisloDokladu="o1"), base=5000, **paid)])
+        first, second = self.matched(full)
+        row, = first["casti"]["A4"]
+        self.assertEqual((row["priznak"], row["den"], row["cisloDokladu"], row["celkem"], first["uplne"]), ("P", "2026-02-10", "o1", -6050, True))
+        self.assertEqual(gaps(second), ["prodeje.dluh.platby.cisloDokladu", "prodeje.dluh.nahrady.cisloDokladu"])
+        self.assertEqual(gaps(payer(prodeje=[owed(ground("insolvence", "2026-02-10"))])["kontrolniHlaseni"][0]), ["prodeje.dluh.nedobytnost.cisloDokladu"])
+        private = {**without(owed(ground("insolvence", "2026-02-10"), base=50000), "dic"), "bezDic": True}
+        report, = self.matched(payer(prodeje=[private]))
+        self.assertEqual((list(report["casti"]), report["uplne"]), (["A5"], True))
+        bare = {**private, "nedobytnost": [{"duvod": "insolvence", "datum": "2026-02-10", "bezDokladu": True}]}
+        self.assertEqual(self.found(bare, year=2026), {"2026-02-10": -10500})
+
+    def test_rates_and_coefficient(self):
+        """Snizena sazba patri na radek 2. Oprava meni i soucet plneni pro koeficient, vynosy a prijmy ne."""
+        row = owed(ground("insolvence", "2026-02-10"), base=50000, sazba=12)
+        result = payer(prodeje=[row, sale(price=100000)])
+        self.assertEqual((result["priznani"][1]["radky"]["2"]["dan"], result["priznani"][1]["radky"]["33"]), (-6000, {"opravaDane": 6000}))
+        self.assertEqual((result["penize"]["vynosy"], result["penize"]["prijmy"]), (100000, 0))
+        rent = without(sale("byty", "2026-03-10", 100000, rezim="osvobozenoObrat"), "sazba")
+        mixed = payer(prodeje=[row, sale(price=150000), rent], zalohovyKoeficient=50)
+        self.assertEqual(mixed["kraceni"]["sNarokem"], 100000)
+
+    def test_document(self):
+        """Doklad k pozdejsi zmene se vystavuje do 30 dnu, lhuta konci v pracovni den. U zakladni opravy zavisi na rozhodnuti."""
+        row = owed(ground("insolvence", "2026-02-10", neobdrzeno=4840), ground("dodatecna", "2026-04-01", "2026-04-08", neobdrzeno=6050),
+                   ground("zruseniKonkursu", "2026-09-04"), platby=[{"datum": "2026-05-04", "castka": 8470}])
+        changes = payer(prodeje=[row])["prodeje"][0]["nedobytnost"]["zmeny"]
+        self.assertEqual([(x["datum"], x.get("vystavitDo")) for x in changes], [
+            ("2026-02-10", None), ("2026-04-08", "2026-05-04"), ("2026-05-04", "2026-06-03"), ("2026-09-04", "2026-10-05")])
+
+    def test_possible(self):
+        """Prodej se splatnosti ukaze, odkdy ho lze po dvou vyzvach opravit. Vetsi, zaplaceny a starsi prodej ne."""
+        def offered(year, **fields):
+            row = without(owed(**fields), "nedobytnost")
+            return payer(rok=year, prodeje=[row])["prodeje"][0].get("nedobytnost", {}).get("moznaOprava")
+        self.assertEqual(offered(2026), {"neuhrazeno": 9680, "od": "2026-12-01", "do": "2028-07-03"})
+        self.assertEqual(offered(2027, base=15000), {"neuhrazeno": 18150, "od": "2027-01-01", "do": "2028-07-03"})
+        self.assertEqual(offered(2026, day="2026-06-10", due="2026-06-24")["od"], "2026-12-26")
+        for year, fields in ((2026, dict(base=15000)), (2026, dict(platby=[{"datum": "2025-07-01", "castka": 9680}])),
+                             (2027, dict(day="2024-06-10", due="2024-06-24")), (2026, dict(day="2026-10-10", due="2026-10-24"))):
+            with self.subTest(year=year, fields=fields):
+                self.assertIsNone(offered(year, **fields))
+
+    def test_studio_example(self):
+        """Tabulka v prikladu grafickeho studia a den, od ktereho lze malou fakturu opravit."""
+        path = ROOT / "examples/scenare/dph-nezaplaceny-prodej.md"
+        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        months = [[sum(p["vystup"] for p in v["priznani"][a:b]) for a, b in ((0, 2), (4, 5), (9, 10), (11, 12))] for v in found]
+        self.assertEqual(months, [[22680, 0, 0, 0], [22680, -21000, 0, -1680], [22680, -21000, 4200, -1680]])
+        self.assertEqual(found[0]["prodeje"][1]["nedobytnost"]["moznaOprava"]["od"], "2026-12-01")
+        self.assertNotIn("nedobytnost", found[0]["prodeje"][0])
+        self.assertTrue(all(h["uplne"] for v in found for h in v["kontrolniHlaseni"]))
+
+    def test_refused(self):
+        old = dict(day="2024-02-10", due="2024-02-24", base=50000)
+        step = ground("insolvence", "2026-02-10")
+        for message, row, fields in (
+                ("až u plnění od roku 2025", owed(ground("vyzvy", "2026-12-04"), **old), {}),
+                ("až u plnění od roku 2025", owed({"duvod": "insolvence", "datum": "2026-02-10", "bezDokladu": True}, **old), {}),
+                ("musel být odběratel plátce", {**without(owed(step, **old), "dic"), "bezDic": True}, {}),
+                ("chybí den, kdy odběratel dostal", owed(without(step, "doruceno")), {}),
+                ("nezaplacený zbytek ceny je 9 680 Kč", owed({**step, "neobdrzeno": 9681}), {}),
+                ("chybí kvalifikovaný odhad", owed(ground("neprihlaseno", "2026-02-10")), {}),
+                ("chybí den splatnosti", without(owed(ground("jinaExekuce", "2026-02-10", exekucniPrikaz="2024-02-10")), "splatnost"), {}),
+                ("chybí den vydání", owed(ground("exekuce", "2026-02-10")), {}),
+                ("nejdřív v roce před rokem splatnosti", owed(ground("zastavenaJinaExekuce", "2026-02-10", konecExekuce="2023-12-31")), {}),
+                ("navazuje na předchozí", owed(ground("dodatecna", "2026-02-10", neobdrzeno=100)), {}),
+                ("nevznikla kvůli insolvenci", owed(ground("zastavenaExekuce", "2026-02-10"), ground("zruseniKonkursu", "2026-03-10")), {}),
+                ("seřaďte podle dne", owed(ground("insolvence", "2026-03-10", neobdrzeno=100), ground("zastavenaExekuce", "2026-02-10")), {}),
+                ("nesouhlasí pořadí dnů", owed(ground("insolvence", "2026-03-10", "2026-03-09")), {}),
+                ("přiznali daň v jediné sazbě", owed(step, preneseni="stavebniPrace", odberatelPlatce=True, ekonomickaCinnost=True), {}),
+                ("po zrušení registrace", owed(ground("insolvence", "2026-05-10")), dict(platceDo="2026-04-30")),
+                ("pole doplňuje nedobytnost", without(owed(rizeni=[{"od": "2026-01-01"}]), "nedobytnost"), {}),
+                ("odběratele určuje dic", owed(step, dluznik="a"), {}),
+                ("jen k prodeji s českou daní", export(splatnost="2026-06-01"), {})):
+            self.refused(message, row, year=2026, **fields)
 
 
 if __name__ == "__main__":

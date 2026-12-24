@@ -1,4 +1,4 @@
-import CzTax.Vat.Overdue
+import CzTax.Vat.BadDebt
 import CzLaw.Dph.Zbozi.Model
 
 namespace CzTax.Vat
@@ -170,7 +170,7 @@ def returnJson (records : List Record) (payments : List Transfer) (p : Period) (
   -- Obdobi identifikovane osoby je cely mesic, i kdyz se behem nej stala platcem.
   let due := deadline (if identified then containing p.start false else p)
   Json.mkObj (periodFields p ++ (if identified then [("podava", toJson "identifikovanaOsoba")] else []) ++ [
-    ("radky", Json.mkObj (lines ++ (overdue.toList.map fun x => ("34", Json.mkObj [("opravaOdpoctu", toJson x)])) ++ reducedRows rs r cut ++ [("46", toJson r.full), ("62", toJson r.output), ("63", toJson r.deducted),
+    ("radky", Json.mkObj (lines ++ ((badDebtLine rs).toList.map fun x => ("33", Json.mkObj [("opravaDane", toJson x)])) ++ (overdue.toList.map fun x => ("34", Json.mkObj [("opravaOdpoctu", toJson x)])) ++ reducedRows rs r cut ++ [("46", toJson r.full), ("62", toJson r.output), ("63", toJson r.deducted),
       ("64", toJson r.own), ("65", toJson r.excess)])), ("vystup", toJson r.output),
     ("odpocet", toJson r.deducted), ("vlastniDan", toJson r.own), ("nadmernyOdpocet", toJson r.excess),
     ("predOpravouChyb", toJson (before.output - before.deducted)),

@@ -38,13 +38,15 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + overdue_lines(vat) + closing_lines(vat) + transfer_lines(vat) + goods_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + overdue_lines(vat) + bad_debt_lines(vat) + closing_lines(vat) + transfer_lines(vat) + goods_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
 def reduced_row(number, row):
-    """Radky 34, 51 az 53 a 60, ktere nevznikaji z jednotlivych dokladu."""
+    """Radky 33, 34, 51 az 53 a 60, ktere nevznikaji z jednotlivych dokladu."""
     if number == 51:
         return f"mimo koeficient  s nárokem {display(row['sNarokem'])} Kč  bez nároku {display(row['bezNaroku'])} Kč"
+    if number == 33:
+        return f"oprava daně z nezaplacených prodejů {display(row['opravaDane'])} Kč, údaj výslednou daň nemění"
     if number == 34:
         return f"oprava odpočtu z nezaplacených nákupů {display(row['opravaOdpoctu'])} Kč, údaj výslednou daň nemění"
     if number == 52:
@@ -107,6 +109,30 @@ def overdue_lines(vat):
     if undated := vat.get("neuhrazeneNakupy", {}).get("bezSplatnosti"):
         lines.append(f"Bez údajů zaplaceno a splatnost nepoznáme, zda se odpočet vrací: {', '.join(undated)}")
     return lines
+
+
+CHANGES = {"nedobytnost": "z nezaplacené ceny", "uhrada": "po úhradě", "nahrada": "po přijaté náhradě", "zmenaCeny": "po opravě ceny"}
+
+
+def bad_debt_lines(vat):
+    """Opravy dane z nezaplacenych prodeju a prodeje, u kterych lze opravu po dvou vyzvach nejdriv provest."""
+    lines = []
+    for entry in vat["prodeje"]:
+        debt = entry.get("nedobytnost", {})
+        for change in debt.get("zmeny", []):
+            lines.append(f"Prodej {entry['id']} · {change['datum']} {'zvýšení' if change['dan'] > 0 else 'snížení'} daně "
+                         f"{CHANGES[change['druh']]} {display(abs(change['dan']))} Kč" +
+                         (f", opravný doklad do {change['vystavitDo']}" if "vystavitDo" in change else ""))
+        if offer := debt.get("moznaOprava"):
+            lines.append(f"Prodej {entry['id']} · nezaplaceno {display(offer['neuhrazeno'])} Kč, daň lze po dvou písemných výzvách "
+                         f"opravit od {offer['od']}" + (f" do {offer['do']}" if offer["do"] else ""))
+    return lines + [text for _, text in unchecked(vat)]
+
+
+def unchecked(vat):
+    """Podminky opravy dane, ktere evidence nezna. Pro vsechny prodeje staci jednou."""
+    return [(entry["id"], entry["nedobytnost"]["predpoklad"]) for entry in vat["prodeje"]
+            if "predpoklad" in entry.get("nedobytnost", {})][:1]
 
 
 HELD = {"zasoby": "zásoby", "vUzivani": "drobný majetek", "majetek": "dlouhodobý majetek", "dluh": "neuhrazený nákup"}
@@ -193,7 +219,9 @@ def assumption_notices(vat, prefix=""):
         for report in [r for r in vat.get("kontrolniHlaseni", []) if "predpoklad" in r][:1]] + [
         dict(id="dph.splatnost", druh="predpoklad", pole=f"{prefix}dph.nakupy.{name}.splatnost",
              zprava="Nákup počítáme jako včas zaplacený. Doplňte zaplaceno, nebo splatnost. Dlužník odpočet po lhůtě vrací.")
-        for name in vat.get("neuhrazeneNakupy", {}).get("bezSplatnosti", [])]
+        for name in vat.get("neuhrazeneNakupy", {}).get("bezSplatnosti", [])] + [
+        dict(id="dph.nedobytnost", druh="predpoklad", pole=f"{prefix}dph.prodeje.{name}.nedobytnost", zprava=text)
+        for name, text in unchecked(vat)]
 
 
 def checked(data, purpose, notes, skipped=()):

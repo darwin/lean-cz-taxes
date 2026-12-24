@@ -306,6 +306,25 @@ def property_rules(data, result):
     return names([(PROPERTY, " ".join(rules)), (PROPERTY_FILING, "filingDay" if submitted else "")])
 
 
+def bad_debt_rules(sales):
+    """Pravidla oprav dane z nezaplacenych prodeju podle duvodu, obdobi plneni a dne opravy."""
+    rules = set(("wording Ground.available effective Receivable.lost Receivable.portion Receivable.after extended limit "
+                 "correctionYears additionalYears issueLimit issueDays").split())
+    for sale in sales:
+        steps = sale["nedobytnost"]
+        old = sale["datum"] < "2025"
+        for step in steps:
+            late = step.get("doruceno", step["datum"]) >= "2027"
+            rules.update({"exekuce": ["Ground.waiting", "longEnforcement" if old else "shortEnforcement"],
+                          "odhad": ["Ground.waiting", "longEstimate" if old else "shortEstimate"] + ["smallestRevision"] * (len(steps) > 1),
+                          "zastavenaJinaExekuce": ["Ground.waiting", "thirdMonth", "recent"],
+                          "jinaExekuce": ["Ground.waiting", "thirdMonth", "shortEnforcement"],
+                          "vyzvy": ["Ground.waiting", "smallEnough", "withinYear", "onTime"] +
+                          (["shortReminder", "smallClaim", "yearlyClaims"] if late else ["longReminder", "smallClaim2026", "yearlyClaims2026"]),
+                          }.get(step["duvod"], []))
+    return names([("CzLaw.Dph.NedobytnePohledavky.", " ".join(sorted(rules)))])
+
+
 def evaluate(command, cases):
     """Spocita pripady jednoho zaznamu. Vrati cteni hodnot, mnozinu deklaraci a provedene korekce."""
     results = [None] * len(cases)
@@ -422,6 +441,8 @@ def evaluate(command, cases):
             if any("nejpozdeji" in e for e in changed):
                 rules += " restored restoreLimit"
             declared |= names([("CzLaw.Dph.Pohledavky.", rules)])
+        if command == "dph" and '"zmeny"' in output and any("nedobytnost" in x for x in data.get("prodeje", [])):
+            declared |= bad_debt_rules([x for x in data["prodeje"] if "nedobytnost" in x])
         if command == "dph" and '"zruseniRegistrace"' in output:
             declared.add("CzLaw.Dph.Tuzemsko.standing")
             closed = [x for x in data.get("nakupy", []) if "zbyvaKeZruseni" in x or x.get("majetek")]

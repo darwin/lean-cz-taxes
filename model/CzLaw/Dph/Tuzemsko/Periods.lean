@@ -160,7 +160,7 @@ structure Paper where
   subject : Option String := none
   /-- Zaklad i dan jsou jen pomerna cast dokladu podle § 75. -/
   proportional : Bool := false
-  /-- Oprava kvuli pohledavce po splatnosti podle § 74b. V hlaseni ma priznak P. -/
+  /-- Oprava kvuli nezaplacenemu nakupu podle § 74b nebo prodeji podle § 46. V hlaseni ma priznak P. -/
   overdue : Bool := false
   deriving Repr
 

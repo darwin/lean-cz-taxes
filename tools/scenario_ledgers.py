@@ -14,8 +14,8 @@ TABLES = {"dph": tuple(name for name in COLUMNS if name not in PARENTS and name 
 LABELS = {"dph": "evidence DPH", "nemovitosti": "evidence nemovitostí"}
 # Tabulky, jejichz radky maji pole id.
 IDENTIFIED = {"prodeje", "nakupy", "opravy", *TABLES["nemovitosti"]}
-# Seznamy uvnitr dokladu, ktere lze zapsat pojmenovanymi radky. Rocni casti a splatky nemaji vlastni tabulku CSV.
-NESTED = {"prodeje": ("platby", "rocniCasti"), "nakupy": ("platby", "uplatneni", "vyuziti", "splatky", "rocniCasti")}
+# Seznamy uvnitr dokladu, ktere lze zapsat pojmenovanymi radky. Vlastni tabulku CSV maji jen platby, uplatneni a vyuziti.
+NESTED = {"prodeje": ("platby", "rocniCasti", "nedobytnost", "nahrady", "rizeni"), "nakupy": ("platby", "uplatneni", "vyuziti", "splatky", "rocniCasti")}
 ROW = re.compile(rf"((?:(?:{KEY}\.)?dph|nemovitosti)\.({'|'.join(t for tables in TABLES.values() for t in tables)}))"
                  rf"\.({KEY})(?:\.({KEY})(?:\.({KEY}))?)?")
 

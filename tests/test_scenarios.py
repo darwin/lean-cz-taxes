@@ -1381,6 +1381,30 @@ varianta "B" z "A"
         checked = json.loads(self.cli("dph", source, "--json"))
         self.assertEqual(checked["varianty"][0]["neuhrazeneNakupy"]["bezSplatnosti"], ["barvy"])
 
+    def test_unpaid_sales_from_csv(self):
+        """Splatnost prodeju z CSV, oprava dane z Markdownu, radek 33 ve vypisu a jedina pripominka prekazek."""
+        (self.root / "prodeje.csv").write_text(
+            "id;druh;datum;zarazeni;puvod;cena;sDani;sazba;dic;bezDic;cisloDokladu;splatnost;dluznik\n"
+            "web;sluzba;10.01.2026;Služba;Smlouva;100000;ne;21;CZ12345678;;F1;24.01.2026;\n"
+            "logo;sluzba;10.02.2026;Služba;Smlouva;8000;ne;21;;ano;F2;24.02.2026;zakaznik\n"
+            "tisk;sluzba;10.03.2026;Služba;Smlouva;5000;ne;21;CZ12345678;;F3;24.03.2026;\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.prodeje = csv prodeje.csv\n"
+                            "    dph.prodeje.web.nedobytnost.konkurs:\n        duvod = insolvence\n        datum = 20.04.2026\n        doruceno = 06.05.2026\n"
+                            "    dph.prodeje.web.nahrady.pojistovna:\n        datum = 12.10.2026\n        castka = 24 200 Kč\n"
+                            "    dph.prodeje.logo.nedobytnost.upominky:\n        duvod = vyzvy\n        datum = 05.10.2026\n        bezDokladu = ano\n"
+                            "    dph.prodeje.logo.rizeni.spor:\n        od = 01.03.2026\n        do = 01.04.2026\n")
+        self.assertIn("posledního období roku", self.cli("dph", source, error=True))
+        source.write_text(source.read_text().replace("datum = 05.10.2026", "datum = 05.12.2026"))
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Prodej web · 2026-05-06 snížení daně z nezaplacené ceny 21 000 Kč Prodej web · 2026-10-12 zvýšení daně po přijaté náhradě "
+                     "4 200 Kč, opravný doklad do 2026-11-11", "Prodej logo · 2026-12-05 snížení daně z nezaplacené ceny 1 680 Kč",
+                     "Prodej tisk · nezaplaceno 6 050 Kč, daň lze po dvou písemných výzvách opravit od 2026-12-01",
+                     "ř. 33 oprava daně z nezaplacených prodejů 21 000 Kč", "doplňte dph.prodeje.web.nahrady.cisloDokladu"):
+            self.assertIn(part, text)
+        self.assertEqual(text.count("Opravu daně počítáme bez překážek"), 1)
+        notices = json.loads(self.cli("over", source, "--json"))["kontrola"]["upozorneni"]
+        self.assertEqual([x["pole"] for x in notices if x["id"] == "dph.nedobytnost"], ["dph.prodeje.web.nedobytnost"])
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

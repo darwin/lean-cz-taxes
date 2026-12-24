@@ -66,6 +66,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0052 | 2026-12-24 | [Samostatná evidence nemovitostí](0052-2026-12-24-dan-z-nemovitych-veci.md) |
 | 0053 | 2026-12-24 | [Podání a platby daně z nemovitých věcí](0053-2026-12-24-priznani-k-dani-z-nemovitych-veci.md) |
 | 0054 | 2026-12-24 | [Zboží přes hranice](0054-2026-12-24-zbozi-pres-hranice.md) |
+| 0055 | 2026-12-24 | [Oprava daně z nezaplacených prodejů](0055-2026-12-24-nezaplacene-prodeje.md) |
 
 ## Kdy zapsat rozhodnutí
 

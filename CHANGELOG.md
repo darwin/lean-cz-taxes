@@ -18,6 +18,14 @@
   a `vyvezeno`, evidence `porizeniZboziOd`.
 - U prodeje zboží se zadaným `odberatel` je nově povinné `kam`. Zboží předané v Česku má `kam = tuzemsko`.
 
+### Vrácení DPH z prodeje, který vám nezaplatili
+
+- Evidence `dph` sníží odvedenou daň, když odběratel nezaplatí a máte zákonný důvod, třeba konkurs, exekuci nebo dvě
+  výzvy. Pozdější úhrada nebo pojistné ji zase zvýší. Přiznání doplní o řádek 33 a kontrolní hlášení o příznak P.
+  [Jak opravu zapsat](doc/dph.md#nezaplacený-prodej)
+- Prodej má nová nepovinná pole `splatnost`, `nedobytnost`, `nahrady`, `rizeni`, `dluznik` a `puvodneCtvrtletne`. Se
+  splatností výpis ukáže, odkdy lze malou nezaplacenou fakturu opravit.
+
 ### Vrácení odpočtu DPH z nezaplacené faktury
 
 - Evidence `dph` po uplynutí lhůty sníží odpočet z nákupu, který jste nezaplatili, a po úhradě ho zase zvýší. Přiznání

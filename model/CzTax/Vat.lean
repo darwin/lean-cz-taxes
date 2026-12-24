@@ -137,6 +137,8 @@ def compute (data : Json) : Except String Json := do
     | .supplier transfer => do domesticPurchase schedule (who.on (← requiredDate x "datum")) atDate x transfer
   let changes ← corrections schedule who a bills purchases
   if let some last := schedule.ended then closes a last bills purchases changes
+  let unpaid := (← (sales.zip bills).mapM fun ((x, _), b) => badDebt schedule who x b changes).filterMap id
+  yearlyClaims unpaid
   let named := bills.map (·.sale.id) ++ purchases.map (·.id)
   uniqueIds a.path (named ++ changes.map (·.id))
   let dates ← a.object "zauctovani" named
@@ -156,7 +158,8 @@ def compute (data : Json) : Except String Json := do
       past := (s!"registrace{y}", statusJson previous (dayOf y 12 31)) :: past
   let complete := year > first || (a.fields.get? s!"obrat{first - 1}").isSome
   let movements ← transfers a
-  let records := bills.flatMap (·.entries) ++ purchases.flatMap (·.entries) ++ changes.flatMap (·.entries)
+  let records := bills.flatMap (·.entries) ++ purchases.flatMap (·.entries) ++ changes.flatMap (·.entries) ++
+    unpaid.flatMap (·.records)
   let taxed := (records.filter (fun r => !r.input && r.scope.selfAssessed)).map (·.date)
   let identified := identifiedPeriods year who.payer taxed
   let regular := periods schedule ending.start
@@ -209,12 +212,13 @@ def compute (data : Json) : Except String Json := do
   let summary := reports schedule who records
   let legal ← if given a "pravnickaOsoba" then some <$> flag a "pravnickaOsoba" else pure none
   let control ← statements schedule legal who bills purchases changes records
+  let extra (key : String) (value : Option Json) (j : Json) := value.elim j (j.setObjVal! key)
   return Json.mkObj (past ++ who.json ++ [
     ("rok", toJson year), ("registrace", statusJson today atDate complete schedule.ended),
     ("konecRoku", statusJson ending (dayOf year 12 31) (ended := schedule.ended)),
     ("pausalMoznyDleDph", toJson (year ≥ 2021 && flatAllowed ending year)),
-    ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map fun p =>
-      let extra (key : String) (value : Option Json) (j : Json) := value.elim j (j.setObjVal! key)
+    ("prodeje", toJson (bills.map fun b => b.json |> extra "nedobytnost" ((unpaid.find? (·.id == b.sale.id)).map (·.details)))),
+    ("nakupy", toJson (purchases.map fun p =>
       p.report year k |> extra "neuhrazeno" ((overdue.find? (·.id == p.id)).map (·.details))
         |> extra "zruseni" ((closings.find? (·.id == p.id)).map (·.details)))),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),

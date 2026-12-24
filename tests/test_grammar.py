@@ -385,7 +385,8 @@ class CatalogTests(unittest.TestCase):
                 ("plneniFondu", "Linked/Trusts", '".plneni." ++ event) data'),
                 ("zahranicniPlatba", "Linked/International", '".platby." ++ key) data'),
                 ("vyplata", "Linked/Payments", '".platby." ++ key) value'),
-                ("oprava", "Vat/Corrections", "def correctionKeys")]:
+                ("oprava", "Vat/Corrections", "def correctionKeys"), ("nedobytnost", "Vat/BadDebt", "def writeOffKeys"),
+                ("nahrada", "Vat/BadDebt", 'a.entries "nahrady"'), ("rizeniPohledavky", "Vat/BadDebt", 'a.entries "rizeni"')]:
             with self.subTest(group=group):
                 self.assertEqual(self.keys(group), lean_keys(module, marker))
         self.assertEqual(self.keys("zapocet"), lean_keys("Variants", '.zapocetZahranicniDane[{i}]" value') |
@@ -394,7 +395,7 @@ class CatalogTests(unittest.TestCase):
         cross = lean_keys("Vat/CrossBorder", "def crossKeys") | quoted_keys
         shared = cross | lean_keys("Vat/Reverse", "def limitKeys") | lean_keys("Vat/Reverse", "def reverseKeys")
         self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") |
-                         lean_keys("Vat/Goods", "def dispatchKeys") | shared)
+                         lean_keys("Vat/Goods", "def dispatchKeys") | lean_keys("Vat/Sales", "def badDebtKeys") | shared)
         self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") |
                          lean_keys("Vat/Purchases", "def useKeys") | lean_keys("Vat/Purchases", "def openingKeys") | lean_keys("Vat/Purchases", "def closingKeys") | lean_keys("Vat/Purchases", "def dueKeys") |
                          lean_keys("Vat/Purchases", "def carKeys") | lean_keys("Vat/Purchases", "def assetKeys") |

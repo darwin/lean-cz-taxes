@@ -1,0 +1,331 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "EPO, přiznání k dani z přidané hodnoty za březen 2026, oddíl C s opravou daně z nezaplacených prodejů",
+    "struktura": "DPHDP3 03.01.04 z 11. 8. 2026",
+    "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "1z": {
+      "nazev": "Řádek 1, základ",
+      "model": "priznani[2].radky.1.zaklad"
+    },
+    "1d": {
+      "nazev": "Řádek 1, daň",
+      "model": "priznani[2].radky.1.dan"
+    },
+    "2z": {
+      "nazev": "Řádek 2, základ",
+      "model": "priznani[2].radky.2.zaklad"
+    },
+    "2d": {
+      "nazev": "Řádek 2, daň",
+      "model": "priznani[2].radky.2.dan"
+    },
+    "3z": {
+      "nazev": "Řádek 3, základ",
+      "model": "priznani[2].radky.3.zaklad"
+    },
+    "3d": {
+      "nazev": "Řádek 3, daň",
+      "model": "priznani[2].radky.3.dan"
+    },
+    "4z": {
+      "nazev": "Řádek 4, základ",
+      "model": "priznani[2].radky.4.zaklad"
+    },
+    "4d": {
+      "nazev": "Řádek 4, daň",
+      "model": "priznani[2].radky.4.dan"
+    },
+    "7z": {
+      "nazev": "Řádek 7, základ",
+      "model": "priznani[2].radky.7.zaklad"
+    },
+    "7d": {
+      "nazev": "Řádek 7, daň",
+      "model": "priznani[2].radky.7.dan"
+    },
+    "8z": {
+      "nazev": "Řádek 8, základ",
+      "model": "priznani[2].radky.8.zaklad"
+    },
+    "8d": {
+      "nazev": "Řádek 8, daň",
+      "model": "priznani[2].radky.8.dan"
+    },
+    "20": {
+      "nazev": "Řádek 20, hodnota",
+      "model": "priznani[2].radky.20.hodnota"
+    },
+    "22": {
+      "nazev": "Řádek 22, hodnota",
+      "model": "priznani[2].radky.22.hodnota"
+    },
+    "43z": {
+      "nazev": "Řádek 43, základ",
+      "model": "priznani[2].radky.43.zaklad"
+    },
+    "43d": {
+      "nazev": "Řádek 43, plný odpočet",
+      "model": "priznani[2].radky.43.dan"
+    },
+    "44z": {
+      "nazev": "Řádek 44, základ",
+      "model": "priznani[2].radky.44.zaklad"
+    },
+    "44d": {
+      "nazev": "Řádek 44, plný odpočet",
+      "model": "priznani[2].radky.44.dan"
+    },
+    "33": {
+      "nazev": "Řádek 33, oprava daně věřitele",
+      "model": "priznani[2].radky.33.opravaDane"
+    },
+    "46": {
+      "nazev": "Celkový plný odpočet",
+      "model": "priznani[2].radky.46"
+    },
+    "62": {
+      "nazev": "Daň na výstupu",
+      "model": "priznani[2].radky.62"
+    },
+    "63": {
+      "nazev": "Odpočet daně",
+      "model": "priznani[2].radky.63"
+    },
+    "64": {
+      "nazev": "Vlastní daň",
+      "model": "priznani[2].radky.64"
+    },
+    "65": {
+      "nazev": "Nadměrný odpočet",
+      "model": "priznani[2].radky.65"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Březen 2026, daň ze dvou nezaplacených prodejů v obou sazbách",
+      "popis": "K pořízení z EU, dovozu a vývozu přibyly opravy podle § 46 za 300 000 Kč v základní a 10 000 Kč ve snížené sazbě. Řádky 1 a 2 jsou proto záporné. Zadaly se řádky 1 až 4, 7, 8, 20, 22, 33, 43 a 44. EPO dopočítalo řádky 46 a 62 až 65. Kontrola stránky skončila bez chyby.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2023-01-01",
+        "nakupy": [
+          {
+            "id": "stroj",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-20",
+            "zaklad": 100000,
+            "sazba": 21,
+            "ucel": "plny",
+            "dodavatel": "registrovanyVEu",
+            "dic": "DE123456788",
+            "cisloDokladu": "RE-stroj",
+            "plneni": "zbozi",
+            "odkud": "jinyStatEU",
+            "uplatneni": [
+              {
+                "obdobi": "2026-03-31",
+                "castka": 21000
+              }
+            ]
+          },
+          {
+            "id": "kniha",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-20",
+            "zaklad": 10000,
+            "sazba": 12,
+            "ucel": "plny",
+            "dodavatel": "registrovanyVEu",
+            "dic": "DE123456788",
+            "cisloDokladu": "RE-kniha",
+            "plneni": "zbozi",
+            "odkud": "jinyStatEU",
+            "uplatneni": [
+              {
+                "obdobi": "2026-03-31",
+                "castka": 1200
+              }
+            ]
+          },
+          {
+            "id": "dovoz",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-20",
+            "zaklad": 100000,
+            "sazba": 21,
+            "ucel": "plny",
+            "dodavatel": "ostatniNeusazeny",
+            "plneni": "zbozi",
+            "odkud": "tretiZeme",
+            "uplatneni": [
+              {
+                "obdobi": "2026-03-31",
+                "castka": 23100
+              }
+            ],
+            "celniHodnota": 102000,
+            "clo": 5000,
+            "vedlejsi": 3000
+          },
+          {
+            "id": "caj",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-20",
+            "zaklad": 20000,
+            "sazba": 12,
+            "ucel": "plny",
+            "dodavatel": "ostatniNeusazeny",
+            "plneni": "zbozi",
+            "odkud": "tretiZeme",
+            "uplatneni": [
+              {
+                "obdobi": "2026-03-31",
+                "castka": 2520
+              }
+            ],
+            "celniHodnota": 20000,
+            "clo": 1000
+          }
+        ],
+        "prodeje": [
+          {
+            "id": "tuzemsko",
+            "druh": "zbozi",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-12",
+            "cena": 200000,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolené plnění"
+          },
+          {
+            "id": "nemecko",
+            "druh": "zbozi",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-12",
+            "cena": 50000,
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456788",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true
+          },
+          {
+            "id": "nemecko2",
+            "druh": "zbozi",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-12",
+            "cena": 12500.4,
+            "odberatel": "registrovanyVEu",
+            "dic": "DE123456788",
+            "kam": "jinyStatEU",
+            "prepravaDolozena": true
+          },
+          {
+            "id": "svycarsko",
+            "druh": "zbozi",
+            "datum": "2026-03-10",
+            "vystaveno": "2026-03-12",
+            "cena": 40000,
+            "odberatel": "mimoEu",
+            "kam": "tretiZeme",
+            "vyvezeno": "2026-03-15"
+          },
+          {
+            "id": "dluh",
+            "druh": "sluzba",
+            "datum": "2025-06-10",
+            "cena": 300000,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Služba",
+            "puvod": "Zvolené plnění",
+            "dic": "CZ12345678",
+            "cisloDokladu": "FV-dluh",
+            "nedobytnost": [
+              {
+                "duvod": "insolvence",
+                "datum": "2026-02-10",
+                "doruceno": "2026-03-10",
+                "cisloDokladu": "OD-dluh"
+              }
+            ]
+          },
+          {
+            "id": "dluh12",
+            "druh": "sluzba",
+            "datum": "2025-06-10",
+            "cena": 10000,
+            "sDani": false,
+            "sazba": 12,
+            "zarazeni": "Služba",
+            "puvod": "Zvolené plnění",
+            "dic": "CZ12345678",
+            "cisloDokladu": "FV-dluh12",
+            "nedobytnost": [
+              {
+                "duvod": "insolvence",
+                "datum": "2026-02-10",
+                "doruceno": "2026-03-10",
+                "cisloDokladu": "OD-dluh12"
+              }
+            ]
+          }
+        ]
+      },
+      "zadano": {
+        "1z": -100000,
+        "1d": -21000,
+        "2z": -10000,
+        "2d": -1200,
+        "3z": 100000,
+        "3d": 21000,
+        "4z": 10000,
+        "4d": 1200,
+        "7z": 110000,
+        "7d": 23100,
+        "8z": 21000,
+        "8d": 2520,
+        "20": 62500,
+        "22": 40000,
+        "43z": 210000,
+        "43d": 44100,
+        "44z": 31000,
+        "44d": 3720,
+        "33": 64200
+      },
+      "hodnoty": {
+        "1z": -100000,
+        "1d": -21000,
+        "2z": -10000,
+        "2d": -1200,
+        "3z": 100000,
+        "3d": 21000,
+        "4z": 10000,
+        "4d": 1200,
+        "7z": 110000,
+        "7d": 23100,
+        "8z": 21000,
+        "8d": 2520,
+        "20": 62500,
+        "22": 40000,
+        "43z": 210000,
+        "43d": 44100,
+        "44z": 31000,
+        "44d": 3720,
+        "33": 64200,
+        "46": 47820,
+        "62": 25620,
+        "63": 47820,
+        "64": 0,
+        "65": 22200
+      }
+    }
+  ]
+}

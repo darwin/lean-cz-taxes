@@ -27,7 +27,7 @@ COLUMNS = {
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
                "sazba zarazeni puvod cena sDani vedlejsi sleva odberatel dic bezDic cisloDokladu plneni misto zahajeni "
                "mena jednotek kurz denKurzu kurzPodlePredpisu preneseni odberatelPlatce ekonomickaCinnost nucenyProdej "
-               "dohodaPreneseni zdanenyZaklad kam prepravaDolozena vyvezeno",
+               "dohodaPreneseni zdanenyZaklad kam prepravaDolozena vyvezeno splatnost dluznik puvodneCtvrtletne",
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
               "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu preneseni dodavatelPlatce ekonomickaCinnost "
               "nucenyProdej dohodaPreneseni zdanenyZaklad pomer skutecnyPomer rokPouziti koeficientUplatneni "

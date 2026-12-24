@@ -1,10 +1,9 @@
-# [backlog_dph_pohledavky] DPH u nedobytných pohledávek dodavatele
+# [backlog_dph_pohledavky] Oprava odpočtu u odběratele po opravě daně dodavatelem
 
-Odběratel, který nezaplatí, odpočet už [vrací](../doc/dph.md#nezaplacený-nákup). Zbývá strana dodavatele, který může
-daň z nezaplacené faktury snížit podle [§ 46 a násl.](../sources/esbirka/sb-2004-235/2026-01-01.md#-46)
+Evidence počítá [opravu daně z nezaplaceného prodeje](../doc/dph.md#nezaplacený-prodej) u dodavatele i [odpočet vrácený po lhůtě](../doc/dph.md#nezaplacený-nákup) u odběratele. Zbývají
+návaznosti mezi nimi podle [§ 74b](../sources/esbirka/sb-2004-235/2026-01-01.md#-74b) a [§ 46fa](../sources/esbirka/sb-2004-235/2026-01-01.md#-46fa).
 
-- U prodeje evidovat splatnost, úhrady a důvod nedobytnosti. Podklady, výjimky a přechodné ustanovení uvést u
-  rozhodnutí.
-- Opravu i její vrácení po úhradě promítnout do řádku 33 přiznání a do kontrolního hlášení s příznakem.
-- U odběratele doplnit opravu podle § 74b odst. 1 a 2, která navazuje na opravu u dodavatele. Uchovat, kolik už bylo
-  vráceno z jiného důvodu.
+- U odběratele doplnit snížení odpočtu, které navazuje na opravu u dodavatele (§ 74b odst. 1 a 2). Uchovat, kolik už
+  bylo vráceno po lhůtě.
+- Spočítat opravu dodavatele, který mezitím přestal být plátcem (§ 46fa).
+- V propojeném plánu sdílet jednu opravu mezi oběma firmami a hlídat překážky u spojených osob (§ 46 odst. 4).

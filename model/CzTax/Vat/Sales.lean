@@ -58,8 +58,11 @@ def Sale.outside (s : Sale) : Option PlainDate :=
   let credit := s.abroad.elim unusual fun x => if x.goods.isSome then unusual else !x.exempt || x.credit == some true
   if credit && s.item.total != 0 then some s.point else none
 
+/-- Splatnost ceny a oprava dane z prodeje, ktery odberatel nezaplatil. -/
+def badDebtKeys := ["splatnost", "nedobytnost", "nahrady", "rizeni", "dluznik", "puvodneCtvrtletne"]
+
 def saleKeys := ["id", "druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku",
-  "platby", "odberatel", "dic", "bezDic", "cisloDokladu", "odberatelPlatce"] ++ itemKeys ++ crossKeys ++ reverseKeys ++ dispatchKeys
+  "platby", "odberatel", "dic", "bezDic", "cisloDokladu", "odberatelPlatce"] ++ itemKeys ++ crossKeys ++ reverseKeys ++ dispatchKeys ++ badDebtKeys
 
 /-- § 76 odst. 4: plneni, ktere do koeficientu nevstupuje. -/
 def Sale.uncounted (s : Sale) : Bool := s.unusualAsset || s.kind == .occasional
@@ -88,7 +91,7 @@ private def saleAbroad (a : InputObj) (id : String) (delivery : PlainDate) (issu
     (who : Customer) (what : Subject) (site : Territory) (location : List (String × Json)) : Except String Sale := do
   if (← requiredText a "druh") != "sluzba" then
     throw s!"{a.path}.druh: mimo tuzemsko výpočet posuzuje jen služby, zadejte sluzba"
-  forbid a ["bezDic"] "pole patří jen k prodeji s českou daní"
+  forbid a ("bezDic" :: badDebtKeys) "pole patří jen k prodeji s českou daní"
   forbid a ("odberatelPlatce" :: reverseKeys) "přenesení daňové povinnosti se týká jen plnění v tuzemsku"
   let (rule, exempt) := match what with
     | .service r => (r, false)
@@ -115,6 +118,7 @@ private def saleExempt (a : InputObj) (id : String) (delivery : PlainDate) (issu
     (who : Customer) (scope : Scope) (target : Territory) (location : List (String × Json)) : Except String Sale := do
   forbid a ["rezim", "sazba", "sDani", "smluvniDen", "bezDic"]
     "vývoz a dodání zboží do jiného státu EU jsou bez české daně, pole vynechte"
+  forbid a badDebtKeys "pole patří jen k prodeji s českou daní"
   forbid a ("odberatelPlatce" :: reverseKeys) "přenesení daňové povinnosti se týká jen plnění v tuzemsku"
   if scope != .shipped then forbid a ["dic"] "u vývozu DIČ odběratele nepotřebujeme, pole vynechte"
   let vatId ← if given a "dic" then some <$> vatId a (goods := true) else pure none
@@ -209,7 +213,8 @@ def domesticPayments (a : InputObj) (payer : Option PlainDate) (s : Sale) : Exce
     let n ← if certain && given p "sazba" then rate date p else pure s.item.rate
     if certain && s.kind == .taxable && (date.year.toInt < 2020 || !(rates date).contains n) then
       throw s!"{p.path}.sazba: doložte sazbu platnou ke dni zálohy od roku 2020"
-    if !certain then forbid p ["cisloDokladu"] advanceOnly
+    -- Uhrada po oprave dane z nezaplaceneho prodeje ma vlastni opravny doklad.
+    if !certain && !(given a "nedobytnost" && day s.point ≤ day date) then forbid p ["cisloDokladu"] advanceOnly
     return (⟨date, ← requiredMoney p "castka", certain, n, ← documentNumber p⟩ : Payment)
 
 structure Bill where

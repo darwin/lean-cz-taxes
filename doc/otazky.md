@@ -37,6 +37,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [24. Lhůta u starších nákupů](#24-lhůta-pro-zaplacení-u-nákupů-před-rokem-2027--74b) | Otevřeno | Nákupům z doby před rokem 2027 model nechává šest měsíců. Jiné čtení by odpočet vrátilo až o tři měsíce dřív. |
 | [25. Vrácený odpočet a daň z příjmů](#25-vrácený-odpočet-z-nezaplacené-faktury-v-dani-z-příjmů) | Otevřeno | Model náklady nemění. Rozdíl nastane u dluhu, který trvá přes konec roku. |
 | [26. Faktura před dodáním zboží z EU](#26-faktura-vystavená-před-dodáním-zboží-z-eu--22-a--25) | Otevřeno | Model přizná zboží už k předčasné faktuře. Jiné čtení posune daň i odpočet na dobu po dodání, výši nemění. |
+| [27. Malá pohledávka po částečné úhradě](#27-limit-malé-pohledávky-po-částečné-úhradě--46) | Otevřeno | Model porovnává s limitem nezaplacený zbytek. Jiné čtení by opravu po dvou výzvách u větší faktury nedovolilo. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -597,3 +598,13 @@ která přišla ještě před zbožím.
 Model používá první čtení. Stejně odpověděli účetní v [diskusi z roku 2017](https://businesscenter.podnikatel.cz/diskuse/1481758/vlakno/1/) (ověřeno 24. 12. 2026), úřední zdroj jsme
 nenašli. Plátci s plným odpočtem se výsledná daň nemění, jen období. U neplátce vzniká daň v obou čteních nejdřív dnem
 pořízení.
+
+## 27. Limit malé pohledávky po částečné úhradě (§ 46)
+
+Po dvou výzvách lze daň opravit jen u pohledávky, která nepřesahuje limit včetně daně
+([§ 46 odst. 1 písm. i)](../sources/esbirka/sb-2004-235/2027-01-01.md#-46)). Co když faktura limit přesahuje, ale odběratel její část zaplatil?
+
+1. Rozhoduje nezaplacený zbytek. Pohledávka úhradou v zaplacené části zaniká a opravuje se také jen zbytek.
+2. Rozhoduje cena celé faktury. Limit má vybrat malé obchody a jejich velikost pozdější úhrada nemění.
+
+Model používá první čtení a stejně počítá i roční souhrn. Úřední zdroj k částečně zaplacené faktuře jsme nenašli.

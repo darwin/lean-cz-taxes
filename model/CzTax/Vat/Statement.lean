@@ -50,7 +50,10 @@ def papers (bills : List Bill) (purchases : List Purchase) (changes : List Adjus
 private def missing (row : Record) (part : Part) : List Json :=
   let table := if row.input || part == .a2 || part == .b1 then "nakupy" else "prodeje"
   let own := row.original.elim s!"{table}.{row.id}" fun _ => s!"opravy.{row.id}"
-  let number := if row.source == "zaloha" then s!"{own}.platby.cisloDokladu" else s!"{own}.cisloDokladu"
+  let number := match row.source with
+    | "zaloha" | "uhrada" => s!"{own}.platby.cisloDokladu"
+    | "nedobytnost" | "nahrada" => s!"{own}.{if row.source == "nahrada" then "nahrady" else row.source}.cisloDokladu"
+    | _ => s!"{own}.cisloDokladu"
   let field (path : String) := Json.mkObj [("pole", toJson path), ("den", toJson (toString row.date))]
   (if row.partner.isNone && !row.paper.unidentified then [field s!"{table}.{row.original.getD row.id}.dic"] else []) ++
     -- U sluzby a zbozi od osoby neusazene v tuzemsku pokyny dovoluji cislo vynechat.

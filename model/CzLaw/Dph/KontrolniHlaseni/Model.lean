@@ -52,13 +52,14 @@ def separateLimit : Int := 10000
 def separate (whole : Rat) : Bool := (separateLimit : Rat) < whole || whole < -(separateLimit : Rat)
 
 /-- Cast hlaseni podle druhu plneni a hodnoty celeho dokladu. Prodej odberateli bez tuzemskeho DIC se uvadi souhrnne
-pri jakekoli cene. Plneni v preneseni danove povinnosti a oprava odpoctu z nezaplaceneho nakupu maji vlastni radek vzdy. -/
+pri jakekoli cene. Plneni v preneseni danove povinnosti, oprava odpoctu z nezaplaceneho nakupu a oprava dane z nezaplaceneho prodeje maji vlastni
+radek vzdy. -/
 def part (r : Record) (whole : Rat) : Part :=
   if r.scope == .transferred then .a1
   else if r.scope == .assumed then .b1
   else if r.scope.selfAssessed then .a2
   else if r.input then (if r.paper.overdue || separate whole then .b2 else .b3)
-  else if separate whole && !r.paper.unidentified then .a4 else .a5
+  else if (r.paper.overdue || separate whole) && !r.paper.unidentified then .a4 else .a5
 
 /-- Sloupec tiskopisu: zakladni sazba, prvni snizena a do konce roku 2023 druha snizena. -/
 def column (rate : Int) : Nat := if rate == standardRate then 1 else if rate == 10 then 3 else 2
@@ -91,6 +92,12 @@ theorem stated_total (rs : List Record) (n : Nat) (h : n ∈ [1, 2, 3, 4, 5, 6, 
       simp [hl, this]
     · simp [hl]
   simp only [lineAmount, same]
+
+/-- Oprava kvuli nezaplacenemu dokladu ma vlastni radek pri jakekoli cene. Souhrnne se uvede jen u odberatele bez DIC. -/
+theorem overdue_row (r : Record) (whole : Rat) (domestic : r.scope = .domestic) (h : r.paper.overdue = true) :
+    part r whole = if r.input then .b2 else if r.paper.unidentified then .a5 else .a4 := by
+  simp only [part, domestic, h, Scope.selfAssessed]
+  cases r.input <;> cases r.paper.unidentified <;> simp
 
 /-- Fyzicka osoba podava hlaseni i priznani za totez obdobi. -/
 theorem natural_period (r : Regime) (d : PlainDate) : statementPeriod r false d = containing d (quarterlyAt r d) := by

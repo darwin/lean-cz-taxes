@@ -87,7 +87,7 @@
     "nakladyKontraktu": {"povinne": ["id", "udalost"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "kontrakty"},
     "udalosti": {"povinne": ["id"], "sloupce": ["ucet", "druh", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "statZdroje", "srazka", "srazkaKc", "sazbaSmlouvy", "prostyZapocet", "prodanaCast", "primeNabyti", "prirazeno", "bezPoplatku", "trzniHodnota2024", "nakup.den", "nakup.mena", "nakup.kurz", "nakup.jednotek", "nakup.castka", "nakup.castkaKc", "nakup.metodaKurzu", "nakup.ucet"]},
     "poplatky": {"povinne": ["id", "prodej"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "udalosti"},
-    "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva", "odberatel", "dic", "bezDic", "cisloDokladu", "plneni", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "odberatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "kam", "prepravaDolozena", "vyvezeno"]},
+    "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva", "odberatel", "dic", "bezDic", "cisloDokladu", "plneni", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "odberatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "kam", "prepravaDolozena", "vyvezeno", "splatnost", "dluznik", "puvodneCtvrtletne"]},
     "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "dic", "cisloDokladu", "plneni", "urcite", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "zbyvaKeZruseni", "vUzivani", "dluhKeZruseni", "splatnost", "uvedenoDoUzivani", "nemovitost", "vybranyAutomobil", "drivejsiDanAutomobilu", "vyrazeno", "duvodVyrazeni", "hodnotaOpravy", "odkud", "celniHodnota", "clo", "vedlejsi", "spotrebniDan"]},
     "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "cisloDokladu", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne", "puvodneCtvrtletne"]},
     "vyporadani": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
@@ -1371,7 +1371,41 @@
         "ekonomickaCinnost": {"typ": "priznak", "priVynechani": "Povinné, když je odberatelPlatce ano.", "vyzaduje": ["preneseni"], "popis": "Odběratel plnění použije pro svou ekonomickou činnost."},
         "nucenyProdej": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Nucený prodej obchodního majetku. Od roku 2025 přenesení vylučuje."},
         "dohodaPreneseni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Písemná dohoda o přenesení u vybraného zboží pod hranicí."},
-        "zdanenyZaklad": {"typ": "halere", "vychozi": 0, "vyzaduje": ["preneseni"], "popis": "Základ téhož vybraného zboží z jiných dokladů, který už byl zdaněný běžně. Počítá se do hranice."}
+        "zdanenyZaklad": {"typ": "halere", "vychozi": 0, "vyzaduje": ["preneseni"], "popis": "Základ téhož vybraného zboží z jiných dokladů, který už byl zdaněný běžně. Počítá se do hranice."},
+        "splatnost": {"typ": "datum", "priVynechani": "Možnost opravy daně z nezaplaceného prodeje neposoudíme.", "popis": "Den splatnosti ceny. Od něj běží čekací doba před opravou daně z malé nebo jinak vymáhané pohledávky."},
+        "nedobytnost": {"typ": [{"seznam": "nedobytnost"}, {"mapa": "nedobytnost", "klic": "řádek"}], "vychozi": [], "popis": "Opravy daně z prodeje, který odběratel nezaplatil, seřazené podle dne. V CSV je nelze zapsat."},
+        "nahrady": {"typ": [{"seznam": "nahrada"}, {"mapa": "nahrada", "klic": "řádek"}], "vychozi": [], "vyzaduje": ["nedobytnost"], "popis": "Další částky přijaté za nezaplacený prodej, například pojistné plnění nebo cena za postoupenou pohledávku. V CSV je nelze zapsat."},
+        "rizeni": {"typ": [{"seznam": "rizeniPohledavky"}, {"mapa": "rizeniPohledavky", "klic": "řádek"}], "vychozi": [], "vyzaduje": ["nedobytnost"], "popis": "Exekuce, insolvence, dědictví, soud a další řízení, po dobu kterých neběží lhůta pro opravu daně. V CSV je nelze zapsat."},
+        "dluznik": {"typ": "text", "priVynechani": "Odběratele určuje dic. Bez něj povinné u důvodu vyzvy.", "vylucuje": ["dic"], "vyzaduje": ["nedobytnost"], "popis": "Vlastní označení odběratele bez DIČ, například odberatel1. Sčítají se podle něj malé pohledávky."},
+        "puvodneCtvrtletne": {"typ": "priznak", "vychozi": false, "vyzaduje": ["nedobytnost"], "popis": "Prodej z minulých let jste přiznali jako čtvrtletní plátce. U důvodu odhad povinné. U letošního prodeje pole vynechte."}
+      }
+    },
+    "nedobytnost": {
+      "zdroj": "model/CzTax/Vat/BadDebt.lean",
+      "pole": {
+        "duvod": {"typ": "text", "hodnoty": ["exekuce", "zastavenaExekuce", "insolvence", "pozustalost", "odhad", "neprihlaseno", "zastavenaJinaExekuce", "jinaExekuce", "vyzvy", "dodatecna", "zruseniKonkursu"], "povinne": true, "popis": "Důvod podle § 46 odst. 1 v pořadí písmen a) až i). dodatecna zvyšuje předchozí opravu, zruseniKonkursu ji vrací."},
+        "datum": {"typ": "datum", "povinne": true, "popis": "Den, kdy nastala skutečnost, která opravu dovoluje."},
+        "doruceno": {"typ": "datum", "priVynechani": "Povinné, když se daň snižuje a nejde o opravu bez dokladu.", "popis": "Den, kdy odběratel opravný doklad dostal. K tomuto dni se daň sníží."},
+        "bezDokladu": {"typ": "priznak", "vychozi": false, "vylucuje": ["doruceno", "cisloDokladu"], "popis": "Opravný doklad se odběrateli nedoručuje, protože prodej doklad mít nemusel. Jen u plnění od roku 2025. Daň se sníží ke dni datum."},
+        "cisloDokladu": {"typ": "text", "priVynechani": "Kontrolní hlášení ho označí jako chybějící.", "popis": "Číslo opravného daňového dokladu."},
+        "neobdrzeno": {"typ": "halere", "priVynechani": "Celý nezaplacený zbytek ceny.", "povinneKdyz": {"duvod": ["odhad", "neprihlaseno", "dodatecna"]}, "popis": "Částka včetně daně, kterou podle výsledku řízení nebo odhadu nedostanete."},
+        "exekucniPrikaz": {"typ": "datum", "priVynechani": "Nezadáno.", "povinneKdyz": {"duvod": ["exekuce", "jinaExekuce"]}, "popis": "Den vydání prvního exekučního příkazu."},
+        "konecExekuce": {"typ": "datum", "priVynechani": "Nezadáno.", "povinneKdyz": {"duvod": "zastavenaJinaExekuce"}, "popis": "Den, kdy jiná exekuce proti témuž odběrateli skončila pro nemajetnost."}
+      }
+    },
+    "nahrada": {
+      "zdroj": "model/CzTax/Vat/BadDebt.lean",
+      "pole": {
+        "datum": {"typ": "datum", "povinne": true},
+        "castka": {"typ": "halere", "povinne": true, "popis": "Částka v Kč, kterou jste za pohledávku dostali."},
+        "cisloDokladu": {"typ": "text", "priVynechani": "Kontrolní hlášení ho označí jako chybějící.", "popis": "Číslo opravného daňového dokladu."}
+      }
+    },
+    "rizeniPohledavky": {
+      "zdroj": "model/CzTax/Vat/BadDebt.lean",
+      "pole": {
+        "od": {"typ": "datum", "povinne": true, "popis": "První den řízení."},
+        "do": {"typ": "datum", "priVynechani": "Řízení dosud trvá.", "popis": "Poslední den řízení."}
       }
     },
     "platbaDph": {
@@ -1381,7 +1415,7 @@
         "castka": {"typ": "halere", "povinne": true, "popis": "V měně dokladu."},
         "urcite": {"typ": "priznak", "vychozi": false, "popis": "Vyplňte výslovně u zálohy před zdanitelným plněním. Plátce i u zálohy před plněním osvobozeným bez nároku na odpočet."},
         "sazba": {"typ": "cislo", "hodnoty": [10, 12, 15, 21], "priVynechani": "Sazba dokladu.", "popis": "Jen pro určitou zálohu. Při změně sazby uveďte sazbu ke dni přijetí."},
-        "cisloDokladu": {"typ": "text", "priVynechani": "Nezadáno.", "popis": "Číslo daňového dokladu k záloze. Jen u určité zálohy."},
+        "cisloDokladu": {"typ": "text", "priVynechani": "Nezadáno.", "popis": "Číslo daňového dokladu k určité záloze. U prodeje s polem nedobytnost i číslo opravného dokladu k pozdější úhradě."},
         "castkaKc": {"typ": "halere", "priVynechani": "Přepočte se kurzem platby.", "popis": "Skutečně zaplacené koruny u dokladu v cizí měně."},
         "kurz": {"typ": "kotace", "priVynechani": "Nezadáno.", "vyzaduje": ["denKurzu"], "popis": "U dokladu v cizí měně povinný pro úplatu předem, ze které vzniká povinnost přiznat hodnotu."},
         "denKurzu": {"typ": "datum", "priVynechani": "Nezadáno.", "vyzaduje": ["kurz"], "popis": "Den vyhlášení kurzu ČNB nebo ECB, poslední do dne povinnosti."},

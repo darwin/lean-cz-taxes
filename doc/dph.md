@@ -2,8 +2,8 @@
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) · [Zboží přes hranice](#zboží-přes-hranice)
 · [Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Změny u majetku](#změny-u-majetku) ·
-[Zboží použité jinak](#zboží-použité-jinak) · [Nezaplacený nákup](#nezaplacený-nákup) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení)
-· [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Zboží použité jinak](#zboží-použité-jinak) · [Nezaplacený nákup](#nezaplacený-nákup) · [Nezaplacený prodej](#nezaplacený-prodej) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti)
+· [Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -512,6 +512,77 @@ Pravidlo se netýká nákupů, ze kterých daň přiznáváte sami. Výpočet od
 [Generálního finančního ředitelství](../validation/priklady/gfr-dph-nezaplaceny-nakup.json) a příkladům z
 [portálu POHODA](../validation/priklady/pohoda-dph-nezaplaceny-nakup.json).
 [Co výpočet neposuzuje](hranice-modelu.md#nezaplacené-nákupy)
+
+## Nezaplacený prodej
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-nezaplaceny-prodej.md
+```
+
+Když vám odběratel nezaplatí, smíte odvedenou daň po splnění podmínek snížit (§ 46). Potřebujete zákonný důvod a
+odběrateli musí dojít opravný doklad. [Příklad](../examples/scenare/dph-nezaplaceny-prodej.md) porovnává čekání, opravu
+u konkursu a po dvou výzvách a pozdější výplatu od správce.
+
+| `duvod` | Co se stalo | Od kdy lze daň opravit |
+| --- | --- | --- |
+| `exekuce` | Vaši pohledávku vymáhá exekutor | Rok od prvního exekučního příkazu, u prodejů do konce roku 2024 dva roky |
+| `zastavenaExekuce` | Exekuce vaší pohledávky skončila pro nemajetnost | Hned |
+| `insolvence` | Pohledávku jste přihlásili, soud ji zjistil a rozhodl o konkursu nebo oddlužení | Hned |
+| `pozustalost` | Odběratel zemřel a dědictví na váš dluh nestačí | Hned |
+| `odhad` | Některé z těchto řízení ještě trvá | Tři roky od konce období prodeje, u prodejů do konce roku 2024 pět let |
+| `neprihlaseno` | Do insolvence jste se nepřihlásili | Hned |
+| `zastavenaJinaExekuce` | Jiná vaše exekuce proti témuž odběrateli skončila pro nemajetnost | Po třetím měsíci od měsíce splatnosti |
+| `jinaExekuce` | Jiná vaše exekuce proti témuž odběrateli trvá | Po třetím měsíci od měsíce splatnosti a rok od prvního příkazu |
+| `vyzvy` | Malou fakturu odběratel nezaplatil ani po dvou písemných výzvách | Podle tabulky níže |
+
+Poslední čtyři důvody platí jen pro prodeje od roku 2025. U starších prodejů musel být odběratel navíc plátce.
+
+| Oprava po dvou výzvách | V letech 2025 a 2026 | Od roku 2027 |
+| --- | --- | --- |
+| Nejvyšší nezaplacená cena včetně daně | 10 000 Kč | 20 000 Kč |
+| Doba po splatnosti | 6 měsíců | 3 měsíce |
+| Roční souhrn za jednoho odběratele | 20 000 Kč včetně oprav z jiných důvodů | 100 000 Kč jen po dvou výzvách |
+| Do kterého přiznání patří | Poslední v roce, kdy jste podmínky splnili | Podle dne doručení |
+
+Pravidla od roku 2027 platí i pro nezaplacené prodeje z let 2025 a 2026.
+
+| Pole prodeje | Co zapsat |
+| --- | --- |
+| `splatnost` | Den splatnosti ceny |
+| `nedobytnost` | Opravy seřazené podle dne. Každá má `duvod`, `datum`, kdy důvod nastal, `doruceno`, kdy odběratel dostal doklad, a `cisloDokladu`. |
+| `platby` | Všechny úhrady. K úhradě po opravě patří i `cisloDokladu` nového opravného dokladu. |
+| `nahrady` | Pojistné plnění nebo cena za postoupenou pohledávku, s `datum` a `castka` |
+| `rizeni` | Exekuce, insolvence, dědictví nebo soud, s `od` a `do`. Po tu dobu neběží lhůta pro opravu. |
+| `dluznik` | Vaše označení odběratele bez DIČ. Podle něj se sčítají malé faktury. |
+| `puvodneCtvrtletne` | `ano` u prodeje z minulých let, který jste přiznali čtvrtletně |
+
+U jednotlivé opravy doplňte podle důvodu ještě:
+
+- **`exekucniPrikaz`**: den prvního exekučního příkazu u `exekuce` a `jinaExekuce`.
+- **`konecExekuce`**: den, kdy jiná exekuce skončila. Nejdřív to může být rok před rokem splatnosti.
+- **`neobdrzeno`**: částku včetně daně, kterou podle odhadu nebo výsledku řízení nedostanete. Bez ní se bere celý
+  nezaplacený zbytek.
+- **`bezDokladu = ano`**: když jste doklad vystavit nemuseli, například u prodeje spotřebiteli. Daň se pak sníží ke dni
+  `datum`.
+
+Co se stane potom:
+
+- **Úhrada nebo náhrada** daň zase zvýší ke dni, kdy peníze přišly. Další řádek v `nedobytnost` nepotřebuje.
+- **Když dostanete méně, než jste čekali**, přidejte opravu s důvodem `dodatecna` a novou částkou `neobdrzeno`.
+- **Zrušený konkurs** se zapisuje jako `zruseniKonkursu` a vrátí celou opravu.
+- **Lhůta** pro opravu je tři roky od konce období prodeje, den ukazuje `opravitDo`. Další změny lze promítnout pět let
+  od konce období opravy.
+- **V přiznání** je změna na řádku 1 nebo 2 a daň s opačným znaménkem na řádku 33, který výslednou daň nemění.
+- **V kontrolním hlášení** má změna vlastní řádek v části A.4 s příznakem P bez ohledu na částku. Prodej odběrateli bez
+  DIČ zůstává v části A.5.
+
+Výsledek je u prodeje v `nedobytnost`. Prodej, který má jen `splatnost`, tam v `moznaOprava` ukáže, odkdy by šlo daň po
+dvou výzvách opravit. Výpočet odpovídá deseti příkladům
+[Generálního finančního ředitelství](../validation/priklady/gfr-dph-nedobytna-pohledavka.json) a příkladu z
+[pokynů ke kontrolnímu hlášení](../validation/priklady/fs-kontrolni-hlaseni-nedobytna.json). Řádky přiznání ověřil
+[formulář EPO](../validation/formulare/dphdp3-nedobytna.json).
+[Co výpočet neposuzuje](hranice-modelu.md#nezaplacené-prodeje)
 
 ## Zrušení registrace
 
