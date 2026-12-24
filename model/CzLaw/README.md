@@ -56,6 +56,7 @@ Důkazy najdete přímo u funkcí nebo v samostatném souboru, například [`The
 | Zdravotní pojistné | [OSVČ](ZdravotniPojistne/Osvc/), [zaměstnanec](ZdravotniPojistne/Zamestnanec/), [osoba bez zdanitelných příjmů](ZdravotniPojistne/Obzp/) |
 | Sociální pojistné | [OSVČ](SocialniPojistne/Osvc/), [zaměstnanec](SocialniPojistne/Zamestnanec/) |
 | Úrazové pojištění | [Zaměstnavatel](UrazovePojisteni/Zamestnavatel/) |
+| Spoření na stáří | [Povinný příspěvek zaměstnavatele](SporeniNaStari/PovinnyPrispevek/) |
 | DPH | [Registrace](Dph/Registrace/), [doklady a přiznání](Dph/Tuzemsko/), [místo plnění](Dph/MistoPlneni/), služby [ze zahraničí](Dph/PrijateSluzby/) a [do zahraničí](Dph/PoskytnuteSluzby/) |
 | Daňový řád | [Zaokrouhlování](DanovyRad/Rounding/), [lhůty](DanovyRad/Deadlines/) |
 

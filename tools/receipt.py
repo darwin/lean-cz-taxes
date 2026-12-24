@@ -118,6 +118,11 @@ RULES = {
     "seasonal-discount": ("CzLaw.SocialniPojistne.Zamestnanec.", "Discount.effective DiscountClaim.covers seasonalDiscountPct seasonalRounding "
                           "seasonalLimit seasonalDiscount seasonalObstacles"),
     "seasonal-relief": (WAGES, "seasonalRelief"),
+    "activity": ("CzLaw.SocialniPojistne.Zamestnanec.", "raisedRate raisedPart governing employerPremium"),
+    "activity-bases": (WAGES, "specialWork splitBase bases"),
+    "savings": ("CzLaw.SporeniNaStari.PovinnyPrispevek.", "Shift.qualifies Shift.eighths fullShift requiredShifts credited enoughShifts "
+                "contributionPct contribution Claim.covers obstacles due dueDay"),
+    "savings-payment": (WAGES, "savings receiveSavings withSavings"),
     "salary": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month"),
     "health-minimum": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "withMinimum"),
 }

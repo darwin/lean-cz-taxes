@@ -281,6 +281,8 @@ REFERENCES = {
     "Vypořádání DPFO": "CzLaw.Zdp.Dpfo.TaxPayments.balance",
     "Daň z příjmů": "CzLaw.Zdp.Dpfo.tax16",
     "Slevy na pojistném": "CzLaw.SocialniPojistne.Zamestnanec.Discount.effective",
+    "Zvýšená sazba pojistného": "CzLaw.SocialniPojistne.Zamestnanec.employerPremium",
+    "Povinný příspěvek na spoření": "CzLaw.SporeniNaStari.PovinnyPrispevek.due",
     "Roční zúčtování": "CzLaw.Zdp.Mzdy.settle",
     "Zdravotní pojistné": "CzLaw.ZdravotniPojistne.Osvc.premium",
     "Důchodové pojistné": "CzLaw.SocialniPojistne.Osvc.premiumFor",

@@ -1,0 +1,96 @@
+{
+  "zdroj": {"druh": "uredni-priklad", "nazev": "MPSV, otázky a odpovědi k povinnému příspěvku na produkty spoření na stáří", "url": "https://www.mpsv.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf"},
+  "prikaz": "propojene",
+  "radky": {
+    "zaklad": {"nazev": "Vyměřovací základ zaměstnance"},
+    "zakladPoLimitu": {"nazev": "Vyměřovací základ zvýšený o příspěvek nad limit osvobození"},
+    "delsiSmena": {"nazev": "Započtená směna 10 hodin, z toho 7 rizikových"},
+    "kratsiSmena": {"nazev": "Započtená směna 3,5 hodiny"},
+    "prispevek4": {"nazev": "Povinný příspěvek za 4. měsíc", "model": "firmy.podnik.mzdoveMesice[3].prispevkyNaSporeni"},
+    "splatnostDuben": {"nazev": "Zaplatit příspěvek za 4. měsíc nejpozději", "model": "firmy.podnik.mzdoveOdvody.platby[12].splatnost.den"},
+    "celkem": {"nazev": "Povinné příspěvky za rok", "model": "firmy.podnik.mzdoveOdvody.zaRok.sporeni"},
+    "prispevek5": {"nazev": "Povinný příspěvek za 5. měsíc", "model": "firmy.podnik.mzdoveMesice[4].prispevkyNaSporeni"},
+    "splatnostKveten": {"nazev": "Zaplatit příspěvek za 5. měsíc nejpozději", "model": "firmy.podnik.mzdoveOdvody.platby[16].splatnost.den"},
+    "prispevek2": {"nazev": "Povinný příspěvek za 2. měsíc", "model": "firmy.podnik.mzdoveMesice[1].prispevkyNaSporeni"},
+    "prispevek11": {"nazev": "Povinný příspěvek za 11. měsíc", "model": "firmy.podnik.mzdoveMesice[10].prispevkyNaSporeni"},
+    "prispevek9": {"nazev": "Povinný příspěvek za 9. měsíc", "model": "firmy.podnik.mzdoveMesice[8].prispevkyNaSporeni"},
+    "splatnostZari": {"nazev": "Zaplatit příspěvek za 9. měsíc nejpozději", "model": "firmy.podnik.mzdoveOdvody.platby[27].splatnost.den"}
+  },
+  "priklady": [
+    {
+      "nazev": "Základ 60 000 Kč, právo uplatněné v březnu",
+      "popis": "Část Přechod práva a splatnost (uplatnění v březnu, první nárok za duben) a příklad 1 k limitu osvobození. Tři směny zadáváme i za březen, příspěvek za něj nenáleží. Mzdu ostatních měsíců volíme, ve všech případech bez rizikových směn.",
+      "obdobi": 2026,
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-24",
+      "zadano": {"zaklad": 60000},
+      "hodnoty": {"zaklad": 60000, "celkem": 2400, "prispevek4": 2400, "splatnostDuben": "2026-05-31"},
+      "vstup": {"druh": "propojeny", "rok": 2026, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}}, "varianty": [{"nazev": "Příspěvek", "udaje": {"clovek": {"prohlaseniU": {"podnik": [1, 2, 3, 4]}, "pojistovna": "vzp", "prispevekNaSporeni": [{"platce": "podnik", "uplatneno": "2026-03-10", "produkt": "doplnkovePenzijniSporeni"}]}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [60000, 60000, {"castka": 60000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, {"castka": 60000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, 0, 0, 0, 0, 0, 0, 0, 0]}}}}]}
+    },
+    {
+      "nazev": "Další měsíc pod limitem osvobození",
+      "popis": "Příklad 2 písm. a). Příspěvek za duben se do limitu vejde, květnový základ nezmění.",
+      "obdobi": 2026,
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-24",
+      "zadano": {"zaklad": 60000},
+      "hodnoty": {"zaklad": 60000, "prispevek4": 2400, "prispevek5": 2400, "splatnostKveten": "2026-06-30"},
+      "vstup": {"druh": "propojeny", "rok": 2026, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}}, "varianty": [{"nazev": "Příspěvek", "udaje": {"clovek": {"prohlaseniU": {"podnik": [1, 2, 3, 4, 5]}, "pojistovna": "vzp", "prispevekNaSporeni": [{"platce": "podnik", "uplatneno": "2026-03-10", "produkt": "doplnkovePenzijniSporeni"}]}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [60000, 60000, 60000, {"castka": 60000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, {"castka": 60000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, 0, 0, 0, 0, 0, 0, 0]}}}}]}
+    },
+    {
+      "nazev": "Další měsíc tisíc korun nad limitem",
+      "popis": "Příklad 2 písm. b). Limit před květnem čerpáme příspěvkem 48 600 Kč zaplaceným v lednu, květnová platba ho tak překročí o 1 000 Kč.",
+      "obdobi": 2026,
+      "obdobiModelu": 2027,
+      "overeno": "2026-12-24",
+      "srovnatelnost": "Sazba příspěvku, společný limit 50 000 Kč i splatnost jsou v roce 2027 stejné jako v roce 2026. Rok 2027 volíme, protože dřívější platbu lze zadat jen jako příspěvek za prosinec.",
+      "zadano": {"zaklad": 60000},
+      "hodnoty": {"zaklad": 60000, "zakladPoLimitu": 61000, "prispevek4": 2400, "prispevek5": 2440},
+      "vstup": {"druh": "propojeny", "rok": 2027, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}}, "varianty": [{"nazev": "Příspěvek", "udaje": {"clovek": {"prohlaseniU": {"podnik": [1, 2, 3, 4, 5, 6, 7]}, "pojistovna": "vzp", "prispevekNaSporeni": [{"platce": "podnik", "uplatneno": "2026-11-10", "produkt": "doplnkovePenzijniSporeni", "zaProsinec": 48600}]}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [60000, 60000, 60000, {"castka": 60000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, {"castka": 60000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, 60000, 60000, 0, 0, 0, 0, 0]}}}}]}
+    },
+    {
+      "nazev": "Základ 25 000 Kč za únor",
+      "popis": "Příklad zaměstnavatele, který dosud přispíval dobrovolně 1 000 Kč. Právo je uplatněné v lednu, zaplaceno v březnu.",
+      "obdobi": 2026,
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-24",
+      "zadano": {"zaklad": 25000},
+      "hodnoty": {"zaklad": 25000, "celkem": 1000, "prispevek2": 1000},
+      "vstup": {"druh": "propojeny", "rok": 2026, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}}, "varianty": [{"nazev": "Příspěvek", "udaje": {"clovek": {"prohlaseniU": {"podnik": [1, 2]}, "pojistovna": "vzp", "prispevekNaSporeni": [{"platce": "podnik", "uplatneno": "2026-01-15", "produkt": "doplnkovePenzijniSporeni"}]}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [25000, {"castka": 25000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}}}]}
+    },
+    {
+      "nazev": "Pracovní poměr skončený 30. listopadu",
+      "popis": "Příklad 4. Příspěvek zaplacený v prosinci je celý osvobozený.",
+      "obdobi": 2026,
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-24",
+      "zadano": {"zaklad": 60000},
+      "hodnoty": {"zaklad": 60000, "celkem": 2400, "prispevek11": 2400},
+      "vstup": {"druh": "propojeny", "rok": 2026, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}}, "varianty": [{"nazev": "Příspěvek", "udaje": {"clovek": {"prohlaseniU": {"podnik": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}, "pojistovna": "vzp", "prispevekNaSporeni": [{"platce": "podnik", "uplatneno": "2026-03-10", "produkt": "doplnkovePenzijniSporeni"}]}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [60000, 60000, 60000, 60000, 60000, 60000, 60000, 60000, 60000, 60000, {"castka": 60000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, 0]}}}}]}
+    },
+    {
+      "nazev": "Základ 50 000 Kč za září",
+      "popis": "Příklad 5, výše příspěvku a termín do konce října. Pozdní zaplacení model nepočítá.",
+      "obdobi": 2026,
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-24",
+      "zadano": {"zaklad": 50000},
+      "hodnoty": {"zaklad": 50000, "celkem": 2000, "prispevek9": 2000, "splatnostZari": "2026-10-31"},
+      "vstup": {"druh": "propojeny", "rok": 2026, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}}, "varianty": [{"nazev": "Příspěvek", "udaje": {"clovek": {"prohlaseniU": {"podnik": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}, "pojistovna": "vzp", "prispevekNaSporeni": [{"platce": "podnik", "uplatneno": "2026-03-10", "produkt": "doplnkovePenzijniSporeni"}]}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, {"castka": 50000, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, 50000, 0, 0]}}}}]}
+    },
+    {
+      "nazev": "Započtení delších a kratších směn",
+      "popis": "Příklad ke směně rizikové práce. Dvě desetihodinové směny a jedna trvající 3,5 hodiny dají přesně tři směny, směny 8 hodin se 3 rizikovými se nepočítají. Základ 60 000 Kč volíme.",
+      "obdobi": 2026,
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-24",
+      "hodnoty": {"delsiSmena": 1.25, "kratsiSmena": 0.5, "prispevek4": 2400},
+      "vstup": {"druh": "propojeny", "rok": 2026, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}}, "varianty": [{"nazev": "Příspěvek", "udaje": {"clovek": {"prohlaseniU": {"podnik": [1, 2, 3, 4]}, "pojistovna": "vzp", "prispevekNaSporeni": [{"platce": "podnik", "uplatneno": "2026-03-10", "produkt": "doplnkovePenzijniSporeni"}]}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [60000, 60000, 60000, {"castka": 60000, "rizikoveSmeny": [{"pocet": 2, "delka": 10, "rizikove": 7}, {"delka": 3.5}, {"pocet": 2, "delka": 8, "rizikove": 3}]}, 0, 0, 0, 0, 0, 0, 0, 0]}}}}]}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Příklad 3, platba před koncem měsíce", "duvod": "Příspěvek model platí v měsíci, do jehož konce je splatný. Dřívější platbu metodika nepředpokládá."},
+    {"nazev": "Příklad 5, pozdní zaplacení", "duvod": "Měsíc skutečné platby se nezadává, opožděný příspěvek by vstoupil do základu až v měsíci úhrady."},
+    {"nazev": "Vykázání v jednotném měsíčním hlášení", "duvod": "Obsah hlášení model nesestavuje."}
+  ]
+}

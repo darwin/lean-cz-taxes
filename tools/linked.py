@@ -266,10 +266,10 @@ def derived_sources(row, docs):
             wages = [f"{firm}.mzda.{who}" for firm in employers]
             link(prefix + "prace", f"{who}.prohlaseniU", *wages)
             for firm in employers:
-                link(f"firmy.{firm}.naklad", *wages)
+                link(f"firmy.{firm}.naklad", *wages, f"{who}.prispevekNaSporeni")
                 if "mzdoveOdvody" in row["firmy"][firm]:
                     link(f"firmy.{firm}.mzdoveOdvody", f"{firm}.mzda.{who}", f"{firm}.uhrazeneOdvody",
-                         *(f"{who}.{field}" for field in ("prohlaseniU", "pojistovna", "detiUPlatce", "slevyPojistneho")))
+                         *(f"{who}.{field}" for field in ("prohlaseniU", "pojistovna", "detiUPlatce", "slevyPojistneho", "prispevekNaSporeni")))
                 if "urazovePojisteni" in row["firmy"][firm]:
                     link(f"firmy.{firm}.urazovePojisteni", f"{firm}.mzda.{who}")
         if data.get(who, {}).get("zahranicniDividenda", {}).get("zahrnout"):
@@ -316,6 +316,12 @@ ACCIDENT = tuple("CzLaw.UrazovePojisteni.Zamestnavatel." + rule for rule in ("pr
 ACCIDENT_NOTES = ("accident.cap", "accident.rounding", "accident.due")
 
 
+def special_work(wages):
+    """Mzda jednoho cloveka je castka, objekt nebo seznam obdobi."""
+    periods = chain.from_iterable(w if isinstance(w, list) else [w] for w in wages.values())
+    return any(isinstance(period, dict) and "narocnaPrace" in period for period in periods)
+
+
 def attach_receipts(result, evidence):
     import proofs
     from receipt import annual_rules, model_notes, witnesses, manifest
@@ -337,6 +343,9 @@ def attach_receipts(result, evidence):
             if firm.get("mzdoveMesice"):
                 requested.add("CzLaw.SocialniPojistne.Zamestnanec.employerMonth")
                 notes.add("salary.employer")
+                if result["rok"] >= 2023 and special_work(trial["udaje"][key]["mzda"]):
+                    requested.add("CzLaw.SocialniPojistne.Zamestnanec.employerPremium")
+                    notes.add("activity.rounding")
             if report := firm.get("mzdoveOdvody"):
                 requested.update(REMITTED)
                 requested.update(p["splatnost"]["deklarace"] for p in report["platby"])

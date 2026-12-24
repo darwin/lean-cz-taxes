@@ -1,9 +1,10 @@
+import CzLaw.SocialniPojistne.Zamestnanec.Activities
 import CzLaw.SocialniPojistne.Zamestnanec.Discounts
 
 /-!
 # CzLaw.SocialniPojistne.Zamestnanec.Remittance — mesicni odvod zamestnavatele (§ 5a, § 7, § 8 a § 9 zakona c. 589/1992 Sb.)
 
-Zamestnavatel odvadi jednou platbou pojistne ze sazby 24,8 % z uhrnu zakladu a pojistne srazene zamestnancum,
+Zamestnavatel odvadi jednou platbou sve pojistne z uhrnu zakladu u kazde sazby a pojistne srazene zamestnancum,
 snizene o slevy. Rozpis po druzich pojisteni z teto castky vychazi a nijak ji nemeni.
 -/
 
@@ -11,12 +12,6 @@ namespace CzLaw.SocialniPojistne.Zamestnanec
 
 open Zdp.Dpfo (Params Period)
 
-/-- § 7 odst. 1 pism. a): nemocenske pojisteni v sazbe zamestnavatele. -/
-def employerSicknessRate : Rat := 2.1
-/-- § 7 odst. 1 pism. a): duchodove pojisteni v sazbe zamestnavatele. -/
-def employerPensionRate : Rat := 21.5
-/-- § 7 odst. 1 pism. a): prispevek na statni politiku zamestnanosti. -/
-def employmentPolicyRate : Rat := 1.2
 /-- § 7 odst. 1: nemocenske pojisteni v sazbe zamestnance od roku 2024. -/
 def employeeSicknessRate : Rat := 0.6
 /-- § 7 odst. 1: duchodove pojisteni v sazbe zamestnance. -/
@@ -27,13 +22,13 @@ def employeeSicknessShare (p : Period) : Rat := employeeRate p - employeePension
 
 /-- Podklady jednoho zamestnance pro odvod za mesic. Pojistne je pred slevou. -/
 structure RemittedWage where
-  base : Int
+  bases : Bases
   employee : Int
   employeeDiscount : Int := 0
   employerDiscountBase : Int := 0
 
 structure Remittance where
-  base : Int
+  bases : Bases
   /-- Pojistne zamestnavatele a uhrn za zamestnance pred slevami. -/
   employer : Int
   employees : Int
@@ -50,9 +45,10 @@ z uhrnu za vsechny zamestnance, pojistne a slevy zamestnancu jako soucet jednotl
 -- MODEL: [remittance.payroll-office] jedna mzdova uctarna (§ 10) a vsichni zamestnanci, za ktere se odvadi.
 -- MODEL: [remittance.waiver] prominuti pojistneho zamestnavatele za cerven az srpen 2020 podle zakona c. 300/2020 Sb.
 -- nepocitame. -/
-def remittance (rows : List RemittedWage) : Remittance :=
-  ⟨(rows.map (pos ·.base)).sum, employerMonth (rows.map (·.base)), (rows.map (·.employee)).sum,
-   employerDiscount (rows.map (·.employerDiscountBase)), (rows.map (·.employeeDiscount)).sum⟩
+def remittance (p : Params) (rows : List RemittedWage) : Remittance :=
+  let bases := rows.map (·.bases)
+  ⟨⟨(bases.map (pos ·.ordinary)).sum, (bases.map (pos ·.rescue)).sum, (bases.map (pos ·.hazardous)).sum⟩,
+   employerPremium p.year bases, (rows.map (·.employee)).sum, employerDiscount (rows.map (·.employerDiscountBase)), (rows.map (·.employeeDiscount)).sum⟩
 
 /-- Rozpis pojistneho pred slevami. Zlomky koruny vyrovna zaokrouhleni. -/
 structure Shares where
@@ -61,15 +57,18 @@ structure Shares where
   employment : Rat
   rounding : Rat
 
-/-- § 7 odst. 1 pism. a) a sazba zamestnance: soucasti sazeb z uhrnu zakladu.
+/-- § 7 odst. 1 pism. a) az c) a sazba zamestnance: soucasti sazeb z uhrnu zakladu. Zvysena sazba meni jen duchodove pojisteni.
 -- MODEL: [remittance.shares] zakon zaokrouhluje jen pojistne, ne jeho soucasti. Rozdil proto uvadime zvlast. -/
 def Remittance.shares (p : Params) (r : Remittance) : Shares :=
-  let sickness := percent (employerSicknessRate + employeeSicknessShare p.period) r.base
-  let pension := percent (employerPensionRate + employeePensionRate) r.base
-  let employment := percent employmentPolicyRate r.base
+  let b := r.bases
+  let base := b.ordinary + b.rescue + b.hazardous
+  let sickness := percent (employerSicknessRate + employeeSicknessShare p.period) base
+  let pension := percent employerPensionRate b.ordinary + percent (raisedPension p.year .rescue) b.rescue +
+    percent (raisedPension p.year .hazardous) b.hazardous + percent employeePensionRate base
+  let employment := percent employmentPolicyRate base
   ⟨sickness, pension, employment, r.beforeDiscounts - (sickness + pension + employment)⟩
 
-attribute [law_rule] employerSicknessRate employerPensionRate employmentPolicyRate employeeSicknessRate employeePensionRate
+attribute [law_rule] employeeSicknessRate employeePensionRate
   employeeSicknessShare remittance Remittance.shares
 
 /-! ## Vlastnosti -/
@@ -91,8 +90,8 @@ theorem shares_total (p : Params) (r : Remittance) :
   grind
 
 private theorem employees_cover (rate : Rat) (rows : List RemittedWage)
-    (h : ∀ r ∈ rows, percent rate (pos r.base : Int) ≤ (r.employee : Rat)) :
-    percent rate ((rows.map (pos ·.base)).sum : Int) ≤ ((rows.map (·.employee)).sum : Int) := by
+    (h : ∀ r ∈ rows, percent rate (r.bases.total : Int) ≤ (r.employee : Rat)) :
+    percent rate ((rows.map (·.bases.total)).sum : Int) ≤ ((rows.map (·.employee)).sum : Int) := by
   induction rows with
   | nil => simp [percent]; decide +kernel
   | cons r rs ih =>
@@ -102,18 +101,31 @@ private theorem employees_cover (rate : Rat) (rows : List RemittedWage)
     unfold percent at *
     grind
 
+private theorem total_sum (rows : List RemittedWage) : (rows.map (·.bases.total)).sum =
+    (rows.map (pos ·.bases.ordinary)).sum + (rows.map (pos ·.bases.rescue)).sum + (rows.map (pos ·.bases.hazardous)).sum := by
+  induction rows with
+  | nil => rfl
+  | cons r rs ih =>
+    simp only [List.map_cons, List.sum_cons]
+    rw [ih, Bases.total]
+    omega
+
 /-- Jsou-li castky zamestnancu zaokrouhlene nahoru, je zaokrouhleni v rozpisu nezaporne. Soucasti tak odvod nikdy neprevysi. -/
 theorem rounding_nonneg (p : Params) (rows : List RemittedWage)
-    (h : ∀ r ∈ rows, percent (employeeRate p.period) (pos r.base : Int) ≤ (r.employee : Rat)) :
-    0 ≤ ((remittance rows).shares p).rounding := by
+    (h : ∀ r ∈ rows, percent (employeeRate p.period) (r.bases.total : Int) ≤ (r.employee : Rat)) :
+    0 ≤ ((remittance p rows).shares p).rounding := by
   have workers := employees_cover _ rows h
-  have firm : percent employerRate ((rows.map (pos ·.base)).sum : Int) ≤ (employerMonth (rows.map (·.base)) : Rat) := by
-    unfold employerMonth
-    rw [List.map_map]
-    exact Rat.le_ceil
+  rw [total_sum] at workers
+  have rescue := Rat.le_ceil (x := percent (raisedRate p.year .rescue) (rows.map (pos ·.bases.rescue)).sum)
+  have hazardous := Rat.le_ceil (x := percent (raisedRate p.year .hazardous) (rows.map (pos ·.bases.hazardous)).sum)
+  have firm := Rat.le_ceil (x := percent employerRate (rows.map (pos ·.bases.ordinary)).sum)
+  rw [← raised_rate_split] at rescue hazardous
   rw [← employer_rate_split] at firm
-  simp only [Remittance.shares, remittance, Remittance.beforeDiscounts, employeeSicknessShare, Rat.intCast_add]
-  generalize ((rows.map (pos ·.base)).sum : Int) = base at *
+  simp only [Remittance.shares, remittance, Remittance.beforeDiscounts, employeeSicknessShare, employerPremium, employerMonth,
+    List.map_map, Function.comp_def, Rat.intCast_add, ← raised_rate_split, ← employer_rate_split] at *
+  generalize ((rows.map (pos ·.bases.ordinary)).sum : Int) = ordinary at *
+  generalize ((rows.map (pos ·.bases.rescue)).sum : Int) = special at *
+  generalize ((rows.map (pos ·.bases.hazardous)).sum : Int) = risky at *
   unfold percent at *
   grind
 

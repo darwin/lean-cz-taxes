@@ -1,19 +1,24 @@
 import CzLaw.Zdp.Dpfo.Agreements
+import CzLaw.SocialniPojistne.Zamestnanec.Activities
 import CzLaw.SocialniPojistne.Zamestnanec.Discounts
+import CzLaw.SporeniNaStari.PovinnyPrispevek.Model
 import CzLaw.ZdravotniPojistne.Zamestnanec.Model
 
 namespace CzLaw.Zdp.Mzdy
 
 open Dpfo
 open ZdravotniPojistne.Zamestnanec (Contribution TopUpPayer)
-open SocialniPojistne.Zamestnanec (DiscountClaim DiscountObstacle Hours Position)
+open SocialniPojistne.Zamestnanec (Activity ActivityHours Bases DiscountClaim DiscountObstacle Hours Position)
+open SporeniNaStari.PovinnyPrispevek (Shift)
 
 inductive Kind where
   | regular | dpp | dpc
   deriving BEq
 
+/-- Povinny prispevek na sporeni (`mandatorySavings`) stoji zvlast. Osvobozeni ma spolecne s dobrovolnym, naklad
+zamestnavatele ale patri do mesice, za ktery povinnost vznikla. -/
 inductive Item where
-  | salary | reward | sickness | severance | taxableBenefit | medical | leisure | savings
+  | salary | reward | sickness | severance | taxableBenefit | medical | leisure | savings | mandatorySavings
   deriving BEq
 
 structure Component where
@@ -36,9 +41,14 @@ def exempt (p : Params) (c : Component) (used : Int) : Rat :=
     | .sickness => c.entitlement
     | .medical => if p.period == .tax2024 then (p.averageWage : Rat) / 2 else p.averageWage
     | .leisure => if p.period.year ≤ 2023 || p.period.from2027 then holidayLimit else (p.averageWage : Rat) / 2
-    | .savings => savingsLimit
+    | .savings | .mandatorySavings => savingsLimit
     | _ => 0
   min (c.value : Rat) (max 0 (limit - if c.kind == .sickness then 0 else (used : Rat)))
+
+/-- Zvlastni cinnost ve vztahu za mesic. Bez hodin zamestnanec jinou praci nedelal. -/
+structure SpecialWork where
+  activity : Activity
+  hours : Option ActivityHours := none
 
 structure Job where
   payer : Option Nat
@@ -54,6 +64,8 @@ structure Job where
   personal : Personal := {}
   items : List Component
   hours : Hours := {}
+  special : Option SpecialWork := none
+  shifts : List Shift := []
 
 structure Part extends Component where
   free : Rat
@@ -75,9 +87,11 @@ structure Earnings extends Job where
 def Earnings.base (e : Earnings) := (e.parts.map (·.base)).sum
 def Earnings.taxable (e : Earnings) := (e.parts.map (·.taxable)).sum
 
-/-- § 6 odst. 9 pism. d): v roce 2024 sdileji zdravotni a volnocasova plneni jeden limit. -/
+/-- § 6 odst. 9 pism. d): v roce 2024 sdileji zdravotni a volnocasova plneni jeden limit. Pism. m): povinny
+i dobrovolny prispevek na sporeni maji jeden limit. -/
 def earnings (p : Params) (jobs : List Job) : List Earnings := Id.run do
-  let bucket (kind : Item) := if p.period == .tax2024 && kind == .medical then Item.leisure else kind
+  let bucket (kind : Item) := if p.period == .tax2024 && kind == .medical then Item.leisure
+    else if kind == .mandatorySavings then .savings else kind
   let mut history : List (Option Nat × Component) := []
   let mut result := []
   for j in jobs.mergeSort (fun a b => a.month ≤ b.month) do
@@ -145,7 +159,8 @@ def groups (p : Params) (all : List Earnings) : List Group :=
 def Group.hasWage (g : Group) := g.lines.any (·.kind != .dpp)
 def Group.hasAgreement (g : Group) := g.lines.any (·.kind == .dpp)
 def Group.cash (g : Group) := (g.lines.flatMap (·.parts) |>.map (·.cash)).sum
-def Group.value (g : Group) := (g.lines.flatMap (·.items) |>.map (·.value)).sum
+/-- Hodnota plneni zuctovanych v mesici. Povinny prispevek na sporeni je nakladem mesice, za ktery se plati. -/
+def Group.value (g : Group) := ((g.lines.flatMap (·.items)).filter (·.kind != .mandatorySavings) |>.map (·.value)).sum
 
 /-- § 38g odst. 2 ZDP. Doplatek po skonceni sam o sobe neznamena soubeh. -/
 def concurrent (p : Params) (gs : List Group) : Bool :=
@@ -289,6 +304,74 @@ def employeeRelief (p : Params) (all : List Earnings) (claims : List DiscountCla
 def discountBase (kind : SocialniPojistne.Zamestnanec.Discount → Bool) (charged : Int) (xs : List AppliedDiscount) : Int :=
   min ((xs.filter (kind ·.claim.kind)).map (·.base)).sum charged
 
+/-! ## Zvlastni cinnosti a povinny prispevek na sporeni -/
+
+/-- § 5a odst. 2 zakona c. 589/1992 Sb.: cinnost a hodiny, podle kterych se deli zaklad vztahu v mesici. Doplatek po
+skonceni vztahu je take mesicem bez odpracovane hodiny.
+-- MODEL: [activity.blank] mesic bez udaje o zvlastni cinnosti povazujeme za mesic, ve kterem zamestnanec delal jen jinou praci. -/
+def specialWork (all : List Earnings) (e : Earnings) : Option SpecialWork :=
+  let own := all.filter fun b => b.payer == e.payer && b.contract == e.contract && b.month ≤ e.month && b.ended.isNone
+  let months := own.mergeSort fun a b => b.month ≤ a.month
+  (SocialniPojistne.Zamestnanec.governing (fun b => b.special.bind (·.hours)) months).bind (·.special)
+
+/-- § 5a odst. 2: cast zakladu jednoho vztahu prevede na zvlastni cinnost. Stav nese zbytek zakladu pod rocnim stropem.
+Dokud pro cinnost zvysena sazba neplatila, zakon zaklad nedelil a pojistne se zaokrouhlilo jednou. -/
+def splitBase (year : Nat) (all : List Earnings) (state : Rat × Bases) (e : Earnings) : Rat × Bases :=
+  let base := min e.base state.1
+  let part (w : SpecialWork) := match w.hours with
+    | none => base.ceil
+    | some h => SocialniPojistne.Zamestnanec.raisedPart base h
+  (state.1 - base, match (specialWork all e).filter (·.activity.since ≤ (year : Int)) with
+    | none => state.2
+    | some w => state.2.move w.activity (part w))
+
+/-- § 5a odst. 1 az 3: zaklady jednoho zamestnance u platce podle sazeb. Vznikla-li za mesic povinnost platit prispevek
+na sporeni, plati ze vseho bezna sazba.
+-- MODEL: [activity.maximum] rocni strop omezi vztahy u platce v poradi, v jakem jsou zadany. Zakon poradi neurcuje. -/
+def bases (p : Params) (all : List Earnings) (g : Group) (charged savings : Int) : Bases :=
+  if savings > 0 then ⟨charged, 0, 0⟩ else
+    ((g.lines.filter (social p all)).foldl (splitBase p.year all) ((charged : Rat), (⟨charged, 0, 0⟩ : Bases))).2
+
+/-- Povinny prispevek jednoho zamestnance za mesic u jednoho platce. -/
+structure Savings where
+  shifts : Rat
+  base : Int
+  obstacles : List SporeniNaStari.PovinnyPrispevek.Obstacle
+  amount : Int
+
+/-- § 3 odst. 1 zakona c. 324/2025 Sb.: smeny i zaklad vsech vztahu u platce, bez rocniho stropu.
+-- MODEL: [savings.employer] zakon pri vice vztazich u tehoz zamestnavatele zpusob souctu neuvadi, smeny i zaklady scitame.
+-- MODEL: [savings.maximum] maximalni vymerovaci zaklad se podle MPSV a MF na prispevek nevztahuje. -/
+def savings (p : Params) (claims : List SporeniNaStari.PovinnyPrispevek.Claim) (g : Group) : Option Savings :=
+  (claims.find? (some ·.payer == g.payer)).map fun c =>
+    let shifts := g.lines.flatMap (·.shifts)
+    ⟨SporeniNaStari.PovinnyPrispevek.credited shifts, g.socialBase,
+      SporeniNaStari.PovinnyPrispevek.obstacles c p.year g.month shifts g.socialBase,
+      SporeniNaStari.PovinnyPrispevek.due c p.year g.month shifts g.socialBase⟩
+
+/-- Zaplaceny prispevek pripise k prvnimu vztahu platce v mesici platby. Kdyz uz zadny netrva, vznikne prijem po skonceni. -/
+def receiveSavings (jobs : List Job) (payer : Option Nat) (month : Nat) (amount : Int) : List Job :=
+  let item : Component := ⟨.mandatorySavings, amount, 0⟩
+  match jobs.findIdx? fun j => j.payer == payer && j.month == month with
+  | some i => jobs.modify i fun j => { j with items := j.items ++ [item] }
+  | none => match jobs.find? fun j => j.payer == payer && j.month + 1 == month with
+    | some j =>
+      let late : Job := {
+        payer, contract := j.contract, month, days := [], ended := some (j.ended.getD j.month), kind := j.kind,
+        agreed := j.agreed, signed := false, claim := false, items := [item] }
+      jobs ++ [late]
+    | none => jobs
+
+/-- § 3 odst. 3 zakona c. 324/2025 Sb. a § 6 odst. 9 pism. m) ZDP: prispevek za mesic je prijmem zamestnance v mesici
+platby. Cast nad rocnim limitem zvysi tehdejsi zaklad, a tedy i dalsi prispevek.
+-- MODEL: [savings.payment] zamestnavatel plati prispevek v mesici splatnosti, tedy hned v nasledujicim mesici. -/
+def withSavings (p : Params) (claims : List SporeniNaStari.PovinnyPrispevek.Claim) (jobs : List Job) : List Job :=
+  if claims.isEmpty then jobs else
+    (List.range' 1 11).foldl (fun jobs m =>
+      ((groups p (earnings p jobs)).filter (·.month == m)).foldl (fun jobs g =>
+        let amount := ((savings p claims g).map (·.amount)).getD 0
+        if amount > 0 then receiveSavings jobs g.payer (m + 1) amount else jobs) jobs) jobs
+
 structure Insurance extends Group where
   socialCharged : Int
   /-- Pojistne po sleve. -/
@@ -299,10 +382,15 @@ structure Insurance extends Group where
   companyDiscount : Int := 0
   employeeDiscount : Int := 0
   discounts : List AppliedDiscount := []
+  /-- § 5a odst. 1: zaklady zamestnavatele podle sazeb. -/
+  bases : Bases := ⟨socialCharged, 0, 0⟩
+  savings : Option Savings := none
 
 def Insurance.employee (i : Insurance) := i.employeeSocial + i.health.employee
 def Insurance.company (i : Insurance) := i.companySocial + i.health.employer
-def Insurance.cost (i : Insurance) := i.value + i.company
+/-- Povinny prispevek, ktery zamestnavatel za mesic dluzi penzijni spolecnosti. -/
+def Insurance.savingsDue (i : Insurance) : Int := (i.savings.map (·.amount)).getD 0
+def Insurance.cost (i : Insurance) := i.value + i.company + i.savingsDue
 
 /-- § 7b odst. 1: zaklad pro spolecnou slevu zamestnavatele za vsechny zamestnance. -/
 def Insurance.employerDiscountBase (i : Insurance) : Int := discountBase (·.isEmployer) i.socialCharged i.discounts
@@ -310,7 +398,8 @@ def Insurance.employerDiscountBase (i : Insurance) : Int := discountBase (·.isE
 /-- § 15a odst. 1 a 2 zakona c. 589/1992 Sb. Strop sleduje kazdy platce samostatne.
 § 7c odst. 1 a § 7e odst. 2: slevy se odectou od pojistneho za tentyz mesic.
 § 3 odst. 10 zakona c. 592/1992 Sb. Doplatek dostane prave zvoleny zamestnavatel. -/
-def contributions (p : Params) (gs : List Group) (claims : List DiscountClaim) (c : Coverage) : Except String (List Insurance) := do
+def contributions (p : Params) (gs : List Group) (claims : List DiscountClaim) (c : Coverage)
+    (savingsClaims : List SporeniNaStari.PovinnyPrispevek.Claim := []) : Except String (List Insurance) := do
   let rows := gs.filter (·.month == c.month)
   let target := minimum p c rows
   let total := (rows.map (·.healthBase)).sum
@@ -327,18 +416,21 @@ def contributions (p : Params) (gs : List Group) (claims : List DiscountClaim) (
   return (rows.zip split).map fun (g, top) =>
     let previous := ((gs.filter fun a => a.payer == g.payer && a.month < c.month).map (·.socialBase)).sum
     let left := pos (SocialniPojistne.Osvc.maximumBase p - previous)
-    let (cs, es) := SocialniPojistne.Zamestnanec.month p g.socialBase left
+    let es := (SocialniPojistne.Zamestnanec.month p g.socialBase left).2
     let (ch, eh) := ZdravotniPojistne.Zamestnanec.month g.healthBase
     let gap := if top > 0 then target.ceil - total else 0
     let employer := c.obstacle || c.legacy == some .employer
     let charged := min g.socialBase left
+    let sv := savings p savingsClaims g
+    let split := bases p all g charged ((sv.map (·.amount)).getD 0)
+    let cs := SocialniPojistne.Zamestnanec.employerPremium p.year [split]
     let company := employerRelief p all c.days rows claims g charged
     let worker := employeeRelief p all claims g charged
     let cd := SocialniPojistne.Zamestnanec.employerDiscount [discountBase (·.isEmployer) charged company]
     let ed := SocialniPojistne.Zamestnanec.pensionerDiscount (discountBase (· == .pensioner) charged worker) +
       SocialniPojistne.Zamestnanec.seasonalDiscount (discountBase (· == .seasonal) charged worker)
     ⟨g, charged, cs - cd, es - ed, ⟨g.healthBase + gap, ch + (if employer then top else 0),
-      eh + (if employer then 0 else top), top⟩, target, cd, ed, company ++ worker⟩
+      eh + (if employer then 0 else top), top⟩, target, cd, ed, company ++ worker, split, sv⟩
 
 /-- § 15a odst. 2 pism. b) a § 17 odst. 3 zakona c. 589/1992 Sb. Vratka vyzaduje zadost. -/
 def overpayment (p : Params) (rows : List Insurance) : Int :=
@@ -347,6 +439,52 @@ def overpayment (p : Params) (rows : List Insurance) : Int :=
 
 attribute [law_rule] earnings holidayLimit savingsLimit exempt component small social health declarations groups concurrent
   minimum supplement contributions overpayment Group.positions firstEmployer employerRelief seasonalRelief pensionerRelief employeeRelief
+  specialWork splitBase bases savings receiveSavings withSavings
+
+private theorem split_total (year : Nat) (all : List Earnings) (rows : List Earnings) (state : Rat × Bases) :
+    let b := (rows.foldl (splitBase year all) state).2
+    b.ordinary + b.rescue + b.hazardous = state.2.ordinary + state.2.rescue + state.2.hazardous := by
+  induction rows generalizing state with
+  | nil => rfl
+  | cons e es ih =>
+    simp only [List.foldl_cons] at ih ⊢
+    rw [ih]
+    unfold splitBase
+    cases (specialWork all e).filter (·.activity.since ≤ (year : Int)) with
+    | none => rfl
+    | some w => exact SocialniPojistne.Zamestnanec.Bases.move_total ..
+
+/-- § 5a: rozdeleni mezi sazby zadnou korunu zakladu neprida ani neztrati. -/
+theorem bases_total (p : Params) (all : List Earnings) (g : Group) (charged savings : Int) :
+    let b := bases p all g charged savings
+    b.ordinary + b.rescue + b.hazardous = charged := by
+  by_cases h : savings > 0
+  · simp [bases, h]
+  · have := split_total p.year all (g.lines.filter (social p all)) ((charged : Rat), (⟨charged, 0, 0⟩ : Bases))
+    simpa [bases, h] using this
+
+/-- Do roku 2022 zadna zvysena sazba neplatila a zaklad zustava cely v bezne sazbe. -/
+theorem bases_before (p : Params) (all : List Earnings) (g : Group) (charged savings : Int) (h : p.year < 2023) :
+    bases p all g charged savings = ⟨charged, 0, 0⟩ := by
+  have keep (rows : List Earnings) (state : Rat × Bases) : (rows.foldl (splitBase p.year all) state).2 = state.2 := by
+    induction rows generalizing state with
+    | nil => rfl
+    | cons e es ih =>
+      rw [List.foldl_cons, ih]
+      have skip : (specialWork all e).filter (·.activity.since ≤ (p.year : Int)) = none := by
+        cases specialWork all e with
+        | none => rfl
+        | some w =>
+          have late : ¬ w.activity.since ≤ (p.year : Int) := by
+            cases w.activity <;> simp only [SocialniPojistne.Zamestnanec.Activity.since] <;> omega
+          simp only [Option.filter, decide_eq_true_eq, late, ite_false]
+      unfold splitBase
+      simp only [skip]
+  simp [bases, keep]
+
+/-- § 5a odst. 3: vznikne-li povinnost platit prispevek na sporeni, plati ze vseho bezna sazba. -/
+theorem savings_ordinary (p : Params) (all : List Earnings) (g : Group) (charged savings : Int) (h : 0 < savings) :
+    bases p all g charged savings = ⟨charged, 0, 0⟩ := by simp [bases, h]
 
 /-- Narok zamestnavatele nemeni slevu zamestnance, a tedy ani jeho pojistne a cistou vyplatu. -/
 theorem employer_claims_keep_employee (p : Params) (all : List Earnings) (claims : List DiscountClaim) (g : Group)

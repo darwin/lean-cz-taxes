@@ -135,6 +135,37 @@ private def discountQuotes : List Quote := [
     "vyšší, než průměrná mzda stanovená podle § 23b odst. 4 zaokrouhlená na celou pětisetkorunu směrem dolů"⟩
 ]
 
+/-- § 5a odst. 1 az 3 a § 7 odst. 1 pism. b) a c): zvysene sazby zamestnavatele a rozdeleni zakladu. -/
+private def activityQuotes : List Quote :=
+  let latest := "sb-1992-589_2026-11-01"
+  let rate (kind : QuoteKind) (point : String) (total pension : Lean.Name) (text part : String) : List Quote :=
+    [⟨kind, [total, ``raisedRate, ``employerPremium], latest, "norma/par_7/odst_1/" ++ point, text⟩,
+     ⟨kind, [pension, ``raisedPension, ``Remittance.shares], latest, "norma/par_7/odst_1/" ++ point, part⟩]
+  rate (.ruleFor 2023) "pism_b/bod_1" ``raisedRateFirst ``raisedPensionFirst "v roce 2023 26,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. b)" "23,5 % na důchodové pojištění" ++
+  rate (.ruleFor 2024) "pism_b/bod_2" ``raisedRateSecond ``raisedPensionSecond "v roce 2024 27,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. b)" "24,5 % na důchodové pojištění" ++
+  rate (.ruleFor 2025) "pism_b/bod_3" ``raisedRateThird ``raisedPensionThird "v roce 2025 28,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. b)" "25,5 % na důchodové pojištění" ++
+  rate (.effectiveFrom "2026-01-01" .rule) "pism_b/bod_4" ``raisedRateFinal ``raisedPensionFinal "počínaje rokem 2026 29,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. b)" "26,5 % na důchodové pojištění" ++
+  rate (.ruleFor 2025) "pism_c/bod_1" ``raisedRateFirst ``raisedPensionFirst "v roce 2025 26,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. c)" "23,5 % na důchodové pojištění" ++
+  rate (.ruleFor 2026) "pism_c/bod_2" ``raisedRateSecond ``raisedPensionSecond "v roce 2026 27,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. c)" "24,5 % na důchodové pojištění" ++
+  rate (.ruleFor 2027) "pism_c/bod_3" ``raisedRateThird ``raisedPensionThird "v roce 2027 28,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. c)" "25,5 % na důchodové pojištění" ++
+  rate (.effectiveFrom "2025-01-01" .rule) "pism_c/bod_4" ``raisedRateFinal ``raisedPensionFinal "počínaje rokem 2028 29,8 % z vyměřovacího základu stanoveného podle § 5a odst. 1 písm. c)" "26,5 % na důchodové pojištění" ++ [
+  ⟨.effectiveBetween "2023-01-01" "2024-12-31" .rule, [``employerPremium], "sb-1992-589_2024-01-01", "norma/par_5a/odst_1/pism_b",
+    "částka odpovídající úhrnu vyměřovacích základů jeho zaměstnanců uvedených v § 3 odst. 3, kteří vykonávají práce zdravotnického záchranáře nebo člena jednotky hasičského záchranného sboru podniku"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employerPremium], latest, "norma/par_5a/odst_1/pism_b",
+    "kteří vykonávají činnost zdravotnického záchranáře nebo člena jednotky hasičského záchranného sboru podniku"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employerPremium], latest, "norma/par_5a/odst_1/pism_c",
+    "kteří vykonávají činnost v rizikovém zaměstnání"⟩,
+  ⟨.effectiveBetween "2023-01-01" "2024-12-31" .rule, [``raisedPart, ``governing], "sb-1992-589_2024-01-01", "norma/par_5a/odst_2",
+    "poměrná část vyměřovacího základu odpovídající době, po kterou vykonával práce zdravotnického záchranáře nebo člena jednotky hasičského záchranného sboru podniku, a to po zaokrouhlení na celé koruny směrem nahoru"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``raisedPart], latest, "norma/par_5a/odst_2",
+    "rozdělí se vyměřovací základ tohoto zaměstnance pro účely odstavce 1 podle počtu odpracovaných hodin v kalendářním měsíci na poměrnou část odpovídající odpracovaným hodinám, v nichž vykonával činnost v rizikovém zaměstnání"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``raisedPart], latest, "norma/par_5a/odst_2",
+    "zaokrouhluje na celé koruny směrem dolů a pro účely odstavce 1 písm. b) a c) se zaokrouhluje na celé koruny směrem nahoru"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``governing], latest, "norma/par_5a/odst_2",
+    "Nemá-li tento zaměstnanec v kalendářním měsíci žádnou odpracovanou hodinu, rozdělí se jeho vyměřovací základ za tento kalendářní měsíc na poměrné části způsobem podle věty první podle počtu odpracovaných hodin v nejbližším předcházejícím kalendářním měsíci."⟩,
+  ⟨.rule, [``employerPremium], latest, "norma/par_7/odst_3",
+    "Pojistné se zaokrouhluje na celé koruny směrem nahoru."⟩]
+
 /-- § 5a, § 7 az § 9: soucasti sazeb a mesicni odvod zamestnavatele. -/
 private def remittanceQuotes : List Quote :=
   ([(.effectiveUntil "2022-12-31" .rule, "sb-1992-589_2022-01-01"),
@@ -205,6 +236,6 @@ def quotes : List Quote := [
   ⟨.rule, [``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_1",
     "Maximální vyměřovací základ zaměstnance je tvořen součtem vyměřovacích základů zaměstnance zjištěných v kalendářním roce, za který se maximální vyměřovací základ zjišťuje."⟩,
   ⟨.rule, [``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_2/pism_a",
-    "neplatí zaměstnanec v tomto kalendářním roce pojistné z částky, která přesahuje tento maximální vyměřovací základ"⟩] ++ discountQuotes ++ remittanceQuotes
+    "neplatí zaměstnanec v tomto kalendářním roce pojistné z částky, která přesahuje tento maximální vyměřovací základ"⟩] ++ discountQuotes ++ activityQuotes ++ remittanceQuotes
 
 end CzLaw.SocialniPojistne.Zamestnanec

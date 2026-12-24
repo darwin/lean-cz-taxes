@@ -179,6 +179,58 @@ měsíční mzdy zadané objektem.
 
 [Předpoklady](../hranice-modelu.md#pojistné-zaměstnance) · [Přehled slev na webu ČSSZ](https://www.cssz.gov.cz/slevy-na-pojistnem)
 
+### Riziková práce a příspěvek na spoření
+
+Za některou náročnou práci platí zaměstnavatel víc. Čistá mzda se změní, jen když příspěvky na spoření přesáhnou
+osvobozený limit. Jde o dvě oddělená pravidla:
+
+| Práce | Co zaměstnavatel platí | Platí od | Kam zadat |
+| --- | --- | --- | --- |
+| Zdravotnický záchranář, podnikový hasič | Vyšší sazbu sociálního pojistného, od roku 2026 o 5 procentních bodů | 2023 | `narocnaPrace` |
+| Čtvrtá kategorie | Vyšší sazbu sociálního pojistného, v roce 2026 o 3 body, v roce 2027 o 4 body | 2025 | `narocnaPrace` |
+| Třetí kategorie kvůli vibracím, chladu, teplu nebo celkové fyzické zátěži | Příspěvek 4 % vyměřovacího základu na penzijní spoření zaměstnance | 2026 | `rizikoveSmeny` a `prispevekNaSporeni` |
+
+Kategorii práce určuje hygienická stanice nebo zaměstnavatel, model ji přebírá. Za měsíc, ve kterém vznikne povinnost
+platit příspěvek, se vyšší sazba neplatí (§ 5a odst. 3 zákona č. 589/1992 Sb.).
+
+**Vyšší sazba.** K měsíci v `prace.vztahy` doplňte `narocnaPrace`, například
+`{"druh":"kategorie4","hodiny":64,"odpracovano":160}`. `druh` je `kategorie4`, `zachranar` nebo `podnikovyHasic`. Základ
+se rozdělí podle podílu `hodiny` na všech odpracovaných hodinách. Dělal-li zaměstnanec celý měsíc jen tuto práci,
+hodiny vynechte. V měsíci bez odpracované hodiny, třeba při nemoci, zadejte u obou polí nulu. Použije se poměr
+z nejbližšího předchozího měsíce s prací.
+
+**Příspěvek na spoření.** Zaměstnanec musí o příspěvek požádat a v měsíci odpracovat aspoň tři rizikové směny.
+
+- `prace.prispevekNaSporeni` je seznam s `platce`, dnem oznámení `uplatneno` a `produkt`, tedy
+  `doplnkovePenzijniSporeni` nebo `penzijniPripojisteni`. Příspěvek náleží nejdřív za měsíc následující po oznámení.
+- `rizikoveSmeny` u každého měsíce uvádí `delka` směny v hodinách, případně `rizikove` hodiny a `pocet` stejných směn:
+  `[{"pocet":2,"delka":12,"rizikove":7},{"delka":8}]`. Bez `rizikove` byla riziková celá směna.
+- Směna se počítá, když riziková práce zabrala víc než polovinu. Každá započatá hodina její délky je osmina směny.
+  Desetihodinová směna tedy platí za 1,25 směny.
+
+Peníze dostane penzijní společnost do konce následujícího měsíce, do čisté mzdy proto nepatří. Spolu s dobrovolnými
+příspěvky jsou osvobozené do 50 000 Kč ročně, zbytek se zdaní jako mzda v měsíci platby. Dobrovolný příspěvek na stejný
+produkt povinnost plní, do složky `sporeni` proto zadejte jen částku nad povinný příspěvek. Přesáhne-li limit příspěvek
+zaplacený po skončení práce, doplňte měsíc platby s `poSkonceni` a `castka` 0.
+
+[Práce ve slévárně](../../examples/scenare/rizikova-prace.md) od dubna do června 2026 porovnává obojí. O příspěvek zaměstnanec požádal v dubnu:
+
+| Varianta | Vyšší sazba navíc | Příspěvek na spoření | Náklad zaměstnavatele |
+| --- | ---: | ---: | ---: |
+| Běžná práce | 0 Kč | 0 Kč | 180 630 Kč |
+| Část ve 4. kategorii | 1 601 Kč | 0 Kč | 182 231 Kč |
+| S příspěvkem | 540 Kč | 3 600 Kč | 184 770 Kč |
+| Dvě směny v květnu | 1 109 Kč | 1 800 Kč | 183 539 Kč |
+
+Rozdělení základu, započtené směny, splatnost a důvody, proč příspěvek nenáleží, uvádí JSON v `prace.vyplaty` jako
+`zakladyFirmy` a `prispevekNaSporeni`. Příspěvek za prosinec se platí v lednu a čerpá limit nového roku. V [řadě let](roky.md) se
+do `zaProsinec` přenese sám, v samostatném roce ho zadejte.
+
+V [propojeném plánu](../propojene-scenare.md) patří `prispevekNaSporeni` k osobě, `platce` je ID firmy. `narocnaPrace` a `rizikoveSmeny` zadejte
+do měsíční mzdy zapsané objektem.
+
+[Předpoklady](../hranice-modelu.md#pojistné-zaměstnance) · [Sazby na webu ČSSZ](https://www.cssz.gov.cz/web/cz/vyse-a-sazba) · [Příspěvek na webu MPSV](https://mpsv.gov.cz/povinne-sporeni-pro-vybrane-rizikove-profese)
+
 ### Dohody o provedení práce
 
 Pro zkrácené zadání tuzemských DPP slouží seznam `dpp`. Pro každého plátce a měsíc uveďte jediný záznam, např.

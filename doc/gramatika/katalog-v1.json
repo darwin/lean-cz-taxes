@@ -628,7 +628,48 @@
         "zdravotni": {"typ": {"seznam": "kryti"}, "vychozi": []},
         "potvrzeni": {"typ": {"seznam": "potvrzeni"}, "vychozi": []},
         "vraceno": {"typ": "kc", "vychozi": 0},
-        "slevyPojistneho": {"typ": {"seznam": "slevaPojistneho"}, "vychozi": [], "popis": "Nároky na slevu na sociálním pojistném."}
+        "slevyPojistneho": {"typ": {"seznam": "slevaPojistneho"}, "vychozi": [], "popis": "Nároky na slevu na sociálním pojistném."},
+        "prispevekNaSporeni": {"typ": {"seznam": "prispevekPlatce"}, "vychozi": [], "popis": "Uplatněné právo na povinný příspěvek zaměstnavatele za rizikovou práci."}
+      }
+    },
+    "prispevekPlatce": {
+      "zdroj": "model/CzTax/Employment.lean",
+      "rozsiruje": "narokPrispevku",
+      "pole": {
+        "platce": {"typ": "cislo", "povinne": true}
+      }
+    },
+    "prispevekOsoby": {
+      "zdroj": "model/CzTax/Linked/People.lean",
+      "rozsiruje": "narokPrispevku",
+      "pole": {
+        "platce": {"typ": "id", "povinne": true, "popis": "Firma v plánu, která osobě vyplácí mzdu."}
+      }
+    },
+    "narokPrispevku": {
+      "zdroj": "model/CzTax/Employment.lean",
+      "pravidlo": "U každého plátce jeden záznam. Příspěvek náleží nejdřív za měsíc následující po uplatnění práva.",
+      "pole": {
+        "uplatneno": {"typ": "datum", "povinne": true, "popis": "Den, kdy zaměstnanec zaměstnavateli písemně oznámil, že příspěvek žádá. Nejdříve 1. 1. 2026, může být i v dřívějším roce."},
+        "produkt": {"typ": "text", "hodnoty": ["penzijniPripojisteni", "doplnkovePenzijniSporeni"], "povinne": true, "popis": "Na jiný produkt povinný příspěvek platit nelze."},
+        "zaProsinec": {"typ": "kc", "vychozi": 0, "popis": "Povinný příspěvek za prosinec předchozího roku zaplacený v lednu. Čerpá letošní limit osvobození. V řadě let se přenese."}
+      }
+    },
+    "narocnaPrace": {
+      "zdroj": "model/CzTax/Employment.lean",
+      "pravidlo": "Pole hodiny a odpracovano zadejte obě, nebo žádné. Bez nich šlo o tuto činnost po celý měsíc.",
+      "pole": {
+        "druh": {"typ": "text", "hodnoty": ["kategorie4", "zachranar", "podnikovyHasic"], "povinne": true, "popis": "Vyšší sazba platí pro záchranáře a podnikové hasiče od roku 2023, pro 4. kategorii od roku 2025."},
+        "hodiny": {"typ": "hodiny", "priVynechani": "Celý měsíc jen tato činnost.", "vyzaduje": ["odpracovano"], "popis": "Hodiny odpracované v této činnosti."},
+        "odpracovano": {"typ": "hodiny", "priVynechani": "Celý měsíc jen tato činnost.", "vyzaduje": ["hodiny"], "popis": "Všechny odpracované hodiny v měsíci. Při nule rozhodne poslední předchozí měsíc s prací."}
+      }
+    },
+    "rizikovaSmena": {
+      "zdroj": "model/CzTax/Employment.lean",
+      "pole": {
+        "pocet": {"typ": "cislo", "vychozi": 1, "popis": "Počet stejných směn."},
+        "delka": {"typ": "hodiny", "povinne": true, "popis": "Délka směny, nejvýše 24 hodin."},
+        "rizikove": {"typ": "hodiny", "priVynechani": "Celá směna.", "popis": "Hodiny ve třetí kategorii kvůli vibracím, chladu, teplu nebo celkové fyzické zátěži."}
       }
     },
     "slevaPojistneho": {
@@ -683,7 +724,9 @@
         "osobni": {"typ": "osobni", "vychozi": {}, "popis": "Jen při slevy = ano, bez seznamů měsíců."},
         "castka": {"typ": "kc", "priVynechani": "Použijí se slozky.", "vylucuje": ["slozky"]},
         "slozky": {"typ": {"seznam": "slozka"}, "priVynechani": "Použije se castka.", "vylucuje": ["castka"], "popis": "Neprázdný seznam složek odměny."},
-        "hodiny": {"typ": "hodinyMesice", "priVynechani": "Nezadáno.", "popis": "Pouze pracovní poměr. Potřebuje je sleva zaměstnavatele na pojistném."}
+        "hodiny": {"typ": "hodinyMesice", "priVynechani": "Nezadáno.", "popis": "Pouze pracovní poměr. Potřebuje je sleva zaměstnavatele na pojistném."},
+        "narocnaPrace": {"typ": "narocnaPrace", "priVynechani": "Běžná práce.", "popis": "Práce s vyšší sazbou sociálního pojistného zaměstnavatele. Po skončení vztahu ji nezadávejte."},
+        "rizikoveSmeny": {"typ": {"seznam": "rizikovaSmena"}, "vychozi": [], "popis": "Směny ve třetí kategorii pro povinný příspěvek na spoření."}
       }
     },
     "slozka": {
@@ -851,6 +894,7 @@
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
         "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},
         "slevyPojistneho": {"typ": {"seznam": "slevaOsoby"}, "vychozi": [], "popis": "Slevy na sociálním pojistném ze mzdy od firem v plánu."},
+        "prispevekNaSporeni": {"typ": {"seznam": "prispevekOsoby"}, "vychozi": [], "popis": "Uplatněné právo na povinný příspěvek firmy v plánu za rizikovou práci."},
         "detiUPlatce": {"typ": "priznak", "vychozi": false, "popis": "Při ano uplatní nárok na děti už v měsíční záloze u plátce s prohlášením, včetně měsíčního bonusu. Roční daň se nemění."},
         "pojistovna": {"typ": ["text", {"mapa": {"seznam": "mesic"}, "klic": "zdravotní pojišťovna"}], "priVynechani": "Nezadáno. S rozpisOdvodu u firmy je povinná pro každý měsíc se mzdou.", "popis": "Zdravotní pojišťovna vzp, vozp, cpzp, ozp, zpskoda, zpmv nebo rbp pro celý rok, případně seznamy měsíců podle pojišťoven."},
         "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["tok"], "popis": "Výpis této osoby bez spolupráce manželů. Odvozené částky nezadávejte také ručně. K osobnímu toku je třeba tokZVypisu."},
@@ -953,14 +997,16 @@
         "do": {"typ": "den", "priVynechani": "Poslední den měsíce."},
         "castka": {"typ": "kc", "povinne": true},
         "sjednano": {"typ": "kc", "priVynechani": "Hodnota castka."},
-        "hodiny": {"typ": "hodinyMesice", "priVynechani": "Nezadáno.", "popis": "Potřebuje je sleva zaměstnavatele na pojistném."}
+        "hodiny": {"typ": "hodinyMesice", "priVynechani": "Nezadáno.", "popis": "Potřebuje je sleva zaměstnavatele na pojistném."},
+        "narocnaPrace": {"typ": "narocnaPrace", "priVynechani": "Běžná práce.", "popis": "Práce s vyšší sazbou sociálního pojistného zaměstnavatele."},
+        "rizikoveSmeny": {"typ": {"seznam": "rizikovaSmena"}, "vychozi": [], "popis": "Směny ve třetí kategorii pro povinný příspěvek na spoření."}
       }
     },
     "uhrazenyOdvod": {
       "zdroj": "model/CzTax/Linked/Remittances.lean",
       "pravidlo": "Více úhrad téhož odvodu se sečte.",
       "pole": {
-        "druh": {"typ": "text", "hodnoty": ["socialni", "zdravotni", "zalohy", "srazky"], "povinne": true, "popis": "Od roku 2027 patří daň podle § 6 odst. 4 do záloh, druh srazky se nezadává."},
+        "druh": {"typ": "text", "hodnoty": ["socialni", "zdravotni", "zalohy", "srazky", "sporeni"], "povinne": true, "popis": "Od roku 2027 patří daň podle § 6 odst. 4 do záloh, druh srazky se nezadává. Druh sporeni je povinný příspěvek na spoření od roku 2026."},
         "mesic": {"typ": "mesic", "povinne": true, "popis": "Měsíc, za který se mzda zúčtovala. Nejde o měsíc platby."},
         "castka": {"typ": "kc", "povinne": true},
         "pojistovna": {"typ": "text", "hodnoty": ["vzp", "vozp", "cpzp", "ozp", "zpskoda", "zpmv", "rbp"], "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": "zdravotni"}, "popis": "Pouze u zdravotního pojistného."}

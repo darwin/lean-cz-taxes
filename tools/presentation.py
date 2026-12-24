@@ -118,6 +118,11 @@ GROUPS = {
           ("zaměstnanec před slevou", "sleva zaměstnance", "zaměstnanec po slevě", "měsíce slevy zaměstnance",
            "zaměstnavatel před slevou", "sleva zaměstnavatele", "zaměstnavatel po slevě", "měsíce slevy zaměstnavatele",
            "měsíce bez slevy"))],
+    "Zvýšená sazba pojistného": [
+        *(f"zvýšená sazba: {name}" for name in
+          ("běžný základ", "záchranáři a hasiči", "práce 4. kategorie", "měsíce", "pojistné navíc"))],
+    "Povinný příspěvek na spoření": [
+        *(f"příspěvek na spoření: {name}" for name in ("za rok", "měsíce", "měsíce bez příspěvku"))],
     "Roční zúčtování": [
         "zúčtování: provede plátce", "zúčtování: poslední plátce", "zúčtování: mzdy celkem", "zúčtování: daň po všech slevách",
         "zúčtování: sražené zálohy", "zúčtování: rozdíl na dani", "zúčtování: roční bonus",
@@ -165,7 +170,7 @@ def plain_key(text):
 
 ROWS = {plain_key(label): (group, i, label) for group, labels in GROUPS.items() for i, label in enumerate(labels)}
 INDEX = re.compile(r"(?<=mzda )\d+|(?<=ztrata )\d+|(?<=nemovitost )\d+|(?<=zaloha )\d+$|(?<=mesic )\d+$|(?<=DPP )\d+|(?<=/)\d+(?=:)")
-WORDS = {plain_key(w): w for w in "účinností podmínky netrvaly dobu pozdní oznámení předčasné týdenní hodin hodinový výdělek odpracovaná dřívější jiného zaměstnavatele sezónní odměna už uplatněna žádný základu pojistného starobní důchodce plátce žádná mzda bez povinné přiznání poplatník podá žádosti doklady hlavní vedlejší výjimka zaměstnance paušální daň daňová ztráta příjmy další souběh plátců prohlášení nesplnění chybí srážka záloha samostatná mzdě písm pásmo zaměstnání úhrn až".split()}
+WORDS = {plain_key(w): w for w in "prvním měsícem nároku méně než tři směny účinností podmínky netrvaly dobu pozdní oznámení předčasné týdenní hodin hodinový výdělek odpracovaná dřívější jiného zaměstnavatele sezónní odměna už uplatněna žádný základu pojistného starobní důchodce plátce žádná mzda bez povinné přiznání poplatník podá žádosti doklady hlavní vedlejší výjimka zaměstnance paušální daň daňová ztráta příjmy další souběh plátců prohlášení nesplnění chybí srážka záloha samostatná mzdě písm pásmo zaměstnání úhrn až".split()}
 
 
 def row_value(key, value):

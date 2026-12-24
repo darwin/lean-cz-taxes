@@ -512,6 +512,18 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
             cells = map(total, ("slevaZamestnance", "ciste", "slevaZamestnavatele", "naklad"))
             self.assertIn(f"| {row['nazev']} | " + " | ".join(map(money, cells)) + " |", article)
 
+    def test_hazardous_work_table(self):
+        article = (ROOT / "doc/vstup/prijmy.md").read_text(encoding="utf-8")
+        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/rizikova-prace.md", "--json"])
+        rows = json.loads(output)["varianty"]
+        net = {row["prace"]["zamestnavatele"][0]["ciste"] for row in rows}
+        self.assertEqual(len(net), 1)
+        for row in rows:
+            employer, = row["prace"]["zamestnavatele"]
+            premium = sum(slip["socialniZamestnavatele"] - rows[0]["prace"]["vyplaty"][0]["socialniZamestnavatele"] for slip in row["prace"]["vyplaty"])
+            cells = premium, employer.get("prispevekNaSporeni", 0), employer["naklad"]
+            self.assertIn(f"| {row['nazev']} | " + " | ".join(map(money, cells)) + " |", article)
+
     def test_vat_table(self):
         article = (ROOT / "doc/dph.md").read_text(encoding="utf-8")
         output = self.execute([ROOT / "berne", "dph", "examples/scenare/dph.md", "--json"])

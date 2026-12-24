@@ -61,7 +61,7 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) (view :
     let o ← p.get firm.id
     let staff := costs.filter (·.firm == firm.id)
     let (premium, insured) ← accident p.year o staff
-    let (cost, change, months) ← payroll o staff premium
+    let (cost, change, months) ← payroll params o staff premium
     let remitted ← remittances p params o staff
     let incoming := receipts payments firm.id
     let impact ← vatAdjustment books firm.id

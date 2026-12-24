@@ -173,7 +173,7 @@ class RemittanceTests(unittest.TestCase):
             due = dict(shared[payment["druh"]][payment["mesic"] - 1])
             del due["mesic"]
             self.assertEqual(payment["splatnost"], due)
-        self.assertEqual(set(run_model({"rok": 2027}, "terminy")["mzdoveOdvody"]), {"socialni", "zdravotni", "zalohy"})
+        self.assertEqual(set(run_model({"rok": 2027}, "terminy")["mzdoveOdvody"]), {"socialni", "zdravotni", "zalohy", "sporeni"})
 
     def test_paid(self):
         paid = [{"druh": "socialni", "mesic": 1, "castka": 10000}, {"druh": "socialni", "mesic": 1, "castka": 2761},

@@ -71,12 +71,14 @@ def Variant.netPay (v : Variant) (p : Params) (i : WageInsurance) : Int :=
   let dpp := v.agreements.find? fun g => g.month == i.month && some g.payer == i.payer
   i.cash - i.employee - s.advance + s.bonus - (wage.map (·.withheld p)).getD 0 - (dpp.map (·.withheld p)).getD 0
 
-/-- Rocni povinnosti jednoho platce. Naklad se cely rozdeli na cistou vyplatu, nepenezni plneni, pojistne a dan. -/
+/-- Rocni povinnosti jednoho platce. Naklad se cely rozdeli na cistou vyplatu, nepenezni plneni, pojistne, dan
+a povinny prispevek, ktery dostane penzijni spolecnost. -/
 def Variant.employerJson (v : Variant) (p : Params) (payer : Option Nat) : Json :=
   let rows := v.insurance.filter (·.payer == payer)
   let sum (f : WageInsurance → Int) := toJson (rows.map f).sum
   let tax (i : WageInsurance) := i.cash - i.employee - v.netPay p i
-  Json.mkObj [("platce", toJson payer), ("ciste", sum (v.netPay p)), ("nepenezni", sum fun i => i.value - i.cash),
+  let savings := if v.employment.savingsClaims.isEmpty then [] else [("prispevekNaSporeni", sum (·.savingsDue))]
+  Json.mkObj <| savings ++ [("platce", toJson payer), ("ciste", sum (v.netPay p)), ("nepenezni", sum fun i => i.value - i.cash),
     ("odvodPojistneho", sum fun i => i.employee + i.company), ("zalohy", sum fun i => (v.slip p i).advance),
     ("bonusy", sum fun i => (v.slip p i).bonus), ("odvodDane", sum tax), ("naklad", sum (·.cost))]
 
@@ -111,6 +113,22 @@ def Variant.discountJson (v : Variant) : Json :=
       ("druh", toJson (discountLabel d.claim.kind)), ("zaklad", toJson d.base),
       ("prekazky", toJson (d.obstacles.map discountObstacleLabel))]
 
+def savingsObstacleLabel : CzLaw.SporeniNaStari.PovinnyPrispevek.Obstacle → String
+  | .notCovered => "pred prvnim mesicem naroku"
+  | .shifts => "mene nez tri smeny"
+  | .noBase => "bez zakladu pojistneho"
+
+/-- Zaklady zamestnavatele podle sazeb a povinny prispevek za mesic. Pole vzniknou, jen kdyz je zadani obsahuje. -/
+def Variant.specialJson (v : Variant) (p : Params) (i : WageInsurance) : List (String × Json) :=
+  let bases := if !v.employment.hasSpecial then [] else
+    let b := i.bases
+    [("zakladyFirmy", Json.mkObj [("bezny", toJson b.ordinary), ("zachranari", toJson b.rescue), ("kategorie4", toJson b.hazardous)])]
+  let savings := i.savings.toList.map fun s => ("prispevekNaSporeni", Json.mkObj
+    [("castka", toJson s.amount), ("zaklad", toJson s.base), ("smeny", exactNumber s.shifts),
+      ("splatnost", if s.amount == 0 then .null else toJson (toString (CzLaw.SporeniNaStari.PovinnyPrispevek.dueDay p.year i.month).last)),
+      ("prekazky", toJson (s.obstacles.map savingsObstacleLabel))])
+  bases ++ savings
+
 def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
   let all := v.insurance.flatMap (·.lines)
   let detail (e : CzLaw.Zdp.Mzdy.Earnings) :=
@@ -118,7 +136,8 @@ def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
     let health := CzLaw.Zdp.Mzdy.health p all e
     Json.mkObj [("vztah", toJson e.contract), ("socialni", toJson social), ("zdravotni", toJson health),
       ("malyRozsah", toJson (CzLaw.Zdp.Mzdy.small p e.toJob)), ("dny", toJson e.days),
-      ("slozky", toJson (e.parts.map fun a => Json.mkObj [
+      ("slozky", toJson (e.parts.map fun a => Json.mkObj <|
+        (if a.kind == .mandatorySavings then [("druh", .str "povinnyPrispevek")] else []) ++ [
         ("hodnota", toJson a.value), ("osvobozeno", exactNumber a.free), ("zdanitelne", exactNumber a.taxable),
         ("socialniZaklad", exactNumber (if social then a.base else 0)),
         ("zdravotniZaklad", exactNumber (if health then a.base else 0)), ("penezni", toJson a.cash)]))]
@@ -135,7 +154,7 @@ def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
       ("socialniZamestnance", toJson i.employeeSocial), ("socialniZamestnavatele", toJson i.companySocial),
       ("zdravotniZaklad", toJson i.healthBase), ("spolecneMinimum", exactNumber i.minimumBase),
       ("doplatek", toJson i.health.topUp), ("zdravotniZamestnance", toJson i.health.employee),
-      ("zdravotniZamestnavatele", toJson i.health.employer), ("ciste", toJson (v.netPay p i)), ("naklad", toJson i.cost)] ++ discounts
+      ("zdravotniZamestnavatele", toJson i.health.employer), ("ciste", toJson (v.netPay p i)), ("naklad", toJson i.cost)] ++ discounts ++ v.specialJson p i
   let assessed := if v.employment.claims.isEmpty then [] else [("slevyPojistneho", v.discountJson)]
   return Json.mkObj <| [("osoba", toJson v.employment.person), ("vyplaty", toJson pays),
     ("socialniZaklady", toJson v.employment.base), ("pouziteProOsvc", toJson v.premiums.employeeBase),

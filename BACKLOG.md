@@ -37,10 +37,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [Prodej akcií z opce po částech](backlog/backlog_dpfo_opce_prodej_po_castech.md)
 - [Ocenění akcií navázaných na opci k 31. 12. 2024](backlog/backlog_dpfo_opce_oceneni_2024.md)
 
-### Další mzdové odvody
-
-- [Riziková práce a povinný příspěvek na spoření na stáří](backlog/backlog_mzdy_rizikove.md)
-
 ### Další případy DPPO
 
 - [Řádky přiznání DPPO a srovnání s EPO](backlog/backlog_dppo_priznani.md)

@@ -3,6 +3,25 @@ import CzLaw.Zdp.Mzdy.Settlement
 
 namespace CzLaw.Zdp.Mzdy
 
+/-- § 5a zakona c. 589/1992 Sb. a § 3 zakona c. 324/2025 Sb.: zvlastni cinnosti a povinny prispevek u jednoho platce. -/
+private def activityQuotes : List Quote := [
+  ⟨.effectiveBetween "2023-01-01" "2024-12-31" .rule, [``specialWork, ``splitBase, ``bases], "sb-1992-589_2024-01-01", "norma/par_5a/odst_2",
+    "Vykonával-li zaměstnanec v kalendářním měsíci práce zdravotnického záchranáře nebo člena jednotky hasičského záchranného sboru podniku i jiné práce"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``specialWork, ``splitBase, ``bases], "sb-1992-589_2027-01-01", "norma/par_5a/odst_2",
+    "Vykonává-li zaměstnanec v kalendářním měsíci v témže zaměstnání vedle činnosti v rizikovém zaměstnání nebo činnosti zdravotnického záchranáře nebo člena jednotky hasičského záchranného sboru podniku též jiné činnosti, rozdělí se vyměřovací základ tohoto zaměstnance"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``specialWork], "sb-1992-589_2027-01-01", "norma/par_5a/odst_2",
+    "Nemá-li tento zaměstnanec v kalendářním měsíci žádnou odpracovanou hodinu"⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``bases], "sb-1992-589_2027-01-01", "norma/par_5a/odst_3",
+    "se pro účely odstavců 1 a 2 považuje v tomto měsíci za zaměstnance, který nevykonává tyto činnosti, pokud jeho zaměstnavateli za tento měsíc vznikla povinnost platit povinný příspěvek na zaměstnancův produkt spoření na stáří"⟩,
+  ⟨.rule, [``bases], "sb-1992-589_2027-01-01", "norma/par_15a/odst_4",
+    "Do vyměřovacího základu zaměstnavatele se nezahrnuje částka, která přesahuje maximální vyměřovací základ zaměstnance"⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``savings, ``withSavings], "sb-2025-324_2026-01-01", "norma/cast_1/par_3/odst_1",
+    "Zaměstnavatel zaplatí povinný příspěvek na zaměstnancův produkt spoření na stáří ve výši 4 % z vyměřovacího základu za rozhodné období, jestliže zaměstnanec v rozhodném období odpracoval alespoň 3 směny rizikové práce."⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``receiveSavings, ``withSavings], "sb-2025-324_2026-01-01", "norma/cast_1/par_3/odst_3",
+    "Zaměstnavatel splní povinnost podle odstavce 1 do konce prvního kalendářního měsíce následujícího po skončení rozhodného období."⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``receiveSavings], "sb-1992-586_2027-01-01", "norma/cast_1/par_6/odst_9/pism_m",
+    "příjem v podobě příspěvku uhrazeného zaměstnavatelem na daňově podporované produkty spoření na stáří jeho zaměstnance"⟩]
+
 /-- § 7a az § 7g a § 23o zakona c. 589/1992 Sb.: prirazeni slev k platcum a pomerum. -/
 private def discountQuotes : List Quote := [
   ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``Group.positions], "sb-1992-589_2023-02-01", "norma/par_7a/odst_3/pism_a",
@@ -295,6 +314,6 @@ def quotes : List Quote := [
   ⟨.effectiveUntil "2026-12-31" .rule, [``Group.signedLater, ``requestDeadline], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38k/odst_7",
     "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě, byla-li daň z příjmů fyzických osob ze závislé činnosti vybrána srážkou podle zvláštní sazby daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``Group.signedLater, ``requestDeadline], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38k/odst_7",
-    "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě příjmů podle § 6 odst. 4 plynoucích od tohoto plátce daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩] ++ discountQuotes ++ remittanceQuotes
+    "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě příjmů podle § 6 odst. 4 plynoucích od tohoto plátce daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩] ++ discountQuotes ++ activityQuotes ++ remittanceQuotes
 
 end CzLaw.Zdp.Mzdy

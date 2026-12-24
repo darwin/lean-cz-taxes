@@ -33,6 +33,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [20. Dvě slevy zaměstnance](#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o) | Otevřeno | Důchodce se sezónní dohodou i jinou prací u téhož plátce může mít slevu vyšší, než ukáže model. |
 | [21. Bonus a samostatná záloha](#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5) | Otevřeno | Model bonusem snižuje úhrn všech záloh ze mzdy. Ověřit, zda FÚ přijme snížení i u zálohy podle § 6 odst. 4. |
 | [22. Úrazové pojištění o víkendu](#22-splatnost-úrazového-pojištění-o-víkendu) | Otevřeno | Model splatnost neposouvá. Posun by termín odložil o jeden nebo dva dny, výši pojistného nemění. |
+| [23. Příspěvek při více vztazích](#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele) | Otevřeno | Model směny i základy u zaměstnavatele sčítá. Samostatné posouzení může příspěvek snížit nebo zrušit. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -543,3 +544,16 @@ Pojistné je podle [§ 12 odst. 3 vyhlášky č. 125/1993 Sb.](../sources/esbirk
 
 Model používá první čtení. Kdo zaplatí v uvedený den, je včas podle obou. Prodlení přitom zvyšuje dlužné pojistné
 o 10 % za každý započatý měsíc (§ 12 odst. 9). Zbývá doložit postup pojišťovny.
+
+## 23. Příspěvek na spoření při více vztazích u zaměstnavatele
+
+Povinný příspěvek [podle § 3 zákona č. 324/2025 Sb.](../sources/esbirka/sb-2025-324/2026-01-01.md#-3) náleží, když zaměstnanec v měsíci odpracoval aspoň tři směny
+rizikové práce. Zákon neříká, jak postupovat, má-li u téhož zaměstnavatele dva pracovní vztahy.
+
+1. Sčítají se směny i základy za celého zaměstnance? Svědčí pro to, že § 3 mluví o zaměstnanci a jeho vyměřovacím
+   základu, ne o jednotlivém zaměstnání. Právo se také oznamuje zaměstnavateli jen jednou (§ 4).
+2. Nebo se každý vztah posuzuje samostatně? Zákon č. 589/1992 Sb., ze kterého pojem základu pochází, přitom u vyšší
+   sazby dělí základ „v témže zaměstnání“ (§ 5a odst. 2).
+
+Model používá první čtení. Rozdíl nastane, když jsou tři směny splněné až v součtu nebo když rizikovou práci zahrnuje
+jen jeden ze vztahů. [Metodika MPSV](https://mpsv.gov.cz/povinne-sporeni-pro-vybrane-rizikove-profese) tento případ neřeší (ověřeno 24. 12. 2026). Zbývá doložit postup úřadu.

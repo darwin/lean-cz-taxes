@@ -499,6 +499,14 @@
     },
     {
       "predpis": "589/1992 Sb.",
+      "misto": "§ 5a odst. 1 písm. b)",
+      "cil": "§ 3 odst. 3",
+      "od": "2023-01-01",
+      "do": "2024-07-01",
+      "duvod": "Účast zaměstnance na pojištění počítá samostatné pravidlo."
+    },
+    {
+      "predpis": "589/1992 Sb.",
       "misto": "§ 5d",
       "cil": "§ 5c",
       "duvod": "Dobrovolnou účast na pojištění a zahraničního zaměstnance nepočítáme."
@@ -846,6 +854,38 @@
       "od": "2026-01-01",
       "do": "2025-07-01",
       "duvod": "Obě slevy zaměstnance mají pro příjem po skončení zaměstnání téměř stejný text. Slevu starobního důchodce cituje pensionerRelief."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 7 odst. 1 písm. c) bod 1",
+      "cil": "§ 7 odst. 1 písm. b) bod 3",
+      "deklarace": [
+        "CzLaw.SocialniPojistne.Zamestnanec.Remittance.shares",
+        "CzLaw.SocialniPojistne.Zamestnanec.employerPremium",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedPension",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedPensionFirst",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedRate",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedRateFirst"
+      ],
+      "od": "2025-01-01",
+      "do": "2024-07-01",
+      "duvod": "Sazby pro práci 4. kategorie rostou stejně jako sazby pro záchranáře, jen o dva roky později. Věty se liší sazbou a odkazem na písmeno."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 7 odst. 1 písm. c) bod 4",
+      "cil": "§ 7 odst. 1 písm. b) bod 4",
+      "deklarace": [
+        "CzLaw.SocialniPojistne.Zamestnanec.Remittance.shares",
+        "CzLaw.SocialniPojistne.Zamestnanec.employerPremium",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedPension",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedPensionFinal",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedRate",
+        "CzLaw.SocialniPojistne.Zamestnanec.raisedRateFinal"
+      ],
+      "od": "2025-01-01",
+      "do": "2024-07-01",
+      "duvod": "Konečná sazba je pro obě skupiny stejná, pro práci 4. kategorie platí od roku 2028. Věty se liší rokem a odkazem na písmeno."
     }
   ],
   "zmenene": [
@@ -1071,6 +1111,13 @@
       "od": "2023-02-01",
       "do": "2024-01-01",
       "duvod": "Od roku 2024 se výdělek na hodinu i jeho limit zaokrouhlují nahoru a text vymezuje hodiny s náhradou mzdy. Citujeme obě podoby."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 5a odst. 2",
+      "od": "2024-07-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 dělí základ podle odpracovaných hodin i práce v rizikovém zaměstnání a text doplnil měsíc bez odpracované hodiny. Citujeme obě podoby."
     }
   ]
 }

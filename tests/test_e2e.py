@@ -40,7 +40,8 @@ def annual_evidence(year):
 
 # Slevy na pojistnem zmenily jen dovetek tri poznamek. Vypocty bez slevy zustaly stejne.
 REWORDED = {
-    "salary.employer": ("bez slev na pojistnem.", "pred slevami, ktere pocita modul Discounts."),
+    "salary.employer": ("spolecna bezna sazba bez slev na pojistnem.",
+                        "jen bezna sazba a pred slevami. Zvysene sazby pocita modul Activities, slevy modul Discounts."),
     "salary.insurance": ("a slev na pojistnem,", "a pred slevami na pojistnem,"),
     "employee-insurance.scope": (", bez slev na pojistnem.", ". Zkracene zapisy mezd a dohod slevy na pojistnem nenesou."),
 }

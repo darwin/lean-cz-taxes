@@ -26,7 +26,8 @@ MODE = dict(zahranicniPodil="zahraniční podíl", zahranicniMatka="platba zahra
             dodatecnaSrazka="dodatečná srážka", poruseniDrzby="porušení držby, ověřte § 38s",
             plneniFondu="plnění z fondu")
 
-REMITTANCE = dict(socialni="sociální pojistné", zdravotni="zdravotní pojistné", zalohy="zálohy na daň", srazky="srážková daň")
+REMITTANCE = dict(socialni="sociální pojistné", zdravotni="zdravotní pojistné", zalohy="zálohy na daň", srazky="srážková daň",
+                  sporeni="příspěvky na spoření")
 INSURER = dict(vzp="VZP", vozp="VoZP", cpzp="ČPZP", ozp="OZP", zpskoda="ZP Škoda", zpmv="ZP MV ČR", rbp="RBP")
 
 
@@ -94,6 +95,8 @@ def remittances(key, report, detail=False):
             parts = [line]
             if "zaFirmu" in p:
                 parts.append(f"za firmu {money(p['zaFirmu'])}, ze mzdy {money(p['zeMzdy'])}")
+            if "zamestnanci" in p:
+                parts.append(", ".join(f"{who} {money(amount)}" for who, amount in p["zamestnanci"].items()))
             if p.get("bonusy") or p.get("prevedenyBonus"):
                 parts.append(f"sraženo {money(p['srazeno'])}, bonusy {money(p['bonusy'])}, "
                              f"převedený bonus {money(p['prevedenyBonus'])}")
@@ -166,7 +169,9 @@ def transfers(row, detail=False):
             for m in firm["mzdoveMesice"]:
                 staff = ", ".join(f"{who} {money(amount)}" for who, amount in m["mzdy"].items())
                 yield (f"{key} · {m['mesic']}. měsíc · {staff} · sociální firmy {money(m['socialniFirmy'])} · "
-                       f"zdravotní firmy {money(m['zdravotniFirmy'])} · náklad {money(m['naklad'])}")
+                       f"zdravotní firmy {money(m['zdravotniFirmy'])} · "
+                       + (f"příspěvky na spoření {money(m['prispevkyNaSporeni'])} · " if "prispevkyNaSporeni" in m else "")
+                       + f"náklad {money(m['naklad'])}")
         yield from employer_lines(key, firm, detail)
     for key, info in {**row["osoby"], **row["firmy"]}.items():
         if info.get("dph") is not None:

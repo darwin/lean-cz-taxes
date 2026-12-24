@@ -206,7 +206,8 @@ def carry(previous, data, entry, pending, annotations):
             prev = dict(rok=source["rok"], vstup=doc["vstup"], vysledek=dict(doc, odhad=source.get("odhad")),
                         lhutaPriznani=previous["lhutaPriznani"])
             carried, warnings, later[key] = years.carry(prev, target, year, entry["mesicPrehledu"], pending.get(key, []),
-                                                        entry["lhutaPriznani"], employer=key in employed)
+                                                        entry["lhutaPriznani"], employer=key in employed,
+                                                        payers={number: firm for firm, number in old.get("platci", {}).items()})
             notes.extend(f"{key} – {w}" for w in warnings)
             for item in carried:
                 record(item["pole"], item["hodnota"], item["zdroj"], origin=item["puvod"])

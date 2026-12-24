@@ -372,7 +372,7 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 - Sociální maximum sledujeme po plátcích. Ze součtu sražených základů určujeme prostor pro OSVČ
   a přeplatek zaměstnance, který vyžaduje žádost s potvrzeními
   ([postup ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad)).
-  Počítáme standardní sazby bez rizikové práce. Roční částku `zamestnani` nerozepisujeme.
+  Roční částku `zamestnani` nerozepisujeme.
   Zkrácený zápis `dpp` počítá pojistné ze skutečného základu, bez samostatného předpisu minima.
 - [Slevy na sociálním pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném) podle § 7a až § 7g zákona č. 589/1992 Sb. počítáme jen z podrobného rozpisu `prace` a
   z mezd v propojeném plánu. `mzdyPoMesicich`, `dpp`, příkaz `sro` ani `dppo` slevy nenesou.
@@ -390,6 +390,28 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 - Slevu, kterou důchodce neuplatnil včas, vrací ČSSZ na žádost. Tento přeplatek nepočítáme. Přeplatek nad ročním maximem
   u více plátců odmítneme, pokud některý z nich odečetl slevu zaměstnance, protože zákon neurčuje, ze kterého základu se
   vrací.
+- [Vyšší sazbu za náročnou práci a povinný příspěvek na spoření](vstup/prijmy.md#riziková-práce-a-příspěvek-na-spoření) počítáme jen z podrobného rozpisu `prace` a z mezd v
+  propojeném plánu. Zkrácené zápisy, příkaz `sro` ani `dppo` je nenesou.
+  - **activity.category** · Zařazení do čtvrté kategorie (§ 37d odst. 2 zákona č. 155/1995 Sb.) a činnost záchranáře
+    nebo podnikového hasiče dokládá uživatel. Na jeden vztah a měsíc připadá jedna taková činnost.
+  - **activity.blank** · Měsíc bez údaje `narocnaPrace` znamená, že šlo jen o jinou práci.
+  - **activity.previous** · V měsíci bez odpracované hodiny přebíráme poměr z předchozího měsíce i za roky 2023 a 2024,
+    pro které to zákon ještě neurčoval.
+  - **activity.rounding** · Základy se pro každou sazbu sčítají za všechny zaměstnance a pojistné se u každé sazby
+    zaokrouhluje zvlášť. Tak postupuje [tiskopis Přehled o výši pojistného](https://eportal.cssz.cz/documents/20122/35802/PVPOJ_2025.pdf).
+  - **activity.maximum** · Dosáhne-li zaměstnanec s více vztahy u plátce ročního maxima, omezí se vztahy v pořadí
+    zadání.
+  - **savings.category** · Zařazení práce do třetí kategorie pro vibrace, chlad, teplo nebo celkovou fyzickou zátěž
+    dokládá uživatel. Jiné faktory, například hluk, příspěvek nezakládají.
+  - **savings.majority** · „Převážnou část“ směny čteme podle MPSV jako víc než polovinu.
+  - **savings.employer** · Směny i základy z více vztahů u téhož zaměstnavatele sčítáme ([otázka 23](otazky.md#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele)).
+  - **savings.maximum** · Příspěvek vychází ze základu před ročním maximem. Shodně to vykládají MPSV a Ministerstvo
+    financí.
+  - **savings.due** · Lhůta je poslední den následujícího měsíce. Posun na pracovní den zákon č. 324/2025 Sb.
+    neupravuje.
+  - **savings.payment** · Zaměstnavatel zaplatí v měsíci splatnosti a příspěvek nad limitem 50 000 Kč vstoupí do základů
+    téhož měsíce. Nákladem je v měsíci, za který náleží. Dřívější ani pozdní platbu nepočítáme.
+  - Informační povinnosti, potvrzení, evidenci směn ani sankce nekontrolujeme.
 
 ## Zdravotní pojistné OBZP
 
@@ -802,7 +824,7 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   Oprávnění rodičů, pořadí dětí, příjem manžela a splnění podmínek slevy dokládá uživatel.
   Úroky při více smlouvách omezujeme společně. Pořadí čerpání volí uživatel, zbytek při dělení
   na celé Kč neuplatníme. Při stěhování nelze v obou domácnostech zároveň rozdělit úroky téže osobě.
-- **salary.employer** · Běžné pracovní poměry mají jednu sazbu zaměstnavatele.
+- **salary.employer** · Bez údaje `narocnaPrace` platí běžná sazba zaměstnavatele.
   Odměnu jednatele plán nepočítá. Firma pojistné uhradí včas, její základ tak sníží celý náklad mezd.
   Sociální pojistné se počítá z úhrnu základů zaměstnanců uvedených v plánu za měsíc a firmu.
   U dalších zaměstnanců v účetnictví může samostatné zaokrouhlení změnit náklad.

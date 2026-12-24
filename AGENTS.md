@@ -24,10 +24,10 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   [rozhodnutí 0022](doc/rozhodnuti/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `model/CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
-  Sb., `SocialniPojistne` = 589/1992 Sb., `UrazovePojisteni` = 125/1993 Sb.) a pod ním téma, například `Zdp/Dpfo`,
-  `Dph/Tuzemsko` nebo `ZdravotniPojistne/Osvc`. Všechna témata uvádí [přehled CzLaw](model/CzLaw/README.md). Jmenný prostor kopíruje cestu od
-  `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v `model/CzLaw/`. Názvy modulů UpperCamelCase
-  podle konvence Leanu.
+  Sb., `SocialniPojistne` = 589/1992 Sb., `UrazovePojisteni` = 125/1993 Sb., `SporeniNaStari` = 324/2025 Sb.) a pod ním
+  téma, například `Zdp/Dpfo`, `Dph/Tuzemsko` nebo `ZdravotniPojistne/Osvc`. Všechna témata uvádí [přehled CzLaw](model/CzLaw/README.md). Jmenný
+  prostor kopíruje cestu od `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v `model/CzLaw/`.
+  Názvy modulů UpperCamelCase podle konvence Leanu.
 - **Spustitelné výklady** patří do [`model/CzViews/`](model/CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
   projektu, nemají vlastní `law_rule` ani citace předpisu. V `CzTax` se vybraný výklad použije před
   korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle
@@ -118,6 +118,7 @@ Scope je oblast repa, ne typ změny.
   | `zdravotni` | témata v `model/CzLaw/ZdravotniPojistne/` (OSVČ, zaměstnanci a OBZP) |
   | `socialni` | témata v `model/CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
   | `urazove` | úrazové pojištění zaměstnavatele v `model/CzLaw/UrazovePojisteni/` |
+  | `sporeni` | povinný příspěvek zaměstnavatele v `model/CzLaw/SporeniNaStari/` |
   | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` a zdaňovací období doplněná napříč předpisy |
   | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, jejich doklady a ověření |
   | `cli` | uživatelské rozhraní příkazů `berne` a `berne-model`, vstup, diagnostika a výstup |

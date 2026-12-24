@@ -86,6 +86,7 @@ check: check-docs
     python3 -I tests/test_cli.py
     python3 -BEs tests/test_settlement.py
     python3 -BEs tests/test_premium_discounts.py
+    python3 -BEs tests/test_hazardous_work.py
     python3 -BEs tests/test_remittances.py
     python3 -BEs tests/test_accident_insurance.py
     python3 -BEs tests/test_business.py

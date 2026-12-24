@@ -57,13 +57,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 24 | 155 | 1281 | 1112 | 37 | 4 |
-| úřední příklad | 22 | 194 | 474 | 415 | 1 | 17 |
+| úřední příklad | 23 | 201 | 490 | 431 | 1 | 20 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 22 | 61 | 398 | 384 | 24 | 7 |
-| **celkem** | **73** | **427** | **2219** | **1975** | **63** | **36** |
+| **celkem** | **74** | **434** | **2235** | **1991** | **63** | **39** |
 
-Z 555 deklarací s oporou pravidla se varianty vnějších případů dotknou 422.
-Z 185 druhů řádků tabulky porovnávají případy 114.
+Z 587 deklarací s oporou pravidla se varianty vnějších případů dotknou 437.
+Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -129,6 +129,7 @@ Z 185 druhů řádků tabulky porovnávají případy 114.
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 9 | 40 | 1 | [kdp-zkousky-2025-podzim.json](../validation/priklady/kdp-zkousky-2025-podzim.json) |
 | [Kooperativa, převodník kódů OKEČ a CZ-NACE se sazbami zákonného pojištění](https://www.koop.cz/file/edee/2026/03/OkecPrevodnikPDF.pdf) | výuka | `propojene` | 1 | 137 | 5 | [koop-sazby-okec.json](../validation/priklady/koop-sazby-okec.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../validation/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
+| [MPSV, otázky a odpovědi k povinnému příspěvku na produkty spoření na stáří](https://www.mpsv.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf) | úřední příklad | `propojene` | 7 | 16 | 0 | [mpsv-prispevek-na-sporeni.json](../validation/priklady/mpsv-prispevek-na-sporeni.json) |
 | [Podvojné účetnictví v praxi, oddíly 10.3 a 10.4, výplata celého zisku majiteli](https://pfinvize.cz/edu/ucetnictvi#:~:text=Z%201%20000%20000%20K%C4%8D%20zisku) | výuka | `sro` | 1 | 5 | 0 | [pfinvize-zisk.json](../validation/priklady/pfinvize-zisk.json) |
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../validation/priklady/podnikmag-fond.json) |
 | [Portál POHODA, přijetí služeb ze zahraničí z pohledu DPH (22. 5. 2020), příklad neplátce s reklamou od irské společnosti](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/prijeti-sluzeb-ze-zahranici-z-pohledu-dph/) | výuka | `dph` | 1 | 4 | 0 | [pohoda-dph-sluzby-2020.json](../validation/priklady/pohoda-dph-sluzby-2020.json) |

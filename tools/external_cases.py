@@ -38,6 +38,7 @@ DEADLINES = "CzLaw.DanovyRad.Deadlines."
 # Deklarace, o ktere se opiraji prikazy bez dokladu. Rocni vypocet je uvadi v dokladu sam.
 COMPANY = "CzLaw.Zdp.Dppo."
 ACCIDENT = "CzLaw.UrazovePojisteni.Zamestnavatel."
+SAVINGS = [(receipt.RULES[group][0], receipt.RULES[group][1]) for group in ("savings", "savings-payment")]
 DISTRIBUTION = "corporateRate corporateRounding corporateBase corporateTax dividendRate dividendWithholding"
 COMMAND_RULES = {
     "propojene": [],
@@ -245,6 +246,8 @@ def output_lookup(command, output, declared=None):
                 declared.update(names([(ACCIDENT, "payment")]))
                 if selector.endswith(".castka"):
                     declared.update(names([(ACCIDENT, "premium minimumPremium")]))
+            if declared is not None and selector.endswith((".prispevkyNaSporeni", ".zaRok.sporeni")):
+                declared.update(names(SAVINGS))
         # Lhuta i sazba nesou vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
         parent = path_value(data, selector.rpartition(".")[0]) if "." in selector else data
         if declared is not None and isinstance(parent, dict):

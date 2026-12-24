@@ -70,7 +70,25 @@ def inherited(variant, source_year):
         # Chybny typ skupiny ponechame rocni kontrole s cestou k poli.
         if isinstance(parent, dict):
             parent.pop(path[-1], None)
+    for claim in savings_claims(result.get("prace")):
+        claim.pop("zaProsinec", None)
     return result
+
+
+def savings_claims(parent):
+    # Chybny typ ponechame rocni kontrole.
+    claims = parent.get("prispevekNaSporeni") if isinstance(parent, dict) else None
+    return [claim for claim in claims if isinstance(claim, dict)] if isinstance(claims, list) else []
+
+
+def december_savings(previous, claims, payers=None):
+    """§ 3 odst. 3 zakona c. 324/2025 Sb.: prispevek za prosinec se plati v lednu a cerpa az letosni limit osvobozeni."""
+    for slip in (previous.get("prace") or {}).get("vyplaty", []):
+        value = slip.get("prispevekNaSporeni", {}).get("castka")
+        if slip["mesic"] != 12 or not value:
+            continue
+        payer = slip["platce"] if payers is None else payers[slip["platce"]]
+        yield value, payer, next((claim for claim in claims if claim.get("platce") == payer), None)
 
 
 def read_years(data, notes=None, *, comparing=False):
@@ -142,7 +160,7 @@ def losses(rows):
             for year, _, remaining, used in prior_losses(rows)]
 
 
-def carry(previous, variant, year, month, pending, term, *, employer=False):
+def carry(previous, variant, year, month, pending, term, *, employer=False, payers=None):
     """Doplni do varianty hodnoty z predchoziho roku. Vraci seznam prenosu a poznamky, co prenest neslo."""
     carried, notes = [], []
     source, rows, payments = previous["rok"], previous["vysledek"]["radky"], previous["vysledek"]["platby"]
@@ -199,6 +217,19 @@ def carry(previous, variant, year, month, pending, term, *, employer=False):
             variant.setdefault("platbyDane", {"srazeneZalohy": 0})["ostatniDanoveZalohy"] = total
             for origin, value, due in advances:
                 record("platbyDane.ostatniDanoveZalohy", value, origin, f"zaloha § 38a splatna v mesici {due}")
+
+    # V propojenem planu patri uplatneni prava primo osobe a platce je ID firmy.
+    linked = payers is not None
+    prefix = "" if linked else "prace."
+    for value, payer, claim in december_savings(previous["vysledek"], savings_claims(variant if linked else variant.get("prace")), payers):
+        if claim is None:
+            notes.append(f"povinný příspěvek na spoření za prosinec {source} ({value} Kč) nepřenesen: "
+                         f"{prefix}prispevekNaSporeni nemá v roce {year} plátce {payer}")
+        elif "zaProsinec" in claim:
+            notes.append(f"{prefix}prispevekNaSporeni.zaProsinec plátce {payer} je zadán ručně, příspěvek z roku {source} se nepřenáší")
+        else:
+            claim["zaProsinec"] = value
+            record(f"{prefix}prispevekNaSporeni.zaProsinec", value, source, "příspěvek na spoření za prosinec")
 
     # Prehledy za predchozi rok urcuji zalohy obou pojistnych od mesice po podani.
     business = "osvc" in variant and "pausalniRezim" not in variant

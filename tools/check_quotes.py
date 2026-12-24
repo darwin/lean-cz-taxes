@@ -21,8 +21,8 @@ from source_batch import act_versions, manifest, version_dates
 # Cisla paragrafu, odstavcu a roku se tak za hodnotu nepocitaji.
 INTEGER = r"(?:\d{1,3}(?: \d{3})+|\d+)"
 STATED = re.compile(rf"(?<![\d,])(?:[-−+] ?)?{INTEGER}(?:,\d+|(?= ?(?:Kč|%|násob)))|(?<=[^\W\d] \| )\d+(?= \d|$)")
-# Pocet hodin plati, jen kdyz uryvek jinou hodnotu nema. Doprovazi totiz i castky, treba minimalni mzdu za 40 hodin tydne.
-HOURS = re.compile(rf"(?<![\d,]){INTEGER}(?= hodin)")
+# Pocet hodin nebo smen plati, jen kdyz uryvek jinou hodnotu nema. Doprovazi totiz i castky, treba minimalni mzdu za 40 hodin tydne.
+HOURS = re.compile(rf"(?<![\d,]){INTEGER}(?= (?:hodin|směn))")
 # Nasobky a dily, ktere predpis pise slovem.
 WORDS = {"jedna desetina": 10, "pětisetkorunu": 500, "celé tisíce kč": 1000, "třetin": 3, "šestinásob": 6, "dvanáctin": 12, "třicetišestinásob": 36, "čtyřicetiosminásob": 48}
 SPELLED = re.compile(r"\b(?:" + "|".join(WORDS) + ")", re.IGNORECASE)

@@ -2,6 +2,15 @@
 
 ## 24. prosince 2026
 
+### Riziková práce a příspěvek na spoření
+
+- Rozpis `prace` přijme v `narocnaPrace` práci záchranáře, podnikového hasiče a práci ve čtvrté kategorii. Základ
+  rozdělí podle odpracovaných hodin a použije vyšší sazbu zaměstnavatele platnou v daném roce.
+- Z `rizikoveSmeny` a `prispevekNaSporeni` spočítá povinný příspěvek zaměstnavatele na penzijní spoření, jeho splatnost
+  a dopad na daň po překročení 50 000 Kč. Propojený plán ho zahrne do nákladu firmy a do `mzdoveOdvody`, řada let
+  přenese prosincovou platbu. Dosavadní scénáře počítají totéž. [Riziková práce](doc/vstup/prijmy.md#riziková-práce-a-příspěvek-na-spoření)
+- Příkaz `terminy` vrací v `mzdoveOdvody.sporeni` splatnost příspěvku za každý měsíc.
+
 ### Úrazové pojištění zaměstnanců
 
 - Firma v propojeném plánu může zadat `urazovePojisteni` s kódem převažující činnosti nebo přímo sazbou. Výstup rozepíše

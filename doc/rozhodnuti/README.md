@@ -55,6 +55,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0041 | 2026-12-23 | [Slevy na sociálním pojistném](0041-2026-12-23-slevy-na-pojistnem.md) |
 | 0042 | 2026-12-23 | [Měsíční odvody zaměstnavatele](0042-2026-12-23-mesicni-odvody-zamestnavatele.md) |
 | 0043 | 2026-12-24 | [Úrazové pojištění zaměstnanců](0043-2026-12-24-urazove-pojisteni.md) |
+| 0044 | 2026-12-24 | [Riziková práce a příspěvek na spoření](0044-2026-12-24-rizikova-prace.md) |
 
 ## Kdy zapsat rozhodnutí
 

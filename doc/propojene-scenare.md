@@ -158,13 +158,15 @@ a `petr.pojistovna.cpzp: 7..12`. [Pekárna](../examples/scenare/odvody.md) má t
 | `zdravotni` | Pojistné zaokrouhlené za každého zaměstnance a sečtené zvlášť pro každou pojišťovnu. | 20. den následujícího měsíce |
 | `zalohy` | Úhrn sražených záloh snížený o vyplacené měsíční bonusy. | 20. den následujícího měsíce |
 | `srazky` | Daň sražená z malých příjmů bez prohlášení (§ 6 odst. 4). Od roku 2027 patří do záloh. | Konec druhého následujícího měsíce |
+| `sporeni` | [Povinný příspěvek na spoření](vstup/prijmy.md#riziková-práce-a-příspěvek-na-spoření) za rizikovou práci od roku 2026, rozepsaný podle zaměstnanců v `zamestnanci`. Příjemcem jsou penzijní společnosti. | Konec následujícího měsíce, bez posunu na pracovní den |
 
 Lhůta, která skončí o víkendu nebo ve svátek, se posune na nejbližší pracovní den. Mzdu podle modelu firma zúčtuje
 a vyplatí v následujícím měsíci. Všechny lhůty roku vrací i příkaz `terminy` v `mzdoveOdvody`.
 
-Pojistné firmy z úhrnu může být nižší než součet částek zaokrouhlených po zaměstnancích. Mzdy 40 001 a 36 001 Kč
-dávají dohromady 18 849 Kč, odděleně 9 921 a 8 929 Kč. `slozky` rozdělí sociální pojistné před slevami na nemocenské,
-důchodové a politiku zaměstnanosti. Co přidalo zaokrouhlení, stojí zvlášť, součet složek proto platbu nikdy nezvýší.
+Pojistné firmy z úhrnu může být nižší než součet částek zaokrouhlených po zaměstnancích. Mzdy 40 001 a 36 001 Kč dávají
+dohromady 18 849 Kč, odděleně 9 921 a 8 929 Kč. `slozky` rozdělí sociální pojistné před slevami na nemocenské, důchodové
+a politiku zaměstnanosti. Platí-li firma i vyšší sazbu, uvedou `zaklady` úhrn pro každou sazbu. Co přidalo zaokrouhlení,
+stojí zvlášť, součet složek proto platbu nikdy nezvýší.
 
 Měsíční záloha počítá jen se základní slevou. S `detiUPlatce = ano` u rodiče uplatní plátce s prohlášením i děti
 z [domácnosti](#kdo-uplatní-klárku). Roční daň ani tok osoby se tím nemění, změní se zálohy a firma může vyplácet
