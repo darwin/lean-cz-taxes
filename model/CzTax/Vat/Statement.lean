@@ -19,9 +19,9 @@ def partCode : Part → String
 /-- Den, podle ktereho zaznam patri do hlaseni. Mesic odpoctu ve ctvrtletnim priznani zna jen zadani. -/
 def statementDay (legal : Bool) (r : Record) : PlainDate := if legal then r.paper.claimed.getD r.date else r.date
 
-/-- Doklad k uprave odpoctu ke dni `today` jeste nedosel. -/
+/-- Doklad k uprave odpoctu ke dni `today` jeste nedosel, nebo ho dodavatel vystavit nemusi. -/
 def awaiting (today : PlainDate) (r : Record) : Bool :=
-  r.paper.interim.isSome && r.paper.received.any (day today < day ·)
+  r.paper.interim.isSome && r.paper.received.all (day today < day ·)
 
 /-- Zaznamy zname ke dni `today`. Puvodni radek prejde pod opravny doklad, ktery ho v hlaseni cely nahrazuje. -/
 def known (today : PlainDate) (rs : List Record) : List Record :=

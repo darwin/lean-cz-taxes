@@ -386,6 +386,7 @@ class CatalogTests(unittest.TestCase):
                 ("zahranicniPlatba", "Linked/International", '".platby." ++ key) data'),
                 ("vyplata", "Linked/Payments", '".platby." ++ key) value'),
                 ("oprava", "Vat/Corrections", "def correctionKeys"), ("nedobytnost", "Vat/BadDebt", "def writeOffKeys"),
+                ("opravaDodavatele", "Vat/Purchases", "def noticeKeys"),
                 ("nahrada", "Vat/BadDebt", 'a.entries "nahrady"'), ("rizeniPohledavky", "Vat/BadDebt", 'a.entries "rizeni"')]:
             with self.subTest(group=group):
                 self.assertEqual(self.keys(group), lean_keys(module, marker))

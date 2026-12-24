@@ -434,12 +434,21 @@ def evaluate(command, cases):
         if command == "dph" and '"neuhrazeno"' in output:
             due = [x for x in data.get("nakupy", []) if "splatnost" in x or "splatky" in x]
             late = any(x["datum"] >= "2027" for x in due)
-            rules = "grace lapse " + ("shortGrace" if late else "longGrace")
-            changed = json.loads(output)["nakupy"]
-            if changed := [e for x in changed for e in x.get("neuhrazeno", {}).get("zmeny", [])]:
-                rules += " changes Part.unpaid share"
-            if any("nejpozdeji" in e for e in changed):
+            rules = "grace lapse " + ("shortGrace" if late else "longGrace") if due else ""
+            changed = [e for x in json.loads(output)["nakupy"] for e in x.get("neuhrazeno", {}).get("zmeny", [])]
+            if changed:
+                rules += " share Withheld.after"
+            supplier = [e for e in changed if "podleDodavatele" in e]
+            if len(supplier) < len(changed):
+                rules += " changes Part.unpaid"
+            if any("nejpozdeji" in e for e in changed if e not in supplier):
                 rules += " restored restoreLimit"
+            if supplier:
+                rules += " applied documentless"
+            if any("nejpozdeji" in e for e in supplier):
+                rules += " increaseLimit" + (" increaseYears" if any(x["datum"] < "2025" for x in data["nakupy"]) else "")
+            if any(step.get("postoupeno") for x in data["nakupy"] for step in x.get("nedobytnost", [])):
+                rules += " assigned"
             declared |= names([("CzLaw.Dph.Pohledavky.", rules)])
         if command == "dph" and '"zmeny"' in output and any("nedobytnost" in x for x in data.get("prodeje", [])):
             declared |= bad_debt_rules([x for x in data["prodeje"] if "nedobytnost" in x])

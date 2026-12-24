@@ -759,6 +759,21 @@ varianta Smlouva z Bez smlouvy
         with self.assertRaisesRegex(ValueError, "pravnickaOsoba"):
             compute(plan)
 
+    def test_unpaid_between_partners(self):
+        """§ 46 odst. 4: opravu dane mezi propojenymi doklady plan odmitne u dodavatele i odberatele."""
+        plan = example("obchod")
+        plan["varianty"].pop()
+        values = plan["varianty"][0]["udaje"]
+        sold, bought = values["atelier"]["dph"]["prodeje"][0], values["dilna"]["dph"]["nakupy"][0]
+        sold.pop("platby"), bought.pop("zaplaceno")
+        sold.update(cisloDokladu="F1", dic="CZ12345678")
+        self.assertEqual(compute(plan)["varianty"][0]["firmy"]["dilna"]["dph"]["nakupy"][0]["zaplaceno"], None)
+        for row, step in ((sold, dict(duvod="insolvence", datum="2026-12-28", doruceno="2026-12-28")), (bought, dict(datum="2026-12-28"))):
+            row["nedobytnost"] = [step]
+            with self.subTest(step=step), self.assertRaisesRegex(ValueError, "mezi propojenými doklady nepočítáme"):
+                compute(plan)
+            del row["nedobytnost"]
+
     def test_reverse_charge(self):
         """Obe strany stavebni zakazky: hodnota u dodavatele, dan u odberatele. Podklady o rezimu musi souhlasit."""
         plan = example("dph-stavba")

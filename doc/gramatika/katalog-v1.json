@@ -1423,6 +1423,18 @@
         "ocekavanoPreneseni": {"typ": "priznak", "priVynechani": "Podle výsledného režimu prodeje.", "popis": "Jen u prodeje s polem preneseni. V den zálohy strany čekaly, že daň přizná odběratel, a záloha se proto nedanila."}
       }
     },
+    "opravaDodavatele": {
+      "zdroj": "model/CzTax/Vat/Purchases.lean",
+      "pole": {
+        "datum": {"typ": "datum", "povinne": true, "popis": "Den, kdy nastala skutečnost, která opravu dodavateli dovoluje nebo ukládá, například právní moc oddlužení nebo vaše další platba."},
+        "zjisteno": {"typ": "datum", "priVynechani": "Stejný den jako datum.", "popis": "Den, kdy jste se o ní dozvěděli nebo dozvědět měli a mohli. Do jeho období patří snížení odpočtu."},
+        "doruceno": {"typ": "datum", "priVynechani": "Povinné, když se odpočet zvyšuje a nejde o opravu bez dokladu.", "popis": "Den, kdy vám přišel opravný doklad. Nejdřív v jeho období lze odpočet zvýšit."},
+        "bezDokladu": {"typ": "priznak", "vychozi": false, "vylucuje": ["doruceno", "cisloDokladu"], "popis": "Dodavatel opravný doklad vystavit nemusel. Jen u odpočtu, na který vznikl nárok od roku 2025."},
+        "cisloDokladu": {"typ": "text", "priVynechani": "Do doručení dokladu platí v kontrolním hlášení interní číslo, potom ho hlášení označí jako chybějící.", "popis": "Číslo opravného daňového dokladu dodavatele."},
+        "neobdrzeno": {"typ": "halere", "priVynechani": "Celý nezaplacený zbytek ceny.", "popis": "Částka včetně daně, kterou dodavatel podle opravy nedostane."},
+        "postoupeno": {"typ": "priznak", "vychozi": false, "popis": "Dodavatel pohledávku postoupil. Odpočet pak zvýší jen to, co zaplatíte novému věřiteli."}
+      }
+    },
     "splatkaDph": {
       "zdroj": "model/CzTax/Vat/Purchases.lean",
       "pole": {
@@ -1464,6 +1476,7 @@
         "dluhKeZruseni": {"typ": "halere", "priVynechani": "Nákup je uhrazený nebo dluh ještě není splatný.", "popis": "Splatná a neuhrazená část ceny včetně daně ke dni zrušení registrace."},
         "splatnost": {"typ": "datum", "priVynechani": "Vrácení odpočtu z nezaplaceného nákupu neposoudíme.", "vylucuje": ["splatky"], "popis": "Den splatnosti celé ceny. Od něj běží lhůta, po které dlužník odpočet vrací."},
         "splatky": {"typ": [{"seznam": "splatkaDph"}, {"mapa": "splatkaDph", "klic": "řádek"}], "vychozi": [], "vylucuje": ["splatnost"], "popis": "Části ceny s různou splatností, například pozastávka. Součet odpovídá ceně včetně daně. V CSV je nelze zapsat."},
+        "nedobytnost": {"typ": [{"seznam": "opravaDodavatele"}, {"mapa": "opravaDodavatele", "klic": "řádek"}], "vychozi": [], "popis": "Opravy daně, které dodavatel provedl nebo smí provést, protože jste nezaplatili. Seřazené podle dne. V CSV je nelze zapsat."},
         "uvedenoDoUzivani": {"typ": "datum", "priVynechani": "Den nákupu.", "vyzaduje": ["majetek"], "popis": "Den, kdy dlouhodobý majetek mohl začít sloužit, u významné opravy den jejího dokončení."},
         "nemovitost": {"typ": "priznak", "vychozi": false, "popis": "Stavba, jednotka, jejich technické zhodnocení nebo pozemek. U majetku je lhůta deset let místo pěti. Bez pole majetek patří jen ke stavbě nebo jednotce na prodej s polem vyuziti."},
         "vyuziti": {"typ": [{"seznam": "vyuzitiMajetku"}, {"mapa": "vyuzitiMajetku", "klic": "řádek"}], "vychozi": [], "popis": "Změny použití po nákupu podle dne. U majetku platí poslední změna i v dalších letech, u zboží má každý řádek vlastní část. V CSV se připojují k dokladu podle jeho ID."},

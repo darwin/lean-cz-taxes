@@ -513,6 +513,43 @@ Pravidlo se netýká nákupů, ze kterých daň přiznáváte sami. Výpočet od
 [portálu POHODA](../validation/priklady/pohoda-dph-nezaplaceny-nakup.json).
 [Co výpočet neposuzuje](hranice-modelu.md#nezaplacené-nákupy)
 
+### Když dodavatel opraví svou daň
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-oddluzeni.md
+```
+
+Dodavatel si smí [svou daň snížit](#nezaplacený-prodej), třeba když vám soud schválí oddlužení nebo prohlásí konkurs. Vy
+pak musíte snížit odpočet, i když lhůta pro zaplacení ještě běží (§ 74b odst. 1). U nákupů do konce roku 2024 je to
+jediný důvod, proč se odpočet kvůli dluhu vrací (§ 74a). [Příklad](../examples/scenare/dph-oddluzeni.md) sleduje
+oddlužení a pozdější výplatu od správce.
+
+Každou opravu zapište jako řádek pole `nedobytnost` u nákupu, seřazené podle dne:
+
+| Pole | Co zapsat |
+| --- | --- |
+| `datum` | Den, kdy důvod nastal, například právní moc oddlužení nebo vaše další platba |
+| `zjisteno` | Den, kdy jste se o něm dozvěděli nebo měli dozvědět, pokud je pozdější |
+| `neobdrzeno` | Částku včetně daně, kterou dodavatel podle opravy nedostane. Bez ní se bere celý nezaplacený zbytek. |
+| `doruceno`, `cisloDokladu` | Den, kdy vám přišel opravný doklad, a jeho číslo |
+| `bezDokladu = ano` | Dodavatel doklad vystavit nemusel. Jen u nákupů od roku 2025. |
+| `postoupeno = ano` | Dodavatel pohledávku prodal a daň proto zase zvýšil |
+
+- **Snížení** patří do období, kdy jste se o důvodu dozvěděli. Na opravný doklad nečeká.
+- **Zvýšení** patří nejdřív do období, kdy vám přišel opravný doklad. Uplatnit ho lze do konce druhého roku po roce,
+  kdy důvod nastal, u nákupů do konce roku 2024 tři roky.
+- **Lhůta a oprava dodavatele se nesčítají.** Stejná část ceny sníží odpočet jen jednou.
+- **Platba** hned obnoví jen odpočet, který jste ztratili kvůli lhůtě. Kolik dalšího vrátí opravný doklad, ukáže
+  `cekaNaDoklad`.
+- **Po prodeji pohledávky** odpočet zvyšují vaše platby novému věřiteli, nejvýš o tolik, o kolik zvýšil daň dodavatel.
+- **V kontrolním hlášení** má oprava řádek v části B.2 s příznakem P. Dokud doklad nemáte, uvede se interní číslo a po
+  doručení vznikne následné hlášení. U zvýšení je dnem den, kdy důvod nastal.
+
+Změny jsou v `neuhrazeno.zmeny` s příznakem `podleDodavatele`. Výpočet odpovídá příkladům
+[Generálního finančního ředitelství](../validation/priklady/gfr-dph-nedobytna-odberatel.json) a
+[pokynů ke kontrolnímu hlášení](../validation/priklady/fs-kontrolni-hlaseni-nedobytna-odberatel.json).
+
 ## Nezaplacený prodej
 
 <!-- overit -->
@@ -1008,6 +1045,8 @@ jediného plátce. Pro porovnání s vlastním rozpisem použijte `--json` a `va
   Porovná se uskutečnění plnění, sazba, základ, daň, uvedené číslo dokladu a jediná plná úhrada nebo dosud nezaplacený
   stav. V [režimu přenesení](#přenesení-daňové-povinnosti) se místo daně porovná druh plnění a použitý režim.
   Vazba slouží ke kontrole. V penězích zůstane jedna platba na každé straně.
+- Propojený doklad nesmí mít opravu daně v poli `nedobytnost`. U spojených a blízkých osob ji zákon zpravidla nedovolí
+  (§ 46 odst. 4).
 - `dph.zauctovani.servis` určuje den výnosu či nákladu, jinak platí den plnění. Volba `dph.zahrnuto = ano`
   potvrzuje zahrnutí částek do účetního výsledku či vstupu živnostníka. Při `ne` model připočte výnosy
   a odečte náklady firmy, u živnosti doplní `osvc.zivnost` a při skutečných výdajích i `skutecneVydaje`.

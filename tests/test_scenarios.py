@@ -1405,6 +1405,25 @@ varianta "B" z "A"
         notices = json.loads(self.cli("over", source, "--json"))["kontrola"]["upozorneni"]
         self.assertEqual([x["pole"] for x in notices if x["id"] == "dph.nedobytnost"], ["dph.prodeje.web.nedobytnost"])
 
+    def test_supplier_correction_from_csv(self):
+        """Nakup z CSV, oprava dodavatele z Markdownu a zvyseni, ktere ceka na opravny doklad."""
+        (self.root / "nakupy.csv").write_text("id;datum;doruceno;zaklad;dan;sazba;ucel;dic;cisloDokladu;splatnost\n"
+                                              "drevo;10.01.2026;10.01.2026;100000;21000;21;plny;CZ12345678;F1;31.01.2026\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.nakupy = csv nakupy.csv\n"
+                            "    dph.nakupy.drevo.uplatneni.leden:\n        obdobi = 31.01.2026\n        castka = 21 000 Kč\n"
+                            "    dph.nakupy.drevo.nedobytnost.konkurs:\n        datum = 20.04.2026\n        zjisteno = 04.05.2026\n"
+                            "    dph.nakupy.drevo.platby.spravce:\n        datum = 15.09.2026\n        castka = 60 500 Kč\n")
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Nákup drevo · 2026-05-04 snížení odpočtu podle opravy dodavatele 21 000 Kč",
+                     "Nákup drevo · až přijde opravný doklad od dodavatele, odpočet se zvýší o 10 500 Kč",
+                     "ř. 34 oprava odpočtu z nezaplacených nákupů 21 000 Kč"):
+            self.assertIn(part, text)
+        paid = "    dph.nakupy.drevo.platby.spravce:\n"
+        source.write_text(source.read_text().replace(
+            paid, "    dph.nakupy.drevo.nedobytnost.vyplata:\n        datum = 15.09.2026\n        doruceno = 02.10.2026\n" + paid))
+        self.assertIn("Nákup drevo · 2026-10-02 zvýšení odpočtu podle opravy dodavatele 10 500 Kč, nejpozději do 2028-12-31",
+                      " ".join(self.cli("dph", source).split()))
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

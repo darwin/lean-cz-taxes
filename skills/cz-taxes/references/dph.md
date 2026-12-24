@@ -65,6 +65,10 @@ U každé faktury s odpočtem se zeptej na splatnost a dny úhrad, i částečn�
 zaplacení a nákup uvede v `bezSplatnosti`. Tento seznam projdi s uživatelem, protože po [lhůtě](../../../doc/dph.md#nezaplacený-nákup) se odpočet vrací. Řekni
 mu den ze `zaplatitDo` a kolik daně by jinak vrátil.
 
+Je-li uživatel v insolvenci, exekuci nebo mu dodavatel poslal opravný doklad kvůli nezaplacené faktuře, zapiš opravu k
+nákupu podle [návodu](../../../doc/dph.md#když-dodavatel-opraví-svou-daň). Odpočet se snižuje už dnem, kdy se o důvodu
+dozvěděl. Částku z `cekaNaDoklad` smí uplatnit až po doručení dalšího opravného dokladu.
+
 U vystavených faktur po splatnosti se zeptej na výzvy, exekuci, insolvenci a na DIČ odběratele. Bez opravy čti
 `moznaOprava` u prodeje. Důvod, dny a opravný doklad zapiš podle [návodu](../../../doc/dph.md#nezaplacený-prodej). Vždy
 ověř, že nejde o spojenou osobu ani nespolehlivého plátce, protože tyto překážky výpočet nezná.

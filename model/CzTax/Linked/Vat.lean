@@ -47,6 +47,11 @@ private def verify (ledgers : List Ledger) (l : Ledger) (id other : String) : Ex
     | .arr #[x] => read x "datum" == paid && read x "castka" == read sale "celkem"
     | _ => false
   if !ok then throw s!"{path}: doložte stejnou jedinou plnou úhradu na obou stranách"
+  -- § 46 odst. 4: u spojenych a blizkych osob ma zakon za to, ze dodavatel o nezaplaceni predem vedel.
+  let changed (v : Json) (key : String) := ((read (read v key) "zmeny").getArr?.toOption.getD #[])
+  if !(changed sale "nedobytnost").isEmpty || (changed purchase "neuhrazeno").any fun x => read x "podleDodavatele" == .bool true then
+    throw (s!"{path}: opravu daně z nezaplaceného prodeje mezi propojenými doklady nepočítáme. U spojených a blízkých osob ji " ++
+      "zákon zpravidla nedovolí (§ 46 odst. 3 písm. c) a odst. 4), u ostatních vazbu vynechte")
 
 def ledgers (p : Plan) (adults : List String) : Except String (List Ledger) := do
   let mut result := []

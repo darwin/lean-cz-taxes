@@ -1,0 +1,165 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, Informace č. j. 86122/19/7100-20116-050485, opravy odpočtu daně u dlužníka podle § 74a",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "40z.srpen": {
+      "nazev": "Srpen, řádek 40, základ",
+      "model": "priznani[7].radky.40.zaklad"
+    },
+    "40.srpen": {
+      "nazev": "Srpen, řádek 40, daň",
+      "model": "priznani[7].radky.40.dan"
+    },
+    "34.srpen": {
+      "nazev": "Srpen, řádek 34",
+      "model": "priznani[7].radky.34.opravaOdpoctu"
+    },
+    "b2z.srpen": {
+      "nazev": "Srpen, kontrolní hlášení B.2, základ",
+      "model": "kontrolniHlaseni[1].casti.B2[0].sazby.1.zaklad"
+    },
+    "b2.srpen": {
+      "nazev": "Srpen, kontrolní hlášení B.2, daň",
+      "model": "kontrolniHlaseni[1].casti.B2[0].sazby.1.dan"
+    },
+    "40z.leden": {
+      "nazev": "Leden, řádek 40, základ",
+      "model": "priznani[0].radky.40.zaklad"
+    },
+    "40.leden": {
+      "nazev": "Leden, řádek 40, daň",
+      "model": "priznani[0].radky.40.dan"
+    },
+    "34.leden": {
+      "nazev": "Leden, řádek 34",
+      "model": "priznani[0].radky.34.opravaOdpoctu"
+    },
+    "b2z.leden": {
+      "nazev": "Leden, kontrolní hlášení B.2, základ",
+      "model": "kontrolniHlaseni[0].casti.B2[0].sazby.1.zaklad"
+    },
+    "b2.leden": {
+      "nazev": "Leden, kontrolní hlášení B.2, daň",
+      "model": "kontrolniHlaseni[0].casti.B2[0].sazby.1.dan"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Snížení odpočtu po schváleném oddlužení",
+      "popis": "Zdroj uvádí pohledávku, částku slíbenou oddlužením, dny právní moci a doručení dokladu, řádky 34 a 40 a část B.2 kontrolního hlášení. Den nákupu a splatnosti jsou zvolené.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Pravidla § 74a se od dubna 2019 do září 2021 nezměnila. Dny jsou posunuté o rok, protože evidence nákupů začíná rokem 2020.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=24",
+      "vstup": {
+        "rok": 2020,
+        "platceOd": "2019-01-01",
+        "nakupy": [
+          {
+            "id": "faktura",
+            "datum": "2020-02-01",
+            "doruceno": "2020-02-01",
+            "sazba": 21,
+            "zaklad": 250000,
+            "dan": 52500,
+            "ucel": "plny",
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "splatnost": "2020-02-29",
+            "uplatneni": [
+              {
+                "obdobi": "2020-02-01",
+                "castka": 52500
+              }
+            ],
+            "nedobytnost": [
+              {
+                "datum": "2020-08-30",
+                "doruceno": "2020-09-29",
+                "cisloDokladu": "2",
+                "neobdrzeno": 205700
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "40z.srpen": -170000,
+        "40.srpen": -35700,
+        "34.srpen": 35700,
+        "b2z.srpen": -170000,
+        "b2.srpen": -35700
+      }
+    },
+    {
+      "nazev": "Zvýšení odpočtu po vyšší úhradě",
+      "popis": "Zdroj uvádí skutečnou úhradu 133 100 Kč, dny zjištění a doručení dokladu, řádky 34 a 40 a část B.2 kontrolního hlášení. Den nákupu a dny úhrad jsou zvolené.",
+      "obdobi": 2023,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_4-12-2019.pdf#page=25",
+      "vstup": {
+        "rok": 2023,
+        "platceOd": "2019-01-01",
+        "nakupy": [
+          {
+            "id": "faktura",
+            "datum": "2020-02-01",
+            "doruceno": "2020-02-01",
+            "sazba": 21,
+            "zaklad": 250000,
+            "dan": 52500,
+            "ucel": "plny",
+            "dic": "CZ12345678",
+            "cisloDokladu": "1",
+            "splatnost": "2020-02-29",
+            "puvodneCtvrtletne": false,
+            "uplatneni": [
+              {
+                "obdobi": "2020-02-01",
+                "castka": 52500,
+                "ctvrtletne": false
+              }
+            ],
+            "platby": [
+              {
+                "datum": "2021-01-10",
+                "castka": 96800
+              },
+              {
+                "datum": "2022-12-08",
+                "castka": 36300
+              }
+            ],
+            "nedobytnost": [
+              {
+                "datum": "2020-08-30",
+                "doruceno": "2020-09-29",
+                "cisloDokladu": "2",
+                "neobdrzeno": 205700
+              },
+              {
+                "datum": "2022-12-08",
+                "doruceno": "2023-01-13",
+                "cisloDokladu": "3",
+                "neobdrzeno": 169400
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "40z.leden": 30000,
+        "40.leden": 6300,
+        "34.leden": -6300,
+        "b2z.leden": 30000,
+        "b2.leden": 6300
+      }
+    }
+  ]
+}

@@ -871,13 +871,6 @@
     {
       "predpis": "235/2004 Sb.",
       "misto": "§ 79 odst. 5",
-      "cil": "§ 74a",
-      "do": "2024-01-01",
-      "duvod": "Opravy po zrušení registrace jsou mimo model."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 79 odst. 5",
       "cil": "§ 77a",
       "od": "2024-01-01",
       "do": "2024-01-01",
@@ -1145,6 +1138,15 @@
       "od": "2024-01-01",
       "do": "2025-01-01",
       "duvod": "Právo dál snížit základ daně měl do roku 2024 vlastní text. Od roku 2025 plyne přímo z odstavce 1, který pravidlo cituje také."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 74a odst. 5",
+      "cil": "§ 74b odst. 8",
+      "deklarace": "CzLaw.Dph.Pohledavky.increaseYears",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Tři roky platily do konce roku 2024. Lhůtu do konce druhého roku od roku 2025 počítá increaseLimit, který cituje obě znění."
     }
   ],
   "zmenene": [

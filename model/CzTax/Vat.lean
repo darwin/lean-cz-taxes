@@ -166,7 +166,7 @@ def compute (data : Json) : Except String Json := do
   assigned year (identified ++ regular) movements
   let k ← reduction a year who records purchases
   let aligned := (purchases.map (·.alignment k.final)).sum
-  let overdue := purchases.filterMap fun p => p.overdue schedule k (p.discounts changes)
+  let overdue := (← purchases.mapM fun p => p.overdue schedule k (p.discounts changes)).filterMap id
   for x in overdue do
     if x.touched then
       if changes.any fun c => c.original == x.id && (c.error || c.delta.gross > 0) then

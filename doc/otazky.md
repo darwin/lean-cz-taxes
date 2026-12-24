@@ -38,6 +38,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [25. Vrácený odpočet a daň z příjmů](#25-vrácený-odpočet-z-nezaplacené-faktury-v-dani-z-příjmů) | Otevřeno | Model náklady nemění. Rozdíl nastane u dluhu, který trvá přes konec roku. |
 | [26. Faktura před dodáním zboží z EU](#26-faktura-vystavená-před-dodáním-zboží-z-eu--22-a--25) | Otevřeno | Model přizná zboží už k předčasné faktuře. Jiné čtení posune daň i odpočet na dobu po dodání, výši nemění. |
 | [27. Malá pohledávka po částečné úhradě](#27-limit-malé-pohledávky-po-částečné-úhradě--46) | Otevřeno | Model porovnává s limitem nezaplacený zbytek. Jiné čtení by opravu po dvou výzvách u větší faktury nedovolilo. |
+| [28. Platba po snížení z obou důvodů](#28-platba-po-snížení-odpočtu-z-obou-důvodů--74b) | Otevřeno | Model platbou obnoví nejdřív odpočet vrácený kvůli lhůtě. Jiné čtení by část zvýšení odložilo do doručení opravného dokladu. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -608,3 +609,16 @@ Po dvou výzvách lze daň opravit jen u pohledávky, která nepřesahuje limit 
 2. Rozhoduje cena celé faktury. Limit má vybrat malé obchody a jejich velikost pozdější úhrada nemění.
 
 Model používá první čtení a stejně počítá i roční souhrn. Úřední zdroj k částečně zaplacené faktuře jsme nenašli.
+
+## 28. Platba po snížení odpočtu z obou důvodů (§ 74b)
+
+Odběratel snížil odpočet nejdřív podle opravy dodavatele a po uplynutí lhůty i z nezaplaceného zbytku. Potom část dluhu
+zaplatí. Odpočet z části vrácené kvůli lhůtě smí zvýšit hned
+([§ 74b odst. 4](../sources/esbirka/sb-2004-235/2026-01-01.md#-74b)), z části vrácené podle dodavatele až po doručení opravného dokladu (odst. 2).
+Které části platba patří?
+
+1. Nejdřív části vrácené kvůli lhůtě. Dodavatel při odhadu počítal, že právě tuto část dostane.
+2. Oběma částem poměrně. Zákon pořadí neurčuje a jen ukládá přihlédnout k předchozím opravám (odst. 6).
+
+Model používá první čtení. Po doručení opravného dokladu dají obě stejný odpočet, liší se jen období. Úřední zdroj k
+tomuto souběhu jsme nenašli.

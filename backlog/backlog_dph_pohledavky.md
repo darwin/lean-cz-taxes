@@ -1,9 +1,9 @@
-# [backlog_dph_pohledavky] Oprava odpočtu u odběratele po opravě daně dodavatelem
+# [backlog_dph_pohledavky] Oprava daně z nezaplaceného prodeje po zrušení registrace
 
-Evidence počítá [opravu daně z nezaplaceného prodeje](../doc/dph.md#nezaplacený-prodej) u dodavatele i [odpočet vrácený po lhůtě](../doc/dph.md#nezaplacený-nákup) u odběratele. Zbývají
-návaznosti mezi nimi podle [§ 74b](../sources/esbirka/sb-2004-235/2026-01-01.md#-74b) a [§ 46fa](../sources/esbirka/sb-2004-235/2026-01-01.md#-46fa).
+Evidence počítá [opravu daně u dodavatele](../doc/dph.md#nezaplacený-prodej) i [odpočet odběratele](../doc/dph.md#když-dodavatel-opraví-svou-daň), jen dokud je
+oprávněná osoba plátcem. Po zrušení registrace ji dnes odmítne.
 
-- U odběratele doplnit snížení odpočtu, které navazuje na opravu u dodavatele (§ 74b odst. 1 a 2). Uchovat, kolik už
-  bylo vráceno po lhůtě.
-- Spočítat opravu dodavatele, který mezitím přestal být plátcem (§ 46fa).
-- V propojeném plánu sdílet jednu opravu mezi oběma firmami a hlídat překážky u spojených osob (§ 46 odst. 4).
+- Spočítat opravu dodavatele, který mezitím přestal být plátcem, podle [§ 46fa](../sources/esbirka/sb-2004-235/2026-01-01.md#-46fa). Patří do dodatečného přiznání za
+  poslední období registrace a podává se do konce měsíce po měsíci opravy, spolu s kontrolním hlášením.
+- Doplnit totéž pro opravu odpočtu bývalého plátce po změně ceny podle [§ 74a](../sources/esbirka/sb-2004-235/2026-01-01.md#-74a), včetně vlivu na odpočet snížený při
+  zrušení registrace.

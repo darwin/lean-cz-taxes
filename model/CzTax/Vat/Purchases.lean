@@ -92,6 +92,21 @@ structure Levelled where
   /-- Proc vyrovnani nevzniklo. -/
   reason : Option String
 
+/-- Oprava dane u dodavatele podle § 46 az 46d, jak se o ni dozvedel odberatel. -/
+structure Notice where
+  path : String
+  /-- Den rozhodne skutecnosti a den, kdy se o ni odberatel dozvedel nebo dozvedet mel. -/
+  fact : PlainDate
+  known : PlainDate
+  delivered : Option PlainDate
+  /-- Dodavatel opravny doklad vystavit nemusel. -/
+  bare : Bool
+  number : Option String
+  /-- Cast ceny vcetne dane, kterou dodavatel nedostane. Bez ni cely nezaplaceny zbytek. -/
+  lost : Option Rat
+  /-- Dodavatel pohledavku postoupil. -/
+  assigned : Bool
+
 structure Purchase where
   id : String
   date : PlainDate
@@ -142,6 +157,7 @@ structure Purchase where
   inputTax : Rat := 0
   /-- Cena vcetne dane podle splatnosti. -/
   parts : List Pohledavky.Part := []
+  notices : List Notice := []
 
 /-- Koeficient, kterym platce nakup kratil naposledy pred letosnim dorovnanim. Loni pouzity vyporadaci koeficient je letos
 zalohovy, starsi musi uvest vstup.
@@ -259,8 +275,11 @@ def closingKeys := ["zbyvaKeZruseni", "vUzivani", "dluhKeZruseni"]
 /-- Splatnost ceny, od ktere bezi lhuta pro snizeni odpoctu. -/
 def dueKeys := ["splatnost", "splatky"]
 
+/-- Oprava dane z nezaplaceneho prodeje u dodavatele. -/
+def noticeKeys := ["datum", "zjisteno", "doruceno", "bezDokladu", "cisloDokladu", "neobdrzeno", "postoupeno"]
+
 def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel",
-  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ assetKeys ++ openingKeys ++ closingKeys ++ dueKeys ++ crossKeys ++ reverseKeys ++ arrivalKeys
+  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce", "nedobytnost"] ++ useKeys ++ carKeys ++ assetKeys ++ openingKeys ++ closingKeys ++ dueKeys ++ crossKeys ++ reverseKeys ++ arrivalKeys
 
 /-- Nakup, u ktereho dan nepriznava dodavatel, pred tim, nez vime, kdo ji priznava za prijemce. -/
 structure Incoming where
@@ -683,6 +702,27 @@ private def purchaseJson (p : Purchase) (purpose status : String) (issued doc pa
     ("zaplaceno", dateJson paid)] ++ (if p.assessed.isSome || paid.isSome || p.payments.isEmpty then [] else [paymentsJson p.payments]) ++ [("uplatneni", toJson ((p.entries.filter fun r => r.input && r.scope != .revision).map recordJson))] ++
     identityJson p.number p.partner
 
+/-- § 74b odst. 1 a 2: rozhodne skutecnosti v poradi dnu. Castky porovna s uhradami az `Purchase.overdue`. -/
+private def noticesOf (a : InputObj) (d arisen : PlainDate) : Except String (List Notice) := do
+  let rows ← (← a.entries "nedobytnost" noticeKeys).mapM fun x => do
+    let fact ← requiredDate x "datum"
+    let known := (← optionalDate x "zjisteno").getD fact
+    let delivered ← optionalDate x "doruceno"
+    let bare ← flag x "bezDokladu"
+    if bare then
+      forbid x ["doruceno", "cisloDokladu"] "s polem bezDokladu opravný doklad nevzniká"
+      if !Pohledavky.documentless arisen then
+        throw s!"{x.path}.bezDokladu: opravu bez dokladu dovoluje zákon až u odpočtu, na který vznikl nárok od roku 2025"
+    if day fact < day d || day known < day fact || delivered.any (day · < day fact) || fact.year.toInt > 2027 then
+      throw s!"{x.path}: nesouhlasí pořadí dnů. Po dni nákupu následuje datum, po něm zjisteno a doruceno. Počítáme do konce roku 2027"
+    return ({ path := x.path, fact, known, delivered, bare, number := ← documentNumber x
+              lost := ← if given x "neobdrzeno" then some <$> requiredMoney x "neobdrzeno" else pure none
+              assigned := ← flag x "postoupeno" } : Notice)
+  if (rows.zip (rows.drop 1)).any fun (x, y) => day y.fact < day x.fact then
+    throw s!"{a.path}.nedobytnost: řádky seřaďte podle dne"
+  if !rows.isEmpty then forbid a ["dluhKeZruseni"] "dluh u nákupu s polem nedobytnost spočítáme ze splatnosti a plateb"
+  return rows
+
 /-- Kdyz se preneseni nepouzije, ma dan na dokladu platce a nema ji neplatce. -/
 private def supplierTax (a : InputObj) (d : PlainDate) (amount : Amount) (use : Use) (r : Reverse) : Except String Unit := do
   if r.partner && amount.tax == 0 && amount.base > 0 then
@@ -722,13 +762,14 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let paidBy ← payments a amount.gross
   let parts ← dueParts a amount.gross
   let arisen := later d (start.getD d)
+  let notices ← noticesOf a d arisen
   -- Narok noveho platce posuzujeme ke dni registrace.
   if let some o := ← openingOf r start a d doc ready use capital amount.base (limited (entitlement start (start.getD d) use.deductible computed tax)) then
     let year := o.start.year.toInt
     let result : Purchase := {
       id, date := d, rate := n, amount, entitlement := o.tax, used := o.tax, capital, number, partner, paper
       payments := paidBy, details := .null, under := transfer.bind (·.under d), reduced := use.reduced
-      arisen := some arisen, inputTax := o.whole, parts
+      arisen := some arisen, inputTax := o.whole, parts, notices
       revised := if year == r.year then o.tax else 0
       entries := if o.tax == 0 then [] else [{
         date := o.start, rate := n, amount := ⟨0, o.tax⟩, source := "registrace", id, input := true, scope := .revision
@@ -775,7 +816,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let revised ← revision r a use capital claims (claimed == approved) [whole]
   let result : Purchase := {
     id, date := d, rate := n, amount, entitlement := approved, used := claimed, capital
-    payments := paidBy, details := .null, number, partner, paper, arisen := some arisen, inputTax := whole.tax, parts
+    payments := paidBy, details := .null, number, partner, paper, arisen := some arisen, inputTax := whole.tax, parts, notices
     entries := records ++ revised.toList.map (revisionRecord r id n use)
     under := transfer.bind (·.under d), reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
     asset := ← assetOf r start a d use capital (limited (entitlement start d true computed amount.tax)) claimed
@@ -833,6 +874,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   if !(← flag a "majetek") then
     forbid a ["vyuziti"] "vyrovnání u zboží počítáme jen z nákupu, u kterého daň účtoval dodavatel"
   forbid a carKeys "limit u automobilu počítáme jen z nákupu, u kterého daň účtoval dodavatel"
+  forbid a ["nedobytnost"] "daň z tohoto nákupu přiznáváte sami, oprava daně u dodavatele se ho netýká"
   let supply := x.terms.service.date
   let acquired := x.goods.elim supply (·.day)
   let events ← x.terms.events a (if x.taxed then liable who.payer who.start else fun _ => false) yearEnds

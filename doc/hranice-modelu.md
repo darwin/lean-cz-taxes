@@ -743,7 +743,7 @@ Vstupy · [Zboží použité jinak](dph.md#zboží-použité-jinak) · Roky 2020
 
 ### Nezaplacené nákupy
 
-Vstupy · [Nezaplacený nákup](dph.md#nezaplacený-nákup) · Roky 2025 až 2027
+Vstupy · [Nezaplacený nákup](dph.md#nezaplacený-nákup) · Lhůta v letech 2025 až 2027, oprava podle dodavatele od roku 2020
 
 - Tříměsíční lhůtu použijeme u nároku vzniklého od roku 2027, u starších ponecháme šest měsíců.
   [Otázka 24](otazky.md#24-lhůta-pro-zaplacení-u-nákupů-před-rokem-2027--74b)
@@ -751,8 +751,13 @@ Vstupy · [Nezaplacený nákup](dph.md#nezaplacený-nákup) · Roky 2025 až 202
 - Platby kryjí nejdřív část ceny s nejstarší splatností. Odpočet uplatněný až po lhůtě se u nezaplacené části v témže
   přiznání zase vrátí.
 - Zvýšení po zaplacení počítáme v nejbližším období, i když zákon dává čas do konce druhého roku.
-- Opravu odpočtu, kterou dlužníkovi ukládá oprava daně u věřitele (§ 74b odst. 1 a 2), nepočítáme. Dluhy z obchodů
-  mezi spojenými osobami a v insolvenci proto posuďte zvlášť.
+- Opravu daně u dodavatele přebíráme ze vstupu včetně dne, kdy se o ní odběratel dozvěděl. Zda na ni dodavatel měl
+  nárok a stihl svou lhůtu, neposuzujeme.
+- Když odpočet snížila lhůta i oprava dodavatele, platba obnoví nejdřív část sníženou kvůli lhůtě.
+  [Otázka 28](otazky.md#28-platba-po-snížení-odpočtu-z-obou-důvodů--74b)
+- U odpočtu, na který vznikl nárok do konce roku 2024, používáme dál § 74a. Tříletou lhůtu pro zvýšení počítáme od konce
+  měsíce, protože zdaňovací období dodavatele neznáme.
+- Slevu a vrácené zboží po opravě u dodavatele výpočet odmítne.
 - Dluh spolu se změnou použití nákupu, s opravou chybné sazby nebo se zvýšením ceny výpočet odmítne.
 
 ### Nezaplacené prodeje

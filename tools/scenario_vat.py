@@ -103,9 +103,13 @@ def overdue_lines(vat):
     for entry in vat["nakupy"]:
         for change in entry.get("neuhrazeno", {}).get("zmeny", []):
             amount = f"{display(abs(change['odpocet']))} Kč" + (" před krácením" if change.get("kraceny") else "")
+            supplier = "podleDodavatele" in change
             lines.append(f"Nákup {entry['id']} · {change['datum']} " + (
-                f"zvýšení odpočtu po zaplacení {amount}, nejpozději do {change['nejpozdeji']}" if change["odpocet"] > 0
-                else f"snížení odpočtu kvůli nezaplacené ceně {amount}"))
+                f"zvýšení odpočtu {'podle opravy dodavatele' if supplier else 'po zaplacení'} {amount}, "
+                f"nejpozději do {change['nejpozdeji']}" if change["odpocet"] > 0
+                else f"snížení odpočtu {'podle opravy dodavatele' if supplier else 'kvůli nezaplacené ceně'} {amount}"))
+        if waiting := entry.get("neuhrazeno", {}).get("cekaNaDoklad"):
+            lines.append(f"Nákup {entry['id']} · až přijde opravný doklad od dodavatele, odpočet se zvýší o {display(waiting)} Kč")
     if undated := vat.get("neuhrazeneNakupy", {}).get("bezSplatnosti"):
         lines.append(f"Bez údajů zaplaceno a splatnost nepoznáme, zda se odpočet vrací: {', '.join(undated)}")
     return lines

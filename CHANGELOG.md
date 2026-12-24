@@ -33,6 +33,8 @@
 - Nákup má nová nepovinná pole `splatnost` a `splatky`. Úhrady po částech v `platby` jdou nově zadat i u tuzemské
   faktury.
 - Bez údaje o úhradě a splatnosti se výsledek nemění, výpis ale nákup připomene.
+- Odpočet se sníží i tehdy, když si nezaplacenou daň opraví dodavatel, třeba po schváleném oddlužení. Opravy se
+  zapisují do nového pole nákupu `nedobytnost`. [Jak opravu zapsat](doc/dph.md#když-dodavatel-opraví-svou-daň)
 - Při zrušení registrace se nově počítá i loňská oprava poměrného odpočtu.
 
 ### Úprava odpočtu DPH při změně použití a prodeji majetku
