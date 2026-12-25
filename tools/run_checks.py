@@ -32,6 +32,8 @@ SEPARATE = {"test_report": "just check-report"}
 PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2}
 TOOLS = (("external_cases.py",), ("check_references.py",), ("check_quotes.py",), ("source_manifest.py", "verify"), ("findings.py",))
 LEAN = ("Views.lean", "Proofs.lean")
+# Pomocne programy bezne sestaveni vynechava. Kdyby je linkovalo vic soubeznych kroku zaroven, nektery by nahodne selhal.
+PROGRAMS = ("lawQuotes", "lawReferences")
 
 # Vypise testy sady tak, jak je prijima jeji prikazova radka.
 LISTING = """import importlib, sys, unittest
@@ -130,6 +132,7 @@ def main():
     args = parser.parse_args()
     if args.soubezne < 1:
         parser.error("--soubezne: zadejte aspoň 1")
+    subprocess.run(["lake", "-q", "build", *PROGRAMS], cwd=ROOT / "model", check=True)
     return check(steps(args.rozsah, args.soubezne), args.soubezne)
 
 

@@ -4,6 +4,7 @@
 from contextlib import redirect_stdout
 import io
 import sys
+import tomllib
 import unittest
 
 from fixtures import ROOT, temporary_directory
@@ -46,6 +47,11 @@ class RunChecksTests(unittest.TestCase):
         self.assertLessEqual(run_checks.PARTS.keys() | run_checks.ISOLATED.keys(), files)
         lean = {path.name for path in (ROOT / "tests").glob("*.lean")}
         self.assertEqual(lean, set(run_checks.LEAN))
+
+    def test_programs_are_built_first(self):
+        lakefile = tomllib.loads((ROOT / "model/lakefile.toml").read_text(encoding="utf-8"))
+        programs = {program["name"] for program in lakefile["lean_exe"]}
+        self.assertEqual(set(run_checks.PROGRAMS), programs - set(lakefile["defaultTargets"]))
 
     def test_parts_cover_suite(self):
         name = self.suite()

@@ -15,6 +15,8 @@ a zdržoval každý commit i CI. Většinu času zabíraly čtyři dlouhé sady 
   a [test](../../tests/test_run_checks.py) hlídá, že v seznamu nechybí žádná sada.
 - Kontrola po prvním selhání pokračuje a na konci vypíše všechna.
 - Každý záznam E2E zkoušky má vlastní test, aby se jejich přehrání dalo rozdělit.
+- Pomocné programy v Leanu nástroj sestaví ještě před rozdělením práce. Souběžné linkování téhož programu končilo
+  náhodnou chybou.
 - [CI](../../.github/workflows/check.yml) začíná od posledního sestavení větve `main`. Lake porovná otisky zdrojů
   a přeloží jen změněné moduly a ty, které je importují. Mezipaměť ukládá jen push do `main`.
 - Jednou týdně CI sestaví model od začátku bez mezipaměti.
