@@ -14,6 +14,32 @@
         "duvod": "Nejdelší řada nepracovních dnů má v letech 2020 až 2028 pět dní (24. až 28. prosince 2025). Hledání o den kratší nebo delší najde stejný den."
       }
     ],
+    "CzLaw.Dnv": [
+      {
+        "deklarace": "CzLaw.Dnv.Priznani.dueAfter",
+        "pred": "due.last.toEpochDay.val < filed.last.toEpochDay.val",
+        "po": "due.last.toEpochDay.val ≤ filed.last.toEpochDay.val",
+        "duvod": "Lhůta pro podání i splatnost končí posledním dnem měsíce. Když připadnou na stejný den, jde o tentýž měsíc a obě větve dají stejný termín."
+      },
+      {
+        "deklarace": "CzLaw.Dnv.Priznani.payments",
+        "pred": "due 11 30",
+        "po": "due 11 31",
+        "duvod": "Listopad má třicet dní. Den, který měsíc nemá, se zkrátí na jeho poslední den."
+      },
+      {
+        "deklarace": "CzLaw.Dnv.Vypocet.buildingRelief",
+        "pred": "1 ≤ ratio",
+        "po": "1 < ratio",
+        "duvod": "Při poměru 1 dá výpočet poměrem celou daň, tedy stejnou částku jako druhá větev."
+      },
+      {
+        "deklarace": "CzLaw.Dnv.Vypocet.settle",
+        "pred": "(↑net * CzLaw.Dnv.Vypocet.inflation).ceil",
+        "po": "(↑net * CzLaw.Dnv.Vypocet.inflation).floor",
+        "duvod": "Inflační koeficient je do roku 2027 roven 1. Součin je proto celé číslo a směr zaokrouhlení nic nemění."
+      }
+    ],
     "CzLaw.SporeniNaStari": [],
     "CzLaw.ZdravotniPojistne": [],
     "CzLaw.Zdp.Odpisy": [

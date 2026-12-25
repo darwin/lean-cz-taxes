@@ -75,4 +75,25 @@ theorem inForce_count (event years : Nat) (year : Nat) :
 attribute [law_rule] landLetters buildingLetters landClaimed buildingClaimed landAllows buildingAllows reclaimedFarmYears
   reclaimedForestYears monumentYears heatingYears landYears buildingYears lastYear inForce
 
+/-- § 4 odst. 4 a § 9 odst. 5: duvody, ktere se uplatnuji v priznani. -/
+theorem claimed_letters :
+    String.join (landLetters.filter landClaimed) = "defghjkmpruwy" ∧
+    String.join (buildingLetters.filter buildingClaimed) = "defkmnopruv" := by decide +kernel
+
+/-- § 4 odst. 1 a § 9 odst. 1: duvody, ktere pro druh pozemku, stavbu nebo jednotku pouzit nejde. -/
+theorem excluded_letters :
+    let land (g : Ground) := String.join (landLetters.filter (!landAllows g ·))
+    let building (u : Use) (unit : Bool) := String.join (buildingLetters.filter (!buildingAllows u unit ·))
+    [Ground.farmland, .grassland, .forest].map land = ["sz", "sz", "vz"] ∧
+    [Ground.unusable, .miscellaneous, .otherArea, .buildingPlot].map land = ["msv", "msv", "msvz", "msvz"] ∧
+    [Use.house, .cottage, .garage, .otherUnit].map (building · false) = ["o", "n", "no", "no"] ∧
+    [Use.otherUnit, .garage].map (building · true) = ["dijo", "dijno"] := by decide +kernel
+
+/-- Delka casove omezeneho osvobozeni v letech. Ostatni duvody nekonci. -/
+theorem relief_years :
+    [Ground.farmland, .grassland, .forest].map (landYears · "m") = [some 5, some 5, some 25] ∧
+    (landLetters.filter fun x => (landYears .forest x).isSome) = ["m"] ∧
+    ["p", "r", "a"].map buildingYears = [some 8, some 5, none] ∧
+    [2020, 2021, 2025, 2026].map (inForce · 2020 5) = [false, true, true, false] := by decide +kernel
+
 end CzLaw.Dnv.Osvobozeni
