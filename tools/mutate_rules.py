@@ -60,6 +60,7 @@ def state(entry):
 def measure(modules, declarations=(), parallel=None, samples=40):
     """Vrati zmeny se stavem a vety, ktere nebylo cim zkouset."""
     parts = max(1, parallel or min(6, os.cpu_count() or 2))
+    run_lake("-q", "build", "RuleChanges", check=True)
     with ThreadPoolExecutor(max_workers=parts) as pool:
         rows = [row for part in pool.map(lambda i: run_part(modules, list(declarations), i, parts, samples), range(parts)) for row in part]
     untested = [{"veta": r["veta"], "duvod": r["duvod"]} for r in rows if "duvod" in r]

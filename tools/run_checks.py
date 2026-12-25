@@ -34,7 +34,7 @@ TOOLS = (("external_cases.py",), ("check_references.py",), ("check_provisions.py
          ("source_manifest.py", "verify"), ("findings.py",))
 LEAN = ("Views.lean", "Proofs.lean")
 # Pomocne programy bezne sestaveni vynechava. Kdyby je linkovalo vic soubeznych kroku zaroven, nektery by nahodne selhal.
-PROGRAMS = ("lawQuotes", "lawReferences")
+PROGRAMS = ("lawQuotes", "lawReferences", "RuleChanges")
 
 # Vypise testy sady tak, jak je prijima jeji prikazova radka.
 LISTING = """import importlib, sys, unittest

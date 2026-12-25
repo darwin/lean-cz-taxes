@@ -31,3 +31,7 @@ root = "ExportQuotes"
 [[lean_exe]]
 name = "lawReferences"
 root = "CheckReferences"
+
+# Zaklad nastroju nad zmenenym modelem (tools/*.lean). Bezne sestaveni ho vynechava.
+[[lean_lib]]
+name = "RuleChanges"

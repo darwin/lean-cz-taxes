@@ -50,7 +50,8 @@ class RunChecksTests(unittest.TestCase):
 
     def test_programs_are_built_first(self):
         lakefile = tomllib.loads((ROOT / "model/lakefile.toml").read_text(encoding="utf-8"))
-        programs = {program["name"] for program in lakefile["lean_exe"]}
+        # Knihovna nastroju nad zmenenym modelem neni program, ale plati pro ni totez.
+        programs = {program["name"] for program in lakefile["lean_exe"]} | {"RuleChanges"}
         self.assertEqual(set(run_checks.PROGRAMS), programs - set(lakefile["defaultTargets"]))
 
     def test_parts_cover_suite(self):
