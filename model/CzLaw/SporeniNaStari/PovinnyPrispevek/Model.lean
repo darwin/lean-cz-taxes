@@ -11,7 +11,7 @@ aspon tri smeny rizikove prace ve treti kategorii a o prispevek pozadal. Prispev
 namespace CzLaw.SporeniNaStari.PovinnyPrispevek
 
 open Std.Time (PlainDate)
-open DanovyRad.Deadlines (Deadline dayOf monthDay)
+open DanovyRad.Deadlines (Deadline dayOf monthDay ymd)
 
 /-- § 12: zakon nabyva ucinnosti dnem 1. ledna 2026. -/
 def effective : PlainDate := dayOf 2026 1 1
@@ -95,6 +95,30 @@ theorem ministry_shifts :
 theorem half_shift (length : Rat) (n : Nat) : credited [⟨length, length / 2, n⟩] = 0 := by
   have h : ¬ length < 2 * (length / 2) := by grind
   simp [credited, Shift.eighths, Shift.qualifies, h]
+  decide +kernel
+
+/-- § 4 odst. 1 a § 12: mesice roku 2026, ktere pokryje oznameni z daneho dne. Prvni je mesic nasledujici po dni oznameni.
+Pravo vzniklo 1. ledna 2026, takze lednem povinnost jeste nezacne a oznameni z roku 2025 se nepocita. -/
+theorem covered_months :
+    ([(2025, 12, 31), (2026, 1, 1), (2026, 1, 31), (2026, 2, 1), (2026, 11, 30), (2026, 12, 1)] : List (Int × _ × _)).map
+        (fun (y, m, d) => ((List.range 13).drop 1).filter (Claim.covers ⟨1, dayOf y m d⟩ 2026)) =
+      [[], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [12], []] := by
+  decide +kernel
+
+/-- § 3 odst. 3: prispevek se plati do konce dalsiho mesice, i kdyz jeho posledni den pripadne na vikend. -/
+theorem due_days :
+    [(2026, 2), (2026, 11), (2026, 12), (2027, 1), (2028, 1)].map (fun (y, m) => ymd (dueDay y m).last) =
+      [(2026, 3, 31), (2026, 12, 31), (2027, 1, 31), (2027, 2, 28), (2028, 2, 29)] := by decide +kernel
+
+/-- § 3 odst. 1 a 4: 4 % ze zakladu nahoru na cele koruny. Zaporny zaklad se pocita jako nula. -/
+theorem contribution_rounding : [-100, 0, 1, 25, 26, 40000].map contribution = [0, 0, 1, 1, 2, 1600] := by decide +kernel
+
+/-- Mesic po oznameni, tri smeny a kladny zaklad. Kazda chybejici podminka povinnost vylouci a uvede se zvlast. -/
+theorem obstacle_examples :
+    let january : Claim := ⟨1, dayOf 2026 1 15⟩
+    let month (m count : Nat) (base : Int) := (obstacles january 2026 m [⟨8, 8, count⟩] base, due january 2026 m [⟨8, 8, count⟩] base)
+    [month 2 3 40000, month 2 3 1, month 1 3 40000, month 2 2 40000, month 2 3 0, month 1 2 (-1)] =
+      [([], 1600), ([], 1), ([.notCovered], 0), ([.shifts], 0), ([.noBase], 0), ([.notCovered, .shifts, .noBase], 0)] := by
   decide +kernel
 
 /-- Bez oznameni pred zacatkem mesice povinnost nevznika, at je smen jakkoli mnoho. -/
