@@ -61,6 +61,7 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 Úpravy, které zrychlí nebo zjednoduší výpočet a nástroje beze změny výsledků.
 
 - [Rychlejší hledání nejvýhodnější mzdy](backlog/backlog_tech_hledani_mzdy.md)
+- [Úplné hranice mezi živností a firmou](backlog/backlog_tech_hranice_forem.md)
 
 ## Placené zdroje
 
