@@ -91,13 +91,13 @@ class VatTests(unittest.TestCase):
             lost = correction("o", "storno", learned, puvodni="n", usili=learned, doruceno=learned, protistranaCtvrtletne=False)
             before = dict(obrat2022=[]) if learned.startswith("2023") else {}
             return payer(rok=int(learned[:4]), platceOd="2020-01-01", nakupy=[paid], opravy=[lost], **before)
-        for year, learned in ((2025, "2026-06-10"), (2025, "2027-12-10"), (2020, "2023-02-28")):
+        for year, learned in ((2025, "2026-06-10"), (2025, "2027-12-10"), (2020, "2023-03-01")):
             result = deposit(year, learned)
             fix, = result["opravy"]
             self.assertEqual((fix["zaklad"], fix["dan"], fix["obdobi"]["od"]), (-4000, -840, learned[:8] + "01"))
             self.assertEqual(result["penize"]["tok"], 0)
         with self.assertRaisesRegex(ValueError, "po lhůtě"):
-            deposit(2020, "2023-03-01")
+            deposit(2020, "2023-03-02")
 
     def test_2023_registration(self):
         before = [dict(mesic=2, obrat=1700000)]
@@ -341,11 +341,13 @@ class VatTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "puvodneCtvrtletne"):
             run("2027-01-31")
         self.assertEqual(run("2027-01-31", puvodneCtvrtletne=False)[0]["vystup"], -21)
-        with self.assertRaisesRegex(ValueError, "2027-01-31"):
-            run("2027-02-01", puvodneCtvrtletne=False)
-        self.assertEqual(run("2027-03-31", puvodneCtvrtletne=True)[2]["vystup"], -21)
-        with self.assertRaisesRegex(ValueError, "2027-03-31"):
-            run("2027-04-01", puvodneCtvrtletne=True)
+        # § 33 odst. 1 danoveho radu: tri roky bezi az od dne po konci obdobi.
+        self.assertEqual(run("2027-02-01", puvodneCtvrtletne=False)[1]["vystup"], -21)
+        with self.assertRaisesRegex(ValueError, "2027-02-01"):
+            run("2027-02-02", puvodneCtvrtletne=False)
+        self.assertEqual(run("2027-04-01", puvodneCtvrtletne=True)[3]["vystup"], -21)
+        with self.assertRaisesRegex(ValueError, "2027-04-01"):
+            run("2027-04-02", puvodneCtvrtletne=True)
 
     def test_advances(self):
         payments = [{"datum": "2026-01-09", "castka": 605, "urcite": True},

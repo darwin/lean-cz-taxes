@@ -204,7 +204,8 @@ theorem admissible_examples :
       [true, false, false] := by decide +kernel
 
 /-- § 99a odst. 1 pism. b) a c) a odst. 3: ctvrtleti nema nespolehlivy platce ani skupina. V roce registrace zvolit nejde a
-v dalsim roce jen s vyjimkou spravce dane. Kdo ctvrtleti nechce, podminky neplni. -/
+v dalsim roce jen s vyjimkou spravce dane, zadost o ni plati za oznameni. Kdo ctvrtleti teprve voli, nesmi byt nespolehlivy
+ani v den oznameni. Kdo ctvrtleti nechce, podminky neplni. -/
 theorem admissible_status :
     let kept : Regime := { year := 2026, quarterly := true, kept := true }
     let old := dayOf 2020 1 1
@@ -213,6 +214,10 @@ theorem admissible_status :
     [dayOf 2024 12 31, dayOf 2025 1 1, dayOf 2026 1 1].map (fun registered =>
       (admissible kept registered, admissible { kept with exception := true } registered)) =
       [(true, true), (false, true), (false, false)] ∧
+    [none, some (dayOf 2026 1 12), some (dayOf 2026 1 20), some (dayOf 2026 1 21)].map (fun unreliable =>
+      admissible { year := 2026, quarterly := true, notified := some (dayOf 2026 1 20), unreliable } old) =
+      [true, false, false, true] ∧
+    admissible { year := 2026, quarterly := true, exception := true } (dayOf 2025 6 1) = true ∧
     admissible { year := 2026, turnover := 20000000, group := true } (dayOf 2026 5 1) = true := by decide +kernel
 
 /-- § 73 odst. 3: u naroku od roku 2025 do konce druheho nasledujiciho roku. U starsich tri roky od prvniho dne
@@ -265,14 +270,14 @@ theorem correction_dates_examples :
 /-- § 42 odst. 8: u plneni do konce roku 2024 tri roky od konce obdobi, pozdeji do konce sedmeho nasledujiciho roku. -/
 theorem price_limit_examples :
     [dayOf 2024 3 5, dayOf 2024 12 5, dayOf 2025 1 5].map (fun d => ymd (priceLimit (containing d false))) =
-      [(2027, 3, 31), (2027, 12, 31), (2032, 12, 31)] := by decide +kernel
+      [(2027, 4, 1), (2028, 1, 1), (2032, 12, 31)] := by decide +kernel
 
 /-- § 141 odst. 1 danoveho radu a § 43 odst. 4: vyssi dan do konce mesice po zjisteni, nizsi do tri let od konce
 puvodniho obdobi. Oba dny se posouvaji na pracovni den. -/
 theorem error_limit_examples :
     let march := containing (dayOf 2026 3 5) false
     [errorLimit march (dayOf 2026 4 10) true, errorLimit march (dayOf 2026 4 10) false].map
-      (fun d => (ymd d.nominal, ymd d.last)) = [((2026, 5, 31), 2026, 6, 1), ((2029, 3, 31), 2029, 4, 3)] := by
+      (fun d => (ymd d.nominal, ymd d.last)) = [((2026, 5, 31), 2026, 6, 1), ((2029, 4, 1), 2029, 4, 3)] := by
   decide +kernel
 
 /-- § 73 odst. 6: vyssi odpocet az podle dne doruceni opraveneho dokladu, nizsi podle puvodniho dne. -/

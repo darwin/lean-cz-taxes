@@ -266,8 +266,8 @@ je listopad nebo třetí čtvrtletí 2027, přiznání musí být podáno do 31.
 
 Měsíc je výchozí. Pro čtvrtletí nastavte `ctvrtletne: true`, `minulyObrat` a datum změny `oznameno` nebo
 `pokracovani: true`. Ověřuje se obrat do 10 milionů Kč do roku 2024 a do 15 milionů Kč od roku 2025, včasnost oznámení,
-příznak `skupina`, den `nespolehlivyOd` a rok registrace. Pro další rok po registraci je nutná doložená `vyjimka`. Po
-vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
+příznak `skupina`, den `nespolehlivyOd` a rok registrace. Pro další rok po registraci je nutná doložená `vyjimka`,
+žádost o ni zároveň platí za oznámení. Po vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
 
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady, součty 46 a 62 až 65, lhůtu
 podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí) přidají řádky 5, 6, 12, 13, 43 a 44,

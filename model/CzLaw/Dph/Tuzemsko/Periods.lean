@@ -37,12 +37,14 @@ structure Regime where
   /-- § 79c: odpocet se pri zruseni registrace nesnizuje, protoze v cinnosti pokracuje nastupce. -/
   succeeded : Bool := false
 
-/-- § 99a odst. 1 az 4. Rozhodnuti o vyjimce doklada vstup. -/
+/-- § 99a odst. 1 az 4. Rozhodnuti o vyjimce doklada vstup, zadost o ni plati za oznameni.
+Kdo ctvrtleti teprve voli, nesmi byt nespolehlivy ani v den oznameni. -/
 def admissible (regime : Regime) (registered : PlainDate) : Bool :=
   let y := regime.year
   let limit := if y ≤ 2024 then quarterLimit2024 else quarterLimit
   !regime.quarterly || (regime.turnover ≤ (limit : Rat) && !regime.group &&
-    (regime.kept || regime.notified.any (day · ≤ day (lastDay (dayOf y 1 31)))) &&
+    (regime.kept || regime.exception || regime.notified.any fun n =>
+      day n ≤ day (lastDay (dayOf y 1 31)) && !regime.unreliable.any (day · ≤ day n)) &&
     (registered.year.toInt + 1 < y || (regime.exception && registered.year.toInt + 1 == y)) &&
     !(regime.unreliable.any (day · < day (dayOf y 1 1))))
 
@@ -70,7 +72,7 @@ def deadline (p : Period) : Deadline := .of (p.finish.addDays 25)
 -- pridal i posledni obdobi roku. -/
 def claimLimit (taxDay : PlainDate) (oldQuarter : Bool) : PlainDate :=
   if taxDay.year.toInt < 2025 then
-    lastDay (((containing taxDay oldQuarter).finish.addDays 1).addMonthsClip 36)
+    lastDay (monthsAfter (containing taxDay oldQuarter).finish 36)
   else dayOf (taxDay.year.toInt + 2) 12 31
 
 /-- § 73 odst. 2 a 3. Radne priznani lze podat az po konci obdobi.
@@ -96,11 +98,14 @@ def correctionDates (original fact effort learned receipt : PlainDate) (error de
   if error then (original, original)
   else if decrease then (effort, learned) else (fact, receipt)
 
+/-- § 42 odst. 8 do konce roku 2024 a § 43 odst. 4, § 33 odst. 1 danoveho radu: tri roky od konce zdanovaciho obdobi. -/
+def threeYears (original : Period) : PlainDate := monthsAfter original.finish 36
+
 /-- § 42 odst. 8 a cl. II bod 1 zakona c. 461/2024 Sb.: rozhoduje puvodni obdobi
 dodavatele. Kontrolujeme den zmeny ceny, nikoli datum doruceni dokladu.
 -- MODEL: [vat.price-limit] jen uskutecnena plneni, bez leasingu a staveni lhuty. -/
 def priceLimit (original : Period) : PlainDate :=
-  if original.finish.year.toInt < 2025 then original.finish.addMonthsClip 36
+  if original.finish.year.toInt < 2025 then threeYears original
   else dayOf (original.finish.year.toInt + 7) 12 31
 
 /-- § 43 odst. 4, § 141 odst. 1 danoveho radu. U snizeni chybne priznane
@@ -108,7 +113,7 @@ dane rozhoduje lhuta od konce puvodniho obdobi. U zvyseni dane je rozhodne zjist
 def errorLimit (original : Period) (discovered : PlainDate) (higher : Bool) : Deadline :=
   if higher then .of ((containing discovered false).finish.addMonthsClip 1 |>
     fun d => (containing d false).finish)
-  else .of (original.finish.addMonthsClip 36)
+  else .of (threeYears original)
 
 /-- § 73 odst. 6. Pri chybne nizke castce se zvyseni odpoctu doklada opravenym dokladem. -/
 def inputCorrectionDay (original received : PlainDate) (increase : Bool) :=
@@ -274,7 +279,7 @@ theorem untaxed_neutral (r : Record) (rs : List Record) (coefficient settled : I
 def flatAllowed (s : Status) (year : Int) : Bool :=
   !active s.start (dayOf year 12 31) && s.first.isNone
 
-attribute [law_rule] quarterLimit quarterLimit2024 priceLimit admissible quarterlyAt periods deadline claimLimit latestPeriod
+attribute [law_rule] quarterLimit quarterLimit2024 threeYears priceLimit admissible quarterlyAt periods deadline claimLimit latestPeriod
   entitlement permitted correctionDates errorLimit inputCorrectionDay effortLimit correction line balance flatAllowed
 
 end CzLaw.Dph.Tuzemsko
