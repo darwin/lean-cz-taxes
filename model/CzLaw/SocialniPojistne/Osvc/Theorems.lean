@@ -13,7 +13,7 @@ c. 90/2026 Sb. a synteticke varianty z `examples/`.
 
 namespace CzLaw.SocialniPojistne.Osvc
 
-open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed p2025 p2026 partial7 cashAfterPremiums
+open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed p2023 p2024 p2025 p2026 p2027 partial7 cashAfterPremiums
   partial7_flat_le_actual_iff)
 open CzLaw.ZdravotniPojistne.Osvc (tradeFlat tradeActual)
 
@@ -251,10 +251,12 @@ s udaji, ktere pro rok 2026 zverejnila CSSZ. -/
 theorem decisiveAmount2026 : annualDecisiveAmount p2026 = 117521 ∧ decisiveTwelfth p2026 = 9794 := by
   decide +kernel
 
-/-- Odhad se skutecnou prumernou mzdou da vyhlasenou rozhodnou castku. Odhad bez rustu mzdy ji nezmeni. -/
+/-- Odhad se skutecnou prumernou mzdou da vyhlasenou rozhodnou castku. Odhad bez rustu mzdy ji nezmeni: za rok 2025 zustane
+111 736 Kc, prestoze ze zaokrouhlene mzdy by vyslo o korunu vic. -/
 theorem estimated_decisive_amount :
     annualDecisiveAmount (p2025.estimate 2026 (some 48967) (some 22400) 0 0) = annualDecisiveAmount p2026 ∧
-    annualDecisiveAmount (p2026.estimate 2027 none none 0 0) = annualDecisiveAmount p2026 := by
+    annualDecisiveAmount (p2026.estimate 2027 none none 0 0) = annualDecisiveAmount p2026 ∧
+    annualDecisiveAmount (p2025.estimate 2026 none none 0 0) = 111736 ∧ annualDecisiveAmount p2025 = 111736 := by
   decide +kernel
 
 /-- Rozhodna castka v roce 2026 podle poctu mesicu vedlejsi cinnosti, od zadneho po vsech dvanact.
@@ -296,6 +298,21 @@ theorem mixed_half_year_premiums_2026 :
     [117512, 117513, 117514].map (fun b => (computeMixed p2026 { worked := 6 } { worked := 6 } b).map
       (fun r => (r.premiumBase, r.premium))) = [some (102834, 30028), some (102834, 30028), some (135156, 39466)] := by
   decide +kernel
+
+/-- § 5b odst. 1 a 2 pism. c): pet hlavnich a sedm vedlejsich mesicu. Podil kazde cinnosti se zaokrouhli zvlast nahoru.
+Vedlejsi cinnost bez ucasti se do zakladu nepocita a nad rocni maximum se neplati. -/
+theorem mixed_year_2026 :
+    computeMixed p2026 { worked := 5 } { worked := 7 } 900001 = some {
+      decisiveAmount := some 68551, participates := true, assessmentBase := 495000.55, minimumBase := 374446
+      premiumBase := 495002, premium := 144541
+      mixed := some ⟨900001 * 7 / 12, true, 900001 * 5 / 12, 900001 * 7 / 12⟩ } ∧
+    [60000, 5000000].map (fun b => (computeMixed p2026 { worked := 5 } { worked := 7 } b).map fun r =>
+      (r.assessmentBase, r.minimumBase, r.premiumBase, r.premium)) =
+      [some (13750, 85695, 85695, 25023), some (2750000, 1689862, 2350416, 686322)] := by decide +kernel
+
+/-- § 5b odst. 1: zaklad se deli podle poctu mesicu. Bez zapocteneho mesice jde rozdelit jen nulovy. -/
+theorem split_examples : [splitTaxBase 1200 4 8, splitTaxBase 0 0 0, splitTaxBase 1 0 0] =
+    [some (400, 800), some (0, 0), none] := by decide +kernel
 
 /-- Pri dvanacti mesicich pro minimum rozhoduje u zakladu 110 000 Kc o ucasti jediny mesic § 10 odst. 3. -/
 theorem secondary_distinct_months_2026 :
@@ -500,5 +517,83 @@ theorem flat_vs_actual_cash_2026 :
     cashAfterPremiums p2026 tradeActual ⟨1500000, 1000000⟩
       [ZdravotniPojistne.Osvc.premium p2026 12 tradeActual, premium p2026 .main 12 tradeActual] = 335876 := by
   decide +kernel
+
+/-! ## Volby OSVC, zamestnani, zahajeni cinnosti a starobni duchod -/
+
+/-- § 5b odst. 1 a § 10 odst. 4: bez prihlasky a bez urceneho zakladu se vysledek nezmeni. -/
+theorem no_choices (p : Params) (a : Activity) (months decisive : Nat) (t : Taxpayer) (reduced : Bool) :
+    (compute p a months t decisive reduced).withChoices p {} = some (compute p a months t decisive reduced) := by
+  simp [Result.withChoices, compute, premium, premiumFor, premiumBase]
+
+/-- § 5b odst. 1, § 10 odst. 4 a § 15a odst. 5: prijaty urceny zaklad vyzaduje ucast, neprekroci rocni maximum a pojistne se
+pocita prave z nej. -/
+theorem chosen_base {p : Params} {r result : Result} {c : Choices} {chosen : Int} (named : c.chosenBase = some chosen)
+    (h : r.withChoices p c = some result) :
+    result.premiumBase = chosen ∧ result.premium = (percent ratePct chosen).ceil ∧ result.participates = true ∧
+      chosen ≤ maximumBase p := by
+  simp only [Result.withChoices, named] at h
+  generalize (if (r.participates || c.enrolled) = true then _ else (0 : Rat)) = required at h
+  split at h
+  · rename_i valid
+    cases h
+    exact ⟨rfl, rfl, valid.1, valid.2.2⟩
+  · cases h
+
+/-- Vedlejsi cinnost se ziskem 100 000 Kc je v roce 2026 pod rozhodnou castkou. Prihlaska zalozi ucast z minima 64 644 Kc,
+urcit lze jen zaklad od povinneho do maxima. Bez ucasti ho urcit nejde. -/
+theorem choices_2026 :
+    let r := compute p2026 .secondary 12 { selfEmployed := { trade := 100000, mode := .actual } }
+    let chosen (c : Choices) := (r.withChoices p2026 c).map fun x => (x.participates, x.premiumBase, x.premium)
+    [chosen {}, chosen { enrolled := true }, chosen { enrolled := true, chosenBase := some 64644 },
+     chosen { enrolled := true, chosenBase := some 64643 }, chosen { chosenBase := some 100000 }] =
+      [some (false, 0, 0), some (true, 64644, 18877), some (true, 64644, 18877), none, none] ∧
+    [chosen { enrolled := true, chosenBase := some 2350416 }, chosen { enrolled := true, chosenBase := some 2350417 }] =
+      [some (true, 2350416, 686322), none] := by decide +kernel
+
+/-- § 15a odst. 6: zaklad OSVC spolu se zakladem ze zamestnani neprekroci rocni maximum. -/
+theorem employment_base_fits (p : Params) (r : Result) {employee : Nat} (h : (employee : Int) ≤ maximumBase p) :
+    (r.withEmploymentBase p employee).premiumBase + employee ≤ maximumBase p := by
+  have exact : pos (maximumBase p - employee) = maximumBase p - employee := by unfold pos; omega
+  simp only [Result.withEmploymentBase, exact]
+  have cast : ((maximumBase p - employee : Int) : Rat) = (maximumBase p : Rat) - employee := by push_cast; rfl
+  grind
+
+/-- Kdo rocni maximum vycerpal nebo prekrocil v zamestnani, z podnikani uz duchodove pojistne neplati. Zbyva-li do maxima
+koruna, plati z ni. -/
+theorem employment_base_2026 :
+    let r := compute p2026 .main 12 { selfEmployed := { trade := 800000, mode := .actual } }
+    [0, 1910416, 1910417, 2350415, 2350416, 3000000].map (fun employee =>
+      let x := r.withEmploymentBase p2026 employee; (x.premiumBase, x.premium)) =
+      [(440000, 128480), (440000, 128480), (439999, 128480), (1, 1), (0, 0), (0, 0)] := by decide +kernel
+
+/-- § 14 odst. 5: snizene minimum plati od roku 2024 v roce zahajeni a ve dvou dalsich letech. Prekazi mu cinnost v poslednich
+dvaceti letech pred rokem zahajeni. -/
+theorem reduced_minimum_years :
+    [p2023, p2024, p2025, p2026, p2027].map (StartHistory.reducedMinimum ⟨2024, none⟩) = [false, true, true, true, false] ∧
+    [p2023, p2024, p2025].map (StartHistory.reducedMinimum ⟨2022, none⟩) = [false, true, false] ∧
+    [2003, 2004].map (fun year => StartHistory.reducedMinimum ⟨2024, some year⟩ p2024) = [true, false] ∧
+    [false, true].map (monthlyMinimumBase p2026 .main ·) = [17139, 12242] := by decide +kernel
+
+/-- § 14 odst. 9: od roku 2025 neplati zalohy zacinajici OSVC v roce zahajeni a v dalsim roce. Prekazi tomu cinnost
+v poslednich peti letech pred rokem zahajeni a pausalni rezim. Odhad roku 2025 podle pravidel roku 2024 zprosteni nezna. -/
+theorem advance_exempt_years :
+    [p2024, p2025, p2026, p2027].map (StartHistory.advanceExempt ⟨2025, none⟩ · false) = [false, true, true, false] ∧
+    [p2024, p2025].map (StartHistory.advanceExempt ⟨2024, none⟩ · false) = [false, false] ∧
+    [2020, 2021].map (fun year => StartHistory.advanceExempt ⟨2026, some year⟩ p2026 false) = [true, false] ∧
+    [p2025, p2024.estimate 2025 none none 0 0].map (StartHistory.advanceExempt ⟨2025, none⟩ · false) = [true, false] ∧
+    StartHistory.advanceExempt ⟨2025, none⟩ p2025 true = false := by decide +kernel
+
+/-- § 14bb odst. 1: duchodce s narokem po vsechny mesice cinnosti ma slevu z celeho zakladu. -/
+theorem retirementBase_full (base : Rat) {worked eligible : Nat} (h : 0 < worked) (all : worked ≤ eligible) :
+    retirementBase base worked eligible = base := by
+  have nonzero : (worked : Rat) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt h)
+  simp only [retirementBase, Nat.ne_of_gt h, ↓reduceIte, Nat.min_eq_left all]
+  grind
+
+theorem retirement_edges : [(0, 0), (0, 3), (1, 1), (3, 1)].map (fun (worked, eligible) => retirementBase 3000 worked eligible) =
+    [0, 0, 3000, 1000] := by decide +kernel
+
+/-- Cl. II bod 4 zakona c. 90/2026 Sb.: rozdil mezi dosavadni a novou zalohou prvniho pasma vznikl jen v roce 2026. -/
+theorem flat_overpaid_years : [p2025, p2026, p2027].map flatAdvanceOverpaid = [0, 822, 0] := by decide +kernel
 
 end CzLaw.SocialniPojistne.Osvc

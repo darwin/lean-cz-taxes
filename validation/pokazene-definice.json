@@ -40,6 +40,50 @@
         "duvod": "Inflační koeficient je do roku 2027 roven 1. Součin je proto celé číslo a směr zaokrouhlení nic nemění."
       }
     ],
+    "CzLaw.SocialniPojistne": [
+      {
+        "deklarace": "CzLaw.SocialniPojistne.Osvc.refundOnRequest",
+        "pred": "if (p.is CzLaw.Zdp.Dpfo.Period.tax2026 && decide (month < CzLaw.SocialniPojistne.Osvc.amendmentMonth)) = true then   CzLaw.SocialniPojistne.Osvc.minimumAdvance p CzLaw.SocialniPojistne.Osvc.Activity.main month -     CzLaw.SocialniPojistne.Osvc.advanceFor       (CzLaw.SocialniPojistne.Osvc.monthlyMinimumBase p CzLaw.SocialniPojistne.Osvc.Activity.main) else 0",
+        "po": "CzLaw.SocialniPojistne.Osvc.minimumAdvance p CzLaw.SocialniPojistne.Osvc.Activity.main month -   CzLaw.SocialniPojistne.Osvc.advanceFor     (CzLaw.SocialniPojistne.Osvc.monthlyMinimumBase p CzLaw.SocialniPojistne.Osvc.Activity.main)",
+        "duvod": "Mimo leden až červen 2026 jsou obě porovnávané zálohy stejné. Rozdíl je tedy nula i bez podmínky."
+      },
+      {
+        "deklarace": "CzLaw.SocialniPojistne.Osvc.refundOnRequest",
+        "pred": "p.is CzLaw.Zdp.Dpfo.Period.tax2026 && decide (month < CzLaw.SocialniPojistne.Osvc.amendmentMonth)",
+        "po": "p.is CzLaw.Zdp.Dpfo.Period.tax2026 || decide (month < CzLaw.SocialniPojistne.Osvc.amendmentMonth)",
+        "duvod": "Mimo leden až červen 2026 jsou obě porovnávané zálohy stejné. Rozdíl je tedy nula i bez podmínky."
+      },
+      {
+        "deklarace": "CzLaw.SocialniPojistne.Osvc.refundOnRequest",
+        "pred": "month < CzLaw.SocialniPojistne.Osvc.amendmentMonth",
+        "po": "month ≤ CzLaw.SocialniPojistne.Osvc.amendmentMonth",
+        "duvod": "Mimo leden až červen 2026 jsou obě porovnávané zálohy stejné. Rozdíl je tedy nula i bez podmínky."
+      },
+      {
+        "deklarace": "CzLaw.SocialniPojistne.Osvc.retirementBase",
+        "pred": "if worked = 0 then 0 else base * ↑(min worked eligible) / ↑worked",
+        "po": "base * ↑(min worked eligible) / ↑worked",
+        "duvod": "Dělení nulou dává v Leanu nulu, stejně jako původní větev."
+      },
+      {
+        "deklarace": "CzLaw.SocialniPojistne.Osvc.scheduledAdvance",
+        "pred": "previous > 0",
+        "po": "previous > 1",
+        "duvod": "Nula znamená, že dosavadní záloha chybí. Záloha jedna koruna nastat nemůže, i nejnižší minimální záloha je přes tisíc korun."
+      },
+      {
+        "deklarace": "CzLaw.SocialniPojistne.Osvc.scheduledAdvance",
+        "pred": "next < prior",
+        "po": "next ≤ prior",
+        "duvod": "Při rovnosti jsou nová i dosavadní záloha stejné, takže nezáleží na tom, která z nich se použije."
+      },
+      {
+        "deklarace": "CzLaw.SocialniPojistne.Zamestnanec.employerObstacles",
+        "pred": "paid > 0",
+        "po": "paid ≥ 0",
+        "duvod": "Bez odpracované hodiny dá dělení nulou v Leanu nulu a kladný limit výdělku na hodinu nepřekročí. Rozdíl by vznikl jen při záporné průměrné mzdě."
+      }
+    ],
     "CzLaw.SporeniNaStari": [],
     "CzLaw.ZdravotniPojistne": [],
     "CzLaw.Zdp.Odpisy": [

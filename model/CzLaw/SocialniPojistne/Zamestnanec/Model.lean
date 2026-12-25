@@ -33,4 +33,10 @@ def year (p : Zdp.Dpfo.Params) (wages : List Int) : List (Int × Int) :=
 
 attribute [law_rule] employerRate employerSicknessRate employerPensionRate employmentPolicyRate employeeRate employerMonth month year
 
+/-- § 15a odst. 1, 2 a 4: nad rocni maximum 2 350 416 Kc se pojistne neplati. Zaporna oprava mzdy pojistne nevrati a maximum nezvysi. -/
+theorem yearly_cap_2026 :
+    year Zdp.Dpfo.p2026 [1500000, 1000000, 500000] = [(372000, 106500), (210904, 60380), (0, 0)] ∧
+    year Zdp.Dpfo.p2026 [-1000, 3000000] = [(0, 0), (582904, 166880)] ∧
+    month Zdp.Dpfo.p2026 (-1000) 100000 = (0, 0) ∧ month Zdp.Dpfo.p2026 50000 (-1) = (0, 0) := by decide +kernel
+
 end CzLaw.SocialniPojistne.Zamestnanec

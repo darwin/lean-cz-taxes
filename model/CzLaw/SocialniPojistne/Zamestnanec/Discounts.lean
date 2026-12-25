@@ -10,9 +10,9 @@ u sezonni dohody v ovocnarstvi a zelenine ma zamestnanec. Kazdy mesic se posuzuj
 
 namespace CzLaw.SocialniPojistne.Zamestnanec
 
-open Zdp.Dpfo (Params p2023 p2026)
+open Zdp.Dpfo (Params p2023 p2024 p2025 p2026)
 open Std.Time (PlainDate)
-open DanovyRad.Deadlines (Deadline dayOf monthDay)
+open DanovyRad.Deadlines (Deadline dayOf monthDay ymd)
 
 /-- § 7a odst. 1 pism. a) az g): proc zamestnavateli sleva za zamestnance nalezi. -/
 inductive Ground where
@@ -215,11 +215,96 @@ theorem seasonal_discount_full (p : Params) (h : employeeRate p.period = 7.1) (b
 
 /-- Limity roku 2023 bez zaokrouhleni a od roku 2024 na cele Kc nahoru, limit sezonnich dohod za rok 2026. -/
 theorem discount_limits :
-    wageLimit p2023 = 60486 ∧ hourlyWageLimit p2023 = 463.726 ∧ wageLimit p2026 = 73451 ∧ hourlyWageLimit p2026 = 564 ∧
+    wageLimit p2023 = 60486 ∧ hourlyWageLimit p2023 = 463.726 ∧ wageLimit p2024 = 65951 ∧ hourlyWageLimit p2024 = 506 ∧
+    wageLimit p2026 = 73451 ∧ hourlyWageLimit p2026 = 564 ∧
     seasonalLimit p2026 = 48500 := by decide +kernel
 
 /-- Pomer od 13. do 24. unora 2023 a druhy od 20. unora maji spolecny limit 60 hodin. -/
 theorem partial_month_hours :
     hoursLimit p2023 28 [⟨1, List.range' 13 12, 0, {}⟩, ⟨2, List.range' 20 9, 0, {}⟩] = 60 := by decide +kernel
+
+private def claim (kind : Discount) (first : PlainDate) (last notice : Option PlainDate := none) : DiscountClaim :=
+  { kind, payer := 1, first, last, notice }
+
+/-- § 7a, § 7d a § 7f: sleva za zamestnance existuje od unora 2023, sleva starobniho duchodce od ledna 2025 a sleva u sezonni
+dohody od ledna 2026. -/
+theorem discount_start :
+    let from2020 (kind : Discount) := claim kind (dayOf 2020 1 1)
+    [(2022, 2), (2023, 1), (2023, 2)].map (fun (y, m) => (from2020 (.employer .student)).effective y m) = [false, false, true] ∧
+    [(2024, 1), (2024, 12), (2025, 1)].map (fun (y, m) => (from2020 .pensioner).effective y m) = [false, false, true] ∧
+    [(2025, 1), (2025, 12), (2026, 1)].map (fun (y, m) => (from2020 .seasonal).effective y m) = [false, false, true] := by
+  decide +kernel
+
+/-- § 7b odst. 4 a § 7d odst. 1: sleva starobniho duchodce vyzaduje cely kalendarni mesic, sleva za zamestnance jen dny
+trvani pomeru. -/
+theorem covered_days :
+    let between (first last : Std.Time.Day.Ordinal) := claim .pensioner (dayOf 2026 3 first) (some (dayOf 2026 3 last))
+    [between 1 31, between 2 31, between 1 30, claim .pensioner (dayOf 2026 3 1)].map (·.coversMonth 2026 3) = [true, false, false, true] ∧
+    [between 10 31, between 11 31, between 10 30, claim .pensioner (dayOf 2026 3 10)].map (·.covers 2026 3 (List.range' 10 22)) =
+      [true, false, false, true] := by decide +kernel
+
+/-- § 7a odst. 3 pism. c): pomer od 1. do 14. unora ma v roce 2023 plny limit 138 hodin, od roku 2024 jen pomernou
+cast. Nastup v prubehu mesice limit krati vzdy. -/
+theorem partial_month_by_year :
+    let limit (p : Params) (first count : Nat) := hoursLimit p 28 [⟨1, List.range' first count, 0, {}⟩]
+    [limit p2023 1 14, limit p2023 2 27, limit p2023 1 28] = [138, 134, 138] ∧
+    [limit p2024 1 14, limit p2024 2 27, limit p2024 1 28] = [69, 134, 138] := by decide +kernel
+
+/-- § 7a odst. 2, 3 a 5: na hranici kazde podminky sleva jeste nalezi, o jednotku dal uz ne. Zamestnanci mladsimu 21 let se
+uvazek ani odpracovana doba nesleduji. -/
+theorem employer_obstacle_limits :
+    let c := claim (.employer .student) (dayOf 2026 3 1)
+    let whole := List.range' 1 31
+    let check (c : DiscountClaim) (ground : Ground) (base weekly paid worked : Rat) (days : List Nat := whole) :=
+      let q : Position := ⟨1, days, base, { weekly, paid, worked }⟩
+      employerObstacles p2026 3 31 c ground [q] q
+    [check c .student 20000 8 80 80, check c .student 20000 7.5 80 80, check c .student 20000 30 80 138,
+     check c .student 20000 30.5 80 139, check c .under21 20000 40 160 160] =
+      [[], [.weeklyHours], [], [.weeklyHours, .workedHours], []] ∧
+    [check c .student 73451 20 160 80, check c .student 73452 20 160 80] = [[], [.wage]] ∧
+    [check c .student 5640 20 10 10, check c .student 5641 20 10 10, check c .student 5641 20 0 0,
+     check c .student 300 20 0.5 0.5] = [[], [.hourlyWage], [], [.hourlyWage]] ∧
+    check (claim (.employer .student) (dayOf 2026 3 2)) .student 20000 20 80 80 = [.conditions] ∧
+    check (claim (.employer .student) (dayOf 2026 3 2)) .student 20000 20 80 80 (List.range' 2 30) = [] := by decide +kernel
+
+/-- § 7a odst. 5 a § 7c odst. 2: zamer lze oznamit nejdriv mesic pred prvnim dnem slevy a nejpozdeji v den splatnosti pojistneho.
+Pred unorem 2023 sleva neexistovala. -/
+theorem employer_notice :
+    let check (p : Params) (month : Nat) (first notice : PlainDate) :=
+      let q : Position := ⟨1, List.range' 1 28, 20000, { weekly := 20, paid := 80, worked := 80 }⟩
+      employerObstacles p month 31 (claim (.employer .student) first none (some notice)) .student [q] q
+    [check p2026 3 (dayOf 2026 3 1) (dayOf 2026 2 1), check p2026 3 (dayOf 2026 3 1) (dayOf 2026 1 31),
+     check p2026 3 (dayOf 2026 3 1) (dayOf 2026 4 20), check p2026 3 (dayOf 2026 3 1) (dayOf 2026 4 21)] =
+      [[], [.earlyNotice], [], [.lateNotice]] ∧
+    check p2023 1 (dayOf 2023 1 1) (dayOf 2023 1 1) = [.notEffective] := by decide +kernel
+
+/-- § 7c odst. 2 a § 9 odst. 1: pojistne je splatne do 20. dne dalsiho mesice, o vikendu v pondeli. -/
+theorem premium_due_2026 :
+    let day (month : Nat) := let d := premiumDueDay 2026 month; (ymd d.nominal, ymd d.last)
+    [day 1, day 5, day 12] = [((2026, 2, 20), (2026, 2, 20)), ((2026, 6, 20), (2026, 6, 22)), ((2027, 1, 20), (2027, 1, 20))] := by
+  decide +kernel
+
+/-- § 7b, § 7e a § 7g: slevy se zaokrouhluji nahoru a zaporny zaklad z opravy slevu neda. Zamestnavatel zaokrouhli jednou, z uhrnu. -/
+theorem discount_rounding :
+    [employerDiscount [10001], employerDiscount [10001, 10001], employerDiscount [10001, -5000]] = [501, 1001, 501] ∧
+    [pensionerDiscount 10001, pensionerDiscount (-100)] = [651, 0] ∧
+    [seasonalDiscount 10001, seasonalDiscount (-100)] = [711, 0] := by decide +kernel
+
+/-- § 7d a § 7e odst. 2: zadost stihne mesic, za ktery se pojistne pocita. U prijmu po skonceni zamestnani rozhoduji podminky
+v mesici, kdy skoncilo. -/
+theorem pensioner_obstacles :
+    let check (p : Params) (month earned : Nat) (first : PlainDate) (last notice : Option PlainDate) :=
+      pensionerObstacles p month earned (claim .pensioner first last notice)
+    [check p2026 3 3 (dayOf 2026 3 1) none none, check p2026 3 3 (dayOf 2026 3 2) none none,
+     check p2026 3 3 (dayOf 2026 1 1) none (some (dayOf 2026 3 31)), check p2026 3 3 (dayOf 2026 1 1) none (some (dayOf 2026 4 1)),
+     check p2026 5 3 (dayOf 2026 1 1) (some (dayOf 2026 3 31)) none, check p2024 12 12 (dayOf 2024 1 1) none none] =
+      [[], [.conditions], [], [.lateNotice], [], [.notEffective]] := by decide +kernel
+
+/-- § 7f a § 7g odst. 3: sleva u sezonni dohody nalezi az do prijmu 48 500 Kc vcetne, od ledna 2026 a jen za dny, kdy trvaji podminky. -/
+theorem seasonal_obstacles :
+    let check (p : Params) (month : Nat) (income : Rat) (first : PlainDate) :=
+      seasonalObstacles p month month (List.range' 10 5) income (claim .seasonal first)
+    [check p2026 6 48500 (dayOf 2026 6 10), check p2026 6 48501 (dayOf 2026 6 10), check p2026 6 1000 (dayOf 2026 6 11),
+     check p2025 12 1000 (dayOf 2025 6 1)] = [[], [.income], [.conditions], [.notEffective]] := by decide +kernel
 
 end CzLaw.SocialniPojistne.Zamestnanec

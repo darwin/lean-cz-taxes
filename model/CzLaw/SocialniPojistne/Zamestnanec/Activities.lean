@@ -124,10 +124,6 @@ private theorem ceil_add_le (a b : Rat) : (a + b).ceil ≤ a.ceil + b.ceil := by
   rw [Rat.intCast_add]
   grind
 
-private theorem ceil_mono {a b : Rat} (h : a ≤ b) : a.ceil ≤ b.ceil := by
-  rw [Rat.ceil_le_iff]
-  exact Rat.le_trans h Rat.le_ceil
-
 private theorem percent_mono {a b : Rat} (h : a ≤ b) (n : Int) (hn : 0 ≤ n) : percent a n ≤ percent b n := by
   have hq : (0 : Rat) ≤ n := by exact_mod_cast hn
   have := Rat.mul_le_mul_of_nonneg_left h hq
@@ -158,5 +154,11 @@ theorem ordinary_premium (year : Nat) (bases : List Int) :
   have none (rate : Rat) : (percent rate 0).ceil = 0 := by simp [percent]; decide +kernel
   have pos_zero : pos 0 = 0 := rfl
   simp [employerPremium, Function.comp_def, zero, none, pos_zero]
+
+/-- § 5a odst. 2: mesic bez odpracovane hodiny prebira pomer z nejblizsiho predchoziho mesice, pulhodina uz staci. -/
+theorem governing_month :
+    let hours (n : Rat) := some (⟨1, n⟩ : ActivityHours)
+    [governing id [hours 0, hours 0.5, hours 160], governing id [hours 0, none], governing id [hours 0]].map (·.map (·.map (·.worked))) =
+      [some (some 0.5), some none, none] := by decide +kernel
 
 end CzLaw.SocialniPojistne.Zamestnanec

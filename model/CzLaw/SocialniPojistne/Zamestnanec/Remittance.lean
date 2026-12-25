@@ -10,7 +10,7 @@ snizene o slevy. Rozpis po druzich pojisteni z teto castky vychazi a nijak ji ne
 
 namespace CzLaw.SocialniPojistne.Zamestnanec
 
-open Zdp.Dpfo (Params Period)
+open Zdp.Dpfo (Params Period p2026)
 
 /-- § 7 odst. 1: nemocenske pojisteni v sazbe zamestnance od roku 2024. -/
 def employeeSicknessRate : Rat := 0.6
@@ -151,5 +151,12 @@ theorem joint_premium_le (a b : List Int) : employerMonth (a ++ b) ≤ employerM
 /-- Dve mzdy 40 001 a 36 001 Kc: z uhrnu 18 849 Kc, oddelene 9 921 a 8 929 Kc. -/
 theorem joint_premium_example :
     employerMonth [40001, 36001] = 18849 ∧ employerMonth [40001] + employerMonth [36001] = 18850 := by decide +kernel
+
+/-- § 7 odst. 1: rozpis pojistneho podle sazeb v roce 2026. Zaporny zaklad z opravy uhrn ostatnich zamestnancu nesnizi. -/
+theorem shares_example :
+    let r := remittance p2026 [⟨⟨40000, 30000, 20000⟩, 6390, 0, 0⟩, ⟨⟨-500, -500, -500⟩, 0, 0, 0⟩]
+    let s := r.shares p2026
+    r.bases = ⟨40000, 30000, 20000⟩ ∧ r.beforeDiscounts = 30810 ∧
+    (s.sickness, s.pension, s.employment, s.rounding) = (2430, 27300, 1080, 0) := by decide +kernel
 
 end CzLaw.SocialniPojistne.Zamestnanec

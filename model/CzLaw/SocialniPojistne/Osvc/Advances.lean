@@ -98,4 +98,77 @@ theorem report_deadline_2026 :
 
 attribute [law_rule] advanceDueDay reportDeadline balanceDueDay
 
+/-! ## Vlastnosti zaloh -/
+
+/-- § 14 odst. 1: z vyssiho mesicniho zakladu neni zaloha nikdy nizsi. -/
+theorem advanceFor_mono {a b : Int} (h : a ≤ b) : advanceFor a ≤ advanceFor b := by
+  have cast : (a : Rat) ≤ b := by exact_mod_cast h
+  unfold advanceFor percent ratePct
+  exact ceil_mono (by grind)
+
+/-- § 14 odst. 6: prehled zmeni zalohu nejdriv v mesici, ve kterem byl podan. -/
+theorem report_leaves_earlier_months (p : Params) (a : Activity) (reduced : Bool) {month filed : Nat} (h : month < filed)
+    (r : PreviousReport) (previous : Int) :
+    scheduledAdvance p a reduced month (some (filed, r)) previous = scheduledAdvance p a reduced month none previous := by
+  have later : ¬ filed < month := by omega
+  have other : (month == filed) = false := by simp; omega
+  simp [scheduledAdvance, later, other]
+
+/-- § 14 odst. 5 a 6: od roku 2024 neklesne zaloha pod zalohu z nejnizsiho zakladu platneho v danem mesici, a to ani podle
+prehledu. -/
+theorem advance_at_least_minimum (p : Params) (recent : 2024 ≤ p.period.year) (a : Activity) (month : Nat)
+    (report : Option (Nat × PreviousReport)) (previous : Int) :
+    minimumAdvance p a month ≤ scheduledAdvance p a false month report previous := by
+  have late : ¬ p.period.year ≤ 2023 := by omega
+  have pandemic : (p.period == .tax2020) = false := by
+    cases h : p.period <;> simp_all <;> first | rfl | (exact absurd recent (by decide))
+  unfold scheduledAdvance minimumAdvance
+  simp only [pandemic, late, Bool.false_and, decide_false, Bool.false_eq_true, ↓reduceIte, Bool.or_false]
+  cases report with
+  | none => simp only; omega
+  | some pair =>
+    obtain ⟨filed, r⟩ := pair
+    simp only
+    split
+    · exact advanceFor_mono (by omega)
+    · omega
+
+/-- § 1 zakona c. 136/2020 Sb.: za brezen az srpen 2020 se zaloha neplati. Rocni pojistne se za kazdy z techto mesicu snizi
+presne o minimalni zalohu. -/
+theorem advances_2020 :
+    [2, 3, 8, 9].map (scheduledAdvance p2020 .main false · none 3000) = [3000, 0, 0, 3000] ∧
+    [2, 3, 8, 9].map (scheduledAdvance p2020 .secondary false · none 0) = [1018, 0, 0, 1018] ∧
+    scheduledAdvance p2021 .main false 5 none 3000 = 3000 ∧
+    minimumAdvance p2020 .main 1 = mainRelief ∧ minimumAdvance p2020 .secondary 1 = secondaryRelief := by decide +kernel
+
+/-- § 14 odst. 5: do konce roku 2023 zustala minimalni zaloha z prosince v platnosti az do prehledu, i kdyz minimum v lednu
+stouplo. Od roku 2024 plati nove minimum uz od ledna. -/
+theorem january_minimum :
+    [scheduledAdvance p2023 .main false 1 none 2841, scheduledAdvance p2023 .main false 1 none 0,
+     scheduledAdvance p2024 .main false 1 none 2944] = [2841, 2944, 3852] := by
+  decide +kernel
+
+/-- § 14 odst. 6: vyssi zaloha podle prehledu plati od mesice po jeho podani. Nizsi platila do konce roku 2023 uz v mesici
+podani, od roku 2024 take az od dalsiho. -/
+theorem report_month :
+    let months (p : Params) (profit : Rat) := [3, 4, 5].map fun month =>
+      scheduledAdvance p .main false month (some (4, ⟨profit, 12⟩)) 5000
+    months p2023 300000 = [5000, 3650, 3650] ∧ months p2023 600000 = [5000, 5000, 7300] ∧
+    months p2024 300000 = [5000, 5000, 4015] ∧ months p2024 600000 = [5000, 5000, 8030] := by decide +kernel
+
+/-- § 14 odst. 2, 5 a 13: prumer pripada jen na mesice vykonu a zaokrouhli se nahoru. Pri zahajeni cinnosti staci minimum
+25 % prumerne mzdy. -/
+theorem reported_base_examples :
+    [reportedMonthlyBase p2026 ⟨100000, 3⟩, reportedMonthlyBase p2023 ⟨100000, 3⟩] = [18334, 16667] ∧
+    [true, false].map (scheduledAdvance p2026 .main · 8 none 0) = [3575, 5005] := by decide +kernel
+
+/-- § 15 odst. 1, § 23 a § 23a: bez povinnosti podat priznani se prehled podava do konce cervence, jinak do mesice po lhute
+pro priznani. Z 31. ledna vyjde posledni den unora. -/
+theorem report_deadlines :
+    let day (d : DanovyRad.Deadlines.Deadline) := (DanovyRad.Deadlines.ymd d.nominal, DanovyRad.Deadlines.ymd d.last)
+    let on (y : Int) (m : Std.Time.Month.Ordinal) (d : Std.Time.Day.Ordinal) := DanovyRad.Deadlines.dayOf y m d
+    day (reportDeadline (on 2027 5 3) true) = ((2027, 7, 31), (2027, 8, 2)) ∧
+    day (reportDeadline (on 2026 5 4)) = ((2026, 6, 4), (2026, 6, 4)) ∧
+    day (reportDeadline (on 2027 1 31)) = ((2027, 2, 28), (2027, 3, 1)) := by decide +kernel
+
 end CzLaw.SocialniPojistne.Osvc
