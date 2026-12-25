@@ -876,6 +876,7 @@ Vstupy · [Prodej spotřebitelům do EU](dph.md#prodej-spotřebitelům-do-eu) ·
 - Limit v korunách 256 530 Kč uvádí [Finanční správa](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/mini-one-stop-shop-moss/stanoveni-mista-plneni-pri-poskytnuti). Jiné měny přepočítáváme přes koruny kurzem dokladu.
 - Pozdější sleva ani vrácení zboží hodnotu pro limit nesníží. Neplátce počítá do limitu celou cenu. Konec vlastní volby
   podle § 8 odst. 4 nehlídáme.
+- Prodeje z téhož dne bereme v pořadí, v jakém jsou zapsané. Záleží na tom jen v den, kdy součet limit překročí.
 - Zahraniční sazbu a stát přebíráme ze vstupu a neověřujeme je. Osvobození, zaokrouhlení a další pravidla cizího státu
   neznáme.
 - Na řádek 24 dáváme i prodeje, ze kterých daň odvedete přímo v cizím státě. Od roku 2025 váže § 24a odst. 1 povinnost

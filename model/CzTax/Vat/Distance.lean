@@ -47,7 +47,8 @@ def remote (a : InputObj) : Except String Remote := do
     else throw s!"{a.path}.sazba: u ceny s daní doplňte sazbu, která je v ní obsažená"
   return { id := ← requiredText a "id", date, value := JednoSpravniMisto.limitValue euro (if euro then total else total * q.exchange), included }
 
-/-- Prodeje pro limit podle dne a den, od ktereho plati drivejsi prekroceni nebo vlastni volba. -/
+/-- Prodeje pro limit podle dne a den, od ktereho plati drivejsi prekroceni nebo vlastni volba.
+-- MODEL: [vat.distance-order] prodeje z tehoz dne bereme v poradi, v jakem jsou zapsane. Cas plneni evidence nezna. -/
 structure Limit where
   chosen : Option PlainDate := none
   sales : List Remote := []

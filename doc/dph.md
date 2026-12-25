@@ -923,7 +923,7 @@ limitem daň státu zákazníka. [Příklad](../examples/scenare/dph-eshop.md) s
 - **Limit je jeden** pro zboží na dálku i digitální služby do všech států EU dohromady. Počítá se bez DPH a stačí ho
   překročit letos nebo loni. V korunách je to 256 530 Kč.
 - **Prodej, který limit překročí**, patří do státu zákazníka celý, nejen částkou nad limit. Stejně tak všechny další až
-  do konce příštího roku (§ 8 odst. 3, § 10i odst. 4).
+  do konce příštího roku (§ 8 odst. 3, § 10i odst. 4). Prodeje z téhož dne zapište v pořadí, v jakém nastaly.
 - **Součet počítá výpočet z evidence.** Zapište proto všechny takové prodeje za letošek i loňsko. Dřívější překročení
   zadejte dnem do `zdaneniVEuOd`.
 - **Zahraniční daň si můžete zvolit i pod limitem.** Den volby patří také do `zdaneniVEuOd`. Zavazuje vás do konce
