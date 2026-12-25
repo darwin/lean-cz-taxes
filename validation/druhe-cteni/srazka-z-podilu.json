@@ -1,0 +1,94 @@
+{
+  "pravidlo": "CzLaw.Zdp.Dppo.withholdingDay",
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38d/odst_1",
+        "par_38d/odst_2",
+        "par_38d/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Společnost s ručením omezeným rozdělila zisk jedinému společníkovi, fyzické osobě s bydlištěm v Česku. Podíl není představován cenným papírem ani podřízený a výplata nebyla odmítnuta. V případech A urči den, ke kterému se srážka daně provádí nebo se má za provedenou. V případech B urči poslední den lhůty pro odvod sražené daně. Státní svátky jsou 1. ledna, Velký pátek 3. dubna 2026, Velikonoční pondělí 6. dubna 2026, 1. května, 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 10. února 2026.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 2 10))",
+      "odpoved": "2026-02-10",
+      "jistota": "jiste",
+      "duvod": "§ 38d odst. 2 věta první. Výplata nastala před koncem třetího měsíce následujícího po lednu, proto se daň srazí při výplatě. Ve všech případech vycházím podle zadání z dodaného znění i pro data před jeho účinností."
+    },
+    {
+      "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 20. srpna 2026.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 8 20))",
+      "odpoved": "2026-04-30",
+      "jistota": "jiste",
+      "duvod": "§ 38d odst. 2 věta první a poslední. Třetím měsícem následujícím po lednu je duben. Protože do jeho konce výplata nenastala, srážka se považuje za provedenou 30. dubna."
+    },
+    {
+      "zadani": "A. Účetní závěrku schválila valná hromada 31. března 2026, o rozdělení zisku rozhodla 1. dubna 2026. Podíl společnost vyplatila 20. prosince 2026.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 3 31) (dayOf 2026 4 1) (dayOf 2026 12 20))",
+      "odpoved": "2026-07-31",
+      "jistota": "sporne",
+      "duvod": "§ 38d odst. 2 věta první a poslední. Obě podmínky byly splněny až v dubnu, takže třetím následujícím měsícem je červenec. Podle přísně doslovného čtení však žádný měsíc neobsahuje obě události, takže by se krajní lhůta neuplatnila a srážka by nastala při výplatě 2026-12-20."
+    },
+    {
+      "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 30. listopadu 2025. Podíl do konce roku 2026 nevyplatila.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2025 11 30) (dayOf 2025 11 30) (dayOf 2027 1 15))",
+      "odpoved": "2026-03-02",
+      "jistota": "sporne",
+      "duvod": "§ 38d odst. 2 věta první a poslední ve spojení s § 33 odst. 4 daňového řádu. Konec třetího následujícího měsíce připadá na sobotu 2026-02-28. Lhůta pro sražení se proto podle pravděpodobnějšího výkladu posouvá na pondělí 2026-03-02. Druhé čtení chápe poslední den vymezeného období jako pevný den zákonné fikce bez posunu, tedy 2026-02-28.",
+      "rozdil": "Otevřená otázka 30 v doc/otazky.md. Model den srážky ze soboty na pracovní den neposouvá, vychází mu proto dřívější termín."
+    },
+    {
+      "zadani": "B. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 10. února 2026.",
+      "lean": "den (Zdp.Dppo.remittanceDue (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 2 10)))",
+      "odpoved": "2026-03-31",
+      "jistota": "jiste",
+      "duvod": "§ 38d odst. 2 věta první a odst. 3 věta první. Povinnost srazit daň vznikla při únorové výplatě. Lhůta pro odvod končí posledním dnem března, který připadá na úterý."
+    },
+    {
+      "zadani": "B. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 20. srpna 2026.",
+      "lean": "den (Zdp.Dppo.remittanceDue (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 8 20)))",
+      "odpoved": "2026-06-01",
+      "jistota": "jiste",
+      "duvod": "§ 38d odst. 2 věta první a poslední, odst. 3 věta první a § 33 odst. 4 daňového řádu. Povinnost srazit daň nastala 2026-04-30. Konec následujícího měsíce připadá na neděli 2026-05-31, takže lhůta pro odvod končí v pondělí 2026-06-01."
+    }
+  ],
+  "cteni": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "datum": "2026-12-25",
+    "otisk": "8a5bcac2e42b24000fc2d9b67df63b8f18f8b905ccc34e4faf096ae3b7339b67"
+  },
+  "opomenuto": [
+    {
+      "podminka": "§ 38d odst. 2 věta druhá. U zaknihovaných cenných papírů končí lhůta pro sražení již koncem následujícího měsíce.",
+      "posouzeni": "Model počítá jen podíly bez cenného papíru (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 38d odst. 2 věta třetí. U podřízeného podílu, jehož podmínka výplaty nebyla do konce lhůty splněna, se daň srazí až při výplatě.",
+      "posouzeni": "Podřízený podíl model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
+    },
+    {
+      "podminka": "§ 38d odst. 2 věta třetí. Odmítne-li statutární orgán vyplacení podílu na zisku, daň se srazí až při výplatě.",
+      "posouzeni": "Odmítnutí výplaty model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
+    },
+    {
+      "podminka": "§ 38d odst. 2 věta čtvrtá. Vlastní-li v rozhodném okamžiku podíl sama obchodní korporace, srážka nastane při nabytí podílu jiným poplatníkem, pokud právo na podíl na zisku mezitím nezaniklo.",
+      "posouzeni": "Vlastní podíl by byl kruhovou účastí, kterou model nepokrývá (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 38d odst. 3 věta druhá. Při povinnosti podat daňové přiznání v průběhu zdaňovacího období je nutné odvést sraženou daň nejpozději do termínu pro podání tohoto přiznání.",
+      "posouzeni": "Model předpokládá rok bez přiznání během období (doc/hranice-modelu.md)."
+    }
+  ]
+}

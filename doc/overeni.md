@@ -582,6 +582,29 @@ smějí přežít jen změny s důvodem v [evidenci](../validation/pokazene-defi
 `just check` tato kontrola nepatří. Volba `--deklarace <jméno>` omezí běh na vybraná pravidla a `--json` vypíše všechny
 změny. Důvody postupu uvádí [rozhodnutí 0062](rozhodnuti/0062-2026-12-25-sila-vet.md).
 
+### Druhé čtení zákona
+
+Doslovná citace ani věta nezaručí, že jsme ustanovení pochopili správně. U vybraných pravidel proto nechá samostatně
+spouštěný nástroj zákon přečíst model jiného dodavatele:
+
+```bash
+python3 -BEs tools/second_reading.py --cti validation/druhe-cteni/<záznam>.json
+```
+
+Druhý model dostane jen text ustanovení z přiložených znění a popsané případy, hlavně na hranicích. Náš výpočet ani
+výsledky nevidí a nesmí použít soubory, příkazy ani internet. U každého případu uvede odpověď, důvod a jistotu, navíc
+připíše podmínky, na které se případy neptají. Zadání si předem vypíšete volbou `--zadani`.
+
+Bez `--cti` nástroj uložené odpovědi porovná s výsledky pravidel v Leanu. Síť k tomu nepotřebuje a je součástí
+`just check`. [Záznam](../validation/druhe-cteni/) projde, když:
+
+- **každý rozdíl má vysvětlení** v poli `rozdil`. Nejasné znění patří do [výkladových otázek](otazky.md),
+- **každou opomenutou podmínku někdo posoudil** v poli `posouzeni`,
+- **zadání se od čtení nezměnilo**. Po změně zákona nebo případu je potřeba číst znovu.
+
+Shoda není důkaz. Oba čtenáři se mohou zmýlit stejně, odpovědi proto nepatří mezi vnější případy. Důvody postupu uvádí
+[rozhodnutí 0063](rozhodnuti/0063-2026-12-25-druhe-cteni.md).
+
 ## Haléře v přehledu za rok 2025
 
 Formuláře v PDF od [VZP](https://www.vzp.cz/formulare/prehled-osvc-2025.pdf), [OZP](https://www.ozp.cz/web/files/formulare/OSVC_2025_OZP_web.pdf) a [VoZP](https://www.vozp.cz/assets/prehled-osvc-za-rok-2025-%28elektronicky-pdf-formular-pro-vyplneni-na-pc%29.pdf) daly na vstupech

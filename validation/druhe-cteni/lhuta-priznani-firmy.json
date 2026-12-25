@@ -1,0 +1,94 @@
+{
+  "pravidlo": "CzLaw.Zdp.Dppo.filing",
+  "zneni": [
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33",
+        "par_136"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_21a",
+        "par_38m",
+        "par_38ma"
+      ]
+    }
+  ],
+  "otazka": "Společnost s ručením omezeným podává přiznání k dani z příjmů právnických osob. Neprochází přeměnou a nepožádala o prodloužení lhůty. Který den je posledním dnem lhůty pro podání přiznání? Státní svátky jsou 1. ledna, Velký pátek 3. dubna 2026, Velikonoční pondělí 6. dubna 2026, 1. května, 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "Kalendářní rok 2025. Přiznání podala sama společnost na papíře 1. dubna 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .ordinary (some (dayOf 2026 4 1))).last",
+      "odpoved": "2026-04-01",
+      "jistota": "jiste",
+      "duvod": "§ 136 odst. 1 a § 33 odst. 1 daňového řádu. Tříměsíční lhůta začíná 1. ledna a končí 1. dubna 2026. Papírové podání poslední den je včasné."
+    },
+    {
+      "zadani": "Kalendářní rok 2025. Do 1. dubna 2026 přiznání nepodala, podala je sama elektronicky 20. dubna 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .electronic (some (dayOf 2026 4 20))).last",
+      "odpoved": "2026-05-04",
+      "jistota": "jiste",
+      "duvod": "§ 136 odst. 2 písm. a) a § 33 odst. 1 a 4 daňového řádu. Po marném uplynutí tříměsíční lhůty následovalo elektronické podání. Čtyřměsíční lhůta končí 1. května, což je svátek. Po víkendu následuje pracovní pondělí 4. května."
+    },
+    {
+      "zadani": "Kalendářní rok 2025. Do 1. dubna 2026 přiznání nepodala, 10. června 2026 je podal její daňový poradce.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .advisor (some (dayOf 2026 6 10))).last",
+      "odpoved": "2026-07-01",
+      "jistota": "jiste",
+      "duvod": "§ 136 odst. 2 písm. b) bod 2 a § 33 odst. 1 daňového řádu. Po uplynutí tříměsíční lhůty podal přiznání poradce. Šestiměsíční lhůta končí 1. července 2026."
+    },
+    {
+      "zadani": "Kalendářní rok 2025. Účetní závěrku musí ze zákona ověřit auditor. Přiznání podala sama společnost 15. března 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .audit (some (dayOf 2026 3 15))).last",
+      "odpoved": "2026-07-01",
+      "jistota": "jiste",
+      "duvod": "§ 136 odst. 2 písm. b) bod 1 a § 33 odst. 1 daňového řádu. Zákonná povinnost auditu zakládá šestiměsíční lhůtu bez ohledu na dřívější podání přiznání samotnou společností."
+    },
+    {
+      "zadani": "Hospodářský rok od 1. července 2025 do 30. června 2026. Přiznání podá sama společnost na papíře.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 7 1, dayOf 2026 6 30⟩ .ordinary (none)).last",
+      "odpoved": "2026-10-01",
+      "jistota": "jiste",
+      "duvod": "§ 21a písm. b) zákona o daních z příjmů a § 136 odst. 1 a § 33 odst. 1 daňového řádu. Hospodářský rok trvá přesně 12 měsíců. Tříměsíční lhůta začíná 1. července a končí 1. října 2026."
+    },
+    {
+      "zadani": "Společnost přechází z kalendářního roku na hospodářský rok začínající 1. dubna 2026. Podává přiznání za období od 1. ledna do 31. března 2026, podá je poradce v září 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2026 1 1, dayOf 2026 3 31⟩ .advisor (some (dayOf 2026 9 10))).last",
+      "odpoved": "2026-07-01",
+      "jistota": "jiste",
+      "duvod": "§ 38ma odst. 1 písm. c) a odst. 2 písm. b) zákona o daních z příjmů a § 33 odst. 1 daňového řádu. Pro období před změnou na hospodářský rok platí zvláštní tříměsíční lhůta od konce března. Začíná 1. dubna a končí 1. července. Podání poradcem ji neprodlužuje, takže zářijové podání je opožděné."
+    }
+  ],
+  "cteni": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "datum": "2026-12-25",
+    "otisk": "05a8f81de3640dfd522e84d49d0a2182ed35631bad510f00c424ffaecf74baea"
+  },
+  "opomenuto": [
+    {
+      "podminka": "§ 21a písm. d) zákona o daních z příjmů. Účetní období delší než 12 nepřetržitě po sobě jdoucích měsíců je samo zdaňovacím obdobím.",
+      "posouzeni": "Model přijímá období nejvýše dvanáct měsíců (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 38m odst. 2 zákona o daních z příjmů. U skutečného zdaňovacího období kratšího než rok platí pro právnické osoby lhůty a podmínky jako pro období nejméně dvanáctiměsíční, čímž se vylučuje obecná 25denní lhůta podle § 136 odst. 4 daňového řádu.",
+      "posouzeni": "Model proto kratšímu období počítá lhůtu v měsících, ne 25 dnů."
+    },
+    {
+      "podminka": "§ 136 odst. 5 daňového řádu. Pokud registrovanému subjektu nevznikla daňová povinnost, musí tuto skutečnost sdělit správci daně ve lhůtě pro přiznání nebo vyúčtování.",
+      "posouzeni": "Model předpokládá firmu, která přiznání podává i při ztrátě (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 136 odst. 6 daňového řádu. Při žádosti podle § 36 je třeba uvést zamýšlené využití prodloužení pro elektronické podání nebo podání poradcem. Jinak se žádost posuzuje podle základní tříměsíční lhůty.",
+      "posouzeni": "Prodloužení na žádost model nepočítá, omezení jsme doplnili do doc/hranice-modelu.md."
+    },
+    {
+      "podminka": "§ 38ma odst. 1 písm. d) a odst. 2 písm. b) zákona o daních z příjmů. Při přesunu daňového rezidenství do zahraničí se za dosud nepřiznané předcházející období podává zvláštní přiznání do tří měsíců od konce měsíce, do něhož připadá poslední den tohoto období.",
+      "posouzeni": "Model předpokládá českou rezidentní firmu (doc/hranice-modelu.md)."
+    }
+  ]
+}

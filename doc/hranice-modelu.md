@@ -296,7 +296,9 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
 
 - Posouzení povinnosti podat přiznání podle § 38g pokrývá tuzemské příjmy rezidenta, vykázanou ztrátu, zaměstnaneckou
   výjimku a paušální režim. Zvláštní povinnosti z důvodu zahraničních příjmů a dodanění dřívějších osvobození vyžadují
-  samostatné posouzení.
+  samostatné posouzení. Zaměstnanec navíc podává přiznání, když dostal mzdu za uplynulá léta, odečítá dar do zahraničí
+  (odst. 2), zaměstnavatel oznámil dluh na dani, který zavinil zaměstnanec (odst. 4), nebo mu vznikl příjem z předčasně
+  ukončeného spoření na stáří (odst. 5). Žádný z těchto důvodů model nezná.
 - Do odvodů a toku zahrnujeme vedle roční daně také srážku z DPP a nízké mzdy ponechanou mimo přiznání, od roku 2027
   samostatnou zálohu. Při dani rovné paušální dani se tyto příjmy v ročním přiznání nevypořádají. Řádky samotné roční
   daně a doplatku zůstávají oddělené.
@@ -490,7 +492,8 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   17 139 Kč, a při vedlejší 11 %, tedy 5 387 Kč. Od roku 2024 se při zahájení po dvaceti kalendářních letech bez SVČ
   za hlavní měsíce uplatní nižší základ v roce zahájení a dvou následujících letech, za rok 2026 činí 12 242 Kč.
   Do `pojistne.zahajeniOsvc` zadejte `rok` zahájení a případně `posledniPredchoziRok` výkonu před zahájením.
-  Vynechaný předchozí rok znamená první zahájení. Bez objektu platí obecné minimum. Zproštění záloh po pětileté
+  Počítá se i vedlejší činnost. Vynechaný předchozí rok znamená první zahájení.
+  Bez objektu platí obecné minimum. Zproštění záloh po pětileté
   přestávce trvá jen v roce zahájení a následujícím roce mimo paušální režim. Roční pojistné se vypočte i při zproštění.
   [ČSSZ k zahájení činnosti](https://www.cssz.gov.cz/web/cz/zalohy-na-pojistne-na-duchodove-pojisteni)
 - Při změně druhu činnosti model podle pokynů ČSSZ zaokrouhluje 55 % (do roku 2023 polovinu) z poměrného daňového
@@ -1053,7 +1056,8 @@ Začíná celým měsícem v letech 2020–2027, končí po nejvýše dvanácti 
 darů (§ 20 odst. 8) či slev. Firma odpovídá za klasifikaci výnosů a nákladů, jejich částky, časové rozlišení, podmínky
 osvobození a nárok na zápočet srážky. Sama do nich promítne i omezení výpůjčních výdajů (§ 23e a 23f), vyloučené kurzové
 rozdíly (§ 23i) a příjmy ovládané zahraniční společnosti (§ 38fa). Při dalším podání předpokládáme celý rok, nezměněný
-režim a stejný způsob podání, pokud není zadaný jiný.
+režim a stejný způsob podání, pokud není zadaný jiný. Prodloužení lhůty pro přiznání na žádost (§ 36 daňového řádu)
+nepočítáme.
 
 U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. I v něm ztrátu
 odečteme, ale do pěti období ho nepočítáme. Zákon (§ 34 odst. 1) mluví jen o zdaňovacích obdobích, obojí dovozuje
@@ -1141,7 +1145,9 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   nižší režii k osvobozeným podílům doložte v úhrnu. Do dalších úprav už převody nezadávejte.
 - **holding.gross** · U nesplněné držby rozlišujeme dodatečně sraženou daň a daň nesenou plátcem.
   Pro § 38s počítáme jednu původně nezdaněnou částku v celých Kč. Splatnost předpokládá běžný rok
-  bez přiznání během období. Sankce a případnou náhradu od příjemce nepočítáme.
+  bez přiznání během období. Sankce a případnou náhradu od příjemce nepočítáme. Odmítne-li jednatel podíl vyplatit
+  nebo je podíl podřízený, daň se srazí až při výplatě (§ 38d odst. 2). Tyto případy model nezná a počítá s koncem
+  třetího měsíce.
 - **trust.origin** · Příjemce, původ, hodnotu v Kč a čerpání ze zdrojů dokládá správce.
   Dokládá také statut, podmínky plnění a společné jednání při souběhu rolí. Vedle vazby rodič a dítě
   přijímáme potvrzení vztahů podle § 10 odst. 3 písm. c) bodů 1 a 2 a pořízení pro případ smrti

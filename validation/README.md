@@ -14,10 +14,12 @@ Po `./berne sestav` spusťte z kořene projektu `python3 -BEs tools/external_cas
 [Kontrola](../tools/external_cases.py) porovná záznamy s výsledky modelu a ověří doklady korekcí.
 Je součástí `just check`.
 
-Tři evidence vnější případy neobsahují. [Evidence odkazů](odkazy.json) uvádí důvody k nálezům
+Čtyři evidence vnější případy neobsahují. [Evidence odkazů](odkazy.json) uvádí důvody k nálezům
 [kontroly odkazů mezi ustanoveními](../doc/overeni.md#odkazy-mezi-ustanoveními) a [evidence ustanovení](ustanoveni.json)
 posouzení [necitovaných ustanovení](../doc/overeni.md#necitovaná-ustanovení). [Pokažené definice](pokazene-definice.json)
 vyjmenovávají změny výpočtu, které [věty nemusejí odmítnout](../doc/overeni.md#které-chyby-odmítnou-věty).
+[Druhá čtení](druhe-cteni/) uchovávají odpovědi [druhého modelu](../doc/overeni.md#druhé-čtení-zákona). Nejsou to vnější
+případy, protože za nimi nestojí úřad ani jiný publikovaný zdroj.
 
 Při doplnění případu zachovejte hodnoty zdroje. Rozdíly popište v `odchylky`, nepokryté části v `mimoModel`.
 Příkaz `python3 -BEs tools/external_cases.py --write-doc` obnoví souhrn v dokumentaci.

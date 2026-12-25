@@ -1,0 +1,119 @@
+{
+  "pravidlo": "CzLaw.Zdp.Dppo.installments",
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38a"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Společnost s ručením omezeným má za zdaňovací období kalendářní rok. Za rok 2025 podala řádné daňové přiznání k dani z příjmů právnických osob, lhůta pro něj uplynula 1. dubna 2026. Není-li uvedeno jinak, podala je ve lhůtě a daň se týká celých dvanácti měsíců. Kolik Kč činí záloha splatná v uvedeném měsíci roku 2026? Pokud se v něm záloha neplatí, odpověz 0.",
+  "odpovedi": "celé číslo v Kč bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Daň za rok 2025 činí 30 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (30000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum",
+      "odpoved": "0",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 2 písm. a). Daň přesně 30 000 Kč nepřesáhla hranici pro placení záloh."
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 35 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (35000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum",
+      "odpoved": "14000",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 3. Červnová záloha činí 40 % z 35 000 Kč."
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 150 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (150000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum",
+      "odpoved": "60000",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 3. Daň přesně 150 000 Kč ještě spadá do pololetního režimu. Záloha činí 40 % z této částky."
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 150 000 Kč. Záloha v září 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (150000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 9).map (·.2.1)).sum",
+      "odpoved": "0",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 3. Při dani přesně 150 000 Kč jsou zálohy splatné pouze v červnu a prosinci."
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 160 000 Kč. Záloha v září 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (160000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 9).map (·.2.1)).sum",
+      "odpoved": "40000",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 4. Daň přesáhla 150 000 Kč. Zářijová záloha činí čtvrtinu ze 160 000 Kč."
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 200 000 Kč a za rok 2025 činí 20 000 Kč. Záloha v březnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (200000) (20000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 3).map (·.2.1)).sum",
+      "odpoved": "50000",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 1 a 4 a § 33 odst. 4 daňového řádu. V březnu stále platí daň za rok 2024. Čtvrtina z 200 000 Kč je 50 000 Kč. Splatnost se z neděle 15. března posouvá na 16. března."
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 200 000 Kč a za rok 2025 činí 20 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (200000) (20000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum",
+      "odpoved": "0",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 1 a odst. 2 písm. a). Od 2. dubna 2026 platí daň za rok 2025 ve výši 20 000 Kč, která nepřesáhla 30 000 Kč."
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 100 000 Kč a za rok 2025 činí 200 000 Kč. Přiznání za rok 2025 podala společnost opožděně 15. června 2026. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 6 15) (dayOf 2027 4 1) (100000) (200000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum",
+      "odpoved": "40000",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 1, 3 a 7. Opožděně přiznaná daň platí až od 16. června. K 15. červnu je rozhodná daň 100 000 Kč, z níž záloha činí 40 %. Již splatná záloha se nemění."
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 100 000 Kč a za rok 2025 činí 200 000 Kč. Přiznání za rok 2025 podala společnost opožděně 15. června 2026. Záloha v září 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 6 15) (dayOf 2027 4 1) (100000) (200000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 9).map (·.2.1)).sum",
+      "odpoved": "50000",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 1 a 4. Od 16. června platí daň 200 000 Kč. Zářijová záloha činí její čtvrtinu."
+    },
+    {
+      "zadani": "Společnost vznikla 1. května 2025. Daň za rok 2025 činí 100 000 Kč a týká se osmi měsíců, po které měla příjmy. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (Zdp.Dppo.knownTax 100000 8)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum",
+      "odpoved": "60000",
+      "jistota": "jiste",
+      "duvod": "§ 38a odst. 6 a 3. Přepočtená daň činí 100 000 ÷ 8 × 12 = 150 000 Kč. Hranici 150 000 Kč nepřesáhla, takže červnová záloha činí 40 %."
+    }
+  ],
+  "cteni": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "datum": "2026-12-25",
+    "otisk": "09a1972556414f412a17847ecb0449bfa4e5bdeb2a1e50a83f65b54e97083e82"
+  },
+  "opomenuto": [
+    {
+      "podminka": "§ 38a odst. 1. Do poslední známé daňové povinnosti se nezahrnuje daň ze samostatného základu daně zdaňovaného podle § 16a nebo § 21 odst. 4 ani daň z neočekávaných zisků.",
+      "posouzeni": "Samostatný základ do záloh nevstupuje (doc/dppo.md). Daň z neočekávaných zisků model nepočítá."
+    },
+    {
+      "podminka": "§ 38a odst. 8. Při ukončení činnosti nebo zániku zdroje zdanitelných příjmů odpadá povinnost platit zálohy od splátky následující po dni změny. Poplatník musí změnu oznámit správci daně.",
+      "posouzeni": "Likvidaci ani ukončení činnosti model nepočítá (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 38a odst. 10. Ode dne zápisu fúze se zálohy odvozují ze součtu posledních známých daňových povinností zaniklých korporací, při sloučení zvýšeného také o povinnost nástupnické korporace.",
+      "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 38a odst. 10. Při rozdělení stanoví zálohy nástupnickým korporacím ode dne zápisu přeměny správce daně.",
+      "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 38a odst. 1. Opožděně zaplacené zálohy se na skutečnou daň započítají pouze tehdy, byly-li zaplaceny do lhůty pro podání daňového přiznání.",
+      "posouzeni": "Model započte jen zálohy zaplacené do lhůty pro přiznání."
+    }
+  ]
+}

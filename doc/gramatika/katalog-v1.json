@@ -795,7 +795,7 @@
       "zdroj": "model/CzTax/Profile.lean",
       "pole": {
         "rok": {"typ": "kladne", "povinne": true, "popis": "Nejvýše rok výpočtu."},
-        "posledniPredchoziRok": {"typ": "kladne", "priVynechani": "Nezadáno.", "popis": "Před rokem zahájení."}
+        "posledniPredchoziRok": {"typ": "kladne", "priVynechani": "Nezadáno.", "popis": "Před rokem zahájení, včetně vedlejší činnosti."}
       }
     },
     "zdravotniZalohy": {

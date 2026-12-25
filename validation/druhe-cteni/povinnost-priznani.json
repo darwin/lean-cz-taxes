@@ -1,0 +1,107 @@
+{
+  "pravidlo": "CzLaw.Zdp.Dpfo.filingReason",
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38g"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba je českým daňovým rezidentem a má v roce 2026 jen uvedené příjmy z tuzemska. Žádný není osvobozený ani zdaněný srážkou podle § 36, pokud to není uvedeno. Musí podat daňové přiznání k dani z příjmů fyzických osob za rok 2026?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Jen příjmy ze samostatné činnosti (§ 7) 50 000 Kč, výdaje 30 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 50000, mode := .actual, actualExpenses := 30000 } } (some false) (some true) (none)))",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 1. Příjmy přesně 50 000 Kč hranici nepřesáhly a nevznikla daňová ztráta."
+    },
+    {
+      "zadani": "Jen příjmy ze samostatné činnosti (§ 7) 50 001 Kč, výdaje 50 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 50001, mode := .actual, actualExpenses := 50001 } } (some false) (some true) (none)))",
+      "odpoved": "ano",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 1. Příjmy 50 001 Kč přesáhly hranici 50 000 Kč. Rozhodují příjmy před odečtením výdajů."
+    },
+    {
+      "zadani": "Jen příjmy ze samostatné činnosti (§ 7) 20 000 Kč, výdaje 60 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 20000, mode := .actual, actualExpenses := 60000 } } (some false) (some true) (none)))",
+      "odpoved": "ano",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 1 věta druhá. Přestože příjmy nepřesáhly 50 000 Kč, vznikla daňová ztráta 40 000 Kč."
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od jediného zaměstnavatele s prohlášením k dani po celý rok a příjem z nájmu 20 000 Kč, výdaje k nájmu 6 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true, rent := { income := 20000, mode := .actual, actualExpenses := 6000 } } (some false) (some true) (none)))",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 2. Zaměstnankyně splňuje podmínky výjimky a příjem z nájmu přesně 20 000 Kč nepřekračuje stanovenou hranici."
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od jediného zaměstnavatele s prohlášením k dani po celý rok a příjem z nájmu 20 001 Kč, výdaje k nájmu 6 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true, rent := { income := 20001, mode := .actual, actualExpenses := 6001 } } (some false) (some true) (none)))",
+      "odpoved": "ano",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 1 a 2. Příjem z nájmu před odečtením výdajů přesahuje 20 000 Kč, takže zaměstnanecká výjimka neplatí. Celkové příjmy přesahují 50 000 Kč."
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od dvou zaměstnavatelů, kteří na sebe navazovali. U obou učinila prohlášení k dani.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true } (some false) (some true) (none)))",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 2. Zaměstnavatelé na sebe postupně navazovali a u obou bylo učiněno prohlášení k dani."
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od dvou zaměstnavatelů, u kterých pracovala současně. Prohlášení k dani učinila u jednoho.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true } (some true) (some false) (none)))",
+      "odpoved": "ano",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 1 a 2. Příjmy přesahují 50 000 Kč. Souběžná zaměstnání a chybějící prohlášení u druhého zaměstnavatele vylučují zaměstnaneckou výjimku."
+    },
+    {
+      "zadani": "Mzda 45 000 Kč od dvou zaměstnavatelů, u kterých pracovala současně. Prohlášení k dani učinila u jednoho.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 45000, withheld := true } (some true) (some false) (none)))",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38g odst. 1 a 2. Zaměstnanecká výjimka se neuplatní, ale celkové příjmy 45 000 Kč nepřesahují obecnou hranici. Samotný souběh zaměstnání povinnost nezakládá."
+    },
+    {
+      "zadani": "Celý rok 2026 byla v paušálním režimu a její daň za rok 2026 se rovná paušální dani. Příjmy ze samostatné činnosti činily 800 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 800000 } } (none) (none) (some true)))",
+      "odpoved": "ano",
+      "jistota": "sporne",
+      "duvod": "§ 38g odst. 1 a 7. Při doslovném čtení příjmy 800 000 Kč zakládají obecnou povinnost a odstavec 7 výslovně nestanoví výjimku pro daň rovnou paušální dani. Podle druhého čtení je odstavec 7 zvláštní a úplnou úpravou paušálního režimu, takže při rovnosti daní by odpověď byla ne.",
+      "rozdil": "Platí model. § 38g odst. 7 je pro paušální režim zvláštní pravidlo a přiznání ukládá jen tomu, jehož daň se paušální dani nerovná."
+    }
+  ],
+  "cteni": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "datum": "2026-12-25",
+    "otisk": "e334ae4020edf400deee96fcbd3efd4ba06d5137fa1a4fd9c9f4974d9abb05cc"
+  },
+  "opomenuto": [
+    {
+      "podminka": "§ 38g odst. 1. Do rozhodné hranice se nezapočítávají osvobozené příjmy ani příjmy zdaněné srážkou podle zvláštní sazby daně.",
+      "posouzeni": "Osvobozené a srážkou zdaněné příjmy do vstupu nepatří, pravidlo to uvádí."
+    },
+    {
+      "podminka": "§ 38g odst. 2. Povinnost podat přiznání vzniká při obdržení příjmů ze závislé činnosti za uplynulá léta, které se podle § 5 odst. 4 nepovažovaly za příjmy období jejich zúčtování.",
+      "posouzeni": "Důvod model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
+    },
+    {
+      "podminka": "§ 38g odst. 2. Zaměstnanec musí podat přiznání, pokud uplatňuje odpočet bezúplatného plnění poskytnutého do zahraničí za podmínek § 15 odst. 1.",
+      "posouzeni": "Důvod model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
+    },
+    {
+      "podminka": "§ 38g odst. 4. Povinnost vzniká také při oznámení dlužné daně nebo neoprávněně vyplaceného bonusu zaviněného poplatníkem správci daně a předání potřebných dokladů plátcem.",
+      "posouzeni": "Důvod model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
+    },
+    {
+      "podminka": "§ 38g odst. 5. Přiznání musí podat také poplatník, jemuž vznikl příjem podle § 6 v rámci navrácení daňové podpory produktu spoření na stáří.",
+      "posouzeni": "Důvod model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
+    }
+  ]
+}

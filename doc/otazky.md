@@ -40,6 +40,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [27. Malá pohledávka po částečné úhradě](#27-limit-malé-pohledávky-po-částečné-úhradě--46) | Otevřeno | Model porovnává s limitem nezaplacený zbytek. Jiné čtení by opravu po dvou výzvách u větší faktury nedovolilo. |
 | [28. Platba po snížení z obou důvodů](#28-platba-po-snížení-odpočtu-z-obou-důvodů--74b) | Otevřeno | Model platbou obnoví nejdřív odpočet vrácený kvůli lhůtě. Jiné čtení by část zvýšení odložilo do doručení opravného dokladu. |
 | [29. Záloha na zboží do EU](#29-záloha-na-zboží-prodané-do-jiného-státu-eu--24a) | Otevřeno | Model zálohu nepřizná a celý prodej zařadí do čtvrtletí dodání. Jiné čtení by část daně přesunulo do dřívějšího přiznání OSS. |
+| [30. Den srážky o víkendu](#30-den-srážky-z-podílu-o-víkendu--38d) | Otevřeno | Model den srážky neposouvá a odvod čeká o měsíc dřív. Výše daně se nemění. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -638,3 +639,17 @@ patří?
 
 Model používá první čtení. Výše daně se nemění, jen období. Úřední zdroj k záloze v OSS jsme nenašli. Zálohu na
 digitální službu model přizná dnem přijetí.
+
+## 30. Den srážky z podílu o víkendu (§ 38d)
+
+Z nevyplaceného podílu na zisku se daň srazí nejpozději do konce třetího měsíce po schválení závěrky a rozhodnutí
+([§ 38d odst. 2](../sources/esbirka/sb-1992-586/2026-08-01.md#-38d)). Co když ten den připadne na sobotu? Odvod je splatný do konce měsíce po měsíci srážky, rozhoduje
+tedy i o něm.
+
+1. Srážka připadá na poslední den měsíce bez ohledu na víkend. Jde o okamžik, ke kterému povinnost vzniká.
+2. Srážka se posune na pracovní den podle [§ 33 odst. 4 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-33). Svědčí pro to samotný zákon, který mluví
+   o „lhůtě pro sražení daně“.
+
+Model používá první čtení, které dává dřívější termín. Po rozhodnutí v listopadu 2025 vychází srážka na sobotu
+28. února 2026 a odvod do konce března. Podle druhého čtení by se srazilo až 2. března a odvedlo do konce dubna.
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Zdroj k posunu jsme nenašli.

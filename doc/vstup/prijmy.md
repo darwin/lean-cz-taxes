@@ -151,7 +151,8 @@ zadejte `od` 10. února, u 21. narozenin 31. prosince naopak `do` 30. prosince. 
 - `duvod` slevy zaměstnavatele je `vek55`, `diteDo10`, `zavislaOsoba`, `studium`, `rekvalifikace`, `zdravotniPostizeni`
   nebo `vekDo21`.
 - `oznameno` je den, kdy ČSSZ dostala oznámení záměru slevu uplatňovat. Slevu za měsíc lze uplatnit jen do splatnosti
-  pojistného, obvykle do 20. dne dalšího měsíce. Oznámit ji lze nejdřív měsíc předem.
+  pojistného, obvykle do 20. dne dalšího měsíce. Oznámit ji lze nejdřív měsíc předem a ne dřív,
+  než podáte oznámení o nástupu zaměstnance. To model nekontroluje.
 - `zadost` je den, kdy důchodce požádal zaměstnavatele a doložil důchod. Sleva náleží nejdřív za měsíc žádosti.
 
 Pro slevu zaměstnavatele doplňte u všech pracovních poměrů u téhož plátce `hodiny`, například

@@ -9,13 +9,14 @@ and from what we assume.
 
 **A proof shows that a property follows from the model. It does not show that the model reads the statute correctly.**
 
-## Four kinds of evidence
+## Five kinds of evidence
 
 | Question | What answers it | What stays open |
 | --- | --- | --- |
 | Does the rule behave as claimed? | A theorem checked by the Lean kernel | Whether the rule says what the statute says |
 | Is the quoted text in the statute? | [A script](../tools/check_quotes.py) compares every quotation with the official [e-Sbírka](https://opendata.eselpoint.cz/) text in force in the given period and looks up statutory amounts in the quotations | Whether we understood the text |
 | Do others get the same number? | [Recorded cases](overeni.md#přehled-a-pokrytí) from official forms, official examples, exams and teaching materials | Every situation without a recorded case |
+| Would another reader take the same meaning from the statute? | For selected rules, a model from another vendor [answers cases from the statutory text alone](overeni.md#druhé-čtení-zákona) (in Czech) | Both readers may make the same mistake |
 | What did we decide ourselves? | `-- MODEL:` notes in the code, the [limits of the model](hranice-modelu.md) and [open legal questions](otazky.md) | Whether a tax office or a court would agree |
 
 <!-- rozsah:zacatek -->

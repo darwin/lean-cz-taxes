@@ -1,0 +1,97 @@
+{
+  "pravidlo": "CzLaw.Zdp.Dppo.continuity",
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_34/odst_1",
+        "par_38na/odst_1",
+        "par_38na/odst_2",
+        "par_38na/odst_3",
+        "par_38na/odst_10",
+        "par_38na/odst_12"
+      ]
+    }
+  ],
+  "otazka": "Společnosti s ručením omezeným byla stanovena daňová ztráta a chce ji uplatnit v některém z dalších období, ve kterém to § 34 odst. 1 časově dovoluje. Neprošla přeměnou ani převodem závodu. Brání uplatnění ztráty § 38na? Odpověz „ano“, pokud lze ztrátu uplatnit, jinak „ne“. Údaje o podílech jsou úhrny změn v rozhodné době.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Nabyté podíly se v úhrnu týkají přesně 25 % základního kapitálu a 25 % hlasovacích práv. Nikdo nezískal rozhodující vliv. O podílu tržeb ze stejné činnosti nejsou doklady.",
+      "lean": "ano (Zdp.Dppo.continuity ⟨25, 25, false, none⟩)",
+      "odpoved": "ano",
+      "jistota": "jiste",
+      "duvod": "§ 38na odst. 1. Přesně 25 % kapitálu ani hlasovacích práv nepřesahuje zákonnou hranici. Nikdo nezískal rozhodující vliv, takže dokazování podílu tržeb není nutné."
+    },
+    {
+      "zadani": "Nabyté podíly se týkají 25,01 % základního kapitálu a 10 % hlasovacích práv, nikdo nezískal rozhodující vliv, o tržbách nejsou doklady.",
+      "lean": "ano (Zdp.Dppo.continuity ⟨2501/100, 10, false, none⟩)",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38na odst. 1 a 3. Změna 25,01 % kapitálu přesahuje hranici 25 %. Stačí překročení u jednoho ukazatele. Výjimka založená na tržbách nebyla prokázána."
+    },
+    {
+      "zadani": "Nabyté podíly se týkají 10 % základního kapitálu a 26 % hlasovacích práv, nikdo nezískal rozhodující vliv, o tržbách nejsou doklady.",
+      "lean": "ano (Zdp.Dppo.continuity ⟨10, 26, false, none⟩)",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38na odst. 1 a 3. Změna 26 % hlasovacích práv přesahuje hranici 25 % bez ohledu na nižší změnu kapitálu. Výjimka nebyla prokázána."
+    },
+    {
+      "zadani": "Nabyté podíly se týkají 20 % kapitálu i hlasů, jeden společník tím ale získal rozhodující vliv. O tržbách nejsou doklady.",
+      "lean": "ano (Zdp.Dppo.continuity ⟨20, 20, true, none⟩)",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38na odst. 1 a 3. Získání rozhodujícího vlivu je samostatným důvodem podstatné změny i při podílu 20 %. Výjimka nebyla prokázána."
+    },
+    {
+      "zadani": "Změna se týká 60 % kapitálu i hlasů. Společnost prokázala, že v každém rozhodném období tvořila stejná činnost přesně 80 % tržeb za vlastní výkony a zboží.",
+      "lean": "ano (Zdp.Dppo.continuity ⟨60, 60, false, some 80⟩)",
+      "odpoved": "ano",
+      "jistota": "jiste",
+      "duvod": "§ 38na odst. 3. Přesně 80 % splňuje požadavek nejméně 80 %. Společnost podmínku prokázala v každém rozhodném období, takže zákaz odpočtu se nepoužije."
+    },
+    {
+      "zadani": "Změna se týká 60 % kapitálu i hlasů. Stejná činnost tvořila v období změny 95 % tržeb, v období uplatnění ztráty 79 %.",
+      "lean": "ano (Zdp.Dppo.continuity ⟨60, 60, false, some 79⟩)",
+      "odpoved": "ne",
+      "jistota": "jiste",
+      "duvod": "§ 38na odst. 1 a 3. Podmínka nejméně 80 % musí být splněna v období změny i v období uplatnění ztráty. Podíl 79 % ve druhém období nestačí."
+    },
+    {
+      "zadani": "Složení společníků, jejich podíly ani vliv se nezměnily. Činnost se změnila, stejná činnost tvoří v období uplatnění 10 % tržeb.",
+      "lean": "ano (Zdp.Dppo.continuity ⟨0, 0, false, some 10⟩)",
+      "odpoved": "ano",
+      "jistota": "jiste",
+      "duvod": "§ 38na odst. 1 a 3. K podstatné změně ve složení osob nedošlo. Samotná změna činnosti zákaz odpočtu nezakládá, takže podíl 10 % tržeb nevadí."
+    }
+  ],
+  "cteni": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "datum": "2026-12-25",
+    "otisk": "28a8af0fa87474e3e5cea871fa1b6464a9aa34acde24cc16df97e4290da5416b"
+  },
+  "opomenuto": [
+    {
+      "podminka": "§ 34 odst. 1. Odečíst lze pouze pravomocně stanovenou daňovou ztrátu nebo její část.",
+      "posouzeni": "Model rozlišuje vzniklou a pravomocně stanovenou ztrátu (doc/dppo.md)."
+    },
+    {
+      "podminka": "§ 34 odst. 1. Poplatník se může ve lhůtě pro podání přiznání za ztrátové období nevratně vzdát práva na uplatnění ztráty ve všech následujících obdobích. Zmeškanou lhůtu nelze navrátit v předešlý stav.",
+      "posouzeni": "Vzdání zadává uživatel polem vzdani, včasnost model neposuzuje."
+    },
+    {
+      "podminka": "§ 38na odst. 1. Změny se sčítají mezi posledním dnem období stanovení ztráty a posledním dnem období jejího uplatnění. Rozhodující tedy může být i součet několika menších změn.",
+      "posouzeni": "Úhrn změn zadává uživatel. Rozhodné období jsme doplnili do doc/dppo.md."
+    },
+    {
+      "podminka": "§ 38na odst. 10 písm. a) a b). Za stejnou činnost se považuje také případ, kdy související výdaje vznikly v jednom z obou období a příjmy byly vykázány až ve druhém, v obou zákonem uvedených směrech.",
+      "posouzeni": "Podíl stejné činnosti dokládá uživatel."
+    },
+    {
+      "podminka": "§ 38na odst. 12. Pro posouzení podstatné změny a stejné činnosti se zohledňují také období, za která se podává daňové přiznání, i když nejde o zdaňovací období.",
+      "posouzeni": "Rozhodná období potvrzuje uživatel (doc/hranice-modelu.md)."
+    }
+  ]
+}
