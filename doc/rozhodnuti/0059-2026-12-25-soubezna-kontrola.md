@@ -1,4 +1,4 @@
-# Rozhodnutí 0059 – Souběžná kontrola
+# Rozhodnutí 0059 – Souběžná kontrola a sestavení v CI
 
 Datum: 2026-12-25 · Stav: přijato
 
@@ -15,6 +15,9 @@ a zdržoval každý commit i CI. Většinu času zabíraly čtyři dlouhé sady 
   a [test](../../tests/test_run_checks.py) hlídá, že v seznamu nechybí žádná sada.
 - Kontrola po prvním selhání pokračuje a na konci vypíše všechna.
 - Každý záznam E2E zkoušky má vlastní test, aby se jejich přehrání dalo rozdělit.
+- [CI](../../.github/workflows/check.yml) začíná od posledního sestavení větve `main`. Lake porovná otisky zdrojů
+  a přeloží jen změněné moduly a ty, které je importují. Mezipaměť ukládá jen push do `main`.
+- Jednou týdně CI sestaví model od začátku bez mezipaměti.
 
 ## Zamítnuté alternativy
 
@@ -24,6 +27,10 @@ i vnějších případech a špatně odhadnutá závislost by chybu pustila do c
 Souběžné recepty nástroje `just` nebo `pytest-xdist` by přidaly závislost na novější verzi nebo na dalším balíčku.
 Neověřily by, že proběhly všechny testy.
 
+Vestavěná mezipaměť akce `lean-action` se ukládá dřív, než náš krok model sestaví. Uložení programů z `bin`
+by ji zvětšilo víc než dvojnásobně, přitom jejich sestavení z hotových modulů trvá několik sekund.
+
 ## Dopady
 
+Úprava společného modulu, například [Basic.lean](../../model/CzLaw/Basic.lean), přeloží v CI skoro celý model.
 Testy nesmějí sdílet dočasné soubory ani záviset na pořadí. Výpis kroků je seřazený podle dokončení.

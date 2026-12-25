@@ -1,5 +1,11 @@
 name: Kontrola modelu
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  # Jednou tydne se cely model sestavi od zacatku bez mezipameti.
+  schedule:
+    - cron: '47 4 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,6 +26,27 @@ jobs:
         run: |
           if ! command -v uv >/dev/null; then pipx install uv; fi
           uv tool install rumdl
+      # Lake podle otisku zdroju pozna, co z predchoziho sestaveni plati, a zbytek prelozi znovu.
+      - name: Předchozí sestavení
+        id: cache
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            model/.lake/build/lib
+            model/.lake/build/ir
+          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('model/lean-toolchain') }}-${{ hashFiles('model/**/*.lean', 'model/lakefile.toml', 'model/lake-manifest.json', 'doc/gramatika/katalog-v1.json') }}
+          restore-keys: |
+            model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('model/lean-toolchain') }}-
+      - run: ./berne sestav
+      - name: Uložení sestavení
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            model/.lake/build/lib
+            model/.lake/build/ir
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - run: just check
       - name: HTML zprávy v Chromu
         run: just check-report
