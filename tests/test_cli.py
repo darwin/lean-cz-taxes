@@ -1120,7 +1120,7 @@ class CommandLineTests(unittest.TestCase):
         # Rust se sklada po letech a zaokrouhluje nahoru: 48 967 × 1,05² = 53 986,12 Kc, 22 400 × 1,1² = 27 104 Kc.
         grown = json.loads(model({"rok": 2028, "odhad": {"pravidlaRoku": 2026, "rustPrumerneMzdy": 5, "rustMinimalniMzdy": 10},
                                   "varianty": [trade]}).stdout)
-        self.assertEqual(grown["odhad"], {"pravidlaRoku": 2026, "prumernaMzda": 53987, "minimalniMzda": 27104, "rozhodnyPrijemDohody": 13000})
+        self.assertEqual(grown["odhad"], {"pravidlaRoku": 2026, "prumernaMzda": 53987, "minimalniMzda": 27200, "rozhodnyPrijemDohody": 13000})
         # Minimalni vymerovaci zaklady i hranice sazby rostou s prumernou mzdou.
         self.assertGreater(grown["varianty"][0]["castky"]["zdravotni"], enacted["varianty"][0]["castky"]["zdravotni"])
         table = model({"rok": 2028, "odhad": {"pravidlaRoku": 2026, "prumernaMzda": 54000, "minimalniMzda": 27000}, "varianty": [trade]}, None).stdout
@@ -1133,7 +1133,7 @@ class CommandLineTests(unittest.TestCase):
                          ["CzLaw.Zdp.Dpfo." + name for name in (
                              "AgreementYear.threshold", "Params.assessmentBase", "Params.conversionCoefficient", "Period.minimumWage",
                              "WageYear.assessmentBase", "WageYear.conversionCoefficient", "p2025")])
-        self.assertTrue({"estimate.assumption", "estimate.growth", "estimate.agreement", "estimate.scope"} <= set(receipt["vyklady"]))
+        self.assertTrue({"estimate.assumption", "estimate.growth", "estimate.minimum", "estimate.agreement", "estimate.scope"} <= set(receipt["vyklady"]))
         texts = [c["text"] for citations in receipt["pravidla"].values() for c in citations]
         self.assertFalse([t for t in texts if "20 800" in t or "43 682" in t])
         self.assertTrue(all(c["zneni"].split("_")[1] < "2026" for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.rateThreshold"]))

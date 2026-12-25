@@ -137,8 +137,9 @@ Výpočet použije pravidla posledního zavedeného období (2027), jiné obdob�
 
 Každou mzdu zadejte buď ročním růstem v procentech (`rustPrumerneMzdy`,
 `rustMinimalniMzdy`), nebo přímo částkou (`prumernaMzda`, `minimalniMzda`). Růst se skládá po letech od
-vyhlášené hodnoty a výsledek se zaokrouhlí na celé Kč nahoru, takže 48 967 Kč období 2026 při 5 % dá za dva
-roky 53 987 Kč.
+vyhlášené hodnoty. Průměrná mzda se zaokrouhlí na celé Kč nahoru, takže 48 967 Kč období 2026 při 5 % dá za dva
+roky 53 987 Kč. Minimální mzda se zaokrouhlí na celé stokoruny nahoru, stejně jako při vyhlášení (§ 111 odst. 3
+zákoníku práce).
 
 Rozhodný příjem dohody o provedení práce se odvodí jako čtvrtina průměrné mzdy zaokrouhlená na pětisetkoruny
 dolů. Při pravidlech let 2020 až 2024 zůstává hranice pevná i při jiné mzdě. V obou případech ji lze
