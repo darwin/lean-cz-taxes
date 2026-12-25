@@ -684,7 +684,9 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   let od konce původního období dodavatele. Od roku 2025 počítáme sedm let od konce roku. Pozdější začátek lhůty
   u dílčích plnění jednoho díla (§ 42 odst. 9) nepočítáme. Neřešíme stavení lhůty ani
   zvláštní režim leasingu. Oprava chybné daně předpokládá, že ji správce daně odběrateli nevrátil jako bezdůvodně
-  zaplacenou (§ 43 odst. 7).
+  zaplacenou (§ 43 odst. 7). U chybně nízké daně nekontrolujeme, zda ještě běží lhůta pro její stanovení (§ 141 odst. 1
+  a § 148 daňového řádu). Odpočet z opraveného dokladu zvýšíme, jen dokud běží lhůta pro odpočet z původního nákupu (§
+  74 odst. 7).
 - Zvláštní den uskutečnění u energií, vody, telekomunikací a služeb k nájmu (§ 21 odst. 4 písm. b) a c)) neodvozujeme.
   Do `datum` zadejte den, který pro ně stanoví zákon.
 - Plnění s českou daní delší než dvanáct měsíců se považuje za uskutečněné i ke konci kalendářních let (§ 21 odst. 8).

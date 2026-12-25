@@ -153,6 +153,8 @@ structure Purchase where
   debt : Rat := 0
   /-- Den vzniku naroku na odpocet dane, kterou uctoval dodavatel. -/
   arisen : Option PlainDate := none
+  /-- Konec lhuty pro odpocet dane, kterou uctoval dodavatel. -/
+  claimable : Option PlainDate := none
   /-- Cela dan na vstupu, ke ktere patri zaklad dokladu. -/
   inputTax : Rat := 0
   /-- Cena vcetne dane podle splatnosti. -/
@@ -818,7 +820,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let revised ← revision r a use capital claims (claimed == approved) [whole]
   let result : Purchase := {
     id, date := d, rate := n, amount, entitlement := approved, used := claimed, capital
-    payments := paidBy, details := .null, number, partner, paper, arisen := some arisen, inputTax := whole.tax, parts, notices
+    payments := paidBy, details := .null, number, partner, paper, arisen := some arisen, claimable := some limit, inputTax := whole.tax, parts, notices
     entries := records ++ revised.toList.map (revisionRecord r id n use)
     under := transfer.bind (·.under d), reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
     asset := ← assetOf r start a d use capital (limited (entitlement start d true computed amount.tax)) claimed

@@ -26,6 +26,8 @@ structure Reference where
   reduced : Bool := false
   /-- Prodej nevstupuje do koeficientu. -/
   uncounted : Bool := false
+  /-- Konec lhuty pro odpocet z puvodniho nakupu. -/
+  claimable : Option PlainDate := none
 
 structure Adjustment where
   id : String
@@ -77,7 +79,7 @@ def references (bills : List Bill) (purchases : List Purchase) : List Reference 
     return { id := p.id, date := p.date, rate := p.rate, amount := p.amount, input := true, deductible := p.used > 0
              capital := p.capital, originalPeriod := (p.entries.head?.map (·.date)).getD p.date
              partner := p.partner, paper := (p.entries.head?.map (·.paper)).getD p.paper, under := p.under
-             reduced := p.reduced }
+             reduced := p.reduced, claimable := p.claimable }
   out ++ inputs
 
 def correctionKeys := ["id", "puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno",
@@ -155,6 +157,11 @@ private def domesticCorrection (regime : Regime) (x : InputObj) (r : Reference) 
   let last := errorLimit outPeriod fact (change.tax > 0)
   if error && change.tax < 0 && day receipt > day last.last then
     throw s!"{x.path}: doklad doručen po lhůtě pro snížení daně"
+  -- § 74 odst. 7: vyssi dan z opraveneho dokladu jde odecist, jen dokud bezi lhuta pro puvodni odpocet.
+  if error && r.deductible && change.tax > 0 then
+    if let some until' := r.claimable then
+      if !permitted inPeriod until' (some receipt) none then
+        throw s!"{x.path}: doklad doručen po lhůtě pro odpočet z původního nákupu ({until'}), odpočet už zvýšit nejde"
   let number ← documentNumber x
   -- Chyba se vraci do puvodniho hlaseni, zvyseny odpocet az do obdobi s opravenym dokladem.
   let back := error && !(input && change.tax > 0)

@@ -1230,6 +1230,9 @@ class RejectionTests(unittest.TestCase):
                 + change(EXPORT, fix("p", puvodneCtvrtletne=False), datum="2022-05-10"),
             "opravy[0]: doklad doručen po lhůtě pro snížení daně": change(
                 SALE, fix("p", duvod="chyba", spravnaSazba=15, puvodneCtvrtletne=False), datum="2022-05-10"),
+            "opravy[0]: doklad doručen po lhůtě pro odpočet z původního nákupu (2025-02-03)": cost(
+                BUY | claimed("2022-01-31", 150, ctvrtletne=False) | dict(datum="2022-01-15", doruceno="2022-01-15", dan=150, sazba=15, puvodneCtvrtletne=False),
+                fix("n", duvod="chyba", spravnaSazba=21, protistranaCtvrtletne=False)),
             "duvod: chybu opravte přímo u původního dokladu p": change(EXPORT, fix("p", duvod="chyba")),
             "spravnaSazba: pole nepatří k opravě plnění přes hranice": change(EXPORT, fix("p", spravnaSazba=12)),
             "puvodni: základ daně při dovozu mění celní úřad": cost(
