@@ -1,7 +1,6 @@
 """Regrese samostatnych firemnich vypoctu nad stejnymi vstupy jako CLI."""
 
 import json
-import re
 import unittest
 
 from fixtures import ROOT
@@ -108,90 +107,6 @@ class CompanyTests(unittest.TestCase):
         self.assertEqual(loss["dostupna"], 2000000)
         self.assertEqual(loss["zpet"][1]["snizeniDane"], 2100000)
         self.assertTrue(company(-1000, soucasne=True, zpet=back)["ztraty"]["cekaNaStanoveni"])
-
-    def test_rejections(self):
-        """Kazde odmitnuti v Company.lean vyvola aspon jeden vstup a hlasi svuj duvod, ne jiny."""
-        card = dict(id="server", druh="vec", zarazeno="2025-01-01", skupina=1, zatrideni="CZ-CPA 26.20", nadRok=True,
-                    metoda="rovnomerna", cena=120000, ucetniOdpis=0, odepsano=24000, let=1)
-        new = dict(card, zarazeno="2026-03-01", odepsano=0, let=0)
-        car = dict(new, id="auto", druh="m1", skupina=2, zatrideni="CZ-CPA 29.10.2", cena=3000000)
-        special = dict(car, metoda="mimoradna", prvniOdpisovatel=True, bezemisni=True)
-        earlier = dict(new, zarazeno="2023-03-01", metoda="mimoradna", prvniOdpisovatel=True)
-        gift = dict(id="dar", duvod="osvobozeno", castka=5000)
-        insurance = dict(id="prosinec", duvod="pojistneFirmy", castka=5000, zaplaceno="2026-02-01")
-        loss = {**term(2025), "poradi": 1, "stanovena": 5000, "pozadovano": 4500}
-        back = {**term(2025), "poradi": 1, "zaklad": 1000, "pozadovano": 1000}
-        assets = lambda *cards, year=2026: [(year, {"majetek": [x]}) for x in cards]
-        items = lambda *entries: [(2026, {"polozky": [x]}) for x in entries]
-        cases = {
-            "určen pro běžnou českou rezidentní": [(2026, {"druh": "fond"}), (2026, {"rezident": False})],
-            "nepodporované období DPPO": [(2019, {}), (2028, {})],
-            "očekávám souvislé období": [(2026, {"do": "2026-10-25"}), (2026, {"od": "2026-01-02"}), (2026, {"do": "2027-01-31"}),
-                                          (2026, {"do": "2025-12-31"})],
-            "nesouhlasí datum zařazení nebo vyřazení": assets(dict(new, zarazeno="2027-01-01"), dict(new, vyrazeni="2026-02-28"),
-                                                              dict(card, vyrazeni="2025-06-30"), dict(card, vyrazeni="2027-01-01")),
-            "čekám vec, stavba nebo m1": assets(dict(card, druh="auto")),
-            r"majetek\[0\].zatrideni nesmí být prázdné": assets(dict(card, zatrideni="")),
-            "skupina musí být 1 až 6": assets(dict(card, skupina=7)),
-            "skupina neodpovídá druhu": assets(dict(card, skupina=0), dict(car, skupina=1)),
-            "neznámý způsob odpisování": assets(dict(card, metoda="degresivni")),
-            "nulový jmenovatel": assets(dict(card, uznano={"citatel": 1, "jmenovatel": 0})),
-            "uznano je povinné": assets(dict(car, zarazeno="2025-03-01", odepsano=330000, let=1)),
-            "neplatný počáteční stav odpisů": assets(
-                dict(new, odepsano=1), dict(new, let=1), dict(new, zvysenaCena=True), dict(card, odepsano=120001),
-                dict(card, uznano=24001), dict(car, prerusit=True),
-                dict(car, zarazeno="2024-03-01", odepsano=2500000, uznano=2000001, let=2)),
-            "vyžaduje prvního odpisovatele bez přerušení": assets(
-                dict(special, prvniOdpisovatel=False), dict(special, zhodnoceni=90000), dict(earlier, druh="stavba"),
-                dict(earlier, prerusit=True, odepsano=0, let=0), dict(earlier, zvysenaCena=True, odepsano=0, let=0)),
-            "jen skupinu 1 nebo 2": assets(dict(earlier, skupina=3), dict(earlier, zarazeno="2019-12-31"), year=2023),
-            "vyžaduje mimořádný odpis bezemisní vozidlo": assets(dict(special, bezemisni=False)),
-            "cenaVozidla: samostatná karta": assets(
-                dict(new, cenaVozidla=3000000), dict(car, cenaVozidla=0), dict(car, cenaVozidla=3000000, zhodnoceni=90000),
-                dict(special, cenaVozidla=3000000)),
-            "zhodnoceni: věc do 80 000 Kč": assets(dict(new, cena=50000, zhodnoceni=30001)),
-            "ucetniZustatek vyžaduje vyřazení": assets(dict(card, ucetniZustatek=1)),
-            "neznámá úprava": items(dict(gift, duvod="sponzoring")),
-            "kontrolujte období dočasné úpravy": items(
-                dict(gift, zaplaceno="2026-02-01"), dict(gift, puvodniKonec="2025-12-31"), dict(insurance, puvodniKonec="2026-06-30"),
-                dict(insurance, puvodniKonec="2025-12-30")),
-            "chybí datum platby nebo potvrzení neuhrazeno": items({k: v for k, v in insurance.items() if k != "zaplaceno"}),
-            "rozporné neuhrazeno": items(dict(insurance, neuhrazeno=True), dict(gift, neuhrazeno=True)),
-            "k nákladu doprava chybí nezahrnutý výnos dar": [
-                (2026, {"polozky": others + [dict(id="doprava", duvod="souvisejici", vynos="dar", castka=500)]})
-                for others in ([], [dict(gift, duvod="vynos")])],
-            "požaduji dřívější období a pořadí od jedné": [(2026, {"ztraty": [dict(loss, **x)]}) for x in ({"poradi": 0}, term(2026))],
-            "poradi: nesouhlasí s počtem celých let": [(2026, {"ztraty": [dict(loss, **x)]}) for x in ({"poradi": 2}, term(2024))],
-            "použitá ztráta převyšuje stanovenou": [(2026, {"ztraty": [dict(loss, pouzito=5001)]})],
-            "podani: čekám radne, elektronicky, poradce nebo audit": [(2026, {"podani": "postou"})],
-            "dalsiPodani: čekám radne": [(2026, {"dalsiPodani": "postou"})],
-            "podano musí být po konci období": [(2026, {"podano": "2026-12-31"})],
-            "mesicuPrijmu: očekávám 1 až 12": [(2026, {"mesicuPrijmu": n}) for n in (0, 13)],
-            "stanovenaZtrata přesahuje vzniklou": [(2026, {"stanovenaZtrata": 1001})],
-            "vyžaduje celý rok od roku 2020": [
-                (2021, {"zpet": [dict(back, **term(2019), poradi=2)]}), (2026, {"zpet": [dict(back, od="2025-02-01")]})],
-            "soucasne vyžaduje zpětné uplatnění": [(2026, {"soucasne": True})],
-            "zpet vyžaduje stanovenou ztrátu": [(2026, {"zpet": [back]})],
-        }
-        # Dalsi podminky zaruci, ze zpetne obdobi lezi mezi rokem 2020 a pocitanym rokem, ktery uz je podporovany.
-        unreachable = {"{a.path}.zpet: nepodporované období pro přepočet daně"}
-        seen = []
-        for message, inputs in cases.items():
-            for year, fields in inputs:
-                with self.subTest(message, fields=fields), self.assertRaisesRegex(ValueError, message) as caught:
-                    company(-1000, year, **fields)
-                seen.append(str(caught.exception))
-        source = (ROOT / "model/CzTax/Company.lean").read_text(encoding="utf-8")
-        templates = set(re.findall(r'throw (?:s!)?"([^"]*)"', source))
-        self.assertEqual(len(re.findall(r"\bthrow\b", source)), len(re.findall(r'throw (?:s!)?"', source)))
-        pattern = lambda text: ".*".join(map(re.escape, re.split(r"\{[^}]*\}", text)))
-        silent = {text for text in templates if not any(re.search(pattern(text), error) for error in seen)}
-        self.assertEqual(silent, unreachable)
-
-    def test_repeated_ids(self):
-        entry = dict(id="dar", duvod="osvobozeno", castka=5000)
-        with self.assertRaisesRegex(ValueError, "duplicitní položka dar"):
-            company(0, polozky=[entry, entry])
 
     def test_2023(self):
         self.assertEqual(company(1000123, 2023)["dan"], 190000)

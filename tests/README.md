@@ -22,6 +22,7 @@ python3 -I tests/test_cli.py
 | --- | --- |
 | Doklady | [Existence vět a povolené axiomy v Leanu](Proofs.lean), [vazby na použitá pravidla, zpráva a snímek](test_proofs.py), [důkaz výpočtu a odmítnutí podvržené částky](test_certificate.py), [odmítnutí pokaženého pravidla](test_mutate_rules.py), [věty nad návrhem zákona](test_proposals.py), [druhé čtení zákona](test_second_reading.py) bez volání druhého modelu |
 | Výpočty | [Příkazy modelu](test_cli.py), [roční zúčtování](test_settlement.py), [slevy na pojistném](test_premium_discounts.py), [riziková práce a příspěvek na spoření](test_hazardous_work.py), [odvody zaměstnavatele](test_remittances.py), [úrazové pojištění](test_accident_insurance.py), [firmy](test_business.py), [DPH](test_vat.py), [daň z nemovitých věcí](test_property.py), [propojené subjekty](test_linked.py) a [nezávislost na pořadí položek](test_order.py) |
+| Odmítnutý vstup | [Příklad pro každé hlášení o chybě](test_rejections.py) v ročním vstupu, výpisu od brokera, firmě a nemovitostech |
 | Scénáře | [Zápis a výsledky](test_scenarios.py), [shoda názvů](test_names.py), [investiční výpis](test_broker.py) a [plánování a snímky](test_planning.py) |
 | E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |
 | Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
@@ -46,6 +47,8 @@ a zprávy v Chromu mají vlastní příkazy, protože potřebují síť nebo dal
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).
   Testy načítají [doklady k DPH](e2e/zadani/0017.md) a [výpis brokera](e2e/zadani/0023.md) přímo z příloh zadání.
   Výpočet z výpisu porovnáváme s [přímo zadanými úhrny](fixtures/prenos.md).
+- [Hlášení o chybách](fixtures/rejections.py) čte ze zdrojů modelu. K novému hlášení doplňte do
+  [tabulky](test_rejections.py) vstup, který ho vyvolá, nebo důvod, proč se nemůže objevit.
 - [Umělé předpisy a citace](fixtures/laws.py) slouží testům kontrol, které procházejí znění zákonů.
 - [Otisky úředních souborů](fixtures/web.py) zahrnují i schémata XSD pro testy EPO.
 - [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
