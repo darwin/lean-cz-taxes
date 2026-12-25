@@ -18,11 +18,11 @@ def declaredOn (supply : PlainDate) (invoice : Option PlainDate) : PlainDate :=
   let last := ((dayOf supply.year.toInt supply.month 1).addMonthsClip 1).addDays 14
   earlier last (invoice.getD last)
 
-/-- § 25 odst. 1 a § 6g: povinnost vznika platci nebo identifikovane osobe. Kdo v den drive vystaveneho dokladu platcem neni,
+/-- § 25 odst. 1 a § 6g: povinnost vznika platci nebo identifikovane osobe. Kdo v den drive vystaveneho dokladu neni ani jedno,
 stane se identifikovanou osobou az porizenim, a dan proto prizna nejdriv k nemu. -/
-def acquiredOn (payer : Option PlainDate) (supply : PlainDate) (invoice : Option PlainDate) : PlainDate :=
+def acquiredOn (payer identified : Option PlainDate) (supply : PlainDate) (invoice : Option PlainDate) : PlainDate :=
   let d := declaredOn supply invoice
-  if active payer d then d else later supply d
+  if liable payer identified d then d else later supply d
 
 /-- § 2a odst. 2: hodnota zbozi bez dane za kalendarni rok, do ktere porizeni neplatce neni predmetem dane. -/
 def acquisitionLimit : Int := 326000
@@ -106,10 +106,10 @@ theorem declaredOn_latest (supply : PlainDate) (invoice : Option PlainDate) :
   | none => exact Int.le_refl _
   | some i => simpa [declaredOn, earlier] using earlier_left _ _
 
-/-- Neplatce neprizna dan drive, nez zbozi poridi. -/
+/-- Kdo neni platcem ani identifikovanou osobou, neprizna dan drive, nez zbozi poridi. -/
 theorem acquiredOn_after (supply : PlainDate) (invoice : Option PlainDate) :
-    day supply ≤ day (acquiredOn none supply invoice) := by
-  simp only [acquiredOn, active, Option.any_none, Bool.false_eq_true, ite_false, later]
+    day supply ≤ day (acquiredOn none none supply invoice) := by
+  simp only [acquiredOn, liable, active, Option.any_none, Bool.or_self, Bool.false_eq_true, ite_false, later]
   split <;> omega
 
 private theorem sum_filter_le (f : PlainDate × Rat → Bool) (xs : List (PlainDate × Rat)) (h : ∀ x ∈ xs, 0 ≤ x.2) :
@@ -153,7 +153,7 @@ theorem declared_examples :
     [none, some (dayOf 2026 4 2), some (dayOf 2026 4 20), some (dayOf 2026 3 20)].map
         (fun invoice => ymd (declaredOn (dayOf 2026 3 28) invoice)) =
       [(2026, 4, 15), (2026, 4, 2), (2026, 4, 15), (2026, 3, 20)] ∧
-    ymd (acquiredOn none (dayOf 2026 3 28) (some (dayOf 2026 3 20))) = (2026, 3, 28) := by decide +kernel
+    ymd (acquiredOn none none (dayOf 2026 3 28) (some (dayOf 2026 3 20))) = (2026, 3, 28) := by decide +kernel
 
 /-- Ctvrtletni platce poskytl v dubnu sluzbu a v kvetnu poprve dodal zbozi do Nemecka. Duben i kveten hlasi do 25. cervna, prvni
 ctvrtleti zustava cele a od cervna plati mesice. -/
@@ -167,12 +167,15 @@ theorem report_examples :
       [((2026, 1, 1), (2026, 3, 31), (2026, 4, 27)), ((2026, 4, 1), (2026, 4, 30), (2026, 6, 25)),
         ((2026, 5, 1), (2026, 5, 31), (2026, 6, 25)), ((2026, 9, 1), (2026, 9, 30), (2026, 10, 26))] := by decide +kernel
 
-/-- § 25 odst. 1 a § 2a odst. 2: doklad vystaveny uz pred dodanim uspisi povinnost platci. Neplatci dan vznikne jen
+/-- § 25 odst. 1 a § 2a odst. 2: doklad vystaveny uz pred dodanim uspisi povinnost platci i tomu, kdo uz identifikovanou osobou
+je. Kdo se ji stane az timto porizenim, prizna dan k nemu. Neplatci dan vznikne jen
 z porizeni po prekroceni limitu a porizeni starsi nez z minuleho roku ho nezalozi. -/
 theorem acquired_examples :
     let payer := some (dayOf 2024 1 1)
     let supply := dayOf 2026 3 28
-    [payer, none].map (fun p => ymd (acquiredOn p supply (some (dayOf 2026 3 20)))) = [(2026, 3, 20), (2026, 3, 28)] ∧
+    [(payer, none), (none, some (dayOf 2026 3 20)), (none, some (dayOf 2026 3 21)), (none, none)].map
+      (fun (p, identified) => ymd (acquiredOn p identified supply (some (dayOf 2026 3 20)))) =
+      [(2026, 3, 20), (2026, 3, 20), (2026, 3, 28), (2026, 3, 28)] ∧
     [(payer, none), (none, some (dayOf 2026 3 28)), (none, some (dayOf 2026 3 29)), (none, none)].map
       (fun (p, since) => taxedAcquisition p since supply) = [true, true, false, false] ∧
     [2026, 2027].map (fun year => (taxableFrom year none [(dayOf 2025 3 5, 400000)]).map ymd) =

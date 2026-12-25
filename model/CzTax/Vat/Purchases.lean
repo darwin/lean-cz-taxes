@@ -354,8 +354,8 @@ private def assumed (a : InputObj) (date : PlainDate) (r : Reverse) : Except Str
            terms := ⟨service, paid, (paid.map (·.2)).sum, none, none, []⟩ }
 
 /-- `offered` jsou podklady vsech nakupu, protoze o hranici rozhoduje cely doklad. `acquired` je den, od ktereho neplatci
-podleha dani zbozi porizene z jineho clenskeho statu. -/
-def incoming (payer ended acquired : Option PlainDate) (offered : List Offered) (a : InputObj) : Except String Source := do
+podleha dani zbozi porizene z jineho clenskeho statu, `identified` den, od ktereho je identifikovanou osobou. -/
+def incoming (payer ended acquired identified : Option PlainDate) (offered : List Offered) (a : InputObj) : Except String Source := do
   let origin ← supplier a
   if origin == .domestic then
     forbid a ("urcite" :: crossKeys ++ arrivalKeys) "pole patří jen k dodavateli neusazenému v tuzemsku"
@@ -370,7 +370,7 @@ def incoming (payer ended acquired : Option PlainDate) (offered : List Offered) 
   if let .goods := what then
     if origin != .registered then forbid a ["dic"] "pole patří jen k dodavateli registrovanému v tuzemsku nebo v jiném státě EU"
     let partner ← if given a "dic" then some <$> vatId a (goods := true) else pure none
-    let x ← arrival (standing payer ended (← requiredDate a "datum")) acquired origin a
+    let x ← arrival (standing payer ended (← requiredDate a "datum")) identified acquired origin a
     return .recipient { scope := x.scope, place := some x.place, unidentified := origin != .registered, terms := x.terms, partner, goods := some x }
   forbid a arrivalKeys "pole patří jen ke zboží, doplňte plneni = zbozi"
   -- Prijemcem je tuzemska osoba, obecne pravidlo proto vede do tuzemska.

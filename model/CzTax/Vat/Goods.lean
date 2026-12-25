@@ -134,8 +134,8 @@ private def imported (payer : Option PlainDate) (a : InputObj) (released : Plain
            cost := some ⟨paid.base + customs.duty + customs.excise, tax⟩, details }
 
 /-- Porizeni z jineho clenskeho statu, dovoz nebo dodani zbozi, ktere uz v tuzemsku bylo. `since` je den, od ktereho
-porizeni neplatce podleha dani. -/
-def arrival (payer since : Option PlainDate) (from_ : Supplier) (a : InputObj) : Except String Arrival := do
+porizeni neplatce podleha dani, `identified` den, od ktereho je identifikovanou osobou. -/
+def arrival (payer identified since : Option PlainDate) (from_ : Supplier) (a : InputObj) : Except String Arrival := do
   if !given a "odkud" then throw s!"{a.path}.odkud: uveďte, kde zboží bylo, když jeho přeprava začala"
   let origin ← placeOf a "odkud"
   let supply ← requiredDate a "datum"
@@ -152,7 +152,7 @@ def arrival (payer since : Option PlainDate) (from_ : Supplier) (a : InputObj) :
   match scope with
   | some .acquired =>
     let issued ← optionalDate a "vystaveno"
-    let terms ← goodsTerms a (Zbozi.acquiredOn payer supply issued) value true (whole := ← wholeDay a fun _ => pure false)
+    let terms ← goodsTerms a (Zbozi.acquiredOn payer identified supply issued) value true (whole := ← wholeDay a fun _ => pure false)
     let assumption := if issued.isSome then [] else
       supposed "vystaveno" "Daň přiznáváme k 15. dni následujícího měsíce. Je-li doklad vystavený dřív, doplňte vystaveno."
     return { scope, origin, place := .domestic, day := supply, terms, status := if value == 0 then none else some supply, details := base ++ assumption }

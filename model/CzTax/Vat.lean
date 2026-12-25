@@ -155,9 +155,12 @@ def compute (data : Json) : Except String Json := do
   let entries ← a.entries "nakupy" purchaseKeys
   let offered := (← entries.mapM purchaseOffered).filterMap id
   let acquired ← acquisitionsFrom a year entries
-  let bought ← entries.mapM fun x => do return (x, ← incoming initial.start schedule.ended acquired offered x)
+  let received (identified : Option PlainDate) := entries.mapM fun x => do
+    return (x, ← incoming initial.start schedule.ended acquired identified offered x)
+  -- Postaveni zaklada den porizeni nebo sluzby. Na nem zavisi, zda drivejsi doklad uspisi priznani zbozi.
   let who ← identification a initial.start schedule.ended
-    (bought.filterMap (match ·.2 with | .recipient x => x.status | _ => none) ++ sales.filterMap (·.2.status))
+    ((← received none).filterMap (match ·.2 with | .recipient x => x.status | _ => none) ++ sales.filterMap (·.2.status))
+  let bought ← received who.start
   let own := sales.filterMap (·.2.offered)
   let bills ← sales.mapM fun (x, s) =>
     let settled := s.reverse.map fun (r : Reverse) => r.settle (active (who.on s.point) s.point) own s.paper.key
