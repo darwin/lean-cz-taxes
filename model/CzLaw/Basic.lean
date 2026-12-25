@@ -71,6 +71,23 @@ private def insertSorted {α : Type} (le : α → α → Bool) (a : α) : List �
 dokazat na prikladu. `List.mergeSort` jadro nespocita. -/
 def sortBy {α : Type} (le : α → α → Bool) (xs : List α) : List α := xs.foldr (insertSorted le) []
 
+private theorem mem_insertSorted {α : Type} (le : α → α → Bool) (a x : α) (xs : List α) :
+    x ∈ insertSorted le a xs ↔ x = a ∨ x ∈ xs := by
+  induction xs with
+  | nil => simp [insertSorted]
+  | cons b bs ih =>
+    unfold insertSorted
+    split
+    · simp
+    · simp only [List.mem_cons, ih]; grind
+
+/-- Razeni zadnou polozku nevynecha ani neprida. -/
+theorem mem_sortBy {α : Type} {le : α → α → Bool} {x : α} {xs : List α} : x ∈ sortBy le xs ↔ x ∈ xs := by
+  induction xs with
+  | nil => simp [sortBy]
+  | cons a l ih =>
+    rw [show sortBy le (a :: l) = insertSorted le a (sortBy le l) from rfl, mem_insertSorted, ih, List.mem_cons]
+
 /-- `sortBy` da stejne poradi jako `List.mergeSort`. -/
 theorem sortBy_eq_mergeSort {α : Type} {le : α → α → Bool} (trans : ∀ a b c, le a b → le b c → le a c)
     (total : ∀ a b, le a b || le b a) (xs : List α) : sortBy le xs = xs.mergeSort le := by

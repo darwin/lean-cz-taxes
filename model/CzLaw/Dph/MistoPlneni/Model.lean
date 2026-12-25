@@ -63,6 +63,14 @@ theorem consumer_examples :
     [Territory.third, .member].map (place .intangible .consumer ·) = [.third, .domestic] ∧
       place .intangible .registered .third = .member ∧ place .digital .consumer .member = .member := by decide
 
+/-- Jen pro spotrebitele plati vyjimky pro zprostredkovani, prepravu zbozi, praci na movite veci, poradenstvi a digitalni
+sluzby. Obecne pravidlo, vyjimky § 10 az 10d ani prodej zbozi na dalku mezi ne nepatri. -/
+theorem consumer_only_examples :
+    [Rule.recipient, .property, .passengers, .admission, .catering, .rental, .distance].map Rule.consumerOnly =
+        [false, false, false, false, false, false, false] ∧
+      [Rule.intermediary, .cargo, .handling, .intangible, .digital].map Rule.consumerOnly = [true, true, true, true, true] ∧
+      [Territory.domestic, .member, .third].map inTurnover = [true, false, false] := by decide
+
 attribute [law_rule] general Rule.consumerOnly place inTurnover
 
 end CzLaw.Dph.MistoPlneni

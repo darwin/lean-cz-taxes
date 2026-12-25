@@ -268,6 +268,43 @@ roce: tri petiny ze zbylych 30 %. -/
 theorem single_examples :
     single 42000 false 100 0 2016 2018 = -25200 ∧ single 168000 false 70 100 2019 2021 = 30240 ∧
       [2020, 2021].map (single 42000 false 100 0 2016) = [-8400, 0] := by decide +kernel
+
+/-- § 78 odst. 1 a 3: uprava za roky po porizeni i po puvodnim odpoctu, u movite veci porizene v roce 2022 naposledy za rok
+2026. -/
+theorem adjustable_examples :
+    [2022, 2023, 2026, 2027].map (adjustable false 2022 2022) = [false, true, true, false] ∧
+      [adjustable false 2022 2024 2023, adjustable false 2022 2024 2024, adjustable false 2023 2022 2023,
+        adjustable true 2022 2022 2031] = [false, false, false, true] := by decide
+
+/-- § 78a odst. 2 a 3: bez naroku je ukazatel nula, pri soubehu soucin koeficientu. Rozdil do deseti bodu vcetne odpocet nemeni
+ani smerem nahoru. -/
+theorem indicator_examples :
+    [indicator true 80 50, indicator true 100 100, indicator false 80 50] = [40, 100, 0] ∧
+      [90, 91].map (adjustment 10000 false 80) = [0, 220] := by decide +kernel
+
+/-- § 72 odst. 4: kdyz auto limit vycerpalo uz drivejsi dani nad 420 000 Kc, z technickeho zhodnoceni se neodecte nic. -/
+theorem car_exhausted : carTax (dayOf 2025 5 1) (dayOf 2025 5 1) 84000 500000 = 0 := by decide +kernel
+
+/-- § 79 odst. 2 pism. b): cast stavby koupena tri roky pred registraci. Stavba muze zacit slouzit v poslednich dvanacti mesicich
+pred registraci, od roku 2025 i v den registrace a pozdeji. -/
+theorem construction_examples :
+    let used (start : PlainDate) (u : PlainDate) := eligible start (dayOf 2022 3 5) (some u)
+    [dayOf 2024 2 28, dayOf 2024 3 1, dayOf 2025 3 1, dayOf 2025 9 1].map (used (dayOf 2025 3 1)) = [false, true, true, true] ∧
+      [dayOf 2024 2 28, dayOf 2024 3 1].map (used (dayOf 2024 3 1)) = [true, false] := by decide +kernel
+
+/-- § 79a odst. 3: majetek porizeny v mesici zruseni registrace vraci jedenact dvanactin. Hranice 2 100 Kc uz odpocet vraci. -/
+theorem closing_small :
+    [idleMonths (dayOf 2022 12 5) (dayOf 2022 12 20), idleMonths (dayOf 2022 1 5) (dayOf 2022 12 20),
+        idleMonths (dayOf 2021 12 5) (dayOf 2022 12 20)] = [11, 0, 0] ∧
+      closing 2100 (dayOf 2022 12 20) (.small (dayOf 2022 9 20)) = 1400 := by decide +kernel
+
+/-- § 79e odst. 1 pism. d): od konce rijna 2026 uplynou tri roky koncem rijna 2029. -/
+theorem owed_until :
+    [dayOf 2029 10 31, dayOf 2029 11 1].map (owed (containing (dayOf 2026 10 5) false)) = [true, false] := by decide +kernel
+
+/-- § 77 odst. 1: v posledni den lhuty se zbozi jeste vyrovnava. -/
+theorem levelled_last_day : levelled (dayOf 2028 12 31) (dayOf 2028 12 31) false = true := by decide +kernel
+
 attribute [law_rule] recentMonths constructionMonths movableYears immovableYears span remaining within eligible opening carLimit carLimited carTax tolerance
   indicator adjustment annual adjustable single majorRepair levelled levelling
   smallClaim idleMonths closing debtYears owed unpaid

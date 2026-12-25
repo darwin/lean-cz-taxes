@@ -114,7 +114,7 @@ def dutiable (declares : PlainDate → Bool) (owed : Rat) : List Event → List 
 patri ke dni uskutecneni a pouzije jeho sazbu a kurz. -/
 def events (declares : PlainDate → Bool) (s : Service) : List Event :=
   let parts := s.advances.map (fun x => (⟨x, .advance⟩ : Event)) ++ s.yearly.map (fun x => (⟨x, .yearEnd⟩ : Event))
-  let before := dutiable declares 0 (parts.mergeSort fun a b => day a.date ≤ day b.date)
+  let before := dutiable declares 0 (sortBy (fun a b => day a.date ≤ day b.date) parts)
   before ++ [⟨{ s.toStep with value := remaining s.value (before.map (·.value)) }, .completion⟩]
 
 /-- § 97: patnact dnu ode dne, ve kterem se osoba stala identifikovanou, s posunem na pracovni den. -/
@@ -231,7 +231,7 @@ theorem always_liable (payer registered : Option PlainDate) (days : List PlainDa
   simp only [events, List.mem_append, List.mem_singleton] at he
   rcases he with he | rfl
   · obtain ⟨x, hx, same, declared⟩ := dutiable_source _ _ _ e he
-    rw [List.mem_mergeSort, List.mem_append, List.mem_map, List.mem_map] at hx
+    rw [mem_sortBy, List.mem_append, List.mem_map, List.mem_map] at hx
     rw [← same]
     rcases hx with ⟨y, _, rfl⟩ | ⟨y, hy, rfl⟩
     · exact own _ (declared rfl)
@@ -298,6 +298,73 @@ theorem role_examples :
     (identifiedPeriods 2026 payer [early, late]).map
         (fun p => (ymd p.start, ymd p.finish)) = [((2026, 5, 1), (2026, 5, 14))] ∧
       identifiedFrom payer none [late] = none := by decide +kernel
+
+/-- § 100 a § 101: radky 5 a 6 patri jen sluzbe podle § 9 odst. 1 od osoby registrovane v jinem clenskem state. -/
+theorem scope_examples :
+    [(Supplier.registered, Rule.recipient), (.registered, .property), (.unestablished, .recipient), (.domestic, .recipient)].map
+      (fun (supplier, rule) => scope supplier rule) = [.member, .foreign, .foreign, .domestic] := by decide
+
+/-- § 4 odst. 8 a § 37: 100 EUR po 25,123 Kc je zaklad 2 512,30 Kc a dan 527,58 Kc. -/
+theorem step_amount :
+    let amount := Step.amount { date := dayOf 2026 3 5, value := 100, rate := 21, exchange := 25123 / 1000 }
+    (amount.base, amount.tax) = (25123 / 10, 52758 / 100) := by decide +kernel
+
+/-- § 24 odst. 2: u sluzby podle § 9 odst. 1 rozhoduje den poskytnuti, u ostatnich i drivejsi doklad. -/
+theorem completion_examples :
+    [true, false].map (fun byRecipient => ymd (completionDay byRecipient (dayOf 2026 3 5) (some (dayOf 2026 2 20)))) =
+      [(2026, 3, 5), (2026, 2, 20)] := by decide +kernel
+
+/-- § 24 odst. 3: povinnost zaklada jen urcita uplata prijata pred dnem uskutecneni. -/
+theorem prepaid_examples :
+    let supply := dayOf 2026 3 5
+    [prepaid supply (dayOf 2026 3 4) true, prepaid supply (dayOf 2026 3 4) false, prepaid supply supply true] =
+      [true, false, false] := by decide +kernel
+
+/-- § 24 odst. 4: sluzba od 1. cervna 2023 presne do 1. cervna 2024 uz trva dele nez dvanact mesicu, dan proto vznika
+i posledni den roku 2023. -/
+theorem year_end_day : (yearEnds (dayOf 2023 6 1) (dayOf 2024 6 1) []).map ymd = [(2023, 12, 31)] := by decide +kernel
+
+/-- Rocni cast 60 a tri lednove uplaty po 40. Prvni ji splati, z druhe se zdani zbytek a treti cela. Uplata, kterou jeste
+nikdo nepriznaval, cast jen zmensi a preplatek dalsi uplatu nezvysi. -/
+theorem owed_examples :
+    let taxed (yearEnd : Rat) (paid : List (PlainDate × Rat)) :=
+      (dutiable (fun d => day (dayOf 2027 1 10) ≤ day d) 0 (⟨{ date := dayOf 2026 12 31, value := yearEnd }, .yearEnd⟩ ::
+        paid.map fun (date, value) => ⟨{ date, value }, .advance⟩)).map (·.value)
+    taxed 60 [(dayOf 2027 1 11, 40), (dayOf 2027 1 12, 40), (dayOf 2027 1 13, 40)] = [60, 0, 20, 40] ∧
+      taxed 60 [(dayOf 2027 1 5, 30), (dayOf 2027 1 11, 40)] = [60, 10] ∧
+      taxed 60 [(dayOf 2027 1 5, 100), (dayOf 2027 1 11, 40)] = [60, 40] ∧
+      taxed 1 [(dayOf 2027 1 11, 1)] = [1, 0] := by decide +kernel
+
+/-- Uplaty jdou podle dne, dve ze stejneho dne v poradi zadani. Zbytek ceny patri ke dni uskutecneni. -/
+theorem event_order :
+    let pay (date : PlainDate) (value : Rat) : Step := { date, value }
+    (events (fun _ => true) { date := dayOf 2026 5 1, value := 100, advances := [pay (dayOf 2026 3 5) 30, pay (dayOf 2026 2 1) 10, pay (dayOf 2026 2 1) 20] }).map
+      (fun e => (ymd e.date, e.value)) = [((2026, 2, 1), 10), ((2026, 2, 1), 20), ((2026, 3, 5), 30), ((2026, 5, 1), 40)] := by
+  decide +kernel
+
+/-- § 97: identifikovana osoba od pondeli 2. brezna 2026 podava prihlasku do utery 17. brezna. -/
+theorem registration_example : ymd (registrationDeadline (dayOf 2026 3 2)).last = (2026, 3, 17) := by decide +kernel
+
+/-- § 73 odst. 1 pism. b), odst. 2 a 3: dan priznana nejpozdeji posledni den obdobi a priznani podane az po nem. -/
+theorem claimable_examples :
+    let march := containing (dayOf 2026 3 5) false
+    [(dayOf 2026 3 31, none), (dayOf 2026 4 1, none), (dayOf 2026 3 31, some (dayOf 2026 3 31)),
+        (dayOf 2026 3 31, some (dayOf 2026 4 1)), (dayOf 2026 4 1, some (dayOf 2026 4 1))].map
+      (fun (taxed, submitted) => claimable march taxed submitted) = [true, false, false, true, false] := by decide +kernel
+
+/-- § 42 odst. 3 a 6 a § 74: dan se opravi vzdy ke dni zmeny ceny. Odpocet se snizi, kdyz se o ni prijemce dozvi, a zvysi
+s dorucenym dokladem. -/
+theorem own_correction_examples :
+    [true, false].map (fun decrease =>
+      let (tax, deduction) := ownCorrection (dayOf 2026 1 5) (dayOf 2026 2 5) (dayOf 2026 3 5) decrease
+      (ymd tax, ymd deduction)) = [((2026, 1, 5), 2026, 2, 5), ((2026, 1, 5), 2026, 3, 5)] := by decide +kernel
+
+/-- § 101 odst. 5: identifikovana osoba podava priznani jen za mesice s povinnosti, od ledna do prosince daneho roku. Mesice
+pred mesicem registrace platce zustavaji cele. -/
+theorem identified_months :
+    let finishes (payer : Option PlainDate) (taxed : List PlainDate) := (identifiedPeriods 2026 payer taxed).map (ymd ·.finish)
+    finishes none [dayOf 2026 1 31, dayOf 2026 12 1, dayOf 2027 1 10] = [(2026, 1, 31), (2026, 12, 31)] ∧
+      finishes (some (dayOf 2026 5 15)) [dayOf 2026 3 5, dayOf 2026 5 14] = [(2026, 3, 31), (2026, 5, 14)] := by decide +kernel
 
 attribute [law_rule] scope Step.amount validQuote prepaid completionDay yearEnds statusDay identifiedFrom liable dutiable
   events registrationDeadline claimable ownCorrection identifiedPeriods

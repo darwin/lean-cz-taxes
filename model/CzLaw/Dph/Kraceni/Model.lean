@@ -191,6 +191,52 @@ se v prosinci vrati 15 000 Kc. -/
 theorem settlement_example :
     coefficient 1000000 3000000 = 25 ∧ settlement 25 [(60000, 24000), (40000, 16000)] = -15000 := by decide +kernel
 
+/-- § 75 odst. 3: z nakupu za 1 000 Kc s dani 210 Kc pouziteho z 60 % se odecte 126 Kc, z 33 % 69,30 Kc. -/
+theorem proportional_examples :
+    [100, 99, 60, 33].map (fun share => let x := proportional ⟨1000, 210⟩ share; (x.base, x.tax)) =
+      [(1000, 210), (990, 2079 / 10), (600, 126), (330, 693 / 10)] := by decide +kernel
+
+/-- § 75 odst. 6 a § 76 odst. 7: vyporadava se k poslednimu dni roku, pri zruseni registrace k poslednimu dni platcovstvi. -/
+theorem settlement_day_examples :
+    [none, some (dayOf 2026 8 15)].map (fun ended => ymd (settlementDay 2026 ended)) = [(2026, 12, 31), (2026, 8, 15)] := by
+  decide +kernel
+
+/-- § 73 odst. 4: castecny odpocet z listopadu 2026 lze uplatnit naposledy za prosinec. -/
+theorem same_year_examples :
+    [dayOf 2026 12 5, dayOf 2027 1 5].map (fun d => sameYear (dayOf 2026 11 20) (containing d false)) = [true, false] := by
+  decide +kernel
+
+/-- § 76 odst. 5: jedina koruna osvobozeneho plneni bez zdanitelnych da nulovy koeficient. -/
+theorem no_credit : coefficient 0 1 = 0 := by decide +kernel
+
+/-- § 76 odst. 3 a 4: do citatele patri vlastni plneni s narokem vcetne prenesene dane a vyvozu, do jmenovatele i plneni
+osvobozena bez naroku. Nakupy, dan prijemce, rocni oprava ani prilezitostny prodej majetku se nepocitaji. -/
+theorem counted_examples :
+    let record (scope : Scope) (input uncounted : Bool) : Record :=
+      { date := dayOf 2026 3 5, rate := 21, amount := ⟨1000, 0⟩, source := "", id := "", scope, input, uncounted }
+    let counted (scope : Scope) (input uncounted : Bool) :=
+      let r := record scope input uncounted
+      (credits r, exempts r)
+    [counted .domestic false false, counted .transferred false false, counted .exported false false, counted .exempt false false] =
+        [(true, false), (true, false), (true, false), (false, true)] ∧
+      [counted .domestic true false, counted .domestic false true, counted .member false false, counted .revision false false,
+        counted .exempt false true] = [(false, false), (false, false), (false, false), (false, false), (false, false)] ∧
+      yearly [record .domestic false false, record .exempt false false, record .domestic true false] = 50 := by decide +kernel
+
+/-- § 51 odst. 2: zaloha 400 Kc na osvobozene plneni bez naroku se prizna v den uplaty a zbytek pri plneni, vse bez dane. U plneni
+s narokem se cela cena prizna az pri plneni. -/
+theorem exempt_postings_examples :
+    let show' (credit : Bool) := (exemptPostings (some (dayOf 2024 1 1)) credit (dayOf 2026 5 1) 1000
+      [⟨dayOf 2026 3 5, 400, true, 21, none⟩]).map fun x => (ymd x.date, x.rate, x.amount.base, x.amount.tax)
+    show' false = [((2026, 3, 5), 0, 400, 0), ((2026, 5, 1), 0, 600, 0)] ∧ show' true = [((2026, 5, 1), 0, 1000, 0)] := by
+  decide +kernel
+
+/-- § 79 odst. 7: novy platce od 10. brezna 2025 uvede osvobozena plneni od zacatku roku do 9. brezna. Do konce roku 2024
+takova povinnost nebyla. -/
+theorem earlier_examples :
+    [dayOf 2024 12 31, dayOf 2025 1 1, dayOf 2025 3 9, dayOf 2025 3 10].map (earlier (dayOf 2025 3 10)) =
+        [false, true, true, false] ∧ earlier (dayOf 2024 3 10) (dayOf 2024 2 1) = false := by decide +kernel
+
 attribute [law_rule] percent proportional tolerance revises settlementDay sameYear fullFrom lifted coefficient credits
   exempts yearly settlement alignment exemptPostings earlier
 

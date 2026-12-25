@@ -177,7 +177,7 @@ structure Posting where
 
 /-- § 20a odst. 1 az 3 a § 36 odst. 2. Urcitost znamena znamy predmet, misto a sazbu. -/
 def advances (start : Option PlainDate) (supply : PlainDate) (payments : List Payment) : List Posting :=
-  let ordered := payments.mergeSort (fun a b => day a.date ≤ day b.date)
+  let ordered := sortBy (fun a b => day a.date ≤ day b.date) payments
   ordered.filterMap fun p => do
     guard (p.certain && active start p.date && day p.date < day supply)
     return ⟨p.date, p.rate, invoiced true (price p.rate true p.paid 0 0), "zaloha", p.number⟩

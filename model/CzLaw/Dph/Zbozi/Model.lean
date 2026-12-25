@@ -167,6 +167,41 @@ theorem report_examples :
       [((2026, 1, 1), (2026, 3, 31), (2026, 4, 27)), ((2026, 4, 1), (2026, 4, 30), (2026, 6, 25)),
         ((2026, 5, 1), (2026, 5, 31), (2026, 6, 25)), ((2026, 9, 1), (2026, 9, 30), (2026, 10, 26))] := by decide +kernel
 
+/-- § 25 odst. 1 a § 2a odst. 2: doklad vystaveny uz pred dodanim uspisi povinnost platci. Neplatci dan vznikne jen
+z porizeni po prekroceni limitu a porizeni starsi nez z minuleho roku ho nezalozi. -/
+theorem acquired_examples :
+    let payer := some (dayOf 2024 1 1)
+    let supply := dayOf 2026 3 28
+    [payer, none].map (fun p => ymd (acquiredOn p supply (some (dayOf 2026 3 20)))) = [(2026, 3, 20), (2026, 3, 28)] ∧
+    [(payer, none), (none, some (dayOf 2026 3 28)), (none, some (dayOf 2026 3 29)), (none, none)].map
+      (fun (p, since) => taxedAcquisition p since supply) = [true, true, false, false] ∧
+    [2026, 2027].map (fun year => (taxableFrom year none [(dayOf 2025 3 5, 400000)]).map ymd) =
+      [some (2025, 3, 5), none] := by decide +kernel
+
+/-- § 38 odst. 1: zaklad pri dovozu je soucet zakladu pro clo, cla, vedlejsich vydaju a spotrebni dane. -/
+theorem import_base_example : Import.base ⟨100000, 5000, 2000, 1000⟩ = 108000 := by decide +kernel
+
+/-- § 64 odst. 1 a § 66: osvobozene je dodani firme registrovane v jinem clenskem state a vyvoz komukoli, vzdy jen
+s dolozenou prepravou. -/
+theorem exemption_examples :
+    [(Customer.registered, Territory.member), (.unregistered, .member), (.consumer, .member), (.consumer, .third),
+        (.registered, .domestic)].map (fun (customer, target) =>
+      (exemption customer target true, exemption customer target false)) =
+      [(some .shipped, none), (none, none), (none, none), (some .exported, none), (none, none)] := by decide
+
+/-- § 66 odst. 7: vyvoz se uskutecni az vystupem z Evropske unie, dodani do jineho clenskeho statu dnem dodani. -/
+theorem supplied_examples :
+    let delivery := dayOf 2026 3 30
+    let exit := some (dayOf 2026 4 2)
+    [(Scope.exported, exit), (.exported, none), (.shipped, exit)].map (fun (scope, exit) => ymd (suppliedOn scope delivery exit)) =
+      [(2026, 4, 2), (2026, 3, 30), (2026, 3, 30)] := by decide +kernel
+
+/-- § 102 odst. 5: po mesicich se hlasi uz od prvniho dne ctvrtleti, ve kterem platce zbozi dodal. -/
+theorem report_start :
+    let period := reportPeriod { year := 2026, quarterly := true } (some (dayOf 2024 1 1)) (some (dayOf 2026 5 20))
+    [dayOf 2026 3 31, dayOf 2026 4 1].map (fun d => ymd (period d).finish) = [(2026, 3, 31), (2026, 4, 30)] := by
+  decide +kernel
+
 attribute [law_rule] declaredOn acquiredOn acquisitionLimit taxableFrom taxedAcquisition scope Import.base exemption suppliedOn reportPeriod
   reportDeadline
 

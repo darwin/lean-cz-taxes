@@ -75,6 +75,42 @@ theorem report_examples :
       (events (declares none start true) s).map fun e => (ymd e.date, e.value)) =
     [[((2025, 1, 10), 100)], [((2025, 12, 20), 40), ((2026, 1, 10), 60)]] := by decide +kernel
 
+/-- § 6i a § 102 odst. 1 pism. d): sluzba podle § 9 odst. 1 firme v jinem clenskem state z neplatce dela identifikovanou osobu,
+do hlaseni patri jen pro firmu registrovanou k dani. -/
+theorem identifies_examples :
+    [(Rule.recipient, Customer.registered), (.recipient, .unregistered), (.recipient, .third), (.recipient, .consumer),
+        (.property, .registered)].map (fun (rule, customer) => (identifies rule customer, reported rule customer)) =
+      [(true, true), (true, false), (false, false), (false, false), (false, false)] ∧
+    [true, false].map ownScope = [Scope.reported, .abroad] := by decide
+
+/-- § 24a odst. 3 a § 102: uplatu predem hlasi identifikovana osoba az od roku 2025 a jen u sluzby do souhrnneho hlaseni, platce
+vzdy. -/
+theorem declares_examples :
+    let since := some (dayOf 2024 3 1)
+    [(none, since, true, dayOf 2024 12 20), (none, since, true, dayOf 2025 1 1), (none, since, false, dayOf 2025 1 1),
+        (since, none, false, dayOf 2024 12 20)].map (fun (payer, identified, inReport, d) =>
+      declares payer identified inReport d) = [false, true, false, true] ∧
+    declares none none true (dayOf 2026 3 5) = false := by decide +kernel
+
+/-- § 24a odst. 4: sluzba od cervna 2022 do brezna 2027 bez uplat. Konce let do roku 2024 se tykaji jen souhrnneho hlaseni. -/
+theorem own_year_ends :
+    [true, false].map (fun inReport =>
+      (ownYearEnds inReport (dayOf 2022 6 1) (dayOf 2027 3 31) []).map (·.year.toInt)) =
+      [[2022, 2023, 2024, 2025, 2026], [2025, 2026]] := by decide +kernel
+
+/-- § 102 odst. 5 a 6: ctvrtletni souhrnne hlaseni ma jen platce, identifikovana osoba hlasi po mesicich. -/
+theorem report_period_examples :
+    let d := dayOf 2026 5 20
+    [some (dayOf 2024 1 1), none].map (fun payer =>
+      ymd (reportPeriod { year := 2026, quarterly := true } payer d).finish) = [(2026, 6, 30), (2026, 5, 31)] := by
+  decide +kernel
+
+/-- Pokyny k tiskopisu 25 5525: soucet za odberatele se zaokrouhli na cele koruny nahoru, opravny doklad se odecte. -/
+theorem report_total_example :
+    let record (base : Rat) : Tuzemsko.Record :=
+      { date := dayOf 2026 5 20, rate := 0, amount := ⟨base, 0⟩, source := "", id := "", scope := .reported }
+    reportTotal [record 100, record (1012 / 10), record (-50)] = (3, 152) := by decide +kernel
+
 attribute [law_rule] identifies reported declares ownYearEnds ownScope reportPeriod reportTotal
 
 end CzLaw.Dph.PoskytnuteSluzby

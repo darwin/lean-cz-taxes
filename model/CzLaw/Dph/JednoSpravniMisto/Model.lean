@@ -189,6 +189,28 @@ theorem deadline_examples :
 theorem balance_examples :
     [[200 - 50], [100 - 150], [100 - 100], [100 - 150, 80]].map payable = [150, 0, 0, 80] := by decide +kernel
 
+/-- Prodej na dalku a digitalni sluzby zna zakon od 1. rijna 2021. Do te doby je dan tuzemska a v priznani radek 26. -/
+theorem since_examples :
+    let over : Tally := { year := 2021, total := 20000 }
+    [dayOf 2021 9 30, dayOf 2021 10 1].map (fun d => (over.foreign none d, scope d)) =
+      [(false, .abroad), (true, .selected)] := by decide +kernel
+
+/-- § 110b odst. 2 pism. b) a § 110l odst. 2: do rezimu patri zbozi na dalku komukoli a sluzba spotrebiteli, jen kdyz ma misto
+v jinem clenskem state. -/
+theorem selected_examples :
+    [(Rule.distance, Customer.unregistered, Territory.member), (.property, .consumer, .member), (.property, .registered, .member),
+        (.distance, .consumer, .domestic), (.digital, .consumer, .third)].map (fun (rule, customer, place) =>
+      selected rule customer place) = [true, true, false, false, false] := by decide
+
+/-- § 110ze: 100 Kc po 24,30 Kc za euro je 4,12 EUR. Kurz posledniho dne ctvrtleti smi byt nejvys o pet dnu pozdejsi. -/
+theorem rate_examples :
+    inEuro (243 / 10) 100 = 412 / 100 ∧
+    [dayOf 2026 6 29, dayOf 2026 6 30, dayOf 2026 7 5, dayOf 2026 7 6].map (validRate (period (dayOf 2026 4 7))) =
+      [false, true, true, false] := by decide +kernel
+
+/-- § 110zg pism. b): zaplati se i zustatek mensi nez jedno euro. -/
+theorem payable_cents : payable [1 / 2, -3, 1 / 4] = 3 / 4 := by decide +kernel
+
 attribute [law_rule] euroLimit Tally.add Tally.foreign destinations selected scope period correctedIn ratePeriod applicationDeadline registeredFrom returnDeadline
   correctionYears correctionLimit inEuro validRate payable
 

@@ -227,6 +227,34 @@ theorem overlap_examples :
       prices [.loss 50000, .debt 60000, .loss 20000, .debt (-30000)]] =
     [[121000, 0, -21000, 0], [121000, 0, 0, -21000], [100000, 21000, -21000, -9000], [50000, 10000, 0, -30000]] := by decide +kernel
 
+/-- § 74b odst. 3 a 4: uplata v posledni den lhuty snizeni zmensi a uz se znovu nezapocita. Ctvrtletni platce staci zaplatit
+posledni den ctvrtleti. -/
+theorem last_day_examples :
+    let x : Part := ⟨dayOf 2025 4 15, 0, 121000⟩
+    let last := dayOf 2025 10 31
+    let show' (finish : PlainDate) (payments : List (PlainDate × Rat)) := (changes x last finish payments).map fun c => (ymd c.date, c.price)
+    show' last [(last, 121000)] = [] ∧ show' (dayOf 2025 12 31) [(dayOf 2025 12 31, 121000)] = [] ∧
+      show' last [(last, 21000), (dayOf 2025 11 15, 100000)] = [((2025, 10, 31), 100000), ((2025, 11, 15), -100000)] := by
+  decide +kernel
+
+/-- § 74b odst. 1 a 2: snizeni patri ke dni, kdy se dluznik o oprave dozvedel, i kdyz doklad dostal pozdeji. Zvyseni bez dokladu ke
+dni skutecnosti pripousti az zneni od roku 2025. -/
+theorem applied_examples :
+    let fact := dayOf 2026 1 5
+    [(true, some (dayOf 2026 3 5)), (true, none), (false, some (dayOf 2026 3 5))].map
+      (fun (increase, delivered) => ymd (applied fact (dayOf 2026 2 5) delivered increase)) =
+      [(2026, 3, 5), (2026, 1, 5), (2026, 2, 5)] ∧
+    [dayOf 2024 12 31, dayOf 2025 1 1].map documentless = [false, true] := by decide +kernel
+
+/-- § 74a odst. 5: do zari 2021 bezela trileta lhuta ode dne opravy veritele, od rijna 2021 od konce zdanovaciho obdobi. -/
+theorem increase_limit_examples :
+    [dayOf 2021 9 15, dayOf 2021 10 1].map (fun fact => ymd (increaseLimit (dayOf 2020 2 1) fact)) =
+      [(2024, 9, 16), (2024, 11, 1)] := by decide +kernel
+
+/-- § 74b odst. 5: veritel postoupil pohledavku 121 000 Kc za 60 500 Kc. Dluznik zvysi odpocet jen z toho, co zaplatil
+postupnikovi, a nejvys z toho, co dostal veritel. -/
+theorem assigned_examples : [0, 30000, 100000].map (assigned 121000 60500) = [121000, 91000, 60500] := by decide +kernel
+
 attribute [law_rule] longGrace shortGrace grace lapse Part.unpaid restored changes share restoreLimit
   applied documentless increaseYears increaseLimit assigned Withheld.after course
 

@@ -40,6 +40,164 @@
         "duvod": "Inflační koeficient je do roku 2027 roven 1. Součin je proto celé číslo a směr zaokrouhlení nic nemění."
       }
     ],
+    "CzLaw.Dph": [
+      {
+        "deklarace": "CzLaw.Dph.JednoSpravniMisto.payable",
+        "pred": "b < 0",
+        "po": "b ≤ 0",
+        "duvod": "Pro nulový zůstatek dají obě větve nulu."
+      },
+      {
+        "deklarace": "CzLaw.Dph.JednoSpravniMisto.registeredFrom",
+        "pred": "CzLaw.Dph.Tuzemsko.day d < CzLaw.Dph.Tuzemsko.day next",
+        "po": "CzLaw.Dph.Tuzemsko.day d ≤ CzLaw.Dph.Tuzemsko.day next",
+        "duvod": "Při shodě obou dnů dají obě větve stejný den."
+      },
+      {
+        "deklarace": "CzLaw.Dph.JednoSpravniMisto.returnDeadline",
+        "pred": "p.finish.addDays 1",
+        "po": "p.finish.addDays 2",
+        "duvod": "Období končí posledním dnem čtvrtletí, takže oba dny leží v prvním měsíci dalšího čtvrtletí."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Kraceni.coefficient",
+        "pred": "credit ≤ 0",
+        "po": "credit < 0",
+        "duvod": "Nulový čitatel dá nulový koeficient i výpočtem."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Kraceni.proportional",
+        "pred": "if share = 100 then x else   { base := CzLaw.Dph.Tuzemsko.cents (x.base * ↑share / 100), tax := CzLaw.Dph.Tuzemsko.cents (x.tax * ↑share / 100) }",
+        "po": "{ base := CzLaw.Dph.Tuzemsko.cents (x.base * ↑share / 100), tax := CzLaw.Dph.Tuzemsko.cents (x.tax * ↑share / 100) }",
+        "duvod": "Částky dokladu jsou v celých haléřích, takže je zaokrouhlení při podílu 100 % nezmění."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Kraceni.proportional",
+        "pred": "share = 100",
+        "po": "share = 101",
+        "duvod": "Podíl nejvýš 100 % se vždy vypočte a částky dokladu jsou v celých haléřích, takže při 100 % vyjdou stejně."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Majetek.carTax",
+        "pred": "↑CzLaw.Dph.Majetek.carLimit ≤ earlier",
+        "po": "↑CzLaw.Dph.Majetek.carLimit < earlier",
+        "duvod": "Při právě vyčerpaném limitu zbývá nula i podle druhé větve. Daň z nákupu není záporná."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Majetek.eligible",
+        "pred": "CzLaw.Dph.Tuzemsko.day supply ≤ CzLaw.Dph.Tuzemsko.day u",
+        "po": "CzLaw.Dph.Tuzemsko.day supply < CzLaw.Dph.Tuzemsko.day u",
+        "duvod": "Když majetek slouží hned v den dodání, leží oba dny ve stejném období a rozhodne už první podmínka."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Pohledavky.Withheld.after",
+        "pred": "0 ≤ change",
+        "po": "0 < change",
+        "duvod": "Podle věty after_sound snížená část dluh po lhůtě vždy pokrývá, takže nulová změna nic nepřidá."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Preneseni.settlement",
+        "pred": "rest < 0",
+        "po": "rest ≤ 0",
+        "duvod": "Při nulovém zbytku není co vracet, takže obě větve dají prázdný seznam."
+      },
+      {
+        "deklarace": "CzLaw.Dph.PrijateSluzby.dutiable",
+        "pred": "owed ≤ 0",
+        "po": "owed < 0",
+        "duvod": "Úhrada není záporná, takže při nulovém dluhu dají obě větve nulu."
+      },
+      {
+        "deklarace": "CzLaw.Dph.PrijateSluzby.identifiedPeriods",
+        "pred": "CzLaw.DanovyRad.Deadlines.monthDay year (m + 1) 1",
+        "po": "CzLaw.DanovyRad.Deadlines.monthDay year (m + 1) 2",
+        "duvod": "Funkce containing dá pro každý den měsíce tentýž měsíc."
+      },
+      {
+        "deklarace": "CzLaw.Dph.PrijateSluzby.identifiedPeriods",
+        "pred": "CzLaw.DanovyRad.Deadlines.monthDay year (m + 1) 1",
+        "po": "CzLaw.DanovyRad.Deadlines.monthDay year (m + 1) 0",
+        "duvod": "Funkce containing dá pro každý den měsíce tentýž měsíc."
+      },
+      {
+        "deklarace": "CzLaw.Dph.PrijateSluzby.validQuote",
+        "pred": "List.range 10",
+        "po": "List.range 11",
+        "duvod": "Tolik nepracovních dnů za sebou kalendář nemá."
+      },
+      {
+        "deklarace": "CzLaw.Dph.PrijateSluzby.validQuote",
+        "pred": "List.range 10",
+        "po": "List.range 9",
+        "duvod": "Tolik nepracovních dnů za sebou kalendář nemá."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Registrace.crossings",
+        "pred": "a.date.toEpochDay.val ≤ b.date.toEpochDay.val",
+        "po": "a.date.toEpochDay.val < b.date.toEpochDay.val",
+        "duvod": "Plnění téhož dne mají stejné datum, takže na jejich pořadí den překročení nezávisí."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Registrace.crossings",
+        "pred": "{ }",
+        "po": "{ rolling := 1 }",
+        "duvod": "Obrat za dvanáct měsíců se na konci vždy vypočte znovu."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Registrace.crossings",
+        "pred": "{ turnover := turnover, rollingLiability := first r.rollingLiability liable,   lowerCrossing := first r.lowerCrossing over,   upperCrossing :=     first r.upperCrossing (decide (year > 2024) && decide (↑CzLaw.Dph.Registrace.immediateLimit < turnover)) }",
+        "po": "{ turnover := turnover, rolling := 1, rollingLiability := first r.rollingLiability liable,   lowerCrossing := first r.lowerCrossing over,   upperCrossing :=     first r.upperCrossing (decide (year > 2024) && decide (↑CzLaw.Dph.Registrace.immediateLimit < turnover)) }",
+        "duvod": "Obrat za dvanáct měsíců se na konci vždy vypočte znovu."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Tuzemsko.latestPeriod",
+        "pred": "-1",
+        "po": "-2",
+        "duvod": "Poslední i předposlední den předchozího období leží ve stejném období."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Tuzemsko.price",
+        "pred": "if gross = true then amount - base else base * ↑rate / 100",
+        "po": "base * ↑rate / 100",
+        "duvod": "Z ceny s daní vyjde rozdíl ceny a základu stejně jako základ krát sazba."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Tuzemsko.rounded",
+        "pred": "x < 0",
+        "po": "x ≤ 0",
+        "duvod": "Pro nulu dají obě větve nulu."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Tuzemsko.status",
+        "pred": "if year ≤ 2024 then List.filter CzLaw.Dph.Tuzemsko.included turns else events",
+        "po": "List.filter CzLaw.Dph.Tuzemsko.included turns",
+        "duvod": "Od roku 2025 pravidlo crossings plnění jiných let nepoužije."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Tuzemsko.status",
+        "pred": "year ≤ 2024",
+        "po": "year ≤ 2025",
+        "duvod": "V roce 2025 plnění jiných let ani plnění s nulovou částkou den překročení nezmění."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Tuzemsko.status",
+        "pred": "if year ≤ 2024 then List.map (fun x => { date := x, amount := 0 }) outside else []",
+        "po": "List.map (fun x => { date := x, amount := 0 }) outside",
+        "duvod": "Od roku 2025 plnění s nulovou částkou den překročení nezmění."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Tuzemsko.status",
+        "pred": "year ≤ 2024",
+        "po": "year ≤ 2025",
+        "duvod": "V roce 2025 plnění jiných let ani plnění s nulovou částkou den překročení nezmění."
+      },
+      {
+        "deklarace": "CzLaw.Dph.Zbozi.reportDeadline",
+        "pred": "CzLaw.Dph.Tuzemsko.day p.finish < CzLaw.Dph.Tuzemsko.day g",
+        "po": "CzLaw.Dph.Tuzemsko.day p.finish ≤ CzLaw.Dph.Tuzemsko.day g",
+        "duvod": "Období, které končí dnem prvního dodání, končí i měsíc dodání. Obě lhůty proto splývají."
+      }
+    ],
     "CzLaw.SocialniPojistne": [
       {
         "deklarace": "CzLaw.SocialniPojistne.Osvc.refundOnRequest",

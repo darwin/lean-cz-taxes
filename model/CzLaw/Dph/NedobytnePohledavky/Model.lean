@@ -305,6 +305,53 @@ theorem revision_examples :
     [estimated.after (.corrected (some (30999 * 121 / 100)) false), estimated.after (.corrected (some (31000 * 121 / 100)) false)].map
       (·.reduction.base) = [30000, 31000] := by decide +kernel
 
+/-- Zneni § 46 podle dne plneni a dne opravy. -/
+theorem wording_examples :
+    [(dayOf 2024 12 31, dayOf 2027 1 1), (dayOf 2025 1 1, dayOf 2026 12 31), (dayOf 2025 1 1, dayOf 2027 1 1)].map
+      (fun (supplied, corrected) => wording supplied corrected) = [.until2024, .from2025, .from2027] := by decide +kernel
+
+/-- § 46 odst. 1: duvody podle pismen f) az i) zavedla az novela od roku 2025. -/
+theorem available_examples :
+    [Ground.enforcement, .exhausted, .insolvency, .estate, .estimate, .unfiled, .otherExhausted, .otherEnforcement, .reminders].map
+      (fun g => (g.available .until2024, g.available .from2025)) =
+      [(true, true), (true, true), (true, true), (true, true), (true, true), (false, true), (false, true), (false, true), (false, true)] := by
+  decide
+
+/-- § 46 odst. 1 pism. g): exekuce mohla skoncit nejdriv v roce pred rokem splatnosti. -/
+theorem recent_examples :
+    [dayOf 2024 12 31, dayOf 2025 1 1, dayOf 2027 3 5].map (recent · (dayOf 2026 5 1)) = [false, true, true] := by decide +kernel
+
+/-- § 46 odst. 9: v letech 2025 a 2026 patri oprava po dvou vyzvach do posledniho obdobi roku, ve kterem se podminky splnily. -/
+theorem on_time_examples :
+    let last := containing (dayOf 2026 12 31) false
+    [(dayOf 2026 6 1, dayOf 2026 12 5), (dayOf 2026 6 1, dayOf 2026 11 5), (dayOf 2025 6 1, dayOf 2026 12 5)].map
+      (fun (met, corrected) => (onTime .from2025 met corrected last, onTime .from2027 met corrected last)) =
+      [(true, true), (false, true), (false, true)] := by decide +kernel
+
+/-- § 46f odst. 1: snizeni zakladu patri ke dni doruceni dokladu, zvyseni ke dni skutecnosti. -/
+theorem effective_examples :
+    [(some (dayOf 2026 3 5), true), (none, true), (some (dayOf 2026 3 5), false)].map
+      (fun (delivered, decrease) => ymd (effective (dayOf 2026 1 5) delivered decrease)) =
+      [(2026, 3, 5), (2026, 1, 5), (2026, 1, 5)] := by decide +kernel
+
+/-- § 46 odst. 6: rizeni, ktere celou dobu bezelo vedle delsiho, lhutu neprodlouzi. O den delsi ji posune o ten jediny den a
+rizeni zahajene v posledni den lhuty ji prodlouzi jeste cele. -/
+theorem extended_examples :
+    let june := containing (dayOf 2025 6 13) false
+    let last (xs : List Proceeding) := (limit june correctionYears xs).map (ymd ·.nominal)
+    [last [⟨dayOf 2026 1 1, some (dayOf 2026 1 20)⟩, ⟨dayOf 2026 1 5, some (dayOf 2026 1 10)⟩],
+      last [⟨dayOf 2026 1 1, some (dayOf 2026 1 20)⟩, ⟨dayOf 2026 1 5, some (dayOf 2026 1 21)⟩],
+      last [⟨dayOf 2028 7 1, some (dayOf 2028 7 10)⟩]] =
+      [some (2028, 7, 21), some (2028, 7, 22), some (2028, 7, 11)] := by decide +kernel
+
+/-- § 42 a § 46b odst. 2: oprava ceny meni zaklad i dan pohledavky. Maly rozdil se nechava byt jen u kvalifikovaneho odhadu. -/
+theorem after_examples :
+    let c : Receivable := { amount := ⟨50000, 10500⟩, written := some 36300 }
+    let small : Event := .corrected (some (30999 * 121 / 100)) false
+    let show' (c : Receivable) := (c.reduction.base, c.reduction.tax)
+    show' (c.after small) = (30999, 650979 / 100) ∧ show' ({ c with estimated := true }.after small) = (30000, 6300) ∧
+      show' ({ c with written := some 60500 }.after (.repriced ⟨-10000, -2100⟩)) = (40000, 8400) := by decide +kernel
+
 attribute [law_rule] wording Ground.available longEnforcement shortEnforcement longEstimate shortEstimate longReminder shortReminder
   smallClaim2026 smallClaim yearlyClaims2026 yearlyClaims correctionYears additionalYears smallestRevision issueDays thirdMonth
   Ground.waiting recent smallEnough withinYear onTime extended limit issueLimit effective Receivable.lost Receivable.portion Receivable.after movements

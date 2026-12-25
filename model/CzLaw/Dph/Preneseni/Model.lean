@@ -169,6 +169,13 @@ theorem forced_examples :
     [2024, 2025].map (fun y => obstacle (dayOf y 6 1) ⟨.property, true, true, true, false, 0⟩) = [none, some .forced] := by
   decide +kernel
 
+/-- Zaloha zdanena v beznem rezimu a cena 1 000 Kc. V preneseni zbyva 700 Kc bez dane i sazby, pri uplnem zaplaceni nic.
+Preplatek 200 Kc se vraci se sazbou zalohy. -/
+theorem settlement_examples :
+    [300, 1000, 1200].map (fun (base : Rat) =>
+      (settlement (dayOf 2026 3 5) 1000 [⟨dayOf 2026 2 1, 21, ⟨base, base * 21 / 100⟩, "zaloha", none⟩]).map
+        fun x => (x.rate, x.amount.base, x.amount.tax)) = [[(0, 700, 0)], [], [(21, -200, -42)]] := by decide +kernel
+
 attribute [law_rule] selected selectedLimit obstacle settlement
 
 end CzLaw.Dph.Preneseni

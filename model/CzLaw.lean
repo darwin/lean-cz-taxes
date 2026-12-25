@@ -6,6 +6,7 @@ import CzLaw.DanovyRad.Deadlines.Theorems
 import CzLaw.DanovyRad
 import CzLaw.Dph.Registrace.Quotes
 import CzLaw.Dph.Tuzemsko.Quotes
+import CzLaw.Dph.Tuzemsko.Theorems
 import CzLaw.Dph.MistoPlneni.Quotes
 import CzLaw.Dph.PrijateSluzby.Quotes
 import CzLaw.Dph.PoskytnuteSluzby.Quotes
