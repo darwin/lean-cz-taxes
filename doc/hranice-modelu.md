@@ -465,6 +465,9 @@ Vstupy · [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-os
 - Model počítá pojistné OSVČ za zvolený kalendářní rok (§ 2, § 3a a § 4 odst. 2 zákona č. 592/1992 Sb.). Daňovým
   základem je dílčí základ § 7 z modelu DPFO, tedy jen tuzemské příjmy. Pojistné OSVČ, jejíž daň je rovna paušální dani,
   popisuje oddíl [Paušální režim](#paušální-režim). Kdo je OSVČ podle § 5 písm. b) zákona č. 48/1997 Sb., posoudí uživatel.
+- Za rok 2020 vycházíme z příjmů po odpočtu výdajů. Úprava základu daně při změně způsobu uplatňování výdajů
+  (`osvc.prechod`) pojistné tehdy neměnila. Předpokládáme OSVČ bez účetnictví, která není společníkem v. o. s. ani
+  komplementářem k. s. (`health.income-2020`). Těm už tehdy pojistné určoval základ daně.
 - Zálohu počítáme v měsících s minimem aspoň z letošního minimálního základu (`health-advance.minimum`). Zákon mluví jen
   o průměru z loňského základu (§ 8 odst. 2).
 - Počet měsíců s minimem určí model z rozpisu `zdravotniZalohy` nebo ze zadaného počtu `zdravotniMinimumMesicu`. Podle

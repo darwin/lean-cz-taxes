@@ -63,6 +63,13 @@ def minimumBase (p : Params) (months : Nat) : Rat := annualMinimumBase p * (min 
 
 /-! ## Vymerovaci zaklad a pojistne -/
 
+/-- § 3a odst. 1: od roku 2021 je danovym zakladem dilci zaklad dane z prijmu ze samostatne cinnosti. Do konce roku
+2020 rozhodoval prijem po odpoctu vydaju, uprava zakladu dane podle § 23 odst. 8 ZDP se proto neprojevi. -/
+-- MODEL: [health.income-2020] za rok 2020 predpokladame OSVC bez ucetnictvi, ktera neni spolecnikem v. o. s. ani
+-- komplementarem k. s. Jen u nich zakon uz tehdy vychazel ze zakladu dane.
+def incomeBase (p : Params) (t : Taxpayer) : Rat :=
+  if p.year = 2020 then t.selfEmployed.income - t.selfEmployed.expenses else partial7 t
+
 /-- § 3a odst. 1: vymerovacim zakladem je 50 % danoveho zakladu. -/
 def assessmentBase (taxBase : Rat) : Rat := percent baseSharePct taxBase
 
@@ -74,18 +81,18 @@ def premiumBase (p : Params) (months : Nat) (taxBase : Rat) : Rat :=
   max (assessmentBase taxBase) (minimumBase p months)
 
 /-- § 2: 13,5 % ze zakladu pro odvod pojistneho, zaokrouhleno na cele koruny nahoru. Argumenty
-jsou pocet mesicu s minimem a danovy zaklad, tedy dilci zaklad dane § 7 ZDP. -/
+jsou pocet mesicu s minimem a danovy zaklad podle `incomeBase`. -/
 def premiumFor (p : Params) (months : Nat) (taxBase : Rat) : Int :=
   (percent ratePct (premiumBase p months taxBase)).ceil
 
-/-- § 3a odst. 1: danovym zakladem je dilci zaklad dane z prijmu ze samostatne cinnosti. -/
+/-- § 2 a § 3a: rocni pojistne poplatnika z jeho prijmu ze samostatne cinnosti. -/
 -- MODEL: [health.regime] OSVC, jejiz dan je rovna pausalni dani, pocita `flatPremium`. Dilci zaklad prebirame
 -- presny vcetne zlomku koruny (doc/otazky.md, otazka 9). Pojistne ze zamestnani (§ 3) pocitame z mesicnich mezd zvlast.
 -- MODEL: [health.expenses] skutecne vydaje v dilcim zakladu neobsahuji pojistne OSVC (§ 25 odst. 1 pism. g ZDP),
 -- pojistne proto dilci zaklad zpetne nemeni.
 -- MODEL: [health.year] pojistne priradime roku, za ktery se plati. Zalohy, doplatek a preplatek (§ 7 a § 8)
 -- nepocitame.
-def premium (p : Params) (months : Nat) (t : Taxpayer) : Int := premiumFor p months (partial7 t)
+def premium (p : Params) (months : Nat) (t : Taxpayer) : Int := premiumFor p months (incomeBase p t)
 
 /-! ## Pausalni rezim -/
 
@@ -125,7 +132,7 @@ def flatAdvance (p : Params) (b : Band) : Int := (percent ratePct (flatBase p b 
 
 /-- Mezivysledky a vysledek rocniho pojistneho OSVC v poradi radku prehledu pro zdravotni pojistovnu. -/
 structure Result where
-  /-- § 3a odst. 1: 50 % dilciho zakladu dane § 7 ZDP. -/
+  /-- § 3a odst. 1: 50 % dilciho zakladu dane § 7 ZDP, za rok 2020 prijmu po odpoctu vydaju. -/
   assessmentBase : Rat
   /-- § 3a odst. 2 a 4: minimalni vymerovaci zaklad za mesice, ve kterych platil. -/
   minimumBase : Rat
@@ -136,13 +143,13 @@ structure Result where
   deriving Repr, DecidableEq
 
 def compute (p : Params) (months : Nat) (t : Taxpayer) : Result :=
-  { assessmentBase := assessmentBase (partial7 t), minimumBase := minimumBase p months,
-    premiumBase := premiumBase p months (partial7 t), premium := premium p months t }
+  { assessmentBase := assessmentBase (incomeBase p t), minimumBase := minimumBase p months,
+    premiumBase := premiumBase p months (incomeBase p t), premium := premium p months t }
 
 -- `Result` a `compute` jen skladaji vysledky, proto bez `law_rule`.
 attribute [law_rule]
   ratePct baseSharePct minimumMultiple minimumWagePct averageWage annualMinimumBase minimumBase
-  assessmentBase premiumBase premiumFor premium
+  incomeBase assessmentBase premiumBase premiumFor premium
   secondBandBase thirdBandBase advanceParts flatBase flatPremiumBase flatPremium flatAdvance
 
 end CzLaw.ZdravotniPojistne.Osvc

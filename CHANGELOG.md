@@ -2,6 +2,11 @@
 
 ## 25. prosince 2026
 
+### Opravy výpočtu za rok 2020
+
+- Zdravotní pojistné OSVČ už nezvyšují neuhrazené pohledávky ani zásoby zadané v `osvc.prechod`, dluhy ho
+  nesnižují. [Co do základu patří](doc/hranice-modelu.md#zdravotní-pojistné-osvč)
+
 ### Přehled pro zdravotní pojišťovnu
 
 - Nový příkaz `prehled` vypíše řádky přehledu OSVČ za roky 2020 až 2026 včetně přeplatku nebo doplatku a nové zálohy.

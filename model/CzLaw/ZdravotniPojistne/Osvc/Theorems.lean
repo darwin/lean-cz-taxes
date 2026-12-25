@@ -116,12 +116,33 @@ theorem premium_per_thousand (p : Params) [p.Enacted] (m : Nat) {b b' : Rat} (h 
     grind
   omega
 
+/-- Bez upravy pri zmene zpusobu uplatnovani vydaju je zakladem v kazdem roce dilci zaklad § 7. -/
+theorem incomeBase_eq_partial7 (p : Params) (t : Taxpayer) (unchanged : t.selfEmployed.transition = none) :
+    incomeBase p t = partial7 t := by
+  have none : t.selfEmployed.transitionAdjustment = 0 := by simp only [CzLaw.Zdp.Dpfo.SelfEmployed.transitionAdjustment, unchanged]
+  simp only [incomeBase, partial7, none]
+  split <;> grind
+
+/-- § 3a odst. 1: od roku 2021 vstupuje do pojistneho cely dilci zaklad § 7. Za rok 2020 v nem uprava podle
+§ 23 odst. 8 ZDP neni, pojistne se od pojistneho z dilciho zakladu lisi prave o ni. -/
+theorem incomeBase_by_year (p : Params) (t : Taxpayer) :
+    incomeBase p t = if p.year = 2020 then partial7 t - t.selfEmployed.transitionAdjustment else partial7 t := by
+  simp only [incomeBase, partial7]
+  split <;> grind
+
+/-- Uprava o pohledavky 151 252 Kc zvysi za rok 2021 zaklad pro pojistne, za rok 2020 ne. -/
+theorem incomeBase_example :
+    let t : Taxpayer := { selfEmployed := { trade := 73795, mode := .actual, transition := some { receivables := 151252 } } }
+    incomeBase p2020 t = 73795 ∧ incomeBase p2021 t = 225047 := by decide +kernel
+
 /-- Zpusob vydaju, ktery da nizsi dilci zaklad § 7, neda vyssi pojistne. -/
 theorem premium_flat_le_actual (p : Params) [p.Enacted] (m : Nat) (s : SelfEmployed)
     (h : s.actualExpenses ≤ s.flatExpenses) (unchanged : s.transition = none) :
     premium p m { selfEmployed := { s with mode := .flat } } ≤
     premium p m { selfEmployed := { s with mode := .actual } } :=
-  premiumFor_mono p m ((partial7_flat_le_actual_iff s unchanged).mpr h)
+  premiumFor_mono p m <| by
+    rw [incomeBase_eq_partial7 p _ unchanged, incomeBase_eq_partial7 p _ unchanged]
+    exact (partial7_flat_le_actual_iff s unchanged).mpr h
 
 /-! ## Bez minima -/
 

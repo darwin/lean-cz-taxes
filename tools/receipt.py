@@ -93,7 +93,7 @@ RULES = {
     "balances": (FLAT, "PaidAdvances.balances"),
     "flat-health": (HEALTH, "flatAdvance flatBase ratePct advanceParts"),
     "flat-pension": (PENSION, "flatAdvance flatMonthlyBase advanceFor ratePct"),
-    "health": (HEALTH, "assessmentBase baseSharePct annualMinimumBase averageWage minimumBase minimumMultiple minimumWagePct premiumBase premiumFor premium ratePct"),
+    "health": (HEALTH, "assessmentBase baseSharePct annualMinimumBase averageWage minimumBase minimumMultiple minimumWagePct premiumBase premiumFor premium incomeBase ratePct"),
     "health-schedule": (HEALTH, "advanceBalance advanceDuty ordinaryAdvance"),
     "pension": (PENSION, "assessmentBase baseSharePct monthlyMinimumBase minimumBase maximumBase maximumMultiple participates premiumBase premiumFor Result.withEmploymentBase ratePct"),
     "pension-schedule": (PENSION, "PreviousReport reportedMonthlyBase scheduledAdvance advanceFor advanceMinimumBase settlement"),
@@ -136,8 +136,9 @@ BAND_RULES = {
 }
 
 # Nektere vyklady plati jen pro uzsi vetev nez zbytek stejneho modulu.
-NOTE_GROUPS = {"ordinary.solidarity": "solidarity", "salary.annual-premium": "annual-premium", "health.annual-relief": "annual-relief",
-               "flat.single": "single-flat", "ordinary.separate": "separate", "pension-counts.worked": "default-worked",
+NOTE_GROUPS = {"ordinary.solidarity": "solidarity", "health.income-2020": "health-2020",
+               "salary.annual-premium": "annual-premium", "health.annual-relief": "annual-relief", "flat.single": "single-flat",
+               "ordinary.separate": "separate", "pension-counts.worked": "default-worked",
                "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax",
                "salary.cost": "company"}
 
@@ -311,6 +312,7 @@ def annual_rules(data, quotes):
             if "pension" in groups:
                 ids.update(PENSION + k for k in ("mainRelief", "secondaryRelief", "pandemicReduction"))
             if "health" in groups:
+                groups.add("health-2020")
                 ids.update(HEALTH + k for k in ("creditedAdvance", "ordinaryAdvance", "postponed"))
         if year <= 2021 and "payroll" in groups:
             ids.add(DPFO + "earlierMonthlyMaximum")

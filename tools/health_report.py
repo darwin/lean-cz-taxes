@@ -37,10 +37,9 @@ def report(year, name, record):
     rows = {key: cell_value(value) if isinstance(value, str) else value for key, value in record["radky"].items()}
     if missing := reason(record, rows):
         return {"nazev": name, "duvod": missing}
-    base = rows["dilci zaklad § 7"]
-    if isinstance(base, dict):
-        exact = Fraction(base["citatel"], base["jmenovatel"])
-        base = Decimal(exact.numerator) / exact.denominator
+    half = rows["zdravotni: 50 % zakladu § 7"]
+    exact = 2 * (Fraction(half["citatel"], half["jmenovatel"]) if isinstance(half, dict) else Fraction(half))
+    base = Decimal(exact.numerator) / exact.denominator
     premium, balance = rows["zdravotni: pojistne OSVC § 2"], record["platby"]["doplatekZdravotni"]
     credit = rows.get("zdravotni: zapoctene zalohy § 28c") or 0
     months, minimum = record["mesicuCinnosti"], rows["zdravotni: mesicu s minimem § 3a"]

@@ -49,8 +49,9 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (valid : p.superGross = f
     rw [taxableIncome, show otherTaxableIncome t p = 0 by change otherTaxableIncome {} p = 0; enacted_cases p <;> decide +kernel]
     change (0 : Rat) + (0 + (r : Rat) + 0 + 0) + 0 = r
     grind
-  change (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premiumFor p 12 (partial7 t) +
+  change (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premiumFor p 12 (ZdravotniPojistne.Osvc.incomeBase p t) +
     SocialniPojistne.Osvc.premiumFor p .main 12 (partial7 t) = _
+  rw [ZdravotniPojistne.Osvc.incomeBase_eq_partial7 p t rfl]
   have credits : credits35ba t.personal p = (taxpayerCredit p) := by
     change credits35ba {} p = (taxpayerCredit p); enacted_cases p <;> decide +kernel
   have children : childBenefit t.personal = 0 := by rfl
