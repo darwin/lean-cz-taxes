@@ -69,6 +69,8 @@ private def discountQuotes : List Quote := [
     "je vyšší než 1,15 % průměrné mzdy"⟩,
   ⟨.effectiveFrom "2024-01-01" .rule, [``hourlyWageLimit, ``limitAmount, ``employerObstacles], "sb-1992-589_2026-11-01", "norma/par_7a/odst_3/pism_b",
     "úhrn vyměřovacích základů připadající na 1 hodinu a tato částka průměrné mzdy se zaokrouhlují na celé koruny směrem nahoru"⟩,
+  ⟨.effectiveFrom "2024-01-01" .input, [``employerObstacles], "sb-1992-589_2026-11-01", "norma/par_7a/odst_3/pism_b",
+    "Za odpracovanou hodinu se považuje též hodina, za kterou podle zvláštních právních předpisů náleží náhrada mzdy nebo platu, a hodina, za kterou náleží započitatelný příjem poskytnutý za dobu pracovního nebo služebního volna, který nahrazuje ztrátu příjmu ve výši průměrného výdělku nebo ve výši mzdy nebo platu, které by náležely za dobu tohoto volna"⟩,
   ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``monthlyHours, ``employerObstacles], "sb-1992-589_2023-02-01", "norma/par_7a/odst_3/pism_c",
     "překročí u téhož zaměstnavatele v kalendářním měsíci 138 hodin"⟩,
   ⟨.effectiveFrom "2024-01-01" .rule, [``monthlyHours, ``employerObstacles], "sb-1992-589_2026-11-01", "norma/par_7a/odst_3/pism_c",

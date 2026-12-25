@@ -8,7 +8,7 @@ namespace CzLaw.Dnv.Priznani
 private def act := "sb-1992-338_2027-01-01"
 
 def quotes : List Quote := [
-  ⟨.rule, [``filing, ``filingDay], act, "norma/cast_6/par_13a/odst_1",
+  ⟨.rule, [``filing, ``filingDay, ``claimsRelief], act, "norma/cast_6/par_13a/odst_1",
     "(1) Daňové přiznání je poplatník povinen podat příslušnému správci daně do 31. ledna zdaňovacího období. Daňové přiznání se nepodává, pokud je poplatník podal na některé z předchozích zdaňovacích období nebo daň byla stanovena na některé z předchozích zdaňovacích období z moci úřední a ve srovnání s tímto předchozím zdaňovacím obdobím nedošlo ke změně okolností rozhodných pro stanovení daně. V tomto případě se daň vyměří ve výši poslední známé daně a za den vyměření daně a současně za den doručení tohoto rozhodnutí poplatníkovi se považuje 31. leden zdaňovacího období; správce daně nemusí daňovému subjektu výsledek vyměření oznamovat platebním výměrem, platební výměr nemusí obsahovat odůvodnění, založí se do spisu a nelze se proti němu odvolat. Na žádost daňového subjektu mu správce daně zašle stejnopis platebního výměru, a to do 30 dnů ode dne, kdy žádost obdržel. Dojde-li ve srovnání s předchozím zdaňovacím obdobím ke změně okolností rozhodných pro stanovení daně nebo ke změně v osobě poplatníka, je poplatník povinen daň do 31. ledna zdaňovacího období přiznat; v těchto případech lze daň přiznat buď podáním daňového přiznání nebo podáním dílčího daňového přiznání. V dílčím daňovém přiznání poplatník uvede jen nastalé změny a výpočet celkové daně."⟩,
   ⟨.input, [``Changes], act, "norma/cast_6/par_13a/odst_2",
     "(2) Dojde-li ve srovnání s předchozím zdaňovacím obdobím pouze"⟩,
@@ -40,6 +40,14 @@ def quotes : List Quote := [
     "(12) Nepřešlo-li do 31. prosince zdaňovacího období vlastnické právo k nemovité věci prodané v dražbě, je poplatník za nemovitou věc povinen podat daňové přiznání nejpozději do konce třetího kalendářního měsíce bezprostředně následujícího po uplynutí kalendářního měsíce, v němž byly splněny podmínky pro nabytí vlastnického práva k nemovité věci vydražené v dražbě vydražitelem nebo předražitelem."⟩,
   ⟨.input, [``Changes], act, "norma/cast_6/par_13b/odst_1",
     "(1) Daň z nemovitých věcí se stanoví na zdaňovací období podle stavu k 1. lednu roku, na který je daň stanovována."⟩,
+  ⟨.rule, [``claimsRelief], act, "norma/cast_6/par_13a/odst_2/frag_2385905",
+    "poplatník není povinen podat daňové přiznání nebo dílčí daňové přiznání ani sdělit tyto změny."⟩,
+  ⟨.rule, [``claimsRelief], act, "norma/cast_2/par_4/odst_1/pism_m",
+    "na dobu pěti let a lesní pozemky na dobu 25 let, počínaje rokem následujícím po roce, kdy byly po rekultivaci"⟩,
+  ⟨.rule, [``claimsRelief], act, "norma/cast_3/par_9/odst_1/pism_p",
+    "po provedení stavební úpravy, počínaje rokem následujícím po právní moci kolaudačního rozhodnutí podle stavebního zákona, a to na dobu 8 let"⟩,
+  ⟨.rule, [``claimsRelief], act, "norma/cast_3/par_9/odst_1/pism_r",
+    "na dobu pěti let od roku následujícího po provedení změny spočívající ve změně systému vytápění"⟩,
   ⟨.rule, [``claimsRelief], act, "norma/cast_2/par_4/odst_4",
     "(4) Poplatník daně uplatní nárok na osvobození od daně z pozemků podle odstavce 1 písm. d) až h), j), k), m), p), r), u), w) a y) v daňovém přiznání."⟩,
   ⟨.rule, [``claimsRelief], act, "norma/cast_3/par_9/odst_5",

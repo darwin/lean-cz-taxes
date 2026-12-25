@@ -547,26 +547,18 @@
       "duvod": "Fúze, převod jmění a rozdělení společnosti jsou mimo model."
     },
     {
-      "predpis": "589/1992 Sb.",
-      "misto": "§ 5a",
-      "cil": "§ 3 odst. 3",
-      "do": "2022-01-01",
-      "duvod": "Účast zaměstnance na pojištění počítá samostatné pravidlo."
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38h odst. 6",
+      "cil": "§ 35 odst. 4",
+      "od": "2022-01-01",
+      "duvod": "Slevu za zastavenou exekuci model nepočítá."
     },
     {
-      "predpis": "589/1992 Sb.",
-      "misto": "§ 5a odst. 1 písm. a)",
-      "cil": "§ 3 odst. 3",
-      "od": "2023-01-01",
-      "duvod": "Účast zaměstnance na pojištění počítá samostatné pravidlo."
-    },
-    {
-      "predpis": "589/1992 Sb.",
-      "misto": "§ 5a odst. 1 písm. b)",
-      "cil": "§ 3 odst. 3",
-      "od": "2023-01-01",
-      "do": "2024-07-01",
-      "duvod": "Účast zaměstnance na pojištění počítá samostatné pravidlo."
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38h odst. 6",
+      "cil": "§ 35ba odst. 1 písm. b)",
+      "od": "2024-01-01",
+      "duvod": "Slevu na manžela měsíční záloha vynechává, roční slevu počítá samostatné pravidlo."
     },
     {
       "predpis": "589/1992 Sb.",
@@ -789,6 +781,43 @@
       "od": "2023-09-23",
       "do": "2024-01-01",
       "duvod": "Den vystavení opravného dokladu zadává vstup, náležitosti dokladu model neposuzuje."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 11",
+      "cil": [
+        "§ 42 odst. 2",
+        "§ 42 odst. 9"
+      ],
+      "do": "2023-01-01",
+      "duvod": "Reorganizace, restrukturalizace a stavění lhůty po dobu sporu jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 11",
+      "cil": "§ 42 odst. 4",
+      "do": "2023-01-01",
+      "duvod": "Den vystavení opravného dokladu zadává vstup, náležitosti dokladu model neposuzuje."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 11",
+      "cil": "§ 42 odst. 2",
+      "od": "2025-01-01",
+      "duvod": "Reorganizace a restrukturalizace jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 11",
+      "cil": "§ 42 odst. 4",
+      "od": "2025-01-01",
+      "duvod": "Den vystavení opravného dokladu zadává vstup, náležitosti dokladu model neposuzuje."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 74 odst. 7",
+      "cil": "§ 45 odst. 5",
+      "duvod": "Doručení opravného dokladu zadává vstup, náležitosti dokladu model neposuzuje."
     },
     {
       "predpis": "235/2004 Sb.",
@@ -1033,24 +1062,6 @@
       "duvod": "Do konce roku 2024 tato slova vymezovala i službu delší než 12 měsíců. Od roku 2025 platí odstavec 4 pro každou službu podle odstavce 1."
     },
     {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 42 odst. 12",
-      "cil": "§ 42 odst. 11",
-      "deklarace": "CzLaw.Dph.PrijateSluzby.ownCorrection",
-      "od": "2023-09-23",
-      "do": "2023-01-01",
-      "duvod": "Odstavec o opravě přijaté služby se v roce 2023 dvakrát přečísloval, obsah zůstal."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 42 odst. 12",
-      "cil": "§ 42 odst. 13",
-      "deklarace": "CzLaw.Dph.PrijateSluzby.ownCorrection",
-      "od": "2023-01-01",
-      "do": "2023-09-23",
-      "duvod": "Odstavec o opravě přijaté služby se v roce 2023 dvakrát přečísloval, obsah zůstal."
-    },
-    {
       "predpis": "589/1992 Sb.",
       "misto": "§ 7f odst. 2",
       "cil": "§ 7d odst. 2",
@@ -1198,6 +1209,15 @@
       "od": "2021-10-01",
       "do": "2021-01-01",
       "duvod": "Do 30. 9. 2021 platil zvláštní režim jen pro vybrané služby. Model ho počítá až od 1. 10. 2021."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 3a odst. 5",
+      "cil": "§ 3a odst. 7",
+      "deklarace": "CzLaw.Zdp.PausalniRezim.monthlyByYear",
+      "od": "2022-08-31",
+      "do": "2023-01-01",
+      "duvod": "Do odstavce 7 se přesunulo jen krácení podle měsíců, základ prvního pásma zůstal v odstavci 5."
     }
   ],
   "zmenene": [

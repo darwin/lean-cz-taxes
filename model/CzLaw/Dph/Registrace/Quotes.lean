@@ -3,6 +3,8 @@ import CzLaw.Dph.Registrace.Model
 namespace CzLaw.Dph.Registrace
 
 def quotes : List Quote := [
+  ⟨.ruleFor 2022, [``crossings, ``Registration.starts], "sb-2022-366_2022-12-03", "novela/cast_1/cl_2/bod_1",
+    "1. V případě rozhodného období podle § 6 odst. 1, § 106 odst. 2 písm. b) bodu 1, § 106b odst. 1 písm. a) bodu 1 a § 106b odst. 3 písm. b) zákona č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona, které skončilo přede dnem nabytí účinnosti tohoto zákona, se splnění podmínky podle § 6 odst. 1, § 106 odst. 2 písm. b) bodu 1, § 106b odst. 1 písm. a) bodu 1 a § 106b odst. 3 písm. b) zákona č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona, posuzuje podle zákona č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,
   ⟨.ruleFor 2022, [``rollingLimit, ``crossings, ``Registration.starts], "sb-2022-366_2022-12-03", "novela/cast_1/cl_2/bod_2",
     "2. Osoba povinná k dani se dnem 1. ledna 2023 nestane plátcem podle § 6 zákona č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona, a nemá povinnost podat do 15. prosince 2022 přihlášku k registraci podle § 94 odst. 1 zákona č. 235/2004 Sb., ve znění pozdějších předpisů, pokud její obrat podle § 4a zákona č. 235/2004 Sb., ve znění pozdějších předpisů, přesáhl 1 000 000 Kč, ale nepřesáhl 2 000 000 Kč"⟩,
   ⟨.ruleFor 2022, [``rollingLimit, ``crossings, ``Registration.starts], "sb-2022-366_2022-12-03", "novela/cast_1/cl_2/bod_4",
