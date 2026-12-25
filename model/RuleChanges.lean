@@ -355,19 +355,31 @@ partial def runCopy (space n : Name) : StateRefT Names MetaM Unit := do
   addAndCompile (if used.contains n then .mutualDefnDecl [copy] else .defnDecl copy)
   modify (·.insert n name)
 
+/-- Casovy strop pro praci jadra. Marne srovnavani zmenenych definic ho muze zamestnat bez konce a tyto kroky
+se do pocitadla `maxHeartbeats` nezapocitavaji. Nejdelsi dukaz modelu overi za nekolik sekund. -/
+def withDeadline (act : IO.CancelToken → MetaM α) (seconds : Nat := 20) : MetaM α := do
+  let cancel ← IO.CancelToken.new
+  let finished ← IO.mkRef false
+  let _ ← IO.asTask (prio := .dedicated) do
+    for _ in [0:10 * seconds] do
+      if ← finished.get then return
+      IO.sleep 100
+    cancel.set
+  try act cancel finally finished.set true
+
 structure Replay where
   names : Names := {}
   failed : NameSet := {}
 
 /-- Logicka kopie definic a dukazu. Dukaz, ktery jadro se zmenenou definici odmitne, zustane mezi neuspesnymi. -/
-partial def replay (space n : Name) : StateRefT Replay CoreM Unit := do
+partial def replay (cancel : IO.CancelToken) (space n : Name) : StateRefT Replay CoreM Unit := do
   if (← get).names.contains n then return
   modify fun s => { s with names := s.names.insert n n }
   unless ours (← getEnv) n do return
   let some ci := (← getEnv).find? n | return
   let some value := ci.value? (allowOpaque := true) | return
   let used := ci.type.getUsedConstants ++ value.getUsedConstants
-  for dep in used do replay space dep
+  for dep in used do replay cancel space dep
   let s ← get
   if used.any s.failed.contains then
     modify fun s => { s with failed := s.failed.insert n }
@@ -379,7 +391,7 @@ partial def replay (space n : Name) : StateRefT Replay CoreM Unit := do
   let decl := match ci with
     | .defnInfo d => Declaration.defnDecl { d with name, type, value, all := [name] }
     | _ => .thmDecl { name, levelParams := ci.levelParams, type, value, all := [name] }
-  match (← getEnv).addDeclCore 0 1000 decl none with
+  match (← getEnv).addDeclCore 0 1000 decl (some cancel) with
   | .ok env => setEnv env; modify fun s => { s with names := s.names.insert n name }
   | .error _ => modify fun s => { s with failed := s.failed.insert n }
 
@@ -504,17 +516,19 @@ unsafe def refuted (space : Name) (t : Theorem) (samples : Nat) (copies : Names)
 
 /-- Plati veta i nad zmenenymi definicemi? Staci puvodni dukaz, u vyroku bez parametru i vypocet v jadre. -/
 def stillProved (space : Name) (t : Theorem) : StateRefT Replay MetaM Bool := do
-  let s ← get
-  let ((), s) ← (replay space t.name).run s
+  let start ← get
+  let (proved, s) ← withDeadline fun cancel => do
+    let ((), s) ← (replay cancel space t.name).run start
+    unless s.failed.contains t.name do return (true, s)
+    unless t.closed do return (false, s)
+    try
+      let type := rename s.names t.type
+      let some inst ← synthInstance? (mkApp (mkConst ``Decidable) type) | return (false, s)
+      let value := mkApp3 (mkConst ``of_decide_eq_true) type inst (← mkEqRefl (mkConst ``true))
+      let decl := Declaration.thmDecl { name := space ++ `Vypocet ++ t.name, levelParams := [], type, value }
+      return (((← getEnv).addDeclCore 0 1000 decl (some cancel)).toOption.isSome, s)
+    catch _ => return (false, s)
   set s
-  unless s.failed.contains t.name do return true
-  unless t.closed do return false
-  try
-    let type := rename s.names t.type
-    let some inst ← synthInstance? (mkApp (mkConst ``Decidable) type) | return false
-    let value := mkApp3 (mkConst ``of_decide_eq_true) type inst (← mkEqRefl (mkConst ``true))
-    let decl := Declaration.thmDecl { name := space ++ `Vypocet ++ t.name, levelParams := [], type, value }
-    return ((← getEnv).addDeclCore 2000000000 1000 decl none).toOption.isSome
-  catch _ => return false
+  return proved
 
 end RuleChanges

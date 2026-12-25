@@ -574,7 +574,7 @@ nástroj vynechává, jejich hodnotu ověří kontrola citací.
 - **Odmítla věta.** Existuje vstup, pro který s pokaženým pravidlem neplatí. S takovou chybou by se model nesestavil.
 - **Projde všemi větami.** Původní důkazy platí i s pokaženým pravidlem, nebo o něm žádná věta nemluví.
 - **Protipříklad se nenašel, důkaz by ale potřeboval změnit.** Věta může dál platit. Než ji zesílíte, zkuste víc vzorků
-  volbou `--vzorku`.
+  volbou `--vzorku`. Patří sem i důkaz, který jádro s pokaženým pravidlem nerozhodne do 20 sekund.
 - **Na vzorcích dává stejný výsledek.** Změna se nejspíš nemůže projevit. Často ukazuje na zbytečnou podmínku.
 
 Přeživší změna není chyba modelu, jen místo, které zatím hlídají testy a vnější případy, ne důkaz. U hotových témat

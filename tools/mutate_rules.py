@@ -54,7 +54,7 @@ def state(entry):
         return "nesestavena"
     if entry["lisiSe"] is False:
         return "beze zmeny"
-    return "nerozhodnuta" if entry["nejasne"] else "nehlidana"
+    return "nerozhodnuta" if entry["nejasna"] else "nehlidana"
 
 
 def measure(modules, declarations=(), parallel=None, samples=40):

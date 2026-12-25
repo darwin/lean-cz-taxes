@@ -28,9 +28,10 @@ class MutateRulesTests(unittest.TestCase):
 
     def test_shared_proofs(self):
         """Dukazy vice vet nad touz zmenou. Spolecne pomocne vety se smeji zalozit jen jednou."""
-        changes, _ = tool.measure(["CzLaw.Dnv.Priznani"], ["dueAfter"], parallel=1)
-        strict = next(c for c in changes if c["pred"] == "due.last.toEpochDay.val < filed.last.toEpochDay.val")
-        self.assertEqual((strict["nejasne"], len(strict["prosly"])), ([], 3))
+        changes, _ = tool.measure(["CzLaw.ZdravotniPojistne.Obzp"], ["liable"], parallel=1)
+        change = next(c for c in changes if (c["pred"], c["po"]) == ("resident && !employee", "resident || !employee"))
+        self.assertEqual((change["stav"], change["nejasna"]), ("nehlidana", None))
+        self.assertGreater(len(change["prosly"]), 2)
 
     def test_recursion(self):
         """Rekurzivni pravidlo se meni v rozvinovaci rovnici. V ulozenem tele by zadna zmena nebyla videt."""
@@ -55,10 +56,10 @@ class MutateRulesTests(unittest.TestCase):
             tool.measure([MODULE], ["nic"], parallel=1)
 
     def test_state(self):
-        base = {"lisiSe": True, "prosly": [], "nejasne": []}
+        base = {"lisiSe": True, "prosly": [], "nejasna": None}
         for entry, expected in (({"odmitla": "a"}, "odmitnuta"), ({"nesestaveno": "a"}, "nesestavena"), (base, "nehlidana"),
-                                (dict(base, prosly=["a"]), "nehlidana"), (dict(base, nejasne=["a"]), "nerozhodnuta"),
-                                (dict(base, lisiSe=None), "nehlidana"), (dict(base, lisiSe=False, nejasne=["a"]), "beze zmeny")):
+                                (dict(base, prosly=["a"]), "nehlidana"), (dict(base, nejasna="a"), "nerozhodnuta"),
+                                (dict(base, lisiSe=None), "nehlidana"), ({"lisiSe": False}, "beze zmeny")):
             with self.subTest(entry):
                 self.assertEqual(tool.state(entry), expected)
 

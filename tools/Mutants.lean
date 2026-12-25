@@ -57,16 +57,19 @@ unsafe def run (modules : List Name) (selected : List String) (part parts sample
       if let some name := rejected then report [("odmitla", toJson name)]; continue
       let differs ← try
           let (_, bad) ← evalSearch (space ++ `porovnani) ((← comparison ctx n d.type (mkConst new)) (20 * samples))
-          pure (toJson bad)
-        catch _ => pure Json.null
+          pure (some bad)
+        catch _ => pure none
+      if differs == some false then report [("lisiSe", toJson false)]; continue
       let mut passed := #[]
-      let mut open_ := #[]
+      let mut unclear : Option Name := none
       let mut s : Replay := { names := ({} : Names).insert n new }
+      -- Prvni nejasny dukaz uz o stavu zmeny rozhodne, dalsi neni treba prehravat.
       for t in relevant do
         let (proved, next) ← (stillProved (space ++ `Dukaz) t).run s
         s := next
-        if proved then passed := passed.push t.name else open_ := open_.push t.name
-      report [("lisiSe", differs), ("prosly", toJson passed), ("nejasne", toJson open_)]
+        unless proved do unclear := some t.name; break
+        passed := passed.push t.name
+      report [("lisiSe", toJson differs), ("prosly", toJson passed), ("nejasna", toJson unclear)]
 
 unsafe def main : MetaM Unit := do
   let some text ← IO.getEnv "CZLAW_MUTANTS" | throwError "chybi CZLAW_MUTANTS"
