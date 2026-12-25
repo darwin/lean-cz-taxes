@@ -2111,6 +2111,12 @@ class CommandLineTests(unittest.TestCase):
         capped = dict(separate, zapocetZahranicniDane=[item(12000, income=60000, rate=20), item(4000, state="DE", income=40000)])
         rows = self.table(capped)
         self.assertEqual((rows["zapocet § 38f: samostatny zaklad"], rows["zapocet § 38f: nezapocteno"]), (["13 000"], ["3 000"]))
+        # Dan 52 500 Kc nejdriv snizi zapocet 30 000 Kc. Sleva na poplatnika se uplatni jen do zbytku a cele zvyhodneni je bonus.
+        low = {"zamestnani": 150000, "kapital": {"ostatni": 200000}, "osobni": {"deti": [{"poradi": 1}]}}
+        rows = self.table(dict(low, zapocetZahranicniDane=[item(30000, "obecny", income=200000)]), low, mode="zadne")
+        self.assertEqual(rows["dan § 16"], ["52 500", "52 500"])
+        self.assertEqual(rows["uplatnene slevy § 35ba"], ["22 500", "30 840"])
+        self.assertEqual(rows["rocni dan minus narok na bonus"], ["-15 204", "6 456"])
         self.input.write_text(json.dumps({"varianty": [dict(separate, zapocetZahranicniDane=[item(15000)])]}), encoding="utf-8")
         data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         case, = data["varianty"]

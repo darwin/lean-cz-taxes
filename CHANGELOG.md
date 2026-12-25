@@ -9,6 +9,10 @@
 - Zdravotní pojistné OSVČ už nezvyšují neuhrazené pohledávky ani zásoby zadané v `osvc.prechod`, dluhy ho
   nesnižují. [Co do základu patří](doc/hranice-modelu.md#zdravotní-pojistné-osvč)
 
+### Slevy při zápočtu zahraniční daně
+
+- Řádek `uplatnene slevy § 35ba` už neobsahuje započtenou zahraniční daň. Daň ani bonus se tím nemění.
+
 ### Přehled pro zdravotní pojišťovnu
 
 - Nový příkaz `prehled` vypíše řádky přehledu OSVČ za roky 2020 až 2026 včetně přeplatku nebo doplatku a nové zálohy.

@@ -74,7 +74,9 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
   let d16 := incomeTax p t
   let generalCredit := foreignCredit (beforeCredit p t) (taxBase t p) general generalRatio
   let c := credits35ba t.personal p
-  let after := pos ((beforeCredit p t - generalCredit).ceil - c)
+  let before := (beforeCredit p t - generalCredit).ceil
+  let applied := min c before
+  let after := pos (before - c)
   let cb := childBenefit t.personal p.superGross
   let cc := min cb after
   let raw := cb - cc
@@ -89,7 +91,7 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
   { result := {
       partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
       partial10 := partial10 t p, unusedLoss := unusedLoss t p, taxBase := taxBase t p, deductions := deductions t p,
-      reducedBase := rb, tax16 := d16, credits35ba := c, taxAfterCredits := after,
+      reducedBase := rb, tax16 := d16, credits35ba := c, creditsApplied := applied, taxAfterCredits := after,
       childBenefit := cb, childCredit := cc, annualBonus := bonus, taxComputed := calculated, taxDue := due,
       annualNet := due - bonus }
     generalCredit, separateCredit

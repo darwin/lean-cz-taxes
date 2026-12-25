@@ -582,6 +582,8 @@ structure Result where
   reducedBase : Int
   tax16 : Int
   credits35ba : Int
+  /-- Cast slev § 35ba, ktera skutecne snizila dan. Dan pred slevami uz snizil zapocet zahranicni dane. -/
+  creditsApplied : Int
   /-- Dan po slevach § 35ba (nejvyse do nuly). -/
   taxAfterCredits : Int
   childBenefit : Int
@@ -622,6 +624,7 @@ def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : 
   let d16 := incomeTax p t
   let c := credits35ba t.personal p
   -- MODEL: [ordinary.credits] slevy § 35ba snizuji dan nejvyse na nulu (§ 35c odst. 2 a 3, pokyny k radku 71)
+  let applied := min c d16
   let after := pos (d16 - c)
   let cb := childBenefit t.personal p.superGross
   let cc := min cb after
@@ -633,7 +636,7 @@ def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : 
   let due := dueTax p t separateIncome calculated
   { partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
     partial10 := partial10 t p, unusedLoss := unusedLoss t p, taxBase := taxBase t p, deductions := deductions t p,
-    reducedBase := rb, tax16 := d16, credits35ba := c, taxAfterCredits := after,
+    reducedBase := rb, tax16 := d16, credits35ba := c, creditsApplied := applied, taxAfterCredits := after,
     childBenefit := cb, childCredit := cc, annualBonus := bonus, taxComputed := calculated, taxDue := due,
     annualNet := due - bonus }
 

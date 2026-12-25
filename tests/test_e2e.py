@@ -92,6 +92,15 @@ def expect_employers(result):
             work.setdefault("zamestnavatele", [dict(total, platce=payer) for payer, total in employers.items()])
 
 
+def expect_applied_credits(result):
+    """Starsi doklady pocitaly do uplatnenych slev i zapocet zahranicni dane."""
+    for doc in snapshots.documents(result):
+        for row in doc.get("doklady", doc.get("varianty", [])):
+            rows = row.get("radky", {})
+            if credit := rows.get("zapocet § 38f: obecny zaklad"):
+                rows["uplatnene slevy § 35ba"] = min(rows["narok na slevy § 35ba"], rows["dan § 16"] - credit)
+
+
 def differences(comparison):
     """Model, predpisy a podklady popisuji puvod snimku, ne jeho vysledek."""
     origin = ("prepocet", "model", "predpisy", "podklady")
@@ -285,6 +294,7 @@ class E2ETests(unittest.TestCase):
                     # Archiv zustane beze zmen. Po doplneni ocekavanych rozdilu porovname cely otisk.
                     original = deepcopy(expected["vysledek"])
                     expect_earlier_periods(expected["vysledek"])
+                    expect_applied_credits(expected["vysledek"])
                     if folder.parent.name in ("0023", "0024"):
                         self.assertTrue(expect_unverified_cash(expected["vysledek"]))
                     self.assertFalse(comparison["shodaVysledku"])
@@ -298,6 +308,7 @@ class E2ETests(unittest.TestCase):
                 moved = deepcopy(expected["vysledek"])
                 expect_moved_lines(moved)
                 expect_employers(moved)
+                expect_applied_credits(moved)
                 self.assertEqual(differences(comparison), differences(
                     snapshots.compare(expected, dict(expected, vysledek=moved))))
 
