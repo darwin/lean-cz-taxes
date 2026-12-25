@@ -273,12 +273,23 @@ theorem failed_conditions_examples :
 /-! ## Prirazka -/
 
 /-- § 16ab odst. 4 az 6: prirazka nejdriv snizi danovy bonus a teprve zbytkem zvysi dan. Celkem se projevi prave jednou. -/
-theorem surcharge_applied_once (r : Dpfo.Result) (surcharge : Int) (hs : 0 ≤ surcharge) (hb : 0 ≤ r.annualBonus) :
-    let q := withSurcharge r surcharge
-    q.annualNet = q.taxDue - q.annualBonus ∧ q.taxDue - q.annualBonus = r.taxDue - r.annualBonus + surcharge ∧
-    0 ≤ q.annualBonus ∧ q.annualBonus ≤ r.annualBonus ∧ r.taxDue ≤ q.taxDue ∧ q.taxComputed - r.taxComputed = q.taxDue - r.taxDue ∧
-    (q.annualBonus = 0 ∨ q.taxDue = r.taxDue) := by
+theorem surcharge_applied_once (p : Params) (t : Taxpayer) (separate : Option Int) (r : Dpfo.Result) (surcharge : Int)
+    (hs : 0 ≤ surcharge) (hb : 0 ≤ r.annualBonus) :
+    let q := withSurcharge p t separate r surcharge
+    q.annualNet = q.taxDue - q.annualBonus ∧ q.taxComputed - q.annualBonus = r.taxComputed - r.annualBonus + surcharge ∧
+    0 ≤ q.annualBonus ∧ q.annualBonus ≤ r.annualBonus ∧ r.taxComputed ≤ q.taxComputed ∧
+    (q.annualBonus = 0 ∨ q.taxComputed = r.taxComputed) := by
   simp only [withSurcharge, true_and]; omega
+
+/-- § 38b a § 16ab odst. 4: dan 150 Kc by se sama nepredepsala, zvysena o prirazku uz ano. Pri prijmech do 50 000 Kc se
+nepredepise ani zvysena dan, ledaze byla srazena zaloha. -/
+theorem surcharge_minimum_tax :
+    let due (trade : Int) (withheld : Bool) (surcharge : Int) :=
+      let t : Taxpayer := { selfEmployed := { trade }, withheld }
+      let q := withSurcharge p2027 t none (Dpfo.compute p2027 t) surcharge
+      (q.taxComputed, q.taxDue)
+    [due 516500 false 0, due 516500 false 16800, due 50000 false 16800, due 50000 true 16800, due 50001 false 16800] =
+      [(150, 0), (16950, 16950), (16800, 0), (16800, 16800), (16800, 16800)] := by decide +kernel
 
 /-- § 38lk odst. 8: 1 400 Kc za kazdy mesic prihlaseni, nejvyse za dvanact. -/
 theorem surcharge_by_months : [0, 1, 6, 12, 13].map surchargeTotal = [0, 1400, 8400, 16800, 16800] := by decide +kernel

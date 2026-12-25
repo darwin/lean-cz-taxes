@@ -55,7 +55,7 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (valid : p.superGross = f
     change credits35ba {} p = (taxpayerCredit p); enacted_cases p <;> decide +kernel
   have children : childBenefit t.personal = 0 := by rfl
   have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))
-  simp only [Dpfo.compute, incomeTax, solidarity, valid, Bool.false_eq_true, ite_false,
+  simp only [Dpfo.compute, Dpfo.dueTax, incomeTax, solidarity, valid, Bool.false_eq_true, ite_false,
     show (0 : Rat).ceil = 0 by decide, Int.add_zero, cappedBonus, hp, rb, credits, children, income, show t.withheld = false by rfl,
     show min 0 (pos (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))) = 0 by omega, Int.sub_zero]
   simp [bonusMin, z]

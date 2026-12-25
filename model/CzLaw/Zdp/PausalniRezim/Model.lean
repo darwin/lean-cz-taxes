@@ -150,19 +150,19 @@ Pausalni dan zvysi i tehdy, kdyz ji po oznameni urcuje jine nez prvni pasmo. -/
 -- MODEL: [flat-surcharge.registration] prihlaseni k prirazce po vsechny mesice rezimu prebira model ze vstupu, podminky § 2b neoveruje.
 def surchargeTotal (months : Nat) : Int := (min months 12 : Nat) * surchargeAmount
 
-/-- § 16ab odst. 4 az 6: dan se zvysi o prirazku, danovy bonus se o ni nejdriv snizi. -/
--- MODEL: [flat-surcharge.minimum] § 38b se u dane zvysene o prirazku znovu neposuzuje.
-def withSurcharge (r : Dpfo.Result) (surcharge : Int) : Dpfo.Result :=
+/-- § 16ab odst. 4 az 6: dan se zvysi o prirazku, danovy bonus se o ni nejdriv snizi. § 38b se posoudi az u zvysene
+dane. `r` je rocni vypocet pro tehoz poplatnika a stejny samostatny zaklad. -/
+def withSurcharge (p : Params) (t : Taxpayer) (separateIncome : Option Int) (r : Dpfo.Result) (surcharge : Int) : Dpfo.Result :=
   let rest := max (surcharge - r.annualBonus) 0
   let bonus := max (r.annualBonus - surcharge) 0
-  { r with annualBonus := bonus, taxComputed := r.taxComputed + rest, taxDue := r.taxDue + rest,
-           annualNet := r.taxDue + rest - bonus }
+  let due := Dpfo.dueTax p t separateIncome (r.taxComputed + rest)
+  { r with annualBonus := bonus, taxComputed := r.taxComputed + rest, taxDue := due, annualNet := due - bonus }
 
 /-- § 38a odst. 1 a § 16ab odst. 4 az 6: po nesplneni § 7a se prirazka uplatni i pri vypoctu zaloh. -/
 -- MODEL: [surcharged-advances.liability] § 38a prirazku nevylucuje. Po vylouceni § 10 a samostatneho zakladu
 -- nejdriv snizi bonus a jen zbytkem zvysi posledni znamou dan. Formular za rok 2027 zatim neni overeny.
 def liabilityWithSurcharge (p : Params) (t : Taxpayer) (surcharge : Int) : Int :=
-  (withSurcharge (Dpfo.taxForAdvances p t) surcharge).taxComputed
+  (withSurcharge p t none (Dpfo.taxForAdvances p t) surcharge).taxComputed
 
 /-- § 38la odst. 3 a § 38lj odst. 1: dan rovna pausalni dani a pausalni pojistne na duchodove
 a zdravotni pojisteni za rok. Vsechna tri se povazuji za vymerena uplynutim lhuty pro podani
@@ -233,8 +233,8 @@ Zdravotni minimum je celorocni i pri ucasti v rezimu jen po cast roku. -/
 -- § 10 odst. 2 a 3 zakona c. 155/1995 Sb. Dobrovolnou ucast model nepocita.
 def settleAfterFlat (p : Params) (t : Taxpayer) (pension : SocialniPojistne.Osvc.Result)
     (paid : Option PaidAdvances := none) (separateIncome : Option Int := none) (surcharge : Int := 0) : OrdinaryReturn :=
-  let tax := withSurcharge
-    (Dpfo.compute p { t with withheld := t.withheld || paid.any (fun a => a.withheldTax > 0) } separateIncome) surcharge
+  let own := { t with withheld := t.withheld || paid.any (fun a => a.withheldTax > 0) }
+  let tax := withSurcharge p own separateIncome (Dpfo.compute p own separateIncome) surcharge
   let health := ZdravotniPojistne.Osvc.compute p ZdravotniPojistne.Osvc.minimumMultiple t
   { tax, pension, health, balances := paid.map (·.balances tax.annualNet pension.premium health.premium) }
 

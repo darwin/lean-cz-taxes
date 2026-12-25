@@ -72,7 +72,7 @@ private def taxClaim (r : Assessment) (p : Params) (input : String) : Option Cla
       | none => 0
     some {
       key := "dan", title := "daň z příjmů po slevách a bonusu", amount := some tax.annualNet, type := "Result", value := block tax
-      call := if surcharge == 0 then call else s!"CzLaw.Zdp.PausalniRezim.withSurcharge ({call}) {surcharge}" }
+      call := if surcharge == 0 then call else s!"CzLaw.Zdp.PausalniRezim.withSurcharge {arguments} ({call}) {surcharge}" }
 
 private def flatClaim (r : Assessment) (p : Params) (input : String) : Option Claim := do
   let v := r.variant

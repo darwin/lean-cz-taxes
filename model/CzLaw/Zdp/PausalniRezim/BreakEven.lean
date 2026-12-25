@@ -66,7 +66,7 @@ theorem ordinaryLevy_eq (r z : Int) (x : Personal) :
       grind
   change (Dpfo.compute p2026 t).annualNet + ZdravotniPojistne.Osvc.premiumFor p2026 12 (partial7 t) +
     SocialniPojistne.Osvc.premiumFor p2026 .main 12 (partial7 t) = _
-  simp only [Dpfo.compute, incomeTax, solidarity, cappedBonus, show p2026.superGross = false by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero,
+  simp only [Dpfo.compute, Dpfo.dueTax, incomeTax, solidarity, cappedBonus, show p2026.superGross = false by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero,
     Bool.false_eq_true, ite_false, hr, hp, hi, hbi, Rat.intCast_le_intCast]
   rfl
 

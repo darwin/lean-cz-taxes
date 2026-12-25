@@ -117,7 +117,7 @@ theorem employee_annualNet (e : Int) (x : Personal) :
     employee_reducedBase, income, threshold, employeeNet]
   have hp : (employee e x).personal = x := rfl
   rw [hp]
-  simp only [show (employee e x).withheld = true from rfl, assessedTax, ite_true]
+  simp only [dueTax, show (employee e x).withheld = true from rfl, assessedTax, ite_true]
   rfl
 
 /-- Rocni dan po slevach u zamestnance bez deti. -/
@@ -262,7 +262,7 @@ theorem result_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
     (compute p t).annualBonus ≤ (compute p t).childBenefit := by
   have := childBenefit_nonneg t.personal p.superGross
   simp only [compute, cappedBonus, annualBonusMaximum]
-  refine ⟨?_, ?_, ?_⟩ <;> (try unfold assessedTax) <;> repeat' split
+  refine ⟨?_, ?_, ?_⟩ <;> (try unfold dueTax assessedTax) <;> repeat' split
   all_goals simp only [pos, bonusMin] at * <;> omega
 
 /-- § 5 odst. 3: ztrata z ostatnich cinnosti nesnizi dilci zaklad § 6. -/
@@ -325,7 +325,7 @@ theorem positive_bonus_zero_tax (p : Params) [p.Enacted] (t : Taxpayer) (h : 0 <
     (compute p t).taxComputed = 0 ∧ (compute p t).taxDue = 0 := by
   have eligible := (positive_bonus_iff p t).mp h
   simp only [compute, bonusMin] at eligible ⊢
-  simp only [assessedTax]
+  simp only [dueTax, assessedTax]
   split <;> (try split) <;> omega
 
 /-! ## § 7 — pausalni vydaje -/

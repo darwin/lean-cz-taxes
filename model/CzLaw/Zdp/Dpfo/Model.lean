@@ -598,6 +598,11 @@ def cappedBonus (p : Params) (raw : Int) : Int :=
 
 attribute [law_rule] solidarity incomeTax cappedBonus
 
+/-- § 38b: predepsana dan. Mez prijmu se posuzuje vcetne prijmu v samostatnem zakladu. -/
+def dueTax (p : Params) (t : Taxpayer) (separateIncome : Option Int) (tax : Int) : Int :=
+  let income := match separateIncome with | none => taxableIncome t p | some amount => taxableIncome t p + amount
+  assessedTax t.withheld income tax p
+
 /-- § 16ab, § 35ba, § 35c a § 38b: rocni vypocet a predepsana dan. -/
 def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : Result :=
   -- MODEL: [ordinary.separate] samostatny zaklad tvori uhrn zvolenych zpusobilych zahranicnich dividend. Zapocet zahranicni dane pocita `computeCredited` jen ze zadanych polozek. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
@@ -614,8 +619,7 @@ def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : 
   let (calculated, bonus) := match separateIncome with
     | none => (after - cc, bonus)
     | some amount => offsetSeparate (after - cc) bonus (separateTax amount)
-  let income := match separateIncome with | none => taxableIncome t p | some amount => taxableIncome t p + amount
-  let due := assessedTax t.withheld income calculated p
+  let due := dueTax p t separateIncome calculated
   { partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
     partial10 := partial10 t p, unusedLoss := unusedLoss t p, taxBase := taxBase t p, deductions := deductions t p,
     reducedBase := rb, tax16 := d16, credits35ba := c, taxAfterCredits := after,
@@ -668,7 +672,7 @@ attribute [law_rule]
   DerivativeIncome DerivativeIncome.gain DerivativeIncome.afterExemption Transfers.withTaxable Other Other.occasional Personal Personal.children Personal.invalidity Personal.spouseIncome
   Rent Rent.expenses Result.annualBonus SelfEmployed SelfEmployed.expenses
   SelfEmployed.flatExpenses SelfEmployed.other Transfers.cost Transfers.excludedProceeds
-  Transfers.gain assessedTax bonusIncome childAmount childBenefit compute credits35ba exemptUpTo
+  Transfers.gain assessedTax dueTax bonusIncome childAmount childBenefit compute credits35ba exemptUpTo
   giftDeduction mortgageCap otherTaxableIncome partial10 reducedBase spouseCredit tax16 taxBase unusedLoss
 
 attribute [law_rule] Transition SelfEmployed.transitionAdjustment PropertyIncome PropertyIncome.gain
