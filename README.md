@@ -158,7 +158,8 @@ Výsledky proto opíráme o tři kontroly níže. Správnost výkladu zákona z 
 [předpoklady a zjednodušení](doc/hranice-modelu.md) i [sporná místa](doc/otazky.md).
 
 - **Pravidla a důkazy.** [CzLaw](model/CzLaw/README.md) obsahuje spustitelná pravidla a
-  [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu.
+  [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu
+  a po něm ještě [nezávisle napsané druhé jádro](doc/overeni.md#věty).
   V [dokladu](doc/vystup.md#věty-k-použitým-pravidlům) zjistíte, která pravidla věta zmiňuje,
   kde v kódu si ověříte její předpoklady a jestli zahrnuje formulářovou korekci.
   Roční výsledky vlastního scénáře nechá jádro potvrdit [příkaz `dukaz`](doc/vystup.md#důkaz-výpočtu).

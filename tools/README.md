@@ -39,6 +39,7 @@ Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardn
 | Kdy budu platit a co je zatím odhad? | [Kalendář plateb](payment_calendar.py) pro DPFO i [DPPO](../doc/dppo.md) a [porovnání odhadu s vyhlášeným rokem](estimate.py) |
 | Co by změnil návrh zákona? | [proposals.py](proposals.py) předá upravené hodnoty do dočasného prostředí [Proposal.lean](Proposal.lean). S volbou `--vety` v [ProposalTheorems.lean](ProposalTheorems.lean) zjistí, které věty by přestaly platit. Stejnou cestu používá [mutate_constants.py](mutate_constants.py) ke zkoušce, které změny zachytí vnější případy. |
 | Odmítnou věty chybu ve výpočtu? | [mutate_rules.py](mutate_rules.py) mění pravidla po jednom místě a v [Mutants.lean](Mutants.lean) k nim hledá protipříklady vět. S volbou `--pripady` změny zkusí i na vnějších případech. Vzorky a přehrání důkazů sdílí s návrhy zákona v [RuleChanges.lean](../model/RuleChanges.lean). |
+| Potvrdí věty i jiné jádro než Lean? | [check_kernel.py](check_kernel.py) vyveze veřejné věty se vším, na čem stojí, a nechá je ověřit programem nanoda. |
 | Přečte zákon stejně i někdo jiný? | [second_reading.py](second_reading.py) zadá text zákona a případy druhému modelu a jeho odpovědi porovná s pravidly v Leanu. |
 
 ## Odkud pocházejí citace a kontrolní hodnoty

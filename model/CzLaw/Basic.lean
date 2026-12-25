@@ -12,6 +12,11 @@ Deleni `/` na `Int` zaokrouhluje pro kladneho delitele smerem k minus nekonecnu
 
 namespace CzLaw
 
+/-- Rovnost zlomku podle citatele a jmenovatele. S odvozenou instanci by druhe jadro (`tools/check_kernel.py`) u velkych
+cisel nedobehlo. -/
+instance : DecidableEq Rat := fun _ _ =>
+  decidable_of_iff _ ⟨fun h : _ ∧ _ => Rat.ext h.1 h.2, fun h => ⟨congrArg _ h, congrArg _ h⟩⟩
+
 /-- Zaokrouhli nezapornou castku na cela sta Kc dolu. -/
 def roundDown100 (x : Int) : Int := x / 100 * 100
 

@@ -212,6 +212,12 @@ ověří existenci každé věty, shodu vazeb s jejím výrokem a na záporných
 [Testy dokladu](../tests/test_proofs.py) navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět,
 zachování důkazů ve snímku a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
 
+Každou veřejnou větu pak ověří ještě [druhé jádro](../tools/check_kernel.py). Nanoda je napsaná v Rustu nezávisle na
+Leanu a dodává se s ním. Odmítne i větu, kterou by do sestavení vložil metaprogram bez kontroly jádra. Ta by kontrolou
+axiomů prošla. Když druhé jádro některý důkaz nezvládne v mezích paměti a času, nástroj větu vypíše a důkaz je potřeba
+upravit. Volba `--veta <jméno>` zkusí jen vybranou větu. Důvody postupu uvádí
+[rozhodnutí 0064](rozhodnuti/0064-2026-12-25-nezavisle-jadro.md).
+
 Věta s předpoklady, které si odporují, by prošla a nic by neříkala. Každá věta se třemi a více předpoklady má proto
 [příklad](../tests/Hypotheses.lean) s konkrétními hodnotami, které je všechny splní. Bez něj kontrola neprojde.
 

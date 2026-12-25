@@ -144,6 +144,10 @@ Every declaration in the model's libraries, including private helper steps, may 
 of our own and on `native_decide`, which trusts the compiler instead of the kernel. The model uses no Lean packages
 beyond the standard distribution.
 
+[A second checker](../tools/check_kernel.py) then verifies every public theorem together with everything it depends on.
+It uses [nanoda](https://github.com/ammkrn/nanoda_lib), a type checker written in Rust independently of Lean. It would
+reject a theorem that a metaprogram added without the Lean kernel seeing it, which a list of axioms does not reveal.
+
 ## Who writes the model
 
 Language models write it, including the proofs. Commits that change the model name the language model that wrote them.
@@ -153,8 +157,8 @@ and misread the statute, so we list assumptions and open questions next to the r
 ## Check it yourself
 
 [Installation](rychly-start.md#instalace) is described in Czech. From the root of the repository, the first command checks every proof in the model
-libraries and its axioms. The second lists the theorems with their location and kind. The third also runs the quotation
-and reference checks, the recorded cases and all other local tests.
+libraries and its axioms. The second lists the theorems with their location and kind. The third also runs the second
+checker, the quotation and reference checks, the recorded cases and all other local tests.
 
 ```bash
 ./berne build

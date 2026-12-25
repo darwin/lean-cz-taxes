@@ -299,6 +299,13 @@ theorem mixed_half_year_premiums_2026 :
       (fun r => (r.premiumBase, r.premium))) = [some (102834, 30028), some (102834, 30028), some (135156, 39466)] := by
   decide +kernel
 
+/-- Podil zakladu ma halere, proto se porovna zvlast. Porovnani cele struktury druhe jadro nedopocita. -/
+private theorem eq_some_of_base {x : Option Result} {b : Result} (h : x.map (fun r => (r.assessmentBase, { r with assessmentBase := 0 })) =
+    some (b.assessmentBase, { b with assessmentBase := 0 })) : x = some b := by
+  rcases x with _ | a
+  · cases h
+  · cases a; cases b; simp_all
+
 /-- § 5b odst. 1 a 2 pism. c): pet hlavnich a sedm vedlejsich mesicu. Podil kazde cinnosti se zaokrouhli zvlast nahoru.
 Vedlejsi cinnost bez ucasti se do zakladu nepocita a nad rocni maximum se neplati. -/
 theorem mixed_year_2026 :
@@ -308,7 +315,8 @@ theorem mixed_year_2026 :
       mixed := some ⟨900001 * 7 / 12, true, 900001 * 5 / 12, 900001 * 7 / 12⟩ } ∧
     [60000, 5000000].map (fun b => (computeMixed p2026 { worked := 5 } { worked := 7 } b).map fun r =>
       (r.assessmentBase, r.minimumBase, r.premiumBase, r.premium)) =
-      [some (13750, 85695, 85695, 25023), some (2750000, 1689862, 2350416, 686322)] := by decide +kernel
+      [some (13750, 85695, 85695, 25023), some (2750000, 1689862, 2350416, 686322)] :=
+  ⟨eq_some_of_base (by decide +kernel), by decide +kernel⟩
 
 /-- § 5b odst. 1: zaklad se deli podle poctu mesicu. Bez zapocteneho mesice jde rozdelit jen nulovy. -/
 theorem split_examples : [splitTaxBase 1200 4 8, splitTaxBase 0 0 0, splitTaxBase 1 0 0] =
