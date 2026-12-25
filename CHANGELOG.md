@@ -2,6 +2,12 @@
 
 ## 25. prosince 2026
 
+### Zrušený název `cz-tax`
+
+- Odkaz `./cz-tax` jsme zrušili, ve skriptech ho nahraďte `./berne`. České i anglické příkazy zůstávají a starší
+  snímky přečtete dál. Kdo má uložený skript doplňování, vytvoří si ho podle
+  [návodu](doc/rychly-start.md#doplňování-příkazů) znovu.
+
 ### Důkaz výpočtu
 
 - Nový příkaz `dukaz` nechá roční výsledky variant potvrdit jádrem Leanu. Umí daň z příjmů včetně zápočtu, paušální

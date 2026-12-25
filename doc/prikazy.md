@@ -12,10 +12,10 @@ Následující příkazy vrátí stejný [stručný výsledek](vystup.md#stručn
 ```bash
 ./berne spocitej examples/scenare/osvc.md --souhrn --json
 ./berne run examples/scenare/osvc.md --summary --json
-./cz-tax run examples/scenare/osvc.md --souhrn --json
+./berne run examples/scenare/osvc.md --souhrn --json
 ```
 
-Starší skripty mohou dál používat `./cz-tax`. Nápověda, zprávy i diagnostika jsou česky pro oba zápisy.
+Nápověda, zprávy i diagnostika jsou česky pro oba zápisy.
 Hodnoty jako `osvc` u šablony nebo `tok` u účelu, názvy polí a formáty JSON zůstávají stejné.
 
 ## Který příkaz přijme můj scénář

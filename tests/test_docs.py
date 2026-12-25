@@ -137,6 +137,7 @@ class DocumentationTests(TerminalCase):
                 else:
                     continue
                 for snippet in snippets:
+                    # Ulozene rozhovory volaji nastroj jeste zrusenym jmenem cz-tax.
                     if not snippet.startswith(("./berne ", "./cz-tax ")):
                         continue
                     with self.subTest(path=path.relative_to(ROOT), line=number, example=snippet):

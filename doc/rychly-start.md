@@ -123,7 +123,7 @@ Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte ř�
 | zsh se zapnutým doplňováním (`compinit`) | `source <(./berne doplnovani zsh)` |
 | Bash | `eval "$(./berne doplnovani bash)"` |
 
-Skript nabízí [české a anglické názvy](prikazy.md) pro `berne` i původní `cz-tax`.
+Skript nabízí [české a anglické názvy](prikazy.md).
 Po `./berne spocitej examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
 Podobně `./berne zaloz --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
 

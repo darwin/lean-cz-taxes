@@ -39,7 +39,6 @@ def fish(parser, commands):
                     if action.choices:
                         suffix = f" -x -a '{' '.join(action.choices)}'"
                     lines.append(f"{prefix} -l {flag[2:]}{suffix}")
-    lines.append("complete -c cz-tax -w berne")
     return "\n".join(lines)
 
 
@@ -69,10 +68,10 @@ def script(shell, parser, commands):
              '  local current=$words[CURRENT] previous=$words[CURRENT-1]')
     end = ('''  COMPREPLY=( $(compgen -W "$candidates" -- "$current") )
 }
-complete -o default -F _berne berne ./berne cz-tax ./cz-tax''' if shell == "bash" else
+complete -o default -F _berne berne ./berne''' if shell == "bash" else
            '''  compadd -- ${=candidates} || _files
 }
-compdef _berne berne ./berne cz-tax ./cz-tax''')
+compdef _berne berne ./berne''')
     return "\n".join([
         "_berne() {", start, "  local arg command_name=''",
         f'  local candidates="{names} {" ".join(options(parser))}"',

@@ -15,7 +15,6 @@ from scenario_cli import command_parser
 
 class AliasTests(ScenarioCase):
     def test_start(self):
-        self.assertEqual(self.cli(), subprocess.check_output([ROOT / "cz-tax"], cwd=self.root, text=True))
         self.assertEqual(self.cli("zaloz", "--seznam", "--json"), self.cli("init", "--list", "--json"))
 
     def test_commands(self):
@@ -73,9 +72,7 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("preloz", investor), self.cli("compile", investor))
         expected = self.cli("spocitej", source, "--ucel", "tok", "--striktni", "--souhrn", "--json")
         self.assertEqual(expected, self.cli("run", source, "--purpose=tok", "--strict", "--summary", "--json"))
-        old = subprocess.check_output([ROOT / "cz-tax", "run", source, "--ucel", "tok", "--strict",
-                                       "--souhrn", "--json"], cwd=self.root, text=True)
-        self.assertEqual(expected, old)
+        self.assertEqual(expected, self.cli("run", source, "--ucel", "tok", "--strict", "--souhrn", "--json"))
         self.assertEqual(self.cli("snimek", "vytvor", source), self.cli("snapshot", source))
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
