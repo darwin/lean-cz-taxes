@@ -964,6 +964,12 @@ class CommandLineTests(unittest.TestCase):
                 self.assertEqual([e["den"] for e in dues], ["2027-06-11"] * 2)
                 self.assertTrue(all(e["rozhodnePodani"] == "2027-06-03" for e in dues))
                 self.assertEqual(sum(e["podaniPrehledu"] == "2027-05-10" for e in dues), dates.count("2027-05-10"))
+        # Za rok 2021 se drivejsi prehled pocital k poslednimu dni lhuty priznani, pozdejsi uz ke dni podani.
+        early = ("--podani-prehledu-duchodove", "2022-03-10", "--podani-prehledu-zdravotni", "2022-04-15")
+        dues = [e for e in plan(2021, failed, *early)["udalosti"] if "rozhodnePodani" in e]
+        self.assertEqual([(e["rozhodnePodani"], e["den"]) for e in dues],
+                         [("2022-04-01", "2022-04-11"), ("2022-04-15", "2022-04-25")])
+        self.input.write_text(json.dumps({"rok": 2026, "varianty": [failed]}))
         self.assertIn("považuje za podaný 2027-06-03", self.tool("payment_calendar.py", self.input, *args))
         successful = plan(2026, {"osvc": {"zivnost": 900000}, "pausalniRezim": {"pasmo": 1}}, *args)
         self.assertFalse(any("přehled" in e["udalost"] for e in successful["udalosti"]))

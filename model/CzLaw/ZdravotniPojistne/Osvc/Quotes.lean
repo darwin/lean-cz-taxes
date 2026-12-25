@@ -40,7 +40,8 @@ def quotes : List Quote := [
     "od roku 2006 50 % příjmu ze samostatné činnosti po odpočtu výdajů vynaložených na jeho dosažení, zajištění a udržení."⟩,
   ⟨.inYear 2020 .excluded, [``premium], "sb-1992-592_2020-06-01", "norma/oddil_1/cast_1/par_3a/odst_1",
     "v hospodářském roce zahrnují do kalendářního roku, do kterého jsou vykazovány pro účely daně z příjmů. Za příjem ze samostatné výdělečné činnosti se nepovažují příjmy, které jsou podle zvláštního právního předpisu21a) samostatným základem daně pro zdanění zvláštní sazbou daně, a odměny náležející podle autorského zákona z titulu jiných majetkových práv21b)."⟩,
-  ⟨.effectiveBetween "2021-01-01" "2022-12-31" .rule, [``balanceDueDay], "sb-1992-592_2022-08-31", "norma/oddil_1/cast_4/par_24/odst_2",
+  -- Rozhoduje den podani, prehled za rok 2021 se podaval jeste podle zneni z roku 2022.
+  ⟨.effectiveBetween "2021-01-01" "2022-12-31" .rule, [``failedFlatDay, ``countedReport, ``balanceDueDay], "sb-1992-592_2022-08-31", "norma/oddil_1/cast_4/par_24/odst_2",
     "Na přehled podaný osobou, která byla aspoň po část kalendářního roku poplatníkem v paušálním režimu a jejíž daň z příjmů za dané zdaňovací období není rovna paušální dani, před uplynutím lhůty pro podání daňového přiznání k dani z příjmů fyzických osob za tento kalendářní rok se hledí, jako by byl podán v poslední den této lhůty."⟩,
   ⟨.effectiveBetween "2021-01-01" "2022-12-31" .rule, [``reportDeadline], "sb-1992-592_2022-08-31", "norma/oddil_1/cast_4/par_24/odst_2",
     "je povinna nejpozději do jednoho měsíce ode dne uplynutí lhůty pro podání daňového přiznání k dani z příjmů fyzických osob za tento kalendářní rok předložit všem zdravotním pojišťovnám"⟩,
@@ -64,7 +65,7 @@ def quotes : List Quote := [
     "Záloha na pojistné je splatná od prvního dne kalendářního měsíce, na který se platí, do osmého dne následujícího kalendářního měsíce."⟩,
   ⟨.rule, [``advanceDueDay, ``reportDeadline, ``balanceDueDay], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_607/frag_7980771",
     "Připadne-li poslední den lhůty na sobotu, neděli nebo svátek, je posledním dnem lhůty pracovní den nejblíže následující."⟩,
-  ⟨.effectiveFrom "2023-01-01" .rule, [``balanceDueDay], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_4/par_24/odst_2",
+  ⟨.effectiveFrom "2023-01-01" .rule, [``failedFlatDay, ``countedReport, ``balanceDueDay], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_4/par_24/odst_2",
     "Na přehled podaný osobou, která byla aspoň po část kalendářního roku poplatníkem v paušálním režimu a jejíž daň z příjmů za dané zdaňovací období není rovna paušální dani, před uplynutím lhůty pro podání přehledu o výši daňového základu podle věty první se hledí, jako by byl podán v poslední den této lhůty."⟩,
   ⟨.effectiveFrom "2023-01-01" .rule, [``reportDeadline], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_4/par_24/odst_2",
     "je povinna nejpozději do jednoho měsíce ode dne uplynutí lhůty pro podání daňového přiznání k dani z příjmů fyzických osob za tento kalendářní rok předložit všem zdravotním pojišťovnám"⟩,

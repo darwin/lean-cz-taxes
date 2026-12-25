@@ -64,11 +64,22 @@ def reportDeadline (filing : Std.Time.PlainDate) (noReturn : Bool := false) : Da
   -- § 28d: zvlastni lhuta pro prehled za rok 2020.
   .of (if filing.year.toInt = 2021 then DanovyRad.Deadlines.monthDay 2021 8 2 else if noReturn then DanovyRad.Deadlines.monthDay filing.year.toInt 4 8 else filing.addMonthsClip 1)
 
+/-- § 24 odst. 2: po neuspesnem pausalnim rezimu se prehled podany pred koncem lhuty bere, jako by prisel v jeji posledni den. Za rok
+2021 rozhodovala lhuta pro podani priznani, od roku 2022 lhuta samotneho prehledu. -/
+def failedFlatDay (year : Int) (filing report : Std.Time.PlainDate) : Std.Time.PlainDate :=
+  if year < 2022 then filing else report
+
+/-- § 24 odst. 2: den, ke kteremu se podany prehled pocita. -/
+def countedReport (report : Std.Time.PlainDate) (earliest : Option Std.Time.PlainDate) : Std.Time.PlainDate :=
+  match earliest with
+  | some day => if report.toEpochDay.val < day.toEpochDay.val then day else report
+  | none => report
+
 /-- § 8 odst. 5: doplatek je splatny do 8 dnu po dni, kdy byl nebo mel byt podan prehled. -/
--- § 24 odst. 2: po neuspesnem pausalnim rezimu se i drivejsi podani pocita k poslednimu dni lhuty.
-def balanceDueDay (report : Std.Time.PlainDate) (failedFlatDeadline : Option Std.Time.PlainDate := none) :
+-- § 24 odst. 2: po neuspesnem pausalnim rezimu se drivejsi podani pocita az k zadanemu dni.
+def balanceDueDay (report : Std.Time.PlainDate) (earliest : Option Std.Time.PlainDate := none) :
     DanovyRad.Deadlines.Deadline :=
-  .of ((failedFlatDeadline.getD report).addDays 8)
+  .of ((countedReport report earliest).addDays 8)
 
 /-- Zaloha za prosinec 2026 je splatna do 8. ledna 2027, zaloha za kveten 2026 az v pondeli 8. cervna 2026
 a zaloha za cervenec 2026 v pondeli 10. srpna 2026, protoze 8. srpen je sobota. -/
@@ -77,6 +88,6 @@ theorem advance_due_2026 :
       [(2027, 1, 8), (2026, 6, 8), (2026, 8, 10)] := by
   decide +kernel
 
-attribute [law_rule] advanceDueDay reportDeadline balanceDueDay
+attribute [law_rule] advanceDueDay reportDeadline failedFlatDay countedReport balanceDueDay
 
 end CzLaw.ZdravotniPojistne.Osvc

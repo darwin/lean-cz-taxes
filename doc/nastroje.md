@@ -229,7 +229,7 @@ splatná ještě podle daně za rok 2024. Samostatný kalendář za rok 2025 jej
 Bez povinnosti podat přiznání je lhůta přehledu pro zdravotní pojišťovnu 8. dubna a pro ČSSZ 31. července
 následujícího roku bez ohledu na `--lhuta`. Při dani rovné paušální dani oba přehledy odpadají. Byl-li
 poplatník v paušálním režimu třeba jen část roku a podmínky paušální daně nesplnil, pro doplatek se i
-dřívější podání počítá k poslednímu dni lhůty.
+dřívější podání počítá k poslednímu dni lhůty přehledu. Za rok 2021 to byl poslední den lhůty přiznání.
 
 U platby uvádí JSON den podání `podaniPrehledu` a den pro výpočet splatnosti `rozhodnePodani`. Samostatný
 příkaz `terminy` přijímá pro tyto výjimky přepínače `bezPriznani` a `nesplneniPausalu`.

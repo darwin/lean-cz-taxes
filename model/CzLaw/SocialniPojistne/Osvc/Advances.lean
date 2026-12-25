@@ -81,11 +81,22 @@ def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
 def reportDeadline (filing : Std.Time.PlainDate) (noReturn : Bool := false) : DanovyRad.Deadlines.Deadline :=
   .of (if noReturn then DanovyRad.Deadlines.monthDay filing.year.toInt 7 31 else filing.addMonthsClip 1)
 
+/-- § 15 odst. 1: po neuspesnem pausalnim rezimu se prehled podany pred koncem lhuty bere, jako by prisel v jeji posledni den. Za rok
+2021 rozhodovala lhuta pro podani priznani, od roku 2022 lhuta samotneho prehledu. -/
+def failedFlatDay (year : Int) (filing report : Std.Time.PlainDate) : Std.Time.PlainDate :=
+  if year < 2022 then filing else report
+
+/-- § 15 odst. 1: den, ke kteremu se podany prehled pocita. -/
+def countedReport (report : Std.Time.PlainDate) (earliest : Option Std.Time.PlainDate) : Std.Time.PlainDate :=
+  match earliest with
+  | some day => if report.toEpochDay.val < day.toEpochDay.val then day else report
+  | none => report
+
 /-- § 14a odst. 3, § 14b odst. 1 a § 23 odst. 1 a 3: doplatek je splatny do osmi dnu po dni, kdy byl nebo mel byt podan prehled. -/
--- § 15 odst. 1: po neuspesnem pausalnim rezimu se i drivejsi podani pocita k poslednimu dni lhuty.
-def balanceDueDay (report : Std.Time.PlainDate) (failedFlatDeadline : Option Std.Time.PlainDate := none) :
+-- § 15 odst. 1: po neuspesnem pausalnim rezimu se drivejsi podani pocita az k zadanemu dni.
+def balanceDueDay (report : Std.Time.PlainDate) (earliest : Option Std.Time.PlainDate := none) :
     DanovyRad.Deadlines.Deadline :=
-  .of ((failedFlatDeadline.getD report).addDays 8)
+  .of ((countedReport report earliest).addDays 8)
 
 /-- Priznani za rok 2026 podane elektronicky ma lhutu do 3. kvetna 2027, prehled do 3. cervna 2027 a doplatek
 po podani prehledu v posledni den lhuty do 11. cervna 2027. Zaloha za rijen 2026 je splatna az v pondeli
@@ -96,7 +107,7 @@ theorem report_deadline_2026 :
      DanovyRad.Deadlines.ymd (advanceDueDay 2026 10).last) = ((2027, 6, 3), (2027, 6, 11), (2026, 11, 2)) := by
   decide +kernel
 
-attribute [law_rule] advanceDueDay reportDeadline balanceDueDay
+attribute [law_rule] advanceDueDay reportDeadline failedFlatDay countedReport balanceDueDay
 
 /-! ## Vlastnosti zaloh -/
 

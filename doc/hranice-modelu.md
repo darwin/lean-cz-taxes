@@ -1016,10 +1016,12 @@ Vstupy · [Platební kalendář](nastroje.md#platební-kalendář)
   a oznámení při zahájení činnosti po desátém dni období (§ 38lc odst. 2 a 3) nepočítá. Lhůty za jednotlivá období [DPH](dph.md)
   vrací příkaz `dph`, přechodné období [firmy](dppo.md) řeší `dppo`.
 - Doplatek pojistného je splatný do osmi dnů po dni podání přehledu. Bez zadaného dne podání počítá kalendář s posledním
-  dnem lhůty přehledu. Po nesplnění podmínek paušální daně se i dřívější podání počítá k poslednímu dni. Při dani rovné
-  paušální dani oba přehledy odpadnou. Jinak bez povinnosti podat přiznání platí pro zdravotní přehled 8. duben (§ 24
-  odst. 2 zákona č. 592/1992 Sb.) a pro důchodový přehled 31. červenec (§ 23a zákona č. 589/1992 Sb.). Když chybí údaje
-  pro rozhodnutí podle § 38g, kalendář počítá s přiznáním a uvede předpoklad.
+  dnem lhůty přehledu. Po nesplnění podmínek paušální daně se i dřívější podání počítá k poslednímu dni lhůty přehledu,
+  za rok 2021 k poslednímu dni lhůty přiznání. Při dani rovné paušální dani oba přehledy odpadnou. Jinak bez povinnosti
+  podat přiznání platí pro zdravotní přehled 8. duben (§ 24 odst. 2 zákona č. 592/1992 Sb.) a pro důchodový přehled 31.
+  červenec (§ 23a zákona č. 589/1992 Sb.). Když chybí údaje pro rozhodnutí podle § 38g, kalendář počítá s přiznáním a
+  uvede předpoklad. U ČSSZ stačí podat zásilku poštou v poslední den lhůty (§ 23 odst. 4 zákona č. 589/1992 Sb.),
+  kalendář uvádí jen tento den.
 - U jiné výše paušální daně kalendář počítá lhůtu oznámení podle § 38ldb odst. 1. Včasné podání přebírá ze vstupu. Pro
   vyměření a splatnost použije základní tříměsíční lhůtu i při jiné volbě `--lhuta`, protože k podanému přiznání se
   nepřihlíží (§ 38lh až § 38lj, § 135 a § 136 daňového řádu). [Finanční správa](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) váže doplatek na den vyměření. Přesnou

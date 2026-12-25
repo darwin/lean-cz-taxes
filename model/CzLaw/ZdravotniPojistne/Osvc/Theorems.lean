@@ -307,9 +307,13 @@ theorem report_deadlines :
     ymd (reportDeadline (dayOf 2021 4 1)).nominal = (2021, 8, 2) := by decide +kernel
 
 /-- § 8 odst. 5 a § 24 odst. 2: doplatek do 8 dnu od prehledu. Po neuspesnem pausalnim rezimu se drivejsi podani pocita
-k poslednimu dni lhuty. -/
+k poslednimu dni lhuty. Za rok 2021 to byla lhuta pro priznani, a tak pozdejsi prehled plati ke dni podani. -/
 theorem balance_due_examples :
     ymd (balanceDueDay (dayOf 2026 6 4)).last = (2026, 6, 12) ∧ ymd (balanceDueDay (dayOf 2026 3 10)).last = (2026, 3, 18) ∧
-    ymd (balanceDueDay (dayOf 2026 3 10) (some (dayOf 2026 5 4))).last = (2026, 5, 12) := by decide +kernel
+    ymd (balanceDueDay (dayOf 2026 3 10) (some (dayOf 2026 5 4))).last = (2026, 5, 12) ∧
+    [dayOf 2022 3 10, dayOf 2022 4 15].map (fun d =>
+      ymd (balanceDueDay d (some (failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last) = [(2022, 4, 11), (2022, 4, 25)] ∧
+    ymd (balanceDueDay (dayOf 2023 3 10) (some (failedFlatDay 2022 (dayOf 2023 4 3) (dayOf 2023 5 3)))).last = (2023, 5, 11) := by
+  decide +kernel
 
 end CzLaw.ZdravotniPojistne.Osvc
