@@ -470,12 +470,14 @@ attribute [law_rule] tax16Halere
 def tax16 (p : Params) (b : Int) : Int :=
   DanovyRad.Rounding.roundUpFromHalere (tax16Halere p b)
 
-/-- § 16a odst. 2 a 3 do konce roku 2020: hrube prijmy § 6 a vysledek § 7, pred odpocty a slevami.
--- MODEL: [ordinary.solidarity] ztratu ze samostatne cinnosti uplatnime i pro solidarni zvyseni.
--/
+/-- § 16a odst. 2 a 3 do konce roku 2020: hrube prijmy § 6 a vysledek § 7, pred nezdanitelnymi castmi a slevami. -/
+-- MODEL: [ordinary.solidarity] letosni ztratu ze samostatne cinnosti uplatnime i pro solidarni zvyseni.
+-- MODEL: [ordinary.solidarity-loss] uplatnenou ztratu z minulych let odecteme podle rozsudku NSS 9 Afs 386/2018, nejvyse
+-- vsak do vysledku § 7. Od prijmu § 6 ji odecist nelze (§ 5 odst. 3). Pokyny k priznani ji pomijeji (doc/otazky.md, otazka 34).
 def solidarity (p : Params) (t : Taxpayer) : Rat :=
   if p.superGross then
-    percent solidarityRate (max ((t.employment : Rat) + partial7 t - rateThreshold p) 0)
+    let earlier := min ((lossUses p t).map (·.used)).sum (max (partial7 t) 0)
+    percent solidarityRate (max ((t.employment : Rat) + partial7 t - earlier - rateThreshold p) 0)
   else 0
 
 /-- § 16 a § 16a ve zneni pro rok 2020: nejprve pricteme zvyseni, pote zaokrouhlime na cele Kc nahoru.

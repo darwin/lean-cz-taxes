@@ -136,7 +136,7 @@ BAND_RULES = {
 }
 
 # Nektere vyklady plati jen pro uzsi vetev nez zbytek stejneho modulu.
-NOTE_GROUPS = {"ordinary.solidarity": "solidarity", "health.income-2020": "health-2020",
+NOTE_GROUPS = {"ordinary.solidarity": "solidarity", "ordinary.solidarity-loss": "solidarity", "health.income-2020": "health-2020",
                "salary.annual-premium": "annual-premium", "health.annual-relief": "annual-relief", "flat.single": "single-flat",
                "ordinary.separate": "separate", "pension-counts.worked": "default-worked",
                "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax",

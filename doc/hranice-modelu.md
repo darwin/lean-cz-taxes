@@ -64,7 +64,8 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
   (§ 6 odst. 12). Příspěvky zaměstnavatele na povinné pojištění v jiném státě EU, EHP nebo Švýcarsku měsíční rozpis
   nepočítá, u ročního `zamestnani` je zadejte do `povinnePojistne`.
 - Solidární zvýšení činí 7 % z části součtu hrubých příjmů podle § 6 a výsledku § 7 nad roční hranicí z tabulky.
-  Ztrátu ze samostatné činnosti pro tento účel uplatňujeme vždy. Při měsíční záloze je hranice 139 340 Kč.
+  Letošní ztrátu ze samostatné činnosti pro tento účel uplatňujeme vždy. Uplatněná ztráta z minulých let snižuje součet
+  nejvýše o výsledek § 7 ([otázka 34](otazky.md#34-ztráta-z-minulých-let-a-solidární-zvýšení-v-roce-2020--16a)). Při měsíční záloze je hranice 139 340 Kč.
   Povinnost podat přiznání vyvolá až roční zvýšení. Při zápočtu zahraniční daně do výpočtu vstupuje včetně haléřů.
 - Bonus na děti je omezen 60 300 Kč ročně a 5 025 Kč měsíčně. Samostatný základ pro zahraniční dividendy
   i paušální režim nabídne až rok 2021.

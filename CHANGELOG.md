@@ -4,6 +4,8 @@
 
 ### Opravy výpočtu za rok 2020
 
+- Solidární zvýšení daně sníží i uplatněná ztráta z minulých let. Dřív ji výpočet pominul a daň vyšla vyšší. Úřední
+  pokyny počítají jinak než soud. [Oba výklady](doc/otazky.md#34-ztráta-z-minulých-let-a-solidární-zvýšení-v-roce-2020--16a)
 - Zdravotní pojistné OSVČ už nezvyšují neuhrazené pohledávky ani zásoby zadané v `osvc.prechod`, dluhy ho
   nesnižují. [Co do základu patří](doc/hranice-modelu.md#zdravotní-pojistné-osvč)
 

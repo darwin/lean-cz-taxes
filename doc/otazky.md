@@ -44,6 +44,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [31. Podnikání v zemědělské jednotce](#31-jiné-podnikání-v-části-zemědělské-jednotky--11a) | Otevřeno | Model podle pokynů daň nezvyšuje. Podle zákona by mohla být vyšší o 14,50 Kč za 1 m² upravené plochy. |
 | [32. Stavební pozemek na orné půdě](#32-osvobození-zemědělského-pozemku-u-stavebního-pozemku--4) | Otevřeno | Model osvobození vyhláškou u stavebního pozemku nepřijme. Podle textu zákona by daň z něj mohla odpadnout. |
 | [33. Přihláška do OSS o víkendu](#33-konec-lhůty-pro-přihlášku-do-oss-o-víkendu--110p) | Otevřeno | Model poslední den lhůty neposouvá. Po něm registrace začne až dalším čtvrtletím a prodeje do té doby se daní přímo ve státech zákazníků. |
+| [34. Ztráta a solidární zvýšení](#34-ztráta-z-minulých-let-a-solidární-zvýšení-v-roce-2020--16a) | Částečně vyřešeno | Rok 2020: ztrátu z minulých let model odečte podle rozsudku NSS, pokyny k přiznání ji pomíjejí. Zbývá určit, jak ji rozdělit mezi § 7 a § 8 až 10. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -705,3 +706,20 @@ dnů po konci měsíce ([§ 110p odst. 2 písm. b)](../sources/esbirka/sb-2004-2
 
 Model používá první čtení. Kdo přihlášku podá do dřívějšího dne, vyhoví oběma. Pokyny Komise nejsou závazné a víkend v
 příkladu nezmiňují. Otázku našlo druhé čtení zákona, Gemini 4 Neon považoval druhé čtení za jisté.
+
+## 34. Ztráta z minulých let a solidární zvýšení v roce 2020 (§ 16a)
+
+Solidární zvýšení činilo 7 % z rozdílu mezi součtem příjmů § 6 a výsledku § 7 a zákonnou hranicí
+([§ 16a](../sources/esbirka/sb-1992-586/2020-11-03.md#-16a)). Sníží ten součet i ztráta uplatněná z minulých let?
+
+1. Sníží. Podle Nejvyššího správního soudu nelze zvýšením zatížit příjem, který kvůli ztrátě dani nepodléhá
+   ([9 Afs 386/2018-25](https://www.zakonyprolidi.cz/judikat/nsscr/9-afs-386-2018-25), č. 4089/2020 Sb. NSS).
+2. Nesníží. [Pokyny k přiznání za rok 2020](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_28.pdf) u řádku 59 sčítají řádky 43 a 114 a zmiňují jen ztrátu
+   z téhož roku.
+
+Model se od 25. 12. 2026 řídí rozsudkem, dřív počítal podle pokynů. S čísly z rozsudku vyjde zvýšení nulové, podle
+pokynů by činilo 1 970 925 Kč.
+
+Soud řešil poplatníka jen s příjmy § 7. Ztráta se ale odečítá od úhrnu § 7 až 10 a proti mzdě ji použít nelze
+(§ 5 odst. 3). Model proto součet sníží nejvýše o kladný výsledek § 7. Zbytek ztráty, který pokryl příjmy
+§ 8 až 10, zvýšení neovlivní. Rozhodnutí o takovém souběhu jsme nenašli.
