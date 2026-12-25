@@ -60,7 +60,9 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
 - [Mzda](vstup/prijmy.md#zaměstnání-a-dohody) vstupuje do základu § 6 včetně povinného pojistného zaměstnavatele.
   Bez potvrzení odhadujeme pojistné z ročního úhrnu u jednoho zaměstnavatele. Měsíční rozpis umožňuje
-  zohlednit účast na pojištění, zaokrouhlení jednotlivých měsíců a dosažení maxima.
+  zohlednit účast na pojištění, zaokrouhlení jednotlivých měsíců a dosažení maxima. Slevy na pojistném základ nesnižují
+  (§ 6 odst. 12). Příspěvky zaměstnavatele na povinné pojištění v jiném státě EU, EHP nebo Švýcarsku měsíční rozpis
+  nepočítá, u ročního `zamestnani` je zadejte do `povinnePojistne`.
 - Solidární zvýšení činí 7 % z části součtu hrubých příjmů podle § 6 a výsledku § 7 nad roční hranicí z tabulky.
   Ztrátu ze samostatné činnosti pro tento účel uplatňujeme vždy. Při měsíční záloze je hranice 139 340 Kč.
   Povinnost podat přiznání vyvolá až roční zvýšení. Při zápočtu zahraniční daně do výpočtu vstupuje včetně haléřů.
@@ -170,10 +172,11 @@ roku 2026 zakládá povinnost přímo odstavec 7.
   zápočet a pozdější uplatnění nezapočtené daně jako výdaje (§ 24 odst. 2 písm. ch)) model nepočítá. Zálohy počítají oba
   režimy po zápočtu. U každého státu uživatel oddělí příjmy a daň podle § 10, jinak model předpokládá, že vše patří do §
   7 až 9. Obě části mají stejnou smluvní sazbu. [Výklad § 38a](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
-- U zápůjčky nebo úvěru model odečte jen zaplacený úrok z částek použitých na jeho poskytnutí, nejvýše do výše přijatého
-  úroku. Při splacení dluhopisu nebo vkladního listu tvoří příjem již kladný rozdíl proti pořizovací ceně každého papíru
-  (§ 8 odst. 2). Prodej cenného papíru patří do § 10. U zahraničních penzijních a pojistných plnění se zadává již
-  přidělená část zákonného snížení podle § 8 odst. 6. Model u jedné výplaty uplatní snížení nejvýše do její výše.
+- U zápůjčky nebo úvěru model odečte jen zaplacený úrok z částek použitých na jeho poskytnutí, u každé zápůjčky zvlášť
+  a nejvýše do výše přijatého úroku. Při splacení dluhopisu nebo vkladního listu tvoří příjem již kladný rozdíl proti
+  pořizovací ceně každého papíru (§ 8 odst. 2). Prodej cenného papíru patří do § 10. U zahraničních penzijních a
+  pojistných plnění se zadává již přidělená část zákonného snížení podle § 8 odst. 6. Model u jedné výplaty uplatní
+  snížení nejvýše do její výše.
   [Finanční správa – kapitálové příjmy](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/fyzicke-osoby/kapitalove-prijmy)
 - Soukromé převody cenných papírů přijímají tržby, náklady a roční úhrny s přesností na haléře. Při nákladech 80 000 Kč
   a prodeji za 100 000 Kč je příjem osvobozen. Při prodeji za 100 000,01 Kč už do § 10 vstoupí 20 000,01 Kč. Přesná
@@ -220,9 +223,10 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 - Strop 40 mil. Kč se v roce 2025 po hodnotovém testu rozděluje poměrně mezi dlouhodobé převody cenných papírů,
   kryptoaktiv a podílů podle § 4 odst. 1 písm. q). Od roku 2026 se týká jen kryptoaktiv. Rozpis výdajů připíše ztrátové
   skupině nejvýše vlastní příjmy a zisk druhé skupiny téhož druhu.
-- U podílů bez cenného papíru model posuzuje překročení pěti let od přímého nabytí, bez dědictví, přeměn, dodatečných
-  vkladů, obchodního majetku a budoucích převodů. Hodnotový test se nepoužije. U splátky po časovém testu se výdaj krátí
-  podílem zdanitelné části splátky na ceně celého převodu podle [jarního klíče KDP](../validation/priklady/kdp-zkousky-2025-jaro.json). Model nevede historii splátek ani
+- U podílů bez cenného papíru model posuzuje překročení pěti let od přímého nabytí, bez dědictví, výměny podílů, přeměn,
+  dodatečných vkladů, přikoupení podílu od jiného člena, obchodního majetku a budoucích převodů. Hodnotový test se
+  nepoužije. U splátky po časovém testu se výdaj krátí podílem zdanitelné části splátky na ceně celého
+  převodu podle [jarního klíče KDP](../validation/priklady/kdp-zkousky-2025-jaro.json). Model nevede historii splátek ani
   nevyčerpané výdaje z minulých let. Převod před 31. prosincem 2024 oceňuje ke dni převodu podle [podzimního klíče](../validation/priklady/kdp-zkousky-2025-podzim.json).
 - Příjem z podílů připadajících na podílové listy při zrušení podílového fondu má v § 4 odst. 1 písm. t) vlastní limit
   100 000 Kč. Model ho nepočítá a do `cpPrijmy` ani `cpUhrn` nepatří. Pořadí obou testů dokládá Finanční správa jen pro
@@ -251,6 +255,10 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   prostředků na bytovou potřebu ji bez bydliště neosvobodí. Splnění podmínek bytové potřeby včetně lhůt a oznámení
   správci daně potvrzuje vstup. Všechny prodeje nemovitých věcí v roce tvoří jeden druh příjmu, ztráta z nich základ
   nesníží (§ 10 odst. 4).
+- Výhry, výživné, důchody, likvidační a vypořádací podíly a další druhy příjmů podle § 10 odst. 1, které nemají vlastní
+  pole, nepočítáme. Neposuzujeme proto ani limit 50 000 Kč pro jednotlivý příjem v samostatném základu daně, ani zákaz
+  odečíst výdaje u zahraničních výher (§ 10 odst. 3 písm. a) a odst. 4). Nepočítáme ani plnění z rodinné fundace (§ 8
+  odst. 1 písm. i) a § 10 odst. 3 písm. c) bod 4).
 
 ## Nezdanitelné části základu
 
@@ -272,7 +280,9 @@ Vstupy · [Odpočty](vstup/rodina.md#odpočty)
   (`"urokyDomacnostMesicu": 12`). Souběh zákon výslovně neřeší a krácení společného stropu je čtení modelu, viz
   [otázka 8](otazky.md#8-souběh-starých-a-nových-úvěrů-na-bydlení--15-odst-4).
 - Zda je spoření na stáří nebo pojištění dlouhodobé péče daňově podporované (§ 15a až § 15c), přebíráme ze vstupu.
-  Navrácení dřívější podpory podle § 15b výpočet nepokrývá.
+  Navrácení dřívější podpory podle § 15b výpočet nepokrývá. Stejně tak nepočítáme zánik nároku a zdanění dřívějších
+  odpočtů při předčasném ukončení penzijního spoření nebo životního pojištění podle § 15 odst. 5 a 6 ve znění do konce
+  roku 2023.
 
 ## Slevy a zvýhodnění na děti
 
@@ -317,6 +327,8 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
   něj nevstupují. Všechny odpočty a slevy varianty považujeme za doložené poslednímu zaměstnavateli.
 - Při příjmech pod šestinásobkem minimální mzdy ponecháváme rozdíl na bonusu nulový podle § 35d odst. 6 a tiskopisu 25
   5460/1. Opravy chybného zúčtování a dlužnou daň podle § 38i nepočítáme.
+- Vykázanou ztrátou, která zakládá povinnost podat přiznání (§ 38g odst. 1), rozumíme ztrátu, která zbude po započtení
+  proti příjmům podle § 7 až 10.
 - Zálohy na další zálohové období podle § 38a vycházejí z daně po zápočtu a slevách vypočtené z téhož vstupu bez příjmů
   a výdajů podle § 10 a bez samostatného základu. Od roku 2027 při nesplnění § 7a přirážka podle § 16ab odst. 4 až 6
   nejprve sníží přepočtený bonus a zbývající část zvýší poslední známou daň. Jde o výklad [otázky 12](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a) dosud neověřený
@@ -441,7 +453,10 @@ Za každý celý měsíc bez zaměstnání zakládajícího účast, samostatné
 v ČR v roce 2026 částka 3 024 Kč. Příjem z nájmu výsledek neurčuje. Roční součet pojistného OBZP se odečte od peněžního
 toku po pojistném. Při paušálním režimu po část roku se pojistné OBZP za zbývající měsíce promítne také do toku po
 úhradě paušálních záloh. Platí se do osmého dne následujícího měsíce (§ 10 zákona č. 592/1992 Sb.), platební kalendář
-tyto platby neuvádí. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp)
+tyto platby neuvádí. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp) Bez trvalého pobytu vyjde nula.
+Děti cizinců s dlouhodobým pobytem, které pojistné platí samy (§ 5 písm. d) zákona č. 48/1997 Sb.), nepočítáme. Pracovní
+poměr, ze kterého plynou jen osvobozené příjmy, zaměstnání pro zdravotní pojištění nezakládá (§ 5 písm. a) bod 1). Do
+`prace` ho nezadávejte.
 
 ## Zdravotní pojistné OSVČ
 
@@ -580,7 +595,8 @@ Body zvratu proti běžnému zdanění uvádí [přehled výsledků](vysledky.md
   Kč, tvoří-li je příjmy s výdaji 80 %. Druhé pásmo končí na 1 500 000 Kč, při stejném podílu příjmů s výdaji 80 % nebo
   60 % na 2 000 000 Kč. Třetí pásmo končí na 2 000 000 Kč. Rozhodné příjmy tvoří příjmy § 7 varianty, osvobozené a
   srážkově zdaněné příjmy se do nich nepočítají (§ 2a odst. 6). Úroky z účtu určeného k podnikání se přičtou k rozhodným
-  příjmům, podíl příjmů s výdaji 60 % nebo 80 % tím může klesnout (§ 2a odst. 7 písm. b).
+  příjmům, podíl příjmů s výdaji 60 % nebo 80 % tím může klesnout (§ 2a odst. 7 písm. b). Poplatník, který je účetní
+  jednotkou, zadá příjmy, jaké by měl, kdyby jí nebyl (§ 2a odst. 7 písm. a)).
 - [Rozhodování o dalším roce](vstup/pausalni-rezim.md#paušální-režim-na-další-rok) neposuzuje ostatní podmínky vstupu
   ani setrvání v režimu a zvýšení zálohy podle § 2b nepočítá. Odstup hledá u každého pole zvlášť, nejvýše do změny o
   2 000 000 Kč, a předpokládá v tomto rozsahu jedinou změnu nejlepší volby. Rok odhadu musí model obsahovat.
@@ -651,7 +667,9 @@ osvobození malého podniku v jiném státě EU (§ 109bb až § 109bu).
 Výjimka pro osobu, která má jen plnění bez nároku na odpočet, končí i plněním mimo obrat. Patří sem služba pro zákazníka
 v cizině a mimořádný prodej zdanitelného majetku. Do roku 2024 rozhoduje posledních dvanáct měsíců. Od roku 2025 bereme
 v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení limitu, protože pozdější rozhodné plnění musí podle
-§ 6 odst. 3 do obratu patřit. Osvobozenou službu do ciziny považujeme za plnění bez nároku.
+§ 6 odst. 3 do obratu patřit. Osvobozenou službu do ciziny považujeme za plnění bez nároku. Překročení limitu za rok
+2024 se do roku 2025 nepřenáší, § 6 odst. 3 písm. b) bod 3 použijeme poprvé v roce 2026 za obrat roku 2025. Vychází to
+ze stran 4 a 8 [informace GFŘ č. j. 11977/25](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=4).
 
 ### Doklady, odpočet a platby
 
@@ -676,6 +694,8 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
   letech vejdou vždy. Vliv ztracené zálohy na daň z příjmů neposuzujeme.
+- Náležitosti dokladu nekontrolujeme. Neúplný doklad, u kterého nárok prokážete jinak (§ 73 odst. 5), zadejte jako
+  doručený.
 - Jinak oprava navazuje na uskutečněné plnění od roku 2020 s jednou sazbou. U nákupu se předpokládá
   celý odpočet v jediném období nebo žádný nárok. Oprava chybné sazby se týká celé položky.
   Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období. Lhůtu pro zvýšení odpočtu po
@@ -776,7 +796,8 @@ Vstupy · [Zboží použité jinak](dph.md#zboží-použité-jinak) · Roky 2020
 - Které části nákupu se změna týká, přebíráme ze vstupu. Metodu FIFO ani vážený průměr nepočítáme.
 - Vyrovnáváme jen nákup s celým uplatněným odpočtem, u kterého daň účtoval dodavatel. Nákup s opravou ceny,
   s odpočtem při registraci a přijaté plnění, u kterého daň přiznává příjemce, odmítneme.
-- Odpočet krácený v minulých letech vracíme ve výši po vypořádání.
+- Odpočet krácený v minulých letech vracíme ve výši po vypořádání. Zvýšení odpočtu je právo plátce (§ 77 odst. 4). Kdo
+  změnu zadá, tomu ho započteme.
 
 ### Nezaplacené nákupy
 
@@ -831,9 +852,11 @@ Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2
 - U dlouhodobého majetku vracíme zbývající roky i z malého odpočtu. Toleranci 10 procentních bodů z § 78a odst. 3
   nepoužijeme, protože § 79a odkazuje na úpravu jen přiměřeně.
 - Dluh zadaný v `dluhKeZruseni` přebíráme ze vstupu i s tím, že je po splatnosti. Dluhy počítáme až od roku 2022,
-  protože přechodné ustanovení k zavedení § 79e v říjnu 2021 v podkladech nemáme.
+  protože přechodné ustanovení k zavedení § 79e v říjnu 2021 v podkladech nemáme. Přebíráme i to, že odpočet ještě
+  nesnížila oprava podle § 74b.
 - Zda jde o pokračování v činnosti podle § 79c, neověřujeme. Majetek z privatizace, závodu, přeměny a dědictví
-  (§ 79a odst. 4) ani pozůstalost (§ 79b) nepočítáme.
+  (§ 79a odst. 4) ani pozůstalost (§ 79b) nepočítáme. Daň, kterou na dokladu uvede neplátce (§ 101 odst. 1 písm. c)),
+  také ne.
 
 ### Služby přes hranice
 
@@ -844,12 +867,16 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
   přes více států potřebuje samostatný doklad za každý úsek. Český úsek mezinárodní přepravy je osvobozený (§ 70).
 - Osvobození služby i nárok na odpočet podle § 72 odst. 1 přebíráme ze vstupu. Službu osvobozenou ve státě odběratele
   zapište jako `osvobozenaSluzba`, do hlášení pak nepatří.
+- Službu pro provozovnu zákazníka v jiném státě, než kde má sídlo, zadejte s `odberatel` podle státu provozovny (§ 9
+  odst. 1). Užívá-li se najaté vozidlo mimo EU, nebo naopak v Česku po převzetí mimo EU, zadejte do `misto` stát užívání
+  (§ 10d odst. 4).
 - Registraci identifikované osoby neumíme zrušit (§ 107a). Dřívější postavení doložte v `identifikovanaOd`.
 - Stane-li se identifikovaná osoba během měsíce plátcem, vedeme její daň v samostatném přiznání.
   Výslovný úřední postup jsme nenašli. [Otázka 19](otazky.md#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem)
 - Kurz ani jeho zdroj neověřujeme. Kontrolujeme jen, že jde o poslední kurz vyhlášený do dne povinnosti.
   Pevný kurz podle vnitřního předpisu a měsíční kurz ČNB u měny bez denního kurzu podle § 4 odst. 8 písm. b)
-  přijmeme s výslovným `kurzPodlePredpisu`.
+  přijmeme s výslovným `kurzPodlePredpisu`. Při opravě ceny neumíme použít kurz prvního pracovního dne roku (§ 42 odst.
+  7 písm. a) bod 2).
 - Úhrn plateb vyšší než cena nepočítáme, původní cenu upraví oprava. U služeb delších než dvanáct měsíců posuzujeme
   do konce roku 2024 každý 31. prosinec podle plateb přijatých do tohoto dne. Velikost ročních částí dokládá vstup.
   Pozdější platbu započteme nejdřív na už přiznanou roční část. Pořadí zákon výslovně neuvádí, jinak by se ale stejná
@@ -871,16 +898,20 @@ Vstupy · [Zboží přes hranice](dph.md#zboží-přes-hranice) · Roky 2020 až
 
 - Evidence zná jen běžný nákup a prodej, u kterého zboží vezl prodávající nebo kupující. Mimo model je třístranný obchod
   (§ 17), sklad v jiném státě (§ 18), přemístění vlastního zboží (§ 13 odst. 6, § 16 odst. 3), dodání s montáží nebo
-  sítěmi, nové dopravní prostředky (§ 19) a zboží s podmíněným osvobozením od spotřební daně (§ 41).
+  sítěmi, nové dopravní prostředky (§ 19), vratné obaly (§ 16 odst. 5 písm. b)) a zboží s podmíněným osvobozením od
+  spotřební daně (§ 41).
 - Odkud a kam zboží putovalo, zda je přeprava doložená a kdy zboží opustilo EU, přebíráme ze vstupu.
   Doklady k přepravě podle čl. 45a prováděcího nařízení neposuzujeme.
 - Do limitu 326 000 Kč počítáme všechno zboží z EU, které je v evidenci. Zboží se spotřební daní limit nemá a stejně tak
   některé osoby s pouze osvobozenými plněními a vyšším obratem (§ 2a odst. 2 a 5). Evidence je nepozná, takové
   pořízení zdaňte přes `porizeniZboziOd`.
 - Zboží od dodavatele, který je ve svém státě v režimu pro malé podniky, se jako pořízení z EU nedaní (§ 16 odst. 2).
-  Dodavatele zadejte jako `ostatniNeusazeny`.
-- Odváží-li zboží do třetí země kupující sám, je vývoz osvobozený, jen když nemá v Česku sídlo, pobyt ani provozovnu
-  (§ 66 odst. 2 písm. b)). To přebíráme ze vstupu.
+  Dodavatele zadejte jako `ostatniNeusazeny`. Stejně zadejte zboží prodané ve zvláštním režimu pro použité zboží a
+  zboží, které by v Česku bylo osvobozené podle § 68 nebo by se z něj daň vracela podle § 80 (§ 2a odst. 1).
+- Kdo se opozdil s vlastní registrací k DPH, nepřiznává do právní moci rozhodnutí o registraci daň ze zboží, které mu
+  v Česku dodal neusazený dodavatel (§ 108 odst. 3 písm. b)). Evidence to nepozná.
+- Odváží-li zboží do třetí země kupující sám, je vývoz osvobozený, jen když nemá v Česku sídlo, pobyt ani provozovnu a
+  nejde o vybavení nebo zásoby soukromé lodi, letadla či jiného vozidla (§ 66 odst. 2 písm. b)). To přebíráme ze vstupu.
 - Vývoz v osobním zavazadle cestujícího s vrácením daně (§ 66 a § 84) nepočítáme.
 - U dovozu přebíráme celní hodnotu i clo z rozhodnutí. Osvobození pořízení z EU (§ 65) a dovozu (§ 71 až 71g), zvláštní
   režim pro zásilky nízké hodnoty ani opravu celní hodnoty nepočítáme. Den propuštění bereme i jako den zaplacení cla a
@@ -967,11 +998,12 @@ Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až
 Vstupy · [Daň z nemovitých věcí](nemovitosti.md) · Roky 2025 až 2027
 
 Rozhoduje stav k 1. lednu (§ 12c). Předpokládáme, že zadané nemovitosti dani podléhají a že daň platíte vy jako
-vlastník. Vodní plochy, lesy zvláštního určení a pozemky pod bytovým domem do evidence nepatří. Kdy je poplatníkem
-nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
+vlastník. Vodní plochy, lesy ochranné a zvláštního určení a pozemky pod bytovým domem do evidence nepatří. Kdy je
+poplatníkem nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
 
 - **Podíl.** Zadaný podíl bereme jako samostatné přiznání jednoho spoluvlastníka (§ 13a odst. 5). Podá-li ho za všechny
-  společný zástupce, zadejte celou nemovitost. Nejnižší daň 90 Kč za podíl se pak neuplatní.
+  společný zástupce, zadejte celou nemovitost. Nejnižší daň 90 Kč za podíl se pak neuplatní. U pozemku evidovaného
+  zjednodušeným způsobem samostatné přiznání za podíl podat nejde, to neověřujeme.
 - **property.landPrice** · Průměrnou cenu zemědělské půdy podle vyhlášky č. 298/2014 Sb. zadáváte sami.
 - **property.town** · Koeficient podle velikosti obce také. Kontrolujeme jen, zda jde o hodnotu, kterou zákon připouští.
 - **property.local** · Přednost mezi místními koeficienty podle § 12 odst. 4 až 8 neřešíme. Použijeme koeficient zapsaný
@@ -995,7 +1027,7 @@ nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
 O podání rozhodují změny, které označíte. S minulým rokem evidenci neporovnáváme. Nepočítáme prodloužení lhůty při úmrtí
 (§ 13a odst. 3), oznámení jiných údajů do 30 dnů (§ 13a odst. 10), doměření (§ 16) ani pokuty. Přiznání po dražbě (§ 13a
 odst. 12) zadejte jako později zapsaný vklad. Pokud se pozdější lhůta týká jen části nemovitostí u jednoho úřadu, rozpis
-plateb nesestavíme.
+plateb nesestavíme. Podal-li přiznání společný zástupce nebo zmocněnec, pole `zapsano` vynechte (§ 13a odst. 11).
 
 Podmínky osvobození přebíráme ze vstupu včetně zákazu podnikání a pronájmu (§ 4 odst. 3 a § 9 odst. 4). Jedna nemovitost
 může mít jen jeden důvod. Částečné osvobození bydlení držitele průkazu ZTP u spoluvlastníka výpočet odmítne, protože má
@@ -1117,6 +1149,10 @@ výjimky M1. Vlastní pravidla mají také sluneční elektrárny (§ 30b), nemo
 nehmotný majetek (§ 32a) a pacht závodu (§ 32b), ani ta nepočítáme. U M1 od roku 2024 předpokládáme nepřerušené
 odpisování po minimální dobu. U mimořádných odpisů se zhodnocení zadává zvlášť. Podporujeme jediné zhodnocení takového
 vozidla. Po dalším se poměr pro vozidlo i zhodnocení počítá znovu (§ 30e odst. 5 věta druhá), což model neumí.
+
+Vstupní cenu zadejte už sníženou o dotace a účelové dary na pořízení (§ 29 odst. 1). Nižší sazby podle rozhodnutí
+poplatníka (§ 31 odst. 7) nepočítáme. Nepočítáme ani majetek odpisovaný podle doby trvání nebo použitelnosti, například
+dočasné stavby a formy (§ 30 odst. 4 a 5). Mimořádné odpisy u něj do roku 2023 zákon vylučoval.
 
 Neodpisovanou věc do 80 000 Kč, kterou technické zhodnocení posune nad tuto hranici, model odmítne. Odpisuje se
 z ocenění věci zvýšeného o zhodnocení, nejvýš do této částky snížené o dřívější účetní odpisy

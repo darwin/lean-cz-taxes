@@ -65,7 +65,9 @@ Soukromé peněžní dary obdarovaného rezidenta patří do `ostatni.prijateDar
 c) bodu 1 (`pribuzny`) nebo 2 (`domacnost`).
 
 Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostných darů se limit 50 000 Kč (do roku 2023 jen 15
-000 Kč) posuzuje za každého dárce zvlášť. Zdanitelná část vstoupí do § 10 a do testu ostatních příjmů paušální daně.
+000 Kč) posuzuje za každého dárce zvlášť. Zdanitelná část vstoupí do § 10 a do testu ostatních příjmů paušální daně. Do
+limitu dárce počítáme jen příležitostné dary. Příjmy osvobozené podle § 4 a § 4a, například dědictví nebo dar
+prokazatelně použitý na vzdělávání či léčení, sem nezadávejte. Jejich osvobození model neposuzuje.
 
 ### Kryptoaktiva do roku 2025
 

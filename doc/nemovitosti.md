@@ -77,7 +77,12 @@ varianta Dům se zahradou
   a `podil.jmenovatel`. Společné jmění manželů podíl nemá. Nejnižší daň za podíly je 90 Kč zvlášť za pozemky a zvlášť
   za stavby a jednotky, u každého finančního úřadu znovu. Neplatí, když jsou všechny podíly zcela osvobozené.
 - **Provozovna doma.** Do `podnikaniPlocha` napište podlahovou plochu nebytového prostoru, ve kterém podnikáte.
-  Zemědělskou prvovýrobu, lesní a vodní hospodářství vynechte (§ 11a odst. 1 a 2).
+  Zemědělskou prvovýrobu, lesní a vodní hospodářství vynechte (§ 11a odst. 1 a 2). Patří sem i místnost, ve které
+  podnikáte v ubytování. Osvobozenou část vynechte.
+- **Obchodní majetek.** Stavbu nebo jednotku v obchodním majetku zadejte jako `podnikani`, i když v ní nepodnikáte.
+  Výjimku má obytný dům s příslušenstvím, garáž zapsaná jako jednotka a jednotka bez jiného nebytového prostoru než
+  garáže, sklepa nebo komory (§ 10a odst. 4).
+- **Rekreace.** Rodinný dům, který užíváte k rodinné rekreaci, zadejte jako `rekreace` (§ 1a odst. 1 písm. b)).
 
 Všechna pole vypíše `./berne katalog evidenceNemovitosti nemovitosti.stavby.dum`.
 

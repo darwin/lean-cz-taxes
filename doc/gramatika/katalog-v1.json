@@ -1663,7 +1663,7 @@
         "podlahovaPlocha": {"typ": "vymera", "povinne": true},
         "podilNaPozemku": {"typ": "priznak", "povinne": true, "popis": "K jednotce v bytovém domě patří podíl na pozemku. Plocha se pak násobí 1,22, jinak 1,20."},
         "budova": {"typ": "text", "priVynechani": "Všechny jednotky jsou ve stejné budově.", "popis": "Označení domu. Do roku 2025 má každá budova vlastní list."},
-        "podnikaniPlocha": {"typ": "vymera", "priVynechani": "Nic se k podnikání neužívá.", "popis": "Podlahová plocha nebytového prostoru k podnikání, nejvýše plocha jednotky."}
+        "podnikaniPlocha": {"typ": "vymera", "priVynechani": "Nic se k podnikání neužívá.", "popis": "Podlahová plocha nebytového prostoru k podnikání včetně místnosti pro podnikání v ubytování, nejvýše plocha jednotky."}
       }
     },
     "prodanaNemovitost": {
