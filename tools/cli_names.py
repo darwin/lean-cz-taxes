@@ -14,6 +14,7 @@ COMMANDS = {
     "nemovitosti": ("nemovitosti", "property"),
     "vyklady": ("vyklady", "interpretations"),
     "check": ("over", "check"),
+    "dukaz": ("dukaz", "proof"),
     "kontrakty": ("kontrakty", "contracts"),
     "report": ("zprava", "report"),
     "epo": ("epo",),

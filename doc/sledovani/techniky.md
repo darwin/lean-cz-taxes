@@ -4,7 +4,7 @@
 
 | Číslo | Technika | Odkud | Stav | Poznámka |
 | --- | --- | --- | --- | --- |
-| T01 | Certifikát konkrétního výpočtu, který ověří jádro | [us-ca-tax-trinkle](https://github.com/Trinkle23897/lean-us-ca-tax) | navrženo | Výsledek varianty by nestál na důvěře v binárku, prototyp prošel. |
+| T01 | Certifikát konkrétního výpočtu, který ověří jádro | [us-ca-tax-trinkle](https://github.com/Trinkle23897/lean-us-ca-tax) | převzato | [`berne dukaz`](../vystup.md#důkaz-výpočtu) pro roční varianty. Propojené plány a řady let zbývají. |
 | T02 | Slepé druhé čtení pravidla modelem jiného dodavatele | [egypt-essamgouda97](https://github.com/essamgouda97/lean-egyptian-law), [croatia-nn-ingest-nibzard](https://github.com/nibzard/nn-ingest) | navrženo | Hledá chybně přečtený zákon, začít deseti nehlídanými pravidly. |
 | T03 | Evidence ustanovení, která nikdo neposoudil | [el-salvador-tax-jnmarti](https://github.com/jnmarti/lean-tax-sv), [lexifina-tax-models](https://github.com/lexifina/lean-tax-models), [indonesia](https://github.com/thoriqakbar0/hukum-id-lean) | převzato | Necitované paragrafy a změny od roku 2026 hlídá `tools/check_provisions.py`. |
 | T04 | Které věty by návrh zákona porušil | [india-leangst](https://github.com/allthingssecurity/leangst) | navrženo | Rozšíření `tools/Proposal.lean` o věty. |

@@ -299,7 +299,7 @@ structure MixedResult where
   secondaryInsured : Bool
   mainTaxBase : Rat
   secondaryTaxBase : Rat
-  deriving Repr
+  deriving Repr, DecidableEq
 
 /-- § 14bb odst. 1: sleva za cele mesice naroku starobniho duchodce. -/
 def retirementDiscountPct : Rat := 6.5
@@ -335,7 +335,7 @@ structure Result where
   retirementBasis : Rat := 0
   discount : Int := 0
   relief : Int := 0
-  deriving Repr
+  deriving Repr, DecidableEq
 
 -- MODEL: [pension-counts.participation] pokud se zada jen pocet mesicu pro minimum, pouzije se i pro rozhodnou castku.
 def compute (p : Params) (a : Activity) (months : Nat) (t : Taxpayer)

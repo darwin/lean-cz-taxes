@@ -254,7 +254,7 @@ structure Amounts where
   health : Int
   /-- Soucet dane a obou pojistnych. -/
   total : Int
-  deriving Repr
+  deriving Repr, DecidableEq
 
 /-- Mezivysledky pausalniho rezimu: rozhodne prijmy, pripustna pasma, zalohy zvoleneho pasma a, je-li
 dan rovna pausalni dani, rocni castky a vyporadani se zalohami. -/
@@ -270,7 +270,7 @@ structure Result where
   amounts : Option Amounts
   /-- Rocni castka modelu po odecteni predepsanych zaloh zvoleneho pasma. -/
   settlement : Option Int
-  deriving Repr
+  deriving Repr, DecidableEq
 
 def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified : Option Band := none)
     (surcharge : Bool := false) : Result :=

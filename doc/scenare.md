@@ -616,14 +616,15 @@ Příkaz `over` ověří zápis i vstup v modelu, ne však pravdivost zadaných 
 přes `preloz`. Příkaz `ukaz` připojí k rozbaleným vstupům soubor, řádek a sloupec přiřazení, u řady let také původ
 přenesených částek.
 
-Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup. Pro
-[uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží `snimek vytvor` a `snimek porovnej`. Nový soubor vytváří
-`zaloz` s cestou a volba `--vystup` u `zprava`, `snimek vytvor` a příkazů `epo`. Návratový kód `0` znamená úspěch, `1`
-chybu při zpracování či zakládání scénáře a `2` chybné argumenty příkazu. U [`epo over`](epo.md#kontrola-xml) znamená `1` také výsledek s
-rozdílem nebo neúplným ověřením. Diagnostika jde na chybový výstup. S volbou `--json` najdete zprávu v `chyby[].zprava`.
-Chyba při zakládání má druh `init` a chyba v argumentech příkazu druh `prikaz`. Nepodporovaná nebo nesouhlasící verze má
-druh `verze`, chybný zápis hlavičky má druh `zapis`. Druh `soubor` patří cestě, kterou nelze přečíst nebo do ní uložit
-výsledek, druh `sestaveni` chybějícímu výpočtu. Tyto dva druhy neuvádějí místo ve scénáři.
+Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup. Pro [uložení výsledku a pozdější
+přepočet](podklady.md#snímek-výpočtu) slouží `snimek vytvor` a `snimek porovnej`. Nový soubor vytváří `zaloz` s
+cestou a volba `--vystup` u `zprava`, `dukaz`, `snimek vytvor` a příkazů `epo`. Návratový kód `0` znamená úspěch,
+`1` chybu při zpracování či zakládání scénáře a `2` chybné argumenty příkazu. U [`epo over`](epo.md#kontrola-xml)
+znamená `1` také výsledek s rozdílem nebo neúplným ověřením. Diagnostika jde na chybový výstup. S volbou `--json`
+najdete zprávu v `chyby[].zprava`. Chyba při zakládání má druh `init` a chyba v argumentech příkazu druh `prikaz`.
+Nepodporovaná nebo nesouhlasící verze má druh `verze`, chybný zápis hlavičky má druh `zapis`. Druh `soubor` patří
+cestě, kterou nelze přečíst nebo do ní uložit výsledek, druh `sestaveni` chybějícímu výpočtu a druh `dukaz`
+výsledku, který [jádro Leanu nepotvrdilo](vystup.md#důkaz-výpočtu). Tyto tři druhy neuvádějí místo ve scénáři.
 
 S výjimkou `zprava` podporují příkazy nad dokumentem `--json`. U chyb ve scénáři najdete v seznamu `chyby`
 údaje `druh`, `soubor`, `radek`, `sloupec` a `zprava`. Pokud lze určit cestu k údaji, najdete ji v `pole`.

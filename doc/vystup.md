@@ -222,7 +222,7 @@ U obou platí meze uvedené v `rozsahDukazu`. Pole `rozsah` u věty rozlišuje �
 
 Čtení vstupu v `CzTax` vlastní důkaz nemá. U varianty vždy projděte i skutečně provedené `korekce`.
 Například [zaokrouhlení výdajů](halere.md) může změnit účast na pojistném. Seznam vět sám o sobě
-nepotvrzuje správnost zadaných údajů ani částku konkrétní varianty.
+nepotvrzuje správnost zadaných údajů ani částku konkrétní varianty. Tu ověří [důkaz výpočtu](#důkaz-výpočtu).
 
 Společný přehled pro všechny varianty získáte i v textu. Stejný oddíl obsahuje
 [zpráva](nastroje.md#zpráva-o-variantách). U výkladů, korekcí a rozhodnutí se mohou objevit také
@@ -233,6 +233,38 @@ věty o dané vrstvě bez přímé vazby na některou z použitých deklarací.
 ./berne spocitej examples/scenare/osvc.md --vety
 ./berne vyklady examples/scenare/kontrakty.md --ucel dan --vety
 ```
+
+### Důkaz výpočtu
+
+Částky počítá přeložený program. Příkaz `dukaz` je nechá spočítat znovu jádrem Leanu, tedy stejným programem, který
+ověřuje [věty modelu](overeni.md#věty).
+
+<!-- overit -->
+```bash
+./berne dukaz examples/scenare/osvc.md
+```
+
+Pro každou roční variantu sestaví větu, že funkce modelu dá pro daný vstup právě výsledek z tabulky. Když jádro některou
+rovnost nepotvrdí, příkaz skončí chybou druhu `dukaz` a nic neuloží.
+
+| Část výpočtu | V důkazu |
+| --- | --- |
+| Daň z příjmů po slevách, bonusu a zápočtu zahraniční daně | ano |
+| Paušální režim včetně podmínek § 7a | ano |
+| Roční zdravotní a důchodové pojistné OSVČ | ano |
+| Měsíční mzdy a dohody, roční zúčtování u plátce, OBZP | ne |
+| Zálohy, doplatky, součet odvodů, čistý tok a rozdíly variant | ne |
+| Čtení scénáře, převod výpisu brokera, dosazení výkladu a korekcí | ne |
+
+Které nepotvrzené části varianta opravdu používá, vypíše příkaz za slovy **bez důkazu**, v JSON jako `mimoDukaz`.
+Použité korekce najdete v `korekce` a potvrzené částky s názvy vět v `potvrzeno`.
+
+Důkaz začíná u vstupu zapsaného v Leanu. Neříká, že vstup odpovídá skutečnosti ani že model čte zákon správně. Přidejte
+`--vystup dukaz.lean` a zkontrolujte v uloženém souboru, co stojí za `def vstup1`. Soubor nese částky ze scénáře,
+patří proto mimo veřejný repozitář. Se stejnou verzí modelu ho v adresáři `model/` kdykoli znovu ověří
+`lake env lean` s celou cestou k souboru.
+
+Příkaz potřebuje Lake v `PATH` a sestavený model. Propojené plány, řady let, DPH ani nemovitosti zatím nepřijímá.
 
 ### Jak číst porovnání výkladů
 

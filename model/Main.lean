@@ -58,6 +58,7 @@ Roční výpočet
   --views Porovnání výkladů pro berne vyklady
   kontrakty SOUBOR.json    Kontrola průběhu opcí a futures
   --bundle  Data a citace pro sestavení dokladu v berne
+  dukaz SOUBOR.json        Zdroj pro Lean, kterým jádro výsledky znovu ověří (pro berne dukaz)
   rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
 
 Další výpočty
@@ -80,7 +81,7 @@ V adresáři model/: lake exe berne-model ../examples/varianty.json
 Pro Markdown použijte ../berne --help. Popis polí najdete v ../doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
-  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "nemovitosti", "rozbal", "kontrakty", "hranice-zivnost",
+  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "nemovitosti", "rozbal", "kontrakty", "dukaz", "hranice-zivnost",
     "pausalni-zaloha", "radky", "korekce", "vety"]
   match args with
   | ["--help"] | ["-h"] =>
@@ -110,13 +111,14 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson allRowLabels).compress
     return 0
-  | ["dppo", path] | ["sro", path] | ["dph", path] | ["nemovitosti", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path]
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["nemovitosti", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path] | ["dukaz", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
     let parsed ← readJsonFile path
     match parsed >>= (match args.head? with
       | some "rozbal" => expandNamed
       | some "broker" => brokerPending
       | some "kontrakty" => Broker.inspectContracts
+      | some "dukaz" => Certificate.command
       | some "--views" => fun value => do
         return (← Proofs.bundle (← compareViews value)).compress
       | some "propojene" => Linked.command

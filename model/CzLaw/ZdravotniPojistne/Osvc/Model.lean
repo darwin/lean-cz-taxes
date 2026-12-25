@@ -133,7 +133,7 @@ structure Result where
   premiumBase : Rat
   /-- § 2: pojistne za rozhodne obdobi. -/
   premium : Int
-  deriving Repr
+  deriving Repr, DecidableEq
 
 def compute (p : Params) (months : Nat) (t : Taxpayer) : Result :=
   { assessmentBase := assessmentBase (partial7 t), minimumBase := minimumBase p months,

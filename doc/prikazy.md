@@ -40,6 +40,7 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 | `dph` | — | ano | — | — | ano | — |
 | `dph --formy` | — | — | — | — | ano | — |
 | `nemovitosti` | — | — | — | — | — | ano |
+| `dukaz` | ano | — | — | — | — | — |
 | `snimek vytvor` | ano | ano | ano | ano | ano | ano |
 
 <!-- /scenare -->
@@ -106,6 +107,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `vyklady SCÉNÁŘ.md` | `interpretations` | Porovnání výkladů | `--koren ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--obe-korekce`, `--json` |
 | `dph SCÉNÁŘ.md` | `vat` | Evidence a výpočet DPH | `--koren ADRESÁŘ`, `--formy`, `--json`, `--subjekt ID`, `--varianta NÁZEV`, `--pripravene` |
 | `nemovitosti SCÉNÁŘ.md` | `property` | Daň z nemovitých věcí podle listů přiznání | `--koren ADRESÁŘ`, `--json`, `--varianta NÁZEV`, `--pripravene` |
+| `dukaz SCÉNÁŘ.md` | `proof` | Potvrzené výsledky a části bez důkazu, s `--vystup` i soubor Leanu | `--koren ADRESÁŘ`, `--vystup SOUBOR.lean`, `--json`, `--varianta NÁZEV`, `--pripravene` |
 | `epo navod SCÉNÁŘ` | `epo guide` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--vystup SOUBOR`, `--json`, `--html` |
 | `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
 | `epo over SCÉNÁŘ SOUBOR.xml` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--vystup SOUBOR`, `--json`, `--html` |

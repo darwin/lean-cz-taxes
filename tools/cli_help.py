@@ -40,7 +40,7 @@ COMMAND_GROUPS = {
     "Začínáme": ("zaloz", "katalog"),
     "Práce se scénářem": ("otazky", "ukaz", "preloz"),
     "Výpočty": ("spocitej", "porovnej", "roky", "dph", "nemovitosti", "vyklady"),
-    "Ověření": ("over", "kontrakty"),
+    "Ověření": ("over", "dukaz", "kontrakty"),
     "Zprávy a exporty": ("zprava", "epo", "snimek"),
     "Instalace": ("sestav", "diagnostika", "doplnovani"),
 }

@@ -212,6 +212,10 @@ ověří existenci každé věty, shodu vazeb s jejím výrokem a na záporných
 [Testy dokladu](../tests/test_proofs.py) navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět,
 zachování důkazů ve snímku a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
 
+[Testy důkazu výpočtu](../tests/test_certificate.py) sestaví [důkaz](vystup.md#důkaz-výpočtu) pro všechna doložená roční
+zadání z let 2020 až 2027, nechají ho ověřit jádrem a porovnají potvrzené částky s tabulkou. Podvržená částka, `sorry`
+ani přidaný axiom nesmějí projít.
+
 ### Citace
 
 Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti příslušnému uzlu znění v `sources/esbirka/` a vypíše

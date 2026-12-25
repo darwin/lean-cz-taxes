@@ -1,3 +1,4 @@
+import CzTax.Certificate
 import CzTax.Commands
 import CzTax.Data
 import CzTax.Epo

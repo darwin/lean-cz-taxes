@@ -72,6 +72,7 @@ Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 | Ověřit úplnost pro svou otázku | `over` | `--ucel doplatek --striktni` |
 | Dohledat původ údaje | `ukaz` | `--varianta "S darem"` |
 | Vidět roční výpočet nebo rozdíl | `spocitej` nebo `porovnej` | `--detail` |
+| Nechat roční výsledek [potvrdit jádrem Leanu](vystup.md#důkaz-výpočtu) | `dukaz` | `--vystup ~/dukaz.lean` |
 | Porovnat [ceny a platby s DPH](dph.md) | `dph` | `--formy --json` |
 | Spočítat [daň z nemovitých věcí](nemovitosti.md) | `nemovitosti` | `--json` |
 | Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `porovnej` | `--subjekt rodina --ucel dan --striktni` |

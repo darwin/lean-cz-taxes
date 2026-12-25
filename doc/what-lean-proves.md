@@ -69,6 +69,16 @@ example (x : Personal) (noChildren : x.children = []) {e e' : Int} (h0 : 0 ≤ e
 
 [More theorems with concrete amounts](vysledky.md) are described in Czech.
 
+## One result, checked by the kernel
+
+A theorem about a rule does not confirm the amount computed for you. `./berne dukaz` (or `./berne proof`) writes a
+Lean file with your input, the call of the model function and the result from the table, and asks the kernel to
+confirm that both sides are equal. It covers annual income tax with credits for foreign tax, the flat-rate regime
+and the annual health and pension insurance of the self-employed. The command lists the parts of your scenario it
+does not confirm, such as monthly wages, advances and cash flow. [Tests](../tests/test_certificate.py) confirm every
+recorded annual case from 2020 to 2027 this way and check that a forged amount is rejected. [Details in
+Czech](vystup.md#důkaz-výpočtu)
+
 ## What the model does with time and missing facts
 
 - **Rules belong to a period.** Each year from 2020 to 2027 has its own cited parameters. When a cited provision changes
@@ -106,7 +116,7 @@ since 2026. The check makes sure that a decision exists, not that it is right.
   electronic tax returns. Theorems in `CzLaw` describe the calculation without them. The corrections have their own
   theorems, and a [receipt](vystup.md#věty-k-použitým-pravidlům) marks the scope of each one.
 - **The compiled program.** The kernel checks the definitions. Running them as `berne-model` also relies on the Lean
-  compiler.
+  compiler. For annual results you can remove that step with [`./berne proof`](#one-result-checked-by-the-kernel).
 
 ## What the proofs rest on
 

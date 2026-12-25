@@ -81,6 +81,7 @@ def example_command(line):
                     r"( --(detail|no-color|no-progress|plain|vety))?", line):
         return [ROOT / "berne", *shlex.split(line)[1:]]
     if line in {
+            "./berne dukaz examples/scenare/osvc.md",
             "./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --striktni",
             "./berne vyklady examples/scenare/kontrakty.md --ucel dan --vety",
             "./berne vyklady examples/scenare/prirazeni.md --ucel dan --striktni",

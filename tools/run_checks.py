@@ -25,11 +25,11 @@ SUITES = ("test_cli", "test_views", "test_e2e", "test_vat", "test_scenarios", "t
           "test_presentation", "test_planning", "test_epo", "test_external_cases", "test_aliases", "test_proofs", "test_check_quotes",
           "test_property", "test_environment", "test_accident_insurance", "test_hazardous_work", "test_remittances", "test_settlement",
           "test_premium_discounts", "test_business", "test_check_references", "test_check_provisions", "test_esel_extract", "test_run_checks",
-          "test_related_projects")
+          "test_related_projects", "test_certificate")
 # Prohlizec spousti samostatny recept, protoze potrebuje dalsi zavislosti.
 SEPARATE = {"test_report": "just check-report"}
 # Pocet casti nejdelsich sad. Ostatni bezi vcelku.
-PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2}
+PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2, "test_certificate": 2}
 TOOLS = (("external_cases.py",), ("check_references.py",), ("check_provisions.py",), ("check_quotes.py",),
          ("source_manifest.py", "verify"), ("findings.py",))
 LEAN = ("Views.lean", "Proofs.lean")

@@ -161,6 +161,7 @@ Výsledky proto opíráme o tři kontroly níže. Správnost výkladu zákona z 
   [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu.
   V [dokladu](doc/vystup.md#věty-k-použitým-pravidlům) zjistíte, která pravidla věta zmiňuje,
   kde v kódu si ověříte její předpoklady a jestli zahrnuje formulářovou korekci.
+  Roční výsledky vlastního scénáře nechá jádro potvrdit [příkaz `dukaz`](doc/vystup.md#důkaz-výpočtu).
 - **Citace.** Kontrola porovnává doslovné úryvky u pravidel a zákonných částek se zněními
   z [otevřených dat e-Sbírky](https://opendata.eselpoint.cz/).
 - **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky

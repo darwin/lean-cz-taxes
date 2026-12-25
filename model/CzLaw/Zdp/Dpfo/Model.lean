@@ -190,6 +190,9 @@ inductive Invalidity where
 /-- Kladne poradi v domacnosti podle § 35c odst. 1. -/
 abbrev ChildOrder := { n : Nat // 0 < n }
 
+/-- Poradi lze zapsat cislem, stejne jako ho Lean vypisuje. -/
+instance (n : Nat) : OfNat ChildOrder (n + 1) := ⟨⟨n + 1, n.succ_pos⟩⟩
+
 /-- Mesice naroku, leden ma index nula. Bez vyctu jde o cely rok. -/
 abbrev ClaimMonths := Option (List (Fin 12))
 
@@ -582,7 +585,7 @@ structure Result where
   /-- Konstrukce modelu: rocni predepsana dan minus rocni narok na bonus.
   -- MODEL: [ordinary.net] bez zapoctu zaloh, vyplacenych mesicnich bonusu a jejich zuctovani (§ 35c odst. 12, § 35d). -/
   annualNet : Int
-  deriving Repr
+  deriving Repr, DecidableEq
 
 /-- Prijmy rozhodne pro narok na danovy bonus (§ 35c odst. 4).
 -- MODEL: [children.income] "prijem podle § 6 nebo 7" chapeme jako soucet prijmu z obou paragrafu.

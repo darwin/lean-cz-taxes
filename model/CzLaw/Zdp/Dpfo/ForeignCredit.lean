@@ -39,7 +39,7 @@ structure CreditedResult where
   generalCredit : Rat
   separateCredit : Rat
   unclaimed : Rat
-  deriving Repr
+  deriving Repr, DecidableEq
 
 /-- § 16, § 16a a § 38f odst. 2: pred zapoctem ponechame halere solidarniho zvyseni. -/
 def beforeCredit (p : Params) (t : Taxpayer) : Rat :=

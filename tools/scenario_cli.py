@@ -241,6 +241,9 @@ def execute(args, document, term, notify):
     if args.command == "kontrakty":
         from contracts import inspect
         return inspect(document, args)
+    if args.command == "dukaz":
+        import certificate
+        return certificate.execute(args, document, notify)
     if args.command == "vyklady" or getattr(args, "vyklady", False):
         from interpretations import execute as compare_views
         notify("Porovnávám výklady")
@@ -425,6 +428,14 @@ def command_parser():
     add_option(inspect, "strict", action="store_true",
                help="odmítnout vynechané kontrakty, nesoulad se zadanými zůstatky i neposouzené pohyby")
     inspect.add_argument("--json", action="store_true", help="pohyby podle ID včetně původu polí")
+    proof = add_cli_command(commands, "dukaz", help="Ověřit výsledky ročních variant jádrem Leanu",
+                            description="Ke každé roční variantě sestaví větu o jejím výsledku a nechá ji ověřit jádrem Leanu.",
+                            epilog="Příklad: ./berne dukaz examples/scenare/osvc.md")
+    proof.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
+    add_option(proof, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+    add_option(proof, "out", type=Path, metavar="SOUBOR.lean", help="uložit ověřený důkaz do nového soukromého souboru")
+    proof.add_argument("--json", action="store_true", help="strojový výstup a chyby")
+    selection(proof)
     group = commands.add_parser("snimek", help="Vytvořit nebo porovnat snímky (snapshot, compare)",
                                 epilog="Anglicky použijte přímo berne snapshot nebo berne compare.")
     actions = group.add_subparsers(title="Snímky výpočtu", metavar="PŘÍKAZ", required=True)

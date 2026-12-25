@@ -28,7 +28,7 @@ class AliasTests(ScenarioCase):
             ("ukaz", "show", "plan.md"), ("preloz", "compile", "plan.md"), ("over", "check", "plan.md"),
             ("spocitej", "run", "plan.md"), ("porovnej", "diff", "plan.md"), ("roky", "years", "plan.md"),
             ("dph", "vat", "plan.md"), ("nemovitosti", "property", "plan.md"), ("vyklady", "interpretations", "plan.md"),
-            ("kontrakty", "contracts", "plan.md"), ("zprava", "report", "plan.md"),
+            ("dukaz", "proof", "plan.md"), ("kontrakty", "contracts", "plan.md"), ("zprava", "report", "plan.md"),
             ("snimek vytvor", "snapshot", "plan.md"), ("snimek porovnej", "compare", "a.json b.json"),
             ("epo navod", "epo guide", "plan.md"), ("epo over", "epo check", "plan.md a.xml"),
             ("epo export", "epo export", "plan.md --out a.xml"), ("sestav", "build", ""),

@@ -216,5 +216,6 @@ Zápis oznam až po ověření výsledku.
 - Při otázce na důkaz najdi deklaraci ve [`vetyKPravidlum`](../../doc/vystup.md#věty-k-použitým-pravidlům)
   a ve `vety` ověř druh, umístění a rozsah. Přečti předpoklady výroku. Z jednoho příkladu nezobecňuj.
   Věta čistého modelu sama nedokládá částku po korekci ani správnost načtení údajů.
+  Chce-li uživatel ověřit konkrétní roční částku, spusť [`berne dukaz`](../../doc/vystup.md#důkaz-výpočtu) a uveď i části bez důkazu.
 - Upozorni na podstatné chybějící údaje, neověřenou korekci, `odhad` parametrů nebo nepřenesené hodnoty
   z `poznamky`. Ukaž, který soubor jsi změnil a jak výsledek zopakovat. Zbytek soukromých údajů neopisuj.

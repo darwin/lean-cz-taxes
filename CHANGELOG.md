@@ -1,5 +1,13 @@
 # Změny pro uživatele
 
+## 25. prosince 2026
+
+### Důkaz výpočtu
+
+- Nový příkaz `dukaz` nechá roční výsledky variant potvrdit jádrem Leanu. Umí daň z příjmů včetně zápočtu, paušální
+  režim a roční pojistné OSVČ. S `--vystup` uloží soubor, který lze ověřit znovu.
+  [Co důkaz potvrzuje](doc/vystup.md#důkaz-výpočtu)
+
 ## 24. prosince 2026
 
 ### Daň z nemovitých věcí
