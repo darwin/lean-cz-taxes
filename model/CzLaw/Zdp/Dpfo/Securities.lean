@@ -33,9 +33,6 @@ def shareSalesGroup (p : Params) (sales : List ShareSale) : HoldingGroup :=
                   cost := (short.map fun s => s.purchase + s.expenses).sum },
     heldProceeds := (held.map (·.proceeds)).sum, heldCost := (held.map cost).sum }
 
-/-- § 4 odst. 1 pism. t) a u): prevody akcii po osvobozeni za rok 2026. -/
-def shareTransfers (sales : List ShareSale) : Transfers := (shareSalesGroup p2026 sales).ordinary
-
 /-- § 10 odst. 1 pism. c), odst. 4 a 6: soukromy podil mimo cenne papiry, cena celeho
 prevodu a cast prijata za posuzovane obdobi. -/
 structure InterestSale where
@@ -64,6 +61,6 @@ def interestSalesGroup (p : Params) (sales : List InterestSale) : HoldingGroup :
                   cost := (short.map (·.purchase)).sum },
     heldProceeds := (held.map (·.received)).sum, heldCost := (held.map expense).sum }
 
-attribute [law_rule] InterestSale.longHeld interestSalesGroup ShareSale.longHeld shareSalesGroup shareTransfers
+attribute [law_rule] InterestSale.longHeld interestSalesGroup ShareSale.longHeld shareSalesGroup
 
 end CzLaw.Zdp.Dpfo

@@ -75,10 +75,6 @@ def cryptoGroup (short : Transfers) (held : List HeldCrypto) : HoldingGroup :=
   { ordinary := { short with annualTotal := some (short.annualTotal.getD (short.proceeds + proceeds)) },
     heldProceeds := proceeds, heldCost := (held.map (·.cost)).sum }
 
-/-- § 4 odst. 3: samostatny strop dlouhodobych prevodu kryptoaktiv za rok 2026. -/
-def cryptoTransfers (short : Transfers) (held : List HeldCrypto) : Transfers :=
-  (holdingTransfers p2026 {} (cryptoGroup short held) {}).2.1
-
 /-- Rozdeleni jednotlivych kvalifikovanych prevodu nezmeni zdanitelny uhrn prijmu ani vydaju. -/
 theorem crypto_share_sum (q : Rat) (amounts : List Rat) :
     (amounts.map (· * q)).sum = amounts.sum * q := by
@@ -97,6 +93,6 @@ theorem shared_cap_example :
     let (a, b, c) := holdingTransfers p2025 (group 30000000) (group 10000000) (group 60000000)
     a.heldTaxable = 18000000 ∧ b.heldTaxable = 6000000 ∧ c.heldTaxable = 36000000 := by decide +kernel
 
-attribute [law_rule] Transfers.breakdown cryptoExemptionStart cryptoHoldingCap cryptoTaxableShare HoldingGroup.addCrypto HoldingGroup.taxable holdingTransfers cryptoTransfers
+attribute [law_rule] Transfers.breakdown cryptoExemptionStart cryptoHoldingCap cryptoTaxableShare HoldingGroup.addCrypto HoldingGroup.taxable holdingTransfers
 
 end CzLaw.Zdp.Dpfo
