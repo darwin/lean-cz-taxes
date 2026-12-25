@@ -5,7 +5,7 @@ import CzTax.Remittance
 
 namespace CzTax.Linked
 open Lean CzLaw.Zdp.Dpfo
-open CzLaw.Zdp.Mzdy (WageTax monthlyAdvances monthlyWithholding advancePayments)
+open CzLaw.Zdp.Mzdy (PaidWage bonusLeft taxFlow wagePayments)
 
 structure Paid where
   kind : RemittanceKind
@@ -56,19 +56,18 @@ def remittances (plan : Plan) (params : Params) (o : InputObj) (rows : List Pay)
     return name
   let months := (List.range 12).map (· + 1)
   let within (m : Nat) := rows.filter (·.insurance.month == m)
-  let taxes (m : Nat) : List WageTax := (within m).map fun r => ⟨r.advance, r.bonus, r.withholding⟩
-  let advances := advancePayments 0 (months.map fun m => (monthlyAdvances params (taxes m), ((taxes m).map (·.bonus)).sum))
+  let slips : List (List (PaidWage String)) ← months.mapM fun m => (within m).mapM fun r => do
+    return ⟨r.insurance, ⟨r.advance, r.bonus, r.withholding⟩, ← insurer r⟩
   let mut out := #[]
   let mut totals : List (RemittanceKind × Int) := []
-  for (m, advance) in months.zip advances do
+  let payments := wagePayments params slips
+  for (m, owed) in months.zip payments do
     let staff := within m
     let row (kind : RemittanceKind) (who : Option String) (due : Int) (details : Fields) : Json :=
       Json.mkObj ([("mesic", toJson m), ("druh", .str kind.name), ("castka", toJson due), ("splatnost", kind.dueJson params m)] ++
         (who.map fun w => ("pojistovna", toJson w)).toList ++ details ++ comparison paid kind m who due)
     let settled (kind : RemittanceKind) := paid.any fun x => x.kind == kind && x.month == m
-    let social := CzLaw.SocialniPojistne.Zamestnanec.remittance params (staff.map fun r =>
-      ⟨r.insurance.bases, r.insurance.employeeSocial + r.insurance.employeeDiscount, r.insurance.employeeDiscount,
-       r.insurance.employerDiscountBase⟩)
+    let social := owed.social
     if !staff.isEmpty || settled .social then
       let discounts := if social.employerDiscount == 0 && social.employeeDiscount == 0 then [] else
         [("slevaFirmy", toJson social.employerDiscount), ("slevaZamestnancu", toJson social.employeeDiscount)]
@@ -78,35 +77,32 @@ def remittances (plan : Plan) (params : Params) (o : InputObj) (rows : List Pay)
       out := out.push <| row .social none social.amount <| [("zaFirmu", toJson social.companyPart),
         ("zeMzdy", toJson social.employeePart), ("slozky", sharesJson (social.shares params))] ++ discounts ++ bases
       totals := (.social, social.amount) :: totals
-    let split := CzLaw.ZdravotniPojistne.Zamestnanec.remittances (← staff.mapM fun r => do return (← insurer r, r.insurance.health))
     for name in insurers do
-      let part := split.find? (·.insurer == name)
+      let part := owed.health.find? (·.insurer == name)
       if part.isNone && !paid.any (fun x => x.month == m && x.insurer == some name) then continue
-      let due := (part.map (·.amount)).getD 0
-      out := out.push <| row .health (some name) due [("zaFirmu", toJson ((part.map (·.employer)).getD 0)),
+      let amount := (part.map (·.amount)).getD 0
+      out := out.push <| row .health (some name) amount [("zaFirmu", toJson ((part.map (·.employer)).getD 0)),
         ("zeMzdy", toJson ((part.map (·.employees)).getD 0))]
-      totals := (.health, due) :: totals
+      totals := (.health, amount) :: totals
+    let advance := owed.advance
     if advance.withheld != 0 || advance.bonuses != 0 || settled .advance then
       out := out.push <| row .advance none advance.paid [("srazeno", toJson advance.withheld), ("bonusy", toJson advance.bonuses),
         ("prevedenyBonus", toJson advance.carried), ("zbyvaBonus", toJson advance.left)]
       totals := (.advance, advance.paid) :: totals
-    let withheld := monthlyWithholding params (taxes m)
-    if withheld != 0 || settled .withholding then
-      out := out.push <| row .withholding none withheld []
-      totals := (.withholding, withheld) :: totals
+    if owed.withholding != 0 || settled .withholding then
+      out := out.push <| row .withholding none owed.withholding []
+      totals := (.withholding, owed.withholding) :: totals
     -- Prispevek dostavaji penzijni spolecnosti jednotlivych zamestnancu, neni to platba uradu.
     let funded := staff.filter (·.insurance.savingsDue > 0)
-    let savings := (funded.map (·.insurance.savingsDue)).sum
-    if savings != 0 || settled .savings then
-      out := out.push <| row .savings none savings [("zamestnanci", Json.mkObj (funded.map fun r => (r.employee, toJson r.insurance.savingsDue)))]
-      totals := (.savings, savings) :: totals
+    if owed.savings != 0 || settled .savings then
+      out := out.push <| row .savings none owed.savings [("zamestnanci", Json.mkObj (funded.map fun r => (r.employee, toJson r.insurance.savingsDue)))]
+      totals := (.savings, owed.savings) :: totals
   let sum (kind : RemittanceKind) := ((totals.filter (·.1 == kind)).map (·.2)).sum
-  let all := (totals.map (·.2)).sum
   let sent := if paid.isEmpty then [] else [("uhrazeno", toJson (paid.map (·.amount)).sum)]
-  let net := rows.map fun r => r.insurance.cash - r.insurance.employee - r.advance + r.bonus - r.withholding
   let listed (kind : RemittanceKind) := kind.applies params && (kind != .savings || totals.any (·.1 == .savings))
   let year := (RemittanceKind.all.filter listed).map (fun k => (k.name, toJson (sum k))) ++
-    [("celkem", toJson all), ("zbyvaBonus", toJson ((advances.getLast?.map (·.left)).getD 0)), ("cisteMzdy", toJson net.sum)] ++ sent
+    [("celkem", toJson (payments.map (·.total)).sum), ("zbyvaBonus", toJson (bonusLeft 0 (taxFlow params slips))),
+      ("cisteMzdy", toJson (slips.flatten.map (·.net)).sum)] ++ sent
   return [("mzdoveOdvody", Json.mkObj [("platby", .arr out), ("zaRok", Json.mkObj year)])]
 
 end CzTax.Linked

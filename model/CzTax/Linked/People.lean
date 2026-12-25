@@ -126,18 +126,12 @@ def payroll (params : Params) (o : InputObj) (rows : List Pay) (accident : Int) 
     let payments := rows.filter (·.insurance.month == m)
     if payments.isEmpty then continue
     let wages := payments.map (·.insurance)
-    let gross := (wages.map (·.value)).sum
-    -- § 5a odst. 1 a § 7b odst. 1: pojistne i sleva se pocitaji jednou z uhrnu za vsechny zamestnance.
-    let discount := CzLaw.SocialniPojistne.Zamestnanec.employerDiscount (wages.map (·.employerDiscountBase))
-    let social := CzLaw.SocialniPojistne.Zamestnanec.employerPremium params.year (wages.map (·.bases)) - discount
-    let health := (wages.map (·.health.employer)).sum
-    let savings := (wages.map (·.savingsDue)).sum
-    let amount := gross + social + health + savings
-    cost := cost + amount
-    let discounts := (if discount == 0 then [] else [("slevaFirmy", toJson discount)]) ++
-      (if savings == 0 then [] else [("prispevkyNaSporeni", toJson savings)])
-    months := months.push <| Json.mkObj <| discounts ++ [("mesic", toJson m), ("hrube", toJson gross), ("naklad", toJson amount),
-      ("socialniFirmy", toJson social), ("zdravotniFirmy", toJson health),
+    let part := CzLaw.Zdp.Mzdy.monthCost params wages
+    cost := cost + part.total
+    let discounts := (if part.discount == 0 then [] else [("slevaFirmy", toJson part.discount)]) ++
+      (if part.savings == 0 then [] else [("prispevkyNaSporeni", toJson part.savings)])
+    months := months.push <| Json.mkObj <| discounts ++ [("mesic", toJson m), ("hrube", toJson part.value), ("naklad", toJson part.total),
+      ("socialniFirmy", toJson part.social), ("zdravotniFirmy", toJson part.health),
       ("socialniLidi", toJson (wages.map (·.employeeSocial)).sum),
       ("zdravotniLidi", toJson (wages.map (·.health.employee)).sum),
       ("zalohy", toJson (payments.map (·.advance)).sum), ("srazky", toJson (payments.map (·.withholding)).sum),

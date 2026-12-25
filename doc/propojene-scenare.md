@@ -187,8 +187,10 @@ varianta Leden
 
 U zapsané platby výstup přidá `uhrazeno` a `rozdil`, kladný znamená přeplatek. Více úhrad téhož odvodu se sečte.
 Odvod bez záznamu se neporovnává. `zaRok` sčítá platby podle druhu. Náklad firmy na mzdy se rovná čistým mzdám
-v `cisteMzdy` a odvodům v `celkem` po odečtení bonusu, který do konce roku nic nepokrylo. Je-li zadané,
-přidá se k němu ještě [úrazové pojištění](#úrazové-pojištění-zaměstnanců).
+v `cisteMzdy` a odvodům v `celkem` po odečtení bonusu, který do konce roku nic nepokrylo. Že žádná koruna nechybí ani
+se neplatí dvakrát, dokazuje pro libovolný počet zaměstnanců a pojišťoven věta
+[`wage_cost_paid`](../model/CzLaw/Zdp/Mzdy/Cost.lean). Zadané [úrazové pojištění](#úrazové-pojištění-zaměstnanců) se
+k nákladu přičte zvlášť.
 Co rozpis nezahrnuje, uvádějí [hranice modelu](hranice-modelu.md#propojené-roční-plány).
 
 ### Úrazové pojištění zaměstnanců

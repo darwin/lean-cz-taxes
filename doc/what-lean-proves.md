@@ -23,7 +23,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 851 | Public theorems, 387 with parameters and 464 about concrete cases |
+| Theorems | 852 | Public theorems, 388 with parameters and 464 about concrete cases |
 | Rules | 819 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2997 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 656 | Inputs with a published result, including explained differences |
@@ -61,6 +61,9 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   to the remaining tax base ([`forward_order`](../model/CzLaw/Zdp/Dppo/Theorems.lean)). A profit share between two
   companies is exempt exactly when the conditions listed in `exempt_iff` hold. When withholding was missed,
   `restored_base_exact` gives the base that leaves exactly the amount paid out.
+- **Payroll that adds up.** For any number of employees and months, a company's wage cost equals the net pay, benefits
+  in kind and payments to the tax office, insurers and pension companies ([`wage_cost_paid`](../model/CzLaw/Zdp/Mzdy/Cost.lean)). Child bonuses
+  that the withheld tax has not covered yet are added separately. Statutory accident insurance is left out.
 - **Bounds.** The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
 - **Lines of an official form.** The premium on the health insurance return of a self-employed person, copied from the
   form and its instructions, equals the premium under the law for every income and loss ([`row16_law`](../model/CzForms/ZdravotniPojistne/PrehledOsvc/Theorems.lean)),
