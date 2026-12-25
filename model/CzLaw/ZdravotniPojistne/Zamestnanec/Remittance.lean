@@ -9,7 +9,7 @@ Pojistne se pocita a zaokrouhluje za kazdeho zamestnance. Platba jedne pojistovn
 
 namespace CzLaw.ZdravotniPojistne.Zamestnanec
 
-open DanovyRad.Deadlines (Deadline monthDay)
+open DanovyRad.Deadlines (Deadline monthDay ymd)
 
 /-- § 5 odst. 2: pojistne je splatne do 20. dne nasledujiciho mesice. -/
 -- MODEL: [remittance.health-shift] zakon c. 592/1992 Sb. posun splatnosti neupravuje. Splatnost pripadajici na sobotu,
@@ -35,6 +35,11 @@ def remittances [BEq α] (rows : List (α × Contribution)) : List (Remittance �
   rows.foldl (fun acc r => join ⟨r.1, r.2.employer, r.2.employee⟩ acc) []
 
 attribute [law_rule] premiumDueDay remittances
+
+/-- § 5 odst. 2: do 20. dne dalsiho mesice, o vikendu nejblizsi pracovni den. -/
+theorem premium_due_2026 :
+    [1, 5, 8, 12].map (fun m => ymd (premiumDueDay 2026 m).last) =
+      [(2026, 2, 20), (2026, 6, 22), (2026, 9, 21), (2027, 1, 20)] := by decide +kernel
 
 private theorem join_total [BEq α] (x : Remittance α) (rs : List (Remittance α)) :
     ((join x rs).map (·.amount)).sum = x.amount + (rs.map (·.amount)).sum := by

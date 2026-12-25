@@ -14,4 +14,15 @@ def monthlyPremium (p : Params) (resident employee selfEmployed state : Bool) : 
 
 attribute [law_rule] liable monthlyPremium
 
+/-- Pojistne plati jen osoba s pobytem, za kterou v mesici neplati zamestnavatel ani stat a ktera nepodnika. -/
+theorem liable_iff (resident employee selfEmployed state : Bool) :
+    liable resident employee selfEmployed state = true ↔
+      resident = true ∧ employee = false ∧ selfEmployed = false ∧ state = false := by
+  cases resident <;> cases employee <;> cases selfEmployed <;> cases state <;> decide
+
+/-- Mesicni pojistne v letech 2020 az 2026. Kdo platit nema, neplati nic. -/
+theorem monthly_premiums :
+    [p2020, p2021, p2022, p2023, p2024, p2025, p2026].map (monthlyPremium · true false false false) =
+      [1971, 2052, 2187, 2336, 2552, 2808, 3024] ∧ monthlyPremium p2026 true false false true = 0 := by decide +kernel
+
 end CzLaw.ZdravotniPojistne.Obzp
