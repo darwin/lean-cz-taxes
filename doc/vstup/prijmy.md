@@ -147,6 +147,7 @@ z jeho nákladu, slevu zaměstnance ze srážky ze mzdy.
 Ke každému nároku patří `platce` a datum `od`, případně `do`. Vymezují dobu, po kterou platily podmínky, které model sám
 nepozná: věk, péče, studium, výplata důchodu v plné výši nebo podmínky sezónní dohody. U 55. narozenin 10. února tedy
 zadejte `od` 10. února, u 21. narozenin 31. prosince naopak `do` 30. prosince. Přerušený nárok rozdělte na dvě položky.
+Pobíral-li důchodce důchod až do smrti, zadejte do `do` poslední den toho měsíce, sleva za něj náleží (§ 7d odst. 1).
 
 - `duvod` slevy zaměstnavatele je `vek55`, `diteDo10`, `zavislaOsoba`, `studium`, `rekvalifikace`, `zdravotniPostizeni`
   nebo `vekDo21`.

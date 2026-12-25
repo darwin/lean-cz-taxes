@@ -21,6 +21,8 @@ private def discountQuotes : List Quote := [
     "podmínky pro poskytnutí této slevy na pojistném musí být splněny po celou dobu, za kterou je sleva na pojistném uplatňována"⟩,
   ⟨.effectiveFrom "2025-01-01" .rule, [``DiscountClaim.coversMonth, ``pensionerObstacles], "sb-1992-589_2026-11-01", "norma/par_7d/odst_1",
     "tyto podmínky musí být splněny po celý kalendářní měsíc, za který zaměstnanec uplatňuje slevu na pojistném"⟩,
+  ⟨.effectiveFrom "2025-01-01" .input, [``DiscountClaim.coversMonth], "sb-1992-589_2026-11-01", "norma/par_7d/odst_1",
+    "Podmínka pobírání starobního důchodu po celý kalendářní měsíc se považuje za splněnou, pokud zaměstnanec starobní důchod v plné výši pobíral od počátku kalendářního měsíce, v němž zemřel, do dne jeho úmrtí."⟩,
   ⟨.effectiveBetween "2023-02-01" "2023-12-31" .input, [``employerObstacles], "sb-1992-589_2023-02-01", "norma/par_7a/odst_1/pism_a",
     "je starší 55 let"⟩,
   ⟨.effectiveFrom "2024-01-01" .input, [``employerObstacles], "sb-1992-589_2026-11-01", "norma/par_7a/odst_1/pism_a",
