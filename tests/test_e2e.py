@@ -52,14 +52,21 @@ REWORDED = {
 
 
 def expect_moved_lines(result):
-    """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova veta. Soubor i obsah dal
-    porovnavame, zmizela nebo zmenena puvodni veta proto zustane rozdilem."""
+    """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova citace i veta. Soubor i obsah dal
+    porovnavame, zmizela nebo zmenena puvodni citace ci veta proto zustane rozdilem."""
     for doc in snapshots.documents(result):
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
             if key in REWORDED:
                 entry["text"] = entry["text"].replace(*REWORDED[key])
-        _, catalogue = annual_evidence(doc["rok"])
+        citations, catalogue = annual_evidence(doc["rok"])
+        for rule, quotes in doc["pravidla"].items():
+            current = []
+            for ids, quote in citations:
+                if rule in ids and quote not in current:
+                    current.append(quote)
+            if preserves_history(quotes, current):
+                doc["pravidla"][rule] = current
         if "vety" not in doc:
             continue
         original = doc["vety"]
@@ -92,21 +99,13 @@ def differences(comparison):
 
 
 def expect_earlier_periods(result):
-    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024
-    a pozdeji pridanou citaci."""
+    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024."""
     expect_moved_lines(result)
     expect_employers(result)
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
-        if doc["rok"] == 2025:
-            # Pozdeji ucinna prechodna ustanoveni k roku 2025.
-            for name, source, index in (("deductions", "sb-2025-176_2026-01-01", 2),
-                                        ("filingReason", "sb-2025-360_2026-01-01", 0)):
-                key = "CzLaw.Zdp.Dpfo." + name
-                quote, = [q for ids, q in citations if key in ids and q["zneni"] == source]
-                rules[key].insert(index, quote)
-        else:
+        if doc["rok"] != 2025:
             # Evidence cerpani limitu benefitu a rozsireni platnosti vykladu derivatu.
             key = "CzLaw.Zdp.Mzdy.earnings"
             rules[key] = [q for ids, q in citations if key in ids]
@@ -116,12 +115,6 @@ def expect_earlier_periods(result):
                 for view in row.get("pouziteVyklady", []):
                     if view["otazka"] == "derivatives.grouping":
                         view["roky"][:0] = [2020, 2021, 2022, 2023, 2024]
-        # Povinnost podat priznani nove cituje dodatecne prohlaseni podle § 38k odst. 7.
-        key = "CzLaw.Zdp.Dpfo.filingReason"
-        if key in rules:
-            quotes = [q for ids, q in citations if key in ids]
-            index, = [i for i, q in enumerate(quotes) if "§ 38k odst. 7" in q["ustanoveni"]]
-            rules[key].insert(index, quotes[index])
         # Nova deklarace zachovava halere solidarniho zvyseni pred zapoctem.
         credit = "CzLaw.Zdp.Dpfo.beforeCredit"
         if "CzLaw.Zdp.Dpfo.computeCredited" in rules:
