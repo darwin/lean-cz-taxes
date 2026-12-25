@@ -8,7 +8,7 @@ structure Schedule where
   first : Rat
   later : Rat
   improved : Rat
-  deriving Inhabited
+  deriving Inhabited, DecidableEq
 
 /-- § 30 odst. 1, § 31 odst. 1 pism. a) a § 32 odst. 1. Ze stejnych radku
 sestavujeme i citace vsech tri tabulek. -/
@@ -29,7 +29,7 @@ def lateRate : Int := 40
 
 inductive Method where
   | linear | accelerated | extraordinaryFirst | extraordinary
-  deriving BEq
+  deriving DecidableEq
 
 structure Card where
   schedule : Schedule
@@ -52,6 +52,7 @@ structure Card where
   monthsBefore : Nat
   months : Nat
   short : Bool
+  deriving DecidableEq
 
 /-- § 26 odst. 2 a § 29 odst. 1 pism. a). Porizovaci cena zahrnuje vedlejsi
 naklady. U staveb neuplatnujeme hranici pro samostatne movite veci. -/
@@ -78,13 +79,8 @@ def annual (c : Card) (price left : Int) : Int :=
   | .extraordinaryFirst => ((price : Rat) * min c.months (12 - c.monthsBefore) / 12).ceil
   | .extraordinary =>
     let first := min c.months (12 - c.monthsBefore)
-    let second := min (c.months - first) (24 - c.monthsBefore - first)
+    let second := min c.months (24 - c.monthsBefore) - first
     ((percent earlyRate price * first + percent lateRate price * second) / 12).ceil
-
-/-- V prvnim roce rozhoduje o odpisu jen vysledna vstupni cena, ne kolik z ni tvori zhodnoceni. -/
-theorem annual_first_year (c : Card) (price left : Int) (hy : c.years = 0) (hi : c.improved = false) :
-    annual c price left = annual { c with improvement := 0 } price left := by
-  simp [annual, raised, hy, hi]
 
 /-- § 30 odst. 3: ani posledni zaokrouhleni nemuze prekrocit vstupni cenu. -/
 def bounded (left amount : Int) : Int := min (pos left) (pos amount)
@@ -104,17 +100,10 @@ def priceRatio (price : Int) : Rat := min 1 ((vehicleLimit : Rat) / price)
 Vstupni cena takoveho vozidla se podle § 30a odst. 3 nemeni, proto se nemeni ani pomer (`ratio_constant`).
 -- MODEL: [asset.vehicle-improvement] pomer po dalsim zhodnoceni tehoz vozidla podle odst. 5 vety druhe nepocitame. -/
 def allowedRatio (c : Card) (left : Int) : Rat :=
-  if !c.limitedVehicle || left ≤ 0 then 1 else
+  if !c.limitedVehicle then 1 else
     match c.improvedVehicle with
     | some price => priceRatio price
     | none => min 1 (max 0 ((vehicleLimit - c.allowedBefore) / left))
-
-/-- Pomer spocteny znovu ze zbyvajiciho limitu a zustatkove ceny vyjde stejne jako na zacatku. -/
-theorem ratio_constant (limit price depreciated : Rat) (h0 : 0 < price) (h1 : depreciated < price) :
-    (limit - depreciated * (limit / price)) / (price - depreciated) = limit / price := by
-  have h2 : price ≠ 0 := by grind
-  have h3 : price - depreciated ≠ 0 := by grind
-  grind
 
 /-- § 26 odst. 6 az 8, § 29 odst. 2 a 3, § 30e, § 30g a § 24 odst. 2 pism. b).
 -- MODEL: [asset.scope] koupe majetku pro zdanitelne prijmy, bez zvyseni prvniho odpisu.
@@ -134,19 +123,13 @@ def charge (c : Card) : Charge :=
   ⟨price, amount, amount * allowedRatio c left, rest, if c.sale && eligible c then rest else 0,
     (if c.improvement > 0 then 0 else c.years) + (if amount > 0 then 1 else 0)⟩
 
-/-- Libovolny sled rocnich odpisu vcetne preruseni, bez zvyseni ceny. -/
-def total (left : Int) : List Int → Int
-  | [] => 0
-  | a :: xs => bounded left a + total (left - bounded left a) xs
-
-theorem total_le_price (price : Int) (h : 0 ≤ price) (xs : List Int) : total price xs ≤ price := by
-  induction xs generalizing price with
-  | nil => exact h
-  | cons a xs ih =>
-    rw [total]
-    have h' : bounded price a ≤ price := by unfold bounded pos; omega
-    specialize ih (price - bounded price a) (by omega)
-    omega
+/-- Karta pro dalsi cele obdobi, kdyz majetek zustane v evidenci. Vedlejsi naklady a zhodnoceni uz jsou v cene. -/
+def following (c : Card) : Card :=
+  let r := charge c
+  { c with price := r.price, costs := 0, improvement := 0, depreciated := c.depreciated + r.amount,
+           years := r.nextYears, improved := raised c, allowedBefore := c.allowedBefore + r.allowed,
+           suspended := false, sale := false, short := false, opening := true,
+           monthsBefore := c.monthsBefore + c.months, months := 12 }
 
 attribute [law_rule] schedules threshold vehicleLimit earlyRate lateRate eligible raised annual bounded priceRatio
   allowedRatio charge

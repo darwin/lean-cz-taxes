@@ -4,10 +4,6 @@ import CzLaw.Dnv.Vypocet.Model
 
 namespace CzLaw.Dnv.Vypocet
 
-private theorem ceil_nonneg {x : Rat} (h : 0 ≤ x) : 0 ≤ x.ceil := by
-  have : (x : Rat) ≤ x.ceil := Rat.le_ceil
-  exact_mod_cast Rat.le_trans h this
-
 private theorem ceil_add {x y : Rat} : (x + y).ceil ≤ x.ceil + y.ceil := by
   rw [Rat.ceil_le_iff, Rat.intCast_add]
   have hx := Rat.le_ceil (x := x)

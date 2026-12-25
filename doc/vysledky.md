@@ -42,8 +42,12 @@ k předepsané dani podle § 38b. Které příjmy, odpočty a slevy zahrnuje, po
   dokazuje, že při platném výběru plátce je součet přidělených částek roven jednomu doplatku.
 - U [daně firmy](dppo.md) dává výpočet bez úprav a odpočtů stejnou daň jako samotná funkce `corporateTax` ([`unchanged`](../model/CzLaw/Zdp/Dppo/Model.lean)).
   [Věty o ztrátách](../model/CzLaw/Zdp/Dppo/Periods.lean) omezují součet uplatněných částek dostupným základem (`forward_bound`) a při zpětném uplatnění
-  dostupnou ztrátou (`backward_bound`). [`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean) omezuje součet odpisů vstupní cenou, pokud se cena v průběhu
-  odpisování nezvýší.
+  dostupnou ztrátou (`backward_bound`).
+- [Odpisy](dppo.md#majetek) věci nebo stavby pořízené za více než 80 000 Kč dosáhnou přesně její ceny v posledním roce doby
+  odpisování, ne dřív ani později. Platí to pro každou odpisovou skupinu a cenu, rovnoměrně
+  ([`linear_exact`](../model/CzLaw/Zdp/Odpisy/Theorems.lean)) i zrychleně (`accelerated_exact`). Z vozidla M1 s limitem se za
+  celou dobu uzná nižší z ceny a 2 000 000 Kč (`vehicle_limit`). Při vyřazení se do výdajů dostane celý
+  zbytek ceny (`sale_deducts_rest`).
 - U [tuzemské DPH](dph.md) se při stejné sazbě daň ze záloh a doplatku před zaokrouhlením
   sečte na daň z celé zakázky ([`tax_once`](../model/CzLaw/Dph/Tuzemsko/Model.lean)).
   Pokud zálohy nepřesáhnou celkový základ, po vyúčtování se součet základů rovná základu zakázky

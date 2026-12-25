@@ -22,7 +22,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 476 | Public theorems, 285 with parameters and 191 about concrete cases |
+| Theorems | 501 | Public theorems, 310 with parameters and 191 about concrete cases |
 | Rules | 802 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2962 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 597 | Synthetic inputs with a published result, including explained differences |
@@ -47,8 +47,11 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   [`one_kid_drops`](../model/CzLaw/Zdp/Dpfo/Cliffs.lean) gives the change in money after income tax for every extra
   crown up to the higher rate. The largest loss is CZK 113, at CZK 306,300, where the child bonus falls below CZK 100
   and disappears.
-- **Bounds.** Total depreciation of an asset that is not improved never exceeds its purchase price ([`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean)).
-  The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
+- **Whole schedules.** An asset bought for more than CZK 80,000 is written off to the last crown in the final year of
+  its statutory period, neither earlier nor later. This holds for every depreciation group and every price, both for
+  straight-line ([`linear_exact`](../model/CzLaw/Zdp/Odpisy/Theorems.lean)) and accelerated depreciation
+  (`accelerated_exact`).
+- **Bounds.** The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
 - **Deadlines.** For every day from 2020 to 2028, moving a deadline off a weekend or public holiday ends on a working
   day ([`last_day_is_working`](../model/CzLaw/DanovyRad/Deadlines/Theorems.lean)).
 - **Open legal questions.** Where the law allows several readings, [CzViews](../model/CzViews/README.md) computes them side by side. For two groups

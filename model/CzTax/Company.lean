@@ -93,9 +93,11 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
     ("id", toJson id), ("zatrideni", toJson code), ("zpusobile", toJson (eligible c)), ("doba", toJson schedule.years),
     ("vstupniCena", toJson r.price), ("odpis", toJson r.amount), ("uznanyOdpis", exactNumber r.allowed),
     ("zustatek", toJson r.residual), ("uznanyZustatek", toJson r.deductibleResidual),
-    ("dalsi", if sold.isSome then .null else Json.mkObj [
-      ("cena", toJson r.price), ("odepsano", toJson (prev + r.amount)), ("let", toJson r.nextYears),
-      ("uznano", exactNumber (prior + r.allowed)), ("zvysenaCena", toJson (raised c))])])
+    ("dalsi", if sold.isSome then .null else
+      let next := following c
+      Json.mkObj [
+        ("cena", toJson next.price), ("odepsano", toJson next.depreciated), ("let", toJson next.years),
+        ("uznano", exactNumber next.allowedBefore), ("zvysenaCena", toJson next.improved)])])
 
 def entry (t : Term) (a : InputObj) : Except String Entry := do
   let id ← requiredText a "id"

@@ -40,6 +40,12 @@ theorem pos_nonneg (x : Int) : 0 ≤ pos x := by
 theorem ceil_mono {a b : Rat} (h : a ≤ b) : a.ceil ≤ b.ceil :=
   Rat.ceil_le_iff.mpr (Rat.le_trans h Rat.le_ceil)
 
+theorem ceil_nonneg {x : Rat} (h : 0 ≤ x) : 0 ≤ x.ceil := by
+  exact_mod_cast Rat.le_trans h Rat.le_ceil
+
+theorem ceil_pos {x : Rat} (h : 0 < x) : 0 < x.ceil :=
+  Rat.intCast_lt_intCast.mp (Std.lt_of_lt_of_le h Rat.le_ceil)
+
 /-- Soucet `k` stejnych castek zaokrouhlenych nahoru neni mensi nez jejich soucet zaokrouhleny
 jednou. -/
 theorem ceil_nsmul_le (k : Nat) (x : Rat) : ((k : Rat) * x).ceil ≤ k * x.ceil := by
