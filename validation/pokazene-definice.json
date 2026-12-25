@@ -1,0 +1,18 @@
+{
+  "moduly": {
+    "CzLaw.Zdp.Odpisy": [
+      {
+        "deklarace": "CzLaw.Zdp.Odpisy.schedules",
+        "pred": "{ years := 3, first := 20, later := 40, improved := 33.3 }",
+        "po": "{ years := 3, first := 20, later := 40, improved := 33.4 }",
+        "duvod": "Sazba z tabulky v § 31 odst. 1. Třetinu ceny zákon zaokrouhluje, přesnou hodnotu ověří jen kontrola citací."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Odpisy.schedules",
+        "pred": "{ years := 30, first := 1.4, later := 3.4, improved := 3.4 }",
+        "po": "{ years := 30, first := 1.4, later := 3.4, improved := 3.3 }",
+        "duvod": "Sazba z tabulky v § 31 odst. 1. Třicetinu ceny zákon zaokrouhluje, přesnou hodnotu ověří jen kontrola citací."
+      }
+    ]
+  }
+}

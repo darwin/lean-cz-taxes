@@ -73,6 +73,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0059 | 2026-12-25 | [Souběžná kontrola a sestavení v CI](0059-2026-12-25-soubezna-kontrola.md) |
 | 0060 | 2026-12-25 | [Evidence necitovaných ustanovení](0060-2026-12-25-necitovana-ustanoveni.md) |
 | 0061 | 2026-12-25 | [Důkaz výpočtu varianty](0061-2026-12-25-dukaz-vypoctu.md) |
+| 0062 | 2026-12-25 | [Měření síly vět](0062-2026-12-25-sila-vet.md) |
 
 ## Kdy zapsat rozhodnutí
 

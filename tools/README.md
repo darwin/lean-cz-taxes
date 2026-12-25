@@ -38,6 +38,7 @@ Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardn
 | Kolik zaplatím za nemovitosti? | [Příkaz `berne nemovitosti`](scenario_property.py) předá pojmenované nemovitosti [modelu](../model/CzTax/Property.lean). Čtení řádků sdílí s DPH [scenario_ledgers.py](scenario_ledgers.py). |
 | Kdy budu platit a co je zatím odhad? | [Kalendář plateb](payment_calendar.py) pro DPFO i [DPPO](../doc/dppo.md) a [porovnání odhadu s vyhlášeným rokem](estimate.py) |
 | Co by změnil návrh zákona? | [proposals.py](proposals.py) předá upravené hodnoty do dočasného prostředí [Proposal.lean](Proposal.lean). Stejnou cestu používá [mutate_constants.py](mutate_constants.py) ke zkoušce, které změny zachytí vnější případy. |
+| Odmítnou věty chybu ve výpočtu? | [mutate_rules.py](mutate_rules.py) mění pravidla po jednom místě a v [Mutants.lean](Mutants.lean) k nim hledá protipříklady vět. |
 
 ## Odkud pocházejí citace a kontrolní hodnoty
 

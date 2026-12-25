@@ -557,6 +557,31 @@ Všech 468 změněných výpočtů se podařilo sestavit. Změnu základní sazb
 111 případů, změnu na 14 % 109 případů. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 47 případů,
 snížení na 2,3 jich zachytilo 46.
 
+### Které chyby odmítnou věty
+
+Věta může platit i o chybném výpočtu. Tvrzení „odpisy nepřekročí cenu“ splní i funkce, která vrací vždy nulu.
+Jak silné věty o některém tématu jsou, změří samostatně spouštěný nástroj:
+
+```bash
+python3 -BEs tools/mutate_rules.py CzLaw.Zdp.Odpisy
+```
+
+V každém pravidle tématu změní po jednom místě ostrost porovnání, větev podmínky, minimum a maximum, plus a minus, směr
+zaokrouhlení, číslo o jedničku, ořez záporné hodnoty nebo celý výsledek. Ke každé změně pak hledá na vzorcích
+protipříklad k větám, jejichž výrok na pravidle stojí. Změny vznikají jen v paměti Leanu. Samotné číselné konstanty
+nástroj vynechává, jejich hodnotu ověří kontrola citací.
+
+- **Odmítla věta.** Existuje vstup, pro který s pokaženým pravidlem neplatí. S takovou chybou by se model nesestavil.
+- **Projde všemi větami.** Původní důkazy platí i s pokaženým pravidlem, nebo o něm žádná věta nemluví.
+- **Protipříklad se nenašel, důkaz by ale potřeboval změnit.** Věta může dál platit. Než ji zesílíte, zkuste víc vzorků
+  volbou `--vzorku`.
+- **Na vzorcích dává stejný výsledek.** Změna se nejspíš nemůže projevit. Často ukazuje na zbytečnou podmínku.
+
+Přeživší změna není chyba modelu, jen místo, které zatím hlídají testy a vnější případy, ne důkaz. U hotových témat
+smějí přežít jen změny s důvodem v [evidenci](../validation/pokazene-definice.json). Ověří to `just check-theorems`, do
+`just check` tato kontrola nepatří. Volba `--deklarace <jméno>` omezí běh na vybraná pravidla a `--json` vypíše všechny
+změny. Důvody postupu uvádí [rozhodnutí 0062](rozhodnuti/0062-2026-12-25-sila-vet.md).
+
 ## Haléře v přehledu za rok 2025
 
 Formuláře v PDF od [VZP](https://www.vzp.cz/formulare/prehled-osvc-2025.pdf), [OZP](https://www.ozp.cz/web/files/formulare/OSVC_2025_OZP_web.pdf) a [VoZP](https://www.vozp.cz/assets/prehled-osvc-za-rok-2025-%28elektronicky-pdf-formular-pro-vyplneni-na-pc%29.pdf) daly na vstupech

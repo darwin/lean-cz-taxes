@@ -65,6 +65,10 @@ check-fast: rumdl build
     python3 -BEs tests/test_environment.py
     python3 -BEs tests/test_aliases.py
 
+# overi, ze vety u hotovych temat odmitnou pokazena pravidla
+check-theorems *args: build
+    python3 -BEs tools/mutate_rules.py --over "$@"
+
 # zmeri samostatne behy CLI nad prilozenymi scenari
 bench: build
     python3 -BEs tools/benchmark.py
