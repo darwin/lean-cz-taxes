@@ -236,7 +236,7 @@ def parseHeldCrypto (p : Params) (o : InputObj) (short : Transfers) : Except Str
   if let some total := short.annualTotal then
     let longHeld := total - short.proceeds
     if longHeld < group.heldProceeds then
-      throw s!"{o.path}.kryptoUhrn je menší než úhrn zadaných převodu"
+      throw s!"{o.path}.kryptoUhrn je menší než úhrn zadaných převodů"
     -- V roce 2025 se strop sdili i s cennymi papiry.
     if group.heldProceeds < longHeld && (p.period.year ≤ 2025 || cryptoTaxableShare longHeld > 0) then
       throw s!"{o.path}.kryptoCasovyTest musí zachytit dlouhodobé převody zahrnuté v kryptoUhrn včetně nákladů"
@@ -299,7 +299,7 @@ def parseInterest (p : Params) (d : InputObj) : Except String Deductions := do
   let household ← if (d.fields.get? key).isSome then do
     let m ← monthsPaid d key
     if m < max recentMonths legacyMonths then
-      throw s!"{d.path}.{key} je menší než počet měsíců jednoho z režimu"
+      throw s!"{d.path}.{key} je menší než počet měsíců jednoho z režimů"
     if recentMonths + legacyMonths < m then
       throw s!"{d.path}.{key} je větší než součet měsíců obou režimů"
     pure (some m)
