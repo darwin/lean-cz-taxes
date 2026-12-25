@@ -302,6 +302,8 @@ def quotes : List Quote := [
     "příjmy podle § 6 odst. 4"⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``liabilityWithSurcharge], "sb-1992-586_2027-01-01", "norma/cast_3/par_38a/odst_1",
     "Za poslední známou daňovou povinnost se pro stanovení periodicity a výše záloh v zálohovém období považuje rovněž částka, kterou si poplatník sám vypočetl a uvedl v daňovém (dodatečném) přiznání"⟩,
+  ⟨.effectiveFrom "2027-01-01" .rule, [``surchargeTotal], "sb-1992-586_2027-01-01", "norma/cast_1/par_7a/odst_7",
+    "Paušální daň vypočtená podle odstavce 6 písm. b) se zvýší o součin počtu kalendářních měsíců zdaňovacího období, ve kterých byl poplatník přihlášen k přirážce, a přirážky"⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``surchargeTotal, ``withSurcharge, ``liabilityWithSurcharge], "sb-1992-586_2027-01-01", "norma/cast_1/par_16ab/odst_4",
     "se zvýší o součin počtu kalendářních měsíců zdaňovacího období, ve kterých byl poplatník přihlášen k přirážce, a přirážky"⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``withSurcharge, ``liabilityWithSurcharge], "sb-1992-586_2027-01-01", "norma/cast_1/par_16ab/odst_5",

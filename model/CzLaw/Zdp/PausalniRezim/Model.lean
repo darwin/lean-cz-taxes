@@ -145,7 +145,8 @@ def surchargeIncomeLimit : Int := 1000000
 /-- § 38lk odst. 8 ve zneni od ledna 2027: mesicni prirazka EET OFF. -/
 def surchargeAmount : Int := 1400
 
-/-- § 16ab odst. 4 a § 38lk odst. 7 pism. a): prirazka za kalendarni mesice prihlaseni. -/
+/-- § 7a odst. 7, § 16ab odst. 4 a § 38lk odst. 7 pism. a): prirazka za kalendarni mesice prihlaseni.
+Pausalni dan zvysi i tehdy, kdyz ji po oznameni urcuje jine nez prvni pasmo. -/
 -- MODEL: [flat-surcharge.registration] prihlaseni k prirazce po vsechny mesice rezimu prebira model ze vstupu, podminky § 2b neoveruje.
 def surchargeTotal (months : Nat) : Int := (min months 12 : Nat) * surchargeAmount
 
@@ -271,7 +272,6 @@ structure Result where
   settlement : Option Int
   deriving Repr
 
--- MODEL: [flat-surcharge.band] prirazku pricitame k pausalni dani i tehdy, kdyz ji urcuje jine nez prvni pasmo (§ 16ab odst. 4).
 def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified : Option Band := none)
     (surcharge : Bool := false) : Result :=
   let extra := if surcharge then surchargeTotal months else 0

@@ -993,9 +993,8 @@ Vstupy · [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Z
   roku 2027, kdy už nejsou zdaněny srážkou (`annual.filing-separate`, [otázka 14](otazky.md#14-příjmy-podle--6-odst-4-a-povinnost-podat-přiznání-od-roku-2027--38g)).
 - Přirážku podle § 2b přebírá model ze vstupu jako přihlášení po všechny měsíce režimu. Podmínky přihlášení (příjmy
   předchozího roku do 1 000 000 Kč, včasné oznámení), přihlášení během roku ani odhlášení neposuzuje
-  (`flat-surcharge.registration`). Roční varianta vyžaduje zvolené první pásmo. Určí-li paušální daň jiné pásmo než
-  první, model k ní přirážku přičte také (`flat-surcharge.band`). Při nesplnění § 7a zvýší přirážka běžně vypočtenou daň
-  a nejdřív sníží daňový bonus (§ 16ab odst. 4 až 6), minimální daň podle § 38b se znovu neposuzuje
+  (`flat-surcharge.registration`). Roční varianta vyžaduje zvolené první pásmo. Při nesplnění § 7a zvýší přirážka běžně
+  vypočtenou daň a nejdřív sníží daňový bonus (§ 16ab odst. 4 až 6), minimální daň podle § 38b se znovu neposuzuje
   (`flat-surcharge.minimum`).
 - Slevy zavedené od roku 2027, tedy na studenta, za umístění dítěte a na evidenci tržeb (§ 35ba odst. 1 písm. f) až h),
   § 35bc až § 35be), model nepočítá v ročním výpočtu ani v měsíčních zálohách.
