@@ -87,6 +87,60 @@ theorem ordinaryLevy_mono (r : Int) (x : Personal) {z z' : Int} (h : z ≤ z') :
   have hs := SocialniPojistne.Osvc.premiumFor_mono p2026 .main 12 hz
   omega
 
+private theorem netAt_step (r c : Int) {a b : Int} (h : a ≤ b) (_ : 0 ≤ a) (_ : 0 ≤ c) :
+    netAt r b c - netAt r a c ≤ (b - a) + 200 := by
+  simp only [netAt, assessedTax, show ¬ p2026.period.year < 2023 by decide, Bool.false_eq_true, ite_false, unassessedTaxLimit, bonusMin]
+  grind
+
+/-- Vsechny odvody hlavni zivnosti rostou se ziskem nejvys o 45,81 Kc na stokorunu, k tomu skoky do 226,10 Kc:
+dan do 200 Kc se podle § 38b nepredepise a zaklady i pojistne se zaokrouhluji. Plati pro jakekoli slevy a deti. -/
+theorem ordinaryLevy_step (r : Int) (x : Personal) {z z' : Int} (h : z ≤ z') (h0 : 0 ≤ z) :
+    ordinaryLevy r z' x - ordinaryLevy r z x ≤ (4581 * (z' - z) + 2261000) / 10000 := by
+  rw [ordinaryLevy_eq, ordinaryLevy_eq]
+  have hz := Rat.intCast_le_intCast.mpr h
+  have ht := tax16_marginal p2026 (roundDown100_mono (show pos z ≤ pos z' by unfold pos; omega))
+  have hm := tax16_mono p2026 (roundDown100_mono (show pos z ≤ pos z' by unfold pos; omega))
+  have hd := netAt_step r (childBenefit x) (show pos (tax16 p2026 (roundDown100 (pos z)) - credits35ba x) ≤
+      pos (tax16 p2026 (roundDown100 (pos z')) - credits35ba x) by unfold pos at *; omega) (pos_nonneg _) (childBenefit_nonneg x)
+  have hh : ZdravotniPojistne.Osvc.premiumFor p2026 12 z' - ZdravotniPojistne.Osvc.premiumFor p2026 12 z ≤ (675 * (z' - z) + 9999) / 10000 := by
+    refine Int.le_trans (ZdravotniPojistne.Osvc.premiumFor_marginal p2026 12 hz) ?_
+    apply Rat.ceil_le_iff.mpr
+    have := Rat.intCast_le_intCast.mpr (show 675 * (z' - z) ≤ 10000 * ((675 * (z' - z) + 9999) / 10000) by omega)
+    simp only [Rat.intCast_mul] at this
+    simp only [percent, ZdravotniPojistne.Osvc.ratePct, ZdravotniPojistne.Osvc.assessmentBase, ZdravotniPojistne.Osvc.baseSharePct]
+    simp only [Rat.intCast_sub] at this ⊢
+    grind
+  have hs : SocialniPojistne.Osvc.premiumFor p2026 .main 12 z' - SocialniPojistne.Osvc.premiumFor p2026 .main 12 z ≤
+      (292 * ((55 * (z' - z) + 99) / 100) + 999) / 1000 := by
+    refine Int.le_trans (SocialniPojistne.Osvc.premiumFor_marginal hz (SocialniPojistne.Osvc.participates_main p2026 12 z)) ?_
+    have base : (SocialniPojistne.Osvc.assessmentBase p2026 ((z' : Rat) - z)).ceil ≤ (55 * (z' - z) + 99) / 100 := by
+      apply Rat.ceil_le_iff.mpr
+      have := Rat.intCast_le_intCast.mpr (show 55 * (z' - z) ≤ 100 * ((55 * (z' - z) + 99) / 100) by omega)
+      simp only [Rat.intCast_mul] at this
+      simp only [SocialniPojistne.Osvc.assessmentBase, percent, SocialniPojistne.Osvc.baseSharePct, show p2026.wageYear = .y2026 by rfl]
+      simp only [Rat.intCast_sub] at this ⊢
+      grind
+    generalize (SocialniPojistne.Osvc.assessmentBase p2026 ((z' : Rat) - z)).ceil = k at base ⊢
+    generalize (55 * (z' - z) + 99) / 100 = q at base ⊢
+    apply Rat.ceil_le_iff.mpr
+    have := Rat.intCast_le_intCast.mpr (show 292 * k ≤ 1000 * ((292 * q + 999) / 1000) by omega)
+    simp only [Rat.intCast_mul] at this
+    simp only [percent, SocialniPojistne.Osvc.ratePct]
+    grind
+  unfold roundDown100 pos at *
+  omega
+
+/-- Zisk vyssi aspon o 418 Kc nikdy nenecha hlavni zivnosti mene penez, at ma jakekoli slevy a deti. -/
+theorem more_profit_pays (r : Int) (x : Personal) {z z' : Int} (h0 : 0 ≤ z) (h : z + 418 ≤ z') :
+    z - ordinaryLevy r z x ≤ z' - ordinaryLevy r z' x := by
+  have := ordinaryLevy_step r x (show z ≤ z' by omega) h0
+  omega
+
+/-- Mensi zvyseni se vyplatit nemusi. Koruna navic zvedne dan z nuly na 210 Kc a ani dalsich 238 Kc to nevyrovna. -/
+theorem small_profit_loses :
+    let kept (z : Int) := z - ordinaryLevy 1000000 z {}
+    kept 207000 = kept 206999 - 209 ∧ kept 207238 = kept 206999 - 1 ∧ kept 207239 = kept 206999 := by decide +kernel
+
 /-- Srovnavaci castka za cely rok 2026 pri naroku na dane pasmo. -/
 def bandCost (b : Band) (paid : Bool) : Int :=
   if paid then advancesTotal p2026 b 12 else annualAmount p2026 b 12

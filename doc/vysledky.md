@@ -77,6 +77,13 @@ Modul [`model/CzLaw/Zdp/Dpfo/Theorems.lean`](../model/CzLaw/Zdp/Dpfo/Theorems.le
   o víc než 121 Kč. Dokud mzda nepřesáhne hranici vyšší sazby, je to nejvýše 113 Kč (`parent_more_pays`). Platí to
   pro jakékoli děti a slevy podle § 35ba. Obě meze opravdu nastanou.
 
+Podnikateli s celoroční hlavní činností a skutečnými výdaji v roce 2026 nezbude méně peněz nikdy, když zisk stoupne
+aspoň o 418 Kč ([`more_profit_pays`](../model/CzLaw/Zdp/PausalniRezim/BreakEven.lean)). Platí to pro jakékoli slevy a
+děti. Menší zvýšení může být ztrátové. Se základní slevou zbude ze zisku 207 000 Kč o 209 Kč méně než z 206 999 Kč,
+protože [daň do 200 Kč](nastroje.md#rezervy-do-zákonných-hranic) se neplatí. Ztrátu vyrovná až zisk 207 239 Kč.
+U vedlejší činnosti mez neplatí, [vznik účasti](#důchodové-pojistné-osvč-za-roky-2020-až-2027) na důchodovém pojištění
+zvedne odvody víc.
+
 U zaměstnance s jedním dítětem, základní slevou a sraženou zálohou známe pro rok 2026
 [všechny poklesy](../model/CzLaw/Zdp/Dpfo/Cliffs.lean) až po hranici vyšší sazby (`one_kid_drops`). Tok může klesnout
 jen korunou, která doplní celou stovku.
