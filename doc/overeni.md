@@ -582,6 +582,14 @@ smějí přežít jen změny s důvodem v [evidenci](../validation/pokazene-defi
 `just check` tato kontrola nepatří. Volba `--deklarace <jméno>` omezí běh na vybraná pravidla a `--json` vypíše všechny
 změny. Důvody postupu uvádí [rozhodnutí 0062](rozhodnuti/0062-2026-12-25-sila-vet.md).
 
+S volbou `--pripady` nástroj každou změnu, kterou věty neodmítly, pustí ještě přes vnější případy:
+
+```bash
+python3 -BEs tools/mutate_rules.py CzLaw.ZdravotniPojistne --pripady
+```
+
+Změna, kterou nezachytí věta ani případ, ukazuje na podmínku nebo hranici, ke které má smysl hledat úřední příklad.
+
 ### Druhé čtení zákona
 
 Doslovná citace ani věta nezaručí, že jsme ustanovení pochopili správně. U vybraných pravidel proto nechá samostatně

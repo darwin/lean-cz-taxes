@@ -1,127 +1,61 @@
-import Main
 import RuleChanges
 
-/-! Prepocet s upravenymi ciselnymi pravidly v docasnem prostredi Leanu. Zmeny jsou data. Z vyhlaseneho
-modelu se znovu sestavi pouze vypocetni definice zavisejici na zmenenych ciselnych pravidlech. Prepocitat lze
-profily poplatniku (dopad navrhu) nebo vnejsi pripady vsech prikazu (ktere castky pripady hlidaji). -/
+/-! Prepocet se zmenenymi pravidly v docasnem prostredi Leanu. Zmeny jsou data: nova hodnota ciselneho pravidla, nebo
+poradi zmeny jednoho mista ve vypoctu. Prepocitat lze profily poplatniku (dopad navrhu) nebo vnejsi pripady vsech prikazu
+(ktera pravidla pripady hlidaji). -/
 
 namespace Proposal
 
-open Lean Meta Elab Term CzTax
+open Lean Meta RuleChanges
 
-def evaluateProfiles (data : Json) : Except String Json := do
-  let (p, variants, _) ← parseVariants data
-  let profiles ← variants.mapM fun v => do
-    let r ← v.assess p
-    return Json.mkObj [("nazev", toJson v.name), ("castky", r.amounts), ("platby", r.paymentAmounts p)]
-  return toJson profiles
+def setting (var : String) : MetaM Json := do
+  let some path ← IO.getEnv var | throwError "chybi {var}"
+  ofExcept (Json.parse (← IO.FS.readFile path))
 
-/-- Vystup jednoho vnejsiho pripadu: radky rocni tabulky, nebo vystup prikazu sro, terminy, dph, nemovitosti a pausalni-zaloha. -/
-def evaluateCase (case : Json) : Except String Json := do
-  let command ← case.getObjValAs? String "prikaz"
-  let input ← case.getObjVal? "vstup"
-  match command with
-  | "dpfo" =>
-    let (p, variants, _) ← parseVariants input
-    let columns ← variants.mapM fun v => do
-      let r ← v.assess p
-      return r.rowsJson p
-    return toJson columns
-  | "propojene" => return toJson (← Linked.command input)
-  | "sro" => return toJson (← companyBatch input)
-  | "terminy" => return toJson (← deadlinesCommand input)
-  | "dph" => return toJson (← vatCommand input)
-  | "nemovitosti" => return toJson (← Property.command input)
-  | "pausalni-zaloha" =>
-    match ← fromJson? (α := List String) input with
-    | year :: band :: rest => return toJson (← advanceCommand year band rest)
-    | _ => throw "pausalni zaloha potrebuje rok a pasmo"
-  | other => throw s!"neznamy prikaz {other}"
-
-/-- Chyba jednoho pripadu nezastavi ostatni: zmenena castka muze nektery vstup znepristupnit. -/
-def evaluateCases (data : Json) : Except String Json := do
-  let cases ← data.getArr?
-  return toJson (cases.toList.map fun case => match evaluateCase case with
-    | .ok output => Json.mkObj [("vystup", output)]
-    | .error e => Json.mkObj [("chyba", toJson e)])
-
-/-- Krok, ktery se nepodarilo sestavit, vrati duvod misto vysledku. -/
-def failed (reason : String) (_ : Json) : Except String Json := .error reason
-
-abbrev Replacements := Std.HashMap Name Name
-
-/-- Jadrem zkontrolovana kopie zavisle definice. Sdilene nezmenene vypocty pouziji puvodni jmena. -/
-partial def rebuild (space n : Name) : StateRefT Replacements TermElabM Name := do
-  if let some previous := (← get)[n]? then return previous
+/-- Vypocet, ve kterem vsechna pravidla kroku plati zmenena. -/
+unsafe def changed (space target : Name) (year : Nat) (step : List Json) : MetaM (Json → Except String Json) := do
   let env ← getEnv
-  let mod := (env.getModuleIdxFor? n).map fun idx => env.header.moduleNames[idx.toNat]!
-  unless mod.isNone || mod == some `Main || mod.any (`CzTax).isPrefixOf
-      || mod.any (`CzLaw).isPrefixOf || mod.any (`CzFixes).isPrefixOf || mod.any (`CzViews).isPrefixOf do return n
-  let some (.defnInfo d) := env.find? n | return n
-  modify (·.insert n n)
-  for dep in d.value.getUsedConstants do
-    let _ ← rebuild space dep
-  let mapping ← get
-  let value := d.value.replace fun e => do
-    let .const c u := e | none
-    let dest ← mapping[c]?
-    guard (c != dest)
-    return .const dest u
-  if value == d.value then return n
-  let name := space ++ n
-  addAndCompile (.defnDecl { d with name, value, all := [name] }) false
-  -- Prekladac chybu jen zaznamena. Bez prelozene kopie by zbytek kroku nesel spustit.
-  unless (Lean.IR.findEnvDecl (← getEnv) name).isSome do throwError "Kopii {n} nelze prelozit"
-  modify (·.insert n name)
-  return name
-
-private def setting (var : String) : IO Json := do
-  let some path ← IO.getEnv var | throw (IO.userError s!"chybi {var}")
-  let result ← readJsonFile path
-  IO.ofExcept result
-
-elab "proposal_steps%" : term => do
-  let config ← setting "CZLAW_PROPOSAL"
-  let year ← IO.ofExcept (config.getObjValAs? Nat "rok")
-  let steps ← IO.ofExcept (config.getObjValAs? (List (List Json)) "kroky")
-  let target := match config.getObjValAs? String "vypocet" with
-    | .ok "pripady" => ``evaluateCases
-    | _ => ``evaluateProfiles
-  let mut terms := []
-  for (step, index) in steps.zipIdx do
-    let space := Name.num `Proposal.Policy index
-    let build : TermElabM Expr := do
-      let mut mapping : Replacements := {}
-      for entry in step do
-        let n := (← IO.ofExcept (entry.getObjValAs? String "deklarace")).toName
-        let env ← getEnv
-        unless CzLaw.lawRule.hasTag env n do throwError "Nezname pravidlo {n}"
-        let .defnInfo d ← getConstInfo n | throwError "Chybi definice {n}"
-        let num ← IO.ofExcept (entry.getObjValAs? Int "citatel")
-        let den ← IO.ofExcept (entry.getObjValAs? Nat "jmenovatel")
+  let mut names : Names := {}
+  for entry in step do
+    let n := (← ofExcept (entry.getObjValAs? String "deklarace")).toName
+    unless CzLaw.lawRule.hasTag env n do throwError "Nezname pravidlo {n}"
+    let .defnInfo d ← getConstInfo n | throwError "Chybi definice {n}"
+    let value ← match entry.getObjValAs? Nat "zmena" with
+      | .ok index =>
+        let some change := (← ruleChanges n d)[index]? | throwError "Pravidlo {n} nema zmenu {index}"
+        pure change.value
+      | .error _ =>
         -- Krok muze menit hodnotu jineho roku nez ostatni kroky.
-        let entryYear := (entry.getObjValAs? Nat "rok").toOption.getD year
-        let value ← RuleChanges.replaceValue n entryYear d.type num den
-        let name := space ++ n
-        addAndCompile (.defnDecl { d with name, value, all := [name] }) false
-        mapping := mapping.insert n name
-      let (entry, _) ← (rebuild space target).run mapping
-      return Lean.mkConst entry
-    -- Pri prepoctu pripadu se krok, ktery nejde sestavit, jen zaznamena. Dopad navrhu musi sestavit vsechny.
-    let term ← if target == ``evaluateCases then
-        (try build catch e => do pure (mkApp (mkConst ``failed) (toExpr (← e.toMessageData.toString))))
-      else build
-    terms := term :: terms
-  mkListLit (← inferType (mkConst ``evaluateProfiles)) terms.reverse
+        replaceValue n ((entry.getObjValAs? Nat "rok").toOption.getD year) d.type
+          (← ofExcept (entry.getObjValAs? Int "citatel")) (← ofExcept (entry.getObjValAs? Nat "jmenovatel"))
+    names := names.insert n (← addChanged space n d value)
+  let ((), copies) ← (runCopy space target : StateRefT Names MetaM Unit).run names
+  evalConst _ (copies.getD target target)
 
-def steps : List (Json → Except String Json) := proposal_steps%
-
-#eval show IO Unit from do
-  let profiles ← setting "CZLAW_SCENARIOS"
+unsafe def main : MetaM Unit := do
+  let config ← setting "CZLAW_PROPOSAL"
+  let inputs ← setting "CZLAW_SCENARIOS"
+  let year ← ofExcept (config.getObjValAs? Nat "rok")
+  let target := if (config.getObjValAs? String "vypocet").toOption == some "pripady" then ``evaluateCases else ``evaluateProfiles
+  -- Krok, ktery nejde sestavit, se pri prepoctu pripadu jen zaznamena. Dopad navrhu musi sestavit vsechny.
   let keepFailed := (← IO.getEnv "CZLAW_KEEP_FAILED").isSome
-  let results ← steps.mapM fun step => match step profiles with
-    | .ok result => pure result
-    | .error e => if keepFailed then pure (Json.mkObj [("nesestaveno", toJson e)]) else throw (IO.userError e)
+  let env ← getEnv
+  let mut results := #[]
+  for (step, index) in (← ofExcept (config.getObjValAs? (List (List Json)) "kroky")).zipIdx do
+    setEnv env
+    let result ← try pure ((← changed (.num `Zmena index) target year step) inputs)
+      catch e => pure (.error (← message e))
+    match result with
+    | .ok output => results := results.push output
+    | .error e =>
+      unless keepFailed do throwError e
+      results := results.push (Json.mkObj [("nesestaveno", toJson e)])
   IO.println (toJson results).compress
+
+-- Soubezna kontrola by chybu jadra ohlasila az po skonceni, misto aby krok oznacila za nesestaveny.
+set_option Elab.async false in
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+run_meta main
 
 end Proposal

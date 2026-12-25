@@ -1,4 +1,5 @@
 import CzTax.Proofs
+import RuleChanges.Recalculation
 
 /-! Spolecny zaklad nastroju, ktere zkouseji model se zmenenym pravidlem: zmena hodnoty nebo jednoho mista ve vypoctu,
 kopie zavislych definic, prehrani dukazu v jadre a zkouska vyroku vet na vzorcich. Model na disku se nemeni, kopie vznikaji
@@ -78,7 +79,7 @@ def search (samples : Nat) (test : Gen (Option Bool)) : Nat × Bool := Id.run do
 /-- Deklarace nekterych knihoven modelu, ne Leanu. -/
 def ours (env : Environment) (n : Name) : Bool :=
   match env.getModuleIdxFor? n with
-  | some i => CzTax.Proofs.libraries.any (·.isPrefixOf env.header.moduleNames[i.toNat]!)
+  | some i => (`RuleChanges.Recalculation :: CzTax.Proofs.libraries).any (·.isPrefixOf env.header.moduleNames[i.toNat]!)
   | none => false
 
 structure Context where
@@ -321,6 +322,20 @@ def runnable (n : Name) (d : DefinitionVal) : MetaM Expr := do
   forallTelescope (← getConstInfo eq).type fun xs t => do
     let some (_, _, rhs) := t.eq? | return d.value
     mkLambdaFVars xs rhs
+
+/-- Vsechny zmeny pravidla v pevnem poradi. Rekurzivni pravidlo menime v rozvinovaci rovnici, v ulozenem tele vypocet
+prekryva rekurzor. -/
+def ruleChanges (n : Name) (d : DefinitionVal) : MetaM (List Change) :=
+  return (← constantResult d.type) ++ (← changes (← runnable n d))
+
+/-- Zmenene pravidlo pod jmenem v prostoru `space`. Zmenu rekurze lze jen spustit, dukazy nad ni jadro neprehraje. -/
+def addChanged (space n : Name) (d : DefinitionVal) (value : Expr) : MetaM Name := do
+  let name := space ++ n
+  if value.getUsedConstants.contains n then
+    let value := rename (({} : Names).insert n name) value
+    addAndCompile (.mutualDefnDecl [{ d with name, value, all := [name], safety := .unsafe, hints := .opaque }])
+  else addAndCompile (.defnDecl { d with name, value, all := [name] })
+  return name
 
 /-- Spustitelna kopie vsech definic zavislych na zmenene. -/
 partial def runCopy (space n : Name) : StateRefT Names MetaM Unit := do

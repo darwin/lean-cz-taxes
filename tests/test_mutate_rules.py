@@ -32,6 +32,24 @@ class MutateRulesTests(unittest.TestCase):
         strict = next(c for c in changes if c["pred"] == "due.last.toEpochDay.val < filed.last.toEpochDay.val")
         self.assertEqual((strict["nejasne"], len(strict["prosly"])), ([], 3))
 
+    def test_recursion(self):
+        """Rekurzivni pravidlo se meni v rozvinovaci rovnici. V ulozenem tele by zadna zmena nebyla videt."""
+        changes, _ = tool.measure(["CzLaw.Zdp.Dppo"], ["backward"], parallel=2)
+        self.assertGreater(len(changes), 10)
+        self.assertEqual({c["stav"] for c in changes}, {"odmitnuta"})
+
+    def test_external_cases(self):
+        """Lhutu bez povinnosti podat priznani hlida priklad pojistovny, vyjimku pro rok 2021 zadny pripad."""
+        changes, _ = tool.measure(["CzLaw.ZdravotniPojistne.Osvc"], ["reportDeadline"], parallel=2)
+        ends = lambda text: text.rsplit(".", 1)[-1]
+        guarded, exception = (next(c for c in changes if (ends(c["pred"]), ends(c["po"])) == pair) for pair in (
+            ("toInt 4 8", "toInt 4 9"), ("monthDay 2021 8 2", "monthDay 2021 8 3")))
+        equal = dict(exception, stav="beze zmeny")
+        tool.add_cases([guarded, exception, equal], parallel=1)
+        self.assertTrue(guarded["pripady"][0].startswith("zp-prehled-a-zalohy.json: "))
+        self.assertEqual(exception["pripady"], [])
+        self.assertNotIn("pripady", equal)
+
     def test_unknown_selection(self):
         with self.assertRaisesRegex(ValueError, "žádné pravidlo"):
             tool.measure([MODULE], ["nic"], parallel=1)

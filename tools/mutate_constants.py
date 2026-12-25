@@ -55,12 +55,10 @@ def case_requests():
     return requests, context
 
 
-def run_steps(steps, requests, folder, index):
+def run_steps(steps, folder, index):
     """Prepocte pripady pro davku zmen v jednom behu Leanu. Vrati vysledek kazdeho kroku."""
     policy, scenarios = Path(folder) / f"kroky-{index}.json", Path(folder) / "pripady.json"
-    kroky = [[] if step is None else [{"deklarace": step[0], "citatel": step[3].numerator, "jmenovatel": step[3].denominator,
-                                       **({"rok": step[1]} if step[1] is not None else {})}] for step in steps]
-    policy.write_text(json.dumps({"rok": 0, "vypocet": "pripady", "kroky": kroky}), encoding="utf-8")
+    policy.write_text(json.dumps({"rok": 0, "vypocet": "pripady", "kroky": steps}), encoding="utf-8")
     return run_proposal(policy, scenarios, keep_failed=True)
 
 
@@ -80,6 +78,38 @@ def values_of(result, context):
         return "chyba: " + str(error)
 
 
+def caught(steps, batch=12, parallel=None):
+    """Pro kazdou zmenu pravidla pripady, kterym se zmeni nektera porovnavana hodnota, nebo duvod, proc ji nelze sestavit."""
+    requests, context = case_requests()
+    build_changed_model()
+    # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem berne-model.
+    batches = [[[], *([step] for step in steps[i:i + batch])] for i in range(0, len(steps), batch)]
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / "pripady.json").write_text(money_json(requests), encoding="utf-8")
+        with ThreadPoolExecutor(max_workers=max(1, parallel or os.cpu_count() or 2)) as pool:
+            outputs = list(pool.map(lambda job: run_steps(job[1], folder, job[0]), enumerate(batches)))
+    report = []
+    for results in outputs:
+        baseline = []
+        for result, item in zip(results[0], context):
+            values = values_of(result, item)
+            if isinstance(values, str):
+                raise ValueError(f"{item[0]}: {item[4]['nazev']}: {values}")
+            compare(item[1], item[2], item[3], item[4], values[1])
+            baseline.append(values[0])
+        for result in results[1:]:
+            if isinstance(result, dict):
+                report.append(result)
+                continue
+            found = []
+            for before, after, item in zip(baseline, result, context):
+                values = values_of(after, item)
+                if isinstance(values, str) or values[0] != before:
+                    found.append(f"{item[0]}: {item[4]['nazev']}")
+            report.append({"zachytily": found})
+    return report
+
+
 def shown(value):
     return str(float(value)) if value.denominator != 1 else str(value.numerator)
 
@@ -95,36 +125,10 @@ def main():
     steps = mutations(legal["values"], args.deklarace)
     if not steps:
         raise ValueError("Výběru neodpovídá žádná číselná deklarace")
-    requests, context = case_requests()
-    build_changed_model()
-    # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem berne-model.
-    batches = [[None] + steps[i:i + args.davka] for i in range(0, len(steps), args.davka)]
-    with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "pripady.json").write_text(money_json(requests), encoding="utf-8")
-        with ThreadPoolExecutor(max_workers=max(1, args.soubezne)) as pool:
-            outputs = list(pool.map(lambda job: run_steps(job[1], requests, folder, job[0]), enumerate(batches)))
-    report = []
-    for batch, results in zip(batches, outputs):
-        baseline = []
-        for result, item in zip(results[0], context):
-            values = values_of(result, item)
-            if isinstance(values, str):
-                raise ValueError(f"{item[0]}: {item[4]['nazev']}: {values}")
-            compare(item[1], item[2], item[3], item[4], values[1])
-            baseline.append(values[0])
-        for step, result in zip(batch[1:], results[1:]):
-            name, year, original, changed = step
-            entry = {"deklarace": name, "rok": year, "hodnota": shown(original), "zmena": shown(changed)}
-            if isinstance(result, dict):
-                entry["nesestaveno"] = result["nesestaveno"]
-            else:
-                caught = []
-                for before, after, item in zip(baseline, result, context):
-                    values = values_of(after, item)
-                    if isinstance(values, str) or values[0] != before:
-                        caught.append(f"{item[0]}: {item[4]['nazev']}")
-                entry["zachytily"] = caught
-            report.append(entry)
+    changes = [{"deklarace": name, "citatel": changed.numerator, "jmenovatel": changed.denominator,
+                **({"rok": year} if year is not None else {})} for name, year, _, changed in steps]
+    report = [{"deklarace": name, "rok": year, "hodnota": shown(original), "zmena": shown(changed), **found}
+              for (name, year, original, changed), found in zip(steps, caught(changes, args.davka, args.soubezne))]
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
         return 0
@@ -149,7 +153,7 @@ def main():
         mark = {"obe": "hlidana", "jednu": "castecne", "zadnou": "NEHLIDANA", "nesestaveno": "NESESTAVENO"}[state]
         print(f"{mark:11} {name}{period} = {value}: " + "; ".join(parts))
     print(f"Z {len(guarded)} hodnot zachyti vnejsi pripady obe zmeny u {counts['obe']}, jen jednu u {counts['jednu']}, "
-          f"zadnou u {counts['zadnou']}. Nesestaveno {counts['nesestaveno']}. Pripadu {len(context)}.")
+          f"zadnou u {counts['zadnou']}. Nesestaveno {counts['nesestaveno']}. Pripadu {len(case_requests()[0])}.")
     return 0
 
 

@@ -35,8 +35,12 @@ def run_proposal(policy, scenarios, *, keep_failed=False):
 
 
 def build_changed_model():
-    """Spolecnou knihovnu nastroju nad zmenenym modelem bezne sestaveni vynechava."""
-    run_lake("-q", "build", "RuleChanges", check=True)
+    """Spolecnou knihovnu nastroju nad zmenenym modelem bezne sestaveni vynechava. Soubezna sestaveni Lake nezarucuje,
+    dalsi nastroj proto pocka na zamek."""
+    from fcntl import LOCK_EX, flock
+    with open(MODEL / ".lake/nastroje.lock", "w") as lock:
+        flock(lock, LOCK_EX)
+        run_lake("-q", "build", "RuleChanges", check=True)
 
 
 def run_changed_model(script, env):

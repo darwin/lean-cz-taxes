@@ -35,16 +35,15 @@ unsafe def run (modules : List Name) (selected : List String) (part parts sample
   let theorems := theorems.qsort fun a b => a.cost < b.cost
   let mut index := 0
   for (n, d) in targets do
-    for change in (← constantResult d.type) ++ (← changes d.value) do
+    for (change, place) in (← ruleChanges n d).zipIdx do
       index := index + 1
       unless index % parts == part do continue
       setEnv env
       let space := `Zmena
-      let new := space ++ n
       let report (rest : List (String × Json)) := emit <|
-        [("poradi", toJson index), ("deklarace", toJson n), ("pred", toJson change.before), ("po", toJson change.after)] ++ rest
-      try addAndCompile (.defnDecl { d with name := new, value := change.value, all := [new] })
-      catch e => report [("nesestaveno", toJson (← message e))]; continue
+        [("poradi", toJson index), ("deklarace", toJson n), ("zmena", toJson place), ("pred", toJson change.before), ("po", toJson change.after)] ++ rest
+      let new ← try addChanged space n d change.value
+        catch e => report [("nesestaveno", toJson (← message e))]; continue
       let relevant := theorems.filter (·.reach.contains n)
       let mut rejected : Option Name := none
       let mut copies := ({} : Names).insert n new
