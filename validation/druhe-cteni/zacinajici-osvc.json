@@ -17,73 +17,73 @@
       "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2024, none⟩ Zdp.Dpfo.p2026)",
       "odpoved": "ano",
       "jistota": "jiste",
-      "duvod": "§ 14 odst. 5 věta druhá. Snížené minimum platí v letech 2024–2026 včetně. Rok 2026 je druhým bezprostředně následujícím rokem."
+      "duvod": "§ 14 odst. 5 zákona č. 589/1992 Sb.: Nižší nejnižší měsíční vyměřovací základ 25 % průměrné mzdy platí v roce zahájení (2024) a v bezprostředně následujících 2 kalendářních letech (2025 a 2026). Činnost zahájila poprvé v životě (nebyla OSVČ v předchozích 20 kalendářních letech) a rok 2026 je druhým bezprostředně následujícím kalendářním rokem."
     },
     {
       "zadani": "A. Činnost zahájila poprvé v životě v roce 2024. Posuzovaný rok 2027.",
       "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2024, none⟩ Zdp.Dpfo.p2027)",
       "odpoved": "ne",
       "jistota": "jiste",
-      "duvod": "§ 14 odst. 5 věty první a druhá. Tříleté období skončilo rokem 2026. V roce 2027 platí minimum 40 % průměrné mzdy."
+      "duvod": "§ 14 odst. 5 zákona č. 589/1992 Sb.: Při zahájení činnosti v roce 2024 platí 25% nejnižší měsíční vyměřovací základ jen v roce 2024 a v bezprostředně následujících 2 kalendářních letech (2025 a 2026). Rok 2027 je až třetím následujícím kalendářním rokem, proto již platí standardní minimum 40 % průměrné mzdy."
     },
     {
       "zadani": "A. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2004. Posuzovaný rok 2026.",
       "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2025, some 2004⟩ Zdp.Dpfo.p2026)",
       "odpoved": "ano",
       "jistota": "jiste",
-      "duvod": "§ 14 odst. 5 věta druhá. Rozhodné období 20 kalendářních let zahrnuje roky 2005–2024. Rok 2004 do něj nespadadá. Rok 2026 je prvním rokem po zahájení."
+      "duvod": "§ 14 odst. 5 zákona č. 589/1992 Sb.: Rok 2026 je prvním ze 2 bezprostředně následujících kalendářních let po roce zahájení 2025. Období 20 kalendářních let před rokem 2025 tvoří kalendářní roky 2005 až 2024; protože osoba byla naposledy OSVČ v roce 2004, nebyla v tomto období OSVČ a 25% základ pro ni platí."
     },
     {
       "zadani": "A. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2005. Posuzovaný rok 2026.",
       "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2025, some 2005⟩ Zdp.Dpfo.p2026)",
       "odpoved": "ne",
       "jistota": "jiste",
-      "duvod": "§ 14 odst. 5 věta druhá. Rok 2005 je prvním rokem rozhodného období 2005–2024. Předchozí postavení OSVČ proto vylučuje snížené minimum."
+      "duvod": "§ 14 odst. 5 zákona č. 589/1992 Sb.: Období 20 kalendářních let před kalendářním rokem zahájení 2025 tvoří kalendářní roky 2005 až 2024. Protože osoba byla OSVČ ještě v roce 2005, spadá předchozí činnost do tohoto 20letého období a nižší nejnižší měsíční vyměřovací základ 25 % průměrné mzdy neplatí."
     },
     {
       "zadani": "B. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2019. Není v paušálním režimu. Posuzovaný rok 2026.",
       "lean": "ano (SocialniPojistne.Osvc.StartHistory.advanceExempt ⟨2025, some 2019⟩ Zdp.Dpfo.p2026 false)",
       "odpoved": "ano",
       "jistota": "jiste",
-      "duvod": "§ 14 odst. 9 věta první. Rozhodné období zahrnuje roky 2020–2024. Rok 2019 do něj nespadá a rok 2026 bezprostředně následuje po roce zahájení."
+      "duvod": "§ 14 odst. 9 zákona č. 589/1992 Sb.: Rok 2026 je bezprostředně následujícím kalendářním rokem po roce zahájení 2025. Období 5 kalendářních let před rokem 2025 tvoří kalendářní roky 2020 až 2024; osoba byla naposledy OSVČ v roce 2019 (mimo toto období) a není v paušálním režimu, takže v roce 2026 není povinna platit zálohy na pojistné."
     },
     {
       "zadani": "B. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2020. Není v paušálním režimu. Posuzovaný rok 2026.",
       "lean": "ano (SocialniPojistne.Osvc.StartHistory.advanceExempt ⟨2025, some 2020⟩ Zdp.Dpfo.p2026 false)",
       "odpoved": "ne",
       "jistota": "jiste",
-      "duvod": "§ 14 odst. 9 věta první. Rok 2020 je prvním rokem rozhodného období 2020–2024. Podmínka pěti kalendářních let bez postavení OSVČ není splněna."
+      "duvod": "§ 14 odst. 9 zákona č. 589/1992 Sb.: Období 5 kalendářních let před kalendářním rokem zahájení 2025 tvoří kalendářní roky 2020 až 2024. Protože osoba byla OSVČ v roce 2020, není splněna podmínka, že v tomto období nebyla OSVČ, a osvobození od povinnosti platit zálohy v roce 2026 se na ni nevztahuje."
     },
     {
       "zadani": "B. Činnost zahájila poprvé v životě v roce 2025. V roce 2026 je poplatníkem v paušálním režimu. Posuzovaný rok 2026.",
       "lean": "ano (SocialniPojistne.Osvc.StartHistory.advanceExempt ⟨2025, none⟩ Zdp.Dpfo.p2026 true)",
       "odpoved": "ne",
       "jistota": "jiste",
-      "duvod": "§ 14 odst. 9 věta druhá. V posuzovaném roce 2026 je osoba poplatníkem v paušálním režimu, což výslovně vylučuje osvobození od placení záloh podle věty první."
+      "duvod": "§ 14 odst. 9 věta druhá zákona č. 589/1992 Sb.: Ačkoli rok 2026 je bezprostředně následujícím rokem po prvním zahájení činnosti v roce 2025, věta první o osvobození od povinnosti platit zálohy se nepoužije u OSVČ, která je poplatníkem v paušálním režimu."
     }
   ],
   "cteni": {
-    "model": "gpt-6.3-astra",
+    "model": "gemini-4-neon",
     "effort": "high",
     "datum": "2026-12-25",
     "otisk": "82d40cfedb0b3d45f9d6754aec5c5fd6a16ab5dbcbaa81a30c6071f445bd0ce8"
   },
   "opomenuto": [
     {
-      "podminka": "§ 14 odst. 5 věta první. Obecné minimum pro hlavní činnost činí v roce 2024 30 %, v roce 2025 35 % a od roku 2026 40 % průměrné mzdy.",
-      "posouzeni": "Minimum každého roku má vlastní pravidlo."
-    },
-    {
-      "podminka": "§ 14 odst. 5 věta třetí. U osoby považované pro účely placení záloh za OSVČ vykonávající vedlejší činnost činí minimum 11 % průměrné mzdy.",
+      "podminka": "Vedlejší samostatná výdělečná činnost (§ 14 odst. 5 věta třetí): pokud se OSVČ pro účely placení záloh považuje za osobu vykonávající vedlejší SVČ (§ 13a odst. 7 a 8), činí její nejnižší měsíční vyměřovací základ 11 % průměrné mzdy.",
       "posouzeni": "Model to počítá pro měsíce vedlejší činnosti."
     },
     {
-      "podminka": "§ 14 odst. 5 věta druhá a § 14 odst. 9 věta první. Při posuzování předchozího postavení OSVČ se nerozlišuje hlavní a vedlejší činnost. Také dřívější vedlejší činnost může nárok vyloučit.",
-      "posouzeni": "Rok posledního výkonu zadává uživatel. Do návodu jsme doplnili, že se počítá i vedlejší činnost."
+      "podminka": "Výše standardního nejnižšího měsíčního vyměřovacího základu hlavní SVČ podle kalendářního roku (§ 14 odst. 5 věta první): neplatí-li 25% základ, činí nejnižší měsíční vyměřovací základ 30 % průměrné mzdy v roce 2024, 35 % v roce 2025 a 40 % od roku 2026.",
+      "posouzeni": "Minimum každého roku má vlastní pravidlo."
     },
     {
-      "podminka": "§ 14 odst. 9 věta první. Výjimka z placení záloh zahrnuje již kalendářní měsíce roku zahájení a končí posledním měsícem bezprostředně následujícího roku.",
+      "podminka": "Kratší doba osvobození od placení záloh (§ 14 odst. 9 věta první): zálohy není OSVČ povinna platit jen za kalendářní měsíce roku zahájení a jednoho bezprostředně následujícího kalendářního roku (na rozdíl od 2 bezprostředně následujících let u 25% základu podle § 14 odst. 5).",
       "posouzeni": "Model to počítá, ověřuje to několik případů tohoto záznamu."
+    },
+    {
+      "podminka": "Nerozlišování charakteru a délky předchozí SVČ v testovaném období (§ 14 odst. 5 věta druhá, § 14 odst. 9 věta první): pro vyloučení 25% základu (20 let) či osvobození od záloh (5 let) postačí, že osoba v daném období již byla OSVČ, bez ohledu na to, zda šlo o hlavní či vedlejší činnost a jak dlouho trvala.",
+      "posouzeni": "Rok posledního výkonu zadává uživatel. Návod uvádí, že se počítá i vedlejší činnost."
     }
   ]
 }

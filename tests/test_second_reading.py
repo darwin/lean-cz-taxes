@@ -45,9 +45,9 @@ class SecondReadingTests(unittest.TestCase):
     def setUp(self):
         self.record = tool.read_record(RECORD)
         self.answers = [case["odpoved"] for case in self.record["pripady"]]
-        # Zaznamenany rozdil vznikl proto, ze model odpovida jinak.
-        self.differs = next(i for i, case in enumerate(self.record["pripady"]) if "rozdil" in case)
-        self.answers[self.differs] = "2026-02-28"
+        # Druhy ctenar odpovedel jinak nez model a rozdil ma vysvetleni.
+        self.differs = 3
+        self.record["pripady"][self.differs].update(odpoved="2026-03-02", rozdil="důvod")
 
     def test_assignment_hides_the_model(self):
         """Druhy ctenar nesmi videt nazev pravidla, vypocet, nas vysledek ani posouzeni."""
@@ -91,7 +91,7 @@ class SecondReadingTests(unittest.TestCase):
                   "opomenuto": ["podmínka"]}
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "zaznam.json"
-            path.write_bytes(RECORD.read_bytes())
+            path.write_text(json.dumps(self.record), encoding="utf-8")
             run = codex(answer)
             with mock.patch.object(tool.subprocess, "run", run):
                 tool.read_again(path, "gpt-6", "low")

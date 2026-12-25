@@ -24,71 +24,70 @@
       "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 2 10))",
       "odpoved": "2026-02-10",
       "jistota": "jiste",
-      "duvod": "§ 38d odst. 2 věta první. Výplata nastala před koncem třetího měsíce následujícího po lednu, proto se daň srazí při výplatě. Ve všech případech vycházím podle zadání z dodaného znění i pro data před jeho účinností."
+      "duvod": "§ 38d odst. 2 věta první zákona č. 586/1992 Sb. U podílu na zisku (mimo zaknihované cenné papíry) je plátce povinen srazit daň při výplatě, nejpozději do konce třetího měsíce následujícího po měsíci schválení účetní závěrky a rozhodnutí o rozdělení zisku (tj. do 30. 4. 2026). Protože výplata proběhla dříve, srážka se provádí v den výplaty 10. 2. 2026."
     },
     {
       "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 20. srpna 2026.",
       "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 8 20))",
       "odpoved": "2026-04-30",
       "jistota": "jiste",
-      "duvod": "§ 38d odst. 2 věta první a poslední. Třetím měsícem následujícím po lednu je duben. Protože do jeho konce výplata nenastala, srážka se považuje za provedenou 30. dubna."
+      "duvod": "§ 38d odst. 2 věta první a sedmá zákona č. 586/1992 Sb. Třetím měsícem následujícím po lednu 2026 je duben 2026, jehož poslední den 30. 4. 2026 je pracovní den (čtvrtek). Jelikož k výplatě došlo až 20. 8. 2026, má se srážka daně za provedenou poslední den vymezeného období, tj. 30. 4. 2026."
     },
     {
       "zadani": "A. Účetní závěrku schválila valná hromada 31. března 2026, o rozdělení zisku rozhodla 1. dubna 2026. Podíl společnost vyplatila 20. prosince 2026.",
       "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 3 31) (dayOf 2026 4 1) (dayOf 2026 12 20))",
       "odpoved": "2026-07-31",
-      "jistota": "sporne",
-      "duvod": "§ 38d odst. 2 věta první a poslední. Obě podmínky byly splněny až v dubnu, takže třetím následujícím měsícem je červenec. Podle přísně doslovného čtení však žádný měsíc neobsahuje obě události, takže by se krajní lhůta neuplatnila a srážka by nastala při výplatě 2026-12-20."
+      "jistota": "jiste",
+      "duvod": "§ 38d odst. 2 věta první a sedmá zákona č. 586/1992 Sb. Podmínky schválení účetní závěrky a rozhodnutí o rozdělení zisku musejí být splněny kumulativně („a“); obě byly naplněny až v dubnu 2026 (rozhodnutím 1. 4. 2026). Třetím měsícem následujícím po dubnu 2026 je červenec 2026 (31. 7. 2026 je pátek, pracovní den). Protože podíl byl vyplacen až 20. 12. 2026, má se srážka za provedenou 31. 7. 2026."
     },
     {
       "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 30. listopadu 2025. Podíl do konce roku 2026 nevyplatila.",
       "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2025 11 30) (dayOf 2025 11 30) (dayOf 2027 1 15))",
-      "odpoved": "2026-03-02",
+      "odpoved": "2026-02-28",
       "jistota": "sporne",
-      "duvod": "§ 38d odst. 2 věta první a poslední ve spojení s § 33 odst. 4 daňového řádu. Konec třetího následujícího měsíce připadá na sobotu 2026-02-28. Lhůta pro sražení se proto podle pravděpodobnějšího výkladu posouvá na pondělí 2026-03-02. Druhé čtení chápe poslední den vymezeného období jako pevný den zákonné fikce bez posunu, tedy 2026-02-28.",
-      "rozdil": "Otevřená otázka 30 v doc/otazky.md. Model den srážky ze soboty na pracovní den neposouvá, vychází mu proto dřívější termín."
+      "duvod": "§ 38d odst. 2 věta první a sedmá zákona č. 586/1992 Sb. (ve vazbě na § 33 odst. 4 zákona č. 280/2009 Sb.). Třetím měsícem po listopadu 2025 je únor 2026 (nepřestupný rok, konec 28. 2. 2026, sobota). Protože podíl nebyl vyplacen ani posledního dne vymezeného období, nastává zákonná fikce srážky k poslednímu dni tohoto období (28. 2. 2026); jde o hmotněprávní vymezení období pro fikci srážky (srov. poslední den zdaňovacího období v téže větě), nikoli procesní lhůtu vůči správci daně, a případný posun do března by v rozporu se smyslem zákona odsunul odvod dle § 38d odst. 3 o celý měsíc. Druhé čtení: protože § 38d odst. 2 věta třetí a pátá tuto dobu výslovně označují jako „lhůtu pro sražení daně“ / „lhůty“, lze na ni vztáhnout § 33 odst. 4 zákona č. 280/2009 Sb., čímž by se konec ze soboty 28. 2. 2026 posunul na nejbližší pracovní den, pondělí 2026-03-02."
     },
     {
       "zadani": "B. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 10. února 2026.",
       "lean": "den (Zdp.Dppo.remittanceDue (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 2 10)))",
       "odpoved": "2026-03-31",
       "jistota": "jiste",
-      "duvod": "§ 38d odst. 2 věta první a odst. 3 věta první. Povinnost srazit daň vznikla při únorové výplatě. Lhůta pro odvod končí posledním dnem března, který připadá na úterý."
+      "duvod": "§ 38d odst. 2 věta první a odst. 3 věta první zákona č. 586/1992 Sb. Při výplatě podílu 10. 2. 2026 byl plátce povinen provést srážku v kalendářním měsíci únoru 2026. Sraženou daň je povinen odvést do konce následujícího kalendářního měsíce, tedy do 31. 3. 2026 (úterý, pracovní den)."
     },
     {
       "zadani": "B. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 20. srpna 2026.",
       "lean": "den (Zdp.Dppo.remittanceDue (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 8 20)))",
       "odpoved": "2026-06-01",
       "jistota": "jiste",
-      "duvod": "§ 38d odst. 2 věta první a poslední, odst. 3 věta první a § 33 odst. 4 daňového řádu. Povinnost srazit daň nastala 2026-04-30. Konec následujícího měsíce připadá na neděli 2026-05-31, takže lhůta pro odvod končí v pondělí 2026-06-01."
+      "duvod": "§ 38d odst. 2 věta první a sedmá, § 38d odst. 3 věta první zákona č. 586/1992 Sb. a § 33 odst. 4 zákona č. 280/2009 Sb. Protože podíl byl vyplacen až 20. 8. 2026, byl plátce povinen provést srážku nejpozději 30. 4. 2026 (duben 2026). Lhůta pro odvod daně končí koncem následujícího měsíce, tj. 31. 5. 2026; jelikož však 31. 5. 2026 připadá na neděli, je podle § 33 odst. 4 daňového řádu posledním dnem lhůty nejbližší následující pracovní den, pondělí 1. 6. 2026."
     }
   ],
   "cteni": {
-    "model": "gpt-6.3-astra",
+    "model": "gemini-4-neon",
     "effort": "high",
     "datum": "2026-12-25",
     "otisk": "8a5bcac2e42b24000fc2d9b67df63b8f18f8b905ccc34e4faf096ae3b7339b67"
   },
   "opomenuto": [
     {
-      "podminka": "§ 38d odst. 2 věta druhá. U zaknihovaných cenných papírů končí lhůta pro sražení již koncem následujícího měsíce.",
+      "podminka": "§ 38d odst. 3 věta druhá zákona č. 586/1992 Sb.: Je-li plátce povinen podat daňové přiznání v průběhu zdaňovacího období, musí sraženou daň odvést nejpozději do termínu pro podání tohoto daňového přiznání, což může lhůtu pro odvod zkrátit oproti konci následujícího kalendářního měsíce.",
+      "posouzeni": "Model předpokládá rok bez přiznání během období (doc/hranice-modelu.md)."
+    },
+    {
+      "podminka": "§ 38d odst. 2 věta druhá zákona č. 586/1992 Sb.: U podílů na zisku plynoucích ze zaknihovaných cenných papírů je plátce povinen srazit daň nejpozději do konce prvního (nikoli třetího) měsíce následujícího po měsíci schválení účetní závěrky a rozhodnutí o rozdělení zisku.",
       "posouzeni": "Model počítá jen podíly bez cenného papíru (doc/hranice-modelu.md)."
     },
     {
-      "podminka": "§ 38d odst. 2 věta třetí. U podřízeného podílu, jehož podmínka výplaty nebyla do konce lhůty splněna, se daň srazí až při výplatě.",
-      "posouzeni": "Podřízený podíl model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
+      "podminka": "§ 38d odst. 2 věta třetí zákona č. 586/1992 Sb.: U podřízeného podílu na zisku, jehož podmínka výplaty do konce lhůty pro sražení daně nenastala, a u podílu na zisku, jehož vyplacení bylo statutárním orgánem odmítnuto, se daň sráží až při skutečné výplatě (nenastává fikce srážky ke konci třetího měsíce).",
+      "posouzeni": "Podřízený podíl ani odmítnutou výplatu model nezná (doc/hranice-modelu.md)."
     },
     {
-      "podminka": "§ 38d odst. 2 věta třetí. Odmítne-li statutární orgán vyplacení podílu na zisku, daň se srazí až při výplatě.",
-      "posouzeni": "Odmítnutí výplaty model nezná, omezení jsme doplnili do doc/hranice-modelu.md."
-    },
-    {
-      "podminka": "§ 38d odst. 2 věta čtvrtá. Vlastní-li v rozhodném okamžiku podíl sama obchodní korporace, srážka nastane při nabytí podílu jiným poplatníkem, pokud právo na podíl na zisku mezitím nezaniklo.",
+      "podminka": "§ 38d odst. 2 věta čtvrtá zákona č. 586/1992 Sb.: Je-li v okamžiku stanoveném pro sražení daně vlastníkem vlastního podílu s právem na podíl na zisku sama obchodní korporace, srážka se provede až v okamžiku jeho nabytí jiným poplatníkem, pokud právo na podíl na zisku předtím nezaniklo.",
       "posouzeni": "Vlastní podíl by byl kruhovou účastí, kterou model nepokrývá (doc/hranice-modelu.md)."
     },
     {
-      "podminka": "§ 38d odst. 3 věta druhá. Při povinnosti podat daňové přiznání v průběhu zdaňovacího období je nutné odvést sraženou daň nejpozději do termínu pro podání tohoto přiznání.",
-      "posouzeni": "Model předpokládá rok bez přiznání během období (doc/hranice-modelu.md)."
+      "podminka": "§ 38d odst. 1 věta druhá zákona č. 586/1992 Sb.: Je-li plnění hrazeno formou záloh, je samostatným příjmem každá záloha i doplatek z vyúčtování celkového plnění, takže den srážky a navazující lhůta pro odvod se posuzují pro každou zálohu i doplatek samostatně.",
+      "posouzeni": "Zálohy na podíl model nepočítá, omezení jsme doplnili do doc/hranice-modelu.md."
     }
   ]
 }

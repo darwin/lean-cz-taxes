@@ -656,7 +656,8 @@ tedy i o něm.
 
 Model používá první čtení, které dává dřívější termín. Po rozhodnutí v listopadu 2025 vychází srážka na sobotu
 28. února 2026 a odvod do konce března. Podle druhého čtení by se srazilo až 2. března a odvedlo do konce dubna.
-Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Zdroj k posunu jsme nenašli.
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). GPT-6.3 Astra při něm srážku posunula, Gemini 4 Neon ne,
+obě odpovědi byly označené jako sporné. Zdroj k posunu jsme nenašli.
 
 Dřívější termín jsme potvrdili 25. 12. 2026, protože při něm odvod není opožděný ani podle druhého čtení. Změníme ho,
 až se najde úřední výklad nebo příklad.
