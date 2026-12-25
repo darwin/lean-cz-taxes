@@ -23,7 +23,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 546 | Public theorems, 339 with parameters and 207 about concrete cases |
+| Theorems | 554 | Public theorems, 346 with parameters and 208 about concrete cases |
 | Rules | 803 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2962 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 597 | Synthetic inputs with a published result, including explained differences |
@@ -41,6 +41,11 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   [`trade_flat_cheaper_iff`](../model/CzLaw/Zdp/PausalniRezim/TradeBoundary.lean) gives the exact turnover from which
   the first band of the flat-rate regime costs less than ordinary taxation. It holds for every whole-crown turnover
   the band allows, for a trade with 60% flat expenses, the basic credit and no other income.
+- **Every profit in a range.** [`legal_form_2026`](../model/CzLaw/Zdp/Dppo/LegalForm.lean) compares the levies of a sole
+  trader with actual expenses and of a company that pays its whole profit to an owner without a salary. For every
+  whole-crown profit up to CZK 100 million in 2026 it states who pays less, except in three short gaps where rounding
+  makes the order alternate or the levies equal. The general theorem [`lower_iff`](../model/CzLaw/Comparison.lean)
+  shows that comparing only the ends of subranges misses no crown.
 - **Cliffs.** In [`securities_break_even`](../model/CzLaw/Zdp/Dpfo/Cliffs.lean), an employee who earns CZK 600,000 in 2026 sells shares bought for CZK
   50,000. Selling them for any amount from CZK 100,001 to CZK 108,819 leaves less money after income tax than selling
   them for CZK 100,000.

@@ -124,7 +124,7 @@ Scope je oblast repa, ne typ změny.
   | `socialni` | témata v `model/CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
   | `urazove` | úrazové pojištění zaměstnavatele v `model/CzLaw/UrazovePojisteni/` |
   | `sporeni` | povinný příspěvek zaměstnavatele v `model/CzLaw/SporeniNaStari/` |
-  | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` a zdaňovací období doplněná napříč předpisy |
+  | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Comparison.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` a zdaňovací období doplněná napříč předpisy |
   | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, jejich doklady a ověření |
   | `cli` | uživatelské rozhraní příkazů `berne` a `berne-model`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |

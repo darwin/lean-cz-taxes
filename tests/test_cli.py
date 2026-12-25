@@ -13,6 +13,7 @@ import unittest
 
 # V izolovanem rezimu Pythonu pridame jen adresar nastroju projektu.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import legal_form
 from model_cli import MODEL_BIN, ROOT, amount, money_json, table_lines, variant_table
 from source_batch import act_versions, manifest
 
@@ -600,6 +601,21 @@ class CommandLineTests(unittest.TestCase):
                                 (dict(rok=2026, prijmy=-1, vydaje=0), "prijmy musí být nezáporné")):
             self.input.write_text(json.dumps(fields), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools/legal_form.py", self.input), 1, message)
+
+    def test_legal_form_ranges(self):
+        """Hranice dokazane vetou `legal_form_2026` vyjdou i z prikazu modelu a navod uvadi tytez castky."""
+        ranges = [(1, 193209, "s.r.o."), (193217, 1350770, "OSVČ"), (1353100, 15424999, "s.r.o."), (15429964, 100000000, "OSVČ")]
+        expected = {z: winner for lo, hi, winner in ranges for z in (lo, (lo + hi) // 2, hi)}
+        # Koruny tesne za rozsahy uz podminku nesplnuji.
+        expected.update({193210: "shoda", 193216: "shoda", 1350771: "shoda", 1353099: "OSVČ", 15425000: "OSVČ", 15429963: "shoda"})
+        business = legal_form.read_business(dict(rok=2026, prijmy=0, vydaje=200000, zdravotniPojisteniJinak=False))
+        for (profit, winner), rows in zip(expected.items(), legal_form.forms(business, [z + 200000 for z in expected], 200)):
+            amounts = {r["forma"]: r["cistaCastka"] for r in rows}
+            trader, company = amounts["OSVČ skutečné výdaje"], amounts["s.r.o. samá dividenda"]
+            self.assertEqual("shoda" if trader == company else "OSVČ" if trader > company else "s.r.o.", winner, profit)
+        guide = (ROOT / "doc/plany.md").read_text(encoding="utf-8").replace("do 193 209 Kč", "1 až 193 209 Kč")
+        for lo, hi, winner in ranges:
+            self.assertIn(f"| {lo:,} až {hi:,} Kč | {winner} |".replace(",", " "), guide)
 
     def test_cooperation_in_batches(self):
         """Manzel ma vlastni sloupec, dalsi varianta patri az do tretiho."""

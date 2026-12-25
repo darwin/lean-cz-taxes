@@ -17,13 +17,15 @@ def ordinaryLevy (receipts profit : Int) (x : Personal) : Int :=
   (Dpfo.compute p2026 t).annualNet + ZdravotniPojistne.Osvc.premium p2026 12 t +
     SocialniPojistne.Osvc.premium p2026 .main 12 t
 
-private def netAt (income after benefit : Int) : Int :=
+/-- Dan po bonusu z dane po slevach a ze zvyhodneni na deti pri danych prijmech. -/
+def netAt (income after benefit : Int) : Int :=
   let credit := min benefit after
   let raw := benefit - credit
   assessedTax false income (after - credit) -
     (if bonusIncomeThreshold p2026 ≤ pos income ∧ bonusMin ≤ raw then raw else 0)
 
-private theorem levy_eq (r z : Int) (x : Personal) :
+/-- Bezne odvody rozepsane bez celeho priznani: dan po slevach a obe pojistna ze stejneho zisku. -/
+theorem ordinaryLevy_eq (r z : Int) (x : Personal) :
     ordinaryLevy r z x = netAt r (pos (tax16 p2026 (roundDown100 (pos z)) - credits35ba x)) (childBenefit x) +
       ZdravotniPojistne.Osvc.premiumFor p2026 12 z + SocialniPojistne.Osvc.premiumFor p2026 .main 12 z := by
   let t := soleTrader r z x
@@ -75,7 +77,7 @@ private theorem netAt_mono (r c : Int) {a b : Int} (h : a ≤ b) : netAt r a c �
 /-- Pri stejnych prijmech a rodinnych udajich jsou celkove odvody neklesajici v zisku. -/
 theorem ordinaryLevy_mono (r : Int) (x : Personal) {z z' : Int} (h : z ≤ z') :
     ordinaryLevy r z x ≤ ordinaryLevy r z' x := by
-  rw [levy_eq, levy_eq]
+  rw [ordinaryLevy_eq, ordinaryLevy_eq]
   have ht := tax16_mono p2026 (roundDown100_mono (show pos z ≤ pos z' by unfold pos; omega))
   have hd := netAt_mono r (childBenefit x) (show pos (tax16 p2026 (roundDown100 (pos z)) - credits35ba x) ≤
       pos (tax16 p2026 (roundDown100 (pos z')) - credits35ba x) by
@@ -89,9 +91,10 @@ theorem ordinaryLevy_mono (r : Int) (x : Personal) {z z' : Int} (h : z ≤ z') :
 def bandCost (b : Band) (paid : Bool) : Int :=
   if paid then advancesTotal p2026 b 12 else annualAmount p2026 b 12
 
-private theorem sufficient_income {r : Int} (h : 134400 ≤ r) (z : Int) (x : Personal) :
+/-- Nad hranici pro danovy bonus vyse trzeb pri stejnem zisku odvody nemeni. -/
+theorem sufficient_income {r : Int} (h : 134400 ≤ r) (z : Int) (x : Personal) :
     ordinaryLevy r z x = ordinaryLevy 134400 z x := by
-  rw [levy_eq, levy_eq]
+  rw [ordinaryLevy_eq, ordinaryLevy_eq]
   simp only [netAt, assessedTax, show ¬ p2026.period.year < 2023 by decide, Bool.false_eq_true, ite_false, unassessedIncomeLimit,
     show bonusIncomeThreshold p2026 = 134400 by decide +kernel,
     show 134400 ≤ pos r by unfold pos; omega, show 134400 ≤ pos 134400 by decide,
@@ -116,7 +119,7 @@ private theorem levy_cut (b : Band) (paid : Bool) (x : Personal) (k : Int)
       omega
   · have hm := ordinaryLevy_mono r x (show z ≤ 134400 by omega)
     have cheap : ordinaryLevy r 134400 x ≤ bandCost b paid := by
-      rw [levy_eq]
+      rw [ordinaryLevy_eq]
       have ht : tax16 p2026 (roundDown100 (pos 134400)) = 20160 := by decide +kernel
       rw [ht, show pos (20160 - credits35ba x) = 0 by unfold pos; omega]
       have hn := childBenefit_nonneg x

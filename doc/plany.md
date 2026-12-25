@@ -218,3 +218,21 @@ vyzkoušené mzdy. Shodu mezi OSVČ a s.r.o. označí jako `shoda`.
 
 Přepínač `--json` vrátí stejné údaje strojově včetně seznamu předpokladů.
 [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
+
+### Při kterém zisku má nižší odvody OSVČ
+
+Pro rok 2026 je pořadí dokázané pro každou korunu zisku do 100 000 000 Kč. OSVČ má celoroční hlavní činnost se
+skutečnými výdaji, příjmy aspoň 134 400 Kč a jen základní slevu. S.r.o. vyplatí společníkovi bez mzdy celý zisk po
+zdanění a společník platí zdravotní pojištění jako osoba bez zdanitelných příjmů. Náklady na vedení společnosti ani
+rozdílné důchodové nároky v tomto srovnání nejsou.
+
+| Zisk v roce 2026 | Nižší odvody |
+| --- | --- |
+| do 193 209 Kč | s.r.o. |
+| 193 217 až 1 350 770 Kč | OSVČ |
+| 1 353 100 až 15 424 999 Kč | s.r.o. |
+| 15 429 964 až 100 000 000 Kč | OSVČ |
+
+V mezerách mezi rozsahy se pořadí kvůli zaokrouhlování střídá nebo jsou odvody stejné. Při nízkém zisku rozhoduje
+minimální pojistné OSVČ. Nad ročním stropem důchodového pojištění naopak OSVČ odvede z další koruny méně než s.r.o.
+[Důkaz a přesné předpoklady](../model/CzLaw/Zdp/Dppo/LegalForm.lean)

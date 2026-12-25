@@ -1190,6 +1190,8 @@ a měsíčního pojistného může optimum ležet několik korun nad minimální
 
 Srovnání s OSVČ (`tools/legal_form.py`) bez evidence DPH bere stejné příjmy a výdaje v obou formách. [S evidencí DPH](dph.md#porovnání-s-podnikáním)
 rozlišuje platby a výnosy. OSVČ počítá jako hlavní činnost po celý rok se zdravotním minimem ve všech měsících, u s.r.o.
-odečte od zisku zadané roční náklady na vedení společnosti a rozdělí zisk po dani do zadaných mezí v témže roce. Ručení,
+odečte od zisku zadané roční náklady na vedení společnosti a rozdělí zisk po dani do zadaných mezí v témže roce.
+[Důkaz pořadí obou forem](plany.md#při-kterém-zisku-má-nižší-odvody-osvč) (`company.form`) náklady na vedení společnosti,
+mzdu a jiné příjmy společníka vynechává. Ručení,
 pozdější výplata podílu a rozdílné důchodové nároky zůstávají mimo srovnání. [ČSSZ – sazby](https://www.cssz.gov.cz/web/cz/vyse-a-sazba) ·
 [VZP – výpočet a rozdělení pojistného](https://www.vzp.cz/platci/informace/zamestnavatel/vymerovaci-zaklad-a-vypocet-pojistneho/vypocet-pojistneho)
