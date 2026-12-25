@@ -1,0 +1,54 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Vypocet.finalRate",
+    "CzLaw.Dnv.Vypocet.gross",
+    "CzLaw.Dnv.Vypocet.buildingArea",
+    "CzLaw.Dnv.Vypocet.unitFactor"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_10/odst_1",
+        "par_10/odst_3",
+        "par_11"
+      ]
+    }
+  ],
+  "otazka": "Vlastník platí daň ze staveb a jednotek za rok 2026. Obec neupravila žádný koeficient vyhláškou. Kolik Kč činí součin základu daně 100 m2 a výsledné sazby podle § 11, před osvobozením, inflačním a místním koeficientem? V posledních dvou případech je otázka uvedena zvlášť.",
+  "odpovedi": "celé číslo, v posledních dvou případech číslo s desetinnou tečkou, pokud nevyjde celé",
+  "pripady": [
+    {
+      "zadani": "Obytný dům s jedním nadzemním podlažím v obci s 6 000 obyvateli.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .house 0 (14/10) false))"
+    },
+    {
+      "zadani": "Obytný dům s jedním nadzemním podlažím v obci s 1 000 obyvateli.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .house 0 (1) false))"
+    },
+    {
+      "zadani": "Obytný dům v obci s 30 000 obyvateli se dvěma dalšími nadzemními podlažími. Jedno má 70 % zastavěné plochy, druhé 60 %.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .house 1 (25/10) false))"
+    },
+    {
+      "zadani": "Rekreační budova (chata) s jedním nadzemním podlažím v obci s 30 000 obyvateli mimo chráněná území.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .cottage 0 (25/10) false))"
+    },
+    {
+      "zadani": "Rekreační budova (chata) s jedním dalším nadzemním podlažím o 90 % zastavěné plochy v národním parku.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .cottage 1 (1) true))"
+    },
+    {
+      "zadani": "Garáž vystavěná odděleně od budov obytných domů s jedním nadzemním podlažím v Praze.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .garage 0 (45/10) false))"
+    },
+    {
+      "zadani": "Kolik m2 činí výměra, ze které se platí daň u jiné budovy tvořící příslušenství k obytnému domu (například kůlna) s výměrou zastavěné plochy 16 m2?",
+      "lean": "toString ((Dnv.Vypocet.buildingArea .outbuilding 16).num)"
+    },
+    {
+      "zadani": "Byt o podlahové ploše 100 m2 v bytovém domě, jeho součástí je podíl na pozemku. Kolik m2 činí upravená podlahová plocha?",
+      "lean": "toString ((Dnv.Vypocet.unitFactor true * 100).num)"
+    }
+  ]
+}

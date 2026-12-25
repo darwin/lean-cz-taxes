@@ -1,0 +1,64 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dppo.installments",
+    "CzLaw.Zdp.Dppo.knownTax"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38a"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Společnost s ručením omezeným má za zdaňovací období kalendářní rok. Za rok 2025 podala řádné daňové přiznání k dani z příjmů právnických osob, lhůta pro něj uplynula 1. dubna 2026. Není-li uvedeno jinak, podala je ve lhůtě a daň se týká celých dvanácti měsíců. Kolik Kč činí záloha splatná v uvedeném měsíci roku 2026? Pokud se v něm záloha neplatí, odpověz 0.",
+  "odpovedi": "celé číslo v Kč bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Daň za rok 2025 činí 30 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (30000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 35 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (35000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 150 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (150000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 150 000 Kč. Záloha v září 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (150000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 9).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2025 činí 160 000 Kč. Záloha v září 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (160000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 9).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 200 000 Kč a za rok 2025 činí 20 000 Kč. Záloha v březnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (200000) (20000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 3).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 200 000 Kč a za rok 2025 činí 20 000 Kč. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (200000) (20000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 100 000 Kč a za rok 2025 činí 200 000 Kč. Přiznání za rok 2025 podala společnost opožděně 15. června 2026. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 6 15) (dayOf 2027 4 1) (100000) (200000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Daň za rok 2024 činila 100 000 Kč a za rok 2025 činí 200 000 Kč. Přiznání za rok 2025 podala společnost opožděně 15. června 2026. Záloha v září 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 6 15) (dayOf 2027 4 1) (100000) (200000)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 9).map (·.2.1)).sum"
+    },
+    {
+      "zadani": "Společnost vznikla 1. května 2025. Daň za rok 2025 činí 100 000 Kč a týká se osmi měsíců, po které měla příjmy. Záloha v červnu 2026.",
+      "lean": "toString <| (((Zdp.Dppo.installments ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ (dayOf 2026 4 1) (dayOf 2027 4 1) (0) (Zdp.Dppo.knownTax 100000 8)).filter fun r => r.1.last.year.toInt == 2026 && r.1.last.month.val == 6).map (·.2.1)).sum"
+    }
+  ]
+}

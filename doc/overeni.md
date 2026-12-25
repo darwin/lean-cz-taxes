@@ -603,31 +603,45 @@ Změna, kterou nezachytí věta ani případ, ukazuje na podmínku nebo hranici,
 
 ### Druhé čtení zákona
 
-Doslovná citace ani věta nezaručí, že jsme ustanovení pochopili správně. U vybraných pravidel proto nechá samostatně
-spouštěný nástroj zákon přečíst jiný model:
+Doslovná citace ani věta nezaručí, že jsme ustanovení pochopili správně. U vybraných pravidel proto necháváme zákon
+přečíst i jiné modely:
 
 ```bash
-python3 -BEs tools/second_reading.py --cti validation/druhe-cteni/<záznam>.json
+just second-reading --model gemini-4-neon
 ```
 
 Druhý model dostane jen text ustanovení z přiložených znění a popsané případy, hlavně na hranicích. Náš výpočet ani
-výsledky nevidí a nesmí použít soubory, příkazy ani internet. U každého případu uvede odpověď, důvod a jistotu, navíc
-připíše podmínky, na které se případy neptají. Zadání si předem vypíšete volbou `--zadani`.
+výsledky nevidí a nesmí použít soubory, příkazy ani internet. U každého případu uvede odpověď, rozhodující ustanovení,
+důvod a jistotu, navíc připíše podmínky, na které se případy neptají. Zadání si předem vypíšete přes
+`python3 -BEs tools/second_reading.py --zadani <otázka>`.
 
-Čtenáře vybírá volba `--model`. Modely `gemini-…` běží přes přihlášené [Antigravity
-CLI](https://antigravity.google/docs/cli/reference), které je vypíše příkazem `agy models`, modely `gpt-…` přes Codex
-CLI. Důkladnost určuje `--effort`. Pravidla psaly modely Claude i GPT, autora každé změny uvádí historie commitů.
-Nezávislý na obou je Gemini. GPT použijte jen u pravidla, které psal Claude, modely Claude nástroj odmítne. Nové čtení
-nahradí odpovědi, které už v záznamu jsou. Chcete-li porovnat dva čtenáře, pusťte druhého nad kopií.
+[Evidence](../validation/druhe-cteni/) má tři části:
 
-Bez `--cti` nástroj uložené odpovědi porovná s výsledky pravidel v Leanu. Síť k tomu nepotřebuje a je součástí
-`just check`. [Záznam](../validation/druhe-cteni/) projde, když:
+| Adresář | Co obsahuje | Kdo ho mění |
+| --- | --- | --- |
+| `otazky` | Ustanovení, případy a výraz v Leanu, který každý případ spočítá | My |
+| `cteni` | Pro každý model a důkladnost jeden soubor, na každou otázku řádek s odpovědí, dnem, verzí nástroje, spotřebou a otiskem zadání | Jen nástroj, řádky přidává na konec |
+| `posouzeni` | Vysvětlené rozdíly a posouzené podmínky, společné pro všechny modely | My |
 
-- **každý rozdíl má vysvětlení** v poli `rozdil`. Nejasné znění patří do [výkladových otázek](otazky.md),
-- **každou opomenutou podmínku někdo posoudil** v poli `posouzeni`,
-- **zadání se od čtení nezměnilo**. Po změně zákona nebo případu je potřeba číst znovu.
+**Nový model** spustíte stejným příkazem s jiným `--model`. Přečte všechny otázky, které v dnešním zadání ještě nečetl,
+a po přerušení nebo vyčerpané kvótě naváže. Potom nástroj vypíše jen to, co ještě nikdo neposoudil:
 
-Shoda není důkaz. Oba čtenáři se mohou zmýlit stejně, odpovědi proto nepatří mezi vnější případy. Důvody postupu uvádí
+- **odpověď jiná než v Leanu**. Vysvětlení patří do `rozdily`, nejasné znění navíc do [výkladových otázek](otazky.md),
+- **rozhodující ustanovení, které výpočet necituje**. Důvod patří do `ustanoveni`,
+- **podmínka bez posouzení**. Její označení připište v `podminky` k tématu, kam patří, nebo založte nové. Nástroj
+  napoví téma s nejbližším ustanovením, sám ale podmínku nepřiřadí.
+
+Totéž bez spouštění modelů ověřuje `just check`. Ke každé otázce navíc chce platné čtení od modelu, který pravidla
+nepsal. Psaly je modely Claude i GPT, nezávislý na obou je Gemini. Čtení od GPT se ukládají také, samy ale nestačí,
+a modely Claude nástroj odmítne. Po změně zákona nebo případu dřívější čtení přestanou platit, v evidenci ale zůstanou.
+
+Čtenáře mezi sebou srovná `python3 -BEs tools/second_reading.py --prehled`. Ukáže shodu s modelem, počet sporných
+odpovědí a případy, ve kterých se čtenáři rozcházejí.
+
+Modely `gemini-…` běží přes přihlášené [Antigravity CLI](https://antigravity.google/docs/cli/reference), které je
+vypíše příkazem `agy models`, modely `gpt-…` přes Codex CLI. Důkladnost určuje `--effort`.
+
+Shoda není důkaz. Čtenáři se mohou zmýlit stejně, odpovědi proto nepatří mezi vnější případy. Důvody postupu uvádí
 [rozhodnutí 0063](rozhodnuti/0063-2026-12-25-druhe-cteni.md).
 
 ## Haléře v přehledu za rok 2025

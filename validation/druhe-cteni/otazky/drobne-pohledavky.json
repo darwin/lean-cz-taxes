@@ -1,0 +1,47 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.NedobytnePohledavky.recent",
+    "CzLaw.Dph.NedobytnePohledavky.smallEnough",
+    "CzLaw.Dph.NedobytnePohledavky.withinYear"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2027-01-01",
+      "ustanoveni": [
+        "par_46/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Věřitel, plátce DPH, chce v roce 2027 opravit základ daně u nezaplacené pohledávky ze zdanitelného plnění z roku 2027 nebo 2026. V případech A opírá opravu o § 46 odst. 1 písm. i): dlužníka dvakrát písemně vyzval s potřebným úsilím a nenastala žádná ze skutečností podle písmen a) až h). V případech B ji opírá o písm. g): vymáhal exekucí jinou pohledávku za týmž dlužníkem a exekuce skončila zastavením pro nemajetnost dlužníka. Třetí kalendářní měsíc po měsíci splatnosti už uplynul. Je v případě splněna podmínka, na kterou se ptáme?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Pohledávka činí 20 000 Kč včetně daně. Je splněna podmínka výše jedné pohledávky?",
+      "lean": "ano (Dph.NedobytnePohledavky.smallEnough .from2027 20000)"
+    },
+    {
+      "zadani": "A. Pohledávka činí 20 001 Kč včetně daně. Je splněna podmínka výše jedné pohledávky?",
+      "lean": "ano (Dph.NedobytnePohledavky.smallEnough .from2027 20001)"
+    },
+    {
+      "zadani": "A. Souhrn pohledávek za týmž dlužníkem, u kterých věřitel za období roku 2027 uplatnil opravu podle písm. i), bude včetně této činit 100 000 Kč včetně daně. U dalších pohledávek za 50 000 Kč opravil základ podle písm. b). Je splněna podmínka souhrnu?",
+      "lean": "ano (Dph.NedobytnePohledavky.withinYear .from2027 150000 100000)"
+    },
+    {
+      "zadani": "A. Souhrn pohledávek za týmž dlužníkem, u kterých věřitel za období roku 2027 uplatnil opravu podle písm. i), bude včetně této činit 100 001 Kč včetně daně. Je splněna podmínka souhrnu?",
+      "lean": "ano (Dph.NedobytnePohledavky.withinYear .from2027 100001 100001)"
+    },
+    {
+      "zadani": "B. Pohledávka byla splatná 15. března 2027, exekuce jiné pohledávky skončila 1. ledna 2026. Je splněna podmínka doby, ve které exekuce skončila?",
+      "lean": "ano (Dph.NedobytnePohledavky.recent (dayOf 2026 1 1) (dayOf 2027 3 15))"
+    },
+    {
+      "zadani": "B. Pohledávka byla splatná 15. března 2027, exekuce jiné pohledávky skončila 31. prosince 2025. Je splněna podmínka doby, ve které exekuce skončila?",
+      "lean": "ano (Dph.NedobytnePohledavky.recent (dayOf 2025 12 31) (dayOf 2027 3 15))"
+    },
+    {
+      "zadani": "B. Pohledávka byla splatná 15. března 2027, exekuce jiné pohledávky skončila 1. září 2027. Je splněna podmínka doby, ve které exekuce skončila?",
+      "lean": "ano (Dph.NedobytnePohledavky.recent (dayOf 2027 9 1) (dayOf 2027 3 15))"
+    }
+  ]
+}

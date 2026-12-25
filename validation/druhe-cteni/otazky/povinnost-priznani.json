@@ -1,0 +1,54 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.filingReason",
+    "CzLaw.Zdp.Mzdy.mustFile"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38g"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba je českým daňovým rezidentem a má v roce 2026 jen uvedené příjmy z tuzemska. Žádný není osvobozený ani zdaněný srážkou podle § 36, pokud to není uvedeno. Musí podat daňové přiznání k dani z příjmů fyzických osob za rok 2026?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Jen příjmy ze samostatné činnosti (§ 7) 50 000 Kč, výdaje 30 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 50000, mode := .actual, actualExpenses := 30000 } } (some false) (some true) (none)))"
+    },
+    {
+      "zadani": "Jen příjmy ze samostatné činnosti (§ 7) 50 001 Kč, výdaje 50 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 50001, mode := .actual, actualExpenses := 50001 } } (some false) (some true) (none)))"
+    },
+    {
+      "zadani": "Jen příjmy ze samostatné činnosti (§ 7) 20 000 Kč, výdaje 60 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 20000, mode := .actual, actualExpenses := 60000 } } (some false) (some true) (none)))"
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od jediného zaměstnavatele s prohlášením k dani po celý rok a příjem z nájmu 20 000 Kč, výdaje k nájmu 6 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true, rent := { income := 20000, mode := .actual, actualExpenses := 6000 } } (some false) (some true) (none)))"
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od jediného zaměstnavatele s prohlášením k dani po celý rok a příjem z nájmu 20 001 Kč, výdaje k nájmu 6 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true, rent := { income := 20001, mode := .actual, actualExpenses := 6001 } } (some false) (some true) (none)))"
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od dvou zaměstnavatelů, kteří na sebe navazovali. U obou učinila prohlášení k dani.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true } (some false) (some true) (none)))"
+    },
+    {
+      "zadani": "Mzda 600 000 Kč od dvou zaměstnavatelů, u kterých pracovala současně. Prohlášení k dani učinila u jednoho.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 600000, withheld := true } (some true) (some false) (none)))"
+    },
+    {
+      "zadani": "Mzda 45 000 Kč od dvou zaměstnavatelů, u kterých pracovala současně. Prohlášení k dani učinila u jednoho.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 45000, withheld := true } (some true) (some false) (none)))"
+    },
+    {
+      "zadani": "Celý rok 2026 byla v paušálním režimu a její daň za rok 2026 se rovná paušální dani. Příjmy ze samostatné činnosti činily 800 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { selfEmployed := { trade := 800000 } } (none) (none) (some true)))"
+    }
+  ]
+}

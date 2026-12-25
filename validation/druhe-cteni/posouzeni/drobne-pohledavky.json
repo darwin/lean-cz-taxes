@@ -1,0 +1,63 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Tři měsíce po splatnosti",
+      "posouzeni": "Model to počítá, tři měsíce přesně stačí.",
+      "cteni": [
+        "272b8e4e",
+        "3d7f5c83",
+        "5341a244"
+      ]
+    },
+    {
+      "vec": "Jiný důvod má před výzvami přednost",
+      "posouzeni": "Souběh s jiným důvodem nekontrolujeme (doc/hranice-modelu.md).",
+      "cteni": [
+        "9b1477dd",
+        "2980dacd"
+      ]
+    },
+    {
+      "vec": "Dvě písemné výzvy",
+      "posouzeni": "Obsah i doručení výzev přebíráme ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "f6d99648",
+        "86540353"
+      ]
+    },
+    {
+      "vec": "Exekuce podle exekučního řádu",
+      "posouzeni": "Důvody exekuce a jinaExekuce platí jen pro exekutora (doc/dph.md).",
+      "cteni": [
+        "1dee2b35",
+        "078ffd2e",
+        "8962b74d"
+      ]
+    },
+    {
+      "vec": "Exekuci brání jiné řízení",
+      "posouzeni": "Rok od exekučního příkazu model počítá. Průběh exekuce přebírá ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "be5bf11b",
+        "a62c33d7",
+        "fbfed733"
+      ]
+    },
+    {
+      "vec": "Jiná exekuce po roce od příkazu",
+      "posouzeni": "Pokrývá důvod jinaExekuce se dnem exekucniPrikaz (doc/dph.md).",
+      "cteni": [
+        "2be3903f"
+      ]
+    },
+    {
+      "vec": "Neskončené řízení po třech letech",
+      "posouzeni": "Pokrývá důvod odhad.",
+      "cteni": [
+        "6def4789"
+      ]
+    }
+  ]
+}

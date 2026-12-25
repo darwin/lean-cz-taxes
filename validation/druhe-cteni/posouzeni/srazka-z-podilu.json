@@ -1,0 +1,74 @@
+{
+  "rozdily": [
+    {
+      "pripad": 4,
+      "odpoved": "2026-03-02",
+      "posouzeni": "Otevřená otázka 30 v doc/otazky.md. Model den srážky ze soboty na pracovní den neposouvá, vychází mu proto dřívější termín."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "280/2009 par_33/odst_4",
+      "posouzeni": "Otevřená otázka 30 v doc/otazky.md. Model den srážky ze soboty na pracovní den neposouvá."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Přiznání během zdaňovacího období",
+      "posouzeni": "Model předpokládá rok bez přiznání během období (doc/hranice-modelu.md).",
+      "cteni": [
+        "7c57938b",
+        "7793a1df",
+        "39e687c4"
+      ]
+    },
+    {
+      "vec": "Zaknihované cenné papíry",
+      "posouzeni": "Model počítá jen podíly bez cenného papíru (doc/hranice-modelu.md).",
+      "cteni": [
+        "daa6e930",
+        "f328054c"
+      ]
+    },
+    {
+      "vec": "Podřízený podíl a odmítnutá výplata",
+      "posouzeni": "Podřízený podíl ani odmítnutou výplatu model nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "aff1188f",
+        "0b2b9769"
+      ]
+    },
+    {
+      "vec": "Vlastní podíl firmy",
+      "posouzeni": "Vlastní podíl by byl kruhovou účastí, kterou model nepokrývá (doc/hranice-modelu.md).",
+      "cteni": [
+        "20a2328f",
+        "8c2c0c96",
+        "96baece5"
+      ]
+    },
+    {
+      "vec": "Zálohy na podíl na zisku",
+      "posouzeni": "Zálohy na podíl model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "8b686445",
+        "bc68eb2c",
+        "58284705"
+      ]
+    },
+    {
+      "vec": "Osvobozený podíl",
+      "posouzeni": "Osvobození a držbu podílu posuzuje výpočet holdingu (doc/hranice-modelu.md).",
+      "cteni": [
+        "eed3ceb7"
+      ]
+    },
+    {
+      "vec": "Úroky a rozdíl cen považované za podíl na zisku",
+      "posouzeni": "Model je nepočítá, omezení jsme doplnili do doc/hranice-modelu.md.",
+      "cteni": [
+        "0c72c1ca"
+      ]
+    }
+  ]
+}

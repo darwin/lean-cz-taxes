@@ -69,6 +69,10 @@ check-fast: rumdl build
 check-theorems *args: build
     python3 -BEs tools/mutate_rules.py --over "$@"
 
+# necha zakon precist dalsim modelem, napriklad just second-reading --model gemini-4-carbon
+second-reading *args: build
+    python3 -BEs tools/second_reading.py --cti "$@"
+
 # zmeri samostatne behy CLI nad prilozenymi scenari
 bench: build
     python3 -BEs tools/benchmark.py

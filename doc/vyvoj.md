@@ -127,6 +127,8 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 - `just check-theorems` po změně pravidla nebo věty ověří, že věty
   [odmítnou pokažený výpočet](overeni.md#které-chyby-odmítnou-věty).
 - `just fetch` a `just sources` stáhnou exporty e-Sbírky a obnoví [přiložená znění](../sources/README.md).
+- `just second-reading` nechá [zákon přečíst dalším modelem](overeni.md#druhé-čtení-zákona) a vypíše, co ještě nikdo
+  neposoudil.
 - `just related` projde [změny v příbuzných projektech](sledovani/README.md) a nechá agenta napsat zprávu o technikách,
   které se nám hodí.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.

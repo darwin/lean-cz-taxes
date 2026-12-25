@@ -1,0 +1,57 @@
+{
+  "rozdily": [
+    {
+      "pripad": 9,
+      "odpoved": "ano",
+      "posouzeni": "Platí model. § 38g odst. 7 je pro paušální režim zvláštní pravidlo a přiznání ukládá jen tomu, jehož daň se paušální dani nerovná."
+    }
+  ],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Osvobozené a srážkou zdaněné příjmy",
+      "posouzeni": "Do vstupu nepatří, pravidlo to uvádí.",
+      "cteni": [
+        "f077b03b",
+        "2852db9d"
+      ]
+    },
+    {
+      "vec": "Mzda za uplynulá léta a dar do zahraničí",
+      "posouzeni": "Tyto důvody model nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "e5275a5b",
+        "0f7e6fd4",
+        "7716d9c5",
+        "46cae871"
+      ]
+    },
+    {
+      "vec": "Dluh na dani zaviněný zaměstnancem",
+      "posouzeni": "Tento důvod model nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "82733a27",
+        "e0bb8ba5",
+        "15e7cc6c"
+      ]
+    },
+    {
+      "vec": "Předčasně ukončené spoření na stáří",
+      "posouzeni": "Tento důvod model nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "86648a53",
+        "a081d6ab",
+        "af5904f7"
+      ]
+    },
+    {
+      "vec": "Zahraniční příjmy a nerezidenti",
+      "posouzeni": "Model posuzuje jen rezidenta s tuzemskými příjmy (doc/hranice-modelu.md).",
+      "cteni": [
+        "c3c54abc",
+        "0fc19672",
+        "bae2daf8"
+      ]
+    }
+  ]
+}

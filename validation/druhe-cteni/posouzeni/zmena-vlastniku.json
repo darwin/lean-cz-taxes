@@ -1,0 +1,57 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Pravomocné stanovení a vzdání se ztráty",
+      "posouzeni": "Model rozlišuje vzniklou a pravomocně stanovenou ztrátu (doc/dppo.md). Vzdání zadává uživatel polem vzdani, včasnost model neposuzuje.",
+      "cteni": [
+        "50524c8a",
+        "36eca7e8",
+        "9bed3d12",
+        "3f3db8b6"
+      ]
+    },
+    {
+      "vec": "Strop 30 milionů Kč při uplatnění zpět",
+      "posouzeni": "Souhrnný strop model počítá zvlášť (backwardLimit).",
+      "cteni": [
+        "f545e49a"
+      ]
+    },
+    {
+      "vec": "Akcie na majitele",
+      "posouzeni": "Model předpokládá s.r.o., akcie na majitele se jí netýkají (doc/hranice-modelu.md).",
+      "cteni": [
+        "54f3b579",
+        "96083bc2"
+      ]
+    },
+    {
+      "vec": "Časový posun příjmů a výdajů",
+      "posouzeni": "Podíl stejné činnosti dokládá uživatel.",
+      "cteni": [
+        "1f298a10",
+        "d1de0634",
+        "3d942709"
+      ]
+    },
+    {
+      "vec": "Úhrn změn a rozhodné období",
+      "posouzeni": "Úhrn změn i rozhodná období zadává uživatel (doc/hranice-modelu.md). Že jde jen o přímé účasti, jsme doplnili do doc/dppo.md.",
+      "cteni": [
+        "1b8233cd",
+        "f8be5a5d",
+        "72126393",
+        "4241438c"
+      ]
+    },
+    {
+      "vec": "Společník v. o. s. a komplementář",
+      "posouzeni": "Model je nepočítá, omezení jsme doplnili do doc/hranice-modelu.md.",
+      "cteni": [
+        "7208cd20"
+      ]
+    }
+  ]
+}

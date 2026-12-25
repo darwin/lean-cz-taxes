@@ -1,0 +1,56 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Majetek.adjustable",
+    "CzLaw.Dph.Majetek.remaining"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_78",
+        "par_78a",
+        "par_78d"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH pořídil dlouhodobý majetek a v roce pořízení uplatnil odpočet daně v plné výši. V případech A rozhodni, zda se za uvedený rok provádí roční úprava odpočtu, když majetek v celém tomto roce používá jen pro plnění bez nároku na odpočet. V případech B urči, kolika roky se podle § 78d odst. 2 násobí částka jednorázové úpravy při prodeji.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B celé číslo",
+  "pripady": [
+    {
+      "zadani": "A. Stroj pořízený v roce 2022. Posuzovaný rok 2026.",
+      "lean": "ano (Dph.Majetek.adjustable false 2022 2022 2026)"
+    },
+    {
+      "zadani": "A. Stroj pořízený v roce 2021. Posuzovaný rok 2026.",
+      "lean": "ano (Dph.Majetek.adjustable false 2021 2021 2026)"
+    },
+    {
+      "zadani": "A. Stroj pořízený v lednu 2026 s plným odpočtem, od dubna 2026 používaný jen pro plnění bez nároku. Posuzovaný rok 2026.",
+      "lean": "ano (Dph.Majetek.adjustable false 2026 2026 2026)"
+    },
+    {
+      "zadani": "A. Budova pořízená v roce 2017. Posuzovaný rok 2026.",
+      "lean": "ano (Dph.Majetek.adjustable true 2017 2017 2026)"
+    },
+    {
+      "zadani": "A. Budova pořízená v roce 2016. Posuzovaný rok 2026.",
+      "lean": "ano (Dph.Majetek.adjustable true 2016 2016 2026)"
+    },
+    {
+      "zadani": "B. Stroj pořízený v roce 2022 a prodaný v roce 2026.",
+      "lean": "toString (Dph.Majetek.remaining false 2022 2026)"
+    },
+    {
+      "zadani": "B. Stroj pořízený v roce 2025 a prodaný v roce 2026.",
+      "lean": "toString (Dph.Majetek.remaining false 2025 2026)"
+    },
+    {
+      "zadani": "B. Stroj pořízený i prodaný v roce 2026.",
+      "lean": "toString (Dph.Majetek.remaining false 2026 2026)"
+    },
+    {
+      "zadani": "B. Budova pořízená v roce 2020 a prodaná v roce 2026.",
+      "lean": "toString (Dph.Majetek.remaining true 2020 2026)"
+    }
+  ]
+}

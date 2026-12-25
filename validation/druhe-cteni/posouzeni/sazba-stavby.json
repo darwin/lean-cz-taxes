@@ -1,0 +1,51 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Vyhláška obce",
+      "posouzeni": "Koeficient obce zadává uživatel (doc/hranice-modelu.md), model hlídá nejvyšší hodnotu 5.",
+      "cteni": [
+        "ac400dac",
+        "2bf617b5"
+      ]
+    },
+    {
+      "vec": "Statutární a lázeňská města",
+      "posouzeni": "Koeficient obce zadává uživatel podle vyhledávače Finanční správy.",
+      "cteni": [
+        "39e49dd0",
+        "1ae98159",
+        "17939167"
+      ]
+    },
+    {
+      "vec": "Co je další podlaží",
+      "posouzeni": "Počet podlaží zadává uživatel. Do návodu jsme doplnili první podlaží, ustoupené podlaží a podkroví (doc/nemovitosti.md).",
+      "cteni": [
+        "38d53bd3",
+        "c228267e",
+        "2cfbe633",
+        "057262a9"
+      ]
+    },
+    {
+      "vec": "Třetina plochy u staveb pro podnikání",
+      "posouzeni": "Třetinu uvádí návod (doc/nemovitosti.md), sazby pro podnikání mají vlastní pravidlo.",
+      "cteni": [
+        "62f999ce",
+        "0effec31"
+      ]
+    },
+    {
+      "vec": "Stav k 1. lednu a podíl na pozemku",
+      "posouzeni": "Stav k 1. lednu přebíráme ze vstupu (doc/hranice-modelu.md). Koeficient výměry vybírá pole podilNaPozemku.",
+      "cteni": [
+        "e4b79616",
+        "7a3b7f21",
+        "7ffd6058",
+        "b0d5d2cb"
+      ]
+    }
+  ]
+}

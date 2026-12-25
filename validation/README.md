@@ -18,8 +18,8 @@ Je součástí `just check`.
 [kontroly odkazů mezi ustanoveními](../doc/overeni.md#odkazy-mezi-ustanoveními) a [evidence ustanovení](ustanoveni.json)
 posouzení [necitovaných ustanovení](../doc/overeni.md#necitovaná-ustanovení). [Pokažené definice](pokazene-definice.json)
 vyjmenovávají změny výpočtu, které [věty nemusejí odmítnout](../doc/overeni.md#které-chyby-odmítnou-věty).
-[Druhá čtení](druhe-cteni/) uchovávají odpovědi [druhého modelu](../doc/overeni.md#druhé-čtení-zákona). Nejsou to vnější
-případy, protože za nimi nestojí úřad ani jiný publikovaný zdroj.
+[Druhá čtení](druhe-cteni/) uchovávají odpovědi [dalších modelů](../doc/overeni.md#druhé-čtení-zákona) a naše posouzení.
+Nejsou to vnější případy, protože za nimi nestojí úřad ani jiný publikovaný zdroj.
 
 Při doplnění případu zachovejte hodnoty zdroje. Rozdíly popište v `odchylky`, nepokryté části v `mimoModel`.
 Příkaz `python3 -BEs tools/external_cases.py --write-doc` obnoví souhrn v dokumentaci.

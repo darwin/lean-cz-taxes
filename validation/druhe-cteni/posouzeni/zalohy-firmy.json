@@ -1,0 +1,57 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Samostatný základ a neočekávané zisky",
+      "posouzeni": "Samostatný základ do záloh nevstupuje (doc/dppo.md). Daň z neočekávaných zisků model nepočítá.",
+      "cteni": [
+        "e6d28817",
+        "26d36163",
+        "2d30f291"
+      ]
+    },
+    {
+      "vec": "Změna po dodatečném přiznání",
+      "posouzeni": "Zálohy splatné před změnou model nemění. Dodatečné přiznání nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "259e6769",
+        "b5239034"
+      ]
+    },
+    {
+      "vec": "Ukončení činnosti",
+      "posouzeni": "Likvidaci ani ukončení činnosti model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "8ca5157f",
+        "bfaa871b",
+        "b737ccb6"
+      ]
+    },
+    {
+      "vec": "Přeměny firmy",
+      "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "7a7a8585",
+        "758a9bc8",
+        "d7985579"
+      ]
+    },
+    {
+      "vec": "Obce, kraje a fyzické osoby",
+      "posouzeni": "Pravidlo je pro s.r.o. Zálohy fyzických osob počítá model zvlášť v CzLaw.Zdp.Dpfo.",
+      "cteni": [
+        "7c8fcf4c",
+        "6b38952b",
+        "78c6bd77"
+      ]
+    },
+    {
+      "vec": "Posun splatnosti na pracovní den",
+      "posouzeni": "Model to počítá, nová záloha platí jen pro splatnost po dni změny a oba dny bere už posunuté.",
+      "cteni": [
+        "36909089"
+      ]
+    }
+  ]
+}

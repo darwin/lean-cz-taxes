@@ -1,0 +1,57 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Zamestnanec.employerObstacles"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_7a"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnavatel má za březen 2026 (31 dnů) uplatnit slevu na pojistném za zaměstnance v jediném pracovním poměru. Průměrná mzda pro rok 2026 činí 48 967 Kč. Záměr oznámil včas a ne předčasně, žádný jiný zaměstnavatel slevu neuplatňuje, zaměstnavatel není na chráněném trhu práce a nečerpá příspěvek v době částečné práce. Stanovená týdenní pracovní doba je 40 hodin. Odpracované hodiny zahrnují i hodiny s náhradou mzdy. Má za březen nárok na slevu?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 30 hodin týdně, vyměřovací základ 40 000 Kč, odpracoval 130 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 31).map (· + 1), base := 40000, hours := { weekly := 30, paid := 130, worked := 130 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 40000, hours := { weekly := 30, paid := 130, worked := 130 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 31 hodin týdně, vyměřovací základ 40 000 Kč, odpracoval 130 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 31).map (· + 1), base := 40000, hours := { weekly := 31, paid := 130, worked := 130 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 40000, hours := { weekly := 31, paid := 130, worked := 130 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 30 hodin týdně, vyměřovací základ 73 451 Kč, odpracoval 138 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 31).map (· + 1), base := 73451, hours := { weekly := 30, paid := 138, worked := 138 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 73451, hours := { weekly := 30, paid := 138, worked := 138 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 30 hodin týdně, vyměřovací základ 73 452 Kč, odpracoval 138 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 31).map (· + 1), base := 73452, hours := { weekly := 30, paid := 138, worked := 138 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 73452, hours := { weekly := 30, paid := 138, worked := 138 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 20 hodin týdně, vyměřovací základ 56 400 Kč, odpracoval 100 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 31).map (· + 1), base := 56400, hours := { weekly := 20, paid := 100, worked := 100 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 56400, hours := { weekly := 20, paid := 100, worked := 100 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 20 hodin týdně, vyměřovací základ 56 401 Kč, odpracoval 100 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 31).map (· + 1), base := 56401, hours := { weekly := 20, paid := 100, worked := 100 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 56401, hours := { weekly := 20, paid := 100, worked := 100 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 30 hodin týdně, vyměřovací základ 40 000 Kč, odpracoval 138,5 hodiny.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 31).map (· + 1), base := 40000, hours := { weekly := 30, paid := 277/2, worked := 277/2 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 40000, hours := { weekly := 30, paid := 277/2, worked := 277/2 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 20 let, pracuje na plný úvazek 40 hodin týdně, vyměřovací základ 45 000 Kč, odpracoval 176 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .under21, payer := 1, first := dayOf 2026 1 1 } .under21 [{ contract := 1, days := (List.range 31).map (· + 1), base := 45000, hours := { weekly := 40, paid := 176, worked := 176 } }] { contract := 1, days := (List.range 31).map (· + 1), base := 45000, hours := { weekly := 40, paid := 176, worked := 176 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 30 hodin týdně. Pracovní poměr trval od 1. do 15. března, vyměřovací základ 25 000 Kč, odpracoval 67 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 15).map (· + 1), base := 25000, hours := { weekly := 30, paid := 67, worked := 67 } }] { contract := 1, days := (List.range 15).map (· + 1), base := 25000, hours := { weekly := 30, paid := 67, worked := 67 } }).isEmpty"
+    },
+    {
+      "zadani": "Zaměstnanci je 56 let, sjednáno má 30 hodin týdně. Pracovní poměr trval od 1. do 15. března, vyměřovací základ 25 000 Kč, odpracoval 68 hodin.",
+      "lean": "ano (SocialniPojistne.Zamestnanec.employerObstacles Zdp.Dpfo.p2026 3 31 { kind := .employer .over55, payer := 1, first := dayOf 2026 1 1 } .over55 [{ contract := 1, days := (List.range 15).map (· + 1), base := 25000, hours := { weekly := 30, paid := 68, worked := 68 } }] { contract := 1, days := (List.range 15).map (· + 1), base := 25000, hours := { weekly := 30, paid := 68, worked := 68 } }).isEmpty"
+    }
+  ]
+}

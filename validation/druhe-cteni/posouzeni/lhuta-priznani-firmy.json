@@ -1,0 +1,57 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Prodloužení na žádost",
+      "posouzeni": "Prodloužení na žádost model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "9b158493",
+        "95039c1c",
+        "adcd8f86"
+      ]
+    },
+    {
+      "vec": "Přeměny firmy",
+      "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "bd454956",
+        "43836f6f",
+        "3dde89cf"
+      ]
+    },
+    {
+      "vec": "Období kratší než rok",
+      "posouzeni": "Model kratšímu období počítá lhůtu v měsících, ne 25 dnů.",
+      "cteni": [
+        "8dc7510d",
+        "fd606129"
+      ]
+    },
+    {
+      "vec": "Období delší než dvanáct měsíců",
+      "posouzeni": "Model přijímá období nejvýše dvanáct měsíců (doc/hranice-modelu.md).",
+      "cteni": [
+        "0d1bb5dc",
+        "6962f954",
+        "efd56fbc"
+      ]
+    },
+    {
+      "vec": "Změna právní formy a přesun do zahraničí",
+      "posouzeni": "Model předpokládá českou rezidentní s.r.o. bez přeměn (doc/hranice-modelu.md).",
+      "cteni": [
+        "7c826f18",
+        "2dc8c96e",
+        "b88963b5"
+      ]
+    },
+    {
+      "vec": "Oznámení, že daň nevznikla",
+      "posouzeni": "Model předpokládá firmu, která přiznání podává i při ztrátě (doc/hranice-modelu.md).",
+      "cteni": [
+        "231d1920"
+      ]
+    }
+  ]
+}

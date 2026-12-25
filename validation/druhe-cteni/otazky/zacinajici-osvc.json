@@ -1,0 +1,47 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.StartHistory.reducedMinimum",
+    "CzLaw.SocialniPojistne.Osvc.StartHistory.advanceExempt"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_14/odst_5",
+        "par_14/odst_9"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná vykonává po celý posuzovaný rok hlavní samostatnou výdělečnou činnost. V případech A rozhodni, zda pro ni v posuzovaném roce platí nižší nejnižší měsíční vyměřovací základ 25 % průměrné mzdy. V případech B rozhodni, zda v posuzovaném roce není povinna platit zálohy na pojistné.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Činnost zahájila poprvé v životě v roce 2024. Posuzovaný rok 2026.",
+      "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2024, none⟩ Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Činnost zahájila poprvé v životě v roce 2024. Posuzovaný rok 2027.",
+      "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2024, none⟩ Zdp.Dpfo.p2027)"
+    },
+    {
+      "zadani": "A. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2004. Posuzovaný rok 2026.",
+      "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2025, some 2004⟩ Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2005. Posuzovaný rok 2026.",
+      "lean": "ano (SocialniPojistne.Osvc.StartHistory.reducedMinimum ⟨2025, some 2005⟩ Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "B. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2019. Není v paušálním režimu. Posuzovaný rok 2026.",
+      "lean": "ano (SocialniPojistne.Osvc.StartHistory.advanceExempt ⟨2025, some 2019⟩ Zdp.Dpfo.p2026 false)"
+    },
+    {
+      "zadani": "B. Činnost zahájila v roce 2025. Předtím byla osobou samostatně výdělečně činnou naposledy v roce 2020. Není v paušálním režimu. Posuzovaný rok 2026.",
+      "lean": "ano (SocialniPojistne.Osvc.StartHistory.advanceExempt ⟨2025, some 2020⟩ Zdp.Dpfo.p2026 false)"
+    },
+    {
+      "zadani": "B. Činnost zahájila poprvé v životě v roce 2025. V roce 2026 je poplatníkem v paušálním režimu. Posuzovaný rok 2026.",
+      "lean": "ano (SocialniPojistne.Osvc.StartHistory.advanceExempt ⟨2025, none⟩ Zdp.Dpfo.p2026 true)"
+    }
+  ]
+}

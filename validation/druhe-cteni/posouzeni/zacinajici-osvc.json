@@ -1,0 +1,55 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Vedlejší činnost",
+      "posouzeni": "Model to počítá pro měsíce vedlejší činnosti.",
+      "cteni": [
+        "1b38b1ad",
+        "cda484a8",
+        "35f681d1"
+      ]
+    },
+    {
+      "vec": "Obecné minimum v dalších letech",
+      "posouzeni": "Minimum každého roku má vlastní pravidlo.",
+      "cteni": [
+        "9092d70c",
+        "12fc6e3e",
+        "54950b48"
+      ]
+    },
+    {
+      "vec": "Kratší doba bez záloh",
+      "posouzeni": "Model to počítá, ověřuje to několik případů této otázky.",
+      "cteni": [
+        "8ffb75b1",
+        "b508bca1",
+        "9e4bcd13"
+      ]
+    },
+    {
+      "vec": "Neplacení záloh neruší pojistné",
+      "posouzeni": "Model počítá zálohy a roční pojistné zvlášť.",
+      "cteni": [
+        "508a97e7"
+      ]
+    },
+    {
+      "vec": "Druh a délka dřívější činnosti",
+      "posouzeni": "Rok posledního výkonu zadává uživatel. Návod uvádí, že se počítá i vedlejší činnost.",
+      "cteni": [
+        "459c2571",
+        "e2ac8088"
+      ]
+    },
+    {
+      "vec": "Nižší minimum už v roce zahájení",
+      "posouzeni": "Model to počítá, rok zahájení patří do pravidla reducedMinimum. U vedlejší činnosti platí její vlastní minimum.",
+      "cteni": [
+        "42196126"
+      ]
+    }
+  ]
+}

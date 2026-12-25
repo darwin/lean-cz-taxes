@@ -1,0 +1,63 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Oznámení záměru",
+      "posouzeni": "Měsíc předem i nejpozdější den model hlídá. Den oznámení o nástupu nezná (doc/vstup/prijmy.md).",
+      "cteni": [
+        "816ca211",
+        "efcc2b77",
+        "bfce54b1"
+      ]
+    },
+    {
+      "vec": "Více poměrů u jednoho zaměstnavatele",
+      "posouzeni": "Model sčítá všechny poměry u téhož plátce.",
+      "cteni": [
+        "ea417ff6",
+        "f2dc9a6b",
+        "f0b82a04"
+      ]
+    },
+    {
+      "vec": "Více zaměstnavatelů",
+      "posouzeni": "Rozhoduje dřívější oznámení ze vstupu.",
+      "cteni": [
+        "018c8c72",
+        "666dfa00",
+        "cdffedcd"
+      ]
+    },
+    {
+      "vec": "Chráněný trh práce",
+      "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
+      "cteni": [
+        "145271c1",
+        "2d9950ab"
+      ]
+    },
+    {
+      "vec": "Příspěvek v době částečné práce",
+      "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
+      "cteni": [
+        "2a4b78bb",
+        "e3a13d7c"
+      ]
+    },
+    {
+      "vec": "Jen pracovní a služební poměr",
+      "posouzeni": "Slevu zaměstnavatele návod uvádí jen u pracovních poměrů (doc/vstup/prijmy.md).",
+      "cteni": [
+        "dc2f5545"
+      ]
+    },
+    {
+      "vec": "Nejméně osm hodin týdně",
+      "posouzeni": "Model to počítá (weeklyMinimum).",
+      "cteni": [
+        "4db971cf"
+      ]
+    }
+  ]
+}

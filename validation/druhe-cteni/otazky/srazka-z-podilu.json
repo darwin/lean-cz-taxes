@@ -1,0 +1,50 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dppo.withholdingDay",
+    "CzLaw.Zdp.Dppo.remittanceDue"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38d/odst_1",
+        "par_38d/odst_2",
+        "par_38d/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Společnost s ručením omezeným rozdělila zisk jedinému společníkovi, fyzické osobě s bydlištěm v Česku. Podíl není představován cenným papírem ani podřízený a výplata nebyla odmítnuta. V případech A urči den, ke kterému se srážka daně provádí nebo se má za provedenou. V případech B urči poslední den lhůty pro odvod sražené daně. Státní svátky jsou 1. ledna, Velký pátek 3. dubna 2026, Velikonoční pondělí 6. dubna 2026, 1. května, 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 10. února 2026.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 2 10))"
+    },
+    {
+      "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 20. srpna 2026.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 8 20))"
+    },
+    {
+      "zadani": "A. Účetní závěrku schválila valná hromada 31. března 2026, o rozdělení zisku rozhodla 1. dubna 2026. Podíl společnost vyplatila 20. prosince 2026.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2026 3 31) (dayOf 2026 4 1) (dayOf 2026 12 20))"
+    },
+    {
+      "zadani": "A. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 30. listopadu 2025. Podíl do konce roku 2026 nevyplatila.",
+      "lean": "den (Zdp.Dppo.withholdingDay (dayOf 2025 11 30) (dayOf 2025 11 30) (dayOf 2027 1 15))"
+    },
+    {
+      "zadani": "B. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 10. února 2026.",
+      "lean": "den (Zdp.Dppo.remittanceDue (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 2 10)))"
+    },
+    {
+      "zadani": "B. Účetní závěrku schválila a o rozdělení zisku rozhodla valná hromada 15. ledna 2026. Podíl společnost vyplatila 20. srpna 2026.",
+      "lean": "den (Zdp.Dppo.remittanceDue (Zdp.Dppo.withholdingDay (dayOf 2026 1 15) (dayOf 2026 1 15) (dayOf 2026 8 20)))"
+    }
+  ]
+}

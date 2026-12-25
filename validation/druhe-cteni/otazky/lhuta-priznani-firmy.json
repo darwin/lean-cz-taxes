@@ -1,0 +1,50 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dppo.filing"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33",
+        "par_136"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_21a",
+        "par_38m",
+        "par_38ma"
+      ]
+    }
+  ],
+  "otazka": "Společnost s ručením omezeným podává přiznání k dani z příjmů právnických osob. Neprochází přeměnou a nepožádala o prodloužení lhůty. Který den je posledním dnem lhůty pro podání přiznání? Státní svátky jsou 1. ledna, Velký pátek 3. dubna 2026, Velikonoční pondělí 6. dubna 2026, 1. května, 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "Kalendářní rok 2025. Přiznání podala sama společnost na papíře 1. dubna 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .ordinary (some (dayOf 2026 4 1))).last"
+    },
+    {
+      "zadani": "Kalendářní rok 2025. Do 1. dubna 2026 přiznání nepodala, podala je sama elektronicky 20. dubna 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .electronic (some (dayOf 2026 4 20))).last"
+    },
+    {
+      "zadani": "Kalendářní rok 2025. Do 1. dubna 2026 přiznání nepodala, 10. června 2026 je podal její daňový poradce.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .advisor (some (dayOf 2026 6 10))).last"
+    },
+    {
+      "zadani": "Kalendářní rok 2025. Účetní závěrku musí ze zákona ověřit auditor. Přiznání podala sama společnost 15. března 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 1 1, dayOf 2025 12 31⟩ .audit (some (dayOf 2026 3 15))).last"
+    },
+    {
+      "zadani": "Hospodářský rok od 1. července 2025 do 30. června 2026. Přiznání podá sama společnost na papíře.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2025 7 1, dayOf 2026 6 30⟩ .ordinary (none)).last"
+    },
+    {
+      "zadani": "Společnost přechází z kalendářního roku na hospodářský rok začínající 1. dubna 2026. Podává přiznání za období od 1. ledna do 31. března 2026, podá je poradce v září 2026.",
+      "lean": "den (Zdp.Dppo.filing ⟨dayOf 2026 1 1, dayOf 2026 3 31⟩ .advisor (some (dayOf 2026 9 10))).last"
+    }
+  ]
+}

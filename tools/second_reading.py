@@ -1,239 +1,423 @@
 #!/usr/bin/env python3
-"""Slepe druhe cteni pravidla jinym modelem, nez ktery ho napsal.
+"""Slepe druhe cteni zakona modely, ktere pravidla nepsaly.
 
 Druhy ctenar dostane jen text ustanoveni z prilozenych zneni a popsane pripady, ne nas vypocet ani jeho vysledky.
-Jeho odpovedi zustanou v zaznamu a kontrola je porovna s vysledky pravidla v Leanu. Kazdy rozdil potrebuje duvod.
-Samotna kontrola druhy model nespousti, k tomu slouzi volba --cti.
+Otazky, cteni a nase posouzeni lezi oddelene. Kazde cteni prida radek do souboru sveho modelu a nic neprepise.
+Kontrola porovna platna cteni s pravidly v Leanu a vypise jen to, co jeste nikdo neposoudil. Model spousti az --cti.
 """
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
+from functools import lru_cache
 import hashlib
+from itertools import takewhile
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
+import time
+from typing import NamedTuple
 
 from model_cli import ROOT, run_lake
+import model_readers
 
 RECORDS = ROOT / "validation/druhe-cteni"
 MODEL, EFFORT = "gemini-4-neon", "high"
-FIELDS = ["pravidlo", "zneni", "otazka", "odpovedi", "pripady"]
-READING = {"cteni", "opomenuto"}
+# Pravidla psaly modely Claude a GPT. Kazda otazka proto potrebuje aspon jedno cteni od nekoho jineho.
+INDEPENDENT = "gemini-"
+# Po tolika neuspesich se dalsi cteni nespusti, nejspis dosla kvota.
+FAILURES = 3
+QUESTION = {"pravidla", "zneni", "otazka", "odpovedi", "pripady"}
+READING = {"otazka", "model", "effort", "datum", "otisk", "zadani", "pripady", "opomenuto"}
+# Prvni cteni z 25. 12. 2026 tyto udaje nemaji. Ustanoveni u nich zustalo jen v textu duvodu.
+OPTIONAL = {"nastroj", "trvani", "spotreba"}
+ASSESSMENT = {"rozdily": {"pripad", "odpoved", "posouzeni"}, "ustanoveni": {"ustanoveni", "posouzeni"},
+              "podminky": {"vec", "posouzeni", "cteni"}}
 CERTAINTY = ("jiste", "sporne")
 
 INSTRUCTIONS = """Jsi zkušený daňový právník. Níže je text vybraných ustanovení českých předpisů a pod ním případy.
 Rozhodni každý případ jen podle tohoto textu. Nespouštěj příkazy, nečti soubory a nehledej na internetu.
 
-- U každého případu uveď odpověď přesně v požadovaném tvaru, ustanovení, které rozhodlo, a stručný důvod.
+- U každého případu uveď odpověď přesně v požadovaném tvaru, ustanovení, která rozhodla, a stručný důvod.
+- Ustanovení označuj značkou, kterou má v textu v hranatých závorkách. Uveď jen ta, bez kterých by odpověď byla jiná.
 - Dej pozor na hranice: „přesáhne“, „nejméně“, „nejpozději“, začátek a konec období.
 - Připouští-li text víc čtení, uveď to nejpravděpodobnější, jistotu „sporne“ a v důvodu druhé čtení.
 - Do „opomenuto“ napiš nejvýš pět podmínek nebo výjimek z textu, na které se případy neptají, ale které mohou
   v běžné situaci výsledek změnit. Každou s ustanovením.
 """
 
-SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["pripady", "opomenuto"],
-    "properties": {
-        "pripady": {"type": "array", "items": {
-            "type": "object", "additionalProperties": False, "required": ["cislo", "odpoved", "jistota", "duvod"],
-            "properties": {"cislo": {"type": "integer"}, "odpoved": {"type": "string"},
-                           "jistota": {"type": "string", "enum": list(CERTAINTY)}, "duvod": {"type": "string"}}}},
-        "opomenuto": {"type": "array", "items": {"type": "string"}}}}
-
 PRELUDE = """import CzTax.Proofs
 open Std.Time CzLaw CzLaw.DanovyRad.Deadlines
+namespace DruheCteni
 def ano (b : Bool) : String := if b then "ano" else "ne"
 def den (d : PlainDate) : String :=
   let two (n : Nat) := if n < 10 then s!"0{n}" else toString n
   s!"{d.year.toInt}-{two d.month.val.toNat}-{two d.day.val.toNat}"
 """
 
+# Pravidla a citace, ktere vypocet pripadu pouziva. Vyloucena ustanoveni rozhodovat nemaji, proto mezi ne nepatri.
+CITATIONS = """
+open Lean in
+partial def reach (n : Name) : StateRefT NameSet CoreM Unit := do
+  if (← get).contains n then return
+  let env ← getEnv
+  let some info := env.find? n | return
+  if let some i := env.getModuleIdxFor? n then
+    unless [`CzLaw, `CzFixes, `CzViews, `CzTax].contains env.header.moduleNames[i.toNat]!.getRoot do return
+  modify (·.insert n)
+  for dep in info.type.getUsedConstants ++ (info.value?.map (·.getUsedConstants)).getD #[] do reach dep
 
-def law_text(source, provisions):
-    """Doslovny text ustanoveni a vseho pod nimi. Ustanoveni je konec cesty, napriklad par_38a/odst_1."""
-    act, version = source.split("/")
-    path = ROOT / "sources/esbirka" / act / f"{version}.jsonl"
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
-    result = []
-    for provision in provisions:
-        found = [r for r in rows if f"/{provision}/" in r["path"] + "/"]
-        if not found:
-            raise ValueError(f"{source}: ustanovení {provision} ve znění není")
-        result += [f"[{r['path'][r['path'].index(provision.split('/')[0]):]}] {r['text']}" for r in found]
-    return "\n".join(result)
-
-
-def assignment(record):
-    """Zadani pro druheho ctenare. Pravidlo ani vyrazy v Leanu v nem nejsou."""
-    number, year = lambda act: act.split("-")[2], lambda act: act.split("-")[1]
-    parts = [INSTRUCTIONS]
-    for entry in record["zneni"]:
-        act, version = entry["soubor"].split("/")
-        parts.append(f"## Zákon č. {number(act)}/{year(act)} Sb., znění účinné od {version}\n\n"
-                     + law_text(entry["soubor"], entry["ustanoveni"]))
-    cases = "\n".join(f"{i}. {case['zadani']}" for i, case in enumerate(record["pripady"], 1))
-    parts.append(f"## Otázka\n\n{record['otazka']}\n\nTvar odpovědi: {record['odpovedi']}\n\n{cases}")
-    return "\n\n".join(parts) + "\n"
-
-
-def fingerprint(record):
-    return hashlib.sha256(assignment(record).encode()).hexdigest()
-
-
-def ask_openai(prompt, model, effort, folder):
-    """Codex bez nastaveni uzivatele, site a prava zapisu. Vrati odpoved a pouzite nastroje."""
-    schema, answer, work = folder / "schema.json", folder / "odpoved.json", folder / "slozka"
-    result = subprocess.run(
-        ["codex", "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
-         "--sandbox", "read-only", "--web-search", "disabled", "--no-subagents", "--model", model, "--effort", effort,
-         "--json", "--output-schema", schema, "-o", answer, "-C", work, "-"],
-        input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=work)
-    if result.returncode or not answer.exists():
-        raise ValueError("Druhý čtenář neodpověděl. " + (result.stderr or result.stdout)[-1500:])
-    items = {event["item"]["type"] for event in json_lines(result.stdout) if "item" in event}
-    return json.loads(answer.read_text(encoding="utf-8")), items - {"agent_message", "reasoning"}
-
-
-# Bez vestavenych pokynu a nastroju. Nastroj finish jen odevzda odpoved podle schematu.
-READER = """---
-name: ctenar
-description: Rozhoduje případy jen podle textu zadání.
-tools: ["finish"]
-excludeDefaultComponents: true
-commandExecutionPolicy: "off"
----
-
-# System Prompt
-
-Rozhoduj jen podle textu zadání.
+open Lean in
+run_cmd Elab.Command.liftCoreM do
+  let cited := allQuotes.filter (·.kind.role != .excluded)
+  let rows ← cases.mapM fun n => do
+    let ((), used) ← (reach n).run {}
+    let quotes := (cited.filter (·.ids.any used.contains)).map fun q => [q.source, q.path]
+    return (used.toList.filter (lawRule.hasTag (← getEnv)) |>.map toString, quotes)
+  IO.println (toJson rows).compress
 """
 
 
-def ask_google(prompt, model, effort, folder):
-    """Antigravity CLI s agentem, ktery umi jen odpovedet. Vrati odpoved a pouzite nastroje."""
-    work = folder / "slozka"
-    (work / ".agents/agents").mkdir(parents=True)
-    (work / ".agents/agents/ctenar.md").write_text(READER, encoding="utf-8")
-    result = subprocess.run(
-        ["agy", "--agent", "ctenar", "--sandbox", "--disable-slash-commands", "--model", model, "--effort", effort,
-         "--output-format", "stream-json", "--json-schema", folder / "schema.json", "--print-timeout", "10m", "-p", prompt],
-        stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", cwd=work)
-    events = json_lines(result.stdout)
-    answer = next((e["result"].get("structured_output") for e in events if e["event"] == "result"), None)
-    if result.returncode or not answer:
-        raise ValueError("Druhý čtenář neodpověděl. " + (result.stderr or result.stdout)[-1500:])
-    steps = [e["step_update"] for e in events if e["event"] == "step_update"]
-    return answer, {s.get("tool_name", s["step_type"]) for s in steps} - {"user_input", "agent_response", "finish"}
+class Computed(NamedTuple):
+    """Co o pripadu rekl Lean."""
+    value: str
+    rules: set
+    cited: set
 
 
-def json_lines(text):
-    return [json.loads(line) for line in text.splitlines() if line.startswith("{")]
+@lru_cache(None)
+def law(source):
+    path = ROOT / "sources/esbirka" / f"{source}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
 
 
-def reader(model):
-    """Dodavatel podle jmena modelu. Antigravity nabizi i Claude, ten ale pravidla pise."""
-    if model.startswith("gemini-"):
-        return ask_google
-    if model.startswith("gpt-"):
-        return ask_openai
-    raise ValueError(f"Model {model} druhým čtenářem být nemůže. Použijte gemini-… nebo gpt-….")
+def act_number(act):
+    _, year, number = act.split("-")
+    return f"{number}/{year}"
 
 
-def ask(prompt, model, effort):
-    """Spusti druhy model v docasne slozce. Odpoved, pri ktere pouzil nastroj, neplati."""
-    run = reader(model)
+def law_rows(source, provisions):
+    """Znacka a doslovny text ustanoveni a vseho pod nimi. Ustanoveni je konec cesty, napriklad par_38a/odst_1."""
+    act = act_number(source.split("/")[0])
+    result = []
+    for provision in provisions:
+        found = [r for r in law(source) if f"/{provision}/" in r["path"] + "/"]
+        if not found:
+            raise ValueError(f"{source}: ustanovení {provision} ve znění není")
+        result += [(f"{act} {r['path'][r['path'].index(provision.split('/')[0]):]}", r["text"]) for r in found]
+    return result
+
+
+def labels(question):
+    """Znacky, ktere muze ctenar uvest. Cely paragraf jen tehdy, kdyz se dal nedeli."""
+    found = dict.fromkeys(label for entry in question["zneni"] for label, _ in law_rows(entry["soubor"], entry["ustanoveni"]))
+    return [label for label in found if "/" in label.split(" ")[1] or not any(other.startswith(label + "/") for other in found)]
+
+
+def assignment(question):
+    """Zadani pro druheho ctenare. Pravidlo ani vyrazy v Leanu v nem nejsou."""
+    parts = [INSTRUCTIONS]
+    for entry in question["zneni"]:
+        act, version = entry["soubor"].split("/")
+        parts.append(f"## Zákon č. {act_number(act)} Sb., znění účinné od {version}\n\n"
+                     + "\n".join(f"[{label}] {text}" for label, text in law_rows(entry["soubor"], entry["ustanoveni"])))
+    cases = "\n".join(f"{i}. {case['zadani']}" for i, case in enumerate(question["pripady"], 1))
+    parts.append(f"## Otázka\n\n{question['otazka']}\n\nTvar odpovědi: {question['odpovedi']}\n\n{cases}")
+    return "\n\n".join(parts) + "\n"
+
+
+def schema(question):
+    def item(**fields):
+        return {"type": "object", "additionalProperties": False, "required": list(fields), "properties": fields}
+
+    def items(value):
+        return {"type": "array", "items": value}
+    text, provision = {"type": "string"}, {"type": "string", "enum": labels(question)}
+    return item(
+        pripady=items(item(cislo={"type": "integer"}, odpoved=text, ustanoveni=items(provision),
+                           jistota={"type": "string", "enum": list(CERTAINTY)}, duvod=text)),
+        opomenuto=items(item(ustanoveni=provision, podminka=text)))
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def fingerprint(question):
+    """Otisk vseho, na cem odpoved zavisi. Jine pokyny nebo uprava zadani drivejsi cteni nezneplatni."""
+    law_text = [[entry["soubor"], law_rows(entry["soubor"], entry["ustanoveni"])] for entry in question["zneni"]]
+    cases = [case["zadani"] for case in question["pripady"]]
+    return digest(json.dumps([law_text, question["otazka"], question["odpovedi"], cases], ensure_ascii=False))
+
+
+def condition_id(item):
+    """Oznaceni pripsane podminky v posouzeni. Zavisi jen na jejim zneni, dalsi cteni ho neposune."""
+    return digest(item["podminka"])[:8]
+
+
+def read_json(path, fields):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if set(data) != set(fields):
+        raise ValueError(f"{path.name}: očekáváme pole {', '.join(sorted(fields))}")
+    return data
+
+
+def load_questions(folder=RECORDS):
+    return {path.stem: read_json(path, QUESTION) for path in sorted((folder / "otazky").glob("*.json"))}
+
+
+def load_readings(folder=RECORDS):
+    """Vsechna cteni v poradi, v jakem vznikla."""
+    result = []
+    for path in sorted((folder / "cteni").glob("*.jsonl")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            if not line:
+                continue
+            reading = json.loads(line)
+            if not READING <= set(reading) <= READING | OPTIONAL or reader(reading) != path.stem:
+                raise ValueError(f"{path.name}, řádek {number}: čtení nemá očekávaná pole nebo patří jinému modelu")
+            result.append(reading)
+    return result
+
+
+def load_assessments(folder=RECORDS):
+    result = {}
+    for path in sorted((folder / "posouzeni").glob("*.json")):
+        result[path.stem] = read_json(path, ASSESSMENT)
+        for kind, fields in ASSESSMENT.items():
+            for item in result[path.stem][kind]:
+                if set(item) != fields or not all(str(value).strip() for value in item.values()):
+                    raise ValueError(f"{path.name}, {kind}: položka potřebuje vyplněná pole {', '.join(sorted(fields))}")
+    return result
+
+
+def reader(reading):
+    return f"{reading['model']}-{reading['effort']}"
+
+
+def check_answer(answer, question):
+    """Schema hlida i dodavatel, na to ale nespolehame."""
+    if [case["cislo"] for case in answer["pripady"]] != list(range(1, len(question["pripady"]) + 1)):
+        raise ValueError("odpovědi nesedí na počet případů")
+    known = set(labels(question))
+    given = {label for case in answer["pripady"] for label in case.get("ustanoveni", [])}
+    given |= {item["ustanoveni"] for item in answer["opomenuto"] if "ustanoveni" in item}
+    if given - known or any(case["jistota"] not in CERTAINTY for case in answer["pripady"]):
+        raise ValueError("odpověď uvádí ustanovení mimo zadání nebo neznámou jistotu")
+
+
+def read(name, question, model, effort, version):
+    text, started = assignment(question), time.monotonic()
+    answer, usage = model_readers.ask(text, schema(question), model, effort)
+    check_answer(answer, question)
+    return {"otazka": name, "model": model, "effort": effort, "datum": date.today().isoformat(), "nastroj": version,
+            "otisk": fingerprint(question), "zadani": digest(text), "trvani": round(time.monotonic() - started, 1),
+            "spotreba": usage, "pripady": answer["pripady"], "opomenuto": answer["opomenuto"]}
+
+
+def pending(questions, readings, model, effort):
+    """Otazky, ktere model se stejnym nastavenim v dnesnim zadani jeste necetl."""
+    done = {(r["otazka"], r["zadani"]) for r in readings if reader(r) == f"{model}-{effort}"}
+    return {name: question for name, question in questions.items() if (name, digest(assignment(question))) not in done}
+
+
+def read_all(questions, model, effort, parallel, folder=RECORDS):
+    """Kazdou odpoved hned ulozi, preruseny beh proto navaze. Vrati pocet neprectenych otazek."""
+    target, version = folder / "cteni" / f"{model}-{effort}.jsonl", model_readers.version(model)
+    target.parent.mkdir(exist_ok=True)
+    failures, done = [], 0
+
+    def attempt(name, question):
+        if len(failures) < FAILURES:
+            try:
+                return read(name, question, model, effort, version)
+            except (OSError, ValueError, KeyError) as error:
+                failures.append(name)
+                print(f"{name}: {error}", flush=True)
+        return None
+
+    with ThreadPoolExecutor(max_workers=max(1, parallel)) as pool:
+        for task in as_completed([pool.submit(attempt, *item) for item in questions.items()]):
+            if reading := task.result():
+                with target.open("a", encoding="utf-8") as file:
+                    file.write(json.dumps(reading, ensure_ascii=False) + "\n")
+                done += 1
+                print(f"{reading['otazka']}: přečteno", flush=True)
+    return len(questions) - done
+
+
+def model_answers(questions):
+    """Vysledek, pouzita pravidla a citovana ustanoveni kazdeho pripadu, vse v jednom behu Leanu."""
+    cases = [case["lean"] for question in questions.values() for case in question["pripady"]]
+    names = [f"pripad{i}" for i in range(len(cases))]
+    source = "\n".join([PRELUDE, *(f"def {name} : String := {case}" for name, case in zip(names, cases)),
+                        f"def cases : List Lean.Name := [{', '.join('``' + name for name in names)}]",
+                        f"#eval IO.println (Lean.toJson [{', '.join(names)}]).compress", CITATIONS])
     with tempfile.TemporaryDirectory() as folder:
-        folder = Path(folder)
-        (folder / "slozka").mkdir()
-        (folder / "schema.json").write_text(json.dumps(SCHEMA), encoding="utf-8")
-        answer, used = run(prompt, model, effort, folder)
-    if used:
-        raise ValueError(f"Druhý čtenář použil nástroje ({', '.join(sorted(used))}), odpověď proto neplatí")
-    return answer
-
-
-def read_again(path, model, effort):
-    """Ulozi novou odpoved. Posouzeni rozdilu a opomenutych podminek patri k ni, proto stare zmizi."""
-    record = read_record(path)
-    answer = ask(assignment(record), model, effort)
-    if [a["cislo"] for a in answer["pripady"]] != list(range(1, len(record["pripady"]) + 1)):
-        raise ValueError(f"{path.name}: odpovědi nesedí na počet případů")
-    record["cteni"] = {"model": model, "effort": effort, "datum": date.today().isoformat(), "otisk": fingerprint(record)}
-    for case, given in zip(record["pripady"], answer["pripady"]):
-        case.pop("rozdil", None)
-        case.update({key: given[key].strip() for key in ("odpoved", "jistota", "duvod")})
-    record["opomenuto"] = [{"podminka": text.strip(), "posouzeni": ""} for text in answer["opomenuto"]]
-    path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return path.name
-
-
-def read_record(path):
-    record = json.loads(path.read_text(encoding="utf-8"))
-    if set(record) - READING != set(FIELDS) or not record["pripady"]:
-        raise ValueError(f"{path.name}: záznam potřebuje pole {', '.join(FIELDS)}")
-    return record
-
-
-def model_answers(records):
-    """Vysledky pravidel pro vsechny pripady v jednom behu Leanu."""
-    lines = [f"#eval IO.println ({case['lean']})" for record in records for case in record["pripady"]]
-    with tempfile.TemporaryDirectory() as folder:
-        source = Path(folder) / "DruheCteni.lean"
-        source.write_text(PRELUDE + "\n".join(lines) + "\n", encoding="utf-8")
-        result = run_lake("env", "lean", source, capture_output=True, text=True, encoding="utf-8")
-    values = result.stdout.splitlines()
-    if result.returncode or len(values) != len(lines):
+        path = Path(folder) / "DruheCteni.lean"
+        path.write_text(source, encoding="utf-8")
+        result = run_lake("env", "lean", path, capture_output=True, text=True, encoding="utf-8")
+    lines = result.stdout.splitlines()
+    if result.returncode or len(lines) != 2:
         raise ValueError("Lean případy nespočítal. " + (result.stdout + result.stderr)[:3000])
-    answers = iter(values)
-    return [[next(answers) for _ in record["pripady"]] for record in records]
+    values, uses = map(json.loads, lines)
+    rows = (Computed(value, set(rules), {(act_number(source.split("_")[0]), path[path.index("par_"):])
+                                         for source, path in quotes if "par_" in path})
+            for value, (rules, quotes) in zip(values, uses, strict=True))
+    return {name: [next(rows) for _ in question["pripady"]] for name, question in questions.items()}
 
 
-def record_errors(record, answers):
-    """Chyby jednoho zaznamu proti vysledkum modelu."""
-    if not READING <= set(record):
-        return ["druhé čtení chybí, doplňte ho volbou --cti"]
-    errors = [] if record["cteni"]["otisk"] == fingerprint(record) else ["zadání nebo znění zákona se změnilo, čtení zopakujte"]
-    for i, (case, computed) in enumerate(zip(record["pripady"], answers), 1):
-        differs = case["odpoved"] != computed
-        if differs and not case.get("rozdil", "").strip():
-            errors.append(f"případ {i}: model {computed}, druhé čtení {case['odpoved']}, chybí vysvětlení v poli rozdil")
-        elif not differs and "rozdil" in case:
-            errors.append(f"případ {i}: rozdíl už neplatí")
-    errors += [f"opomenuto {i}: chybí posouzení" for i, item in enumerate(record["opomenuto"], 1) if not item["posouzeni"].strip()]
+def is_cited(label, cited):
+    """Citace odstavce kryje i jeho pismeno a naopak."""
+    act, place = label.split(" ")
+    return any(act == other and (f"{place}/".startswith(f"{path}/") or f"{path}/".startswith(f"{place}/")) for other, path in cited)
+
+
+def place(item):
+    """Ustanoveni podminky po castech. Slouzi jen k napovede, u prvnich cteni se bere z textu."""
+    if "ustanoveni" in item:
+        return item["ustanoveni"].split(" ")[1].split("/")
+    found = re.search(r"§\s*(\d+\w*)(?:\s+odst\.\s*(\d+))?(?:\s+písm\.\s*(\w+)\))?(?:\s+bod\s*(\d+))?", item["podminka"])
+    return [f"{kind}_{value}" for kind, value in zip(("par", "odst", "pism", "bod"), found.groups()) if value] if found else []
+
+
+def similar(item, topics):
+    """Temata s nejblizsim ustanovenim, aspon ze stejneho odstavce. Zda podminka k nekteremu patri, rozhodne clovek."""
+    wanted = place(item)
+
+    def shared(other):
+        return len([*takewhile(lambda pair: pair[0] == pair[1], zip(wanted, other))])
+    common = {name: max(map(shared, places)) for name, places in topics.items()}
+    best = max(common.values(), default=0)
+    return [name for name, length in common.items() if length == best >= min(2, len(wanted)) > 0]
+
+
+def findings(question, readings, assessment, computed):
+    """Co v platnych ctenich jeste nikdo neposoudil, a posouzeni, ktera uz k nicemu nepatri."""
+    current = fingerprint(question)
+    valid = [reading for reading in readings if reading["otisk"] == current]
+    unused = set(question["pravidla"]) - set().union(*(case.rules for case in computed))
+    errors = [f"případy nepoužívají pravidlo {rule}" for rule in sorted(unused)]
+    if not any(reading["model"].startswith(INDEPENDENT) for reading in valid):
+        errors.append("chybí platné nezávislé čtení, doplňte ho volbou --cti")
+    differences, provisions, conditions = defaultdict(set), defaultdict(set), {}
+    for reading in valid:
+        check_answer(reading, question)
+        for case, result in zip(reading["pripady"], computed):
+            if case["odpoved"].strip() != result.value:
+                differences[case["cislo"], case["odpoved"].strip()].add(reader(reading))
+            for label in case.get("ustanoveni", []):
+                if not is_cited(label, result.cited):
+                    provisions[label].add(f"{reader(reading)}, případ {case['cislo']}")
+        conditions |= {condition_id(item): (item, reader(reading)) for item in reading["opomenuto"]}
+
+    explained = {(item["pripad"], item["odpoved"]) for item in assessment["rozdily"]}
+    for number, answer in sorted(set(differences) - explained):
+        errors.append(f"případ {number}: model {computed[number - 1].value}, druhé čtení {answer} "
+                      f"({', '.join(sorted(differences[number, answer]))}), chybí posouzení")
+    errors += [f"případ {number}: rozdíl {answer} už neplatí" for number, answer in sorted(explained - set(differences))]
+
+    explained = {item["ustanoveni"] for item in assessment["ustanoveni"]}
+    for label in sorted(set(provisions) - explained):
+        errors.append(f"ustanovení {label} podle čtení rozhodlo a výpočet ho necituje "
+                      f"({'; '.join(sorted(provisions[label]))}), chybí posouzení")
+    errors += [f"ustanovení {label}: posouzení už neplatí" for label in sorted(explained - set(provisions))]
+
+    # Oznaceni ze zastaralych cteni smi v posouzeni zustat.
+    texts = {condition_id(item): item for reading in readings for item in reading["opomenuto"]}
+    assigned, topics = set(), defaultdict(list)
+    for topic in assessment["podminky"]:
+        for identifier in topic["cteni"]:
+            if identifier not in texts or identifier in assigned:
+                errors.append(f"podmínka {identifier} u „{topic['vec']}“ v žádném čtení není nebo už je posouzená jinde")
+                continue
+            assigned.add(identifier)
+            topics[topic["vec"]].append(place(texts[identifier]))
+    for identifier, (item, name) in conditions.items():
+        if identifier not in assigned:
+            near = ", ".join(f"„{topic}“" for topic in similar(item, topics))
+            hint = f" Nejbližší téma: {near}." if near else ""
+            label = f"[{item['ustanoveni']}] " if "ustanoveni" in item else ""
+            errors.append(f"podmínka {identifier} ({name}) nemá posouzení: {label}{item['podminka']}{hint}")
     return errors
+
+
+def overview(questions, readings, computed):
+    """Srovnani ctenaru podle posledniho platneho cteni kazde otazky a pripady, kde se rozchazeji."""
+    current = {name: fingerprint(question) for name, question in questions.items()}
+    latest, stale = defaultdict(dict), defaultdict(int)
+    for reading in readings:
+        if current.get(reading["otazka"]) == reading["otisk"]:
+            latest[reader(reading)][reading["otazka"]] = reading
+        else:
+            stale[reader(reading)] += 1
+    rows = [("čtenář", "otázek", "shoda", "sporných", "podmínek", "sekund", "zastaralých")]
+    answers = defaultdict(lambda: defaultdict(list))
+    for name in sorted({reader(reading) for reading in readings}):
+        cases = [(question, case) for question, reading in latest[name].items() for case in reading["pripady"]]
+        agreed = sum(case["odpoved"].strip() == computed[question][case["cislo"] - 1].value for question, case in cases)
+        times = [reading["trvani"] for reading in latest[name].values() if "trvani" in reading]
+        rows.append((name, f"{len(latest[name])}/{len(questions)}", f"{agreed}/{len(cases)}",
+                     str(sum(case["jistota"] == "sporne" for _, case in cases)),
+                     str(sum(len(reading["opomenuto"]) for reading in latest[name].values())),
+                     f"{sum(times) / len(times):.0f}" if times else "–", str(stale[name])))
+        for question, case in cases:
+            answers[question, case["cislo"]][case["odpoved"].strip()].append(name)
+    widths = [max(map(len, column)) for column in zip(*rows)]
+    lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
+    split = []
+    for (question, number), given in sorted(answers.items()):
+        if len(given) > 1:
+            choices = "; ".join(f"{answer} ({', '.join(names)})" for answer, names in sorted(given.items()))
+            split.append(f"{question}, případ {number}: {choices}")
+    return "\n".join([*lines, "", "Čtenáři se rozcházejí:" if split else "Čtenáři se nikde nerozcházejí.", *split])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("zaznamy", nargs="*", type=Path, help="soubory ve validation/druhe-cteni, jinak všechny")
-    parser.add_argument("--cti", action="store_true", help="nechá vybrané záznamy přečíst druhým modelem")
-    parser.add_argument("--zadani", action="store_true", help="vypíše zadání pro druhého čtenáře a nic nespustí")
-    parser.add_argument("--model", default=MODEL, help=f"gemini-… přes Antigravity CLI, nebo gpt-… přes Codex CLI, jinak {MODEL}")
+    parser.add_argument("otazky", nargs="*", help="názvy z validation/druhe-cteni/otazky, jinak všechny")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--cti", action="store_true", help="nechá model přečíst otázky, které v dnešním zadání ještě nečetl")
+    action.add_argument("--zadani", action="store_true", help="vypíše zadání pro druhého čtenáře a nic nespustí")
+    action.add_argument("--prehled", action="store_true", help="srovná čtenáře mezi sebou a s modelem")
+    parser.add_argument("--model", default=MODEL, help=f"gemini-… přes Antigravity CLI, gpt-… přes Codex CLI, jinak {MODEL}")
     parser.add_argument("--effort", default=EFFORT, help=f"důkladnost druhého modelu, jinak {EFFORT}")
     parser.add_argument("--soubezne", type=int, default=4, help="počet souběžných čtení")
     args = parser.parse_args()
-    paths = args.zaznamy or sorted(RECORDS.glob("*.json"))
-    if args.cti and not args.zaznamy:
-        parser.error("k --cti uveďte konkrétní záznamy")
+    questions = load_questions()
+    if unknown := set(args.otazky) - set(questions):
+        parser.error(f"neznámé otázky: {', '.join(sorted(unknown))}")
+    selected = {name: question for name, question in questions.items() if not args.otazky or name in args.otazky}
     if args.zadani:
-        print("\n\n".join(assignment(read_record(path)) for path in paths))
+        print("\n\n".join(map(assignment, selected.values())))
         return 0
+    left = 0
     if args.cti:
-        with ThreadPoolExecutor(max_workers=max(1, args.soubezne)) as pool:
-            for name in pool.map(lambda path: read_again(path, args.model, args.effort), paths):
-                print(f"{name}: přečteno")
-    records = [read_record(path) for path in paths]
-    failed = False
-    for path, record, answers in zip(paths, records, model_answers(records)):
-        errors = record_errors(record, answers)
-        failed |= bool(errors)
-        for error in errors:
-            print(f"{path.name}: {error}")
-    cases = [case for record in records for case in record["pripady"]]
-    print(f"Pravidel {len(records)}, případů {len(cases)}, vysvětlených rozdílů {sum('rozdil' in c for c in cases)}.")
-    return 1 if failed else 0
+        waiting = pending(selected, load_readings(), args.model, args.effort)
+        print(f"{args.model} ({args.effort}): k přečtení {len(waiting)} z {len(selected)} otázek", flush=True)
+        left = read_all(waiting, args.model, args.effort, args.soubezne) if waiting else 0
+    readings, assessments = load_readings(), load_assessments()
+    if orphans := set(assessments) - set(questions):
+        raise ValueError(f"Posouzení bez otázky: {', '.join(sorted(orphans))}")
+    computed = model_answers(selected)
+    if args.prehled:
+        print(overview(selected, [r for r in readings if r["otazka"] in selected or not args.otazky], computed))
+        return 0
+    total = 0
+    for name, question in selected.items():
+        own = [reading for reading in readings if reading["otazka"] == name]
+        for error in findings(question, own, assessments.get(name) or {kind: [] for kind in ASSESSMENT}, computed[name]):
+            total += 1
+            print(f"{name}: {error}")
+    readers = {reader(reading) for reading in readings if reading["otazka"] in selected}
+    cases = sum(len(question["pripady"]) for question in selected.values())
+    print(f"Otázek {len(selected)}, případů {cases}, čtenářů {len(readers)}, nevyřízených nálezů {total}.")
+    if left:
+        print(f"Nepřečtených otázek zbývá {left}. Stejný příkaz na ně naváže.")
+    return 1 if total or left else 0
 
 
 if __name__ == "__main__":
