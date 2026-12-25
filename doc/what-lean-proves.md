@@ -46,7 +46,7 @@ Theorems cover selected properties, not the whole calculation. These examples sh
 - **Bounds.** Total depreciation of an asset that is not improved never exceeds its purchase price ([`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean)).
   The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
 - **Deadlines.** For every day from 2020 to 2028, moving a deadline off a weekend or public holiday ends on a working
-  day ([`last_day_is_working`](../model/CzLaw/DanovyRad/Deadlines/Model.lean)).
+  day ([`last_day_is_working`](../model/CzLaw/DanovyRad/Deadlines/Theorems.lean)).
 - **Open legal questions.** Where the law allows several readings, [CzViews](../model/CzViews/README.md) computes them side by side. For two groups
   of derivatives, [`equal_iff`](../model/CzViews/Zdp/Dpfo/Theorems.lean) states exactly when joint and separate grouping give the same tax base, and
   `opposite_signs` gives the difference.

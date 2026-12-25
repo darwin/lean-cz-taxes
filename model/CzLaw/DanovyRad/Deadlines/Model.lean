@@ -92,33 +92,6 @@ theorem last_day_examples :
      ymd (lastDay (dayOf 2027 6 15))) = ((2027, 1, 11), (2027, 5, 3), (2026, 4, 7), (2027, 6, 15)) := by
   decide +kernel
 
-/-- Vsechny dny jednoho kalendarniho roku vcetne 29. unora v prestupnem roce. -/
-private def workingAfterShift (year : Int) (days : Nat) : Bool :=
-  ((List.range days).map fun n => lastDay ((dayOf year 1 1).addDays (Day.Offset.ofNat n))).all isWorkingDay
-
-private theorem shift2020 : workingAfterShift 2020 366 = true := by decide +kernel
-private theorem shift2021 : workingAfterShift 2021 365 = true := by decide +kernel
-private theorem shift2022 : workingAfterShift 2022 365 = true := by decide +kernel
-private theorem shift2023 : workingAfterShift 2023 365 = true := by decide +kernel
-private theorem shift2024 : workingAfterShift 2024 366 = true := by decide +kernel
-private theorem shift2025 : workingAfterShift 2025 365 = true := by decide +kernel
-private theorem shift2026 : workingAfterShift 2026 365 = true := by decide +kernel
-private theorem shift2027 : workingAfterShift 2027 365 = true := by decide +kernel
-private theorem shift2028 : workingAfterShift 2028 366 = true := by decide +kernel
-
-/-- § 33 odst. 4: posunuty den je pracovni pro kazdy den let 2020 az 2028. -/
-theorem last_day_is_working :
-    workingAfterShift 2020 366 = true ∧
-    workingAfterShift 2021 365 = true ∧
-    workingAfterShift 2022 365 = true ∧
-    workingAfterShift 2023 365 = true ∧
-    workingAfterShift 2024 366 = true ∧
-    workingAfterShift 2025 365 = true ∧
-    workingAfterShift 2026 365 = true ∧
-    workingAfterShift 2027 365 = true ∧
-    workingAfterShift 2028 366 = true :=
-  ⟨shift2020, shift2021, shift2022, shift2023, shift2024, shift2025, shift2026, shift2027, shift2028⟩
-
 attribute [law_rule] holidays isWorkingDay lastDay Deadline.of monthsAfter filingDeadline taxDueDay
 
 end CzLaw.DanovyRad.Deadlines

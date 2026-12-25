@@ -2,6 +2,7 @@ import CzLaw.Basic
 import CzLaw.Quote
 import CzLaw.DanovyRad.Rounding.Quotes
 import CzLaw.DanovyRad.Deadlines.Quotes
+import CzLaw.DanovyRad.Deadlines.Theorems
 import CzLaw.DanovyRad
 import CzLaw.Dph.Registrace.Quotes
 import CzLaw.Dph.Tuzemsko.Quotes
