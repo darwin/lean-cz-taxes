@@ -42,6 +42,7 @@ import CzLaw.Zdp.PausalniRezim.TradeBoundary
 import CzLaw.Zdp.PausalniRezim.Quotes
 
 import CzLaw.Zdp.Dppo.Quotes
+import CzLaw.Zdp.Dppo.Theorems
 import CzLaw.Zdp.Odpisy.Theorems
 import CzLaw.Zdp.Odpisy.Quotes
 import CzLaw.Zdp.Mzdy.Quotes

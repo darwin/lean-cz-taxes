@@ -15,7 +15,7 @@ def holdingAnniversary (since : PlainDate) : PlainDate := since.addMonthsClip 12
 
 inductive Relief where
   | exempt | conditional | taxable | unknown | breached
-  deriving BEq, Inhabited
+  deriving DecidableEq, Inhabited
 
 /-- § 19 odst. 1 pism. ze), odst. 2 az 4, 6, 9 a 11 ZDP.
 -- MODEL: [holding.domestic] prima ucast k rozhodnemu dni, bezna ceska s.r.o., prijemce je ceska s.r.o.

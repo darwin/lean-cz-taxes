@@ -23,8 +23,8 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 512 | Public theorems, 319 with parameters and 193 about concrete cases |
-| Rules | 802 | Lean declarations backed by a quotation of the rule, including constants |
+| Theorems | 545 | Public theorems, 338 with parameters and 207 about concrete cases |
+| Rules | 803 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2962 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 597 | Synthetic inputs with a published result, including explained differences |
 
@@ -52,12 +52,17 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   its statutory period, neither earlier nor later. This holds for every depreciation group and every price, both for
   straight-line ([`linear_exact`](../model/CzLaw/Zdp/Odpisy/Theorems.lean)) and accelerated depreciation
   (`accelerated_exact`).
+- **Company losses and payouts.** Tax losses are used in the order given, for at most five following periods and only up
+  to the remaining tax base ([`forward_order`](../model/CzLaw/Zdp/Dppo/Theorems.lean)). A profit share between two
+  companies is exempt exactly when the conditions listed in `exempt_iff` hold. When withholding was missed,
+  `restored_base_exact` gives the base that leaves exactly the amount paid out.
 - **Bounds.** The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
 - **Deadlines.** For every day from 2020 to 2028, moving a deadline off a weekend or public holiday ends on a working
   day ([`last_day_is_working`](../model/CzLaw/DanovyRad/Deadlines/Theorems.lean)).
 - **Open legal questions.** Where the law allows several readings, [CzViews](../model/CzViews/README.md) computes them side by side. For two groups
   of derivatives, [`equal_iff`](../model/CzViews/Zdp/Dpfo/Theorems.lean) states exactly when joint and separate grouping give the same tax base, and
-  `opposite_signs` gives the difference.
+  `opposite_signs` gives the difference. From 2027, two readings of how child bonuses reduce the tax a company remits
+  differ exactly in the months described by [`equal_iff`](../model/CzViews/Zdp/Mzdy/BonusRemittance.lean).
 
 This one says that an employee without children who earns more in 2026 never ends up more than CZK 22 worse off
 after income tax. Insurance contributions are not part of the statement. With any number of children the bound is CZK

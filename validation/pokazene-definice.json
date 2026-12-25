@@ -13,6 +13,50 @@
         "po": "{ years := 30, first := 1.4, later := 3.4, improved := 3.3 }",
         "duvod": "Sazba z tabulky v § 31 odst. 1. Třicetinu ceny zákon zaokrouhluje, přesnou hodnotu ověří jen kontrola citací."
       }
+    ],
+    "CzLaw.Zdp.Dppo": [
+      {
+        "deklarace": "CzLaw.Zdp.Dppo.forward",
+        "pred": "List.foldl max 0 (List.map (fun x => x.distance) losses)",
+        "po": "List.foldl max 1 (List.map (fun x => x.distance) losses)",
+        "duvod": "Index jen převádí pořadí období na roky pro společnou funkci. Rozdíl vznikne až u ztráty s pořadím 0, kterou vstup odmítne a která se stejně neodečte."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dppo.installments",
+        "pred": "t.finish.addDays 1",
+        "po": "t.finish.addDays 2",
+        "duvod": "Období končí posledním dnem měsíce, takže den po něm i další den leží ve stejném měsíci. Den v měsíci splatnost záloh neurčuje."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dppo.payroll",
+        "pred": "[:months]",
+        "po": "[:months:2]",
+        "duvod": "Krok cyklu v zápisu nese důkaz, že je kladný. Změněný krok s původním důkazem Lean odmítne sestavit."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dppo.payroll",
+        "pred": "[:months]",
+        "po": "[:months:0]",
+        "duvod": "Krok cyklu v zápisu nese důkaz, že je kladný. Změněný krok s původním důkazem Lean odmítne sestavit."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dppo.payroll",
+        "pred": "{ }",
+        "po": "{ spouseIncome := 1 }",
+        "duvod": "Příjem manžela mění jen roční slevu. Měsíční záloha, kterou mzda firmy počítá, na něm nezávisí."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dppo.withholdingDay",
+        "pred": "approved.toEpochDay.val ≤ decided.toEpochDay.val",
+        "po": "approved.toEpochDay.val < decided.toEpochDay.val",
+        "duvod": "Rozdíl by nastal jen při shodě obou dnů, a tehdy dávají obě větve stejný den."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dppo.withholdingDay",
+        "pred": "paid.toEpochDay.val ≤ last.toEpochDay.val",
+        "po": "paid.toEpochDay.val < last.toEpochDay.val",
+        "duvod": "Rozdíl by nastal jen při shodě obou dnů, a tehdy dávají obě větve stejný den."
+      }
     ]
   }
 }

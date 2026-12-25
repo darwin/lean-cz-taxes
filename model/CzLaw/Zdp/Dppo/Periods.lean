@@ -47,7 +47,7 @@ def installments (t : Term) (change next : PlainDate) (old current : Rat) : List
       let d := start.addMonthsClip (Month.Offset.ofNat (offset + m - 1))
       let due := Dpfo.advanceDueDay d.year.toInt d.month.val.toNat
       guard (due.last.toEpochDay.val ≤ next.toEpochDay.val)
-      let active := change.toEpochDay.val < due.last.toEpochDay.val
+      let active : Bool := change.toEpochDay.val < due.last.toEpochDay.val
       let row ← (Dpfo.incomeTaxAdvancesExact (if active then current else old) 1).find? (·.month == m)
       return (due, row.amount, active)
 
@@ -64,7 +64,7 @@ def credited (t : Term) (due : PlainDate) (payments : List Payment) : Int :=
 inductive Reason where
   | taxable | outside | exempt | separate | finalTax | allowable | related | hospitality
   | fine | penalty | insurance | withheld | depreciation
-  deriving BEq
+  deriving DecidableEq
 
 structure Entry where
   id : String
@@ -74,6 +74,11 @@ structure Entry where
   paid : Option PlainDate := none
   linked : Option String := none
   deductible : Rat := 0
+
+/-- § 23 odst. 3 pism. a) bod 5 a § 24 odst. 2 pism. f) ZDP: pojistne se plati do konce mesice po skonceni obdobi.
+Smluvni pokuta je podle § 24 odst. 2 pism. zi) nakladem, jen kdyz je zaplacena, tedy do konce obdobi. -/
+def paymentLimit (e : Entry) : PlainDate :=
+  if e.reason = .penalty then e.origin else ((e.origin.addDays 1).addMonthsClip 1).addDays (-1)
 
 /-- § 23 odst. 1, 3 a 4, § 24 odst. 2 pism. f), zi) a § 25 odst. 1 pism. f), i) a t).
 Ucetni vysledek jiz obsahuje puvodni polozku. V dalsim obdobi se odecte jen drive
@@ -85,9 +90,7 @@ def adjustment (t : Term) (e : Entry) : Rat :=
   | .related | .hospitality | .fine => e.amount
   | .depreciation => e.amount - e.deductible
   | .penalty | .insurance | .withheld =>
-    let limit := if e.reason == .penalty then e.origin else
-      ((e.origin.addDays 1).addMonthsClip 1).addDays (-1)
-    if e.paid.any (·.toEpochDay.val ≤ limit.toEpochDay.val) then 0
+    if e.paid.any (·.toEpochDay.val ≤ (paymentLimit e).toEpochDay.val) then 0
     else if e.origin.toEpochDay.val == t.finish.toEpochDay.val then e.amount
     else if e.paid.any (fun d => t.start.toEpochDay.val ≤ d.toEpochDay.val && d.toEpochDay.val ≤ t.finish.toEpochDay.val)
       then -e.amount else 0
@@ -167,7 +170,7 @@ theorem backward_bound (available : Int) (h : 0 ≤ available) (xs : List Previo
       omega
     · simp [ih available h]
 
-attribute [law_rule] termKind filing knownTax installments credited adjustment backwardLimit
+attribute [law_rule] termKind filing knownTax installments credited paymentLimit adjustment backwardLimit
   ownershipLimit activityLimit continuity forward backward
 
 end CzLaw.Zdp.Dppo
