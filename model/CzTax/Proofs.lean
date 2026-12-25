@@ -1,4 +1,5 @@
 import CzTax.Commands
+import CzTax.Property
 import CzTax.Views
 import CzLaw
 import CzFixes

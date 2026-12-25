@@ -44,6 +44,18 @@ class ProofTests(ScenarioCase):
             self.assertIn(info["druh"], proofs.KIND)
         self.assertFalse(source)
 
+    def test_axiom_scope(self):
+        # Kontrola axiomu vidi jen moduly nactene pres importy. Koren CzTax ji sam importuje a nic nedefinuje.
+        modules = {".".join(path.relative_to(MODEL).with_suffix("").parts): path for folder in proofs.SCOPE
+                   for path in (MODEL / f"{folder}.lean", *(MODEL / folder).rglob("*.lean"))}
+        seen, queue = set(), ["CzTax.Proofs"]
+        while queue:
+            name = queue.pop()
+            if name in modules and name not in seen:
+                seen.add(name)
+                queue += re.findall(r"^(?:public )?import (\S+)", modules[name].read_text(encoding="utf-8"), re.M)
+        self.assertEqual(modules.keys() - seen, {"CzTax"})
+
     def verify_receipt(self, doc):
         index = doc["vetyKPravidlum"]
         self.assertEqual(index.keys(), doc["pravidla"].keys())
