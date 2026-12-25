@@ -221,10 +221,10 @@ Přepínač `--json` vrátí stejné údaje strojově včetně seznamu předpokl
 
 ### Při kterém zisku má nižší odvody OSVČ
 
-Pro rok 2026 je pořadí dokázané pro každou korunu zisku do 100 000 000 Kč. OSVČ má celoroční hlavní činnost se
-skutečnými výdaji, příjmy aspoň 134 400 Kč a jen základní slevu. S.r.o. vyplatí společníkovi bez mzdy celý zisk po
-zdanění a společník platí zdravotní pojištění jako osoba bez zdanitelných příjmů. Náklady na vedení společnosti ani
-rozdílné důchodové nároky v tomto srovnání nejsou.
+Pro rok 2026 je pořadí dokázané pro každou korunu zisku do 100 000 000 Kč kromě tří krátkých mezer mezi rozsahy v
+tabulce. OSVČ má celoroční hlavní činnost se skutečnými výdaji, příjmy aspoň 134 400 Kč a jen základní slevu. S.r.o.
+vyplatí společníkovi bez mzdy celý zisk po zdanění a společník platí zdravotní pojištění jako osoba bez zdanitelných
+příjmů. Náklady na vedení společnosti ani rozdílné důchodové nároky v tomto srovnání nejsou.
 
 | Zisk v roce 2026 | Nižší odvody |
 | --- | --- |
