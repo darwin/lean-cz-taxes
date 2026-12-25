@@ -23,9 +23,9 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 852 | Public theorems, 388 with parameters and 464 about concrete cases |
-| Rules | 819 | Lean declarations backed by a quotation of the rule, including constants |
-| Quotations | 2997 | Verbatim excerpts, including conditions and provisions left out of the model |
+| Theorems | 855 | Public theorems, 389 with parameters and 466 about concrete cases |
+| Rules | 827 | Lean declarations backed by a quotation of the rule, including constants |
+| Quotations | 3011 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 656 | Inputs with a published result, including explained differences |
 
 <!-- rozsah:konec -->
@@ -64,6 +64,10 @@ Theorems cover selected properties, not the whole calculation. These examples sh
 - **Payroll that adds up.** For any number of employees and months, a company's wage cost equals the net pay, benefits
   in kind and payments to the tax office, insurers and pension companies ([`wage_cost_paid`](../model/CzLaw/Zdp/Mzdy/Cost.lean)). Child bonuses
   that the withheld tax has not covered yet are added separately. Statutory accident insurance is left out.
+- **Published amounts.** The minimum wage announced for 2025 to 2027 equals the published wage forecast times the
+  government coefficient, rounded as the Labour Code requires ([`minimumWage_from_forecast`](../model/CzLaw/Zdp/Dpfo/Params.lean)).
+  The insurance threshold for agreements to complete a job follows from the average wage in the same way
+  ([`agreement_from_wage`](../model/CzLaw/Zdp/Dpfo/Agreements.lean)).
 - **Bounds.** The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
 - **Lines of an official form.** The premium on the health insurance return of a self-employed person, copied from the
   form and its instructions, equals the premium under the law for every income and loss ([`row16_law`](../model/CzForms/ZdravotniPojistne/PrehledOsvc/Theorems.lean)),

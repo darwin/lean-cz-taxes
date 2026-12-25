@@ -24,7 +24,7 @@ STATED = re.compile(rf"(?<![\d,])(?:[-−+] ?)?{INTEGER}(?:,\d+|(?= ?(?:Kč|EUR|
 # Pocet hodin nebo smen, souvisle obdobi v mesicich a delka lhuty v letech nebo vymera bez dane plati, jen kdyz uryvek jinou hodnotu nema. Doprovazi totiz i castky, treba minimalni mzdu za 40 hodin tydne.
 HOURS = re.compile(rf"(?<![\d,]){INTEGER}(?= (?:hodin|směn|po sobě jdoucích měsíců|kalendářních měsíců))|(?:(?<=činí )|(?<=prodlužuje na )|(?<=na dobu )){INTEGER}(?= let| roky)|(?<=uplynuly méně než ){INTEGER}(?= roky)|(?<=nejméně ){INTEGER}(?= rok)|(?<=uplynulo ){INTEGER}(?= let)|(?<=uplynuly ){INTEGER}(?= roky)|(?<=po uplynutí ){INTEGER}(?= let)|(?<=provést do ){INTEGER}(?= let)|(?<=alespoň ){INTEGER}(?= měsíc[eů] po splatnosti)|(?<=do ){INTEGER}(?= dnů)|(?<=přesahující ){INTEGER}(?= m2)")
 # Nasobky a dily, ktere predpis pise slovem.
-WORDS = {"jedna desetina": 10, "pěti let": 5, "pětisetkorunu": 500, "celé tisíce kč": 1000, "třetin": 3, "šestinásob": 6, "dvanáctin": 12, "třicetišestinásob": 36, "čtyřicetiosminásob": 48}
+WORDS = {"jedna desetina": 10, "pěti let": 5, "pětisetkorun": 500, "stokorun": 100, "celé tisíce kč": 1000, "třetin": 3, "šestinásob": 6, "dvanáctin": 12, "třicetišestinásob": 36, "čtyřicetiosminásob": 48}
 SPELLED = re.compile(r"\b(?:" + "|".join(WORDS) + ")", re.IGNORECASE)
 # Druhy citaci podle CzLaw.QuoteKind.
 KINDS = ("rule", "input", "excluded")

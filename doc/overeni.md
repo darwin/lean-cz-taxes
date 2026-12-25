@@ -66,7 +66,7 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 
 Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 23×, převzal bez sporu 11×.
 
-Z 819 deklarací s oporou pravidla se varianty vnějších případů dotknou 582.
+Z 827 deklarací s oporou pravidla se varianty vnějších případů dotknou 582.
 Z 193 druhů řádků tabulky porovnávají případy 116.
 
 <details>

@@ -19,21 +19,18 @@ def Assumption.grown (amount : Int) (growthPct : Rat) (years : Nat) : Int :=
 /-- Minimalni mzda po rocnim rustu v procentech, zaokrouhlena na cele stokoruny nahoru. -/
 -- MODEL: [estimate.minimum] minimalni mzdu zaokrouhlujeme stejne, jako ji vyhlasuje § 111 odst. 3 zakoniku prace.
 def Assumption.grownMinimum (amount : Int) (growthPct : Rat) (years : Nat) : Int :=
-  (Assumption.grown amount growthPct years + 99) / 100 * 100
-
-/-- Rozhodny prijem dohody o provedeni prace odhadnuty z prumerne mzdy. -/
--- MODEL: [estimate.agreement] pri pravidlech do roku 2024 ponechame pevnou hranici. Od roku 2025
--- pouzijeme ctvrtinu predpokladane prumerne mzdy zaokrouhlenou na cele petisetkoruny dolu.
-def Assumption.agreementFrom (averageWage : Int) : Int := averageWage / 4 / 500 * 500
+  roundMinimumWage (Assumption.grown amount growthPct years)
 
 /-- Parametry roku `year` podle pravidel obdobi `base`. Mzdu lze zadat primo, jinak roste
 z vyhlasene hodnoty obdobi `base`. -/
+-- MODEL: [estimate.agreement] pri pravidlech do roku 2024 ponechame pevnou hranici dohody o provedeni prace. Od roku 2025
+-- ji odvodime z predpokladane prumerne mzdy stejne, jako se vyhlasuje.
 def Params.estimate (base : Params) (year : Nat) (averageWage minimumWage : Option Int)
     (averageGrowthPct minimumGrowthPct : Rat) (agreement : Option Int := none) : Params :=
   let years := year - base.year
   let average := averageWage.getD (Assumption.grown base.averageWage averageGrowthPct years)
   let minimum := minimumWage.getD (Assumption.grownMinimum base.minimumWage minimumGrowthPct years)
-  let threshold := if base.period.year ≤ 2024 then agreementThreshold base else Assumption.agreementFrom average
+  let threshold := if base.period.year ≤ 2024 then agreementThreshold base else agreementFromWage average
   { period := base.period
     assumed := some ⟨year, average, minimum, agreement.getD threshold⟩ }
 

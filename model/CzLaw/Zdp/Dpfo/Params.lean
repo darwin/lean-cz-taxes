@@ -178,6 +178,50 @@ def Period.minimumWage : Period → Int
   | .tax2026 => 22400
   | .tax2027 => 24900
 
+/-- Obdobi, pro ktera se minimalni mzda vyhlasuje podle vzorce ze zakoniku prace. Drive ji urcila vlada primo castkou. -/
+inductive MinimumWageYear where
+  | y2025 | y2026 | y2027
+  deriving Repr, DecidableEq
+
+instance : LawPeriod MinimumWageYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
+
+/-- § 111 odst. 7 pism. a) zakoniku prace a sdeleni MF c. 251/2024 Sb., c. 312/2025 Sb. a c. 150/2026 Sb.: predikce prumerne hrube
+mesicni mzdy na dany rok. -/
+def MinimumWageYear.forecast : MinimumWageYear → Int
+  | .y2025 => 49233
+  | .y2026 => 51497
+  | .y2027 => 55627
+
+/-- § 111 odst. 9 zakoniku prace a narizeni vlady c. 285/2024 Sb. a c. 164/2026 Sb.: koeficient pro vypocet minimalni mzdy. -/
+def MinimumWageYear.coefficient : MinimumWageYear → Rat
+  | .y2025 => 0.422
+  | .y2026 => 0.434
+  | .y2027 => 0.446
+
+/-- § 111 odst. 3 zakoniku prace: zaokrouhleni na cele stokoruny. -/
+def minimumWageUnit : Int := 100
+
+/-- § 111 odst. 3 zakoniku prace: zaokrouhleni minimalni mzdy nahoru. -/
+def roundMinimumWage (amount : Rat) : Int := (amount / minimumWageUnit).ceil * minimumWageUnit
+
+/-- § 111 odst. 3 a 8 zakoniku prace: predikce krat koeficient, nejmene vsak naposledy vyhlasena castka. -/
+def minimumWageFrom (previous forecast : Int) (coefficient : Rat) : Int :=
+  max previous (roundMinimumWage (forecast * coefficient))
+
+attribute [law_rule] MinimumWageYear.forecast MinimumWageYear.coefficient minimumWageUnit roundMinimumWage minimumWageFrom
+
+/-- § 111 odst. 3, 7 a 8 zakoniku prace: minimalni mzda vyhlasena sdelenim MPSV se rovna vzorci z vyhlasene predikce a
+koeficientu. Pred zaokrouhlenim vychazi 20 776,33 Kc, 22 349,70 Kc a 24 809,64 Kc. -/
+theorem minimumWage_from_forecast :
+    Period.minimumWage .tax2025 = minimumWageFrom (Period.minimumWage .tax2024) MinimumWageYear.y2025.forecast MinimumWageYear.y2025.coefficient ∧
+    Period.minimumWage .tax2026 = minimumWageFrom (Period.minimumWage .tax2025) MinimumWageYear.y2026.forecast MinimumWageYear.y2026.coefficient ∧
+    Period.minimumWage .tax2027 = minimumWageFrom (Period.minimumWage .tax2026) MinimumWageYear.y2027.forecast MinimumWageYear.y2027.coefficient := by
+  decide +kernel
+
+/-- § 111 odst. 8 zakoniku prace: minimalni mzda mezi roky neklesne ani pri nizsi predikci nebo koeficientu. -/
+theorem minimumWageFrom_ge (previous forecast : Int) (coefficient : Rat) :
+    previous ≤ minimumWageFrom previous forecast coefficient := by unfold minimumWageFrom; omega
+
 /-- § 21g odst. 1: minimalni mzda k pocatku obdobi. Predpoklad ji nahrazuje. -/
 def Params.minimumWage (p : Params) : Int :=
   match p.assumed with

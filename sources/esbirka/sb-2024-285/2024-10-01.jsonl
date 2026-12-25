@@ -1,0 +1,16 @@
+{"path": "prefix/frag_150027189", "type": "Prefix_Number", "text": "285"}
+{"path": "prefix/frag_150027191", "type": "Prefix_Type", "text": "NAŘÍZENÍ VLÁDY"}
+{"path": "prefix/frag_150027193", "type": "Prefix_Date", "text": "ze dne 18. září 2024"}
+{"path": "prefix/frag_150027195", "type": "Prefix_Title", "text": "o koeficientu pro výpočet minimální mzdy v roce 2025 a 2026"}
+{"path": "prefix/frag_150027197", "type": "Prefix", "text": "Vláda nařizuje podle § 111 odst. 9 zákona č. 262/2006 Sb., zákoník práce, ve znění zákona č. 230/2024 Sb.:"}
+{"path": "norma/par_1", "type": "Paragraf", "text": "§ 1"}
+{"path": "norma/par_1/odst_1", "type": "Odstavec_Dc", "text": "(1) Koeficient pro výpočet minimální mzdy pro rok 2025 činí 0,422."}
+{"path": "norma/par_1/odst_2", "type": "Odstavec_Dc", "text": "(2) Koeficient pro výpočet minimální mzdy pro rok 2026 činí 0,434."}
+{"path": "norma/par_2", "type": "Paragraf", "text": "§ 2"}
+{"path": "norma/par_2/frag_150027209", "type": "Nadpis_pod", "text": "Účinnost"}
+{"path": "norma/par_2/frag_150027225", "type": "Block_Ucinnostni_Ustanoveni", "text": ""}
+{"path": "norma/par_2/frag_150027211", "type": "Odstavec_Dc", "text": "Toto nařízení nabývá účinnosti dnem následujícím po dni jeho vyhlášení."}
+{"path": "postfix/frag_150027215", "type": "Postfix", "text": "Předseda vlády:"}
+{"path": "postfix/frag_150027217", "type": "Postfix", "text": "prof. PhDr. Fiala, Ph.D., LL.M., v. r."}
+{"path": "postfix/frag_150027219", "type": "Postfix", "text": "Místopředseda vlády a ministr práce a sociálních věcí:"}
+{"path": "postfix/frag_150027221", "type": "Postfix", "text": "Ing. Jurečka v. r."}

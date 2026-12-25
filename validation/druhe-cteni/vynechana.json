@@ -5,5 +5,6 @@
   "CzLaw.Dph.PrijateSluzby.scope": "Výsledek je dvojice řádků 5 a 6, nebo 12 a 13 přiznání. Čísla řádků určuje formulář, ze zákona neplynou.",
   "CzLaw.Dph.Tuzemsko.line": "Čísla řádků daňového přiznání určuje formulář, ze zákona neplynou.",
   "CzLaw.Zdp.Dpfo.Params.minimumWage": "Jen hodnoty podle roku: částky minimální mzdy hlídá kontrola citací proti nařízení vlády a sdělením ministerstva. Větev s předpokladem pro nevyhlášený rok je konstrukce modelu. Použití částky zkouší otázky slevy-na-dani a zvyhodneni-na-deti.",
+  "CzLaw.Zdp.Dpfo.minimumWageFrom": "Výsledek dokládají sdělení ministerstva práce. Věta minimumWage_from_forecast dokazuje, že vzorec dá pro roky 2025 až 2027 právě vyhlášenou minimální mzdu.",
   "CzLaw.Zdp.Dppo.payroll": "Pravidlo jen sčítá měsíce jiných pravidel. Pojistné za měsíc a roční maximum zkouší otázka rocni-maximum-pojistneho, zdravotní pojistné zaměstnance za měsíc otázka doplatek-do-zdravotniho-minima. Uznání zaplaceného pojistného jako nákladu zkouší otázka uprava-vysledku-firmy."
 }

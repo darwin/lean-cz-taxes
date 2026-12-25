@@ -35,6 +35,16 @@ def agreementThreshold (p : Params) : Int :=
 
 abbrev agreementThreshold2026 := agreementThreshold p2026
 
+/-- § 7a odst. 1 zakona c. 187/2006 Sb. od roku 2025: podil prumerne mzdy v procentech. -/
+def agreementWagePct : Rat := 25
+
+/-- § 7a odst. 1 zakona c. 187/2006 Sb. od roku 2025: zaokrouhleni na cele petisetkoruny dolu. -/
+def agreementUnit : Int := 500
+
+/-- § 7a odst. 1 zakona c. 187/2006 Sb. od roku 2025: castka, kterou z prumerne mzdy vyhlasi MPSV. -/
+def agreementFromWage (averageWage : Int) : Int :=
+  (percent agreementWagePct averageWage / agreementUnit).floor * agreementUnit
+
 /-- § 7a odst. 1 zakona c. 187/2006 Sb.: do roku 2024 prijem presahl hranici, od roku 2025 ji dosahl. -/
 def agreementInsured (p : Params) (income : Rat) : Bool :=
   if p.period.year ≤ 2024 then income > agreementThreshold p else income ≥ agreementThreshold p
@@ -112,6 +122,12 @@ theorem agreement_limits_2024 :
     [3999, 4000, 4001].map (fun wage => separateWage p2024 wage false) = [true, true, false] ∧
     agreementInsured p2025 11500 ∧ !separateWage p2025 4500 false := by decide +kernel
 
+/-- § 7a odst. 1 zakona c. 187/2006 Sb.: castky vyhlasene sdelenim MPSV pro roky 2025 az 2027 se rovnaji ctvrtine prumerne mzdy
+zaokrouhlene dolu. -/
+theorem agreement_from_wage :
+    [p2025, p2026, p2027].map agreementThreshold = [p2025, p2026, p2027].map (agreementFromWage ·.averageWage) := by
+  decide +kernel
+
 theorem wage_thresholds : [p2020, p2021, p2022, p2023, p2024, p2025, p2026, p2027].map wageThreshold = [3000, 3500, 3500, 4000, 4000, 4500, 4500, 5000] := by
   decide +kernel
 
@@ -161,7 +177,7 @@ theorem agreement_premium_2020 :
   decide +kernel
 
 attribute [law_rule] wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax
-attribute [law_rule] agreementThreshold AgreementYear.threshold agreementThreshold2026
+attribute [law_rule] agreementThreshold AgreementYear.threshold agreementThreshold2026 agreementWagePct agreementUnit agreementFromWage
   agreementWithholdingRate agreementInsured AgreementMonth.insured
   AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip
   AgreementMonth.slipWithWage agreementWages
