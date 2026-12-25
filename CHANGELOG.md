@@ -18,6 +18,11 @@
 - Program odmítne datum před rokem 1900. Překlep v roce nabytí, například 0207 místo 2007, dřív prošel a příjem
   z prodeje vyšel jako osvobozený.
 
+### Odpisy firmy
+
+- Program odmítne technické zhodnocení, které neodpisovanou věc posune nad 80 000 Kč. Dřív pro ni do dalšího roku
+  převedl příliš vysokou cenu. [Omezení odpisů](doc/hranice-modelu.md#daň-z-příjmů-právnických-osob)
+
 ### DPH
 
 - Opravu prodeje v OSS přijme evidence i u plátce celé tři roky od lhůty pro původní přiznání. Dřív ji odmítla už po
