@@ -17,6 +17,8 @@ def quotes : List Quote := [
     "1. zdanitelné plnění, u kterého je plátce oprávněn k odpočtu daně na vstupu podle § 72 odst. 1 písm. c) nebo d),"⟩,
   ⟨.effectiveFrom "2025-01-01" .rule, [``declares, ``ownScope], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_4/par_24a/odst_1/pism_d",
     "d) poskytnutí služby s místem plnění v jiném členském státě podle § 9 odst. 1, na které se vztahuje povinnost podat souhrnné hlášení,"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``declares], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_108a/pism_a",
+    "a) s místem plnění mimo tuzemsko podle § 24a,"⟩,
   ⟨.rule, [``declares], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_4/par_24a/odst_2",
     "(2) Plnění podle odstavce 1 se považuje za uskutečněné dnem"⟩,
   ⟨.effectiveUntil "2024-12-31" .rule, [``declares], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_2/dil_4/par_24a/odst_2/pism_a",

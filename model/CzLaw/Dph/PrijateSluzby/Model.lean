@@ -36,7 +36,7 @@ structure Step where
   number : Option String := none
   deriving Repr
 
-/-- § 4 odst. 8 a § 37: zaklad v korunach a dan z nej. Sluzba bez ceske dane ma sazbu nula. -/
+/-- § 4 odst. 8, § 37, § 39 a § 40: zaklad v korunach a dan z nej. Sluzba bez ceske dane ma sazbu nula. -/
 def Step.amount (s : Step) : Amount := invoiced false (price s.rate false (cents (s.value * s.exchange)) 0 0)
 
 /-- § 4 odst. 8: kurz platny ke dni vzniku povinnosti. Posledni kurz se vyhlasuje v pracovni den, u svatku

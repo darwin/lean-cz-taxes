@@ -298,6 +298,8 @@ def quotes : List Quote := [
   -- Rok 2027: prirazka a ustanoveni ucinna od 1. 1. 2027
   ⟨.effectiveFrom "2027-01-01" .rule, [``flatAdvance], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_3/par_38lk/odst_9",
     "Správce daně nemůže stanovit jinou výši paušální zálohy ani povolit výjimku z povinnosti daň zálohovat"⟩,
+  ⟨.effectiveFrom "2027-01-01" .rule, [``flatTaxBand], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38h/odst_14",
+    "(14) U poplatníka, jehož daň je rovna paušální dani, je sraženými zálohami jeho daňová povinnost k dani z příjmů fyzických osob ze závislé činnosti splněna."⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``onlyMinorOtherIncome, ``failedConditions], "sb-1992-586_2027-01-01", "norma/cast_1/par_7a/odst_1/pism_b/bod_5",
     "příjmy podle § 6 odst. 4"⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``liabilityWithSurcharge], "sb-1992-586_2027-01-01", "norma/cast_3/par_38a/odst_1",

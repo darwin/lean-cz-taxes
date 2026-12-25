@@ -204,6 +204,8 @@ def quotes : List Quote := [2024, 2025, 2026, 2027].flatMap annualRates ++ [
     "nejpozději do jednoho měsíce ode dne uplynutí lhůty pro podání daňového přiznání k dani z příjmů fyzických osob za tento kalendářní rok"⟩,
   ⟨.rule, [``reportDeadline], "sb-1992-589_2026-11-01", "norma/par_23/odst_2",
     "Poslední den lhůty určené podle týdnů, měsíců nebo let připadá na den, který se pojmenováním nebo číslem shoduje se dnem, na který připadá událost, od níž lhůta počíná."⟩,
+  ⟨.rule, [``balanceDueDay], "sb-1992-589_2026-11-01", "norma/par_14b/odst_1",
+    "Pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti podle předchozí věty je osoba samostatně výdělečně činná povinna zaplatit nejpozději do osmi dnů po dni, ve kterém byl, popřípadě měl být podán přehled o příjmech a výdajích podle § 15 odst. 1"⟩,
   ⟨.rule, [``balanceDueDay], "sb-1992-589_2026-11-01", "norma/par_14a/odst_3",
     "Doplatek na pojistném je splatný nejpozději do osmi dnů po dni, ve kterém byl, popřípadě měl být podán přehled o příjmech a výdajích podle § 15 odst. 1"⟩,
   ⟨.rule, [``balanceDueDay], "sb-1992-589_2026-11-01", "norma/par_23/odst_1",

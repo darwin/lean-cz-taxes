@@ -10,7 +10,7 @@ namespace CzLaw.Zdp.Dppo
 def corporateRate : Dpfo.Period → Int
   | .tax2020 | .tax2021 | .tax2022 | .tax2023 => 19
   | _ => 21
-/-- § 21 odst. 1: zaklad bezne pravnicke osoby se zaokrouhli na cele tisice dolu. -/
+/-- § 20 odst. 11 a § 21 odst. 1: zaklad bezne pravnicke osoby se zaokrouhli na cele tisice dolu. -/
 def corporateRounding : Int := 1000
 /-- § 36 odst. 2 pism. b): vyplata podilu rezidentovi z ceske s.r.o. -/
 def dividendRate : Int := 15

@@ -81,7 +81,7 @@ def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
 def reportDeadline (filing : Std.Time.PlainDate) (noReturn : Bool := false) : DanovyRad.Deadlines.Deadline :=
   .of (if noReturn then DanovyRad.Deadlines.monthDay filing.year.toInt 7 31 else filing.addMonthsClip 1)
 
-/-- § 14a odst. 3 a § 23 odst. 1 a 3: doplatek je splatny do osmi dnu po dni, kdy byl nebo mel byt podan prehled. -/
+/-- § 14a odst. 3, § 14b odst. 1 a § 23 odst. 1 a 3: doplatek je splatny do osmi dnu po dni, kdy byl nebo mel byt podan prehled. -/
 -- § 15 odst. 1: po neuspesnem pausalnim rezimu se i drivejsi podani pocita k poslednimu dni lhuty.
 def balanceDueDay (report : Std.Time.PlainDate) (failedFlatDeadline : Option Std.Time.PlainDate := none) :
     DanovyRad.Deadlines.Deadline :=
