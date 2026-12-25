@@ -658,6 +658,9 @@ Model používá první čtení, které dává dřívější termín. Po rozhodn
 28. února 2026 a odvod do konce března. Podle druhého čtení by se srazilo až 2. března a odvedlo do konce dubna.
 Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Zdroj k posunu jsme nenašli.
 
+Dřívější termín jsme potvrdili 25. 12. 2026, protože při něm odvod není opožděný ani podle druhého čtení. Změníme ho,
+až se najde úřední výklad nebo příklad.
+
 ## 31. Jiné podnikání v části zemědělské jednotky (§ 11a)
 
 Jednotka slouží převážně zemědělské prvovýrobě a menší část je prodejna. Zvyšuje prodejna daň?
@@ -669,3 +672,5 @@ Jednotka slouží převážně zemědělské prvovýrobě a menší část je pr
 
 Model používá první čtení a plochu k podnikání u takové jednotky nepřijme. Rozdíl našlo
 [měření síly vět](overeni.md#které-chyby-odmítnou-věty). Výklad, který by pokyny odůvodnil, jsme nenašli.
+
+Postup podle pokynů jsme potvrdili 25. 12. 2026. Změníme ho, až se najde výklad, který jim odporuje.
