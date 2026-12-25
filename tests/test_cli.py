@@ -2119,6 +2119,15 @@ class CommandLineTests(unittest.TestCase):
                  "zapocetZahranicniDane je určen pro běžný režim")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
+    def test_disability_months(self):
+        """§ 35ba odst. 3: sleva jen za mesice, na jejichz pocatku narok trval."""
+        half = list(range(7, 13))
+        rows = self.table(*({"zamestnani": 600000, "osobni": p} for p in (
+            {}, {"invalidita": "3"}, {"invalidita": "3", "mesiceInvalidity": half}, {"invalidita": "1-2", "mesiceInvalidity": []},
+            {"ztpp": True, "mesiceZtpp": half})))
+        tax = [int(x.replace(" ", "")) for x in rows["rocni dan minus narok na bonus"]]
+        self.assertEqual([tax[0] - x for x in tax[1:]], [5040, 2520, 0, 8070])
+
     def test_advance_after_foreign_credit(self):
         general = dict(stat="A", prijem=400000, dan=80000, sazbaSmlouvy=20)
         separate = dict(stat="B", prijem=100000, dan=10000, sazbaSmlouvy=15, zaklad="samostatny")

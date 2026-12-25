@@ -235,7 +235,7 @@ theorem employee_zero_tax {e : Int} (h0 : 0 ≤ e) (h : e < 205700) :
   have he : pos e = e := by simp only [pos]; omega
   rw [he]
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateThreshold2026, rateBasic, rateHigh,
-    credits35ba, Period.year, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, taxpayerCredit, show p2026.superGross = false by rfl, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
+    credits35ba, invalidityCredit, ztppCredit, Period.year, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, taxpayerCredit, show p2026.superGross = false by rfl, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
     roundDown100]
   simp
   omega
@@ -459,6 +459,14 @@ theorem personal_credit_examples :
     [p2023, p2024].map (studentCredit · { studentMonths := none }) = [4020, 0] ∧
     studentCredit p2023 { studentMonths := some [0, 1, 2, 3, 4] } = 1675 ∧
     [p2022, p2023, p2024].map (preschoolCredit · { preschool := [20000, 5000] }) = [21200, 22300, 0] := by decide +kernel
+
+/-- § 35ba odst. 3: duchod priznany 10. cervna dava slevu od cervence, prukaz ZTP/P platny od unora za jedenact mesicu. -/
+theorem disability_credit_examples :
+    let from7 : ClaimMonths := some [6, 7, 8, 9, 10, 11]
+    [({ invalidity := .third, invalidityMonths := from7 } : Personal), { invalidity := .firstOrSecond, invalidityMonths := from7 },
+      { invalidity := .third }, { invalidityMonths := from7 }].map invalidityCredit = [2520, 1260, 5040, 0] ∧
+    [({ ztpp := true, ztppMonths := some [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } : Personal), { ztpp := true }, { ztppMonths := from7 }].map
+      ztppCredit = [14795, 16140, 0] := by decide +kernel
 
 /-- § 35ba odst. 1: vsechny slevy za rok 2023 dohromady. -/
 theorem personal_credit_sum :

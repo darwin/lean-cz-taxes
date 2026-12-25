@@ -276,6 +276,9 @@ Vstupy · [Odpočty](vstup/rodina.md#odpočty)
 
 Vstupy · [Manžel a děti](vstup/rodina.md#manžel-a-děti)
 
+- Slevu na invaliditu počítáme za rok v jediném stupni (`personal.invalidity`). Změní-li se během roku druhý stupeň na
+  třetí nebo naopak, náleží každé části roku jiná částka (§ 35ba odst. 1 písm. c) a d) a odst. 3).
+- Slevu na evidenci tržeb do roku 2022 (§ 35bc) nepočítáme.
 - Před osobními slevami předpokládáme nulový odpočet na podporu výzkumu a vývoje i odborného vzdělávání (§ 34 odst. 4) a
   žádné slevy podle § 35, § 35a ani § 35b. Uplatnění slevy podle § 35a nebo § 35b navíc vylučuje zvýhodnění na dítě (§
   35c odst. 1).

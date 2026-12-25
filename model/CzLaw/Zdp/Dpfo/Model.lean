@@ -233,7 +233,9 @@ structure Personal where
   studentMonths : ClaimMonths := some []
   preschool : List Int := []
   invalidity : Invalidity := .none
+  invalidityMonths : ClaimMonths := none
   ztpp : Bool := false
+  ztppMonths : ClaimMonths := none
   /-- Deti, na ktere poplatnik uplatnuje zvyhodneni. -/
   children : List Child := []
   deriving Repr
@@ -510,14 +512,21 @@ def studentCredit (p : Params) (x : Personal) : Int :=
 def preschoolCredit (p : Params) (x : Personal) : Int :=
   if p.period.year ≤ 2023 then (x.preschool.map fun fee => min (pos fee) p.minimumWage).sum else 0
 
+/-- § 35ba odst. 1 pism. c) a d) a odst. 3: sleva na invaliditu za mesice, na jejichz pocatku byl duchod priznan.
+-- MODEL: [personal.invalidity] za jeden rok pocitame jediny stupen. Pri zmene mezi druhym a tretim stupnem behem roku by
+-- kazda cast roku mela vlastni castku. -/
+def invalidityCredit (x : Personal) : Int :=
+  match x.invalidity with
+  | .none => 0
+  | .firstOrSecond => prorate creditInvalidity12 x.invalidityMonths
+  | .third => prorate creditInvalidity3 x.invalidityMonths
+
+/-- § 35ba odst. 1 pism. e) a odst. 3: sleva na drzitele prukazu ZTP/P. -/
+def ztppCredit (x : Personal) : Int := if x.ztpp then prorate creditZtpp x.ztppMonths else 0
+
 /-- § 35ba odst. 1: soucet slev na dani. -/
 def credits35ba (x : Personal) (p : Params := p2026) : Int :=
-  taxpayerCredit p + spouseCredit x +
-  (match x.invalidity with
-   | .none => 0
-   | .firstOrSecond => creditInvalidity12
-   | .third => creditInvalidity3) +
-  (if x.ztpp then creditZtpp else 0) + studentCredit p x + preschoolCredit p x
+  taxpayerCredit p + spouseCredit x + invalidityCredit x + ztppCredit x + studentCredit p x + preschoolCredit p x
 
 /-- § 35c odst. 1 a 7: castka zvyhodneni na dite podle poradi v domacnosti (1 = prvni). -/
 def childAmount (c : Child) (earlier : Bool := false) : Int :=
@@ -676,7 +685,7 @@ attribute [law_rule]
   giftDeduction mortgageCap otherTaxableIncome partial10 reducedBase spouseCredit tax16 taxBase unusedLoss
 
 attribute [law_rule] Transition SelfEmployed.transitionAdjustment PropertyIncome PropertyIncome.gain
-attribute [law_rule] studentCredit preschoolCredit Deductions.savings
+attribute [law_rule] invalidityCredit ztppCredit studentCredit preschoolCredit Deductions.savings
 
 attribute [law_rule] Capital.redemptionIncome Capital.income partial6 partial7 partial8 partial9 deductions Deductions.gifts taxableIncome Result.taxComputed
   Result.taxDue Transfers.withinLimit SelfEmployed.income childrenBenefit

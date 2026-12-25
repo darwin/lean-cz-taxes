@@ -208,9 +208,12 @@ def credits(plan, data, r):
          r["mesiceManzela"], "osobni.mesiceManzela"),
         (("65b", 38), "Manžel se ZTP/P", "m_manz", "kc_manztpp", r["manzel"] if r["manzelZtpp"] else 0,
          r["mesiceManzela"], "osobni.mesiceManzela"),
-        ((66, 39), "Invalidita I. nebo II.", "m_cinvduch", "kc_op15_1d", r["invalidita12"], 12, "osobni.invalidita"),
-        ((67, 40), "Invalidita III.", "m_invduch", "kc_op15_1e1", r["invalidita3"], 12, "osobni.invalidita"),
-        ((68, 41), "Průkaz ZTP/P", "m_ztpp", "kc_op15_1e2", r["ztpp"], 12, "osobni.ztpp")]:
+        ((66, 39), "Invalidita I. nebo II.", "m_cinvduch", "kc_op15_1d", r["invalidita12"],
+         r["mesiceInvalidity"], "osobni.invalidita osobni.mesiceInvalidity"),
+        ((67, 40), "Invalidita III.", "m_invduch", "kc_op15_1e1", r["invalidita3"],
+         r["mesiceInvalidity"], "osobni.invalidita osobni.mesiceInvalidity"),
+        ((68, 41), "Průkaz ZTP/P", "m_ztpp", "kc_op15_1e2", r["ztpp"], r["mesiceZtpp"],
+         "osobni.ztpp osobni.mesiceZtpp")]:
         add(CREDITS, row, "D." + months, name, count if value else 0, source, unit="měs.")
         add(CREDITS, row, "D." + attr, "Sleva · " + name, value)
     if plan.year <= 2023:

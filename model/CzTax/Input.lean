@@ -332,7 +332,7 @@ def claimMonths (object : InputObj) (key : String) (monthly : Bool) : Except Str
 
 def parsePersonal (params : Params) (j : InputObj) (monthly : Bool := false) : Except String Personal := do
   let p ← j.object "osobni" ["manzelSDitetemDo3", "prijemManzela", "manzelZtpp", "mesiceManzela",
-    "invalidita", "ztpp", "deti", "manzel", "student", "mesiceStudia", "skolkovne"]
+    "invalidita", "mesiceInvalidity", "ztpp", "mesiceZtpp", "deti", "manzel", "student", "mesiceStudia", "skolkovne"]
   for k in ["manzel", "student", "mesiceStudia", "skolkovne"] do
     if params.period.year > 2023 && p.fields.contains k then
       throw s!"{p.path}.{k} patří jen do roku 2023"
@@ -351,6 +351,9 @@ def parsePersonal (params : Params) (j : InputObj) (monthly : Bool := false) : E
     | .str "1-2" => pure .firstOrSecond
     | .str "3" => pure .third
     | _ => throw s!"{p.path}.invalidita musí být zadna, 1-2 nebo 3"
+  if inv == .none && p.fields.contains "mesiceInvalidity" then throw s!"{p.path}.mesiceInvalidity vyžadují invalidita 1-2 nebo 3"
+  let ztpp ← flag p "ztpp"
+  if !ztpp && p.fields.contains "mesiceZtpp" then throw s!"{p.path}.mesiceZtpp vyžadují ztpp = ano"
   let .arr a := p.field "deti" (.arr #[]) | throw s!"{p.path}.deti musí být seznam"
   let children ← a.toList.zipIdx.mapM fun (v, i) => do
     let path := s!"{p.path}.deti[{i}]"
@@ -377,7 +380,9 @@ def parsePersonal (params : Params) (j : InputObj) (monthly : Bool := false) : E
       spouseZtpp := (← flag p "manzelZtpp")
       spouseMonths := ← claimMonths p "mesiceManzela" monthly
       invalidity := inv
-      ztpp := (← flag p "ztpp")
+      invalidityMonths := ← claimMonths p "mesiceInvalidity" monthly
+      ztpp
+      ztppMonths := ← claimMonths p "mesiceZtpp" monthly
       children }
 
 def parseLosses (p : Params) (j : InputObj) : Except String (List PriorLoss) := do

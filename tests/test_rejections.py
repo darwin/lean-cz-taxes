@@ -230,6 +230,8 @@ class RejectionTests(unittest.TestCase):
             "uveďte jen jeden příznak nároku na manžela": annual(personal(manzel=True, manzelSDitetemDo3=True), year=2023),
             "školkovné a slevu na manžela uplatněte za rok": annual(monthly(manzel=True), monthly(skolkovne=[1]), year=2023),
             "mesiceStudia vyžadují student = ano": annual(personal(mesiceStudia=[1]), year=2023),
+            "mesiceInvalidity vyžadují invalidita 1-2 nebo 3": annual(personal(mesiceInvalidity=[1])),
+            "mesiceZtpp vyžadují ztpp = ano": annual(personal(mesiceZtpp=[1]), personal(ztpp=False, mesiceZtpp=[1])),
             "skolkovne musí být seznam částek za děti": annual(personal(skolkovne=1), year=2023),
             "skolkovne: očekávám nezápornou částku v celých Kč za každé dítě": annual(personal(skolkovne=[-1]), year=2023),
             "invalidita musí být zadna, 1-2 nebo 3": annual(personal(invalidita="4"), personal(invalidita=3)),

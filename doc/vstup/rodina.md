@@ -85,6 +85,9 @@ U manžela zadejte vedle potvrzení ostatních podmínek `osobni.mesiceManzela`.
 `{"poradi":1,"mesice":[7,8,9,10,11,12]}`. Měsíce se číslují od ledna jako 1. Vynechaný seznam znamená celý
 rok, prázdný žádný měsíc. Stejné pořadí lze použít v různých měsících.
 
+Vlastní slevu na invaliditu omezí `osobni.mesiceInvalidity`, na průkaz ZTP/P `osobni.mesiceZtpp`. Počítají se měsíce, na
+jejichž začátku jste nárok měli. Důchod přiznaný 10. června tak dá slevu až od července (§ 35ba odst. 3).
+
 Příjem manžela se testuje za celý rok. Při narození 15. července náleží za červenec až prosinec na první
 dítě 7 602 Kč a na manžela od srpna 10 350 Kč. Při narození 1. července lze za splnění ostatních podmínek
 uplatnit i červenec na manžela, tedy 12 420 Kč.

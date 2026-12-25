@@ -468,7 +468,7 @@
     },
     "osobni": {
       "zdroj": "model/CzTax/Input.lean",
-      "pravidlo": "V měsíčních záznamech vynechte mesiceManzela a mesice u dětí.",
+      "pravidlo": "V měsíčních záznamech vynechte mesiceManzela, mesiceInvalidity, mesiceZtpp a mesice u dětí.",
       "pole": {
         "manzel": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzelSDitetemDo3"], "popis": "Jen roční nárok do roku 2023 bez podmínky dítěte."},
         "manzelSDitetemDo3": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzel"]},
@@ -477,9 +477,11 @@
         "skolkovne": {"typ": {"seznam": "kc"}, "vychozi": [], "popis": "Jen roční zadání do roku 2023. Jedna částka za každé dítě před omezením."},
         "manzelZtpp": {"typ": "priznak", "vychozi": false},
         "ztpp": {"typ": "priznak", "vychozi": false},
+        "mesiceZtpp": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "vyzaduje": ["ztpp"], "popis": "Pouze v ročním zadání. Měsíce, na jejichž počátku měl poplatník nárok na průkaz.", "jedinecne": true},
         "prijemManzela": {"typ": "kc", "vychozi": 0, "popis": "V plánu s domácností a uplatněním slevy na manžela zadejte výslovně."},
         "mesiceManzela": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "popis": "Pouze v ročním zadání.", "jedinecne": true},
         "invalidita": {"typ": "text", "hodnoty": ["zadna", "1-2", "3"], "vychozi": "zadna", "popis": "Číselné kódy jsou text v uvozovkách."},
+        "mesiceInvalidity": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "vyzaduje": ["invalidita"], "popis": "Pouze v ročním zadání. Měsíce, na jejichž počátku trval nárok.", "jedinecne": true},
         "deti": {"typ": {"seznam": ["priznak", "dite"]}, "vychozi": [], "popis": "Příznak ZTP/P s pořadím podle pozice nebo objekt s pořadím. Nekombinujte se společným zadáním dětí domácnosti."}
       }
     },
