@@ -21,7 +21,7 @@
 | T15 | Každá definice má citaci nebo důvod | [netherlands-nl-tax-evgastap](https://github.com/Evgastap/nl-tax-lean) | [převzato](https://github.com/darwin/lean-cz-taxes/commit/66000c7161c1dc5196199560be887cf58b5c06b1) | [Definici](../vyvoj.md#jak-přidat-pravidlo) s komentářem od paragrafu sestavení bez citace odmítne. |
 | T16 | Celý náklad firmy na mzdy se rovná součtu plateb | [france-cotisations](https://github.com/s5gw2wc849-lang/cotisations-sociales-et-patronales) | navrženo | Dnes věty po institucích a test. |
 | T17 | Dvojice příkladů, které se liší jedinou podmínkou | [germany-normvm](https://github.com/KhalilouKarl/normvm) | navrženo | Začít obdobím podle § 99a zákona o DPH. |
-| T18 | Nezávislá kontrola sestavených důkazů v CI | [ustax-2024](https://github.com/arniber21/ustax) | navrženo | `lake check` v samostatné úloze. |
+| T18 | Nezávislá kontrola sestavených důkazů v CI | [ustax-2024](https://github.com/arniber21/ustax) | [převzato](https://github.com/darwin/lean-cz-taxes/commit/2faa9c54bef918a328a4e1394715fc74a02bacf4) | [Druhé jádro](../overeni.md#věty) ověřuje všechny veřejné věty v `just check`, tedy i v CI. |
 | T19 | Podmínka na parametry místo výčtu let | [uk-tax-household](https://github.com/devitltduk/uk-tax-lean) | navrženo | Změnila by rozhodnutí 0003. |
 | T20 | Slepá druhá specifikace s důkazem shody | [romania-coerent-coerent-ro](https://github.com/coerent-ro/coerent-lean) | navrženo | Dražší obdoba T02. |
 | T21 | Otisky citovaných odstavců | [romania-coerent-coerent-ro](https://github.com/coerent-ro/coerent-lean), [us-tax-craneq](https://github.com/craneq-io/engine) | nepřebíráme | Doslovné citace a uložená znění ukážou i to, co se změnilo. |
