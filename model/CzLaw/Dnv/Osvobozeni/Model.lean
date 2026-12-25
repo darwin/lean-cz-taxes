@@ -36,12 +36,15 @@ def landAllows (g : Ground) (letter : String) : Bool :=
   if letter == "m" then g.valued else if letter == "s" then g == .forest else if letter == "v" then g.priced
   else if letter == "z" then g == .unusable || g == .miscellaneous else true
 
+/-- § 10a odst. 3: skupiny, do kterych patri i dum, chata nebo byt s prevazujicim podnikanim. -/
+def trade (u : Use) : Bool := u == .farming || u == .industry || u == .business
+
 /-- § 9 odst. 1 pism. d), i), j), n) a o): duvody jen pro stavby, budovu obytneho domu a jednotky nebo budovu pro
-rodinnou rekreaci. -/
+rodinnou rekreaci. Zarazeni mezi stavby pro podnikani na povaze budovy nic nemeni. -/
 def buildingAllows (u : Use) (unit : Bool) (letter : String) : Bool :=
   if ["d", "i", "j"].contains letter then !unit
-  else if letter == "n" then u == .house || (unit && u == .otherUnit)
-  else if letter == "o" then u == .cottage else true
+  else if letter == "n" then trade u || (if unit then u == .otherUnit else u == .house)
+  else if letter == "o" then !unit && (trade u || u == .cottage) else true
 
 /-- § 4 odst. 1 pism. m): doba osvobozeni po rekultivaci v letech. -/
 def reclaimedFarmYears : Nat := 5
@@ -74,7 +77,7 @@ theorem inForce_count (event years : Nat) (year : Nat) :
   · intro ⟨h, h'⟩; exact ⟨year - event - 1, by omega, by omega⟩
   · intro ⟨k, h, h'⟩; omega
 
-attribute [law_rule] landLetters buildingLetters landClaimed buildingClaimed landAllows buildingAllows reclaimedFarmYears
+attribute [law_rule] landLetters buildingLetters landClaimed buildingClaimed landAllows trade buildingAllows reclaimedFarmYears
   reclaimedForestYears monumentYears heatingYears landYears buildingYears lastYear inForce
 
 /-- § 4 odst. 4 a § 9 odst. 5: duvody, ktere se uplatnuji v priznani. -/
@@ -89,7 +92,8 @@ theorem excluded_letters :
     [Ground.farmland, .grassland, .forest].map land = ["sz", "sz", "vz"] ∧
     [Ground.unusable, .miscellaneous, .otherArea, .buildingPlot].map land = ["msv", "msv", "msvz", "msvz"] ∧
     [Use.house, .cottage, .garage, .otherUnit].map (building · false) = ["o", "n", "no", "no"] ∧
-    [Use.otherUnit, .garage].map (building · true) = ["dijo", "dijno"] := by decide +kernel
+    [Use.otherUnit, .garage].map (building · true) = ["dijo", "dijno"] ∧
+    [false, true].map (building .business) = ["", "dijo"] := by decide +kernel
 
 /-- Delka casove omezeneho osvobozeni v letech. Ostatni duvody nekonci. -/
 theorem relief_years :

@@ -106,7 +106,7 @@ splňujete, ověřte v [zákoně](../sources/esbirka/sb-1992-338/2027-01-01.md#-
 | --- | --- | --- |
 | Ekologicky významný prvek nebo ochranné pásmo vodního zdroje I. stupně | pozemek, `pismeno = k` | Trvale |
 | Zemědělská půda osvobozená vyhláškou obce | pozemek, `pismeno = v` | Podle vyhlášky |
-| Bydlení držitele průkazu ZTP nebo ZTP/P s dávkou na živobytí | dům nebo byt, `pismeno = n` | Trvale |
+| Bydlení držitele průkazu ZTP nebo ZTP/P s dávkou na živobytí | dům nebo byt, i s převažující provozovnou, `pismeno = n` | Trvale |
 | Přechod z pevných paliv na obnovitelný zdroj | stavba nebo jednotka, `pismeno = r` | 5 let od roku po změně |
 | Kulturní památka po stavební úpravě | stavba nebo jednotka, `pismeno = p` | 8 let od roku po kolaudaci |
 

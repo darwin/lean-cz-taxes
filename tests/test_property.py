@@ -209,6 +209,16 @@ class ReliefTests(unittest.TestCase):
         self.refuse("plochu pro podnikání neuvádějte", stavby=[house(podnikaniPlocha=5, osvobozeni={"pismeno": "k"})])
         self.assertEqual(tax(stavby=[house(podil=third, osvobozeni={"pismeno": "n"})])["celkem"], 0)
 
+    def test_mostly_business(self):
+        """Dum s prevazujici provozovnou zustava domem a chata chatou, i kdyz sazbu maji podle podnikani."""
+        shop = item("dum", "podnikani", podnikani="ostatni", zastavenaPlocha=120)
+        self.assertGreater(tax(stavby=[shop])["celkem"], 0)
+        for letter in "no":
+            self.assertEqual(tax(stavby=[dict(shop, osvobozeni={"pismeno": letter})])["celkem"], 0)
+        office = item("byt", "podnikani", podnikani="ostatni", podlahovaPlocha=80, podilNaPozemku=False)
+        self.assertEqual(tax(jednotky=[dict(office, osvobozeni={"pismeno": "n"})])["celkem"], 0)
+        self.refuse("se tohoto druhu netýká", jednotky=[dict(office, osvobozeni={"pismeno": "o"})])
+
 
 def office(year=2027, areas=(TOWN,), **tables):
     part, = tax(year, areas, **tables)["kraje"]
