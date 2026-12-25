@@ -1,6 +1,8 @@
 # Backlog
 
-[Jak vybíráme](doc/rozvoj.md#jak-vybrat-další-rozšíření) · [Připraveno](#připraveno) · [K posouzení](#k-posouzení) · [Placené zdroje](#placené-zdroje) · [Sledovat](#sledovat) · [Plánováno](#plánováno) · [Správa položek](#správa-položek)
+[Jak vybíráme](doc/rozvoj.md#jak-vybrat-další-rozšíření) · [Připraveno](#připraveno) · [K posouzení](#k-posouzení) ·
+[Technická vylepšení](#technická-vylepšení) · [Placené zdroje](#placené-zdroje) · [Sledovat](#sledovat) · [Plánováno](#plánováno) ·
+[Správa položek](#správa-položek)
 
 ## Připraveno
 
@@ -54,6 +56,12 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [DPH při výstavbě, prodeji a nájmu nemovitostí](backlog/backlog_dph_nemovitosti.md)
 - [Zbytek souhrnného a kontrolního hlášení z evidence DPH](backlog/backlog_dph_hlaseni.md)
 
+## Technická vylepšení
+
+Úpravy, které zrychlí nebo zjednoduší výpočet a nástroje beze změny výsledků.
+
+- [Rychlejší hledání nejvýhodnější mzdy](backlog/backlog_tech_hledani_mzdy.md)
+
 ## Placené zdroje
 
 Výklady za placeným přístupem, na které odkazuje rešerše. Přístup zajistí vlastník repa.
@@ -80,6 +88,7 @@ Výklady za placeným přístupem, na které odkazuje rešerše. Přístup zajis
 Každá položka má stálé ID `backlog_<slug>`. Soubor `backlog/<id>.md` popisuje výchozí stav,
 rozsah, způsob ověření a zdroje. V oddílu [Sledovat](#sledovat) uveď, na jaký podklad čekáme.
 V oddílu [Placené zdroje](#placené-zdroje) uveď, co má zdroj rozhodnout.
+Do oddílu [Technická vylepšení](#technická-vylepšení) patří úkoly, které nemění rozsah ani výsledky modelu.
 Do oddílu [Plánováno](#plánováno) patří obecná témata k případnému rozpracování.
 
 Při implementaci postupuj podle [návodu k pravidlu](doc/vyvoj.md#jak-přidat-pravidlo). U každého výpočtu vyznač
