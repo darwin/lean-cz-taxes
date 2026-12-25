@@ -62,6 +62,9 @@ python3 -BEs tools/related_projects.py diff ID [CESTA…]
    Techniku, o které už jsme rozhodli, znovu nenavrhujte, pokud se nezměnil důvod.
 6. Spusťte `python3 -BEs tools/related_projects.py check report/<datum>-pribuzne-projekty.md` a opravte, co hlásí.
 
+Po zapracování techniky změňte její stav na `převzato` a slovo prolinkujte na commit, který ji zavedl, v plné revizi
+na GitHubu. Commit nezná vlastní otisk, odkaz proto doplňte až v dalším.
+
 Převzít můžeme myšlenku i postup. Kód jen tehdy, když to licence dovoluje, a s uvedením původu. Licenci čtěte přímo
 v repozitáři, údaj v mapě bývá starší. Projekt, jehož licence naše použití vylučuje, veďte jako `mimo`.
 

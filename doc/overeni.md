@@ -371,8 +371,9 @@ nebo na ruční pokyn. Běžné `just check-docs` a `just check` ověřují chov
 
 - `just check-links --scope core` vybere odkazy z [instalace](rychly-start.md#instalace) a [návodu k EPO](epo.md),
   stránky [veřejných formulářů](../validation/formulare/), soubory s uloženým otiskem a historické odkazy.
-- `just check-links --scope history` ověří jen odkazy na soubory tohoto projektu s plnou revizí na GitHubu.
+- `just check-links --scope history` ověří jen odkazy na soubory a commity tohoto projektu s plnou revizí na GitHubu.
   Potřebuje místní historii Gitu. Přes `git show` ověří i kotvu nadpisu nebo rozsah řádků v tehdejším souboru.
+  Odkazovaný commit musí ležet v historii aktuální větve.
 - Přidejte `--json` pro všechny výsledky včetně úspěšných. Pole `mista` obsahuje soubory a čísla řádků.
 
 [Kontrola](../tests/check_links.py) čte odkazy v Markdownu včetně definic a adres v lomených závorkách.

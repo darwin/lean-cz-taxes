@@ -27,12 +27,14 @@ from model_cli import ROOT
 
 REGISTER = ROOT / "doc/sledovani/projekty.json"
 TECHNIQUES = ROOT / "doc/sledovani/techniky.md"
-STATES = ("navrženo", "v backlogu", "převzato", "nepřebíráme")
+STATES = ("navrženo", "v backlogu", "nepřebíráme")
 PROCEDURE = ROOT / "doc/sledovani/README.md"
 WORK = ROOT / ".tmp/pribuzne-projekty"
 MAP = "lean-law-map"
 MAP_REPO = "lszoszk/lean-law-map"
 OWN_REPO = "darwin/lean-cz-taxes"
+# Prevzata technika odkazuje na commit, ktery ji zavedl. Ze v historii je, overuje kontrola webovych odkazu.
+ADOPTED = re.compile(rf"\[převzato\]\(https://github\.com/{OWN_REPO}/commit/[a-f0-9]{{40}}\)")
 WATCH, SKIP = "sledovat", "mimo"
 
 # Klony nemaji pracovni strom. Cizi CLAUDE.md, hooky ani skripty se tak nikdy nenactou a nespusti.
@@ -494,8 +496,8 @@ def techniques():
             for line in TECHNIQUES.read_text(encoding="utf-8").splitlines() if line.startswith("| T")]
     errors = [f"{TECHNIQUES.name}: na místě {row[0]} má být T{number:02}, nové techniky patří na konec tabulky"
               for number, row in enumerate(rows, 1) if row[0] != f"T{number:02}"][:1]
-    errors += [f"{TECHNIQUES.name}: {row[0]} potřebuje pět sloupců a stav {', '.join(STATES)}"
-               for row in rows if len(row) != 5 or row[3] not in STATES]
+    errors += [f"{TECHNIQUES.name}: {row[0]} potřebuje pět sloupců a stav {', '.join(STATES)} nebo převzato s odkazem na commit"
+               for row in rows if len(row) != 5 or row[3] not in STATES and not ADOPTED.fullmatch(row[3])]
     return {row[0] for row in rows}, errors
 
 

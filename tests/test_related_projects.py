@@ -201,10 +201,13 @@ class RunTests(unittest.TestCase):
                 errors = tool.report_errors(self.report)
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn(message, errors[0])
-        first, second = ("| T01 | Věta | alfa | navrženo | Poznámka. |", "| T02 | Test | alfa | převzato | Poznámka. |")
+        commit = f"https://github.com/{tool.OWN_REPO}/commit/{'a' * 40}"
+        first, second = ("| T01 | Věta | alfa | navrženo | Poznámka. |", f"| T02 | Test | alfa | [převzato]({commit}) | Poznámka. |")
         self.write_report("Technika T01")
         for rows, message in (([second, first], "patří na konec"), ([first, second.replace("02", "03")], "patří na konec"),
-                              ([first, second.replace("převzato", "hotovo")], "T02 potřebuje"), ([first, "| T02 | Test |"], "T02 potřebuje")):
+                              ([first, second.replace("převzato", "hotovo")], "T02 potřebuje"), ([first, "| T02 | Test |"], "T02 potřebuje"),
+                              ([first, second.replace(f"[převzato]({commit})", "převzato")], "s odkazem na commit"),
+                              ([first, second.replace("a" * 40, "a" * 7)], "s odkazem na commit")):
             with self.subTest(rows=rows):
                 self.write_techniques(*rows)
                 errors = tool.report_errors(self.report)

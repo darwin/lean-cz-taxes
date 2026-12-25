@@ -19,6 +19,7 @@ from external_cases import VALIDATION, read_record
 URL = "https://example.org/doc"
 REVISION = "a" * 40
 HISTORY = f"https://github.com/darwin/lean-cz-taxes/blob/{REVISION}/doc/v%C3%BDklad.md"
+COMMIT = f"https://github.com/darwin/lean-cz-taxes/commit/{REVISION}"
 
 
 class LinkTests(unittest.TestCase):
@@ -31,6 +32,7 @@ odkaz]({URL}#a)
 [zdroj]: {URL}#c
 [místní](doc.md)
 [historie]({HISTORY}#L2)
+[commit]({COMMIT})
 
 ~~~
 [ukázka]({URL}/ukazka)
@@ -40,7 +42,7 @@ odkaz]({URL}#a)
         private.write_text(f"[jiný]({URL}/jiny)", encoding="utf-8")
         with patch.object(web, "ROOT", root), patch.object(web, "documents", return_value=[page, private]), \
                 patch.object(web.subprocess, "check_output", return_value="README.md\0"):
-            historical = {HISTORY + "#L2": ["README.md:6"]}
+            historical = {HISTORY + "#L2": ["README.md:6"], COMMIT: ["README.md:7"]}
             self.assertEqual(web.targets("history"), historical)
             self.assertEqual(web.targets("core"), historical)
             self.assertEqual(web.targets("all"), {URL: ["README.md:1", "README.md:3", "README.md:4"], **historical})
@@ -67,6 +69,11 @@ odkaz]({URL}#a)
         git.assert_called_with(["git", "show", f"{REVISION}:doc/výklad.md"], cwd=web.ROOT, capture_output=True)
         git.return_value = SimpleNamespace(returncode=128)
         self.assertEqual(web.check({HISTORY: ["README.md:1"]})[0]["stav"], "chyba")
+        # Commit mimo historii HEAD vraci 1, neznama revize 128.
+        for code, state in [(0, "historie"), (1, "chyba"), (128, "chyba")]:
+            git.return_value = SimpleNamespace(returncode=code)
+            self.assertEqual(web.check({COMMIT: ["README.md:1"]})[0]["stav"], state, code)
+        git.assert_called_with(["git", "merge-base", "--is-ancestor", REVISION, "HEAD"], cwd=web.ROOT, capture_output=True)
         request.assert_not_called()
 
     def test_http(self):

@@ -24,6 +24,7 @@ from fixtures.web import HASHES
 from check_markdown import documents
 
 HISTORY = re.compile(r"https://github\.com/darwin/lean-cz-taxes/blob/([a-f0-9]{40})/([^?#]+)(?:#(.*))?")
+COMMIT = re.compile(r"https://github\.com/darwin/lean-cz-taxes/commit/([a-f0-9]{40})")
 MAX_BYTES = 16 * 1024 * 1024
 LABELS = {"chyba": "chyba", "zmena": "změna obsahu", "docasne": "dočasně nedostupné", "bezdat": "dosud bez dat",
           "omezeno": "omezený přístup", "presun": "přesměrování", "historie": "ověřeno v Gitu", "ok": "dostupné"}
@@ -55,7 +56,7 @@ def targets(scope):
             url = raw.strip("<>")
             if not url.startswith(("https://", "http://")):
                 continue
-            if HISTORY.fullmatch(url):
+            if HISTORY.fullmatch(url) or COMMIT.fullmatch(url):
                 core.add(url)
             elif scope == "history":
                 continue
@@ -65,6 +66,14 @@ def targets(scope):
                     core.add(url)
             found[url].add(f"{name}:{line}")
     return {url: sorted(locations) for url, locations in sorted(found.items()) if scope != "core" or url in core}
+
+
+def committed(revision):
+    """Commit musi lezet v historii HEAD. Prepsany commit totiz v mistnim repozitari jeste nejakou dobu zustava."""
+    proc = subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], cwd=ROOT, capture_output=True)
+    if proc.returncode:
+        return dict(stav="chyba", duvod=f"Commit {revision} není v historii. Ověřte úplnost historie Gitu.")
+    return dict(stav="historie")
 
 
 def historical(match):
@@ -199,6 +208,8 @@ def check(locations):
         try:
             if match := HISTORY.fullmatch(url):
                 results[url] = historical(match)
+            elif match := COMMIT.fullmatch(url):
+                results[url] = committed(match[1])
             else:
                 hosts[urlsplit(url).hostname].append(url)
         except ValueError as error:
