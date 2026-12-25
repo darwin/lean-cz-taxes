@@ -488,6 +488,28 @@ theorem amendment_saving_2026 :
     12 * (minimumAdvance p2026 .main 1 - minimumAdvance p2026 .main amendmentMonth) = 8580 := by
   decide +kernel
 
+/-- **Novela snizi rocni pojistne kazdemu, kdo ma pri celorocni hlavni cinnosti dilci zaklad nejvys 427 347 Kc.** Od
+427 348 Kc nic nemeni. Podle dosavadniho zneni by vymerovaci zaklad neklesl pod dvanactinasobek 19 587 Kc. -/
+theorem amendment_impact_2026 :
+    let former : Rat := (12 * mainMinimumBaseBeforeAmendment p2026 : Int)
+    let before (b : Rat) := (percent ratePct (max (premiumBase p2026 .main 12 b) former)).ceil
+    (∀ b : Rat, b ≤ 427347 → premiumFor p2026 .main 12 b < before b) ∧
+    (∀ b : Rat, 427348 ≤ b → premiumFor p2026 .main 12 b = before b) := by
+  intro former before
+  have mono {x y : Rat} (h : x ≤ y) : (percent ratePct x).ceil ≤ (percent ratePct y).ceil :=
+    ceil_mono (by simp only [percent, ratePct]; grind)
+  have least : (percent ratePct former).ceil = 68633 := by decide +kernel
+  have (b : Rat) : 68633 ≤ before b := least ▸ mono (by grind)
+  have below : premiumFor p2026 .main 12 427347 = 68632 := by decide +kernel
+  have above : premiumFor p2026 .main 12 427348 = 68633 := by decide +kernel
+  refine ⟨fun b h => ?_, fun b h => ?_⟩ <;> have := premiumFor_mono p2026 .main 12 h
+  · grind
+  · by_cases low : premiumBase p2026 .main 12 b ≤ former
+    · have : premiumFor p2026 .main 12 b ≤ 68633 := least ▸ mono low
+      have : before b = 68633 := by simp only [before, show max (premiumBase p2026 .main 12 b) former = former by grind, least]
+      omega
+    · simp only [before, show max (premiumBase p2026 .main 12 b) former = premiumBase p2026 .main 12 b by grind, premiumFor]
+
 /-- Pri vedlejsi cinnosti s ucasti po cely rok 2026 da dvanact minimalnich zaloh 1 574 Kc celkem
 18 888 Kc, o 11 Kc vic nez pojistne z minima 18 877 Kc. Zustane-li dilci zaklad pod rozhodnou
 castkou, ucast nevznikne a vsechny zalohy jsou preplatkem. -/

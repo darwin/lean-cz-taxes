@@ -533,7 +533,8 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   platila minimální zálohu, tedy 715 Kč za měsíc. Při hlavní činnosti po celý rok s minimálními zálohami vznikne
   přeplatek 4 294 Kč. Po vratce 4 290 Kč zbývají 4 Kč, o které dvanáct zaokrouhlených záloh 5 005 Kč převýší roční
   pojistné (věta `minimum_advances_settlement_2026`). Novela tak OSVČ s minimem po celý rok ušetří 8 577 Kč, stejně jak
-  uvádí ČSSZ (věta `amendment_saving_2026`).
+  uvádí ČSSZ (věta `amendment_saving_2026`). Něco ušetří každý s dílčím základem do 427 347 Kč, od 427 348 Kč se
+  pojistné při celoroční hlavní činnosti nemění (věta `amendment_impact_2026`).
 - U celoroční vedlejší činnosti může zaokrouhlení rozhodnout o účasti. V roce 2026 při příjmech 293 801 Kč a paušálu 60
   % dává čistý model základ 117 520,40 Kč a výchozí režim 117 520 Kč. Při 293 802 Kč dává čistý model 117 520,80 Kč bez
   účasti, výchozí režim 117 521 Kč s pojistným 18 877 Kč ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
