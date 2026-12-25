@@ -121,6 +121,51 @@ theorem finalRate_in_cents (u : Use) (storeys : Nat) (town : Rat) (known : town 
     grind
   rw [split, roundCents_exact]
 
+/-- § 11f odst. 1 az 3: koeficient nikdy neklesne a za jedno obdobi stoupne nejvyse o petinu. Predchozi koeficient je
+v desetinach, protoze se na ne sam zaokrouhlil. -/
+theorem nextInflation_bounds (tenths : Int) (h : 0 ≤ tenths) (index : Rat) :
+    (tenths : Rat) / 10 ≤ nextInflation (tenths / 10) index ∧ nextInflation (tenths / 10) index ≤ tenths / 10 * (6 / 5) := by
+  have hq : (0 : Rat) ≤ tenths := by exact_mod_cast h
+  unfold nextInflation inflationPart
+  generalize hx : 10 * min (max ((tenths : Rat) / 10) (index / 100)) (tenths / 10 + tenths / 10 / 5) = x
+  have low : tenths ≤ x.floor := Rat.le_floor_iff.mpr (by grind)
+  have low' : (tenths : Rat) ≤ x.floor := by exact_mod_cast low
+  have high : (x.floor : Rat) ≤ x := Rat.floor_le x
+  constructor <;> grind
+
+/-- § 11f odst. 1 a 3: koeficient 1,0 se zvysi, az kdyz ceny od kvetna 2023 vzrostou aspon o desetinu. -/
+theorem inflation_unchanged_iff (index : Rat) : nextInflation inflation index = inflation ↔ index < 110 := by
+  unfold nextInflation inflationPart inflation
+  generalize hx : 10 * min (max (1 : Rat) (index / 100)) (1 + 1 / 5) = x
+  have key : (x.floor : Rat) / 10 = 1 ↔ x.floor = 10 := by
+    constructor
+    · intro e
+      have : (x.floor : Rat) = (10 : Int) := by grind
+      exact_mod_cast this
+    · intro e; rw [e]; decide +kernel
+  rw [key]
+  have low : 10 ≤ x.floor := Rat.le_floor_iff.mpr (by grind)
+  have up : x.floor < 11 ↔ x < ((11 : Int) : Rat) := Rat.floor_lt_iff
+  constructor
+  · intro e
+    have := up.mp (by omega)
+    grind
+  · intro e
+    have := up.mpr (by grind)
+    omega
+
+/-- Mezirocni rust cen za kveten byl podle CSU 2,6 % (2024), 2,4 % (2025) a 2,1 % (2026). Index od kvetna 2023 tak do kvetna 2026
+stoupl jen na 107,3 a koeficient pro roky 2025 az 2027 zustal 1,0. -/
+theorem inflation_unchanged :
+    let may2024 : Rat := 102.6
+    let may2025 := may2024 * 1.024
+    let may2026 := may2025 * 1.021
+    [may2024, may2025, may2026].map (nextInflation inflation) = [inflation, inflation, inflation] ∧ may2026 < 107.3 := by
+  decide +kernel
+
+/-- § 11f odst. 2: pri skoku indexu na 150 stoupne koeficient 1,0 jen na 1,2 a pri stejnem indexu v dalsim obdobi na 1,4. -/
+theorem inflation_step : nextInflation 1 150 = 1.2 ∧ nextInflation 1.2 150 = 1.4 ∧ nextInflation 1.4 150 = 1.5 := by decide +kernel
+
 /-- § 12 odst. 2 a 3 a § 12ab odst. 6: koeficient obce se na pudu, travni porosty a nevyuzitelne plochy nevztahuje.
 Koeficient stanoveny primo pro skupinu nebo nemovitost ma prednost. -/
 theorem local_factors :

@@ -1033,7 +1033,8 @@ poplatníkem nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
 - **property.town** · Koeficient podle velikosti obce také. Kontrolujeme jen, zda jde o hodnotu, kterou zákon připouští.
 - **property.local** · Přednost mezi místními koeficienty podle § 12 odst. 4 až 8 neřešíme. Použijeme koeficient zapsaný
   u nemovitosti a bez něj koeficient území.
-- **property.inflation** · Inflační koeficient je do roku 2027 1,0. Pozdější roky evidence nepočítá.
+- **property.inflation** · Inflační koeficient je do roku 2027 1,0. Zvýšil by se, až by ceny od května 2023 vzrostly
+  aspoň o desetinu ([`inflation_unchanged`](../model/CzLaw/Dnv/Vypocet/Theorems.lean)). Pozdější roky evidence nepočítá.
 - **property.storeys** · Počet dalších podlaží zadáváte už podle poměru k zastavěné ploše.
 - **property.rounding** · Nárok na částečné osvobození a poměr ploch zaokrouhlujeme na dvě desetinná místa
   aritmeticky, jak uvádějí pokyny k přiznání.

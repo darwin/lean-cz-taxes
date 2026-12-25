@@ -138,8 +138,17 @@ def localFactor (limited : Bool) (area own : Option Rat) : Rat :=
 
 /-- § 11f: inflacni koeficient. Pro rok 2024 ho zakon stanovil na 1,0 a pozdejsi zvyseni by vyhlasilo sdeleni
 Ministerstva financi.
--- MODEL: [property.inflation] do roku 2027 zadne zvyseni vyhlaseno nebylo, pouzivame proto dal 1,0. -/
+-- MODEL: [property.inflation] do roku 2027 zadne zvyseni vyhlaseno nebylo a z rustu cen podle CSU ani nevychazi
+-- (`inflation_unchanged`), pouzivame proto dal 1,0. -/
 def inflation : Rat := 1
+
+/-- § 11f odst. 2: za jedno obdobi se koeficient zvysi nejvyse o tento dil. -/
+def inflationPart : Rat := 5
+
+/-- § 11f odst. 1 az 3: koeficient z predchoziho koeficientu a z indexu spotrebitelskych cen za kveten predchoziho roku, kde
+kveten 2023 ma hodnotu 100. Vysledek se zaokrouhli na jedno desetinne misto dolu. -/
+def nextInflation (previous index : Rat) : Rat :=
+  (10 * min (max previous (index / 100)) (previous + previous / inflationPart)).floor / 10
 
 /-! ### Dan ze staveb a jednotek (§ 10 az § 11a) -/
 
@@ -325,7 +334,7 @@ def officeTax (sheets : List Int) (taxedShare : Bool) : Int :=
 attribute [law_rule] farmlandRate grasslandRate forestRate forestPrice farmPavingRate otherPavingRate buildingPlotRate
   unusableRate miscellaneousRate otherAreaRate courtyardRate Ground.rate Ground.priced Ground.valued Ground.unit smallestTown townTo6000 townTo10000
   townTo25000 townTo50000 largeTown pragueFactor raisedPrague Town.factor Town.raised localMinimum localMaximum
-  farmLocalMaximum Ground.limitedLocal localDefault localFactor inflation houseRate outbuildingRate cottageRate
+  farmLocalMaximum Ground.limitedLocal localDefault localFactor inflation inflationPart nextInflation houseRate outbuildingRate cottageRate
   cottageOutbuildingRate garageRate farmingRate industryRate businessRate otherBuildingRate otherUnitRate Use.rate Use.scaled
   outbuildingFree storeyRate protectedFactor finalRate sharedLandFactor plainUnitFactor unitFactor houseBusinessRate roundCents
   gross settle landBase landRate landRelief landSheet taxableArea buildingArea buildingRelief buildingSheet unitBusinessRate

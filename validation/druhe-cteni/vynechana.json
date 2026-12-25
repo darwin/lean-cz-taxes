@@ -1,4 +1,5 @@
 {
+  "CzLaw.Dnv.Vypocet.nextInflation": "Výpočet daně ho do roku 2027 nepoužívá. Věta inflation_unchanged dokazuje, že koeficient v těchto letech zůstává 1,0, jak uvádí ministerstvo financí. Otázka přibude s rokem 2028.",
   "CzLaw.Dph.JednoSpravniMisto.payable": "Výsledek ze zákona neplyne. Že přeplatek v jednom státě nesníží platbu jinému, uvádějí pokyny Evropské komise. Zůstatky hlídá úřední příklad validation/priklady/ek-dph-oss.json.",
   "CzLaw.Dph.JednoSpravniMisto.scope": "Výsledek je řádek 24 nebo 26 tuzemského přiznání. Čísla řádků určuje formulář, ze zákona neplynou.",
   "CzLaw.Dph.PoskytnuteSluzby.ownScope": "Výsledek je řádek 21 nebo 26 přiznání. Čísla řádků určuje formulář, ze zákona neplynou. Zda služba patří do souhrnného hlášení, zkouší otázka dph-souhrnne-hlaseni.",
