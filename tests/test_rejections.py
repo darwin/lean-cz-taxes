@@ -98,18 +98,39 @@ def claimed(day="2026-03-31", value=210, **fields):
     return dict(uplatneni=[dict(obdobi=day, castka=value) | fields])
 
 
+def dated(day):
+    """Obchod, jehoz vsechny dny pripadaji na stejny den."""
+    return dict(obchod=day, narok=day, den=day, vyporadani=day)
+
+
+FILL = dict(kontrakt="k", role="kratka", nastroj="put", mnozstvi=1, mena="CZK", kurz=1, jednotek=1, definitivni=True,
+            pravidla="Doklad trhu", bezPoplatku=True)
+OPENING = FILL | dated("2026-01-05") | dict(plneni="otevreni", castka=5, smer="prijem")
+CLOSING = FILL | dated("2026-01-06") | dict(plneni="uzavreni", castka=3, smer="vydaj")
+CONTRACTS = dict(metodaKurzu="jednotny", uplnyPocatek=True, dalsiZbytkove=dict(prijmy=0, vydaje=0))
+
+KINDS = {"osoba": ("ja", "ona", "dite", "teta"), "firma": ("a", "b"), "zahranicniSubjekt": ("cizi", "druhy"), "domacnost": ("dum", "chata"),
+         "hypoteka": ("uver", "pujcka"), "sverenskyFond": ("fond",)}
+FIRM = dict(starsiZisk=0, vyplataZisku=0)
+CHILD = dict(pouzeEvidence=True)
+FORECAST = dict(odhad=dict(prumernaMzda=50000, minimalniMzda=25000))
+
+
+def plan(year=2026, root={}, **subjects):
+    """Propojeny plan s jedinou variantou. Druh subjektu plyne z jeho ID."""
+    declared = {id: dict(druh=kind, nazev=id) for kind, ids in KINDS.items() for id in ids if id in subjects}
+    data = dict(druh="propojeny", rok=year, subjekty=declared, varianty=[dict(nazev="A", udaje=subjects)])
+    return [("propojene", edit(data, **root))]
+
 
 class RejectionTests(unittest.TestCase):
     def test_modules(self):
-        """Modul s novym hlasenim potrebuje tabulku. Seznam vyjmenovava ty, ktere na ni jeste cekaji."""
+        """Modul s novym hlasenim potrebuje tabulku."""
         covered = set(re.findall(r'check\(self, "(.+?)"', Path(__file__).read_text(encoding="utf-8")))
         source = ROOT / "model"
         modules = {str(path.relative_to(source)) for folder in ("CzTax", "CzViews") for path in (source / folder).rglob("*.lean")}
-        waiting = {"CzTax/Views.lean", "CzTax/Linked.lean"} | {f"CzTax/Linked/{name}.lean" for name in (
-            "Accident", "Households", "Inputs", "International", "Payments", "People", "Remittances", "Survey", "Trusts", "Vat")}
         # Uplnost registru vykladu overuje tests/Views.lean.
-        waiting.add("CzViews/Basic.lean")
-        self.assertEqual({name for name in modules - covered if messages(name)}, waiting)
+        self.assertEqual({name for name in modules - covered if messages(name)}, {"CzViews/Basic.lean"})
 
     def test_amounts_and_income(self):
         """Castky, data, prodeje majetku, odpocty, osobni udaje a odhad roku."""
@@ -806,66 +827,60 @@ class RejectionTests(unittest.TestCase):
 
     def test_contracts(self):
         """Opce a futures: doklady, parovani udalosti, vyporadani akciemi a volba vykladu."""
-        day = lambda date: dict(obchod=date, narok=date, den=date, vyporadani=date)
-        fill = dict(kontrakt="k", role="kratka", nastroj="put", mnozstvi=1, mena="CZK", kurz=1, jednotek=1, definitivni=True,
-                    pravidla="Doklad trhu", bezPoplatku=True)
-        opening = fill | day("2026-01-05") | dict(plneni="otevreni", castka=5, smer="prijem")
-        closing = fill | day("2026-01-06") | dict(plneni="uzavreni", castka=3, smer="vydaj")
         # Prirazeni vypsaneho putu je nakup akcii, prirazeni vypsaneho callu prodej drive koupenych.
-        assigned = closing | dict(plneni="prirazeni", castka=100, akcie="x", pocetAkcii=100)
+        assigned = CLOSING | dict(plneni="prirazeni", castka=100, akcie="x", pocetAkcii=100)
         call = dict(nastroj="call")
-        bought = fill | day("2026-01-02") | call | dict(plneni="nakupAkcii", castka=80, smer="vydaj", akcie="x", pocetAkcii=100)
-        sold = closing | dict(plneni="prodejAkcii", castka=120, smer="prijem", akcie="x", pocetAkcii=100)
+        bought = FILL | dated("2026-01-02") | call | dict(plneni="nakupAkcii", castka=80, smer="vydaj", akcie="x", pocetAkcii=100)
+        sold = CLOSING | dict(plneni="prodejAkcii", castka=120, smer="prijem", akcie="x", pocetAkcii=100)
         future = dict(nastroj="future", role="dlouha")
-        start = opening | future | dict(castka=0, smer="zadny")
-        daily = closing | future | dict(plneni="denni", castka=1, smer="prijem")
-        settled = daily | day("2026-01-08") | dict(plneni="konecne")
+        start = OPENING | future | dict(castka=0, smer="zadny")
+        daily = CLOSING | future | dict(plneni="denni", castka=1, smer="prijem")
+        settled = daily | dated("2026-01-08") | dict(plneni="konecne")
         fee = lambda date="2026-01-05": dict(
             bezPoplatku=..., nakladyKontraktu={"f": dict(den=date, mena="CZK", kurz=1, jednotek=1, castka=1)})
-        base = dict(metodaKurzu="jednotny", uplnyPocatek=True, dalsiZbytkove=dict(prijmy=0, vydaje=0))
         choice = {"volbaVykladu": {"kontrakty": "podlePlneni"}}
         broker = lambda events, extra=choice, **fields: annual(
-            {"nazev": "A", "broker": edit(base | {"kontrakty": events}, **fields)} | extra)
+            {"nazev": "A", "broker": edit(CONTRACTS | {"kontrakty": events}, **fields)} | extra)
         events = lambda *rows, **fields: broker(dict(zip("abcde", rows)), **fields)
-        close = lambda **fields: events(opening, edit(closing, **fields))
+        close = lambda **fields: events(OPENING, edit(CLOSING, **fields))
         price = lambda *rows, **fields: events(*rows, extra={"volbaVykladu": {"kontrakty": "premieUAkcii"}}, **fields)
-        assign = lambda *more, **fields: price(opening, edit(assigned, **fields), *more)
+        assign = lambda *more, **fields: price(OPENING, edit(assigned, **fields), *more)
         written = lambda purchase={}, **fields: price(
-            opening | call, assigned | call | dict(castka=90, smer="prijem") | fields, bought | purchase)
+            OPENING | call, assigned | call | dict(castka=90, smer="prijem") | fields, bought | purchase)
         futures = lambda *rows: events(start, *rows)
         overview = lambda **fields: [
-            ("kontrakty", {"rok": 2026, "broker": base | {"kontrakty": {"a": opening, "b": closing}} | fields})]
+            ("kontrakty", {"rok": 2026, "broker": CONTRACTS | {"kontrakty": {"a": OPENING, "b": CLOSING}} | fields})]
         check(self, "CzTax/Broker/Contracts.lean", {
             "kontrakty: očekávám události podle ID": broker(1),
             "kontrakty: chybí události": broker({}),
             "udalosti: očekávám objekt": overview(udalosti=1),
-            "kontrakty.a: ID události se opakuje ve výpisu": broker({"a": opening}, udalosti={"a": DIVIDEND}, zaklad="obecny"),
+            "kontrakty.a: ID události se opakuje ve výpisu": broker({"a": OPENING}, udalosti={"a": DIVIDEND}, zaklad="obecny"),
             "role: očekávám dlouha, kratka": close(role="jina"),
             "nakladyKontraktu: očekávám poplatky podle ID": close(nakladyKontraktu=1),
-            "nakladyKontraktu.f: opakovaný poplatek": events(edit(opening, **fee()), edit(closing, **fee())),
-            "konecnePozice: očekávám doklady podle ID kontraktu": events(opening, closing, konecnePozice=1),
+            "nakladyKontraktu.f: opakovaný poplatek": events(edit(OPENING, **fee()), edit(CLOSING, **fee())),
+            "konecnePozice: očekávám doklady podle ID kontraktu": events(OPENING, CLOSING, konecnePozice=1),
             "konecnePozice.x: chybí podklady kontraktu": events(
-                opening, closing, konecnePozice={"x": dict(mnozstvi=1, doklad="D")}),
+                OPENING, CLOSING, konecnePozice={"x": dict(mnozstvi=1, doklad="D")}),
             "akcie: opakovaná dávka x": events(
-                opening, assigned, opening | dict(kontrakt="l"), assigned | dict(kontrakt="l")),
-            "Dílčí přehled a vynechaná ID zobrazí příkaz kontrakty.": events(opening),
+                OPENING, assigned, OPENING | dict(kontrakt="l"), assigned | dict(kontrakt="l")),
+            "Dílčí přehled a vynechaná ID zobrazí příkaz kontrakty.": events(OPENING),
             "ostatni.derivaty: nelze spojit s $.varianty[0].broker.kontrakty": events(
-                opening, closing, extra=other(derivaty=dict(prijmy=0, vydaje=0))),
+                OPENING, CLOSING, extra=other(derivaty=dict(prijmy=0, vydaje=0))),
             "volbaVykladu.seskupeni: pole patří k ostatni.skupinyDerivatu, u výpisu použijte volbaVykladu.kontrakty": events(
-                opening, closing, extra={"volbaVykladu": {"seskupeni": "x"}}),
+                OPENING, CLOSING, extra={"volbaVykladu": {"seskupeni": "x"}}),
             "volbaVykladu.kontrakty: neznámý výklad, zadejte podlePlneni": events(
-                opening, closing, extra={"volbaVykladu": {"kontrakty": "x"}}),
+                OPENING, CLOSING, extra={"volbaVykladu": {"kontrakty": "x"}}),
             "volbaVykladu.kontrakty: zvolte podlePlneni, spolecnyDruh, nebo použijte příkaz vyklady": events(
-                opening, closing, extra={}),
+                OPENING, CLOSING, extra={}),
             "dalsiZbytkove: doložte další příjmy a výdaje celého zbytkového druhu, i když jsou nulové": events(
-                opening, closing, dalsiZbytkove=...),
+                OPENING, CLOSING, dalsiZbytkove=...),
         }, rejected, unreachable={
             # Porovnani s kontrakty se vzdy tyka jejich vlastnich vykladu a vypis cte jen rocni vypocet.
             "…: nelze spojit různé otázky v jednom porovnání", "…: vyžaduje roční výpočet",
         })
         check(self, "CzViews/Zdp/Dpfo/Events.lean", {
-            "a: ověřte částku a směr platby, očekávám prijem": events(opening | dict(smer="vydaj"))
-                + events(opening | dict(castka=0)),
+            "a: ověřte částku a směr platby, očekávám prijem": events(OPENING | dict(smer="vydaj"))
+                + events(OPENING | dict(castka=0)),
             "b: ověřte roli při vypořádání akciemi": assign(plneni="uplatneni"),
             "b: chybí ID a počet akcií": assign(akcie=...) + assign(pocetAkcii=0),
             "b: posouzení budoucího převodu patří k převodu dříve držených akcií": assign(budouciPrevod=False)
@@ -873,8 +888,8 @@ class RejectionTests(unittest.TestCase):
             "c: nesouhlasí ID nebo počet akcií": assign(sold | dict(akcie="y")) + assign(sold | dict(pocetAkcii=99)),
             "c.mnozstvi: pohyb akcií patří k celé pozici, očekávám počet kontraktů 1": assign(sold | dict(mnozstvi=2)),
             "c: chybí opačný pohyb akcií": assign(sold | dict(plneni="nakupAkcii", smer="vydaj")),
-            "c: převod akcií předchází jejich nabytí": assign(sold | day("2026-01-05")) + written(day("2026-01-07")),
-            "b: chybí původní nákup již držených akcií": price(opening | call, assigned | call | dict(smer="prijem")),
+            "c: převod akcií předchází jejich nabytí": assign(sold | dated("2026-01-05")) + written(dated("2026-01-07")),
+            "b: chybí původní nákup již držených akcií": price(OPENING | call, assigned | call | dict(smer="prijem")),
             "b: strategii posuďte společně s dalšími částmi": close(strategie="spread"),
             "b: nesouhlasí identita kontraktu, instrument nebo role": close(role="dlouha") + close(nastroj="call"),
             "b: očekávám kladné množství": close(mnozstvi=0),
@@ -884,7 +899,7 @@ class RejectionTests(unittest.TestCase):
             "b: jistina nebo marže vyžaduje samostatný doklad o blokaci a vrácení": close(plneni="zajisteni"),
             "b: doložte definitivní vypořádání, přecenění nebo blokace nestačí": close(definitivni=False),
             "b: původní zdanění a rozdělení uveďte u otevření": close(puvodniZdaneni="zdaneno") + close(rozdeleni="pomerne"),
-            "b: událost předchází otevření pozice": close(**day("2026-01-04")),
+            "b: událost předchází otevření pozice": close(**dated("2026-01-04")),
             "b: doložte vazbu na konkrétní uplatnění nebo přiřazení": close(akcie="x") + close(pocetAkcii=1),
             "b: u futures očekávám denní nebo konečné vypořádání": futures(daily | dict(plneni="uzavreni")),
             "b: ověřte směr vypořádání": futures(daily | dict(smer="zadny")),
@@ -892,26 +907,26 @@ class RejectionTests(unittest.TestCase):
             "b: neznámý mechanismus plnění opce": close(plneni="jine"),
             "Duplicitní denní vypořádání téhož kontraktu": futures(daily, daily, settled),
             "b: obchod nebo platba po konci výpisu 2026-01-05": overview(vypisDo="2026-01-05"),
-            "Doložte právě jedno otevření a úplnou počáteční pozici": events(closing) + events(opening, opening, closing),
+            "Doložte právě jedno otevření a úplnou počáteční pozici": events(CLOSING) + events(OPENING, OPENING, CLOSING),
             "K podkladu přiřaďte jediný nákup nebo prodej celé dávky akcií": assign(sold, sold),
-            "Chybí přiřazení nebo uplatnění opce s vazbou na akcie": events(opening, closing, sold),
-            "c: dvojí uzavření nebo pohyb po uzavření pozice": events(opening, closing, closing),
+            "Chybí přiřazení nebo uplatnění opce s vazbou na akcie": events(OPENING, CLOSING, sold),
+            "c: dvojí uzavření nebo pohyb po uzavření pozice": events(OPENING, CLOSING, CLOSING),
             "b: denní pohyb musí pokrýt celé zbývající množství": futures(daily | dict(mnozstvi=2), settled),
             "b: uzavírané množství převyšuje zůstatek 1": close(mnozstvi=2),
-            "b: vypořádání akciemi vyžaduje celou pozici": price(opening | dict(mnozstvi=2, rozdeleni="pomerne"), assigned),
-            "a.rozdeleni: pro dílčí uzavření doložte stejné kusy a potvrďte pomerne": events(opening | dict(mnozstvi=2), closing),
+            "b: vypořádání akciemi vyžaduje celou pozici": price(OPENING | dict(mnozstvi=2, rozdeleni="pomerne"), assigned),
+            "a.rozdeleni: pro dílčí uzavření doložte stejné kusy a potvrďte pomerne": events(OPENING | dict(mnozstvi=2), CLOSING),
             "konecnePozice.k.mnozstvi: nesouhlasí s obchody, k 31. 12. 2026 zbývá 0": events(
-                opening, closing, konecnePozice={"k": dict(mnozstvi=1, doklad="D")}),
-            "konecnePozice.k: pozice není uzavřená. Doplňte uzavření, nebo k 31. 12. 2026 uveďte mnozstvi a doklad": events(opening),
-            "k: výpis se netýká roku 2026": events(opening | day("2025-01-05"), closing | day("2025-01-06")),
+                OPENING, CLOSING, konecnePozice={"k": dict(mnozstvi=1, doklad="D")}),
+            "konecnePozice.k: pozice není uzavřená. Doplňte uzavření, nebo k 31. 12. 2026 uveďte mnozstvi a doklad": events(OPENING),
+            "k: výpis se netýká roku 2026": events(OPENING | dated("2025-01-05"), CLOSING | dated("2025-01-06")),
         }, rejected)
         check(self, "CzViews/Zdp/Dpfo/Stock.lean", {
             "b.castka: prémie převyšuje cenu akcií, zápornou pořizovací cenu posuďte samostatně": assign(castka=4),
             "c.den: platbu a převod akcií v různých letech posuďte zvlášť": assign(sold | dict(vyporadani="2027-01-04")),
             "a.nakladyKontraktu: poplatek po roce prodeje akcií posuďte samostatně": price(
-                edit(opening, **fee("2027-01-04")), assigned, sold),
+                edit(OPENING, **fee("2027-01-04")), assigned, sold),
             "b.budouciPrevod: příjem z budoucího převodu posuďte samostatně": written(budouciPrevod=True),
-            "b.budouciPrevod: doložte, zda se neuplatní výluka pro příjem z budoucího převodu": written(day("2022-01-03")),
+            "b.budouciPrevod: doložte, zda se neuplatní výluka pro příjem z budoucího převodu": written(dated("2022-01-03")),
         }, rejected, unreachable={
             # Parovani udalosti uz drive overi vyporadani, akcie i jejich nakup.
             "…: chybí vypořádání akciemi", "…: chybí vazba na akcie", "…: chybí původní pořízení akcií",
@@ -919,7 +934,7 @@ class RejectionTests(unittest.TestCase):
         check(self, "CzViews/Zdp/Dpfo/Contracts.lean", {
             "b.den: platba mimo podporované roky 2020–2027": close(den="2028-01-03"),
             "a.nakladyKontraktu.f.den: poplatek mimo podporované roky 2020–2027": events(
-                edit(opening, **fee("2028-01-03")), closing),
+                edit(OPENING, **fee("2028-01-03")), CLOSING),
         }, rejected)
 
     def test_assessment(self):
@@ -1496,6 +1511,378 @@ class RejectionTests(unittest.TestCase):
         check(self, "CzTax/Vat/Statement.lean", {
             "$.prodeje: doklad číslo F1 má u různých položek jiné dic": vat(prodeje=[
                 SALE | dict(id=dic, cisloDokladu="F1", dic=dic) for dic in ("CZ12345678", "CZ87654321")]),
+        }, rejected)
+
+    def test_linked_registry(self):
+        """Deklarace subjektu, odkazy mezi nimi a clenove domacnosti."""
+        home = dict(clenove=["ja", "ona"], manzele=["ja", "ona"])
+        family = lambda dum={}, ja={}, **others: plan(**dict(ja=ja, ona={}, dite=CHILD, dum=edit(home, **dum)) | others)
+        kid = lambda **fields: family(dict(clenove=["ja", "ona", "dite"], deti=dict(
+            dite=dict(rodice=["ja", "ona"], poradi=1, uplatnuje="ja") | fields)))
+        loan = dict(domacnost="dum", dluznici=["ja", "ona"], uplatnuje="ja", uroky=1)
+        lent = lambda **fields: family(uver=edit(loan, **fields))
+        check(self, "CzTax/Linked/Inputs.lean", {
+            "kapital musí být objekt": plan(2020, ja=dict(kapital=5, zahranicniDividenda=dict(
+                stat="DE", prijem=1, dan=0, sazbaSmlouvy=15, zahrnout=True))),
+            "a.ucast musí být objekt podle ID": plan(ja={}, a=FIRM | dict(ucast=5)),
+            "a.ucast: ID musí mít tvar názvu pole": plan(ja={}, a=FIRM | dict(ucast={"1a": {}})),
+            "$.subjekty.rok: vyhrazené ID": plan(root=dict(subjekty=dict(rok=dict(druh="osoba", nazev="Rok")))),
+            "$.subjekty.ja.druh: neznámý druh subjektu": plan(root=dict(subjekty=dict(ja=dict(druh="spolek", nazev="Já")))),
+            "$.subjekty: chybí deklarace": plan(),
+            "dum.clenove musí být seznam ID": family(dict(clenove="ja")),
+            "dum.clenove musí obsahovat ID": family(dict(clenove=[1])),
+            "dum.clenove: neznámý odkaz nebo nesprávný druh subjektu": family(dict(clenove=["a"]), a=FIRM),
+            "nepodporovaný rok úroků": [("uroky", dict(rok=2019, uroky=1))],
+            "dum.manzele: duplicitní položka ja": family(dict(manzele=["ja", "ja"])),
+            "udaje.soused: neznámý klíč": family(soused={}),
+            "ja.spoluprace: neznámý klíč": family(ja=dict(spoluprace={})),
+            "dite.zamestnani: neznámý klíč": family(dite=CHILD | dict(zamestnani=1)),
+        }, rejected, unreachable={
+            # Na subjekt se plan pta jen podle ID z deklarace.
+            "….…: neznámé ID",
+        })
+        partly = lambda first, second, **others: plan(**dict(ja={}, ona={}, teta={}, dum=first, chata=second) | others)
+        half = lambda *names, months: dict(clenove=[*names], clenstvi={name: months for name in names})
+        early, late = list(range(1, 7)), list(range(7, 13))
+        joined = dict(podnikatel="ja", podilProcent=20, mesicu=6)
+        check(self, "CzTax/Linked/Households.lean", {
+            "uver.domacnost: neznámá domácnost": lent(domacnost="a"),
+            "uver.dluznici: chybí účastník smlouvy": lent(dluznici=[]),
+            "uver.uplatnuje: vyberte dlužníka nebo rovnymDilem": lent(uplatnuje="dite"),
+            "uver: budoucí obstarání bytové potřeby": lent(obstaranoDne="2027-01-01"),
+            "uver.poradi: určete jednoznačné pořadí čerpání limitu": family(uver=loan, pujcka=loan),
+            "uver: měsíce zadávejte jen jednou": lent(mesice=[1], urokyMesicu=1),
+            "uver.mesice: chybí měsíce platby": lent(mesice=[]),
+            "uver: u více úvěrů zadejte obstaranoDne, poradi a při části roku mesice": family(uver=loan, pujcka=loan | dict(poradi=1)),
+            "dum.clenove: chybí osoba s vlastním výpočtem": family(dict(clenove=["dite"], manzele=...)),
+            "dum.clenstvi: člena bez měsíců vynechte": family(dict(clenstvi=dict(ja=[]))),
+            "dum.manzele: uveďte oba manžele": family(dict(manzele=["ja"])),
+            "dum.spoluprace: přiřaďte spolupráci dvěma různým manželům": family(dict(spoluprace=joined | dict(manzel="ja"))),
+            "dum.deti.dite: dítě musí být členem domácnosti": family(dict(deti=dict(dite={}))),
+            "dum.deti.dite.poradi musí být kladné": kid(poradi=0),
+            "dum.deti.dite.uplatnuje: vyberte oprávněného rodiče": kid(uplatnuje="dite"),
+            "dum.deti.dite.uplatnuje: překryv rodičů v měsíci 1": kid(uplatnuje=dict(ja=[1], ona=[1])),
+            "dum.deti.dite.uplatnuje: chybí nárok nebo členství v měsíci 2": kid(mesice=[1], uplatnuje=dict(ja=[1, 2])),
+            "dum.deti.teta.poradi: stejné pořadí už má jiné dítě v měsíci 1": plan(
+                ja={}, dite=CHILD, teta=CHILD, dum=dict(clenove=["ja", "dite", "teta"], deti={
+                    id: dict(rodice=["ja"], poradi=1, uplatnuje="ja") for id in ("dite", "teta")})),
+            "dum.deti.dite.uplatnuje: nepřiřazené měsíce nároku": kid(uplatnuje=dict(ja=[1])),
+            "udaje: hypotéka vyžaduje domácnost": plan(ja={}, uver=loan),
+            "udaje.ja: souběžné členství ve dvou domácnostech": partly(dict(clenove=["ja"]), dict(clenove=["ja"])),
+            "udaje.ja: ověřte společný limit úvěrů při stěhování": partly(
+                half("ja", months=early), half("ja", months=late), uver=loan | dict(dluznici=["ja"]),
+                pujcka=loan | dict(dluznici=["ja"], domacnost="chata")),
+            "udaje.ja: souběh spoluprací": partly(*(
+                half("ja", who, months=months) | dict(manzele=["ja", who], spoluprace=joined | dict(manzel=who))
+                for who, months in (("ona", early), ("teta", late)))),
+            "ja.osobni.deti: děti už zadává domácnost": family(dict(deti={}), dict(osobni=dict(deti=[]))),
+            "ja.osobni: ověřte vazbu manželů": family(dict(manzele=...), dict(osobni=dict(manzelSDitetemDo3=True))),
+            "ja.osobni.mesiceManzela: chybí společné členství": family(
+                dict(clenstvi=dict(ona=[1])), dict(osobni=dict(manzelSDitetemDo3=True, prijemManzela=0, mesiceManzela=[2]))),
+            "ja.odpocty.uroky: úroky už zadává domácnost": family(ja=dict(odpocty=dict(uroky=1)), uver=loan),
+        }, rejected, unreachable={
+            # Domacnost ma bud oba manzele, nebo zadneho.
+            "…: chybí manžel",
+        })
+
+    def test_linked_wages(self):
+        """Mzdy od firem v planu, dalsi prijmy a tok osoby, odvody a urazove pojisteni firmy."""
+        wage = dict(mzda=dict(ja=30000))
+        paid = lambda company={}, year=2026, **me: plan(year, ja=edit(dict(prohlaseniU="a"), **me), a=FIRM | wage | company)
+        both = lambda **me: plan(ja=me, a=FIRM | wage, b=FIRM | wage)
+        alone = lambda **me: plan(ja=me)
+        abroad = dict(stat="DE", prijem=100, dan=15, sazbaSmlouvy=15, zahrnout=True)
+        couple = dict(clenove=["ja", "ona"], manzele=["ja", "ona"], spoluprace=dict(
+            podnikatel="ja", manzel="ona", podilProcent=20, mesicu=12))
+        married = lambda **me: plan(ja=me, ona={}, dum=couple)
+        groups = {id: dict(vymezeni=id, prijmy=1, vydaje=0) for id in ("a", "b")}
+        dividend = STATEMENT | {"udalosti": {"a": DIVIDEND}}
+        deposit = dict(metodaKurzu="jednotny", zustatky=dict(z=dict(mena="CZK", pocatek=0, konec=1)), pohyby=dict(
+            m=dict(den="2026-02-01", mena="CZK", castka=1, smer="prijem", druh="vklad", doklad="D")))
+        check(self, "CzTax/Linked/People.lean", {
+            "a.mzda.dite: očekávám osobu s vlastním výpočtem": plan(dite=CHILD, a=FIRM | dict(mzda=dict(dite=1))),
+            "a.mzda.ja: uveďte dvě pololetí nebo dvanáct měsíců": paid(dict(mzda=dict(ja=[1, 2, 3]))),
+            "a.mzda.ja[0]: od a do mají být dny 1 až 31 v tomto pořadí": paid(
+                dict(mzda=dict(ja=[dict(od=20, do=10, castka=1)] + [1] * 11))),
+            "ja.prohlaseniU: uveďte plátce nebo seznamy měsíců podle ID": paid(prohlaseniU=...) + paid(prohlaseniU=["a"]),
+            "ja.prohlaseniU: souběžné prohlášení v měsíci 1": both(prohlaseniU=dict(a=[1], b=[1])),
+            "ja.prohlaseniU: u plátce b chybí vztah v měsíci 1": paid(prohlaseniU="b"),
+            "ja.zamestnani: mzdy již zadávají firmy": paid(zamestnani=1),
+            "ja.prace: mzdy již zadávají firmy": paid(prace={}),
+            "ja.slevyPojistneho[0].platce: firma b osobě nevyplácí mzdu": paid(slevyPojistneho=[dict(platce="b")]),
+            "ja.pojistovna: očekávám vzp, vozp, cpzp, ozp, zpskoda, zpmv nebo rbp": paid(pojistovna="pojišťovna"),
+            "ja.pojistovna: dvě pojišťovny v měsíci 1": paid(pojistovna=dict(vzp=[1], ozp=[1])),
+            "ja.pojistovna: uveďte pojišťovnu nebo seznamy měsíců podle pojišťoven": paid(pojistovna=1),
+            "a: k zaúčtovaným mzdám doložte výsledek": paid(dict(zauctovaneMzdy=1)),
+            "ja.zahranicniDividenda: zahraniční příjem zadejte jen jednou": alone(zahranicniDividenda=abroad, samostatnyZaklad={}),
+            "ja.zahranicniDividenda.dan přesahuje příjem": alone(zahranicniDividenda=abroad | dict(dan=101)),
+            "ja.prohlaseniU: firma nevyplácí mzdu": alone(prohlaseniU="a"),
+            "ja.zahranicniDividenda: dividendy už vyplývají z výpisu": alone(zahranicniDividenda=abroad, broker=dividend),
+            "ja.zapocetZahranicniDane: výklady zatím nelze spojit se spoluprací manželů": [
+                ("--views", dict(vstup=data)) for _, data in married(broker=dividend)],
+            "ja.ostatni.skupinyDerivatu: výklady zatím nelze spojit se spoluprací manželů": married(ostatni=dict(skupinyDerivatu=groups)),
+            "ja.broker: výpis zatím nelze spojit se spoluprací manželů": married(broker=STATEMENT),
+            "ja.dalsiTok.zaplaceno: chybí skutečná částka": paid(dalsiTok=dict(prijato=1)),
+            "ja.tokBrokera: chybí výpis brokera": alone(tokBrokera="podleVypisu"),
+            "ja.tokBrokera: s dalšími pohyby zadejte skutečné částky prijato a zaplaceno": alone(
+                tokBrokera="podleVypisu", broker=deposit),
+            "ja.tokBrokera: potvrďte podleVypisu nebo zadejte prijato a zaplaceno": alone(tokBrokera=1, broker=STATEMENT),
+            "ja.tok: další platby patří do dalsiTok": paid(tok=dict(prijato=1, zaplaceno=1)),
+            "ja.dalsiTok: bez automatických příjmů použijte tok": alone(dalsiTok=dict(prijato=1, zaplaceno=1)),
+        }, rejected, unreachable={
+            # Manzele jsou clenove domacnosti s vlastnim vypoctem a spolecny vypocet ma vzdy dva sloupce.
+            "…: chybí podnikatel", "…: chybí manžel", "…: chybí poplatník",
+        })
+        remitted = lambda *rows, year=2026, **me: paid(dict(rozpisOdvodu=True, uhrazeneOdvody=[
+            dict(druh="socialni", mesic=1, castka=1) | row for row in rows]), year, **me)
+        check(self, "CzTax/Linked/Remittances.lean", {
+            "a.uhrazeneOdvody: k porovnání zadejte rozpisOdvodu = ano": paid(dict(uhrazeneOdvody=[])),
+            "a.uhrazeneOdvody[0].druh: očekávám socialni, zdravotni, zalohy, srazky nebo sporeni": remitted(dict(druh="silnicni")),
+            "a.uhrazeneOdvody[0].druh: povinný příspěvek na spoření platí až od roku 2026": remitted(dict(druh="sporeni"), year=2025),
+            "a.uhrazeneOdvody[0].druh: od roku 2027 patří daň podle § 6 odst. 4 do záloh": remitted(dict(druh="srazky"), year=2027),
+            "a.uhrazeneOdvody[0].mesic musí být měsíc 1 až 12, za který se mzda zúčtovala": remitted(dict(mesic=0))
+                + remitted(dict(mesic=13)),
+            "a.uhrazeneOdvody[0].pojistovna patří jen ke zdravotnímu pojistnému": remitted(dict(pojistovna="vzp")),
+            "ja.pojistovna: pro rozpis odvodů $.varianty[0].udaje.a chybí zdravotní pojišťovna v měsíci 1": remitted()
+                + remitted(pojistovna=dict(vzp=[2])),
+        }, rejected)
+        insured = lambda company={}, **fields: paid(company | dict(urazovePojisteni=fields))
+        check(self, "CzTax/Linked/Accident.lean", {
+            "a.urazovePojisteni.okec: očekávám kód OKEČ v uvozovkách": insured(okec="5") + insured(okec="55x") + insured(okec=".55")
+                + insured(okec="1234567"),
+            "a.urazovePojisteni.okec: sazby se uvnitř 74 liší, zadejte podrobnější kód": insured(okec="74"),
+            "a.urazovePojisteni.sazbaPromile: vyhláška zná jen 2,8; 4,2; 5,6; 7; 8,4; 9,8; 10,5 a 50,4": insured(sazbaPromile=3),
+            "a.urazovePojisteni: zadejte buď okec, nebo sazbaPromile": insured() + insured(okec="55", sazbaPromile=2.8),
+            "dalsiZamestnanci[0].mesice je povinné": insured(sazbaPromile=2.8, dalsiZamestnanci=[dict(zaklad=1)]),
+            "dalsiZamestnanci[0].mesice: uveďte aspoň jeden měsíc": insured(sazbaPromile=2.8, dalsiZamestnanci=[dict(mesice=[], zaklad=1)]),
+            "a.urazovePojisteni: nový zaměstnavatel nemá zakladMinulehoCtvrtleti": insured(
+                sazbaPromile=2.8, novyZamestnavatel=True, zakladMinulehoCtvrtleti=0),
+            "a.urazovePojisteni.zakladMinulehoCtvrtleti: doplňte součet základů za říjen až prosinec 2025": insured(sazbaPromile=2.8),
+        }, rejected)
+
+    def test_linked_payments(self):
+        """Rozhodnuti o podilech na zisku, ucasti, kontrola drzby a platby pres hranice."""
+        rich = dict(starsiZisk=1000)
+        voted = dict(rozhodnutoDne="2026-06-01", vyplacenoDne="2026-07-01")
+        decision = dict(zaverkaDne="2026-05-01", rozhodnutoDne="2026-06-01", platby=dict(leto=dict(den="2026-07-01", castka=100)))
+        owned = lambda who, stake, **firm: plan(ja={}, b=FIRM, a=rich | dict(ucast={who: dict(podilNaZisku=100) | stake}) | firm)
+        simple = lambda stake={}, **firm: owned("ja", stake, **dict(vyplataZisku=100) | firm)
+        parent = lambda stake={}, **firm: owned("b", stake, **dict(vyplataZisku=100) | firm)
+        decided = lambda change={}, stake={}, **firm: owned("ja", stake, **dict(rozhodnuti=dict(rok=decision | change)) | firm)
+        shares = lambda **stakes: plan(ja={}, ona={}, b=FIRM, a=rich | dict(vyplataZisku=100, ucast=stakes))
+        checked = lambda **fields: plan(ja={}, b=FIRM, a=FIRM | dict(kontrolyDrzby=dict(leto=dict(b=dict(
+            drzbaOd="2025-01-01", rozhodnyDen="2025-06-01", podilNaKapitalu=10, hrube=100) | fields))))
+        foreign = dict(protistrana="b", skutecnyPrijemce="b", statZdroje="DE", mena="CZK", kurz=1, castka=100, srazka=0, den="2026-03-20",
+                       smlouva="DE", sazbaSmlouvy=10, osvobozeno=False)
+        partner = lambda *payments, **fields: dict(rezidence="DE", forma="GmbH", role="dcera", platby={
+            f"p{i}": edit(foreign, **p) for i, p in enumerate(payments or [{}])}) | fields
+        daughter = lambda *payments, firm={}, **fields: plan(ja={}, dite=CHILD, b=FIRM | firm, cizi=partner(*payments, **fields))
+        fund = dict(zakladatel="ona", spravci=["ona"], obmysleni=["ja"], ziskKPlneni=0)
+        check(self, "CzTax/Linked/Payments.lean", {
+            "a.rozhodnutoDne musí patřit do roku plánu": simple(rozhodnutoDne="2025-06-01", vyplacenoDne="2026-07-01"),
+            "a.ucast.ja.drzbaOd: účast vznikla až po rozhodném dni": simple(dict(drzbaOd="2026-06-02"), **voted),
+            "a.ucast.b.drzbaOd: účast vznikla až po rozhodném dni": parent(dict(drzbaOd="2026-06-02"), **voted),
+            "a.ucast.b.drzbaSplnena patří pouze k předčasnému uplatnění osvobození": parent(dict(drzbaSplnena=True)),
+            "a.ucast.b.dodatecneSrazeno patří jen k porušení podmínky držby": parent(dict(dodatecneSrazeno=True)),
+            "udaje.a.ucast: cyklus účastí a → b → a": plan(ja={}, a=FIRM | dict(ucast=dict(b=dict(podilNaZisku=1))),
+                                                        b=FIRM | dict(ucast=dict(a=dict(podilNaZisku=1)))),
+            "a.rozhodnutoDne: zadejte rozhodnutí a výplatu společně": simple(rozhodnutoDne="2026-06-01") + simple(zaverkaDne="2026-06-01"),
+            "a: rozhodnutí nahrazují jednoduchou výplatu": decided(vyplataZisku=1),
+            "a.rozhodnuti.rok: očekávám dolu": decided(dict(zaokrouhleni="nahoru")),
+            "a.rozhodnuti.rok: chybí platby": decided(dict(platby={})),
+            "a.rozhodnuti.znovu.platby.leto: ID platby se opakuje": decided(rozhodnuti=dict(rok=decision, znovu=decision)),
+            "a.rozhodnuti.rok.platby.leto: ověřte roky a datum zaúčtování": decided(dict(rozhodnutoDne="2027-01-01"))
+                + decided(dict(platby=dict(leto=dict(den="2025-12-31", castka=1)))) + decided(dict(zauctovanoDne="2026-05-31"))
+                + decided(dict(zauctovanoDne="2026-07-02")),
+            "a.ucast.ja: chybí rozhodný den": simple(dict(platnostOd="2026-01-01")),
+            "a.ucast.ja: překryv nebo chybné pořadí platnosti podílů": simple(
+                dict(platnostOd="2026-02-01", platnostDo="2026-01-01"), **voted) + simple(**voted | dict(ucast=dict(
+                    ja=[dict(podilNaZisku=1, platnostDo="2026-02-01"), dict(podilNaZisku=1, platnostOd="2026-02-01")]))),
+            "a.ucast.ja.podilNaZisku: nulový jmenovatel": simple(dict(podilNaZisku=dict(citatel=1, jmenovatel=0))),
+            "a.ucast.ja.podilNaZisku: očekávám kladný podíl nejvýše 100 %": simple(dict(podilNaZisku=0))
+                + simple(dict(podilNaZisku=dict(citatel=2, jmenovatel=1))),
+            "a.kontrolyDrzby.leto.b: očekávám dřívější podmíněně osvobozenou platbu": checked(rozhodnyDen="2026-06-01")
+                + checked(hrube=0) + checked(podilNaKapitalu=9),
+            "a.rozhodnutoDne: ověřte pořadí závěrky, rozhodnutí a výplaty": simple(**voted | dict(vyplacenoDne="2026-05-31"))
+                + simple(zaverkaDne="2026-06-02", **voted) + simple(rozhodnyDen="2026-06-02", **voted),
+            "a.ucast.dite: příjemce musí být osoba s výpočtem, firma nebo fond": plan(
+                ja={}, dite=CHILD, a=rich | dict(vyplataZisku=100, ucast=dict(dite=dict(podilNaZisku=1)))),
+            "a.ucast.ona.podilNaZisku: součet přesahuje 100 %": shares(ja=dict(podilNaZisku=60), ona=dict(podilNaZisku=41)),
+            "a.ucast.ja.podilNaKapitalu: součet přesahuje 100 %": shares(
+                b=dict(podilNaZisku=1, podilNaKapitalu=60), ja=dict(podilNaZisku=1, podilNaKapitalu=41)),
+            "a.vyplataZisku: podíl pro ja nevychází v celých Kč. Výplatu zadejte v rozhodnuti se zaokrouhleni = dolu": simple(
+                dict(podilNaZisku=33), vyplataZisku=10),
+            "a.rozhodnuti.rok.zaokrouhleni: podíl pro ja nevychází v celých Kč, uveďte dolu": decided(stake=dict(podilNaZisku=33.33)),
+            "a.ucast.ja.podilNaZisku vyžaduje přesnost nejvýše na setiny procenta": simple(dict(podilNaZisku=33.333)),
+            "a.vyplataZisku přesahuje starsiZisk": simple(vyplataZisku=1001),
+            "a.rozhodnuti.rok.platby.leto.castka: výplaty celkem přesahují starsiZisk": decided(starsiZisk=99),
+            "DE: různé smluvní sazby pro stejný základ": daughter({}, dict(sazbaSmlouvy=5), firm=dict(
+                vysledekPredMzdou=1, vynosyZahrnuty=False, primeNaklady=0)),
+            "fond: ověřte český fond podle § 17": plan(ja={}, ona={}, fond=fund | dict(ceskyFond=False, vynosy=1, naklady=0)),
+            "nepodporované období DPPO 2028": plan(2028, FORECAST, ja={}, a=FIRM | dict(vysledekPredMzdou=1)),
+        }, rejected)
+        check(self, "CzTax/Linked/International.lean", {
+            "cizi.platby.p0.castka: chybí částka": daughter(dict(castka=...)),
+            "cizi.platby.p0.castkaKc: potvrďte přepočet na celé Kč": daughter(dict(mena="EUR", kurz=24.555)),
+            "cizi.rezidence: očekávám zahraniční stát": daughter(rezidence="CZ"),
+            "cizi.role: očekávám matka, dcera nebo fond": daughter(role="sestra"),
+            "cizi.platby.p0: očekávám českou firmu nebo příjemce s vlastním výpočtem": daughter(dict(protistrana="dite"))
+                + daughter(dict(protistrana="ja"), role="matka"),
+            "cizi.platby.p0.den: chybí datum platby": daughter(dict(den=...)),
+            "cizi.platby.p0: ověřte stát zdroje a směr platby": daughter(dict(statZdroje="CZ")) + daughter(role="matka"),
+            "cizi.platby.p0: srážka převyšuje příjem": daughter(dict(srazka=101)),
+            "ja: zahraniční podíly uveďte pouze v převodech": plan(
+                ja=dict(samostatnyZaklad={}), cizi=partner(dict(protistrana="ja", skutecnyPrijemce="ja"))),
+        }, rejected)
+
+    def test_linked_surveys(self):
+        """Pruzkum hodnot, volba vyplaty mezi kandidaty a varianty planu."""
+        people = dict(ja=dict(zamestnani=1, tok=dict(prijato=1, zaplaceno=0)), ona={}, dite=CHILD, a=FIRM, dum=dict(clenove=["ja", "ona"]))
+        choice = dict(pole="ja.zamestnani", hodnoty=[1, 2])
+        survey = dict(nazev="P", zaklad="A", subjekt="ja", cil="nejnizsiDan", volby=[choice])
+        asked = lambda *surveys, **root: plan(root=dict(pruzkumy=[edit(survey, **x) for x in surveys]) | root, **people)
+        option = lambda *changes: asked(dict(volby=[edit(choice, **x) for x in changes]))
+        payout = dict(cil="nejnizsiVyplata", volby=..., minimalniPrirustek=1, kandidati=["B"], firmy=["a"])
+        rows = lambda *others: dict(varianty=[dict(nazev="A", udaje=people), *others])
+        second = dict(nazev="B", zaklad="A")
+        chosen = lambda b={}, **fields: asked(payout | fields, **rows(second | b))
+        check(self, "CzTax/Linked/Survey.lean", {
+            "$.pruzkumy.volby: 1025 = 1025 překračuje 1 024 kombinací. Zužte výběr.": option(dict(hodnoty=list(range(1025)))),
+            "$.pruzkumy musí být seznam": plan(root=dict(pruzkumy=1), **people),
+            "$.pruzkumy[1].nazev: opakovaný průzkum": asked({}, {}),
+            "$.pruzkumy[0].zaklad: neznámá varianta": asked(dict(zaklad="B")),
+            "$.pruzkumy[0].subjekt: vyberte osobu nebo domácnost": asked(dict(subjekt="a")) + asked(dict(subjekt="on")),
+            "$.pruzkumy[0].cil: vyberte nejnizsiDan, nejvyssiCistyPrijem nebo nejnizsiVyplata": asked(dict(cil="nejvyssiDan")),
+            "$.pruzkumy[0].subjekt: vyberte osobu": chosen(subjekt="dum"),
+            "$.pruzkumy[0]: k cíli nejnizsiVyplata zadejte jen pojmenované kandidáty bez dalších voleb": chosen(volby=[choice])
+                + chosen(seskupitPodle=[]),
+            "$.pruzkumy[0].minimalniPrirustek: zadejte hranici cíle": chosen(minimalniPrirustek=...),
+            "$.pruzkumy[0].kandidati: vyjmenujte kandidáty": chosen(kandidati=[]),
+            "$.pruzkumy[0].firmy: vyjmenujte firmy": chosen(firmy=[]),
+            "$.pruzkumy[0].kandidati: B mění soukromé investice, tok nebo výklad": chosen(dict(udaje=dict(ja=dict(tok=dict(prijato=2))))),
+            "$.pruzkumy[0]: výčet kandidátů, firem a minimální přírůstek patří k cíli nejnizsiVyplata": [
+                job for key in ("kandidati", "firmy", "minimalniPrirustek") for job in asked({key: payout[key]})],
+            "$.pruzkumy[0].volby: očekávám seznam": asked(dict(volby=...)),
+            "$.pruzkumy[0].volby nesmí být prázdné": asked(dict(volby=[])),
+            "volby[0].pole: neplatné nebo překrývající se cesty": option(dict(pole="zamestnani")) + option(dict(pole="ja.1")),
+            "volby[1].pole: neplatné nebo překrývající se cesty": option({}, {}) + option({}, dict(pole="ja.zamestnani.hruba"))
+                + option(dict(pole="ja.tok.prijato"), dict(pole="ja.tok")),
+            "volby[0].pole: ja.volbaVykladu.seskupeni nelze měnit v průzkumu": option(dict(pole="ja.volbaVykladu.seskupeni")),
+            "volby[0].pole: ja.ostatni nelze měnit v průzkumu": option(dict(pole="ja.ostatni")),
+            "volby[0].pole: pole ja.kapital.ostatni v základu chybí": option(dict(pole="ja.kapital.ostatni")),
+            "volby[0].hodnoty: očekávám seznam": option(dict(hodnoty=1)),
+            "volby[0].hodnoty: ověřte typ voleb pro ja.zamestnani": option(dict(hodnoty=[])) + option(dict(hodnoty=[1, "2"])),
+            "volby[0].hodnoty: opakovaná volba": option(dict(hodnoty=[1, 1])),
+        }, rejected, unreachable={
+            # Kandidaty cteni predem porovna s nazvy variant.
+            "….kandidati: chybí …",
+        })
+        groups = {id: dict(vymezeni=id, prijmy=1, vydaje=0) for id in ("a", "b")}
+        investor = dict(ostatni=dict(skupinyDerivatu=groups))
+        credit = dict(zapocetZahranicniDane=[dict(stat="A", prijem=1000, danPresne=5.5, sazbaSmlouvy=15)])
+        compared = lambda *jobs: [("--views", dict(vstup=data)) for _, data in jobs]
+        view = lambda *others, root={}, year=2026, **subjects: compared(*(
+            (name, data | dict(varianty=data["varianty"] + [*others]) | root) for name, data in plan(year, **subjects)))
+        foreign = dict(cizi=dict(rezidence="DE", forma="GmbH", role="matka", platby=dict(p=dict(
+            protistrana="a", skutecnyPrijemce="cizi", statZdroje="CZ", mena="CZK", kurz=1, castka=1, srazka=0, den="2026-03-20"))))
+        check(self, "CzTax/Linked.lean", {
+            "udaje.a: zahraniční výplata přesahuje zbývající starší zisk": plan(ja={}, a=FIRM, **foreign),
+            "$.druh: očekávám propojeny": plan(root=dict(druh="plan"), ja={}),
+            "$.varianty: očekávám seznam": plan(root=dict(varianty={}), ja={}),
+            "$.varianty: chybí zadání": plan(root=dict(varianty=[]), ja={}),
+            "$.varianty[1].nazev: opakovaný název": plan(root=rows(dict(nazev="A", udaje={})), **people),
+            "$.varianty[0].udaje: chybí vstup": plan(root=dict(varianty=[dict(nazev="A")]), ja={}),
+            "$.varianty: výklady v plánu podporují jednoho investora": plan(ja=investor, ona=investor),
+            "$.pruzkum: neznámý průzkum": asked({}, pruzkum="Q"),
+            "$.varianty: porovnání vyžaduje u jedné osoby dvě skupiny ostatni.skupinyDerivatu": view(ja={}),
+            "$.pruzkum: zvolte jako subjekt investora s výkladem": view(ja=investor | dict(zamestnani=1), ona={}, root=dict(
+                pruzkumy=[survey | dict(subjekt="ona")], pruzkum="P")),
+            "$.varianty: a musí být osoba": view(ja={}, a=FIRM | credit),
+            "$.varianty[1].udaje.ja: chybí investor": view(dict(nazev="B", udaje={}), ja=investor),
+            "$.varianty[1].udaje.ja.ostatni.skupinyDerivatu: k porovnání potřebujete dvě skupiny": view(
+                dict(nazev="B", udaje=dict(ja={})), ja=investor),
+            "$.pruzkum: cílový subjekt nemá výpočet": asked(dict(subjekt="dite"), pruzkum="P"),
+        }, rejected, unreachable={
+            # ID plateb jsou v ramci firmy ruzna a zahranicni prijemce v domacich prevodech nevystupuje.
+            "…: opakovaný převod",
+            # Zaklad, kandidaty i firmy pruzkum overi pri cteni a kazda osoba s vypoctem ma doklad.
+            "$.pruzkum: chybí základ", "$.pruzkum: chybí …", "$.pruzkum: chybí výplata firmy …", "$.pruzkum: chybí výsledek základu",
+            "Chybí doklady osob",
+        })
+        alone = lambda year=2026, root={}, **me: [("--views", dict(vstup=dict(rok=year, varianty=[me]) | root))]
+        check(self, "CzTax/Views.lean", {
+            "$.varianty musí obsahovat alespoň jednu variantu": alone(2028, FORECAST | dict(varianty=[])),
+            "$.varianty: pro porovnání derivátů potvrďte celé Kč u zápočtu. Různé otázky nelze porovnávat současně": alone(
+                **investor, **credit),
+            "$.varianty: výklady v plánu podporují jednoho investora": view(ja=credit, ona=credit),
+            "Zápočet pro rok 2028 zatím nepodporujeme.": alone(2028, FORECAST, **credit),
+            "Kontrakty pro rok 2028 zatím nepodporujeme.": alone(2028, FORECAST, broker=CONTRACTS | dict(kontrakty=dict(
+                a=OPENING | dated("2028-01-05"), b=CLOSING | dated("2028-01-06")))),
+            "Dílčí přehled zobrazí příkaz kontrakty.": alone(broker=CONTRACTS | dict(kontrakty=dict(a=OPENING))),
+        }, rejected, unreachable={
+            # Vyklad uvadi stejne roky, jake jeho kontrola pocita. Investora vyzaduje uz priprava planu.
+            "Nepodporovaný rok.", "Chybí investor se skupinami.",
+        })
+
+    def test_linked_funds_and_vat(self):
+        """Plneni sverenskych fondu a doklady DPH mezi subjekty planu."""
+        asset = dict(vyclenil="ona", zustatek=1000)
+        grant = dict(den="2026-05-01", prijemce="ja", castka=100)
+        fund = dict(zakladatel="ona", spravci=["ona", "teta"], jednajiSpolecne=True, obmysleni=["ja"], ziskKPlneni=0)
+        trust = lambda *grants, assets=dict(v=asset), **fields: plan(ja={}, ona={}, teta={}, fond=edit(fund | dict(
+            majetek=assets, plneni={f"p{i}": edit(grant, **x) for i, x in enumerate(grants)}), **fields))
+        held = lambda **fields: trust(assets=dict(v=edit(asset, **fields)))
+        dated_asset = lambda day, **fields: asset | dict(zpusob="zaZivota", nabytoDne=day) | fields
+        check(self, "CzTax/Linked/Trusts.lean", {
+            "fond.majetek.v.vyclenil: neznámá osoba": held(vyclenil="soused"),
+            "fond.majetek.v.zpusob: neznámé nabytí": held(zpusob="darem"),
+            "fond.majetek.v: doložte zpusob a nabytoDne": held(zpusob="proPripadSmrti") + trust(assets=dict(v=asset, w=asset)),
+            "fond.majetek.v: majetek z budoucího roku": held(nabytoDne="2027-01-01"),
+            "fond.majetek.v.vztah: obmyšlený a doložený vztah podle § 10 odst. 3 písm. c)": held(vztah=dict(ona="pribuzny"))
+                + held(vztah=dict(ja="soused")),
+            "fond.platnost.obmysleni.ja: neplatné období role": trust({}, platnost=dict(
+                obmysleni=dict(ja={"od": "2026-02-01", "do": "2026-01-01"}))),
+            "fond.plneni.p0.cerpani.v: nestačí zůstatek fondu": trust(dict(castka=1001)),
+            "fond.plneni.p0: zdroj dosud nebyl nabyt": trust({}, assets=dict(v=dated_asset("2026-06-01"))),
+            "fond.plneni.p0.cerpani: rozpis zdrojů musí pokrýt 100 Kč po vyčerpání zisku": trust(dict(cerpani=dict(v=99))),
+            "fond.zakladatel: neznámá osoba": trust(zakladatel="soused"),
+            "fond.plneni.p0.den je povinný": trust(dict(den=...)),
+            "fond.spravci: ověřte nezávislého správce a společné jednání podle § 1454": trust(jednajiSpolecne=False) + trust(spravci=[])
+                + trust({}, platnost=dict(spravci=dict(ona={"do": "2026-01-01"}, teta={"do": "2026-01-01"}))),
+            "fond.plneni.p1.poradi: pořadí více plnění v jeden den není určeno": trust({}, {}) + trust(dict(poradi=1), dict(poradi=1)),
+            "fond.plneni.p0.prijemce: příjemce není obmyšlený k datu plnění": trust(dict(prijemce="teta")),
+        }, rejected)
+        sale = SALE | dict(id="x", platby=[dict(datum="2026-03-10", castka=1210)])
+        buy = BUY | dict(id="x", zaplaceno="2026-03-10")
+        ledger = lambda **fields: dict(dph=edit(dict(platceOd="2020-01-01", zahrnuto=True), **fields))
+        firm = lambda **fields: plan(ja={}, a=FIRM | ledger(**fields))
+        traded = lambda sold={}, bought={}, seller={}, buyer={}: plan(
+            ja={}, a=FIRM | ledger(**dict(vazby=dict(x="b"), prodeje=[edit(sale, **sold)]) | seller),
+            b=FIRM | ledger(**dict(vazby=dict(x="a"), nakupy=[edit(buy, **bought)]) | buyer))
+        transferred = dict(preneseni="stavebniPrace", odberatelPlatce=True, ekonomickaCinnost=True,
+                           platby=[dict(datum="2026-03-10", castka=1000)])
+        lost = dict(platby=..., splatnost="2026-03-20", nedobytnost=[dict(duvod="insolvence", datum="2026-12-10", doruceno="2026-12-10")])
+        check(self, "CzTax/Linked/Vat.lean", {
+            "a.dph.vazby.x: chybí evidence protistrany b": firm(prodeje=[sale], vazby=dict(x="b")),
+            "a.dph.vazby.x: chybí vzájemný odkaz stejného dokladu": traded(buyer=dict(vazby=...)) + firm(prodeje=[sale], vazby=dict(x="a")),
+            "b.dph.vazby.x: chybí prodej nebo nákup": traded(dict(id="y")) + traded(bought=dict(id="y")),
+            "b.dph.vazby.x: chybí nákup protistrany": traded(buyer=dict(prodeje=[sale], nakupy=...)),
+            "a.dph.vazby.x: službu od dodavatele neusazeného v tuzemsku nelze propojit s tuzemským prodejem": traded(
+                buyer=dict(nakupy=[SERVICE | dict(id="x")])),
+            "a.dph.vazby.x: prodej zahraničnímu odběrateli nelze propojit s tuzemským nákupem": traded(
+                seller=dict(prodeje=[EXPORT | dict(id="x")])),
+            "a.dph.vazby.x: druh plnění a podklady o režimu přenesení musí vést u obou stran ke stejnému výsledku": traded(transferred),
+            "a.dph.vazby.x: datum plnění, sazba, základ a daň musí souhlasit": [job for changed in (
+                dict(datum="2026-03-09"), dict(sazba=12, dan=120), dict(zaklad=1001), dict(dan=209)) for job in traded(bought=changed)],
+            "a.dph.vazby.x: číslo dokladu musí u obou stran souhlasit": traded(dict(cisloDokladu="F1"), dict(cisloDokladu="F2")),
+            "a.dph.vazby.x: doložte stejnou jedinou plnou úhradu na obou stranách": traded(dict(platby=...))
+                + traded(bought=dict(zaplaceno="2026-03-11")) + traded(dict(platby=[dict(datum="2026-03-10", castka=605)] * 2)),
+            "a.dph.vazby.x: opravu daně z nezaplaceného prodeje mezi propojenými doklady nepočítáme": traded(
+                lost | dict(dic="CZ12345678"), dict(zaplaceno=...)),
+            "a.dph: potvrzená nula nemůže obsahovat doklady nebo platby": firm(potvrzenaNula=True, prodeje=[]),
+            "a.dph: doložte evidenci DPH nebo potvrzenaNula": firm(),
+            "a.dph.vazby.x: uveďte ID protistrany": firm(prodeje=[], vazby=dict(x=1)),
+            "ja.dph: pro přenos doložte osvc.zivnost": plan(ja=ledger(prodeje=[sale], zahrnuto=False)),
         }, rejected)
 
 

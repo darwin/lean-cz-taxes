@@ -158,7 +158,7 @@ class LinkedTests(ScenarioCase):
         self.assertEqual([v["osoby"]["eva"]["danPoBonusu"] for v in rows], [0, 0])
         self.assertEqual([v["osoby"]["jan"]["danPoBonusu"] for v in rows], [61956, 69558])
 
-    def test_children_and_invalid_references(self):
+    def test_children_order(self):
         data = example("dite")
         data["varianty"] = data["varianty"][:1]
         fields = data["varianty"][0]["udaje"]
@@ -174,12 +174,6 @@ class LinkedTests(ScenarioCase):
             compute(data)
         kids["klara"]["mesice"] = [2]
         compute(data)
-        for patch in [dict(jan={"osobni": {"deti": []}}), dict(adam={"zamestnani": 1}),
-                      dict(eva={"spoluprace": {}}), dict(eva={"cizi": 0}), dict(dalsi={}),
-                      dict(rodina={"deti": {"klara": {"uplatnuje": "adam"}}}),
-                      dict(rodina={"manzele": ["eva", "eva"]}), dict(rodina={"clenove": ["jan", "eva", "adam"]})]:
-            with self.subTest(patch=patch), self.assertRaises(ValueError):
-                compute(dict(data, varianty=data["varianty"] + [dict(nazev="B", zaklad=data["varianty"][0]["nazev"], udaje=patch)]))
 
     def test_shared_contracts_and_months(self):
         plan = example("stehovani")
@@ -374,16 +368,9 @@ class LinkedTests(ScenarioCase):
         self.assertEqual(family["domacnosti"]["rodina"]["vyplaty"], 425000)
         self.assertEqual(family["domacnosti"]["rodina"]["danCelkem"], 43956 + 75000)
         self.assertEqual(family["firmy"]["atelier"]["ostatnimHrube"], 0)
-        company = data["varianty"][0]["udaje"]["atelier"]
-        pay = data["varianty"][1]["udaje"]["atelier"]
-        for pct, total, valid in [(69, 1000000, True), (71, 0, False), (70, 1000001, False), (70, 7, False)]:
-            company["ucast"]["eva"]["podilNaZisku"] = pct
-            pay["vyplataZisku"] = total
-            if valid:
-                self.assertEqual(compute(data)["varianty"][1]["firmy"]["atelier"]["ostatnimHrube"], 10000)
-            else:
-                with self.assertRaises(ValueError):
-                    compute(data)
+        data["varianty"][0]["udaje"]["atelier"]["ucast"]["eva"]["podilNaZisku"] = 69
+        data["varianty"][1]["udaje"]["atelier"]["vyplataZisku"] = 1000000
+        self.assertEqual(compute(data)["varianty"][1]["firmy"]["atelier"]["ostatnimHrube"], 10000)
         data = example("spolecnik", names=["Současný stav"])
         data.pop("pruzkumy")
         fields = data["varianty"][0]["udaje"]
@@ -393,15 +380,6 @@ class LinkedTests(ScenarioCase):
         self.assertEqual(row["firmy"]["dilna"]["naklad"], 0)
         f = row["firmy"]["atelier"]
         self.assertEqual(f["naklad"] + f["dan"] + f["poDani"], -100000)
-        for key, value in [("zamestnani", 0), ("tok", {}), ("prace", {}), ("samostatnyZaklad", {}),
-                           ("prohlaseniU", "dilna"), ("prohlaseniU", ["atelier", "dilna"])]:
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                duplicate = deepcopy(data)
-                duplicate["varianty"][0]["udaje"]["jan"][key] = value
-                compute(duplicate)
-        fields["atelier"]["mzda"]["dalsi"] = 200
-        with self.assertRaisesRegex(ValueError, "vlastním výpočtem"):
-            compute(data)
 
     def test_monthly_staff(self):
         plan = example("atelier")
@@ -629,35 +607,6 @@ class LinkedTests(ScenarioCase):
                                 varianty=[dict(nazev="A", udaje=dict(ja=dict(zamestnani=0, **person), **others))]))["varianty"]
             people.append([row["osoby"]["ja"][k] for k in ("danCelkem", "odvody", "tokPoOdvodech")])
         self.assertEqual(people, [[5000, 5000, 75000]] * 2)
-
-    def test_payout_errors_name_entered_field(self):
-        simple = payout_plan(a=(33, 100))
-        fields = simple["varianty"][0]["udaje"]["a"]
-        fields["vyplataZisku"] = 10
-        with self.assertRaisesRegex(ValueError, r"a\.vyplataZisku: podíl pro ja nevychází .* v rozhodnuti"):
-            compute(simple)
-        fields["vyplataZisku"] = 200
-        with self.assertRaisesRegex(ValueError, r"a\.vyplataZisku přesahuje"):
-            compute(simple)
-        del fields["vyplataZisku"]
-        decision = dict(zaverkaDne="2026-05-01", rozhodnutoDne="2026-06-01", platby=dict(leto=dict(den="2026-07-01", castka=10)))
-        fields["rozhodnuti"] = dict(rok=decision)
-        with self.assertRaisesRegex(ValueError, r"a\.rozhodnuti\.rok\.zaokrouhleni: podíl pro ja"):
-            compute(simple)
-        decision["platby"]["leto"]["castka"] = 200
-        with self.assertRaisesRegex(ValueError, r"a\.rozhodnuti\.rok\.platby\.leto\.castka: výplaty celkem přesahují"):
-            compute(simple)
-        fields["ucast"]["ja"]["podilNaZisku"] = 33.333
-        with self.assertRaisesRegex(ValueError, "podilNaZisku vyžaduje přesnost nejvýše na setiny procenta"):
-            compute(simple)
-
-    def test_wage_error_names_company_field(self):
-        plan = payout_plan(a=(100, 0))
-        values = plan["varianty"][0]["udaje"]
-        values["ja"]["prohlaseniU"] = "a"
-        values["a"]["mzda"] = dict(ja=[dict(od=20, do=10, castka=1000)] + [30000] * 11)
-        with self.assertRaisesRegex(ValueError, r"a\.mzda\.ja\[0\]: od a do mají být dny 1 až 31"):
-            compute(plan)
 
     def test_summary(self):
         args = ("spocitej", EXAMPLES / "dite.md", "--subjekt", "rodina", "--json")
@@ -978,15 +927,8 @@ varianta Smlouva z Bez smlouvy
         plan["volby"][0]["hodnoty"] = [1]
         with self.assertRaisesRegex(ValueError, "Žádná přípustná"):
             linked.calculate(data, "tok", ["jan"], False)
-        for invalid in [[], [0, 0], ["1"], list(range(1025))]:
-            plan["volby"][0]["hodnoty"] = invalid
-            with self.assertRaises(ValueError):
-                compute(data)
         plan["volby"][0]["hodnoty"] = [i * 10 for i in range(1024)]
         self.assertEqual(len(compute(data)["varianty"]), 1024)
-        plan["volby"].append(plan["volby"][0])
-        with self.assertRaisesRegex(ValueError, "překrývající"):
-            compute(data)
         family = example("uroky", survey="Rozdělení v rodině")
         family["pruzkumy"][0]["cil"] = "nejvyssiCistyPrijem"
         self.assertFalse(any(g["nejlepsi"] for g in linked.calculate(family, "auto", [], False)["skupiny"]))
