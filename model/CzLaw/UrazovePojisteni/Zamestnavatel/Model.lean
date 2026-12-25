@@ -10,7 +10,7 @@ ctvrtletne z uhrnu vymerovacich zakladu vsech zamestnancu za uplynule ctvrtleti.
 
 namespace CzLaw.UrazovePojisteni.Zamestnavatel
 
-open DanovyRad.Deadlines (Deadline monthDay)
+open DanovyRad.Deadlines (Deadline monthDay ymd)
 
 /-! ### Priloha c. 2: sazby v promile z vymerovaciho zakladu -/
 
@@ -79,7 +79,7 @@ def minimumPremium : Int := 100
 -- MODEL: [accident.cap] rocni strop socialniho pojistneho (§ 15a zakona c. 589/1992 Sb.) zaklad nesnizuje. Vyhlaska
 -- prebira jen postup, kterym se zaklad urcuje.
 -- MODEL: [accident.rounding] vyhlaska zaokrouhleni neupravuje. Zaokrouhlujeme na cele koruny nahoru, jak je v praxi obvykle. -/
-def premium (rate : Rat) (base : Int) : Int := max minimumPremium (pos base * rate / 1000).ceil
+def premium (rate : Rat) (base : Int) : Int := max minimumPremium (base * rate / 1000).ceil
 
 /-- § 12 odst. 3: pojistne za ctvrtleti je splatne do konce jeho prvniho mesice.
 -- MODEL: [accident.due] posun z vikendu a svatku vyhlaska neuvadi. Uvadime pevny den podle vyhlasky, pojistovna za kazdy
@@ -113,13 +113,31 @@ attribute [law_rule] miningRate hazardousRate constructionRate industrialRate fa
 
 /-! ### Vlastnosti -/
 
+/-- Priloha c. 2: rozhoduje nejpodrobnejsi skupina. Protipozarni ochrana (75.25) ma jinou sazbu nez zbytek oddilu 75,
+botanicke a zoologicke zahrady (92.53) jinou nez zbytek skupiny 92.5. Maloobchod (52) priloha nejmenuje. V oddilech
+17 a 74 se sazby lisi, samotny oddil proto sazbu neurci. -/
+theorem rate_examples :
+    [(⟨4, 7525⟩ : Activity), ⟨4, 7524⟩, ⟨4, 9253⟩, ⟨4, 9251⟩, ⟨2, 52⟩, ⟨2, 17⟩, ⟨2, 74⟩].map rateOf =
+      [some 9.8, some 4.2, some 5.6, some 2.8, some 5.6, none, none] := by decide +kernel
+
+/-- § 12 odst. 2 a priloha c. 2: 5,6 promile z 210 000 Kc je presne 1 176 Kc, koruna zakladu navic zvysi pojistne na
+1 177 Kc. Nejmene se plati 100 Kc. -/
+theorem premium_examples :
+    [((5.6 : Rat), (210000 : Int)), (5.6, 210001), (2.8, 35714), (2.8, 35715), (2.8, 0)].map
+      (fun (rate, base) => premium rate base) = [1176, 1177, 100, 101, 100] := by decide +kernel
+
+/-- § 12 odst. 3: 31. ledna, 30. dubna, 31. cervence a 31. rijna. Patym ctvrtletim zacina dalsi rok. -/
+theorem due_days :
+    [1, 2, 3, 4, 5].map (fun quarter => ymd (dueDay 2026 quarter).last) =
+      [(2026, 1, 31), (2026, 4, 30), (2026, 7, 31), (2026, 10, 31), (2027, 1, 31)] := by decide +kernel
+
 theorem premium_minimum (rate : Rat) (base : Int) : minimumPremium ≤ premium rate base := by
   unfold premium; omega
 
 /-- Zaokrouhleni pojistne nikdy nesnizi pod presny soucin zakladu a sazby. -/
-theorem premium_covers (rate : Rat) (base : Int) : (pos base : Rat) * rate / 1000 ≤ premium rate base := by
-  have h := Rat.le_ceil (x := (pos base : Rat) * rate / 1000)
-  have m : ((pos base : Rat) * rate / 1000).ceil ≤ premium rate base := by unfold premium; omega
+theorem premium_covers (rate : Rat) (base : Int) : (base : Rat) * rate / 1000 ≤ premium rate base := by
+  have h := Rat.le_ceil (x := (base : Rat) * rate / 1000)
+  have m : ((base : Rat) * rate / 1000).ceil ≤ premium rate base := by unfold premium; omega
   exact Rat.le_trans h (by exact_mod_cast m)
 
 /-- Ctvrtleti bez zamestnance nic nestoji. -/
