@@ -353,7 +353,7 @@ theorem after_examples :
       show' ({ c with written := some 60500 }.after (.repriced ⟨-10000, -2100⟩)) = (40000, 8400) := by decide +kernel
 
 attribute [law_rule] wording Ground.available longEnforcement shortEnforcement longEstimate shortEstimate longReminder shortReminder
-  smallClaim2026 smallClaim yearlyClaims2026 yearlyClaims correctionYears additionalYears smallestRevision issueDays thirdMonth
+  smallClaim2026 smallClaim yearlyClaims2026 yearlyClaims correctionYears additionalYears smallestRevision issueDays yearsAfter thirdMonth
   Ground.waiting recent smallEnough withinYear onTime extended limit issueLimit effective Receivable.lost Receivable.portion Receivable.after movements
 
 end CzLaw.Dph.NedobytnePohledavky

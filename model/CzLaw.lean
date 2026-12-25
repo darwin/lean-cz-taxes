@@ -69,6 +69,12 @@ def allQuotes : List Quote :=
 /-- Hodnoty ciselnych deklaraci `law_rule`, ktere `tools/check_quotes.py` hleda v jejich citacich. -/
 def lawValues : List (String × List SourceValue) := law_values%
 
+/-- Definice, jejiz komentar zacina paragrafem, tvrdi, ze ustanoveni pocita, a patri mezi pravidla s citaci. -/
+def claimsProvision (name : Lean.Name) : Lean.CoreM Bool := do
+  let env ← Lean.getEnv
+  unless env.find? name matches some (.defnInfo _) && !env.isProjectionFn name do return false
+  return ((← Lean.findDocString? env name).getD "").trimAsciiStart.startsWith "§"
+
 /-- Kazda deklarace `law_rule` ma citaci a vypocet ma citaci druhu rule. Predpoklad roku bez
 vyhlasenych parametru pravidlem neni: nesmi nest `law_rule` ani citaci. -/
 def checkLawRules : Lean.CoreM Unit := do
@@ -93,6 +99,8 @@ def checkLawRules : Lean.CoreM Unit := do
       -- Struktura a jeji pole nesou data, vystaci si s podminkou vstupu. Vypocet potrebuje oporu.
       unless supported.contains name || Lean.isStructure env name || env.isProjectionFn name do
         throwError "Chybi citace druhu rule pro {name}"
+    else if (`CzLaw).isPrefixOf name && (← claimsProvision name) then
+      throwError "Definice {name} pocita ustanoveni bez law_rule"
 
 run_cmd Lean.Elab.Command.liftCoreM checkLawRules
 

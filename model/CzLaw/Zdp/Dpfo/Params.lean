@@ -368,7 +368,7 @@ attribute [law_rule]
   Params.assessmentBase Params.averageWage Params.conversionCoefficient Params.giftMaxPct
   Period.giftMaxPct Period.minimumWage Params.minimumWage averageWage2020 averageWage2021 averageWage2022 averageWage2023 averageWage2024 averageWage2025 averageWage2026 averageWage2027 unassessedIncomeLimit earlierIncomeLimit unassessedTaxLimit
   bonusIncomeMultiple bonusMin childFirst creditInvalidity12 creditInvalidity3 creditSpouse
-  creditTaxpayer creditTaxpayer2020 creditTaxpayer2021 solidarityRate annualBonusMaximum earlierSecond earlierThird creditZtpp cryptoExemptLimit flatBizRentPct flatCraftPct flatOtherPct
+  creditTaxpayer creditTaxpayer2020 creditTaxpayer2021 taxpayerCredit solidarityRate annualBonusMaximum earlierSecond earlierThird creditZtpp cryptoExemptLimit flatBizRentPct flatCraftPct flatOtherPct
   flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2020 p2021 p2022 p2023 p2024 p2025 p2026 p2027
   rateBasic rateHigh individualSavingsCap creditStudent retirementCap securitiesExemptLimit spouseIncomeLimit
 

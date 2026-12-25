@@ -72,7 +72,7 @@ def Transfers.breakdown (s : Transfers) (limit : Int) : List Rat :=
     if s.withinLimit limit then 0 else s.cost))
   [exempt, s.heldTaxable, held, short, allowed - held]
 
-/-- § 4 odst. 3: sestaveni explicitne zadanych kvalifikovanych prevodu. -/
+/-- Kratkodobe prevody a soucty tech, u kterych poplatnik potvrdil dobu drzby (§ 4 odst. 3). -/
 def cryptoGroup (short : Transfers) (held : List HeldCrypto) : HoldingGroup :=
   let proceeds := (held.map (·.proceeds)).sum
   { ordinary := { short with annualTotal := some (short.annualTotal.getD (short.proceeds + proceeds)) },

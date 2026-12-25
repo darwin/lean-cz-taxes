@@ -189,6 +189,6 @@ theorem corporate_boundary :
     corporateBase 1000000 = 1000000 ∧ corporateTax 1000000 = 210000 ∧ netDistribution 1000000 = 671500 := by
   decide +kernel
 
-attribute [law_rule] assess separateRate corporateBase dividendBase corporateRate corporateRounding dividendRate corporateTax dividendWithholding payroll
+attribute [law_rule] assess uncoveredPremium separateRate corporateBase dividendBase corporateRate corporateRounding dividendRate corporateTax dividendWithholding payroll
 
 end CzLaw.Zdp.Dppo

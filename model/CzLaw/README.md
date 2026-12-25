@@ -64,7 +64,8 @@ Důkazy najdete přímo u funkcí nebo v samostatném souboru, například [`The
 Společné výpočty s částkami v Kč najdete v [`Basic.lean`](Basic.lean), podobu citací v
 [`Quote.lean`](Quote.lean). [`Comparison.lean`](Comparison.lean) porovná dvě neklesající částky pro každou korunu
 rozsahu z hodnot v krajích úseků. Kořenový modul [`CzLaw.lean`](../CzLaw.lean) spojuje témata a kontroluje,
-že každá deklarace označená `law_rule` má citaci.
+že každá deklarace označená `law_rule` má citaci a že toto označení nechybí
+[definici, která počítá ustanovení](../../doc/vyvoj.md#jak-přidat-pravidlo).
 
 ## Jak knihovnu ověřit
 

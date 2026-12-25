@@ -20,7 +20,7 @@ def Case.taxpayer (x : Case) (dividend : Int) : Taxpayer :=
 def general := computeCredited p (c.taxpayer c.dividend.income) none [c.dividend] []
 def separate := computeCredited p (c.taxpayer 0) (some c.dividend.income) [] [c.dividend]
 
-/-- § 38b nesmi zmenit ani jednu dan. -/
+/-- V obou variantach se predepise cela dan, § 38b ji nezrusi. -/
 def Assessed : Prop :=
   (general p c).result.taxDue = (general p c).result.taxComputed ∧
   (separate p c).result.taxDue = (separate p c).result.taxComputed

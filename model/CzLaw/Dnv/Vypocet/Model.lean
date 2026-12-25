@@ -323,7 +323,7 @@ def officeTax (sheets : List Int) (taxedShare : Bool) : Int :=
   if taxedShare then max shareMinimum sheets.sum else sheets.sum
 
 attribute [law_rule] farmlandRate grasslandRate forestRate forestPrice farmPavingRate otherPavingRate buildingPlotRate
-  unusableRate miscellaneousRate otherAreaRate courtyardRate Ground.rate Ground.unit smallestTown townTo6000 townTo10000
+  unusableRate miscellaneousRate otherAreaRate courtyardRate Ground.rate Ground.priced Ground.valued Ground.unit smallestTown townTo6000 townTo10000
   townTo25000 townTo50000 largeTown pragueFactor raisedPrague Town.factor Town.raised localMinimum localMaximum
   farmLocalMaximum Ground.limitedLocal localDefault localFactor inflation houseRate outbuildingRate cottageRate
   cottageOutbuildingRate garageRate farmingRate industryRate businessRate otherBuildingRate otherUnitRate Use.rate Use.scaled

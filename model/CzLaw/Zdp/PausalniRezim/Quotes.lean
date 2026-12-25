@@ -1,5 +1,6 @@
 import CzLaw.Zdp.PausalniRezim.Model
 import CzLaw.Zdp.PausalniRezim.Advance
+import CzLaw.Zdp.PausalniRezim.TradeBoundary
 import CzLaw.Quote
 
 /-!
@@ -35,7 +36,7 @@ def quotes : List Quote := [
     "podá správci daně oznámení o vstupu do paušálního režimu"⟩,
   ⟨.effectiveBetween "2021-01-01" "2022-12-31" .rule, [``admissibleBands], "sb-1992-586_2022-10-01", "norma/cast_1/par_2a/odst_4/pism_a/bod_1",
     "1. má příjmy ze samostatné činnosti převyšující 1 000 000 Kč, pokud se nejedná o příjmy od daně osvobozené, příjmy, které nejsou předmětem daně, a příjmy, ze kterých je daň vybírána srážkou podle zvláštní sazby daně,"⟩,
-  ⟨.effectiveBetween "2021-01-01" "2022-12-31" .rule, [``firstBandLimit, ``incomeLimit], "sb-1992-586_2022-10-01", "norma/cast_1/par_7a/odst_1/pism_a/bod_1",
+  ⟨.effectiveBetween "2021-01-01" "2022-12-31" .rule, [``firstBandLimit, ``tradeMaximum, ``incomeLimit], "sb-1992-586_2022-10-01", "norma/cast_1/par_7a/odst_1/pism_a/bod_1",
     "1 000 000 Kč"⟩,
   ⟨.effectiveBetween "2021-01-01" "2022-12-31" .input, [``incomeLimit], "sb-1992-586_2022-10-01", "norma/cast_1/par_2a/odst_1/pism_b",
     "b) ve zdaňovacím období bezprostředně předcházejícím rozhodnému zdaňovacímu období neměl příjmy ze samostatné činnosti převyšující 1 000 000 Kč, pokud se nejedná o"⟩,
@@ -173,7 +174,7 @@ def quotes : List Quote := [
     "první pásmo paušálního režimu jsou příjmy ze samostatné činnosti do výše"⟩,
   ⟨.effectiveFrom "2023-01-01" .rule, [``firstBandLimit, ``incomeLimit], "sb-1992-586_2026-08-01", "norma/cast_1/par_2a/odst_5/pism_a/bod_1",
     "1 000 000 Kč, a to bez ohledu na to, z jaké samostatné činnosti plynou"⟩,
-  ⟨.effectiveFrom "2023-01-01" .rule, [``mostly, ``incomeLimit], "sb-1992-586_2026-08-01", "norma/cast_1/par_2a/odst_5/pism_a/bod_2",
+  ⟨.effectiveFrom "2023-01-01" .rule, [``mostly, ``tradeMaximum, ``incomeLimit], "sb-1992-586_2026-08-01", "norma/cast_1/par_2a/odst_5/pism_a/bod_2",
     "1 500 000 Kč, pokud alespoň 75 % příjmů ze samostatné činnosti poplatníka tvoří příjmy, k nimž lze uplatnit výdaje ve výši 80 % z příjmů nebo 60 % z příjmů"⟩,
   ⟨.effectiveFrom "2023-01-01" .rule, [``firstBandFlatRateLimit], "sb-1992-586_2026-08-01", "norma/cast_1/par_2a/odst_5/pism_a/bod_2",
     "1 500 000 Kč"⟩,

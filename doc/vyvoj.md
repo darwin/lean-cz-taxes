@@ -204,7 +204,7 @@ v [citacích](../model/CzLaw/SocialniPojistne/Osvc/Quotes.lean) jeho oporu a ve
    [návodu níže](#jak-přidat-další-předpis).
 2. **Zapište funkci.** V doc-komentáři uveďte ustanovení. Zákonnou částku pojmenujte a označte
    `law_rule`. Odvozené veličiny počítejte z pojmenovaných hodnot. Přesné částky uchovejte v `Rat`
-   až do místa, kde se mají zaokrouhlit.
+   až do místa, kde se mají zaokrouhlit. Definici, jejíž komentář začíná paragrafem, sestavení bez `law_rule` odmítne.
 3. **Propojte citaci.** Do `Quotes.lean` přidejte doslovný úryvek, ELI a jména deklarací.
    Výpočet s `law_rule` potřebuje `.rule`. Převzatou podmínku označte `.input`, vyloučený případ
    `.excluded`. Výklad označte `-- MODEL:` a popište v [hranicích](hranice-modelu.md).

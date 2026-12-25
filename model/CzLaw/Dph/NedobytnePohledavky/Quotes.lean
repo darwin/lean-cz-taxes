@@ -6,6 +6,8 @@ import CzLaw.Dph.NedobytnePohledavky.Model
 namespace CzLaw.Dph.NedobytnePohledavky
 
 def quotes : List Quote := [
+  ⟨.rule, [``yearsAfter], "sb-2009-280_2026-01-01", "norma/cast_2/hlava_2/par_33/odst_1",
+    "Lhůta stanovená podle týdnů, měsíců nebo let počíná běžet dnem, který následuje po dni, kdy došlo ke skutečnosti určující počátek běhu lhůty, a končí uplynutím toho dne, který se svým pojmenováním nebo číselným označením shoduje se dnem, kdy započal běh lhůty."⟩,
   ⟨.rule, [``Ground.available], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_6/oddil_3/par_46/odst_1",
     "(1) Věřitel je oprávněn provést opravu základu daně v případě nedobytné pohledávky, pokud"⟩,
   ⟨.effectiveUntil "2021-09-30" .rule, [``Ground.available], "sb-2004-235_2021-01-01", "norma/cast_1/hlava_2/dil_6/oddil_3/par_46/odst_1/pism_b",

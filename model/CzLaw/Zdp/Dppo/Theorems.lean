@@ -65,6 +65,17 @@ theorem payroll_super_gross_2020 :
     (w.gross, w.companySocial, w.companyHealth, w.withheldAdvances) =
       (12 * 50000, 12 * 12400, 12 * 4500, 12 * (10035 - 2070)) := by decide +kernel
 
+/-- § 3b zakona c. 592/1992 Sb.: kazdy mesic se mzdou usetri jedno mesicni pojistne osoby bez prijmu, cely rok se mzdou vsechno. -/
+theorem uncovered_months (p : Dpfo.Params) {m : Nat} (h : m < 12) :
+    uncoveredPremium p 12 = 0 ∧
+      uncoveredPremium p m = uncoveredPremium p (m + 1) + ZdravotniPojistne.Obzp.monthlyPremium p true false false false := by
+  simp only [uncoveredPremium, List.length_range]
+  refine ⟨by simp, ?_⟩
+  rw [show 12 - m = (12 - (m + 1)) + 1 by omega]
+  generalize ZdravotniPojistne.Obzp.monthlyPremium p true false false false = x
+  push_cast
+  grind
+
 /-! ## Upravy vysledku -/
 
 /-- Prijem mimo zaklad a neuznany naklad: po uprave zbude vysledek, jako by polozka ve vysledku vubec nebyla.

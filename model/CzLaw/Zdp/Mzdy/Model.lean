@@ -440,7 +440,7 @@ def overpayment (p : Params) (rows : List Insurance) : Int :=
 
 attribute [law_rule] earnings holidayLimit savingsLimit exempt component small social health declarations groups concurrent
   minimum supplement contributions overpayment Group.positions firstEmployer employerRelief seasonalRelief pensionerRelief employeeRelief
-  specialWork splitBase bases savings receiveSavings withSavings
+  specialWork splitBase bases savings receiveSavings withSavings Insurance.employerDiscountBase
 
 private theorem split_total (year : Nat) (all : List Earnings) (rows : List Earnings) (state : Rat × Bases) :
     let b := (rows.foldl (splitBase year all) state).2

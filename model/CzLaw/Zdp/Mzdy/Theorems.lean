@@ -235,6 +235,19 @@ theorem discounts_2026 :
       [some [(4960, 1420, 0, 0)], some [(3960, 1420, 1000, 0)], some [(4960, 120, 0, 1300)], some [(4960, 0, 0, 1420)]] := by
   decide +kernel
 
+/-- § 7b odst. 1 zakona c. 589/1992 Sb.: slevu za firmu pocita jen ze zamestnancu, za ktere ji uplatnuje. Sleva samotneho duchodce
+do spolecneho zakladu nepatri. -/
+theorem employer_discount_base_2026 :
+    let work := { job 1 1 5 .regular (pay 20000) with
+      days := List.range' 1 31, agreed := some 20000, hours := { weekly := 20, paid := 80, worked := 80 } }
+    let run (claims : List DiscountClaim) :=
+      (contributions p2026 (monthly p2026 [work]) claims { month := 5, days := 31, business := true }).toOption.map
+        (·.map (·.employerDiscountBase))
+    let may := dayOf 2026 5 1
+    [run [], run [claim (.employer .child) 1 (some 1) may], run [claim .pensioner 1 none may]] =
+      [some [0], some [20000], some [0]] := by
+  decide +kernel
+
 /-- § 7a odst. 4 a 5 zakona c. 589/1992 Sb.: slevu za zamestnance ma jen zamestnavatel, ktery zamer oznamil drive. Pri stejnem dni
 rozhoduje poradi zadani, narok mimo posuzovany mesic se nepocita. -/
 theorem first_employer_2026 :

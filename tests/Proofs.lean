@@ -25,6 +25,18 @@ run_cmd do
       if cited.contains ref && !refs.contains ref.toString then
         throwError "Chybi vazba {key} na {ref}"
 
+-- Definici s komentarem od paragrafu kontrola citaci pozna, zminku uvnitr komentare a vetu necha byt.
+/-- § 16 odst. 1: sazba dane. -/
+def claimed : Nat := 15
+/-- Pomocna hodnota k § 16 odst. 1. -/
+def helper : Nat := claimed
+/-- § 16 odst. 1: pomocna hodnota je sazba. -/
+theorem helper_eq : helper = claimed := rfl
+
+run_cmd Lean.Elab.Command.liftCoreM do
+  for (name, expected) in [(``claimed, true), (``helper, false), (``helper_eq, false)] do
+    unless (← CzLaw.claimsProvision name) == expected do throwError "Kontrola citaci chybne zaradila {name}"
+
 -- Kontrola axiomu musi odmitnout dukaz, ktery jadro samo neoverilo, i kdyz je skryty v pomocnem kroku.
 axiom assumed : 1 + 1 = 3
 private theorem compiled : 2 + 2 = 4 := by native_decide

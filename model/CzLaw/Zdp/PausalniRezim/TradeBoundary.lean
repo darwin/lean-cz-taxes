@@ -84,9 +84,23 @@ def tradeCut (p : Params) : Int := match p.period with
   | .tax2026 => 684250
   | .tax2027 => 692500
 
-/-- § 7a odst. 1 a § 2a: pro samotnou zivnost s 60% vydaji. -/
+/-- § 7a odst. 1, od roku 2023 § 2a odst. 5 pism. a): strop prvniho pasma pro samotnou zivnost s 60% vydaji. -/
 def tradeMaximum (p : Params) : Int :=
   if p.period.year < 2023 then firstBandLimit else firstBandFlatRateLimit
+
+attribute [law_rule] tradeMaximum
+
+/-- Strop je hranice prijmu, kterou prvni pasmo dava samotne zivnosti. -/
+theorem trade_maximum_is_band_limit (p : Params) {r : Int} (h : 0 < r) :
+    tradeMaximum p = incomeLimit { trade := r } .first p := by
+  have hr : (0 : Rat) < r := Rat.intCast_pos.mpr h
+  have share (x : Rat) : percent qualifyingSharePct x = x * 0.75 := by simp only [percent, qualifyingSharePct]; grind
+  have craft : mostly { trade := r } 0 = false := by simp only [mostly, share, SelfEmployed.income]; grind
+  have trade : mostly { trade := r } r = true := by simp only [mostly, share, SelfEmployed.income]; grind
+  unfold tradeMaximum incomeLimit
+  split
+  · rfl
+  · simp [craft, trade, Rat.zero_add]
 
 /-- Rocni odvody prvniho pasma jsou prisne nizsi prave od nalezene hranice, pro vsechny
 celokorunove trzby v rozsahu pasma a pro vsechna vyhlasena obdobi. -/

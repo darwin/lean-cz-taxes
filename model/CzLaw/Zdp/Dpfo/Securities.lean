@@ -89,6 +89,6 @@ theorem interest_sales_example :
     [group 2025 p2025, group 2026 p2026] =
       [([490000, 90000, 70000], [400000, 320000]), ([490000, 90000, 70000], [400000, 200000])] := by decide +kernel
 
-attribute [law_rule] InterestSale.longHeld interestSalesGroup ShareSale.longHeld shareSalesGroup
+attribute [law_rule] InterestSale.longHeld interestSalesGroup holdingAnniversary ShareSale.longHeld shareSalesGroup
 
 end CzLaw.Zdp.Dpfo

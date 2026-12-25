@@ -592,6 +592,12 @@
       "duvod": "Oznámení vedlejší činnosti přebíráme ze vstupu."
     },
     {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 3b",
+      "cil": "§ 3c",
+      "duvod": "Zda za společníka bez mzdy platí pojistné stát, zadává uživatel v poli zdravotniPojisteniJinak."
+    },
+    {
       "predpis": "155/1995 Sb.",
       "misto": "§ 10 odst. 2",
       "cil": [

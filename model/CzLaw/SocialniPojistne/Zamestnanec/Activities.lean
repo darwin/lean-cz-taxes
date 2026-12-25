@@ -27,7 +27,7 @@ def raisedPensionSecond : Rat := 24.5
 def raisedPensionThird : Rat := 25.5
 def raisedPensionFinal : Rat := 26.5
 
-/-- § 7 odst. 1 pism. b) a c): rok, od ktereho se zvysena sazba dane cinnosti plati. -/
+/-- Rok, od ktereho plati zvysena sazba dane cinnosti. Dokladaji ho citace jednotlivych sazeb (§ 7 odst. 1 pism. b) a c)). -/
 def Activity.since : Activity → Int
   | .rescue => 2023
   | .hazardous => 2025
