@@ -2668,12 +2668,12 @@ class SupplierTests(DebtCase):
         self.assertEqual(self.found({**row, "uplatneni": [claim("2023-02-01", 21000)]}, year=2023), {"2023-08-30": -16800})
         result = self.adjusted(row, year=2024)["nakupy"][0]["neuhrazeno"]
         self.assertEqual((result["zacatekRoku"], [(x["datum"], x["odpocet"], x["nejpozdeji"]) for x in result["zmeny"]], result["konecRoku"]),
-                         (16800, [("2024-01-13", 6300, "2027-01-01")], 10500))
+                         (16800, [("2024-01-13", 6300, "2027-01-04")], 10500))
         self.assertEqual(self.found(row, year=2026), {})
         with self.assertRaisesRegex(ValueError, "od roku 2025"):
             self.adjusted(self.steps(told("2026-03-01", bezDokladu=True), **older))
-        with self.assertRaisesRegex(ValueError, "šlo zvýšit do 2027-01-01"):
-            self.adjusted(self.steps(lost, {**back, "doruceno": "2027-01-02"}, paid=[("2023-12-08", 60500)], **older), year=2027)
+        with self.assertRaisesRegex(ValueError, "šlo zvýšit do 2027-01-04"):
+            self.adjusted(self.steps(lost, {**back, "doruceno": "2027-01-05"}, paid=[("2023-12-08", 60500)], **older), year=2027)
 
     def test_statement(self):
         """Do doruceni dokladu ma radek B.2 interni cislo a den zjisteni, potom cislo dokladu. Zvyseni nese den skutecnosti."""

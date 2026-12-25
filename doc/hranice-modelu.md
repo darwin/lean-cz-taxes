@@ -670,7 +670,8 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   hodnotou pořízeného majetku.
 - Nárok vzniklý od roku 2025 lze uplatnit do konce druhého následujícího roku (§ 73 odst. 3). Připadne-li 31. prosinec
   na víkend, lhůtu neposouváme. Poprvé to nastane u nároků z roku 2026, kde proto `posledniMesic` uvádí listopad 2028.
-  Posun podle § 33 odst. 4 daňového řádu by přidal ještě prosinec.
+  Posun podle § 33 odst. 4 daňového řádu by přidal ještě prosinec. Stejně počítáme zvýšení odpočtu podle dodavatele (§
+  74b odst. 8). Tříletou lhůtu u nároků do konce roku 2024 na pracovní den posouváme.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
