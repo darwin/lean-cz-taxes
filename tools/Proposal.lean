@@ -1,4 +1,5 @@
 import Main
+import RuleChanges
 
 /-! Prepocet s upravenymi ciselnymi pravidly v docasnem prostredi Leanu. Zmeny jsou data. Z vyhlaseneho
 modelu se znovu sestavi pouze vypocetni definice zavisejici na zmenenych ciselnych pravidlech. Prepocitat lze
@@ -74,28 +75,10 @@ partial def rebuild (space n : Name) : StateRefT Replacements TermElabM Name := 
   modify (·.insert n name)
   return name
 
-private def literal (type : Expr) (num : Int) (den : Nat) : TermElabM Expr := do
-  if den == 0 then throwError "Nulovy jmenovatel"
-  if type.isConstOf ``Rat then return toExpr ((num : Rat) / den)
-  if den != 1 then throwError "Necelociselna hodnota celeho pravidla"
-  if type.isConstOf ``Int then return toExpr num
-  if type.isConstOf ``Nat && num ≥ 0 then return toExpr num.toNat
-  throwError "Pravidlo nebere zadanou ciselnou hodnotu"
-
 private def setting (var : String) : IO Json := do
   let some path ← IO.getEnv var | throw (IO.userError s!"chybi {var}")
   let result ← readJsonFile path
   IO.ofExcept result
-
-private def replaceValue (name : Name) (year : Nat) (type : Expr) (num : Int) (den : Nat) : TermElabM Expr := do
-  let .forallE _ domain _ _ := type | return ← literal type num den
-  let some period ← synthInstance? (mkApp (mkConst ``CzLaw.LawPeriod) domain)
-    | throwError "Ciselna funkce nema rok platnosti"
-  withLocalDeclD `p domain fun p => do
-    let original := mkApp (mkConst name) p
-    let proposed ← literal (← inferType original) num den
-    let actual := mkApp3 (mkConst ``CzLaw.LawPeriod.year) domain period p
-    mkLambdaFVars #[p] (← mkAppM ``ite #[← mkEq actual (toExpr year), proposed, original])
 
 elab "proposal_steps%" : term => do
   let config ← setting "CZLAW_PROPOSAL"
@@ -118,7 +101,7 @@ elab "proposal_steps%" : term => do
         let den ← IO.ofExcept (entry.getObjValAs? Nat "jmenovatel")
         -- Krok muze menit hodnotu jineho roku nez ostatni kroky.
         let entryYear := (entry.getObjValAs? Nat "rok").toOption.getD year
-        let value ← replaceValue n entryYear d.type num den
+        let value ← RuleChanges.replaceValue n entryYear d.type num den
         let name := space ++ n
         addAndCompile (.defnDecl { d with name, value, all := [name] }) false
         mapping := mapping.insert n name

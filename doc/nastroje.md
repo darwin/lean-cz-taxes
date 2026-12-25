@@ -268,6 +268,7 @@ zákona č. 90/2026 Sb. [Předpoklady](hranice-modelu.md#rok-bez-vyhlášených-
 ## Další příkazy
 
 - `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků.
+  S volbou `--vety` místo profilů zjistí, [které věty by přestaly platit](aviza.md#které-věty-by-přestaly-platit).
   [Výběr tisku a čtení avíza](aviza.md)
 - `model/.lake/build/bin/berne-model radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním
   zástupcem za měsíc, plátce, rok ztráty a nemovitou věc. Z něj se počítá, které řádky porovnává některý

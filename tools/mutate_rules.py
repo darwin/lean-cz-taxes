@@ -14,7 +14,7 @@ import json
 import os
 import subprocess
 
-from model_cli import ROOT, run_lake
+from model_cli import ROOT, build_changed_model, run_changed_model
 
 ACCEPTED = ROOT / "validation/pokazene-definice.json"
 FIELDS = {"deklarace", "pred", "po", "duvod"}
@@ -40,11 +40,7 @@ def accepted_changes():
 def run_part(modules, declarations, part, parts, samples):
     config = {"moduly": modules, "deklarace": declarations, "cast": part, "casti": parts, "vzorku": samples}
     env = dict(os.environ, CZLAW_MUTANTS=json.dumps(config))
-    result = run_lake("env", "lean", ROOT / "tools/Mutants.lean", env=env, capture_output=True, text=True, encoding="utf-8")
-    if result.returncode:
-        reason = "\n".join(line for line in (result.stderr + result.stdout).splitlines() if not line.startswith("{"))
-        raise ValueError("Lean zkoušku vět nedokončil. " + reason[:2000])
-    return [json.loads(line) for line in result.stdout.splitlines()]
+    return [json.loads(line) for line in run_changed_model("Mutants.lean", env).splitlines()]
 
 
 def state(entry):
@@ -60,7 +56,7 @@ def state(entry):
 def measure(modules, declarations=(), parallel=None, samples=40):
     """Vrati zmeny se stavem a vety, ktere nebylo cim zkouset."""
     parts = max(1, parallel or min(6, os.cpu_count() or 2))
-    run_lake("-q", "build", "RuleChanges", check=True)
+    build_changed_model()
     with ThreadPoolExecutor(max_workers=parts) as pool:
         rows = [row for part in pool.map(lambda i: run_part(modules, list(declarations), i, parts, samples), range(parts)) for row in part]
     untested = [{"veta": r["veta"], "duvod": r["duvod"]} for r in rows if "duvod" in r]

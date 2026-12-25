@@ -31,11 +31,21 @@ def run_proposal(policy, scenarios, *, keep_failed=False):
     env = dict(os.environ, CZLAW_PROPOSAL=str(policy.resolve()), CZLAW_SCENARIOS=str(scenarios.resolve()))
     if keep_failed:
         env["CZLAW_KEEP_FAILED"] = "1"
-    result = run_lake("env", "lean", ROOT / "tools/Proposal.lean", env=env,
-                      capture_output=True, text=True, encoding="utf-8")
+    return json.loads(run_changed_model("Proposal.lean", env))
+
+
+def build_changed_model():
+    """Spolecnou knihovnu nastroju nad zmenenym modelem bezne sestaveni vynechava."""
+    run_lake("-q", "build", "RuleChanges", check=True)
+
+
+def run_changed_model(script, env):
+    """Spusti nastroj nad docasne zmenenym modelem."""
+    result = run_lake("env", "lean", ROOT / "tools" / script, env=env, capture_output=True, text=True, encoding="utf-8")
     if result.returncode:
-        raise ValueError("Lean nedokončil přepočet. " + (result.stderr or result.stdout).strip())
-    return json.loads(result.stdout)
+        reason = "\n".join(line for line in (result.stderr + result.stdout).splitlines() if not line.startswith("{"))
+        raise ValueError(f"Lean výpočet se změněným pravidlem nedokončil. {reason[:2000]}".strip())
+    return result.stdout
 
 
 def cell_value(value):

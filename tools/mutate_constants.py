@@ -18,7 +18,7 @@ import tempfile
 
 from external_cases import (CaseError, annual_input, check_record, command_arguments, compare, compared_values,
                             output_lookup, read_record, record_paths, row_lookup)
-from model_cli import law_quotes, money_json, run_proposal
+from model_cli import build_changed_model, law_quotes, money_json, run_proposal
 import receipt
 
 
@@ -96,6 +96,7 @@ def main():
     if not steps:
         raise ValueError("Výběru neodpovídá žádná číselná deklarace")
     requests, context = case_requests()
+    build_changed_model()
     # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem berne-model.
     batches = [[None] + steps[i:i + args.davka] for i in range(0, len(steps), args.davka)]
     with tempfile.TemporaryDirectory() as folder:

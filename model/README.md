@@ -24,8 +24,9 @@ lake exe berne-model ../examples/varianty.json
 [Main.lean](Main.lean) spouští výpočty příkazu `berne-model`. [ExportQuotes.lean](ExportQuotes.lean) poskytuje
 příkaz `lawQuotes` pro [kontrolu citací](../tools/check_quotes.py). [CheckReferences.lean](CheckReferences.lean)
 v příkazu `lawReferences` rozhoduje, zda mají
-[odkazy mezi ustanoveními](../doc/overeni.md#odkazy-mezi-ustanoveními) svůj cíl. Cíle sestavení najdete
-v [lakefile.toml](lakefile.toml), verzi Leanu v [lean-toolchain](lean-toolchain).
+[odkazy mezi ustanoveními](../doc/overeni.md#odkazy-mezi-ustanoveními) svůj cíl. Knihovna [RuleChanges](RuleChanges.lean)
+slouží jen [nástrojům](../tools/README.md), které zkoušejí model se změněným pravidlem, a běžné sestavení ji vynechává.
+Cíle sestavení najdete v [lakefile.toml](lakefile.toml), verzi Leanu v [lean-toolchain](lean-toolchain).
 
 Celý projekt ověříte z kořene repozitáře příkazem `just check`.
 [Jak přidat pravidlo](../doc/vyvoj.md#jak-přidat-pravidlo) · [Testy](../tests/README.md) ·

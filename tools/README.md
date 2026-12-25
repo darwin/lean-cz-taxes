@@ -37,8 +37,8 @@ Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardn
 | Jak promítnout DPH do ceny a plateb? | [Příkaz `berne dph`](scenario_cli.py) přeloží [pojmenované doklady](scenario_vat.py) z Markdownu nebo [CSV](scenario_csv.py) do seznamů pro [model DPH](../model/CzTax/Vat.lean). Pro `--formy` připojí [srovnání s OSVČ](legal_form.py). |
 | Kolik zaplatím za nemovitosti? | [Příkaz `berne nemovitosti`](scenario_property.py) předá pojmenované nemovitosti [modelu](../model/CzTax/Property.lean). Čtení řádků sdílí s DPH [scenario_ledgers.py](scenario_ledgers.py). |
 | Kdy budu platit a co je zatím odhad? | [Kalendář plateb](payment_calendar.py) pro DPFO i [DPPO](../doc/dppo.md) a [porovnání odhadu s vyhlášeným rokem](estimate.py) |
-| Co by změnil návrh zákona? | [proposals.py](proposals.py) předá upravené hodnoty do dočasného prostředí [Proposal.lean](Proposal.lean). Stejnou cestu používá [mutate_constants.py](mutate_constants.py) ke zkoušce, které změny zachytí vnější případy. |
-| Odmítnou věty chybu ve výpočtu? | [mutate_rules.py](mutate_rules.py) mění pravidla po jednom místě a v [Mutants.lean](Mutants.lean) k nim hledá protipříklady vět. |
+| Co by změnil návrh zákona? | [proposals.py](proposals.py) předá upravené hodnoty do dočasného prostředí [Proposal.lean](Proposal.lean). S volbou `--vety` v [ProposalTheorems.lean](ProposalTheorems.lean) zjistí, které věty by přestaly platit. Stejnou cestu používá [mutate_constants.py](mutate_constants.py) ke zkoušce, které změny zachytí vnější případy. |
+| Odmítnou věty chybu ve výpočtu? | [mutate_rules.py](mutate_rules.py) mění pravidla po jednom místě a v [Mutants.lean](Mutants.lean) k nim hledá protipříklady vět. Změny, vzorky a přehrání důkazů sdílí s návrhy zákona v [RuleChanges.lean](../model/RuleChanges.lean). |
 | Přečte zákon stejně i někdo jiný? | [second_reading.py](second_reading.py) zadá text zákona a případy druhému modelu a jeho odpovědi porovná s pravidly v Leanu. |
 
 ## Odkud pocházejí citace a kontrolní hodnoty

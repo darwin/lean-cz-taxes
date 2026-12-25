@@ -51,3 +51,21 @@ Mění-li se podmínky výpočtu nebo jeho struktura, předejte cestu k místně
 `--model-navrhu <cesta>` společně s `--tisk`. Při zpětném ověření přijímá `--zpetne --model-pred <cesta>` sestavení se
 staršími pravidly. Obě sestavení musí přijímat stejné profily a vracet srovnatelné částky přes `--data`. V tomto režimu
 uvádí výstup dopad společně za uvedená ustanovení.
+
+## Které věty by přestaly platit
+
+Dopad na několik profilů neřekne, co návrh změní obecně. Volba `--vety` proto místo profilů projde
+[věty modelu](overeni.md#věty), které na změněných hodnotách stojí.
+
+```sh
+python3 tools/proposals.py --vety --zpetne --tisk 10/11
+```
+
+- **Neplatí.** Existuje vstup, pro který tvrzení s novou hodnotou neplatí. U příkladů s konkrétními částkami o tom
+  rozhodne výpočet v Leanu, u obecných vět nalezený protipříklad.
+- **Nevíme.** Původní důkaz už neprojde a protipříklad se nenašel. Víc vzorků nastaví volba `--vzorku`.
+- **Platí dál.** Jádro Leanu větu s novou hodnotou znovu dokázalo.
+
+U tisku 11 se zkouší hodnoty před změnou. Neplatí s nimi například částky pásem paušálního režimu za rok 2026,
+růst pojistného s příjmem platí dál. Hodnota, která v modelu nemá uvedený rok, se změní ve všech letech.
+Změnu podmínek nebo postupu výpočtu takto zkoušet nejde.

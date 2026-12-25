@@ -16,13 +16,20 @@ def Gen.pick (fallback : Gen α) (options : List (Gen α)) : Gen α := do
   (options[← Gen.nat 0 (options.length - 1)]?).getD fallback
 def Gen.ap (f : Gen (α → β)) (x : Gen α) : Gen β := do return (← f) (← x)
 
-/-- Nula, mala cisla, hodnoty z definic i se sousedy a nahodne castky ruznych radu. -/
-def Gen.int (pool : List Int) : Gen Int := do
+/-- Soused hranice, nebo hodnota v sirsim okoli. Po zmene sazby se hranice posune i o tisice korun. -/
+def Gen.near (x : Int) : Gen Int := do
+  let spread ← Gen.pick (pure 1) [pure 1, pure 1, pure 1000, pure 20000]
+  return x + (← Gen.nat 0 (2 * spread) : Nat) - spread
+
+/-- Nula, mala cisla, hodnoty z pravidel i se sousedy, okoli cisel z vyroku `near` a nahodne castky ruznych radu. -/
+def Gen.int (pool near : List Int) : Gen Int := do
   match ← Gen.nat 0 11 with
   | 0 | 1 | 2 => return 0
   | 3 | 4 => return (← Gen.nat 0 8 : Nat) - 3
   | 5 | 6 | 7 => return pool[← Gen.nat 0 (pool.length - 1)]?.getD 1 + (← Gen.nat 0 2 : Nat) - 1
-  | 8 => return (← Gen.nat 0 1000 : Nat)
+  | 8 => match near[← Gen.nat 0 (near.length - 1)]? with
+    | some x => Gen.near x
+    | none => return (← Gen.nat 0 1000 : Nat)
   | 9 => return -(← Gen.nat 0 100000 : Nat)
   | 10 => return (← Gen.nat 0 200000 : Nat)
   | _ => return (← Gen.nat 0 10000000 : Nat)
@@ -33,8 +40,8 @@ def Gen.natural (pool : List Nat) : Gen Nat := do
   | 2 | 3 | 4 => return pool[← Gen.nat 0 (pool.length - 1)]?.getD 1 + (← Gen.nat 0 2) - 1
   | 5 | 6 => Gen.nat 0 40
   | _ => Gen.nat 0 400
-def Gen.rat (pool : List Int) : Gen Rat := do
-  let n ← Gen.int pool
+def Gen.rat (pool near : List Int) : Gen Rat := do
+  let n ← Gen.int pool near
   let d ← Gen.nat 1 12
   return if (← Gen.nat 0 2) == 0 then n / (d : Rat) else n
 def Gen.fin (last : Nat) : Gen (Fin (last + 1)) := do return Fin.ofNat (last + 1) (← Gen.nat 0 last)
@@ -77,6 +84,8 @@ def ours (env : Environment) (n : Name) : Bool :=
 structure Context where
   /-- Ciselne konstanty pravidel. U nich se rozhoduje o hranicich. -/
   pool : Expr
+  /-- Castky zapsane ve vyroku zkousene vety a v jeho pomocnych definicich. -/
+  near : Expr := toExpr ([] : List Int)
   /-- Mala cisla zapsana ve vypoctu. -/
   small : Expr
   /-- Seznamy z pravidel podle typu prvku. -/
@@ -85,9 +94,9 @@ structure Context where
 partial def genFor (ctx : Context) (type : Expr) : MetaM Expr := do
   let type ← whnfR type
   let base ← do
-    if type.isConstOf ``Int then return ← mkAppM ``Gen.int #[ctx.pool]
+    if type.isConstOf ``Int then return ← mkAppM ``Gen.int #[ctx.pool, ctx.near]
     if type.isConstOf ``Nat then return ← mkAppM ``Gen.natural #[ctx.small]
-    if type.isConstOf ``Rat then return ← mkAppM ``Gen.rat #[ctx.pool]
+    if type.isConstOf ``Rat then return ← mkAppM ``Gen.rat #[ctx.pool, ctx.near]
     if type.isConstOf ``Std.Time.PlainDate then return mkConst ``Gen.date
     if type.isConstOf ``String then return mkConst ``Gen.text
     if type.isAppOfArity ``Subtype 2 then
@@ -397,11 +406,11 @@ def replaceValue (name : Name) (year : Nat) (type : Expr) (num : Int) (den : Nat
 
 def message (e : Exception) : CoreM String := return (← e.toMessageData.toString).replace "\n" " "
 
-/-- Cisla zapsana ve vypoctu. -/
-def literals (e : Expr) : StateRefT (List Nat) MetaM Unit :=
+/-- Cisla zapsana ve vypoctu, ktera vyhovi podmince. -/
+def literals (wanted : Nat → Bool) (e : Expr) : StateRefT (List Nat) MetaM Unit :=
   e.forEach fun e => do
     if let .lit (.natVal n) := e then
-      if n > 1 && n ≤ 400 && !(← get).contains n then modify (n :: ·)
+      if wanted n && !(← get).contains n then modify (n :: ·)
 
 /-- Ciselna konstanta nebo parametr roku. -/
 def constant (type : Expr) : MetaM Bool := do
@@ -443,7 +452,7 @@ def context (inside : Name → Bool) : MetaM Context := do
     let .defnInfo d := ci | continue
     unless inside n && CzLaw.lawRule.hasTag env n do continue
     if d.type.isAppOfArity ``List 1 then lists := (d.type.appArg!, n) :: lists
-    small := (← (literals d.value).run small).2
+    small := (← (literals (fun n => 1 < n && n ≤ 400) d.value).run small).2
     if d.type.isConstOf ``Int then amounts := mkConst n :: amounts
   return { pool := ← mkListLit (mkConst ``Int) amounts, small := toExpr small, lists }
 
@@ -451,6 +460,14 @@ def context (inside : Name → Bool) : MetaM Context := do
 unsafe def prepare (ctx : Context) (samples : Nat) (t : Theorem) : MetaM (Theorem × Nat) := do
   let start ← IO.monoMsNow
   let mut count := 0
+  let env ← getEnv
+  let amounts := literals (400 < ·)
+  let mut near := (← (amounts t.type).run []).2
+  for n in t.reach.toList do
+    -- Hodnoty pravidel uz obsahuje `pool`.
+    if CzLaw.lawRule.hasTag env n then continue
+    if let some (.defnInfo d) := env.find? n then near := (← (amounts d.value).run near).2
+  let ctx := { ctx with near := toExpr (near.map Int.ofNat) }
   let test ← try
       let e ← checker ctx t.type
       let (used, bad) ← evalSearch (`Puvodni ++ t.name) (e samples)

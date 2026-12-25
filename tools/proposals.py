@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Prepocita lokalni profily pro zvolenou verzi snemovniho tisku a vypise jen penezni dopady."""
+"""Prepocita lokalni profily pro zvolenou verzi snemovniho tisku a vypise jen penezni dopady.
+S volbou --vety misto toho zjisti, ktere vety modelu by se zmenenymi hodnotami neplatily."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 from fractions import Fraction
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,9 +17,11 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from check_quotes import provision
-from model_cli import ROOT, law_quotes, run_model, run_proposal
+from model_cli import ROOT, build_changed_model, law_quotes, run_changed_model, run_model, run_proposal
 
 LAWS = ("586/1992", "589/1992", "592/1992", "155/1995")
+# Pocet vzorku pro hledani protiprikladu k jedne vete.
+SAMPLES = 800
 CLOSED = {"Vyhlášeno", "Vzat zpět", "Zamítnuto", "Vráceno předkladateli"}
 
 
@@ -88,7 +93,31 @@ def hypothetical(config, profiles):
     with tempfile.TemporaryDirectory() as folder:
         policy = Path(folder) / "parametry.json"
         policy.write_text(json.dumps(config), encoding="utf-8")
+        build_changed_model()
         return run_proposal(policy, profiles)
+
+
+def theorems(year, changes, samples=SAMPLES, parallel=None):
+    """Vety, jejichz vyrok na zmenenych hodnotach stoji, se stavem plati, neplati nebo nevime."""
+    parts = parallel or min(6, os.cpu_count() or 1)
+    config = {"rok": year, "zmeny": changes, "vzorku": samples, "casti": parts}
+    run = lambda part: run_changed_model("ProposalTheorems.lean", dict(os.environ, CZLAW_PROPOSAL=json.dumps(dict(config, cast=part))))
+    build_changed_model()
+    with ThreadPoolExecutor(parts) as pool:
+        rows = [json.loads(line) for output in pool.map(run, range(parts)) for line in output.splitlines()]
+    return sorted(rows, key=lambda row: row["veta"])
+
+
+def show_theorems(bill, rows):
+    print(f"Tisk {bill_id(bill)}, {bill['verze']}, rok {bill['rok']}")
+    print("Věty zkoušíme s hodnotami před změnou." if bill["stav"] == "zpetne" else "Věty zkoušíme s navrženými hodnotami.")
+    for state, title in (("neplati", "Neplatí"), ("nevime", "Nevíme, důkaz neprošel a protipříklad se nenašel")):
+        found = [row for row in rows if row["stav"] == state]
+        if found:
+            print(f"\n{title}: {len(found)}")
+        for row in found:
+            print(f"- {row['veta']}" + (" (vzorky k ní neumíme sestavit)" if row["duvod"] else "") + "".join(f"\n  {line.strip()}" for line in row["popis"].splitlines()))
+    print(f"\nPlatí dál: {sum(row['stav'] == 'plati' for row in rows)} z {len(rows)} vět, které na těchto hodnotách stojí.")
 
 
 def monetary(profile):
@@ -138,7 +167,9 @@ def impacts(bill, profiles, states, reference, structural):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profily", type=Path)
+    parser.add_argument("profily", type=Path, nargs="?")
+    parser.add_argument("--vety", action="store_true", help="místo dopadu na profily vypíše věty modelu, které by po změně neplatily")
+    parser.add_argument("--vzorku", type=int, default=SAMPLES, help="počet vzorků pro jednu větu při --vety, výchozí %(default)s")
     parser.add_argument("--navrhy", type=Path, default=ROOT / "examples/navrhy", help="místní popis nebo adresář verzí předloh")
     parser.add_argument("--tisk", help="volební období/číslo tisku")
     parser.add_argument("--verze", help="vybraná verze nebo pozměňovací návrh v místním popisu")
@@ -150,13 +181,16 @@ def main():
     parser.add_argument("--model-navrhu", type=Path, help="lokálně sestavené berne-model s novou logikou pro jednu předlohu")
     parser.add_argument("--model-pred", type=Path, help="dřívější lokálně sestavené berne-model při zpětném porovnání")
     args = parser.parse_args()
+    if args.vety == bool(args.profily):
+        parser.error("zadejte profily, nebo volbu --vety")
+    if args.vety and (args.model_navrhu or args.model_pred):
+        parser.error("věty lze zkoušet jen u číselných změn")
     if args.model_navrhu and args.model_pred:
         parser.error("zvolte právě jednu alternativní stranu srovnání")
     structural = bool(args.model_navrhu or args.model_pred)
     if structural and (not args.tisk or bool(args.model_pred) != args.zpetne):
         parser.error("zadejte --tisk a model odpovídající směru porovnání")
-    data = read(args.profily)
-    assessed = run_model(data)
+    assessed = None if args.vety else run_model(read(args.profily))
     paths = sorted(args.navrhy.glob("*.json")) if args.navrhy.is_dir() else [args.navrhy]
     bills = [read(path) for path in paths]
     versions = [(bill_id(b), b["verze"], b["rok"]) for b in bills]
@@ -186,7 +220,7 @@ def main():
                 continue
             matched.append(b)
         bills = matched
-    bills = [b for b in bills if b["stav"] == ("zpetne" if args.zpetne else "navrh") and b["rok"] == assessed["rok"]]
+    bills = [b for b in bills if b["stav"] == ("zpetne" if args.zpetne else "navrh") and (args.vety or b["rok"] == assessed["rok"])]
     if structural and len(bills) > 1:
         parser.error("alternativní model vyžaduje jedinou verzi, doplňte --verze")
     legal = None
@@ -195,6 +229,12 @@ def main():
             raise ValueError("Předloha musí uvádět zdroj, verzi a změněná ustanovení")
         if not all(c["zakon"] in LAWS and c["ustanoveni"] and c["text"] for c in bill["zmeny"]):
             raise ValueError("Chybí podporovaný zákon, ustanovení nebo navržené znění")
+        if args.vety:
+            legal = legal or law_quotes()
+            config = numeric_steps(bill, legal)
+            # Krajni krok obsahuje vsechny hodnoty, kterymi se predloha lisi od vyhlaseneho modelu.
+            show_theorems(bill, theorems(bill["rok"], config["kroky"][0 if args.zpetne else -1], args.vzorku))
+            continue
         profiles = assessed["varianty"]
         if structural:
             alternative = model_profiles(args.model_pred or args.model_navrhu, args.profily, bill["rok"])
