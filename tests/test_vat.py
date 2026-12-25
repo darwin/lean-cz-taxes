@@ -378,6 +378,9 @@ class VatTests(unittest.TestCase):
         self.assertEqual(n["posledniCtvrtleti"]["do"], "2027-09-30")
         old = payer(nakupy=[purchase(datum="2024-02-27", puvodneCtvrtletne=False)])["nakupy"][0]
         self.assertEqual(old["lhuta"], "2027-03-01")
+        # 31. 12. 2028 je nedele. Konec roku na rozdil od trilete lhuty neposouvame.
+        later = payer(nakupy=[purchase(datum="2026-03-10", doruceno="2026-03-10")])["nakupy"][0]
+        self.assertEqual((later["lhuta"], later["posledniMesic"]["do"]), ("2028-12-31", "2028-11-30"))
         pending = purchase()
         del pending["doruceno"]
         self.assertEqual(payer(nakupy=[pending])["nakupy"][0]["stav"], "chybiDoklad")

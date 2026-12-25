@@ -654,6 +654,9 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Nabídka přiznání pokrývá
   řádky 1 až 8, 10 až 13, 20 až 22, 25, 26, 33, 34, 40, 41, 43 až 46, 50 až 53, 60 a 62 až 65. Nezahrnuje řádek 47 s
   hodnotou pořízeného majetku.
+- Nárok vzniklý od roku 2025 lze uplatnit do konce druhého následujícího roku (§ 73 odst. 3). Připadne-li 31. prosinec
+  na víkend, lhůtu neposouváme. Poprvé to nastane u nároků z roku 2026, kde proto `posledniMesic` uvádí listopad 2028.
+  Posun podle § 33 odst. 4 daňového řádu by přidal ještě prosinec.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
