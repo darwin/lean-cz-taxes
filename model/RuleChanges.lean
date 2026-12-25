@@ -315,6 +315,19 @@ structure Change where
   after : String
   value : Expr
 
+/-- Poradi argumentu konstruktoru, ktere jen opakuji vychozi hodnotu pole. Zapis pravidla je neuvadi. -/
+def unwritten (f : Expr) (args : Array Expr) : MetaM (List Nat) := do
+  let .const ctor us := f | return []
+  let env ← getEnv
+  let some (.ctorInfo info) := env.find? ctor | return []
+  let some type := getStructureInfo? env info.induct | return []
+  unless args.size == info.numParams + info.numFields do return []
+  let value (field : Name) := (type.fieldNames.idxOf? field).bind fun i => args[info.numParams + i]?
+  type.fieldNames.toList.zipIdx.filterMapM fun (field, i) => do
+    let some fn := getEffectiveDefaultFnForField? env info.induct field | return none
+    let some (_, default) ← instantiateStructDefaultValueFn? fn (some us) (args.extract 0 info.numParams) (return value ·) | return none
+    return if value field == some default then some (info.numParams + i) else none
+
 /-- Vsechny zmeny jednoho mista ve vypoctu. Typy, dukazy a instance zustavaji, rozhodnutelnost podminky se odvodi znovu. -/
 partial def changes (e : Expr) : MetaM (List Change) := do
   let text (e : Expr) : MetaM String := do
@@ -337,8 +350,10 @@ partial def changes (e : Expr) : MetaM (List Change) := do
       let infos := (← getFunInfoNArgs f args.size).paramInfo
       let decidable := f.isConstOf ``ite || f.isConstOf ``dite || f.isConstOf ``Decidable.decide
       let at_ := if f.isConstOf ``Decidable.decide then 0 else 1
+      let default ← unwritten f args
       let mut out := []
       for i in [0:args.size] do
+        if default.contains i then continue
         let condition := decidable && i == at_
         let some a := args[i]? | continue
         unless condition || (infos[i]?.map (·.isExplicit)).getD true do continue

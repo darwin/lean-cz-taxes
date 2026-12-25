@@ -40,6 +40,13 @@ class MutateRulesTests(unittest.TestCase):
         self.assertGreater(len(changes), 10)
         self.assertEqual({c["stav"] for c in changes}, {"odmitnuta"})
 
+    def test_unwritten_defaults(self):
+        """Mzda ve firme predava prazdne osobni udaje a pocet mesicu bez kroku. Vychozi hodnoty poli se nemeni."""
+        changes, _ = tool.measure(["CzLaw.Zdp.Dppo"], ["payroll"], parallel=1)
+        self.assertGreater(len(changes), 5)
+        self.assertEqual([c["po"] for c in changes if c["pred"] in ("{ }", "[:months]")], [])
+        self.assertEqual({c["stav"] for c in changes}, {"odmitnuta"})
+
     def test_statement_forms(self):
         """Vychozi hodnota argumentu, castka omezena az uvnitr zaveru, prvek seznamu, typovy parametr a rozbor pripadu."""
         changes, untested = tool.measure(

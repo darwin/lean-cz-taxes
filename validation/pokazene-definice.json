@@ -138,18 +138,6 @@
         "duvod": "Plnění téhož dne mají stejné datum, takže na jejich pořadí den překročení nezávisí."
       },
       {
-        "deklarace": "CzLaw.Dph.Registrace.crossings",
-        "pred": "{ }",
-        "po": "{ rolling := 1 }",
-        "duvod": "Obrat za dvanáct měsíců se na konci vždy vypočte znovu."
-      },
-      {
-        "deklarace": "CzLaw.Dph.Registrace.crossings",
-        "pred": "{ turnover := turnover, rollingLiability := first r.rollingLiability liable,   lowerCrossing := first r.lowerCrossing over,   upperCrossing :=     first r.upperCrossing (decide (year > 2024) && decide (↑CzLaw.Dph.Registrace.immediateLimit < turnover)) }",
-        "po": "{ turnover := turnover, rolling := 1, rollingLiability := first r.rollingLiability liable,   lowerCrossing := first r.lowerCrossing over,   upperCrossing :=     first r.upperCrossing (decide (year > 2024) && decide (↑CzLaw.Dph.Registrace.immediateLimit < turnover)) }",
-        "duvod": "Obrat za dvanáct měsíců se na konci vždy vypočte znovu."
-      },
-      {
         "deklarace": "CzLaw.Dph.Tuzemsko.latestPeriod",
         "pred": "-1",
         "po": "-2",
@@ -270,24 +258,6 @@
         "pred": "t.finish.addDays 1",
         "po": "t.finish.addDays 2",
         "duvod": "Období končí posledním dnem měsíce, takže den po něm i další den leží ve stejném měsíci. Den v měsíci splatnost záloh neurčuje."
-      },
-      {
-        "deklarace": "CzLaw.Zdp.Dppo.payroll",
-        "pred": "[:months]",
-        "po": "[:months:2]",
-        "duvod": "Krok cyklu v zápisu nese důkaz, že je kladný. Změněný krok s původním důkazem Lean odmítne sestavit."
-      },
-      {
-        "deklarace": "CzLaw.Zdp.Dppo.payroll",
-        "pred": "[:months]",
-        "po": "[:months:0]",
-        "duvod": "Krok cyklu v zápisu nese důkaz, že je kladný. Změněný krok s původním důkazem Lean odmítne sestavit."
-      },
-      {
-        "deklarace": "CzLaw.Zdp.Dppo.payroll",
-        "pred": "{ }",
-        "po": "{ spouseIncome := 1 }",
-        "duvod": "Příjem manžela mění jen roční slevu. Měsíční záloha, kterou mzda firmy počítá, na něm nezávisí."
       },
       {
         "deklarace": "CzLaw.Zdp.Dppo.withholdingDay",

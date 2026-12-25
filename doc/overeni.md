@@ -569,7 +569,7 @@ python3 -BEs tools/mutate_rules.py CzLaw.Zdp.Odpisy
 V každém pravidle tématu změní po jednom místě ostrost porovnání, větev podmínky, minimum a maximum, plus a minus, směr
 zaokrouhlení, číslo o jedničku, ořez záporné hodnoty nebo celý výsledek. Ke každé změně pak hledá na vzorcích
 protipříklad k větám, jejichž výrok na pravidle stojí. Změny vznikají jen v paměti Leanu. Samotné číselné konstanty
-nástroj vynechává, jejich hodnotu ověří kontrola citací.
+nástroj vynechává, jejich hodnotu ověří kontrola citací. Nemění ani výchozí hodnotu pole, které pravidlo neuvádí.
 
 - **Odmítla věta.** Existuje vstup, pro který s pokaženým pravidlem neplatí. S takovou chybou by se model nesestavil.
 - **Projde všemi větami.** Původní důkazy platí i s pokaženým pravidlem, nebo o něm žádná věta nemluví.
