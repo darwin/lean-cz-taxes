@@ -302,7 +302,9 @@ def buildingSheet (u : Use) (area : Rat) (storeys : Nat) (town : Rat) (protected
 /-- § 11a odst. 2: kladny rozdil sazby pro podnikani a sazby jednotky. -/
 def unitBusinessRate (u : Use) (town : Rat) : Rat := max 0 (businessRate - finalRate u 0 town false)
 
-/-- § 10 odst. 3, § 11a odst. 2 a § 11d: list k jednotkam. -/
+/-- § 10 odst. 3, § 11a odst. 2 a § 11d: list k jednotkam.
+-- MODEL: [property.unitBusiness] zvyseni za cast k podnikani pocitame podle pokynu k radku 318 jen u bytu, garaze
+-- a ostatni jednotky. Zakon jednotku pro zemedelskou prvovyrobu vyslovne nevylucuje. -/
 def unitSheet (u : Use) (area : Rat) (sharedLand : Bool) (town business ratio : Rat) (t : Terms) : Sheet :=
   let rate := finalRate u 0 town false
   let base := (area * unitFactor sharedLand).ceil

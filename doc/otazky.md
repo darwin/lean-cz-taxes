@@ -41,6 +41,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [28. Platba po snížení z obou důvodů](#28-platba-po-snížení-odpočtu-z-obou-důvodů--74b) | Otevřeno | Model platbou obnoví nejdřív odpočet vrácený kvůli lhůtě. Jiné čtení by část zvýšení odložilo do doručení opravného dokladu. |
 | [29. Záloha na zboží do EU](#29-záloha-na-zboží-prodané-do-jiného-státu-eu--24a) | Otevřeno | Model zálohu nepřizná a celý prodej zařadí do čtvrtletí dodání. Jiné čtení by část daně přesunulo do dřívějšího přiznání OSS. |
 | [30. Den srážky o víkendu](#30-den-srážky-z-podílu-o-víkendu--38d) | Otevřeno | Model den srážky neposouvá a odvod čeká o měsíc dřív. Výše daně se nemění. |
+| [31. Podnikání v zemědělské jednotce](#31-jiné-podnikání-v-části-zemědělské-jednotky--11a) | Otevřeno | Model podle pokynů daň nezvyšuje. Podle zákona by mohla být vyšší o 14,50 Kč za 1 m² upravené plochy. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -656,3 +657,15 @@ tedy i o něm.
 Model používá první čtení, které dává dřívější termín. Po rozhodnutí v listopadu 2025 vychází srážka na sobotu
 28. února 2026 a odvod do konce března. Podle druhého čtení by se srazilo až 2. března a odvedlo do konce dubna.
 Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Zdroj k posunu jsme nenašli.
+
+## 31. Jiné podnikání v části zemědělské jednotky (§ 11a)
+
+Jednotka slouží převážně zemědělské prvovýrobě a menší část je prodejna. Zvyšuje prodejna daň?
+
+1. Nezvyšuje. [Pokyny k přiznání na rok 2026, str. 13](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2026.pdf#page=13), vyplňují plochu k podnikání (řádek 318) jen u bytu, garáže a
+   ostatní jednotky.
+2. Zvyšuje. [§ 11a odst. 2](../sources/esbirka/sb-1992-338/2027-01-01.md#-11a) mluví o každé zdanitelné jednotce a vylučuje jen prostor, který sám slouží
+   zemědělské prvovýrobě. Zvýšením je rozdíl sazby pro podnikání a sazby jednotky.
+
+Model používá první čtení a plochu k podnikání u takové jednotky nepřijme. Rozdíl našlo
+[měření síly vět](overeni.md#které-chyby-odmítnou-věty). Výklad, který by pokyny odůvodnil, jsme nenašli.

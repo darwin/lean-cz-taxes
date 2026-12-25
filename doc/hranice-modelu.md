@@ -949,6 +949,9 @@ nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
   aritmeticky, jak uvádějí pokyny k přiznání.
 - **property.landRelief** · Základ osvobozené části půdy a lesa zaokrouhlujeme na celé koruny nahoru jako EPO. Zákon ho
   neupravuje.
+- **property.unitBusiness** · Zvýšení daně za část jednotky užívanou k podnikání počítáme jen u bytu, garáže a ostatní
+  jednotky. U jednotky pro zemědělskou prvovýrobu tuto plochu nepřijmeme
+  ([otázka 31](otazky.md#31-jiné-podnikání-v-části-zemědělské-jednotky--11a)).
 - **property.landZone**, **property.buildingZone** · Osvobození ve zvýhodněných průmyslových zónách (§ 4 odst. 1 písm.
   x, § 9 odst. 1 písm. w, § 12d) a při mimořádné události (§ 17a) nepočítáme.
 - **property.instalments** · Zákon mluví o dvou stejných splátkách. Lichou daň dělíme na celé koruny a první splátka je
