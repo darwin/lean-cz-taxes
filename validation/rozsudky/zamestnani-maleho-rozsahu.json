@@ -1,0 +1,113 @@
+{
+  "zdroj": {
+    "druh": "rozsudek",
+    "nazev": "Rozsudky správních soudů, zaměstnání malého rozsahu",
+    "url": "https://vyhledavac.nssoud.cz/"
+  },
+  "radky": {
+    "prijem": {"nazev": "Zúčtovaný příjem"},
+    "rozhodny": {"nazev": "Rozhodný příjem", "model": "mzdy: rozhodny prijem DPC"},
+    "zaklad": {"nazev": "Vyměřovací základ sociálního pojistného", "model": "mzdy: socialni zaklady"}
+  },
+  "priklady": [
+    {
+      "nazev": "Květen 2021 nad rozhodným příjmem",
+      "popis": "Zúčtovaný příjem dosáhl rozhodného příjmu a zakládá účast na pojištění bez ohledu na den výplaty. Druh vztahu rozhodnutí neuvádí, zvolili jsme dohodu o pracovní činnosti bez sjednané odměny.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/786534",
+      "rozhodnuti": {
+        "cj": "34 Ad 35/2025-16",
+        "den": "2026-07-23",
+        "bod": "16, 17, 20 a 22",
+        "opora": "potvrdil",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2021,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "varianta": {
+        "prace": {
+          "osoba": 1,
+          "vztahy": [
+            {
+              "platce": 1,
+              "vztah": 1,
+              "mesic": 5,
+              "druh": "dpc",
+              "sjednano": null,
+              "prohlaseni": false,
+              "castka": 4760
+            }
+          ]
+        }
+      },
+      "zadano": {"prijem": 4760},
+      "hodnoty": {"prijem": 4760, "rozhodny": 3500, "zaklad": 4760}
+    },
+    {
+      "nazev": "Červen 2021 nad rozhodným příjmem",
+      "popis": "Zúčtovaný příjem dosáhl rozhodného příjmu a zakládá účast na pojištění. Druh vztahu rozhodnutí neuvádí, zvolili jsme dohodu o pracovní činnosti bez sjednané odměny.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/786534",
+      "rozhodnuti": {
+        "cj": "34 Ad 35/2025-16",
+        "den": "2026-07-23",
+        "bod": "16, 17, 20 a 22",
+        "opora": "potvrdil",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2021,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "varianta": {
+        "prace": {
+          "osoba": 1,
+          "vztahy": [
+            {
+              "platce": 1,
+              "vztah": 1,
+              "mesic": 6,
+              "druh": "dpc",
+              "sjednano": null,
+              "prohlaseni": false,
+              "castka": 21020
+            }
+          ]
+        }
+      },
+      "zadano": {"prijem": 21020},
+      "hodnoty": {"prijem": 21020, "rozhodny": 3500, "zaklad": 21020}
+    },
+    {
+      "nazev": "Únor 2021 pod rozhodným příjmem",
+      "popis": "Příjem nedosáhl rozhodného příjmu, do vyměřovacího základu proto nepatří. Druh vztahu rozhodnutí neuvádí, zvolili jsme dohodu o pracovní činnosti bez sjednané odměny.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/737080",
+      "rozhodnuti": {
+        "cj": "22 Ad 8/2022-52",
+        "den": "2024-09-26",
+        "bod": "7",
+        "opora": "nesporne",
+        "dalsiPostup": "Druhý rozsudek v téže věci. První zrušil NSS (10 Ads 304/2023) kvůli prominutí pojistného. Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2021,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "varianta": {
+        "prace": {
+          "osoba": 1,
+          "vztahy": [
+            {
+              "platce": 1,
+              "vztah": 1,
+              "mesic": 2,
+              "druh": "dpc",
+              "sjednano": null,
+              "prohlaseni": false,
+              "castka": 3000
+            }
+          ]
+        }
+      },
+      "zadano": {"prijem": 3000},
+      "hodnoty": {"prijem": 3000, "zaklad": 0}
+    }
+  ]
+}

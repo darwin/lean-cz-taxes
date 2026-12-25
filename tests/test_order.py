@@ -28,6 +28,7 @@ ORDERED = {
     "ztraty": "Pořadí odečtu starších ztrát volí firma.",
     "zpet": "Pořadí zpětného uplatnění ztráty volí firma.",
     "opravy": "Opravy se zapisují podle dne, jiné pořadí model odmítne.",
+    "varianty[].ostatni.nemovitosti": "Řádky tabulky číslují prodeje podle pořadí, daň se nemění.",
     "prodeje": "U prodejů do EU z téhož dne rozhoduje pořadí, který z nich překročil limit 10 000 EUR.",
 }
 # Klice, ktere si voli uzivatel: subjekty planu a zamestnanci firmy.

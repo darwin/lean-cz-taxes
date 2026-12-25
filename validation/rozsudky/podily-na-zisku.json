@@ -1,0 +1,163 @@
+{
+  "zdroj": {
+    "druh": "rozsudek",
+    "nazev": "Rozsudky Nejvyššího správního soudu, podíly na zisku mezi firmami",
+    "url": "https://vyhledavac.nssoud.cz/"
+  },
+  "prikaz": "propojene",
+  "radky": {
+    "podil": {"nazev": "Vyplacený podíl na zisku"},
+    "danPlatce": {"nazev": "Daň stanovená plátci", "model": "prevody[0].danPlatce"},
+    "rezie": {"nazev": "Neuznané režijní náklady", "model": "firmy.matka.souvisejici"},
+    "dan": {"nazev": "Daň matky", "model": "firmy.matka.dan"}
+  },
+  "priklady": [
+    {
+      "nazev": "Nesražená daň z podílu 4 847 000 Kč",
+      "popis": "Soud odepřel osvobození pro zneužití práva. Model tento důvod nezná, zadáváme proto nesplněnou dobu držby bez dodatečné srážky. Daň se počítá stejně, vyplacená částka tvoří 85 % základu. Dny a plný podíl jsou zvolené.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/714622",
+      "rozhodnuti": {
+        "cj": "2 Afs 82/2022-53",
+        "den": "2023-09-06",
+        "bod": "1 a 2",
+        "opora": "nesporne",
+        "dalsiPostup": "Kasační stížnost zamítnuta. Výsledek ústavní stížnosti I. ÚS 2963/23 neověřen."
+      },
+      "obdobi": 2013,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Sazbu 15 % uvádí samo rozhodnutí. Tehdejší znění § 38s jsme nečetli, postup výpočtu dokládá výsledek na korunu.",
+      "vstup": {
+        "druh": "propojeny",
+        "rok": 2020,
+        "subjekty": {"matka": {"druh": "firma", "nazev": "Matka"}, "dcera": {"druh": "firma", "nazev": "Dcera"}},
+        "varianty": [
+          {
+            "nazev": "Odepřené osvobození",
+            "udaje": {
+              "matka": {"starsiZisk": 0, "vyplataZisku": 0},
+              "dcera": {
+                "starsiZisk": 4847000,
+                "vyplataZisku": 4847000,
+                "rozhodnutoDne": "2020-06-01",
+                "vyplacenoDne": "2020-06-01",
+                "ucast": {
+                  "matka": {
+                    "podilNaZisku": 100,
+                    "podilNaKapitalu": 100,
+                    "drzbaOd": "2020-01-01",
+                    "podminkyOsvobozeni": true,
+                    "uplatnitPredem": true,
+                    "drzbaSplnena": false,
+                    "dodatecneSrazeno": false
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "zadano": {"podil": 4847000},
+      "hodnoty": {"podil": 4847000, "danPlatce": 855352}
+    },
+    {
+      "nazev": "Nesražená daň z podílu 207 589 440 Kč",
+      "popis": "Soud odepřel osvobození pro zneužití práva. Model tento důvod nezná, zadáváme proto nesplněnou dobu držby bez dodatečné srážky. Daň se počítá stejně, vyplacená částka tvoří 85 % základu. Dny a plný podíl jsou zvolené. Rozhodnutí uvádí celkovou výši podílů, zadáváme je jako jednu výplatu.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/6-afs-376-2018-46",
+      "rozhodnuti": {
+        "cj": "6 Afs 376/2018-46",
+        "den": "2019-11-14",
+        "bod": "2 a 47",
+        "opora": "nesporne",
+        "dalsiPostup": "Kasační stížnost zamítnuta."
+      },
+      "obdobi": 2010,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Sazbu 15 % uvádí samo rozhodnutí. Tehdejší znění § 38s jsme nečetli, postup výpočtu dokládá výsledek na korunu.",
+      "vstup": {
+        "druh": "propojeny",
+        "rok": 2020,
+        "subjekty": {"matka": {"druh": "firma", "nazev": "Matka"}, "dcera": {"druh": "firma", "nazev": "Dcera"}},
+        "varianty": [
+          {
+            "nazev": "Odepřené osvobození",
+            "udaje": {
+              "matka": {"starsiZisk": 0, "vyplataZisku": 0},
+              "dcera": {
+                "starsiZisk": 207589440,
+                "vyplataZisku": 207589440,
+                "rozhodnutoDne": "2020-06-01",
+                "vyplacenoDne": "2020-06-01",
+                "ucast": {
+                  "matka": {
+                    "podilNaZisku": 100,
+                    "podilNaKapitalu": 100,
+                    "drzbaOd": "2020-01-01",
+                    "podminkyOsvobozeni": true,
+                    "uplatnitPredem": true,
+                    "drzbaSplnena": false,
+                    "dodatecneSrazeno": false
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "zadano": {"podil": 207589440},
+      "hodnoty": {"podil": 207589440, "danPlatce": 36633430}
+    },
+    {
+      "nazev": "Paušální režie matky",
+      "popis": "Matka nižší režii neprokázala, neuzná se jí proto 5 % podílu. Podíl 3 200 000 Kč je dopočtený z režie 160 000 Kč. Nezávisle se tak ověřuje jen daň. Ostatní výsledek matky je nulový.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/3-afs-170-2019-27",
+      "rozhodnuti": {
+        "cj": "3 Afs 170/2019-27",
+        "den": "2021-01-11",
+        "bod": "1 a 3",
+        "opora": "potvrdil",
+        "dalsiPostup": "Kasační stížnost zamítnuta."
+      },
+      "obdobi": 2012,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Rok 2020 má stejných 5 % i sazbu daně, která plyne z částek v rozhodnutí (19 %).",
+      "vstup": {
+        "druh": "propojeny",
+        "rok": 2020,
+        "subjekty": {"matka": {"druh": "firma", "nazev": "Matka"}, "dcera": {"druh": "firma", "nazev": "Dcera"}},
+        "varianty": [
+          {
+            "nazev": "Paušální režie",
+            "udaje": {
+              "matka": {
+                "starsiZisk": 0,
+                "vyplataZisku": 0,
+                "vysledekPredMzdou": 3200000,
+                "vynosyZahrnuty": true,
+                "primeNaklady": 0
+              },
+              "dcera": {
+                "starsiZisk": 3200000,
+                "vyplataZisku": 3200000,
+                "rozhodnutoDne": "2020-06-01",
+                "vyplacenoDne": "2020-06-01",
+                "ucast": {
+                  "matka": {
+                    "podilNaZisku": 100,
+                    "podilNaKapitalu": 100,
+                    "drzbaOd": "2018-01-01",
+                    "podminkyOsvobozeni": true
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "zadano": {"rezie": 160000},
+      "hodnoty": {"rezie": 160000, "dan": 30400}
+    }
+  ]
+}

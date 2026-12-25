@@ -2,11 +2,11 @@
 """Porovna vnejsi pripady s modelem a vypise, ktera pravidla a radky tabulky nektery pripad hlida.
 
 Vnejsi pripad je synteticky vstup s hodnotami, ktere ukazal zdroj mimo tento repozitar: formular uradu,
-uredni priklad, zkouska, vyukovy priklad nebo nezavisly model. Zaznamy lezi v validation/formulare/
-a validation/priklady/ a maji spolecny format popsany v doc/overeni.md.
+uredni priklad, zkouska, vyukovy priklad, nezavisly model nebo soudni rozhodnuti. Zaznamy lezi ve slozkach
+validation/formulare/, validation/priklady/ a validation/rozsudky/ a maji spolecny format popsany v doc/overeni.md.
 """
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal
 from fractions import Fraction
@@ -26,12 +26,15 @@ DOC_START, DOC_END = "<!-- vnejsi-pripady:zacatek -->", "<!-- vnejsi-pripady:kon
 # Druh zdroje a adresar, ve kterem jeho zaznamy lezi.
 KINDS = {"formular": ("formulář", "formulare"), "uredni-priklad": ("úřední příklad", "priklady"),
          "zkouska": ("zkouška", "priklady"), "vyuka": ("výuka", "priklady"),
-         "nezavisly-model": ("nezávislý model", "priklady")}
+         "nezavisly-model": ("nezávislý model", "priklady"), "rozsudek": ("soudní rozhodnutí", "rozsudky")}
+# Cim je vysledek v rozhodnuti podlozeny. Prevzata nesporna castka rika min nez castka, kterou soud sam dovodil.
+SUPPORT = {"dovodil": "sám dovodil", "potvrdil": "potvrdil proti námitce", "nesporne": "převzal bez sporu"}
+RULING_KEYS = {"cj", "den", "bod", "opora", "dalsiPostup"}
 COMMANDS = ("dpfo", "propojene", "sro", "dph", "nemovitosti", "terminy", "prehled", "pausalni-zaloha")
 RECORD_KEYS = {"zdroj", "prikaz", "radky", "priklady", "mimoModel"}
 SOURCE_KEYS = {"druh", "nazev", "url", "struktura", "popisStruktury"}
 CASE_KEYS = {"nazev", "popis", "url", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "odhad",
-             "vstup", "zadano", "hodnoty", "odchylky", "korekce", "duvodKorekci", "overujeKorekce"}
+             "vstup", "zadano", "hodnoty", "odchylky", "korekce", "duvodKorekci", "overujeKorekce", "rozhodnuti"}
 
 FLAT, HEALTH, PENSION = receipt.FLAT, receipt.HEALTH, receipt.PENSION
 DEADLINES = "CzLaw.DanovyRad.Deadlines."
@@ -100,7 +103,7 @@ def read_record(path):
 
 
 def record_paths():
-    return sorted(path for directory in ("formulare", "priklady") for path in (VALIDATION / directory).glob("*.json"))
+    return sorted(path for directory in {d for _, d in KINDS.values()} for path in (VALIDATION / directory).glob("*.json"))
 
 
 def check_record(record, directory=None):
@@ -134,10 +137,28 @@ def check_record(record, directory=None):
     return command, selectors
 
 
+def check_ruling(kind, case):
+    """Rozhodnuti soudu ma u kazdeho pripadu znacku, den, odstavec a oporu vysledku. Jine zdroje ho neuvadeji."""
+    require(("rozhodnuti" in case) == (kind == "rozsudek"), "Udaje o rozhodnuti patri prave k soudnimu rozhodnuti.")
+    if kind != "rozsudek":
+        return
+    ruling = case["rozhodnuti"]
+    require(isinstance(ruling, dict) and set(ruling) == RULING_KEYS and all(isinstance(v, str) and v.strip() for v in ruling.values()),
+            "Rozhodnuti potrebuje cj, den, bod, oporu a dalsi postup.")
+    require(re.fullmatch(r"\d+ [A-Z][A-Za-z]* \d+/\d{4}-\d+", ruling["cj"]), "Cislo jednaci ma tvar 1 Afs 37/2023-30.")
+    require(ruling["opora"] in SUPPORT, "Opora vysledku je dovodil, potvrdil nebo nesporne.")
+    require(isinstance(case.get("url"), str) and case["url"].strip(), "Rozhodnuti potrebuje vlastni adresu.")
+    try:
+        date.fromisoformat(ruling["den"])
+    except ValueError:
+        raise CaseError("Den rozhodnuti musi byt datum ve tvaru RRRR-MM-DD.") from None
+
+
 def check_case(record, command, selectors, case):
     """Udaje o overeni a vnitrni soulad jednoho pripadu. Vrati cisla porovnavanych radku."""
     required = {"nazev", "popis", "obdobi", "overeno", "obdobiModelu", "hodnoty", "varianta" if command == "dpfo" else "vstup"}
     require(required <= set(case) <= CASE_KEYS, "Neznama nebo chybejici pole pripadu.")
+    check_ruling(record["zdroj"]["druh"], case)
     require(command == "dpfo" or not {"varianta", "odhad"} & set(case), "Variantu a odhad prijima jen rocni vypocet.")
     require(command == "dpfo" or not {"korekce", "duvodKorekci", "overujeKorekce"} & set(case),
             "Korekce prijima jen rocni vypocet.")
@@ -574,7 +595,8 @@ def collect(paths=None):
             errors.append(f"{name}: {error}")
             continue
         entry = {"soubor": name, "druh": record["zdroj"]["druh"], "nazev": record["zdroj"]["nazev"], "url": record["zdroj"]["url"],
-                 "prikaz": command, "pripady": 0, "hodnoty": 0, "dopocitane": 0, "odchylky": 0, "mimoModel": len(record.get("mimoModel", []))}
+                 "prikaz": command, "pripady": 0, "hodnoty": 0, "dopocitane": 0, "odchylky": 0, "mimoModel": len(record.get("mimoModel", [])),
+                 "opory": [case["rozhodnuti"]["opora"] for case in record["priklady"] if "rozhodnuti" in case]}
         for i, (case, (lookup, declared, changes)) in enumerate(zip(record["priklady"], outcomes)):
             try:
                 compared, deviations = compare(record, command, selectors, case, lookup)
@@ -625,6 +647,9 @@ def summary(sources, touched, rows, rules):
                      f"{sums[3]} odchylek, {sums[4]} mimo model")
         doc.append(f"| {title} | {len(group)} | " + " | ".join(map(str, sums)) + " |")
     doc.append(f"| **celkem** | **{len(sources)}** | " + " | ".join(f"**{total[key]}**" for key in total) + " |")
+    support = Counter(kind for s in sources for kind in s["opory"])
+    if support:
+        doc += ["", "Výsledek v soudních rozhodnutích: " + ", ".join(f"{text} {support[kind]}×" for kind, text in SUPPORT.items()) + "."]
     lines.append(f"Deklarace s oporou pravidla: {len(rules)}, pripady se dotknou {len(rules & touched)}. Bez pripadu {len(bare_rules)}:")
     lines += ["  " + name for name in bare_rules]
     lines.append(f"Radky tabulky: {len(table)} druhu, pripady porovnavaji {len(table) - len(bare_rows)}. Bez porovnani {len(bare_rows)}:")
@@ -651,14 +676,14 @@ def project_scope(sources, rules, quotes, proofs):
              f"| [Důkazy](doc/overeni.md#věty) | {len(proofs)} | Veřejné věty v Leanu, z toho {general} obecných a "
              f"{examples} konkrétních příkladů |",
              f"| [Citace](doc/overeni.md#citace) | {len(quotes)} | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |",
-             f"| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | {cases} | Syntetická zadání s doloženým výsledkem "
+             f"| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | {cases} | Zadání s doloženým výsledkem "
              "včetně vysvětlených odchylek |"]
     english = ["| Evidence | Count | What is counted |",
                "| --- | ---: | --- |",
                f"| Theorems | {len(proofs)} | Public theorems, {general} with parameters and {examples} about concrete cases |",
                f"| Rules | {len(rules)} | Lean declarations backed by a quotation of the rule, including constants |",
                f"| Quotations | {len(quotes)} | Verbatim excerpts, including conditions and provisions left out of the model |",
-               f"| Outside cases | {cases} | Synthetic inputs with a published result, including explained differences |"]
+               f"| Outside cases | {cases} | Inputs with a published result, including explained differences |"]
     return czech, english
 
 

@@ -64,7 +64,9 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Vnější případ je záznam, ne odhad.** Do `validation/formulare/` patří jen hodnoty, které oficiální
   formulář pro syntetický vstup skutečně zobrazil, s obdobím, dnem ověření a verzí formuláře. Do
   `validation/priklady/` patří jen částky a dny, které úřední příklad, zkouška, výukový podklad nebo nezávislý
-  model skutečně uvádí, s adresou včetně strany a dnem ověření. Kde se model liší, zapiš jeho hodnotu a důvod
+  model skutečně uvádí, s adresou včetně strany a dnem ověření. Do `validation/rozsudky/` patří částky a dny z
+  veřejných soudních rozhodnutí podle [rozhodnutí 0066](doc/rozhodnuti/0066-2026-12-25-soudni-rozhodnuti.md),
+  bez jmen, iniciál a názvů firem. Kde se model liší, zapiš jeho hodnotu a důvod
   do `odchylky`; hodnoty zdroje neupravuj. Část zdroje, kterou model nepočítá, zapiš s důvodem do `mimoModel`.
   Do formuláře nezadávej osobní údaje a nic neodesílej. Formát popisuje
   [doc/overeni.md](doc/overeni.md#formát-záznamu), přehled v něm obnoví

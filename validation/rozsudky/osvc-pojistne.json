@@ -1,0 +1,331 @@
+{
+  "zdroj": {
+    "druh": "rozsudek",
+    "nazev": "Rozsudky správních soudů, pojistné OSVČ",
+    "url": "https://vyhledavac.nssoud.cz/"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ", "model": "dilci zaklad § 7"},
+    "rozhodna": {"nazev": "Rozhodná částka", "model": "duchodove: rozhodna castka § 10"},
+    "ucast": {"nazev": "Účast na důchodovém pojištění", "model": "duchodove: ucast na pojisteni § 10"},
+    "minimum": {"nazev": "Minimální vyměřovací základ", "model": "duchodove: minimalni zaklad § 5b"},
+    "vymerovaci": {"nazev": "Vyměřovací základ", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "pojistne": {"nazev": "Pojistné", "model": "duchodove: pojistne OSVC § 7/1"},
+    "doplatek": {"nazev": "Doplatek", "model": "duchodove: doplatek/preplatek"},
+    "zaloha9": {"nazev": "Záloha za září", "model": "duchodove: zaloha 9"},
+    "zaloha10": {"nazev": "Záloha za říjen", "model": "duchodove: zaloha 10"},
+    "zaloha11": {"nazev": "Záloha za listopad", "model": "duchodove: zaloha 11"},
+    "zaloha12": {"nazev": "Záloha za prosinec", "model": "duchodove: zaloha 12"},
+    "prijem": {
+      "nazev": "Příjem po odpočtu výdajů pro zdravotní pojistné",
+      "model": {"plus": ["zdravotni: 50 % zakladu § 7", "zdravotni: 50 % zakladu § 7"]}
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Polovina daňového základu za rok 2021",
+      "popis": "Vyměřovací základ je 50 % daňového základu, zaokrouhluje se nahoru. Dvanáct měsíců vedlejší činnosti je zvolených, základ na nich nezávisí. Daňový základ zadáváme jako příjem ze živnosti bez výdajů.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/725372",
+      "rozhodnuti": {
+        "cj": "16 Ad 1/2023-27",
+        "den": "2024-08-20",
+        "bod": "8 a 21",
+        "opora": "nesporne",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2021,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "varianta": {
+        "osvc": {"zivnost": 671261, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "pojistne": {"duchodoveVedlejsiMesicu": 12}
+      },
+      "zadano": {"zaklad": 671261},
+      "hodnoty": {"zaklad": 671261, "vymerovaci": 335631}
+    },
+    {
+      "nazev": "Hlavní i vedlejší činnost během šesti měsíců roku 2020",
+      "popis": "Polovina daňového základu převyšuje minimum za skutečné měsíce. Rozdělení na tři hlavní a tři vedlejší měsíce je zvolené, jiné rozdělení základ nezmění. Daňový základ zadáváme jako příjem ze živnosti bez výdajů.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/725372",
+      "rozhodnuti": {
+        "cj": "16 Ad 1/2023-27",
+        "den": "2024-08-20",
+        "bod": "8 a 21",
+        "opora": "nesporne",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "varianta": {
+        "osvc": {"zivnost": 147816, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "pojistne": {
+          "duchodoveHlavniMesicu": 3,
+          "duchodoveVedlejsiMesicu": 3,
+          "ulevaHlavniMesicu": 0,
+          "ulevaVedlejsiMesicu": 0
+        }
+      },
+      "zadano": {"zaklad": 147816},
+      "hodnoty": {"zaklad": 147816, "vymerovaci": 73908}
+    },
+    {
+      "nazev": "Vedlejší činnost za rok 2019",
+      "popis": "Vyměřovací základ vedlejší činnosti je 50 % daňového základu. Dvanáct měsíců činnosti je zvolených, základ na nich nezávisí. Daňový základ zadáváme jako příjem ze živnosti bez výdajů.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/711715",
+      "rozhodnuti": {
+        "cj": "16 Ad 6/2021-33",
+        "den": "2023-05-10",
+        "bod": "13 a 28",
+        "opora": "nesporne",
+        "dalsiPostup": "NSS kasační stížnost odmítl pro nepřijatelnost (8 Ads 121/2023-32 z 28. 11. 2024). Výsledek ústavní stížnosti II. ÚS 268/25 neověřen."
+      },
+      "obdobi": 2019,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "§ 5b odst. 1 a 2 zákona č. 589/1992 Sb. má ve zněních od 1. 12. 2019 a od 1. 6. 2020 stejný text. Minimum roku 2020 je nižší než vypočtený základ. Úleva roku 2020 snižuje až pojistné, které neporovnáváme.",
+      "varianta": {
+        "osvc": {"zivnost": 199208, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "pojistne": {"duchodoveVedlejsiMesicu": 12}
+      },
+      "zadano": {"zaklad": 199208},
+      "hodnoty": {"zaklad": 199208, "vymerovaci": 99604}
+    },
+    {
+      "nazev": "Ztráta z hlavní činnosti za celý rok 2022",
+      "popis": "Při ztrátě platí minimální vyměřovací základ za dvanáct měsíců. Ztrátu zadáváme jako výdaje bez příjmů, na její výši výsledek nezávisí.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/737251",
+      "rozhodnuti": {
+        "cj": "19 Ad 22/2023-44",
+        "den": "2024-08-21",
+        "bod": "6, 16 a 71",
+        "opora": "nesporne",
+        "dalsiPostup": "Soud zrušil rozhodnutí z jiného důvodu, základ za rok 2022 už mezitím započetla sama ČSSZ. Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2022,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2022,
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 1283167},
+        "pojistne": {"duchodoveHlavniMesicu": 12}
+      },
+      "zadano": {"zaklad": -1283167},
+      "hodnoty": {"zaklad": -1283167, "minimum": 116736, "vymerovaci": 116736}
+    },
+    {
+      "nazev": "Základ nad ročním maximem za rok 2022",
+      "popis": "Maximum omezí vyměřovací základ a z něj vychází pojistné i doplatek po zaplacení 32 321 Kč. Rozhodnutí uvádí jen to, že daňový základ vedl k maximu. Zvolených 5 000 000 Kč dá stejný výsledek jako každý základ nad dvojnásobkem maxima.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/742284",
+      "rozhodnuti": {
+        "cj": "19 Ad 20/2024-24",
+        "den": "2024-12-17",
+        "bod": "5, 6, 38 a 45",
+        "opora": "potvrdil",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2022,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2022,
+      "varianta": {
+        "osvc": {"zivnost": 5000000, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "pojistne": {"duchodoveHlavniMesicu": 12, "duchodoveZalohy": {"zaplaceno": 32321}}
+      },
+      "hodnoty": {"vymerovaci": 1867728, "pojistne": 545377, "doplatek": 513056}
+    },
+    {
+      "nazev": "Osm hlavních a čtyři vedlejší měsíce roku 2023",
+      "popis": "Vyměřovacím základem je minimum za hlavní činnost zvýšené o vypočtený základ z vedlejší činnosti. Daňový základ zadáváme jako příjem ze živnosti bez výdajů.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/787001",
+      "rozhodnuti": {
+        "cj": "19 Ad 24/2025-33",
+        "den": "2026-08-31",
+        "bod": "5, 9, 10 a 17",
+        "opora": "potvrdil",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2023,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2023,
+      "varianta": {
+        "osvc": {"zivnost": 177600, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "pojistne": {"duchodoveHlavniMesicu": 8, "duchodoveVedlejsiMesicu": 4}
+      },
+      "zadano": {"zaklad": 177600},
+      "hodnoty": {"zaklad": 177600, "vymerovaci": 110248}
+    },
+    {
+      "nazev": "Jeden hlavní a jedenáct vedlejších měsíců roku 2021",
+      "popis": "Pojistné vychází z minima za jediný měsíc hlavní činnosti zvýšeného o vypočtený základ z vedlejší činnosti. Daňový základ zadáváme jako příjem ze živnosti bez výdajů.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/743231",
+      "rozhodnuti": {
+        "cj": "8 Ad 21/2024-63",
+        "den": "2025-04-16",
+        "bod": "25 a 26",
+        "opora": "nesporne",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2021,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "varianta": {
+        "osvc": {"zivnost": 126554, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "pojistne": {"duchodoveHlavniMesicu": 1, "duchodoveVedlejsiMesicu": 11}
+      },
+      "zadano": {"zaklad": 126554},
+      "hodnoty": {"zaklad": 126554, "pojistne": 19525}
+    },
+    {
+      "nazev": "Zálohy vedlejší činnosti po přehledu za rok 2021",
+      "popis": "Zálohy se počítají ze základu 126 554 Kč za rok 2021. Nová výše platí od měsíce po tom, kdy měl být přehled podán, i když byl podán později. Zisk za rok 2022 rozhodnutí neuvádí a zálohy na něm nezávisí, proto je nulový.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/743231",
+      "rozhodnuti": {
+        "cj": "8 Ad 21/2024-63",
+        "den": "2025-04-16",
+        "bod": "9, 26 a 45",
+        "opora": "potvrdil",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2022,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2022,
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "pojistne": {
+          "duchodoveVedlejsiMesicu": 12,
+          "duchodoveZalohy": {"prehled": {"mesic": 8, "danovyZaklad": 126554, "mesicuVykonu": 12}, "mesice": [9, 10, 11, 12]}
+        }
+      },
+      "hodnoty": {"zaloha9": 1541, "zaloha10": 1541, "zaloha11": 1541, "zaloha12": 1541}
+    },
+    {
+      "nazev": "Hlavní činnost se ztrátou za rok 2020",
+      "popis": "Hlavní činnost zakládá účast i při ztrátě, základem je roční minimum. Ztrátu zadáváme jako výdaje bez příjmů, na její výši výsledek nezávisí.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/737412",
+      "rozhodnuti": {
+        "cj": "54 Ad 22/2023-39",
+        "den": "2024-11-12",
+        "bod": "3, 12 a 21",
+        "opora": "potvrdil",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 106142},
+        "pojistne": {"duchodoveHlavniMesicu": 12}
+      },
+      "zadano": {"zaklad": -106142},
+      "hodnoty": {"zaklad": -106142, "vymerovaci": 104508, "ucast": "ano"}
+    },
+    {
+      "nazev": "Hlavní činnost se ztrátou za rok 2021",
+      "popis": "Hlavní činnost zakládá účast i při ztrátě, základem je roční minimum. Ztrátu zadáváme jako výdaje bez příjmů, na její výši výsledek nezávisí.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/737412",
+      "rozhodnuti": {
+        "cj": "54 Ad 22/2023-39",
+        "den": "2024-11-12",
+        "bod": "3, 12 a 21",
+        "opora": "potvrdil",
+        "dalsiPostup": "Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2021,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 194797},
+        "pojistne": {"duchodoveHlavniMesicu": 12}
+      },
+      "zadano": {"zaklad": -194797},
+      "hodnoty": {"zaklad": -194797, "vymerovaci": 106332, "ucast": "ano"}
+    },
+    {
+      "nazev": "Vedlejší činnost se ztrátou za rok 2022",
+      "popis": "Vedlejší činnost pod rozhodnou částkou účast nezakládá. Ztrátu zadáváme jako výdaje bez příjmů, na její výši výsledek nezávisí.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/783768",
+      "rozhodnuti": {
+        "cj": "33 Ad 28/2025-47",
+        "den": "2026-06-26",
+        "bod": "6, 38 a 52",
+        "opora": "potvrdil",
+        "dalsiPostup": "NSS kasační stížnost zamítl a neúčast na pojištění potvrdil (2 Ads 126/2026-42 z 15. 10. 2026)."
+      },
+      "obdobi": 2022,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2022,
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 56205},
+        "pojistne": {"duchodoveVedlejsiMesicu": 12}
+      },
+      "zadano": {"zaklad": -56205},
+      "hodnoty": {"zaklad": -56205, "rozhodna": 93387, "ucast": "ne"}
+    },
+    {
+      "nazev": "Vedlejší činnost se ztrátou za rok 2023",
+      "popis": "Vedlejší činnost pod rozhodnou částkou účast nezakládá. Ztrátu zadáváme jako výdaje bez příjmů, na její výši výsledek nezávisí.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/783768",
+      "rozhodnuti": {
+        "cj": "33 Ad 28/2025-47",
+        "den": "2026-06-26",
+        "bod": "6, 38 a 52",
+        "opora": "potvrdil",
+        "dalsiPostup": "NSS kasační stížnost zamítl a neúčast na pojištění potvrdil (2 Ads 126/2026-42 z 15. 10. 2026)."
+      },
+      "obdobi": 2023,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2023,
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 22895},
+        "pojistne": {"duchodoveVedlejsiMesicu": 12}
+      },
+      "zadano": {"zaklad": -22895},
+      "hodnoty": {"zaklad": -22895, "rozhodna": 96777, "ucast": "ne"}
+    },
+    {
+      "nazev": "Vedlejší činnost se ztrátou za rok 2024",
+      "popis": "Vedlejší činnost pod rozhodnou částkou účast nezakládá. Ztrátu zadáváme jako výdaje bez příjmů, na její výši výsledek nezávisí.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/783768",
+      "rozhodnuti": {
+        "cj": "33 Ad 28/2025-47",
+        "den": "2026-06-26",
+        "bod": "6, 38 a 52",
+        "opora": "potvrdil",
+        "dalsiPostup": "NSS kasační stížnost zamítl a neúčast na pojištění potvrdil (2 Ads 126/2026-42 z 15. 10. 2026)."
+      },
+      "obdobi": 2024,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2024,
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 30064},
+        "pojistne": {"duchodoveVedlejsiMesicu": 12}
+      },
+      "zadano": {"zaklad": -30064},
+      "hodnoty": {"zaklad": -30064, "rozhodna": 105520, "ucast": "ne"}
+    },
+    {
+      "nazev": "Neuhrazená pohledávka po přerušení činnosti v roce 2020",
+      "popis": "Úprava základu daně o pohledávku 151 252 Kč zvýšila základ pro důchodové pojistné, pro zdravotní ne. Činnost trvala osm měsíců. Zda byla hlavní, rozhodnutí neuvádí, porovnávaných hodnot se to netýká.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/716841",
+      "rozhodnuti": {
+        "cj": "55 Ad 4/2022-114",
+        "den": "2023-11-07",
+        "bod": "2 a 19",
+        "opora": "dovodil",
+        "dalsiPostup": "Žaloba zamítnuta. Vyhledávač NSS k 25. 12. 2026 kasační stížnost neuvádí."
+      },
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "varianta": {
+        "osvc": {"zivnost": 73795, "vydaje": "skutecne", "skutecneVydaje": 0, "prechod": {"pohledavky": 151252}},
+        "pojistne": {
+          "zdravotniMinimumMesicu": 8,
+          "ulevaZdravotniMesicu": 6,
+          "duchodoveHlavniMesicu": 8,
+          "ulevaHlavniMesicu": 6
+        }
+      },
+      "hodnoty": {"zaklad": 225047, "prijem": 73795}
+    }
+  ]
+}

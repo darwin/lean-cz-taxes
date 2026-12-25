@@ -74,6 +74,24 @@ class RecordTests(unittest.TestCase):
         same = dict(case, odchylky={"duvod": "bez rozdilu", "model": {"60": case["hodnoty"]["60"]}})
         self.rejected(case=same)
 
+    def test_ruling_names_its_support(self):
+        """U rozsudku musi byt videt, odkud vysledek je a cim ho soud podlozil. Jinam tyto udaje nepatri."""
+        ruling = {"cj": "1 Afs 37/2023-30", "den": "2024-01-31", "bod": "1 a 24", "opora": "potvrdil", "dalsiPostup": "neoveren"}
+        source = {"druh": "rozsudek", "nazev": "rozhodnuti", "url": "https://example.org/"}
+        record = dict(self.form, zdroj=source)
+        case = {k: v for k, v in dict(self.form["priklady"][0], url="https://example.org/1", rozhodnuti=ruling).items()
+                if k != "overujeKorekce"}
+        command, selectors = check_record(record, "rozsudky")
+        self.assertTrue(check_case(record, command, selectors, case))
+        for change in ({"opora": "tvrdi zalobce"}, {"bod": " "}, {"den": "31. 1. 2024"}, {"cj": "1 Afs 37/2023"}):
+            self.rejected(record, dict(case, rozhodnuti=dict(ruling, **change)))
+        self.rejected(record, {k: v for k, v in case.items() if k != "url"})
+        self.rejected(record, {k: v for k, v in case.items() if k != "rozhodnuti"})
+        self.rejected(record, dict(case, rozhodnuti={k: v for k, v in ruling.items() if k != "dalsiPostup"}))
+        self.rejected(case=dict(self.form["priklady"][0], rozhodnuti=ruling))
+        with self.assertRaises(CaseError):
+            check_record(record, "priklady")
+
     def test_empty_value_is_not_a_difference(self):
         """Zdroj muze dolozit i to, ze hodnota nevznikla, treba den prekroceni limitu."""
         case = self.form["priklady"][0]
@@ -156,6 +174,7 @@ class RecordTests(unittest.TestCase):
         paths = record_paths()
         self.assertTrue(any(path.parent.name == "formulare" for path in paths))
         self.assertTrue(any(path.parent.name == "priklady" for path in paths))
+        self.assertTrue(any(path.parent.name == "rozsudky" for path in paths))
         sources, _, _, errors = collect(paths[:1])
         self.assertEqual((len(sources), errors), (1, []))
         self.assertGreater(sources[0]["pripady"], 0)

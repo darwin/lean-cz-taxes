@@ -61,10 +61,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | úřední příklad | 39 | 287 | 767 | 700 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 38 | 106 | 486 | 471 | 25 | 10 |
-| **celkem** | **110** | **616** | **2990** | **2560** | **69** | **50** |
+| soudní rozhodnutí | 7 | 40 | 88 | 76 | 2 | 3 |
+| **celkem** | **117** | **656** | **3078** | **2636** | **71** | **53** |
+
+Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 23×, převzal bez sporu 11×.
 
 Z 819 deklarací s oporou pravidla se varianty vnějších případů dotknou 582.
-Z 193 druhů řádků tabulky porovnávají případy 114.
+Z 193 druhů řádků tabulky porovnávají případy 116.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -181,6 +184,13 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Veterinární univerzita Brno, Ekonomika, cvičení 3: roční zúčtování za rok 2025 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf) | výuka | `dpfo` | 5 | 52 | 1 | [vfu-rocni-zuctovani-2025.json](../validation/priklady/vfu-rocni-zuctovani-2025.json) |
 | [Zdravotní pojišťovny VZP, ČPZP a ZP MV: termíny přehledu OSVČ a splatnost záloh](https://www.vzp.cz/platci/informace/osvc/prehled-o-vysi-danoveho-zakladu-osvc-a-doplatek-pojistneho/aktualni-terminy-pro-podani-prehledu) | úřední příklad | `terminy` | 10 | 10 | 0 | [zp-prehled-a-zalohy.json](../validation/priklady/zp-prehled-a-zalohy.json) |
 | [Zdravotní pojišťovna ministerstva vnitra ČR, souhrn změn v platbách pojistného od 1. 1. 2027](https://www.zpmvcr.cz/o-nas/aktuality/souhrn-zmen-v-platbach-pojistneho-od-112027) | úřední příklad | `dpfo` | 6 | 7 | 0 | [zpmv-platby-2027.json](../validation/priklady/zpmv-platby-2027.json) |
+| [Rozsudek Městského soudu v Praze, daň z nemovitých věcí](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `nemovitosti` | 1 | 4 | 0 | [dan-z-bytu.json](../validation/rozsudky/dan-z-bytu.json) |
+| [Rozsudky správních soudů, daň z příjmů fyzických osob](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `dpfo` | 7 | 9 | 1 | [dan-z-prijmu-osob.json](../validation/rozsudky/dan-z-prijmu-osob.json) |
+| [Rozsudky správních soudů, kontrolní hlášení, odpočet a nedobytná pohledávka](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `dph` | 5 | 16 | 0 | [dph-lhuty.json](../validation/rozsudky/dph-lhuty.json) |
+| [Rozsudky správních soudů, obrat a registrace k DPH](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `dph` | 7 | 13 | 1 | [dph-registrace.json](../validation/rozsudky/dph-registrace.json) |
+| [Rozsudky správních soudů, pojistné OSVČ](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `dpfo` | 14 | 37 | 0 | [osvc-pojistne.json](../validation/rozsudky/osvc-pojistne.json) |
+| [Rozsudky Nejvyššího správního soudu, podíly na zisku mezi firmami](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `propojene` | 3 | 4 | 0 | [podily-na-zisku.json](../validation/rozsudky/podily-na-zisku.json) |
+| [Rozsudky správních soudů, zaměstnání malého rozsahu](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `dpfo` | 3 | 5 | 0 | [zamestnani-maleho-rozsahu.json](../validation/rozsudky/zamestnani-maleho-rozsahu.json) |
 
 </details>
 
@@ -488,7 +498,8 @@ s výpočtem podle [ručně zadaných úhrnů](../tests/fixtures/prenos.md).
 
 ## Vnější případy
 
-Vnější případ je syntetický vstup s hodnotami, které pro něj ukázal zdroj mimo tento repozitář. `just check` každý
+Vnější případ je vstup s hodnotami, které pro něj ukázal zdroj mimo tento repozitář. Vstup je syntetický, jen
+u soudních rozhodnutí vychází z jejich zveřejněného anonymizovaného textu. `just check` každý
 případ spočítá modelem a porovná řádek po řádku. Rozdíl musí mít zapsaný důvod, jinak kontrola neprojde. Neprojde ani
 tehdy, když zapsaná odchylka přestala platit.
 
@@ -499,6 +510,7 @@ tehdy, když zapsaná odchylka přestala platit.
 | zkouška (`zkouska`) | zadání a klíč řešení zveřejněné zkoušky | [`validation/priklady/`](../validation/priklady/) |
 | výuka (`vyuka`) | řešený příklad z výukových podkladů | [`validation/priklady/`](../validation/priklady/) |
 | nezávislý model (`nezavisly-model`) | výsledky jiného programu pro stejný vstup | [`validation/priklady/`](../validation/priklady/) |
+| soudní rozhodnutí (`rozsudek`) | částky a dny, které soud dovodil, potvrdil nebo převzal bez sporu | [`validation/rozsudky/`](../validation/rozsudky/) |
 
 ### Formát záznamu
 
@@ -516,10 +528,15 @@ Jeden soubor JSON popisuje jeden zdroj a jeho případy.
 | `priklady[].obdobi`, `overeno` | Období, ke kterému zdroj hodnoty uvádí, a den, kdy jsme je ve zdroji ověřili. |
 | `priklady[].obdobiModelu`, `srovnatelnost` | Rok, za který počítá model. Liší-li se od období zdroje, `srovnatelnost` uvádí, proč lze případ přesto porovnat. |
 | `priklady[].url` | Adresa případu, pokud se liší od adresy zdroje. |
+| `priklady[].rozhodnuti` | Jen u soudního rozhodnutí, a tam povinné: číslo jednací (`cj`), den (`den`), odstavce (`bod`), opora výsledku (`opora`) a další postup ve věci (`dalsiPostup`). |
 | `priklady[].zadano` | Hodnoty, které do zdroje vstoupily: řádky zapsané do prázdného formuláře nebo zadání příkladu. U formuláře povinné. |
 | `priklady[].hodnoty` | Všechny odečtené hodnoty. Kromě zadaných je dopočítal zdroj. |
 | `priklady[].odchylky` | Hodnoty modelu na řádcích, kde se od zdroje liší (`model`), a důvod rozdílu (`duvod`). |
 | `mimoModel` | Části zdroje, které model nepočítá, s názvem a důvodem. |
+
+U soudního rozhodnutí `opora` rozlišuje, co soud sám `dovodil`, `potvrdil` proti námitce nebo převzal jako `nesporne`.
+Údaje, které rozhodnutí neuvádí, volíme a vypíšeme v `popis`. Jména, iniciály ani názvy firem do záznamu nepatří.
+Proč rozhodnutí používáme, uvádí [rozhodnutí 0066](rozhodnuti/0066-2026-12-25-soudni-rozhodnuti.md).
 
 Selektor `model` závisí na výstupu příkazu.
 

@@ -1,0 +1,320 @@
+{
+  "zdroj": {
+    "druh": "rozsudek",
+    "nazev": "Rozsudky správních soudů, obrat a registrace k DPH",
+    "url": "https://vyhledavac.nssoud.cz/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "obrat": {"nazev": "Obrat za dvanáct měsíců", "model": "registrace.obratZa12Mesicu"},
+    "prekroceni": {"nazev": "Den překročení limitu", "model": "registrace.povinnostOd"},
+    "prihlaska": {"nazev": "Lhůta pro přihlášku", "model": "registrace.prihlaskaDo"},
+    "platceOd": {"nazev": "Den vzniku plátcovství", "model": "registrace.platceOd"},
+    "platce": {"nazev": "Plátcovství", "model": "registrace.platce"}
+  },
+  "priklady": [
+    {
+      "nazev": "Plátcem ze zákona po překročení v listopadu",
+      "popis": "Plátcovství začíná prvním dnem druhého měsíce po překročení, rozhodnutí o registraci ho neposouvá. Celý obrat zadáváme jako jedno plnění. Dny jsou posunuté o tři roky.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/598530",
+      "rozhodnuti": {
+        "cj": "54 Af 12/2019-22",
+        "den": "2021-03-17",
+        "bod": "1, 18",
+        "opora": "potvrdil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2017,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Limit 1 000 000 Kč za dvanáct měsíců i lhůty se do konce roku 2022 nezměnily.",
+      "vstup": {
+        "rok": 2020,
+        "keDni": "2020-11-30",
+        "obrat2019": [],
+        "prodeje": [
+          {
+            "id": "sluzby",
+            "datum": "2020-11-30",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "54 Af 12/2019",
+            "cena": 1163692,
+            "sDani": false,
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"obrat": 1163692, "platceOd": "2021-01-01"}
+    },
+    {
+      "nazev": "Pozdní přihláška po překročení v únoru",
+      "popis": "Plátcovství začíná zpětně i při pozdní přihlášce. Obrat rozhodnutí neuvádí, zvolili jsme částku těsně nad limitem. Dny jsou posunuté o tři roky.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/703745",
+      "rozhodnuti": {
+        "cj": "51 Af 7/2021-35",
+        "den": "2022-07-28",
+        "bod": "6, 10, 35",
+        "opora": "potvrdil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2018,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "srovnatelnost": "Limit 1 000 000 Kč za dvanáct měsíců i lhůty se do konce roku 2022 nezměnily.",
+      "vstup": {
+        "rok": 2021,
+        "keDni": "2021-02-28",
+        "obrat2020": [],
+        "prodeje": [
+          {
+            "id": "sluzby",
+            "datum": "2021-02-28",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "51 Af 7/2021",
+            "cena": 1000001,
+            "sDani": false,
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"platceOd": "2021-04-01"}
+    },
+    {
+      "nazev": "Nezaplacené faktury v obratu",
+      "popis": "Do obratu patří i vyúčtovaná plnění, za která odběratel nezaplatil. Faktury jsou sečtené do dvou plnění k poslednímu dni roku. Dny jsou posunuté o jedenáct let.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/538132",
+      "rozhodnuti": {
+        "cj": "59 Af 33/2014-35",
+        "den": "2015-04-09",
+        "bod": "hodnocení soudu, body nejsou číslované",
+        "opora": "potvrdil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2009,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Limit i pojem obratu jako souhrnu úplat jsou stejné. Den plátcovství se tehdy řídil jinak, neporovnáváme ho.",
+      "vstup": {
+        "rok": 2020,
+        "keDni": "2020-12-31",
+        "obrat2019": [],
+        "prodeje": [
+          {
+            "id": "zaplacene",
+            "datum": "2020-12-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "59 Af 33/2014",
+            "cena": 949752,
+            "sDani": false,
+            "platby": [{"datum": "2020-12-31", "castka": 949752}],
+            "sazba": 21
+          },
+          {
+            "id": "nezaplacene",
+            "datum": "2020-12-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "59 Af 33/2014",
+            "cena": 168062,
+            "sDani": false,
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"obrat": 1117814, "prekroceni": "2020-12-31"}
+    },
+    {
+      "nazev": "Osvobozený nájem v obratu",
+      "popis": "Soustavný osvobozený nájem se do obratu počítá. Plnění jsou sečtená k poslednímu dni roku. Dny jsou posunuté o jedenáct let.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/514785",
+      "rozhodnuti": {
+        "cj": "15 Af 65/2015-51",
+        "den": "2017-08-17",
+        "bod": "hodnocení soudu, body nejsou číslované",
+        "opora": "potvrdil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2009,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Limit, zahrnutí nájmu i lhůta 15 dnů jsou stejné. Den plátcovství se tehdy řídil jinak, neporovnáváme ho.",
+      "vstup": {
+        "rok": 2020,
+        "keDni": "2020-12-31",
+        "obrat2019": [],
+        "prodeje": [
+          {
+            "id": "podnikani",
+            "datum": "2020-12-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "15 Af 65/2015",
+            "cena": 960950,
+            "sDani": false,
+            "sazba": 21
+          },
+          {
+            "id": "najem",
+            "datum": "2020-12-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "15 Af 65/2015",
+            "cena": 42773,
+            "sDani": false,
+            "rezim": "osvobozenoObrat"
+          }
+        ]
+      },
+      "hodnoty": {"obrat": 1003723, "prekroceni": "2020-12-31", "prihlaska": "2021-01-15"}
+    },
+    {
+      "nazev": "Přihláška s koncem lhůty v neděli",
+      "popis": "Soud na okraj uvedl i lhůtu po překročení v červenci. Dny jsou posunuté o jedenáct let.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/514785",
+      "rozhodnuti": {
+        "cj": "15 Af 65/2015-51",
+        "den": "2017-08-17",
+        "bod": "poznámka na okraj, body nejsou číslované",
+        "opora": "dovodil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2010,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "srovnatelnost": "Limit i lhůta 15 dnů jsou stejné. V obou letech je 15. srpna neděle.",
+      "vstup": {
+        "rok": 2021,
+        "keDni": "2021-07-31",
+        "obrat2020": [],
+        "prodeje": [
+          {
+            "id": "celkem",
+            "datum": "2021-07-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "15 Af 65/2015",
+            "cena": 1233211,
+            "sDani": false,
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"obrat": 1233211, "prihlaska": "2021-08-15"},
+      "odchylky": {
+        "duvod": "Den připadá na neděli a podle § 33 odst. 4 daňového řádu se lhůta posune na pondělí. Soud posun nezmínil a věc na něm nezávisela.",
+        "model": {"prihlaska": "2021-08-16"}
+      }
+    },
+    {
+      "nazev": "Přihláška po překročení v dubnu",
+      "popis": "Přihláška je splatná do 15 dnů po skončení měsíce, ve kterém byl limit překročen. Dubnové tržby zadáváme jako jedno plnění. Dny jsou posunuté o osm let.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/8-afs-48-2018-38",
+      "rozhodnuti": {
+        "cj": "8 Afs 48/2018-38",
+        "den": "2019-11-08",
+        "bod": "9, 19",
+        "opora": "dovodil",
+        "dalsiPostup": "NSS zrušil rozsudek krajského soudu a věc mu vrátil. Další postup neověřen."
+      },
+      "obdobi": 2012,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Limit i lhůta 15 dnů jsou stejné.",
+      "vstup": {
+        "rok": 2020,
+        "keDni": "2020-04-30",
+        "obrat2019": [],
+        "prodeje": [
+          {
+            "id": "duben",
+            "datum": "2020-04-30",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "8 Afs 48/2018",
+            "cena": 1821741.9,
+            "sDani": false,
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"prihlaska": "2020-05-15"}
+    },
+    {
+      "nazev": "Hazardní hry mimo obrat",
+      "popis": "Osvobozené hazardní hry do obratu nepatří, podnájem ano. Tržby z her rozhodnutí neuvádí, zvolili jsme 1 500 000 Kč, tedy částku nad limitem.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/715899",
+      "rozhodnuti": {
+        "cj": "10 Afs 93/2022-79",
+        "den": "2023-11-07",
+        "bod": "20",
+        "opora": "potvrdil",
+        "dalsiPostup": "Konečné, NSS kasační stížnost zamítl."
+      },
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "vstup": {
+        "rok": 2020,
+        "keDni": "2020-02-29",
+        "identifikovanaOd": "2019-06-01",
+        "rozhodnuti": "2020-03-17",
+        "pravnickaOsoba": true,
+        "obrat2019": [
+          {"mesic": 6, "obrat": 5000},
+          {"mesic": 7, "obrat": 5000},
+          {"mesic": 8, "obrat": 5000},
+          {"mesic": 9, "obrat": 5000},
+          {"mesic": 10, "obrat": 5000},
+          {"mesic": 11, "obrat": 5000},
+          {"mesic": 12, "obrat": 5000}
+        ],
+        "prodeje": [
+          {
+            "id": "hry",
+            "datum": "2020-01-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "10 Afs 93/2022",
+            "cena": 1500000,
+            "sDani": false,
+            "rezim": "osvobozenoOstatni"
+          },
+          {
+            "id": "podnajem1",
+            "datum": "2020-01-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "10 Afs 93/2022",
+            "cena": 5000,
+            "sDani": false,
+            "sazba": 21
+          },
+          {
+            "id": "podnajem2",
+            "datum": "2020-02-29",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "10 Afs 93/2022",
+            "cena": 5000,
+            "sDani": false,
+            "sazba": 21
+          },
+          {
+            "id": "podnajem3",
+            "datum": "2020-03-31",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "10 Afs 93/2022",
+            "cena": 5000,
+            "sDani": false,
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"platce": false, "prekroceni": null}
+    }
+  ]
+}

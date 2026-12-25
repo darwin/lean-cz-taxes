@@ -1,0 +1,301 @@
+{
+  "zdroj": {
+    "druh": "rozsudek",
+    "nazev": "Rozsudky správních soudů, kontrolní hlášení, odpočet a nedobytná pohledávka",
+    "url": "https://vyhledavac.nssoud.cz/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "hlaseni1": {"nazev": "Lhůta prvního kontrolního hlášení", "model": "kontrolniHlaseni[0].lhuta.den"},
+    "hlaseni2": {"nazev": "Lhůta druhého kontrolního hlášení", "model": "kontrolniHlaseni[1].lhuta.den"},
+    "zaklad1": {"nazev": "Řádek 1, základ", "model": "priznani[1].radky.1.zaklad"},
+    "dan1": {"nazev": "Řádek 1, daň", "model": "priznani[1].radky.1.dan"},
+    "zaklad40": {"nazev": "Řádek 40, základ", "model": "priznani[1].radky.40.zaklad"},
+    "dan40": {"nazev": "Řádek 40, daň", "model": "priznani[1].radky.40.dan"},
+    "odpocet1": {"nazev": "Konec lhůty pro odpočet, 1. nákup", "model": "nakupy[0].lhuta"},
+    "odpocet2": {"nazev": "Konec lhůty pro odpočet, 2. nákup", "model": "nakupy[1].lhuta"},
+    "odpocet3": {"nazev": "Konec lhůty pro odpočet, 3. nákup", "model": "nakupy[2].lhuta"},
+    "odpocet4": {"nazev": "Konec lhůty pro odpočet, 4. nákup", "model": "nakupy[3].lhuta"},
+    "stav1": {"nazev": "Stav 1. nákupu", "model": "nakupy[0].stav"},
+    "stav2": {"nazev": "Stav 2. nákupu", "model": "nakupy[1].stav"},
+    "stav3": {"nazev": "Stav 3. nákupu", "model": "nakupy[2].stav"},
+    "stav4": {"nazev": "Stav 4. nákupu", "model": "nakupy[3].stav"},
+    "oprava": {"nazev": "Konec lhůty pro opravu daně", "model": "prodeje[0].nedobytnost.opravitDo"}
+  },
+  "priklady": [
+    {
+      "nazev": "Kontrolní hlášení fyzické osoby za červen a červenec",
+      "popis": "Hlášení je splatné do 25 dnů po konci měsíce, lhůta končící v neděli přechází na pondělí. Doklad za 20 000 Kč v každém měsíci je zvolený. Dny jsou posunuté o pět let.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/703745",
+      "rozhodnuti": {
+        "cj": "51 Af 7/2021-35",
+        "den": "2022-07-28",
+        "bod": "4, 7",
+        "opora": "potvrdil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2019,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2024,
+      "srovnatelnost": "Délka lhůty se nezměnila a od března má rok 2024 stejné dny v týdnu jako rok 2019.",
+      "vstup": {
+        "rok": 2024,
+        "keDni": "2024-12-31",
+        "platceOd": "2018-04-01",
+        "prodeje": [
+          {
+            "id": "cerven",
+            "datum": "2024-06-15",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "51 Af 7/2021",
+            "cena": 20000,
+            "sDani": false,
+            "sazba": 21
+          },
+          {
+            "id": "cervenec",
+            "datum": "2024-07-15",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "51 Af 7/2021",
+            "cena": 20000,
+            "sDani": false,
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"hlaseni1": "2024-07-25", "hlaseni2": "2024-08-26"}
+    },
+    {
+      "nazev": "Čtvrtletní přiznání za 2. čtvrtletí 2022",
+      "popis": "Částky v přiznání byly nesporné. Dny uvnitř měsíců jsou zvolené, nákup patří do května podle dodatečného přiznání.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/7-afs-317-2024-23",
+      "rozhodnuti": {
+        "cj": "7 Afs 317/2024-23",
+        "den": "2025-05-13",
+        "bod": "17, 21",
+        "opora": "nesporne",
+        "dalsiPostup": "Konečné, NSS kasační stížnost zamítl."
+      },
+      "obdobi": 2022,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2022,
+      "vstup": {
+        "rok": 2022,
+        "keDni": "2022-12-31",
+        "platceOd": "2020-01-01",
+        "pravnickaOsoba": true,
+        "ctvrtletne": true,
+        "pokracovani": true,
+        "minulyObrat": 0,
+        "prodeje": [
+          {
+            "id": "duben",
+            "datum": "2022-04-15",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "7 Afs 317/2024",
+            "cena": 46562.32,
+            "sDani": false,
+            "sazba": 21
+          }
+        ],
+        "nakupy": [
+          {
+            "id": "kveten",
+            "datum": "2022-05-15",
+            "doruceno": "2022-05-15",
+            "zaklad": 43427,
+            "sazba": 21,
+            "dan": 9119.67,
+            "ucel": "plny",
+            "uplatneni": [{"obdobi": "2022-05-15", "castka": 9119.67}]
+          }
+        ]
+      },
+      "hodnoty": {"zaklad1": 46562, "dan1": 9778, "zaklad40": 43427, "dan40": 9120}
+    },
+    {
+      "nazev": "Konec tříleté lhůty pro odpočet",
+      "popis": "Nárok zaniká tři roky po konci měsíce, ve kterém vznikl, s posunem na pracovní den. Plátce ho uplatnil 14. května, kdy už lhůta uplynula. Základ i dny uvnitř měsíců jsou zvolené. Dny jsou posunuté o pět let.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/4-afs-60-2024-45",
+      "rozhodnuti": {
+        "cj": "4 Afs 60/2024-45",
+        "den": "2025-12-16",
+        "bod": "4",
+        "opora": "potvrdil",
+        "dalsiPostup": "Konečné, NSS kasační stížnost zamítl."
+      },
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "§ 73 odst. 3 byl do konce roku 2024 beze změny. Listopad 2024 až únor 2025 má stejné dny v týdnu jako listopad 2019 až únor 2020. Únorový nárok s lhůtou 2. 3. 2020 je vynechán, protože rok 2020 byl přestupný a kalendář se od března liší.",
+      "vstup": {
+        "rok": 2025,
+        "keDni": "2025-05-14",
+        "platceOd": "2010-01-01",
+        "prodeje": [],
+        "nakupy": [
+          {
+            "id": "rijen",
+            "datum": "2021-10-15",
+            "doruceno": "2021-10-15",
+            "zaklad": 1000,
+            "sazba": 21,
+            "dan": 210,
+            "ucel": "plny",
+            "uplatneni": [],
+            "puvodneCtvrtletne": false
+          },
+          {
+            "id": "listopad",
+            "datum": "2021-11-15",
+            "doruceno": "2021-11-15",
+            "zaklad": 1000,
+            "sazba": 21,
+            "dan": 210,
+            "ucel": "plny",
+            "uplatneni": [],
+            "puvodneCtvrtletne": false
+          },
+          {
+            "id": "prosinec",
+            "datum": "2021-12-15",
+            "doruceno": "2021-12-15",
+            "zaklad": 1000,
+            "sazba": 21,
+            "dan": 210,
+            "ucel": "plny",
+            "uplatneni": [],
+            "puvodneCtvrtletne": false
+          },
+          {
+            "id": "leden",
+            "datum": "2022-01-15",
+            "doruceno": "2022-01-15",
+            "zaklad": 1000,
+            "sazba": 21,
+            "dan": 210,
+            "ucel": "plny",
+            "uplatneni": [],
+            "puvodneCtvrtletne": false
+          }
+        ]
+      },
+      "hodnoty": {
+        "odpocet1": "2024-11-01",
+        "odpocet2": "2024-12-02",
+        "odpocet3": "2025-01-02",
+        "odpocet4": "2025-02-03",
+        "stav4": "poLhute"
+      }
+    },
+    {
+      "nazev": "Opakované uplatnění odpočtu po lhůtě",
+      "popis": "Tříletá lhůta platí i pro nárok, který úřad předtím odepřel. Ze šesti čtvrtletí zadáváme tři z roku 2020, základ a dny uvnitř čtvrtletí jsou zvolené.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/3-afs-137-2025-30",
+      "rozhodnuti": {
+        "cj": "3 Afs 137/2025-30",
+        "den": "2026-03-12",
+        "bod": "1, 13",
+        "opora": "potvrdil",
+        "dalsiPostup": "Konečné, NSS kasační stížnost zamítl."
+      },
+      "obdobi": 2023,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2023,
+      "vstup": {
+        "rok": 2023,
+        "keDni": "2023-11-29",
+        "platceOd": "2010-01-01",
+        "prodeje": [],
+        "nakupy": [
+          {
+            "id": "q1",
+            "datum": "2020-02-15",
+            "doruceno": "2020-02-15",
+            "zaklad": 1000,
+            "sazba": 21,
+            "dan": 210,
+            "ucel": "plny",
+            "uplatneni": [],
+            "puvodneCtvrtletne": true
+          },
+          {
+            "id": "q2",
+            "datum": "2020-05-15",
+            "doruceno": "2020-05-15",
+            "zaklad": 1000,
+            "sazba": 21,
+            "dan": 210,
+            "ucel": "plny",
+            "uplatneni": [],
+            "puvodneCtvrtletne": true
+          },
+          {
+            "id": "q3",
+            "datum": "2020-08-15",
+            "doruceno": "2020-08-15",
+            "zaklad": 1000,
+            "sazba": 21,
+            "dan": 210,
+            "ucel": "plny",
+            "uplatneni": [],
+            "puvodneCtvrtletne": true
+          }
+        ]
+      },
+      "hodnoty": {"stav1": "poLhute", "stav2": "poLhute", "stav3": "poLhute"}
+    },
+    {
+      "nazev": "Oprava daně u dlužníka v konkursu",
+      "popis": "Opravu lze provést do tří let od konce období, ve kterém se plnění uskutečnilo. Základ je dopočtený z daně při sazbě 21 %, splatnost je zvolená. Dny jsou posunuté o osm let.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/9-afs-240-2019-41",
+      "rozhodnuti": {
+        "cj": "9 Afs 240/2019-41",
+        "den": "2021-03-11",
+        "bod": "3, 8",
+        "opora": "nesporne",
+        "dalsiPostup": "Usnesení rozšířeného senátu o výkladu. Výsledek věci neověřen."
+      },
+      "obdobi": 2016,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2024,
+      "srovnatelnost": "§ 44 byl od 1. 4. 2019 nahrazen § 46, délka lhůty i její počátek jsou stejné. Roky 2016 a 2024 jsou přestupné a 1. 3. je v obou pracovní den.",
+      "vstup": {
+        "rok": 2024,
+        "keDni": "2024-03-31",
+        "platceOd": "2010-01-01",
+        "nakupy": [],
+        "prodeje": [
+          {
+            "id": "pohledavka",
+            "datum": "2021-02-22",
+            "druh": "sluzba",
+            "zarazeni": "Služby",
+            "puvod": "9 Afs 240/2019",
+            "cena": 2674519.05,
+            "sDani": false,
+            "dic": "CZ12345678",
+            "splatnost": "2021-03-22",
+            "puvodneCtvrtletne": false,
+            "nedobytnost": [{"duvod": "insolvence", "datum": "2024-02-17", "doruceno": "2024-02-29"}],
+            "sazba": 21
+          }
+        ]
+      },
+      "hodnoty": {"oprava": "2024-03-01", "dan1": -561649}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Doklad doručený až po tříleté lhůtě",
+      "duvod": "Nešlo-li nárok uplatnit dřív, může mít přednost směrnice (4 Afs 60/2024, bod 27). Model takový nákup označí jako opožděný."
+    },
+    {
+      "nazev": "Odpočet zařazený podle prokázaného plnění",
+      "duvod": "Kterému měsíci nákup skutečně náleží, určuje uživatel dnem plnění."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "zdroj": {
+    "druh": "rozsudek",
+    "nazev": "Rozsudek Městského soudu v Praze, daň z nemovitých věcí",
+    "url": "https://vyhledavac.nssoud.cz/"
+  },
+  "prikaz": "nemovitosti",
+  "radky": {
+    "zaklad": {"nazev": "Základ daně v m²", "model": "listy[0].radky.311"},
+    "sazba": {"nazev": "Výsledná sazba", "model": "listy[0].radky.316"},
+    "pred": {"nazev": "Daň před místním koeficientem", "model": "listy[0].radky.317"},
+    "dan": {"nazev": "Výsledná daň", "model": "celkem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Byt 88,2 m² v Praze",
+      "popis": "Rozhodnutí rozepisuje výpočet po krocích včetně koeficientu 1,22 za podíl na pozemku, koeficientu obce 5 a místního koeficientu 2.",
+      "url": "https://vyhledavac.nssoud.cz/DokumentOriginal/Html/746288",
+      "rozhodnuti": {
+        "cj": "10 Af 15/2024-94",
+        "den": "2025-09-30",
+        "bod": "121, dále 117, 198 a 206",
+        "opora": "potvrdil",
+        "dalsiPostup": "Žaloba zamítnuta. Výsledek kasační stížnosti 1 Afs 183/2025 neověřen."
+      },
+      "obdobi": 2024,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Základní sazbu 3,50 Kč i všechny koeficienty uvádí samo rozhodnutí a pro rok 2025 jsou stejné.",
+      "vstup": {
+        "rok": 2025,
+        "uzemi": [{"id": "praha", "koeficientObce": 5, "mistniKoeficient": 2}],
+        "jednotky": [{"id": "byt", "uzemi": "praha", "druh": "byt", "podlahovaPlocha": 88.2, "podilNaPozemku": true}]
+      },
+      "hodnoty": {"zaklad": 108, "sazba": 17.5, "pred": 1890, "dan": 3780}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Důvody místního koeficientu",
+      "duvod": "Koeficient přebíráme ze vstupu. Zda ho obec stanovila platně, model neposuzuje."
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "zdroj": {
+    "druh": "rozsudek",
+    "nazev": "Rozsudky správních soudů, daň z příjmů fyzických osob",
+    "url": "https://vyhledavac.nssoud.cz/"
+  },
+  "radky": {
+    "solidarni": {"nazev": "Solidární zvýšení daně", "model": "solidarni zvyseni § 16a"},
+    "poZtrate": {
+      "nazev": "Základ daně po odečtení ztráty z minulých let",
+      "model": {"plus": ["zaklad dane § 5"], "minus": ["ztrata 2019: uplatneno"]}
+    },
+    "zvyhodneni": {"nazev": "Daňové zvýhodnění na děti", "model": "narok na zvyhodneni § 35c"},
+    "bonus": {"nazev": "Daňový bonus", "model": "rocni narok na bonus"},
+    "poSlevach": {"nazev": "Daň po slevách", "model": "dan po sleve na dite § 35c"},
+    "dan": {"nazev": "Daň podle § 16", "model": "dan § 16"}
+  },
+  "priklady": [
+    {
+      "nazev": "Solidární zvýšení po odečtení ztráty z minulých let",
+      "popis": "Uplatněná ztráta z minulých let snižuje i základ solidárního zvýšení daně. Rok vzniku ztráty rozhodnutí neuvádí, zvolili jsme 2019. Podíl společníka v. o. s. zadáváme jako jiný příjem § 7 bez výdajů. Nulu uvedl poplatník v přiznání. Soud potvrdil pravidlo, ze kterého plyne, a konkrétní výměru vrátil správci daně.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/9-afs-386-2018-25",
+      "rozhodnuti": {
+        "cj": "9 Afs 386/2018-25",
+        "den": "2020-08-19",
+        "bod": "15, 25, 26, 30, 32 a 33",
+        "opora": "dovodil",
+        "dalsiPostup": "Konečné, zveřejněno pod č. 4089/2020 Sb. NSS. Výsledek dalšího daňového řízení neověřen."
+      },
+      "obdobi": 2016,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "§ 16a má v roce 2020 stejnou sazbu 7 % i stejný text. Hranice je vyšší (1 672 080 Kč proti 1 296 288 Kč), základ po odečtení ztráty je ale pod oběma. Ztrátu lze stejně jako v roce 2016 odečítat pět let.",
+      "varianta": {
+        "osvc": {"jine": 29828146, "vydaje": "skutecne", "skutecneVydaje": 0},
+        "drivejsiZtraty": [{"rok": 2019, "zustatek": 29049199, "uplatnit": 29049199}]
+      },
+      "hodnoty": {"solidarni": 0, "poZtrate": 778953},
+      "odchylky": {
+        "duvod": "Rozhodnutí samo uvádí příjem 29 828 146 Kč a ztrátu 29 049 199 Kč. Jejich rozdíl je 778 947 Kč, o 6 Kč méně než jím uvedený základ. Důvod text nevysvětluje.",
+        "model": {"poZtrate": 778947}
+      }
+    },
+    {
+      "nazev": "Třetí dítě narozené v červenci 2022",
+      "popis": "Na třetí dítě náleží vyšší částka jen za šest měsíců, kdy měl poplatník tři děti. Příjem rozhodnutí neuvádí. Mzda je zvolená tak, aby daň po slevě na poplatníka byla 28 350 Kč. To je rozdíl zvýhodnění a bonusu v rozhodnutí.",
+      "url": "https://www.zakonyprolidi.cz/judikat/msph/6-af-6-2025-32",
+      "rozhodnuti": {
+        "cj": "6 Af 6/2025-32",
+        "den": "2025-09-11",
+        "bod": "1, 6, 17, 26 a 30",
+        "opora": "potvrdil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2022,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2022,
+      "varianta": {
+        "zamestnani": 394600,
+        "osobni": {"deti": [{"poradi": 1}, {"poradi": 2}, {"poradi": 3, "mesice": [7, 8, 9, 10, 11, 12]}]}
+      },
+      "hodnoty": {"zvyhodneni": 51444, "bonus": 23094}
+    },
+    {
+      "nazev": "Prodej bitcoinů po uznání výdajů",
+      "popis": "Zisk z prodeje bitcoinů není osvobozený jako kursový zisk. Příjem snižují prokázané výdaje 233 221 Kč. Rozhodnutí uvádí základ § 6 1 275 832 Kč, jeho rozdělení na mzdu a pojistné je zvolené.",
+      "url": "https://www.zakonyprolidi.cz/judikat/ksbr/30-af-29-2020-48",
+      "rozhodnuti": {
+        "cj": "30 Af 29/2020-48",
+        "den": "2022-02-17",
+        "bod": "3, 5, 20 a 33",
+        "opora": "potvrdil",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2017,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Sazba 15 % i použité pravidlo jsou v roce 2020 stejné. Stejná je i sleva na poplatníka a zdanění superhrubé mzdy. Mzda nedosahuje hranice solidárního zvýšení žádného z obou roků.",
+      "varianta": {
+        "zamestnani": 953537,
+        "povinnePojistne": 322295,
+        "ostatni": {"kryptoPrijmy": 26466839, "kryptoNaklady": 233221}
+      },
+      "hodnoty": {"poSlevach": 4101570}
+    },
+    {
+      "nazev": "Prodej bitcoinů před uznáním výdajů",
+      "popis": "Tatáž věc podle původního přiznání, bez výdajů.",
+      "url": "https://www.zakonyprolidi.cz/judikat/ksbr/30-af-29-2020-48",
+      "rozhodnuti": {
+        "cj": "30 Af 29/2020-48",
+        "den": "2022-02-17",
+        "bod": "3, 5, 20 a 33",
+        "opora": "nesporne",
+        "dalsiPostup": "Neověřeno."
+      },
+      "obdobi": 2017,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Sazba 15 % i použité pravidlo jsou v roce 2020 stejné. Stejná je i sleva na poplatníka a zdanění superhrubé mzdy. Mzda nedosahuje hranice solidárního zvýšení žádného z obou roků.",
+      "varianta": {"zamestnani": 953537, "povinnePojistne": 322295, "ostatni": {"kryptoPrijmy": 26466839}},
+      "hodnoty": {"poSlevach": 4136550}
+    },
+    {
+      "nazev": "Výdaje k osvobozené části pozemků",
+      "popis": "Prodej 36,32 % pozemků byl po pěti letech osvobozený, výdaje k této části se proto neuznají. Cenu dělíme podle podílů. Nabývací cenu rozhodnutí neuvádí, zvolili jsme ji tak, aby základ s výdaji v plné výši vyšel nulový. Daň se pak rovná doměřené dani. Jiná cena by ji zaokrouhlením základu změnila nejvýš o 15 Kč.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/1-afs-37-2014-46",
+      "rozhodnuti": {
+        "cj": "1 Afs 37/2014-46",
+        "den": "2014-05-14",
+        "bod": "1, 2, 23 a 27 až 29",
+        "opora": "potvrdil",
+        "dalsiPostup": "Konečné, NSS kasační stížnost zamítl."
+      },
+      "obdobi": 2009,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Sazba 15 % i použité pravidlo jsou v roce 2020 stejné. U pozemků nabytých do konce roku 2020 trvá pětiletá doba. Daň z převodu nahradila daň z nabytí, ve výpočtu jde jen o částku výdaje.",
+      "varianta": {
+        "ostatni": {
+          "nemovitosti": [
+            {
+              "nabyti": "2010-01-01",
+              "prodej": "2020-09-10",
+              "cena": 28479238,
+              "nabyvaciCena": 0,
+              "vydaje": 1609305
+            },
+            {
+              "nabyti": "2020-02-01",
+              "prodej": "2020-09-10",
+              "cena": 49932762,
+              "nabyvaciCena": 45501853,
+              "vydaje": 2821604
+            }
+          ]
+        }
+      },
+      "hodnoty": {"dan": 241395}
+    },
+    {
+      "nazev": "Rekonstrukce bytu není výdajem k družstevnímu podílu",
+      "popis": "Od ceny podílu 1 550 000 Kč lze odečíst nabývací cenu 980 000 Kč, rekonstrukci za 283 661 Kč ne. Ostatní příjmy rozhodnutí neuvádí. Zvolená ztráta 286 339 Kč vynuluje původní základ, daň se proto rovná doměrku. Jiná volba ho zaokrouhlením základu může změnit o 15 Kč. Dny nabytí a převodu jsou zvolené.",
+      "url": "https://www.zakonyprolidi.cz/judikat/ksos/25-af-38-2021-37",
+      "rozhodnuti": {
+        "cj": "25 Af 38/2021-37",
+        "den": "2023-02-02",
+        "bod": "posouzení první námitky, body nejsou číslované",
+        "opora": "dovodil",
+        "dalsiPostup": "NSS kasační stížnost zamítl (1 Afs 37/2023-30 ze 7. 3. 2024)."
+      },
+      "obdobi": 2017,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Sazba 15 % i použité pravidlo jsou v roce 2020 stejné. ",
+      "varianta": {
+        "osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 286339},
+        "ostatni": {"podily": [{"nabyti": "2020-01-15", "prevod": "2020-03-07", "cena": 1550000, "nabyvaciCena": 980000}]}
+      },
+      "hodnoty": {"dan": 42540}
+    },
+    {
+      "nazev": "Příjem manžela s dávkou vyplacenou v lednu",
+      "popis": "Dávka za prosinec vyplacená v lednu patří do nového roku. Příjem manžela 76 262 Kč pak překročil limit a sleva nenáleží. Příjem poplatníka je zvolený tak, aby daň se slevou na manžela vyšla nulová. Daň bez ní se rovná doměrku.",
+      "url": "https://www.zakonyprolidi.cz/judikat/nsscr/1-afs-375-2019-37",
+      "rozhodnuti": {
+        "cj": "1 Afs 375/2019-37",
+        "den": "2020-06-11",
+        "bod": "1, 2 a 38 až 43",
+        "opora": "dovodil",
+        "dalsiPostup": "Rozsudek krajského soudu NSS zrušil kvůli legitimnímu očekávání, výklad příjmu manžela je závazný. Stejný výklad potvrdil 3 Afs 184/2020-37."
+      },
+      "obdobi": 2013,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Sazba 15 % i použité pravidlo jsou v roce 2020 stejné. Stejná je i sleva 24 840 Kč a limit 68 000 Kč.",
+      "varianta": {"zamestnani": 245000, "povinnePojistne": 86200, "osobni": {"manzel": true, "prijemManzela": 76262}},
+      "hodnoty": {"poSlevach": 24840}
+    }
+  ]
+}
