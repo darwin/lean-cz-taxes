@@ -47,6 +47,7 @@ import CzLaw.Zdp.Dppo.LegalForm
 import CzLaw.Zdp.Odpisy.Theorems
 import CzLaw.Zdp.Odpisy.Quotes
 import CzLaw.Zdp.Mzdy.Quotes
+import CzLaw.Zdp.Mzdy.Theorems
 import CzLaw.SocialniPojistne.Zamestnanec.Quotes
 import CzLaw.ZdravotniPojistne.Zamestnanec.Quotes
 import CzLaw.UrazovePojisteni.Zamestnavatel.Quotes

@@ -94,7 +94,7 @@ def earnings (p : Params) (jobs : List Job) : List Earnings := Id.run do
     else if kind == .mandatorySavings then .savings else kind
   let mut history : List (Option Nat × Component) := []
   let mut result := []
-  for j in jobs.mergeSort (fun a b => a.month ≤ b.month) do
+  for j in sortBy (fun a b => a.month ≤ b.month) jobs do
     let mut parts := []
     for c in j.items do
       let used := ((history.filter fun (k, i) => k == j.payer && bucket i.kind == bucket c.kind).map (·.2.value)).sum
@@ -244,7 +244,8 @@ private def running (p : Params) (c : DiscountClaim) (g : Group) : Bool :=
 
 private def noticed (c : DiscountClaim) : Int := (c.notice.getD c.first).toEpochDay.val
 
-/-- § 7a odst. 4 a 5: za tehoz zamestnance ma slevu jen zamestnavatel, ktery zamer oznamil jako prvni. -/
+/-- § 7a odst. 4 a 5: za tehoz zamestnance ma slevu jen zamestnavatel, ktery zamer oznamil jako prvni.
+-- MODEL: [discount.first] oznameni rozlisujeme podle dnu. Pri stejnem dni ma prednost narok zadany drive. -/
 def firstEmployer (p : Params) (rows : List Group) (claims : List DiscountClaim) : Option Nat :=
   let live := claims.filter fun c => rows.any (running p c)
   (live.foldl (fun best c => if best.all (noticed c < noticed ·) then some c else best) none).map (·.payer)
@@ -311,7 +312,7 @@ skonceni vztahu je take mesicem bez odpracovane hodiny.
 -- MODEL: [activity.blank] mesic bez udaje o zvlastni cinnosti povazujeme za mesic, ve kterem zamestnanec delal jen jinou praci. -/
 def specialWork (all : List Earnings) (e : Earnings) : Option SpecialWork :=
   let own := all.filter fun b => b.payer == e.payer && b.contract == e.contract && b.month ≤ e.month && b.ended.isNone
-  let months := own.mergeSort fun a b => b.month ≤ a.month
+  let months := sortBy (fun a b => b.month ≤ a.month) own
   (SocialniPojistne.Zamestnanec.governing (fun b => b.special.bind (·.hours)) months).bind (·.special)
 
 /-- § 5a odst. 2: cast zakladu jednoho vztahu prevede na zvlastni cinnost. Stav nese zbytek zakladu pod rocnim stropem.

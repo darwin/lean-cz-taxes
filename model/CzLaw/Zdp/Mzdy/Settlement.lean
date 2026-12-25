@@ -169,8 +169,8 @@ konci bezna lhuta po Velikonocich 2. dubna 2024. -/
 theorem settlement_deadlines :
     [2023, 2025, 2026].map (fun y => DanovyRad.Deadlines.ymd (requestDeadline y).last) =
       [(2024, 2, 15), (2026, 2, 16), (2027, 2, 15)] ∧
-    [2023, 2025, 2027].map (fun y => (settlementDeadline y).map fun d => DanovyRad.Deadlines.ymd d.last) =
-      [some (2024, 4, 2), some (2026, 3, 31), none] := by
+    [2023, 2025, 2026, 2027].map (fun y => (settlementDeadline y).map fun d => DanovyRad.Deadlines.ymd d.last) =
+      [some (2024, 4, 2), some (2026, 3, 31), some (2027, 3, 31), none] := by
   decide +kernel
 
 attribute [law_rule] mustFile obstacles Group.signedLater declaredOnce wagesOnly settle settlementMinimum

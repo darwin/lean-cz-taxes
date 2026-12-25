@@ -147,7 +147,7 @@ Na [příkladu dílny](examples/scenare/roky-historie.md) uvidíte, jak se mezi 
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
 | [Pravidla](doc/overeni.md#citace) | 803 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 635 | Veřejné věty v Leanu, z toho 366 obecných a 269 konkrétních příkladů |
+| [Důkazy](doc/overeni.md#věty) | 672 | Veřejné věty v Leanu, z toho 369 obecných a 303 konkrétních příkladů |
 | [Citace](doc/overeni.md#citace) | 2962 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
 | [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 597 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 

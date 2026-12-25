@@ -144,6 +144,32 @@
         "duvod": "Rozdíl by nastal jen při shodě obou dnů, a tehdy dávají obě větve stejný den."
       }
     ],
+    "CzLaw.Zdp.Mzdy": [
+      {
+        "deklarace": "CzLaw.Zdp.Mzdy.seasonalRelief",
+        "pred": "if e.ended.isNone = true then e.days else   List.flatMap (fun x => x.days)     (List.filter       (fun b => b.payer == e.payer && b.contract == e.contract && b.month == CzLaw.Zdp.Mzdy.earned✝ g.month e.toJob)       all)",
+        "po": "List.flatMap (fun x => x.days)   (List.filter     (fun b => b.payer == e.payer && b.contract == e.contract && b.month == CzLaw.Zdp.Mzdy.earned✝ g.month e.toJob) all)",
+        "duvod": "U trvající dohody najde druhá větev tentýž řádek, takže vyjdou stejné dny."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Mzdy.small",
+        "pred": "j.agreed.getD 0",
+        "po": "j.agreed.getD 1",
+        "duvod": "Nesjednaný příjem je pod rozhodným příjmem při 0 i 1 Kč, nejnižší rozhodný příjem je 3 000 Kč."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Mzdy.specialWork",
+        "pred": "b.month ≤ a.month",
+        "po": "b.month < a.month",
+        "duvod": "Změna by jen otočila pořadí dvou řádků téhož vztahu ve stejném měsíci. Takové zadání nástroj odmítne."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Mzdy.withSavings",
+        "pred": "if claims.isEmpty = true then jobs else   List.foldl     (fun jobs m =>       List.foldl         (fun jobs g =>           have amount := (Option.map (fun x => x.amount) (CzLaw.Zdp.Mzdy.savings p claims g)).getD 0;           if amount > 0 then CzLaw.Zdp.Mzdy.receiveSavings jobs g.payer (m + 1) amount else jobs)         jobs (List.filter (fun x => x.month == m) (CzLaw.Zdp.Mzdy.groups p (CzLaw.Zdp.Mzdy.earnings p jobs))))     jobs (List.range' 1 11)",
+        "po": "List.foldl   (fun jobs m =>     List.foldl       (fun jobs g =>         have amount := (Option.map (fun x => x.amount) (CzLaw.Zdp.Mzdy.savings p claims g)).getD 0;         if amount > 0 then CzLaw.Zdp.Mzdy.receiveSavings jobs g.payer (m + 1) amount else jobs)       jobs (List.filter (fun x => x.month == m) (CzLaw.Zdp.Mzdy.groups p (CzLaw.Zdp.Mzdy.earnings p jobs))))   jobs (List.range' 1 11)",
+        "duvod": "Bez uplatněného práva nevznikne za žádný měsíc příspěvek, takže se seznam nezmění ani bez této větve."
+      }
+    ],
     "CzLaw.Zdp.PausalniRezim": [
       {
         "deklarace": "CzLaw.Zdp.PausalniRezim.failedConditions",

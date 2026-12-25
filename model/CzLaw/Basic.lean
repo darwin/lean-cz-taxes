@@ -61,4 +61,37 @@ theorem nsmul_ceil_lt {k : Nat} (hk : 0 < k) (x : Rat) : k * x.ceil < ((k : Rat)
   rw [Rat.mul_add, Rat.mul_one] at lt
   grind
 
+/-! ## Razeni -/
+
+private def insertSorted {α : Type} (le : α → α → Bool) (a : α) : List α → List α
+  | [] => [a]
+  | b :: bs => if le a b then a :: b :: bs else b :: insertSorted le a bs
+
+/-- Razeni vkladanim, ktere zachova poradi shodnych polozek. Konkretni seznam seradi i jadro Leanu, takze se pravidlo s nim da
+dokazat na prikladu. `List.mergeSort` jadro nespocita. -/
+def sortBy {α : Type} (le : α → α → Bool) (xs : List α) : List α := xs.foldr (insertSorted le) []
+
+/-- `sortBy` da stejne poradi jako `List.mergeSort`. -/
+theorem sortBy_eq_mergeSort {α : Type} {le : α → α → Bool} (trans : ∀ a b c, le a b → le b c → le a c)
+    (total : ∀ a b, le a b || le b a) (xs : List α) : sortBy le xs = xs.mergeSort le := by
+  unfold sortBy
+  induction xs with
+  | nil => simp
+  | cons a l ih =>
+    obtain ⟨l₁, l₂, whole, rest, before⟩ := List.mergeSort_cons trans total a l
+    have sorted := List.pairwise_mergeSort trans total (a :: l)
+    rw [whole] at sorted ⊢
+    rw [List.foldr_cons, ih, rest]
+    have after : ∀ b ∈ l₂, le a b = true :=
+      (List.pairwise_cons.mp (List.pairwise_append.mp sorted).2.1).1
+    clear whole rest sorted ih
+    induction l₁ with
+    | nil => cases l₂ with
+      | nil => rfl
+      | cons b bs => simp [insertSorted, after b (by simp)]
+    | cons b bs ih =>
+      have no : le a b = false := by simpa using before b (by simp)
+      simp only [List.cons_append, insertSorted, no, Bool.false_eq_true, ↓reduceIte]
+      rw [ih fun c hc => before c (by simp [hc])]
+
 end CzLaw

@@ -394,7 +394,7 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
   více poměrech v části měsíce krátíme limit hodin podle nejdelšího z nich a bez odpracované hodiny považujeme limit
   hodinového výdělku za splněný. Vycházíme z [výkladu ČSSZ](https://www.cssz.gov.cz/slevy-na-pojistnem).
 - Uplatňuje-li slevu na téhož zaměstnance více zaměstnavatelů, dostane ji ten s dřívějším `oznameno`, i když v daném
-  měsíci jiné podmínky nesplní.
+  měsíci jiné podmínky nesplní. Hodinu oznámení nesledujeme. Při stejném dni má přednost nárok zadaný dřív.
 - V měsíci se slevou u sezónní dohody nepočítáme u téhož plátce slevu starobního důchodce ani z jeho ostatních příjmů
   ([otázka 20](otazky.md#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o)). Po dosažení ročního maxima slevu počítáme nejvýš z částky, z níž se pojistné ještě platí.
 - Slevu, kterou důchodce neuplatnil včas, vrací ČSSZ na žádost (§ 23j). Tento přeplatek nepočítáme. Přeplatek nad ročním
