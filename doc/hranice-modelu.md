@@ -540,6 +540,7 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   žádost (§ 14 odst. 4 a 7), zproštění při dosažení maxima v zaměstnání (§ 15a odst. 7), slevu pracujícího důchodce v
   zálohách a rok se změnou druhu činnosti rozpis nepočítá. Bez dosavadní zálohy platí do podání přehledu minimální
   záloha.
+- Přeplatek nižší než 100 Kč vrátí správa sociálního zabezpečení jen výjimečně (§ 17 odst. 5), model ho ukáže celý.
 - Vypořádání (§ 14 odst. 11 a 12) odečte od ročního pojistného zaplacené zálohy bez částky vrácené na žádost podle čl.
   II bodu 2 zákona č. 90/2026 Sb. Vratku za měsíce do června počítá model jen pro OSVČ, která by i podle nového znění
   platila minimální zálohu, tedy 715 Kč za měsíc. Při hlavní činnosti po celý rok s minimálními zálohami vznikne
@@ -679,7 +680,8 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období. Lhůtu pro zvýšení odpočtu po
   pozdě doručeném opravném dokladu (§ 74 odst. 6) nekontrolujeme. Pro druhou stranu vycházíme ze stejného původního
   období a bez další volby z měsíčního režimu. Pro změnu ceny u plnění z let 2020 až 2024 kontrolujeme skutečnost do tří
-  let od konce původního období dodavatele. Od roku 2025 počítáme sedm let od konce roku. Neřešíme stavení lhůty ani
+  let od konce původního období dodavatele. Od roku 2025 počítáme sedm let od konce roku. Pozdější začátek lhůty
+  u dílčích plnění jednoho díla (§ 42 odst. 9) nepočítáme. Neřešíme stavení lhůty ani
   zvláštní režim leasingu. Oprava chybné daně předpokládá, že ji správce daně odběrateli nevrátil jako bezdůvodně
   zaplacenou (§ 43 odst. 7).
 - Zvláštní den uskutečnění u energií, vody, telekomunikací a služeb k nájmu (§ 21 odst. 4 písm. b) a c)) neodvozujeme.
