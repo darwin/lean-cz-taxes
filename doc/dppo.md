@@ -74,7 +74,8 @@ Do `ztraty` vložte dřívější období s daty `od`, `do`, pořadím `poradi` 
 nejvýše do pátého následujícího zdaňovacího období. `vzdani` vylučuje uplatnění dopředu.
 V obou směrech doložte změnu vlastníků objektem `zmena`. Uveďte procenta `kapital` a `hlasy`,
 případné `ovladnuti` a nejnižší prokázaný podíl tržeb ze stejné činnosti `stejnaCinnost` v procentech.
-Sečtěte všechna nabytí od konce období ztráty do konce období, kdy ji uplatníte (§ 38na odst. 1).
+Sečtěte všechna nabytí od konce období ztráty do konce období, kdy ji uplatníte (§ 38na odst. 1). Počítají se jen
+osoby, které se na firmě účastní přímo.
 Vynechání objektu znamená beze změny. Při podstatné změně bez doložení výjimky odpočet neproběhne.
 
 Vzniklá ztráta ještě není pravomocně stanovená. Teprve po zadání `stanovenaZtrata` lze uplatnit

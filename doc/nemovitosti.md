@@ -71,7 +71,8 @@ varianta Dům se zahradou
   Za ni platíte jen daň ze stavby. Pozemek u bytového domu, který patří k jednotkám, nezadávejte vůbec.
 - **Příslušenství domu.** U kolny nebo dílny zadejte celou zastavěnou plochu. Prvních 16 m² každé budovy model odečte.
 - **Další podlaží.** Počítejte nadzemní podlaží nad prvním, která přesahují dvě třetiny zastavěné plochy. U staveb
-  pro podnikání stačí třetina.
+  pro podnikání stačí třetina. Patří k nim i ustoupené podlaží a účelově určené podkroví. První nadzemní podlaží
+  smí mít podlahu nejvýš 0,80 m pod nejnižším bodem okolního terénu, pokud projekt neurčuje jinak (§ 11 odst. 3).
 - **Podíl.** Vlastníte-li nemovitost s někým dalším a podáváte přiznání jen za sebe, doplňte `podil.citatel`
   a `podil.jmenovatel`. Společné jmění manželů podíl nemá. Nejnižší daň za podíly je 90 Kč zvlášť za pozemky a zvlášť
   za stavby a jednotky, u každého finančního úřadu znovu. Neplatí, když jsou všechny podíly zcela osvobozené.
