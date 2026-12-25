@@ -213,8 +213,9 @@ class RunTests(unittest.TestCase):
                 errors = tool.report_errors(self.report)
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn(message, errors[0])
-        self.write_techniques(first, second)
-        self.assertEqual(tool.report_errors(self.report), [])
+        for state in tool.STATES:
+            self.write_techniques(first.replace("navrženo", state), second)
+            self.assertEqual(tool.report_errors(self.report), [])
         self.report.write_text("Bez odkazů.\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "alfa: zpráva neodkazuje"):
             self.call(tool.close, self.report)

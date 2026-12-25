@@ -59,7 +59,8 @@ python3 -BEs tools/related_projects.py diff ID [CESTA…]
    [What Lean proves](../what-lean-proves.md), [ověření](../overeni.md) a [mapě nástrojů](../../tools/README.md).
    Když už ji máme, navrhněte jen rozdíl, který by něco zlepšil.
 5. Napište zprávu a nové techniky přidejte na konec [přehledu](techniky.md) se stavem `navrženo` nebo `nepřebíráme`.
-   Techniku, o které už jsme rozhodli, znovu nenavrhujte, pokud se nezměnil důvod.
+   Techniku, o které už jsme rozhodli, znovu nenavrhujte, pokud se nezměnil důvod. Platí to i pro stav `odloženo`:
+   techniku jsme nezavrhli, ale vrátíme se k ní až později.
 6. Spusťte `python3 -BEs tools/related_projects.py check report/<datum>-pribuzne-projekty.md` a opravte, co hlásí.
 
 Po zapracování techniky změňte její stav na `převzato` a slovo prolinkujte na commit, který ji zavedl, v plné revizi

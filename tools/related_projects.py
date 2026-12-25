@@ -27,7 +27,7 @@ from model_cli import ROOT
 
 REGISTER = ROOT / "doc/sledovani/projekty.json"
 TECHNIQUES = ROOT / "doc/sledovani/techniky.md"
-STATES = ("navrženo", "v backlogu", "nepřebíráme")
+STATES = ("navrženo", "v backlogu", "odloženo", "nepřebíráme")
 PROCEDURE = ROOT / "doc/sledovani/README.md"
 WORK = ROOT / ".tmp/pribuzne-projekty"
 MAP = "lean-law-map"
