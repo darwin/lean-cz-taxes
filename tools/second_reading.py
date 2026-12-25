@@ -10,6 +10,7 @@ import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
+from fcntl import LOCK_EX, flock
 from functools import lru_cache
 import hashlib
 from itertools import takewhile
@@ -56,6 +57,13 @@ def ano (b : Bool) : String := if b then "ano" else "ne"
 def den (d : PlainDate) : String :=
   let two (n : Nat) := if n < 10 then s!"0{n}" else toString n
   s!"{d.year.toInt}-{two d.month.val.toNat}-{two d.day.val.toNat}"
+/-- Cela cisla bez desetinne casti, ostatni s haleri. Neukonceny zlomek zustane zlomkem. -/
+def castka (r : Rat) : String :=
+  let h := (r * 100).num.natAbs
+  if r.den == 1 then toString r.num
+  else if (r * 100).den == 1 then
+    s!"{if r < 0 then "-" else ""}{h / 100},{if h % 100 < 10 then "0" else ""}{h % 100}"
+  else toString r
 """
 
 # Pravidla a citace, ktere vypocet pripadu pouziva. Vyloucena ustanoveni rozhodovat nemaji, proto mezi ne nepatri.
@@ -78,6 +86,24 @@ run_cmd Elab.Command.liftCoreM do
     let quotes := (cited.filter (·.ids.any used.contains)).map fun q => [q.source, q.path]
     return (used.toList.filter (lawRule.hasTag (← getEnv)) |>.map toString, quotes)
   IO.println (toJson rows).compress
+"""
+
+# Pravidla se vstupem, jejichz vysledek na nem zavisi podminkou. Tabulky castek podle roku hlida uz kontrola citaci.
+BRANCHING = """import CzTax.Proofs
+open Lean Meta CzLaw in
+run_cmd Elab.Command.liftTermElabM do
+  let env ← getEnv
+  let choices := [``ite, ``dite, ``cond, ``Decidable.decide, ``Min.min, ``Max.max, ``and, ``or, ``not, ``List.any, ``List.all,
+    ``List.filter, ``Option.any, ``Option.all, ``guard]
+  let tables := lawValues.map (·.1)
+  let mut names := []
+  for (name, info) in env.constants.toList do
+    let .defnInfo d := info | continue
+    unless lawRule.hasTag env name && d.type.isForall && !tables.contains name.toString do continue
+    let used := d.value.getUsedConstants
+    if used.any choices.contains || (← used.anyM fun c => return (← getMatcherInfo? c).isSome) then
+      names := name.toString :: names
+  IO.println (toJson names).compress
 """
 
 
@@ -169,6 +195,15 @@ def load_questions(folder=RECORDS):
     return {path.stem: read_json(path, QUESTION) for path in sorted((folder / "otazky").glob("*.json"))}
 
 
+def load_skipped(folder=RECORDS):
+    """Pravidla, na ktera se druheho ctenare neptame, s duvodem."""
+    path = folder / "vynechana.json"
+    skipped = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not all(str(reason).strip() for reason in skipped.values()):
+        raise ValueError("vynechana.json: každé pravidlo potřebuje důvod")
+    return skipped
+
+
 def load_readings(folder=RECORDS):
     """Vsechna cteni v poradi, v jakem vznikla."""
     result = []
@@ -243,10 +278,29 @@ def read_all(questions, model, effort, parallel, folder=RECORDS):
         for task in as_completed([pool.submit(attempt, *item) for item in questions.items()]):
             if reading := task.result():
                 with target.open("a", encoding="utf-8") as file:
+                    # Do stejneho souboru muze pridavat i jiny beh. Zamek se uvolni az po zapsani celeho radku.
+                    flock(file, LOCK_EX)
                     file.write(json.dumps(reading, ensure_ascii=False) + "\n")
                 done += 1
                 print(f"{reading['otazka']}: přečteno", flush=True)
     return len(questions) - done
+
+
+def run_lean(source):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "DruheCteni.lean"
+        path.write_text(source, encoding="utf-8")
+        result = run_lake("env", "lean", path, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        raise ValueError("Lean případy nespočítal. " + (result.stdout + result.stderr)[:3000])
+    return [json.loads(line) for line in result.stdout.splitlines()]
+
+
+def uncovered(questions, skipped):
+    """Pravidla s podminkou, na ktera se nikdo nepta a nemaji duvod, a duvody, ktere uz neplati."""
+    rules, = run_lean(BRANCHING)
+    asked = {rule for question in questions.values() for rule in question["pravidla"]}
+    return sorted(set(rules) - asked - set(skipped)), sorted(rule for rule in skipped if rule in asked or rule not in rules)
 
 
 def model_answers(questions):
@@ -256,14 +310,7 @@ def model_answers(questions):
     source = "\n".join([PRELUDE, *(f"def {name} : String := {case}" for name, case in zip(names, cases)),
                         f"def cases : List Lean.Name := [{', '.join('``' + name for name in names)}]",
                         f"#eval IO.println (Lean.toJson [{', '.join(names)}]).compress", CITATIONS])
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "DruheCteni.lean"
-        path.write_text(source, encoding="utf-8")
-        result = run_lake("env", "lean", path, capture_output=True, text=True, encoding="utf-8")
-    lines = result.stdout.splitlines()
-    if result.returncode or len(lines) != 2:
-        raise ValueError("Lean případy nespočítal. " + (result.stdout + result.stderr)[:3000])
-    values, uses = map(json.loads, lines)
+    values, uses = run_lean(source)
     rows = (Computed(value, set(rules), {(act_number(source.split("_")[0]), path[path.index("par_"):])
                                          for source, path in quotes if "par_" in path})
             for value, (rules, quotes) in zip(values, uses, strict=True))
@@ -382,6 +429,8 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--cti", action="store_true", help="nechá model přečíst otázky, které v dnešním zadání ještě nečetl")
     action.add_argument("--zadani", action="store_true", help="vypíše zadání pro druhého čtenáře a nic nespustí")
+    action.add_argument("--vypocet", action="store_true", help="vypíše případy s výsledkem modelu, pro autora otázky")
+    action.add_argument("--pokryti", action="store_true", help="vypíše pravidla s podmínkou, na která se žádná otázka neptá")
     action.add_argument("--prehled", action="store_true", help="srovná čtenáře mezi sebou a s modelem")
     parser.add_argument("--model", default=MODEL, help=f"gemini-… přes Antigravity CLI, gpt-… přes Codex CLI, jinak {MODEL}")
     parser.add_argument("--effort", default=EFFORT, help=f"důkladnost druhého modelu, jinak {EFFORT}")
@@ -393,6 +442,18 @@ def main():
     selected = {name: question for name, question in questions.items() if not args.otazky or name in args.otazky}
     if args.zadani:
         print("\n\n".join(map(assignment, selected.values())))
+        return 0
+    if args.pokryti:
+        missing, obsolete = uncovered(questions, load_skipped())
+        print("\n".join([*missing, *(f"{rule}: důvod už neplatí" for rule in obsolete), f"Bez otázky i důvodu {len(missing)}."]))
+        return 1 if missing or obsolete else 0
+    if args.vypocet:
+        for name, results in model_answers(selected).items():
+            print(f"{name}: {selected[name]['odpovedi']}")
+            for number, (case, result) in enumerate(zip(selected[name]["pripady"], results), 1):
+                print(f"  {number}. {case['zadani']} → {result.value}")
+            unused = set(selected[name]["pravidla"]) - set().union(*(result.rules for result in results))
+            print("".join(f"  případy nepoužívají pravidlo {rule}\n" for rule in sorted(unused)), end="")
         return 0
     left = 0
     if args.cti:

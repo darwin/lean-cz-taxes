@@ -78,8 +78,12 @@ class SecondReadingTests(unittest.TestCase):
         for name, question in tool.load_questions().items():
             text = tool.assignment(question)
             with self.subTest(name):
-                for hidden in ("CzLaw", *(rule.rsplit(".", 1)[-1] for rule in question["pravidla"])):
-                    self.assertNotIn(hidden, text)
+                self.assertNotIn("CzLaw", text)
+                for rule in question["pravidla"]:
+                    name = rule.rsplit(".", 1)[-1]
+                    # Jednoslovne jmeno muze byt i ceske slovo nebo jeho cast, napriklad status nebo place.
+                    if not name.islower():
+                        self.assertNotIn(name, text)
                 for case in question["pripady"]:
                     self.assertIn(case["zadani"], text)
                     self.assertNotIn(case["lean"], text)

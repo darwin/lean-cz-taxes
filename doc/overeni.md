@@ -603,8 +603,8 @@ Změna, kterou nezachytí věta ani případ, ukazuje na podmínku nebo hranici,
 
 ### Druhé čtení zákona
 
-Doslovná citace ani věta nezaručí, že jsme ustanovení pochopili správně. U vybraných pravidel proto necháváme zákon
-přečíst i jiné modely:
+Doslovná citace ani věta nezaručí, že jsme ustanovení pochopili správně. Pravidla, ve kterých rozhoduje podmínka,
+proto necháváme ze zákona přečíst i jiné modely:
 
 ```bash
 just second-reading --model gemini-4-neon
@@ -615,13 +615,14 @@ výsledky nevidí a nesmí použít soubory, příkazy ani internet. U každého
 důvod a jistotu, navíc připíše podmínky, na které se případy neptají. Zadání si předem vypíšete přes
 `python3 -BEs tools/second_reading.py --zadani <otázka>`.
 
-[Evidence](../validation/druhe-cteni/) má tři části:
+[Evidence](../validation/druhe-cteni/) má čtyři části:
 
-| Adresář | Co obsahuje | Kdo ho mění |
+| Část | Co obsahuje | Kdo ji mění |
 | --- | --- | --- |
 | `otazky` | Ustanovení, případy a výraz v Leanu, který každý případ spočítá | My |
 | `cteni` | Pro každý model a důkladnost jeden soubor, na každou otázku řádek s odpovědí, dnem, verzí nástroje, spotřebou a otiskem zadání | Jen nástroj, řádky přidává na konec |
 | `posouzeni` | Vysvětlené rozdíly a posouzené podmínky, společné pro všechny modely | My |
+| `vynechana.json` | Pravidla, na která se neptáme, s důvodem | My |
 
 **Nový model** spustíte stejným příkazem s jiným `--model`. Přečte všechny otázky, které v dnešním zadání ještě nečetl,
 a po přerušení nebo vyčerpané kvótě naváže. Potom nástroj vypíše jen to, co ještě nikdo neposoudil:
@@ -634,6 +635,17 @@ a po přerušení nebo vyčerpané kvótě naváže. Potom nástroj vypíše jen
 Totéž bez spouštění modelů ověřuje `just check`. Ke každé otázce navíc chce platné čtení od modelu, který pravidla
 nepsal. Psaly je modely Claude i GPT, nezávislý na obou je Gemini. Čtení od GPT se ukládají také, samy ale nestačí,
 a modely Claude nástroj odmítne. Po změně zákona nebo případu dřívější čtení přestanou platit, v evidenci ale zůstanou.
+
+**Nové pravidlo s podmínkou** potřebuje otázku, nebo důvod ve `vynechana.json`. Chybějící vypíše
+`python3 -BEs tools/second_reading.py --pokryti`. Tabulky částek podle roku mezi ně nepatří, ty hlídají citace.
+Při psaní otázky dodržte:
+
+- Případy leží na hranicích: přesně na limitu, těsně za ním, den předtím a den potom.
+- Zadání uvádí všechna fakta, která model přebírá ze vstupu, a odpověď nenapovídá.
+- Vybraná ustanovení obsahují i výjimky a definice, které by mohly mluvit proti nám.
+- Čísla mimo text zákona, například průměrnou mzdu nebo svátky, uveďte v otázce.
+
+Výsledky modelu k případům vypíše `python3 -BEs tools/second_reading.py --vypocet <otázka>`. Do otázky se nezapisují.
 
 Čtenáře mezi sebou srovná `python3 -BEs tools/second_reading.py --prehled`. Ukáže shodu s modelem, počet sporných
 odpovědí a případy, ve kterých se čtenáři rozcházejí.
