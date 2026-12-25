@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slepe druhe cteni pravidla modelem jineho dodavatele.
+"""Slepe druhe cteni pravidla jinym modelem, nez ktery ho napsal.
 
 Druhy ctenar dostane jen text ustanoveni z prilozenych zneni a popsane pripady, ne nas vypocet ani jeho vysledky.
 Jeho odpovedi zustanou v zaznamu a kontrola je porovna s vysledky pravidla v Leanu. Kazdy rozdil potrebuje duvod.
@@ -18,7 +18,7 @@ import tempfile
 from model_cli import ROOT, run_lake
 
 RECORDS = ROOT / "validation/druhe-cteni"
-MODEL, EFFORT = "gpt-6.3-astra", "high"
+MODEL, EFFORT = "gemini-4-neon", "high"
 FIELDS = ["pravidlo", "zneni", "otazka", "odpovedi", "pripady"]
 READING = {"cteni", "opomenuto"}
 CERTAINTY = ("jiste", "sporne")
@@ -82,24 +82,76 @@ def fingerprint(record):
     return hashlib.sha256(assignment(record).encode()).hexdigest()
 
 
+def ask_openai(prompt, model, effort, folder):
+    """Codex bez nastaveni uzivatele, site a prava zapisu. Vrati odpoved a pouzite nastroje."""
+    schema, answer, work = folder / "schema.json", folder / "odpoved.json", folder / "slozka"
+    result = subprocess.run(
+        ["codex", "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
+         "--sandbox", "read-only", "--web-search", "disabled", "--no-subagents", "--model", model, "--effort", effort,
+         "--json", "--output-schema", schema, "-o", answer, "-C", work, "-"],
+        input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=work)
+    if result.returncode or not answer.exists():
+        raise ValueError("Druhý čtenář neodpověděl. " + (result.stderr or result.stdout)[-1500:])
+    items = {event["item"]["type"] for event in json_lines(result.stdout) if "item" in event}
+    return json.loads(answer.read_text(encoding="utf-8")), items - {"agent_message", "reasoning"}
+
+
+# Bez vestavenych pokynu a nastroju. Nastroj finish jen odevzda odpoved podle schematu.
+READER = """---
+name: ctenar
+description: Rozhoduje případy jen podle textu zadání.
+tools: ["finish"]
+excludeDefaultComponents: true
+commandExecutionPolicy: "off"
+---
+
+# System Prompt
+
+Rozhoduj jen podle textu zadání.
+"""
+
+
+def ask_google(prompt, model, effort, folder):
+    """Antigravity CLI s agentem, ktery umi jen odpovedet. Vrati odpoved a pouzite nastroje."""
+    work = folder / "slozka"
+    (work / ".agents/agents").mkdir(parents=True)
+    (work / ".agents/agents/ctenar.md").write_text(READER, encoding="utf-8")
+    result = subprocess.run(
+        ["agy", "--agent", "ctenar", "--sandbox", "--disable-slash-commands", "--model", model, "--effort", effort,
+         "--output-format", "stream-json", "--json-schema", folder / "schema.json", "--print-timeout", "10m", "-p", prompt],
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", cwd=work)
+    events = json_lines(result.stdout)
+    answer = next((e["result"].get("structured_output") for e in events if e["event"] == "result"), None)
+    if result.returncode or not answer:
+        raise ValueError("Druhý čtenář neodpověděl. " + (result.stderr or result.stdout)[-1500:])
+    steps = [e["step_update"] for e in events if e["event"] == "step_update"]
+    return answer, {s.get("tool_name", s["step_type"]) for s in steps} - {"user_input", "agent_response", "finish"}
+
+
+def json_lines(text):
+    return [json.loads(line) for line in text.splitlines() if line.startswith("{")]
+
+
+def reader(model):
+    """Dodavatel podle jmena modelu. Antigravity nabizi i Claude, ten ale pravidla pise."""
+    if model.startswith("gemini-"):
+        return ask_google
+    if model.startswith("gpt-"):
+        return ask_openai
+    raise ValueError(f"Model {model} druhým čtenářem být nemůže. Použijte gemini-… nebo gpt-….")
+
+
 def ask(prompt, model, effort):
-    """Spusti druhy model v prazdne slozce bez site, nastaveni a prava zapisu."""
+    """Spusti druhy model v docasne slozce. Odpoved, pri ktere pouzil nastroj, neplati."""
+    run = reader(model)
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
-        (folder / "prazdna").mkdir()
+        (folder / "slozka").mkdir()
         (folder / "schema.json").write_text(json.dumps(SCHEMA), encoding="utf-8")
-        result = subprocess.run(
-            ["codex", "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
-             "--sandbox", "read-only", "--web-search", "disabled", "--no-subagents", "--model", model, "--effort", effort,
-             "--json", "--output-schema", folder / "schema.json", "-o", folder / "odpoved.json", "-C", folder / "prazdna", "-"],
-            input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=folder / "prazdna")
-        events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
-        if result.returncode or not (folder / "odpoved.json").exists():
-            raise ValueError("Druhý čtenář neodpověděl. " + (result.stderr or result.stdout)[-1500:])
-        used = {e["item"]["type"] for e in events if "item" in e} - {"agent_message", "reasoning"}
-        if used:
-            raise ValueError(f"Druhý čtenář použil nástroje ({', '.join(sorted(used))}), odpověď proto neplatí")
-        return json.loads((folder / "odpoved.json").read_text(encoding="utf-8"))
+        answer, used = run(prompt, model, effort, folder)
+    if used:
+        raise ValueError(f"Druhý čtenář použil nástroje ({', '.join(sorted(used))}), odpověď proto neplatí")
+    return answer
 
 
 def read_again(path, model, effort):
@@ -156,10 +208,10 @@ def record_errors(record, answers):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("zaznamy", nargs="*", type=Path, help="soubory ve validation/druhe-cteni, jinak všechny")
-    parser.add_argument("--cti", action="store_true", help="nechá vybrané záznamy přečíst druhým modelem, potřebuje přihlášený Codex")
+    parser.add_argument("--cti", action="store_true", help="nechá vybrané záznamy přečíst druhým modelem")
     parser.add_argument("--zadani", action="store_true", help="vypíše zadání pro druhého čtenáře a nic nespustí")
-    parser.add_argument("--model", default=MODEL)
-    parser.add_argument("--effort", default=EFFORT)
+    parser.add_argument("--model", default=MODEL, help=f"gemini-… přes Antigravity CLI, nebo gpt-… přes Codex CLI, jinak {MODEL}")
+    parser.add_argument("--effort", default=EFFORT, help=f"důkladnost druhého modelu, jinak {EFFORT}")
     parser.add_argument("--soubezne", type=int, default=4, help="počet souběžných čtení")
     args = parser.parse_args()
     paths = args.zaznamy or sorted(RECORDS.glob("*.json"))

@@ -28,6 +28,19 @@ def codex(answer, items=("reasoning", "agent_message"), code=0):
     return run
 
 
+def antigravity(answer, items=("user_input", "agent_response", "finish"), code=0):
+    """Nahrada za Antigravity CLI. Odpoved prijde v posledni udalosti, pouzity nastroj ma vlastni krok."""
+    def run(command, **options):
+        run.command, run.prompt = [str(part) for part in command], command[command.index("-p") + 1]
+        run.files = [path for path in Path(options["cwd"]).rglob("*") if path.is_file()]
+        run.agent = run.files[0].read_text(encoding="utf-8")
+        steps = [{"step_type": "tool", "tool_name": item} if item == "search_web" else {"step_type": item} for item in items]
+        events = [{"event": "init", "init": {}}, *({"event": "step_update", "step_update": step} for step in steps),
+                  {"event": "result", "result": {} if answer is None else {"structured_output": answer}}]
+        return subprocess.CompletedProcess(command, code, "\n".join(map(json.dumps, events)), "potíž")
+    return run
+
+
 class SecondReadingTests(unittest.TestCase):
     def setUp(self):
         self.record = tool.read_record(RECORD)
@@ -81,7 +94,7 @@ class SecondReadingTests(unittest.TestCase):
             path.write_bytes(RECORD.read_bytes())
             run = codex(answer)
             with mock.patch.object(tool.subprocess, "run", run):
-                tool.read_again(path, "model", "low")
+                tool.read_again(path, "gpt-6", "low")
             record = tool.read_record(path)
             self.assertEqual(run.prompt, tool.assignment(self.record))
             self.assertEqual(run.files, [])
@@ -91,13 +104,28 @@ class SecondReadingTests(unittest.TestCase):
             self.assertFalse(any("rozdil" in case for case in record["pripady"]))
             self.assertEqual(record["opomenuto"], [{"podminka": "podmínka", "posouzeni": ""}])
             self.assertEqual(record["cteni"]["otisk"], tool.fingerprint(record))
+            run = antigravity(answer)
+            with mock.patch.object(tool.subprocess, "run", run):
+                tool.read_again(path, "gemini-4", "high")
+            self.assertEqual(run.prompt, tool.assignment(self.record))
+            self.assertEqual([file.name for file in run.files], ["ctenar.md"])
+            self.assertIn('tools: ["finish"]', run.agent)
+            self.assertIn("excludeDefaultComponents: true", run.agent)
+            self.assertEqual(run.command[run.command.index("--agent") + 1], "ctenar")
+            reading = tool.read_record(path)["cteni"]
+            self.assertEqual((reading["model"], reading["effort"]), ("gemini-4", "high"))
             before = path.read_bytes()
-            for reply, message in ((codex(dict(answer, pripady=answer["pripady"][1:])), "nesedí na počet"),
-                                   (codex(answer, items=("command_execution", "agent_message")), "použil nástroje"),
-                                   (codex(None), "neodpověděl"), (codex(answer, code=1), "neodpověděl")):
-                with self.subTest(message), mock.patch.object(tool.subprocess, "run", reply):
+            fewer = dict(answer, pripady=answer["pripady"][1:])
+            for model, reply, message in (
+                    ("gpt-6", codex(fewer), "nesedí na počet"), ("gemini-4", antigravity(fewer), "nesedí na počet"),
+                    ("gpt-6", codex(answer, items=("command_execution", "agent_message")), "nástroje .command_execution"),
+                    ("gemini-4", antigravity(answer, items=("search_web", "finish")), "nástroje .search_web"),
+                    ("gpt-6", codex(None), "neodpověděl"), ("gemini-4", antigravity(None), "neodpověděl"),
+                    ("gpt-6", codex(answer, code=1), "neodpověděl"), ("gemini-4", antigravity(answer, code=1), "neodpověděl"),
+                    ("claude-opus-5-5", codex(answer), "druhým čtenářem být nemůže")):
+                with self.subTest(model=model, message=message), mock.patch.object(tool.subprocess, "run", reply):
                     with self.assertRaisesRegex(ValueError, message):
-                        tool.read_again(path, "model", "low")
+                        tool.read_again(path, model, "low")
                     self.assertEqual(path.read_bytes(), before)
 
 
