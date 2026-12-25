@@ -1,7 +1,7 @@
 import CzLaw.DanovyRad.Deadlines.Model
 
 /-!
-# CzLaw.DanovyRad.Deadlines — posunuty den lhuty je pracovni (§ 33 odst. 4 danoveho radu)
+# CzLaw.DanovyRad.Deadlines — lhuta konci nejblizsim pracovnim dnem (§ 33 odst. 4 danoveho radu)
 
 Svatky roku staci spocitat jednou a kazdy den pak overit jen podle jeho poradi. Prevod data na cislo dne a zpet proto
 dokazujeme aritmeticky. Vycet pres `isWorkingDay` by svatky i Velikonoce pocital znovu pro kazdy z 3 288 dnu.
@@ -125,6 +125,15 @@ private theorem addDays_number (z : Int) (h : 18262 ≤ z ∧ z ≤ 21600) (n : 
   rw [e]
   rfl
 
+/-- § 1 a § 2 zakona c. 245/2000 Sb.: vsechny svatky let 2026 a 2027. Rok od roku se meni jen Velky patek
+a Velikonocni pondeli. -/
+theorem holiday_examples :
+    [2026, 2027].map (fun year => (holidays year).map fun d => (d.year.toInt, d.month.val, d.day.val)) =
+      [[(2026, 1, 1), (2026, 4, 3), (2026, 4, 6), (2026, 5, 1), (2026, 5, 8), (2026, 7, 5), (2026, 7, 6), (2026, 9, 28),
+        (2026, 10, 28), (2026, 11, 17), (2026, 12, 24), (2026, 12, 25), (2026, 12, 26)],
+       [(2027, 1, 1), (2027, 3, 26), (2027, 3, 29), (2027, 5, 1), (2027, 5, 8), (2027, 7, 5), (2027, 7, 6), (2027, 9, 28),
+        (2027, 10, 28), (2027, 11, 17), (2027, 12, 24), (2027, 12, 25), (2027, 12, 26)]] := by decide +kernel
+
 /-- Roky, do kterych muze posunuta lhuta spadnout. -/
 private def years : List Int := [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029]
 
@@ -169,49 +178,29 @@ private theorem working_of_ordinary (n : Nat) (h : n ≤ 3338) (o : ordinary n =
     exact Bool.false_ne_true bit
   simp [isWorkingDay, sat, sun, free]
 
-private theorem last_working (n : Nat) (h : n < 3300) : isWorkingDay (lastDay (.ofEpochDay (.ofInt (18262 + n)))) = true := by
-  obtain ⟨k, hk, o⟩ := List.any_eq_true.mp (List.all_eq_true.mp ordinary_follows n (List.mem_range.mpr h))
-  have small := List.mem_range.mp hk
-  have w := working_of_ordinary (n + k) (by omega) o
+/-- Hledani vrati prvni pracovni den od `d`, pokud nejaky lezi v jeho dosahu. -/
+private theorem first_working (d : PlainDate) (k : Nat) (hk : k < 10) (w : isWorkingDay (d.addDays (Day.Offset.ofNat k)) = true) :
+    ∃ i, i < 10 ∧ lastDay d = d.addDays (Day.Offset.ofNat i) ∧ isWorkingDay (lastDay d) = true ∧
+      ∀ m, m < i → isWorkingDay (d.addDays (Day.Offset.ofNat m)) = false := by
   unfold lastDay
-  cases f : ((List.range 10).map fun i => (PlainDate.ofEpochDay (.ofInt (18262 + n))).addDays (Day.Offset.ofNat i)).find? isWorkingDay with
-  | some d => exact List.find?_some f
-  | none =>
-    refine absurd w (List.find?_eq_none.mp f _ (List.mem_map.mpr ⟨k, hk, ?_⟩))
-    rw [addDays_number _ (by omega)]
-    congr 2
-    omega
+  rw [List.find?_map]
+  cases f : (List.range 10).find? (isWorkingDay ∘ fun i => d.addDays (Day.Offset.ofNat i)) with
+  | none => exact absurd w (List.find?_eq_none.mp f k (List.mem_range.mpr hk))
+  | some i =>
+    obtain ⟨found, inside, before⟩ := List.find?_range_eq_some.mp f
+    exact ⟨i, List.mem_range.mp inside, rfl, found, fun m hm => by simpa using before m hm⟩
 
-/-- Vsechny dny jednoho kalendarniho roku vcetne 29. unora v prestupnem roce. -/
-private def workingAfterShift (year : Int) (days : Nat) : Bool :=
-  ((List.range days).map fun n => lastDay ((dayOf year 1 1).addDays (Day.Offset.ofNat n))).all isWorkingDay
-
-private theorem year_works (year : Int) (days first : Nat) (start : dayOf year 1 1 = .ofEpochDay (.ofInt (18262 + first)))
-    (h : first + days ≤ 3300) : workingAfterShift year days = true := by
-  simp only [workingAfterShift, List.all_map, List.all_eq_true, List.mem_range, Function.comp_apply]
-  intro n hn
-  rw [start, addDays_number _ (by omega), show (18262 + (first : Int) + n) = 18262 + ((first + n : Nat) : Int) by omega]
-  exact last_working _ (by omega)
-
-/-- § 33 odst. 4: posunuty den je pracovni pro kazdy den let 2020 az 2028. -/
-theorem last_day_is_working :
-    workingAfterShift 2020 366 = true ∧
-    workingAfterShift 2021 365 = true ∧
-    workingAfterShift 2022 365 = true ∧
-    workingAfterShift 2023 365 = true ∧
-    workingAfterShift 2024 366 = true ∧
-    workingAfterShift 2025 365 = true ∧
-    workingAfterShift 2026 365 = true ∧
-    workingAfterShift 2027 365 = true ∧
-    workingAfterShift 2028 366 = true :=
-  ⟨year_works _ _ 0 rfl (by decide),
-   year_works _ _ 366 rfl (by decide),
-   year_works _ _ 731 rfl (by decide),
-   year_works _ _ 1096 rfl (by decide),
-   year_works _ _ 1461 rfl (by decide),
-   year_works _ _ 1827 rfl (by decide),
-   year_works _ _ 2192 rfl (by decide),
-   year_works _ _ 2557 rfl (by decide),
-   year_works _ _ 2922 rfl (by decide)⟩
+/-- § 33 odst. 4: lhuta konci nejblizsim pracovnim dnem, zadny drivejsi pracovni den od jejiho puvodniho konce neni.
+Plati pro kazdy den let 2020 az 2028, `n` je jeho poradi od 1. ledna 2020. -/
+theorem last_day_is_nearest (n : Nat) (h : n < 3288) :
+    let d := (dayOf 2020 1 1).addDays (Day.Offset.ofNat n)
+    ∃ k, k < 10 ∧ lastDay d = d.addDays (Day.Offset.ofNat k) ∧ isWorkingDay (lastDay d) = true ∧
+      ∀ m, m < k → isWorkingDay (d.addDays (Day.Offset.ofNat m)) = false := by
+  have start : dayOf 2020 1 1 = .ofEpochDay (.ofInt 18262) := by decide +kernel
+  obtain ⟨k, hk, o⟩ := List.any_eq_true.mp (List.all_eq_true.mp ordinary_follows n (List.mem_range.mpr (by omega)))
+  have small := List.mem_range.mp hk
+  refine first_working _ k small ?_
+  rw [start, addDays_number _ (by omega), addDays_number _ (by omega), show (18262 + (n : Int) + k) = 18262 + ((n + k : Nat) : Int) by omega]
+  exact working_of_ordinary (n + k) (by omega) o
 
 end CzLaw.DanovyRad.Deadlines

@@ -23,7 +23,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 557 | Public theorems, 348 with parameters and 209 about concrete cases |
+| Theorems | 558 | Public theorems, 349 with parameters and 209 about concrete cases |
 | Rules | 803 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2962 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 597 | Synthetic inputs with a published result, including explained differences |
@@ -62,8 +62,8 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   companies is exempt exactly when the conditions listed in `exempt_iff` hold. When withholding was missed,
   `restored_base_exact` gives the base that leaves exactly the amount paid out.
 - **Bounds.** The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
-- **Deadlines.** For every day from 2020 to 2028, moving a deadline off a weekend or public holiday ends on a working
-  day ([`last_day_is_working`](../model/CzLaw/DanovyRad/Deadlines/Theorems.lean)).
+- **Deadlines.** For every day from 2020 to 2028, a deadline that falls on a weekend or public holiday moves to the
+  nearest following working day and never skips an earlier one ([`last_day_is_nearest`](../model/CzLaw/DanovyRad/Deadlines/Theorems.lean)).
 - **Open legal questions.** Where the law allows several readings, [CzViews](../model/CzViews/README.md) computes them side by side. For two groups
   of derivatives, [`equal_iff`](../model/CzViews/Zdp/Dpfo/Theorems.lean) states exactly when joint and separate grouping give the same tax base, and
   `opposite_signs` gives the difference. From 2027, two readings of how child bonuses reduce the tax a company remits

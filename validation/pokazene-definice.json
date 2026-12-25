@@ -1,5 +1,19 @@
 {
   "moduly": {
+    "CzLaw.DanovyRad": [
+      {
+        "deklarace": "CzLaw.DanovyRad.Deadlines.lastDay",
+        "pred": "List.range 10",
+        "po": "List.range 9",
+        "duvod": "Nejdelší řada nepracovních dnů má v letech 2020 až 2028 pět dní (24. až 28. prosince 2025). Hledání o den kratší nebo delší najde stejný den."
+      },
+      {
+        "deklarace": "CzLaw.DanovyRad.Deadlines.lastDay",
+        "pred": "List.range 10",
+        "po": "List.range 11",
+        "duvod": "Nejdelší řada nepracovních dnů má v letech 2020 až 2028 pět dní (24. až 28. prosince 2025). Hledání o den kratší nebo delší najde stejný den."
+      }
+    ],
     "CzLaw.Zdp.Odpisy": [
       {
         "deklarace": "CzLaw.Zdp.Odpisy.schedules",
