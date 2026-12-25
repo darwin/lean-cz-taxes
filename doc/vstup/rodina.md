@@ -77,7 +77,8 @@ Limit 48 000 Kč platí společně.
 Pole `osobni.deti` obsahuje seznam dětí. Při zápisu `[false, true]` se pořadí určí podle místa v seznamu. Druhé dítě má
 v tomto příkladu průkaz ZTP/P. Objekt `{"poradi": n, "ztpp": b}` určí pořadí dítěte v domácnosti, které rozhoduje o
 částce i tehdy, když si rodiče děti rozdělí (§ 35c odst. 1). Pořadí musí být kladné a v každém měsíci jedinečné. Samotné
-druhé či třetí dítě lze zadat objektem.
+druhé či třetí dítě lze zadat objektem. Druhé a další pořadí uveďte jen v měsících, kdy v domácnosti vyživujete aspoň
+tolik dětí. Model to nekontroluje.
 
 ### Měsíce nároku
 
@@ -100,7 +101,8 @@ Slevu na manžela uvádí tabulka v řádku `sleva na manzela § 35bb`, je-li u 
 rodičů. `prijemManzela` je zákonný vlastní příjem za rok po výlukách v § 35bb odst. 4, například po
 vyloučení rodičovského příspěvku.
 
-Peněžitá pomoc v mateřství se započítává. Příznaky ZTP/P potvrzují zákonný nárok na průkaz příslušné osoby.
+Peněžitá pomoc v mateřství se započítává. Dávka patří do roku, ve kterém byla vyplacena, i když náleží za předchozí
+prosinec ([1 Afs 375/2019-37](https://www.zakonyprolidi.cz/judikat/nsscr/1-afs-375-2019-37)). Příznaky ZTP/P potvrzují zákonný nárok na průkaz příslušné osoby.
 
 `deti` zahrnuje jen vyživované děti podle § 35c odst. 6 v jedné domácnosti v EU/EHP. Totéž dítě může za
 stejný měsíc uplatnit jen jeden poplatník. U vnuka musí jeho rodičům chybět dostatečný příjem k uplatnění

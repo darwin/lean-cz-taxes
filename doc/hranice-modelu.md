@@ -457,7 +457,9 @@ toku po pojistném. Při paušálním režimu po část roku se pojistné OBZP z
 tyto platby neuvádí. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp) Bez trvalého pobytu vyjde nula.
 Děti cizinců s dlouhodobým pobytem, které pojistné platí samy (§ 5 písm. d) zákona č. 48/1997 Sb.), nepočítáme. Pracovní
 poměr, ze kterého plynou jen osvobozené příjmy, zaměstnání pro zdravotní pojištění nezakládá (§ 5 písm. a) bod 1). Do
-`prace` ho nezadávejte.
+`prace` ho nezadávejte. Některé důvody platby státem musíte pojišťovně do osmi dnů oznámit, do konce roku 2025 to
+platilo pro všechny (§ 10 odst. 5 zákona č. 48/1997 Sb.). Bez oznámení může pojistné chtít po vás
+([5 Ad 4/2026-113](https://vyhledavac.nssoud.cz/DokumentOriginal/Html/784710)). Splnění této povinnosti model neposuzuje.
 
 ## Zdravotní pojistné OSVČ
 
@@ -676,7 +678,9 @@ Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zda
 dobrovolné registraci přebíráme ze vstupu. [Zrušení registrace](#zrušení-registrace) má vlastní oddíl, návrat do plátcovství neřešíme. Z
 přeshraničních plnění počítáme jen [služby](#služby-přes-hranice). Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro
 obrat. Plátcovství při nabytí obchodního závodu nebo přeměně (§ 6b) a po zemřelém plátci (§ 6e) neposuzujeme, stejně tak
-osvobození malého podniku v jiném státě EU (§ 109bb až § 109bu).
+osvobození malého podniku v jiném státě EU (§ 109bb až § 109bu). Obrat sledujeme u jediné osoby. Převáděla-li se činnost
+mezi firmami tak, aby žádná limit nepřekročila, může jít o zneužití práva a daň se přičte tomu, kdo firmy ovládal
+([6 Afs 193/2024-54](https://www.zakonyprolidi.cz/judikat/nsscr/6-afs-193-2024-54)).
 [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
 Výjimka pro osobu, která má jen plnění bez nároku na odpočet, končí i plněním mimo obrat. Patří sem služba pro zákazníka
@@ -705,6 +709,8 @@ ze stran 4 a 8 [informace GFŘ č. j. 11977/25](https://financnisprava.gov.cz/as
   na víkend, lhůtu neposouváme. Poprvé to nastane u nároků z roku 2026, kde proto `posledniMesic` uvádí listopad 2028.
   Posun podle § 33 odst. 4 daňového řádu by přidal ještě prosinec. Stejně počítáme zvýšení odpočtu podle dodavatele (§
   74b odst. 8). Tříletou lhůtu u nároků do konce roku 2024 na pracovní den posouváme.
+- Doklad doručený až po lhůtě pro odpočet hlásíme jako opožděný. Nemohl-li plátce nárok uplatnit dřív, může mít podle
+  Nejvyššího správního soudu přednost směrnice o DPH ([4 Afs 60/2024-45](https://www.zakonyprolidi.cz/judikat/nsscr/4-afs-60-2024-45), bod 27).
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -1000,6 +1006,10 @@ Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až
 - Které položky jsou na jednom dokladu, určuje `cisloDokladu`. Položky z jednoho měsíce uvedeme jedním řádkem
   s posledním dnem jako u souhrnného dokladu (§ 31b). Dvě splátky kalendáře v jednom měsíci tak do dvou řádků
   nerozdělíme. Splátky, které v evidenci nejsou, se do hranice nezapočtou.
+- Za období bez dokladů hlášení nežádáme, stejně jako novější rozsudek
+  [7 Afs 317/2024-23](https://www.zakonyprolidi.cz/judikat/nsscr/7-afs-317-2024-23). Starší
+  [9 Afs 67/2020-77](https://www.zakonyprolidi.cz/judikat/nsscr/9-afs-67-2020-77) mluvil o povinnosti
+  podávat ho každý měsíc.
 - U DIČ kontrolujeme tvar, ne kontrolní číslici ani registraci druhé strany. EPO chybnou číslici odmítne.
 - Den, kdy se do lhůty počítá doručený opravný doklad, bereme podle metodické informace platné od roku 2024. Starší
   odpověď Finanční správy vycházela z konce období.
@@ -1039,6 +1049,8 @@ poplatníkem nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
 - **property.instalments** · Zákon mluví o dvou stejných splátkách. Lichou daň dělíme na celé koruny a první splátka je
   o korunu vyšší.
 
+Koeficienty obce přebíráme ze vstupu. Zda je obec stanovila platně a zda dopadají na vaši nemovitost, neposuzujeme.
+
 O podání rozhodují změny, které označíte. S minulým rokem evidenci neporovnáváme. Nepočítáme prodloužení lhůty při úmrtí
 (§ 13a odst. 3), oznámení jiných údajů do 30 dnů (§ 13a odst. 10), doměření (§ 16) ani pokuty. Přiznání po dražbě (§ 13a
 odst. 12) zadejte jako později zapsaný vklad. Pokud se pozdější lhůta týká jen části nemovitostí u jednoho úřadu, rozpis
@@ -1052,6 +1064,8 @@ v přiznání zvláštní postup.
 
 Vstupy · [Platební kalendář](nastroje.md#platební-kalendář)
 
+- Lhůtu, do které může úřad daň stanovit (§ 148 daňového řádu), nepočítáme. Ztráta ji prodlužuje pro všechna období,
+  ve kterých ji šlo uplatnit (§ 38r odst. 2).
 - Poslední den lhůty, který připadne na sobotu, neděli nebo svátek, posouvá model na nejbližší pracovní den (§ 33 odst.
   4 daňového řádu, § 23 odst. 3 zákona č. 589/1992 Sb.). Svátky bere ze zákona č. 245/2000 Sb. Velký pátek a Velikonoční
   pondělí zákon jen jmenuje, jejich den model počítá gregoriánským výpočtem Velikonoc (věta `easter_examples` pro roky

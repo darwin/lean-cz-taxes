@@ -222,7 +222,8 @@ Volba `--varianta` umožňuje počítat jen jeden případ.
 - Výchozí `rezim` prodeje je `zdanitelne`. Pro osvobozená plnění vynechte sazbu a uveďte
   `osvobozenoSNarokem`, `osvobozenoObrat` pro § 4a odst. 1 písm. c), `prilezitostneDoplnkove`
   nebo `osvobozenoOstatni`. `mimoradnyProdejMajetku: true` značí dlouhodobý majetek mimo
-  obvyklou činnost. U každého prodeje uvidíte příspěvek do obratu a důvod.
+  obvyklou činnost. Věc koupená k dalšímu prodeji sem nepatří, ani když ji účtujete jako dlouhodobý majetek
+  ([5 Afs 335/2021-29](https://www.zakonyprolidi.cz/judikat/nsscr/5-afs-335-2021-29)). U každého prodeje uvidíte příspěvek do obratu a důvod.
 
 ## Uskutečnění a zálohy
 
@@ -301,7 +302,7 @@ odpočet z opravy střechy při čtyřech způsobech užívání domu.
 | Pole | Kam patří | Hodnota |
 | --- | --- | --- |
 | `zalohovyKoeficient` | přímo do `dph` | Vypořádací koeficient z minulého roku. Kdo loni žádná plnění neměl, zadá vlastní odhad. |
-| `pomer` | nákup | Podíl použití pro vlastní plnění, s nímž odpočet uplatňujete, třeba `75 %` |
+| `pomer` | nákup | Podíl použití pro vlastní plnění, s nímž odpočet uplatňujete, třeba `75 %`. Přesnější podíl zaokrouhlete na setiny nahoru. Model pak zaokrouhlí na celé procento nahoru (§ 75 odst. 3). |
 | `skutecnyPomer` | nákup | Podíl podle skutečného použití za celý rok |
 | `rokPouziti` | nákup | Rok, za který se skutečnost porovnává, jinak rok uplatnění. U dlouhodobého majetku rok jeho pořízení, a pokud jste mohli odpočet uplatnit až rok poté, tento další rok. |
 | `koeficientUplatneni` | nákup | Vypořádací koeficient roku, ve kterém jste odpočet uplatnili, když jste majetek pořídili až později |

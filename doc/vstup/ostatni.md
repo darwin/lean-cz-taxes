@@ -37,7 +37,9 @@ tržby za rok a poté vyloučí prodeje po třetím výročí nabytí. U zakniho
 den obchodu ([pokyn D-59 k § 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=3)).
 
 V den výročí ještě doba tří let překročena není. Seznam nahrazuje souhrnná pole `cp…`. Pokrývá běžné akcie
-držené výhradně v soukromém majetku, bez dědictví, přeměn a zaměstnaneckých opcí.
+držené výhradně v soukromém majetku, bez dědictví, přeměn a zaměstnaneckých opcí. Vymění-li vám firma akcie za jiné
+o stejné celkové jmenovité hodnotě, zadejte původní den nabytí. Při vyšší hodnotě začíná tříletá doba znovu
+([3 Afs 249/2024-45](https://www.zakonyprolidi.cz/judikat/nsscr/3-afs-249-2024-45)).
 Seznam umí sestavit také [výpis se spárovanými prodeji](prijmy.md#spárované-prodeje-akcií).
 
 ### Nemovitosti

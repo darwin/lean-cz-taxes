@@ -102,7 +102,8 @@ Když se tiskopis od zákona liší, výstup na to upozorní. Které případy p
 Pro šest měsíců hlavní a šest měsíců vedlejší činnosti bez vyloučení stačí zadat
 `"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}`. Každý měsíc výkonu patří k jednomu
 druhu. Pokud důvod pro vedlejší činnost trval alespoň po část doby výkonu v daném měsíci, počítá se měsíc
-jako vedlejší (§ 9 odst. 7 zákona č. 155/1995 Sb.).
+jako vedlejší (§ 9 odst. 7 zákona č. 155/1995 Sb.). Vedlejší činnost uveďte už v řádném přehledu, později
+ji opravným přehledem nezměníte (§ 15 odst. 5 zákona č. 589/1992 Sb.).
 
 Měsíc se do minima nezapočte, pokud měla jako OSVČ po celou dobu výkonu činnosti v daném měsíci nárok na
 výplatu nemocenského, peněžité pomoci v mateřství nebo dlouhodobého ošetřovného (§ 5b odst. 2 zákona č.
@@ -135,7 +136,8 @@ Volby vyžadují jediný druh činnosti a běžný režim.
 Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` uvádí `mesic` podání přehledu v běžném roce,
 `danovyZaklad` předchozího roku a `mesicuVykonu`. Do roku 2023 se použije 50 %, při snížení už v měsíci podání. Od roku
 2024 platí od následujícího měsíce záloha z 55 % průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň
-ve výši minimální zálohy daného měsíce.
+ve výši minimální zálohy daného měsíce. Podáte-li přehled pozdě, zadejte měsíc, ve kterém měl být podán
+(§ 14 odst. 6 zákona č. 589/1992 Sb.).
 
 Při základu 600 000 Kč za dvanáct měsíců vychází 8 030 Kč. Seznam `mesice` omezí rozpis na měsíce, za které
 se záloha platí (výchozí celý rok). Volitelné `zaplaceno` doplní řádek doplatku nebo přeplatku proti ročnímu
