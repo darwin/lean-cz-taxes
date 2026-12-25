@@ -75,7 +75,8 @@ def correctedIn (learned : PlainDate) : Period := period learned
 def ratePeriod (supply : PlainDate) : Period := period supply
 
 /-- § 110p odst. 2 pism. b) bod 1: posledni den prihlasky, se kterou se registrace vztahne uz na prvni plneni.
--- MODEL: [vat.oss-application] den z vikendu neposouvame, stejne ho uvadi i pokyny Evropske komise. -/
+-- MODEL: [vat.oss-application] den z vikendu neposouvame. Pokyny Evropske komise uvadeji 10. duben 2022, ktery byl v nedeli
+-- (doc/otazky.md, otazka 33). -/
 def applicationDeadline (supply : PlainDate) : PlainDate := (containing supply false).finish.addDays 10
 
 /-- § 110p odst. 2 a § 110r odst. 2 pism. a) a b): od prvniho dne dalsiho ctvrtleti, u vcas ohlaseneho prvniho plneni uz od nej.

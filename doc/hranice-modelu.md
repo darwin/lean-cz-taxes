@@ -912,6 +912,8 @@ Vstupy · [Prodej spotřebitelům do EU](dph.md#prodej-spotřebitelům-do-eu) ·
 - Sleva ze služby, jejíž záloha spadá do jiného čtvrtletí, sníží nejdřív poslední část ceny.
 - Daň placenou přímo v cizím státě ukážeme v `mimoOss`, do peněz ji ale nezahrneme. Kurzový rozdíl mezi daní v ceně
   a skutečnou platbou v korunách neřešíme.
+- Poslední den lhůty pro přihlášku do OSS z víkendu na pracovní den neposouváme
+  ([otázka 33](otazky.md#33-konec-lhůty-pro-přihlášku-do-oss-o-víkendu--110p)).
 - [Ukončení registrace a vyloučení z OSS](../backlog/backlog_dph_oss.md) (§ 110s a § 110t) nepočítáme. Nezahrnujeme ani [změny navržené od roku 2027](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss/zakladni-informace-oss/zmeny-ve-zvlastnim-rezimu-jednoho),
   novela k 18. prosinci 2026 schválená nebyla.
 
@@ -980,6 +982,8 @@ nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
 - **property.unitBusiness** · Zvýšení daně za část jednotky užívanou k podnikání počítáme jen u bytu, garáže a ostatní
   jednotky. U jednotky pro zemědělskou prvovýrobu tuto plochu nepřijmeme
   ([otázka 31](otazky.md#31-jiné-podnikání-v-části-zemědělské-jednotky--11a)).
+- **property.plotRelief** · Osvobození zemědělských pozemků vyhláškou obce (písm. v) u stavebního pozemku nepřijmeme
+  ([otázka 32](otazky.md#32-osvobození-zemědělského-pozemku-u-stavebního-pozemku--4)).
 - **property.landZone**, **property.buildingZone** · Osvobození ve zvýhodněných průmyslových zónách (§ 4 odst. 1 písm.
   x, § 9 odst. 1 písm. w, § 12d) a při mimořádné události (§ 17a) nepočítáme.
 - **property.instalments** · Zákon mluví o dvou stejných splátkách. Lichou daň dělíme na celé koruny a první splátka je

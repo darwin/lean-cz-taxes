@@ -42,6 +42,8 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [29. Záloha na zboží do EU](#29-záloha-na-zboží-prodané-do-jiného-státu-eu--24a) | Otevřeno | Model zálohu nepřizná a celý prodej zařadí do čtvrtletí dodání. Jiné čtení by část daně přesunulo do dřívějšího přiznání OSS. |
 | [30. Den srážky o víkendu](#30-den-srážky-z-podílu-o-víkendu--38d) | Otevřeno | Model den srážky neposouvá a odvod čeká o měsíc dřív. Výše daně se nemění. |
 | [31. Podnikání v zemědělské jednotce](#31-jiné-podnikání-v-části-zemědělské-jednotky--11a) | Otevřeno | Model podle pokynů daň nezvyšuje. Podle zákona by mohla být vyšší o 14,50 Kč za 1 m² upravené plochy. |
+| [32. Stavební pozemek na orné půdě](#32-osvobození-zemědělského-pozemku-u-stavebního-pozemku--4) | Otevřeno | Model osvobození vyhláškou u stavebního pozemku nepřijme. Podle textu zákona by daň z něj mohla odpadnout. |
+| [33. Přihláška do OSS o víkendu](#33-konec-lhůty-pro-přihlášku-do-oss-o-víkendu--110p) | Otevřeno | Model poslední den lhůty neposouvá. Po něm registrace začne až dalším čtvrtletím a prodeje do té doby se daní přímo ve státech zákazníků. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -676,3 +678,30 @@ Model používá první čtení a plochu k podnikání u takové jednotky nepři
 [měření síly vět](overeni.md#které-chyby-odmítnou-věty). Výklad, který by pokyny odůvodnil, jsme nenašli.
 
 Postup podle pokynů jsme potvrdili 25. 12. 2026. Změníme ho, až se najde výklad, který jim odporuje.
+
+## 32. Osvobození zemědělského pozemku u stavebního pozemku (§ 4)
+
+Obec vyhláškou osvobodila zemědělské pozemky a žádné nevyloučila. Na části orné půdy smíte podle povolení postavit
+dům, je to tedy stavební pozemek. Platí osvobození i pro tuto část?
+
+1. Neplatí. Stavební pozemek je samostatný předmět s vlastní sazbou za m² a k zemědělské výrobě neslouží.
+2. Platí. Zemědělský pozemek určuje zápis v katastru bez ohledu na skutečný stav
+   ([§ 1a odst. 1 písm. n) a odst. 4](../sources/esbirka/sb-1992-338/2027-01-01.md#-1a)). [§ 4 odst. 1 písm. v)](../sources/esbirka/sb-1992-338/2027-01-01.md#-4)
+   stavební pozemek nevylučuje a obci dovoluje vyjmout pozemky v zastavitelném území.
+
+Model používá první čtení, které dává vyšší daň, a osvobození podle písm. v) u stavebního pozemku odmítne.
+[Pokyny k přiznání na rok 2026](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2026.pdf) tento případ neřeší.
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona), Gemini 4 Neon
+odpověděl podle druhého čtení a označil ho za sporné.
+
+## 33. Konec lhůty pro přihlášku do OSS o víkendu (§ 110p)
+
+První prodej do jiného státu EU proběhl v září 2026. Aby registrace platila už od něj, musí přihláška přijít do deseti
+dnů po konci měsíce ([§ 110p odst. 2 písm. b)](../sources/esbirka/sb-2004-235/2027-01-01.md#-110p)), tedy do soboty 10. října. Stačí ji podat v pondělí?
+
+1. Nestačí. [Pokyny Evropské komise](https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf#page=18) uvádějí jako poslední den 10. duben 2022, i když to byla neděle.
+2. Stačí. Lhůta se podle [§ 33 odst. 4 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-33) posune na pracovní den. Zákon posun výslovně vylučuje jen u
+   přiznání OSS a jeho oprav (§ 110zc odst. 2 a § 110zd odst. 4).
+
+Model používá první čtení. Kdo přihlášku podá do dřívějšího dne, vyhoví oběma. Pokyny Komise nejsou závazné a víkend v
+příkladu nezmiňují. Otázku našlo druhé čtení zákona, Gemini 4 Neon považoval druhé čtení za jisté.

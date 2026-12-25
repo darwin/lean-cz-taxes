@@ -29,7 +29,9 @@ def landClaimed (letter : String) : Bool :=
 def buildingClaimed (letter : String) : Bool :=
   ["d", "e", "f", "k", "m", "n", "o", "p", "r", "u", "v"].contains letter
 
-/-- § 4 odst. 1 pism. m), s), v) a z): duvody jen pro nektere druhy pozemku. -/
+/-- § 4 odst. 1 pism. m), s), v) a z): duvody jen pro nektere druhy pozemku.
+-- MODEL: [property.plotRelief] pismeno v) u stavebniho pozemku neprijmeme, i kdyz jde podle katastru o ornou pudu
+-- (doc/otazky.md, otazka 32). -/
 def landAllows (g : Ground) (letter : String) : Bool :=
   if letter == "m" then g.valued else if letter == "s" then g == .forest else if letter == "v" then g.priced
   else if letter == "z" then g == .unusable || g == .miscellaneous else true
