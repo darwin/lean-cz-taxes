@@ -30,7 +30,8 @@ SUITES = ("test_cli", "test_views", "test_e2e", "test_vat", "test_scenarios", "t
 # Prohlizec spousti samostatny recept, protoze potrebuje dalsi zavislosti.
 SEPARATE = {"test_report": "just check-report"}
 # Pocet casti nejdelsich sad. Ostatni bezi vcelku.
-PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2, "test_certificate": 2}
+PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2, "test_certificate": 2,
+         "test_mutate_rules": 3}
 TOOLS = (("external_cases.py",), ("check_references.py",), ("check_provisions.py",), ("check_quotes.py",),
          ("source_manifest.py", "verify"), ("findings.py",), ("second_reading.py",), ("check_kernel.py",))
 LEAN = ("Views.lean", "Proofs.lean", "Hypotheses.lean")
