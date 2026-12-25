@@ -1,4 +1,10 @@
 {
+  "tabulky": [
+    {
+      "deklarace": "CzLaw.UrazovePojisteni.Zamestnavatel.annex",
+      "duvod": "Všechny kódy a sazby přílohy č. 2 porovnává s textem vyhlášky tests/test_accident_insurance.py."
+    }
+  ],
   "moduly": {
     "CzLaw.DanovyRad": [
       {
@@ -231,6 +237,14 @@
       }
     ],
     "CzLaw.SporeniNaStari": [],
+    "CzLaw.UrazovePojisteni": [
+      {
+        "deklarace": "CzLaw.UrazovePojisteni.Zamestnavatel.rateOf",
+        "pred": "b.fst.digits < x.fst.digits",
+        "po": "b.fst.digits ≤ x.fst.digits",
+        "duvod": "Příloha žádnou skupinu neopakuje, dvě stejně podrobné skupiny proto nikdy neobsahují tutéž činnost."
+      }
+    ],
     "CzLaw.ZdravotniPojistne": [],
     "CzLaw.Zdp.Odpisy": [
       {

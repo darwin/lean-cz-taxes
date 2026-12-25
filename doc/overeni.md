@@ -569,7 +569,8 @@ python3 -BEs tools/mutate_rules.py CzLaw.Zdp.Odpisy
 V každém pravidle tématu změní po jednom místě ostrost porovnání, větev podmínky, minimum a maximum, plus a minus, směr
 zaokrouhlení, číslo o jedničku, ořez záporné hodnoty nebo celý výsledek. Ke každé změně pak hledá na vzorcích
 protipříklad k větám, jejichž výrok na pravidle stojí. Změny vznikají jen v paměti Leanu. Samotné číselné konstanty
-nástroj vynechává, jejich hodnotu ověří kontrola citací. Nemění ani výchozí hodnotu pole, které pravidlo neuvádí.
+nástroj vynechává, jejich hodnotu ověří kontrola citací. Nemění ani výchozí hodnotu pole, které pravidlo neuvádí,
+a tabulku, kterou celou porovnává s úředním textem jiný test.
 
 - **Odmítla věta.** Existuje vstup, pro který s pokaženým pravidlem neplatí. S takovou chybou by se model nesestavil.
 - **Projde všemi větami.** Původní důkazy platí i s pokaženým pravidlem, nebo o něm žádná věta nemluví.
@@ -577,10 +578,11 @@ nástroj vynechává, jejich hodnotu ověří kontrola citací. Nemění ani vý
   volbou `--vzorku`. Patří sem i důkaz, který jádro s pokaženým pravidlem nerozhodne do 20 sekund.
 - **Na vzorcích dává stejný výsledek.** Změna se nejspíš nemůže projevit. Často ukazuje na zbytečnou podmínku.
 
-Přeživší změna není chyba modelu, jen místo, které zatím hlídají testy a vnější případy, ne důkaz. U hotových témat
-smějí přežít jen změny s důvodem v [evidenci](../validation/pokazene-definice.json). Ověří to `just check-theorems`, do
-`just check` tato kontrola nepatří. Volba `--deklarace <jméno>` omezí běh na vybraná pravidla, `--veta <jméno>` na
-vybrané věty a `--json` vypíše všechny změny. Důvody postupu uvádí [rozhodnutí 0062](rozhodnuti/0062-2026-12-25-sila-vet.md).
+Přeživší změna není chyba modelu, jen místo, které zatím hlídají testy a vnější případy, ne důkaz. Smí zůstat jen
+s důvodem v [evidenci](../validation/pokazene-definice.json). Ta vyjmenovává všechna témata s pravidly i vynechané
+tabulky. Ověří to `just check-theorems`, do `just check` tato kontrola nepatří. Volba `--deklarace <jméno>` omezí
+běh na vybraná pravidla, `--veta <jméno>` na vybrané věty a `--json` vypíše všechny změny. Důvody postupu uvádí
+[rozhodnutí 0062](rozhodnuti/0062-2026-12-25-sila-vet.md).
 
 S volbou `--pripady` nástroj každou změnu, kterou věty neodmítly, pustí ještě přes vnější případy:
 

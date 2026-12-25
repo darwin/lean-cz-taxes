@@ -2,9 +2,11 @@
 """Zkouska, zda vety odmitnou pokazene pravidlo."""
 
 import unittest
+from unittest.mock import patch
 
 import fixtures
 
+from model_cli import MODEL
 import mutate_rules as tool
 
 MODULE = "CzLaw.Zdp.Odpisy"
@@ -67,6 +69,24 @@ class MutateRulesTests(unittest.TestCase):
         self.assertTrue(guarded["pripady"][0].startswith("zp-prehled-a-zalohy.json: "))
         self.assertEqual(exception["pripady"], [])
         self.assertNotIn("pripady", equal)
+
+    def test_topics(self):
+        """Kazdy modul s pravidly patri do nektereho tematu evidence."""
+        topics = tuple(m + "." for m in tool.accepted_changes())
+        modules = [".".join(p.relative_to(MODEL).with_suffix("").parts) for p in (MODEL / "CzLaw").rglob("*.lean")
+                   if "[law_rule]" in p.read_text(encoding="utf-8")]
+        self.assertGreater(len(modules), 50)
+        self.assertEqual([m for m in modules if not m.startswith(topics)], [])
+
+    def test_table(self):
+        """Prilohu se sazbami porovnava s vyhlaskou jiny test, ostatni pravidla urazoveho pojisteni hlidaji vety."""
+        topic = "CzLaw.UrazovePojisteni"
+        changes, _ = tool.measure([topic], parallel=2)
+        self.assertNotIn(f"{topic}.Zamestnavatel.annex", {c["deklarace"] for c in changes})
+        self.assertEqual(tool.compare(topic, changes, tool.accepted_changes()[topic]), [])
+        with patch.object(tool, "known_tables", return_value={f"{topic}.nic": "důvod"}), \
+                self.assertRaisesRegex(ValueError, "vynechana tabulka .*nic v modelu neni"):
+            tool.measure([topic], ["premium"], parallel=1)
 
     def test_unknown_selection(self):
         with self.assertRaisesRegex(ValueError, "žádné pravidlo"):

@@ -41,8 +41,15 @@ def accepted_changes():
     return record["moduly"]
 
 
+def known_tables():
+    """Tabulky, ktere jiny test cele porovnava s uradnim textem. Zmeny v nich nezkousime, vybrat je jde jen jmenovite."""
+    return {entry["deklarace"]: entry["duvod"] for entry in json.loads(ACCEPTED.read_text(encoding="utf-8"))["tabulky"]}
+
+
 def run_part(modules, declarations, theorems, part, parts, samples):
-    config = {"moduly": modules, "deklarace": declarations, "vety": theorems, "cast": part, "casti": parts, "vzorku": samples}
+    tables = [name for name in known_tables() if not any(name == d or name.endswith("." + d) for d in declarations)]
+    config = {"moduly": modules, "deklarace": declarations, "tabulky": tables, "vety": theorems, "cast": part, "casti": parts,
+              "vzorku": samples}
     env = dict(os.environ, CZLAW_MUTANTS=json.dumps(config))
     return [json.loads(line) for line in run_changed_model("Mutants.lean", env).splitlines()]
 
@@ -94,7 +101,7 @@ def short(text, length=110):
     return text if len(text) <= length else text[:length - 1] + "…"
 
 
-def show(changes, untested):
+def show(changes, untested, tables):
     for name in dict.fromkeys(c["deklarace"] for c in changes):
         counts = Counter(c["stav"] for c in changes if c["deklarace"] == name)
         total = sum(counts.values())
@@ -107,6 +114,8 @@ def show(changes, untested):
                                     else "nezachytí ani vnější případ"))
     for entry in untested:
         print(f"Nezkoušeno {entry['veta']}: {short(entry['duvod'])}")
+    for name, reason in tables.items():
+        print(f"Vynecháno {name}: {reason}")
     counts = Counter(c["stav"] for c in changes)
     print(f"Změn {len(changes)}. " + ", ".join(f"{STATES[s]} {counts[s]}" for s in STATES if counts[s]) + ".")
     if checked := [c for c in changes if "pripady" in c]:
@@ -142,7 +151,8 @@ def main():
     if args.json:
         print(json.dumps({"zmeny": changes, "nezkouseno": untested}, ensure_ascii=False, indent=1))
     else:
-        show(changes, untested)
+        show(changes, untested, {} if args.deklarace else {
+            name: reason for name, reason in known_tables().items() if any(name.startswith(m + ".") for m in args.moduly)})
     return 0
 
 
