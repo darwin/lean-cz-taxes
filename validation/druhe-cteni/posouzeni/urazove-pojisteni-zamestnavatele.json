@@ -1,0 +1,64 @@
+{
+  "rozdily": [
+    {
+      "pripad": 11,
+      "odpoved": "13163",
+      "posouzeni": "Roční maximum podle § 15a zákona č. 589/1992 Sb. základ úrazového pojištění nesnižuje. Vyhláška přebírá jen postup, kterým se základ určuje, a stejně postupuje pojišťovna (doc/hranice-modelu.md, accident.cap)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "589/1992 par_15a/odst_1",
+      "posouzeni": "Základ úrazového pojištění roční maximum nesnižuje (accident.cap v doc/hranice-modelu.md)."
+    },
+    {
+      "ustanoveni": "589/1992 par_15a/odst_2",
+      "posouzeni": "Základ úrazového pojištění roční maximum nesnižuje (accident.cap v doc/hranice-modelu.md)."
+    },
+    {
+      "ustanoveni": "589/1992 par_15a/odst_2/pism_a",
+      "posouzeni": "Základ úrazového pojištění roční maximum nesnižuje (accident.cap v doc/hranice-modelu.md)."
+    },
+    {
+      "ustanoveni": "589/1992 par_15a/odst_4",
+      "posouzeni": "Základ úrazového pojištění roční maximum nesnižuje (accident.cap v doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Roční maximum a více zaměstnavatelů",
+      "posouzeni": "Základ úrazového pojištění roční maximum nesnižuje ani u jediného zaměstnavatele (accident.cap v doc/hranice-modelu.md).",
+      "cteni": [
+        "2db83bcd"
+      ]
+    },
+    {
+      "vec": "Nezařazené rizikové činnosti",
+      "posouzeni": "Sazbu 10,5 ‰ zadává uživatel přímo, z kódu ji model neodvodí (accident.hazardous v doc/hranice-modelu.md).",
+      "cteni": [
+        "79cc0d65"
+      ]
+    },
+    {
+      "vec": "Zvýšení při prodlení",
+      "posouzeni": "Zvýšení o 10 % za každý započatý měsíc model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "6545f06e"
+      ]
+    },
+    {
+      "vec": "Nespotřebované pojistné",
+      "posouzeni": "Model nic nevrací a čtvrtletí počítá celé, i když zaměstnávání skončí dřív (payment).",
+      "cteni": [
+        "67a1cd6d"
+      ]
+    },
+    {
+      "vec": "Prokázání zaplaceného pojistného",
+      "posouzeni": "Na výši pojistného nemá vliv, model povinnost neposuzuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "631853df"
+      ]
+    }
+  ]
+}

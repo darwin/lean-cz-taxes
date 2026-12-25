@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Částky zdaněné už dříve",
+      "posouzeni": "Že pozdější úhrada pohledávky nevstoupí do základu podruhé, ponecháváme na vstupu (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "f98026f9"
+      ]
+    },
+    {
+      "vec": "Přerušení činnosti a jiné důvody úpravy základu",
+      "posouzeni": "Přerušení a ukončení činnosti, účetnictví ani opačný směr změny výdajů nepočítáme (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "2f8972c1"
+      ]
+    },
+    {
+      "vec": "Nájem u daňového nerezidenta",
+      "posouzeni": "Model pokrývá jen rezidenta (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "4b1c6332"
+      ]
+    },
+    {
+      "vec": "Zpětná změna způsobu uplatnění výdajů",
+      "posouzeni": "Způsob vybírá uživatel. Že ho po podání přiznání změnit nejde, uvádí doc/vstup/prijmy.md.",
+      "cteni": [
+        "bc32dd70"
+      ]
+    },
+    {
+      "vec": "Zálohy, rezervy, leasing a prodej dodaněných zásob",
+      "posouzeni": "Zásoby, pohledávky a dluhy pro úpravu zadává uživatel, rezervy a leasing model nepočítá (doc/hranice-modelu.md). Pozdější prodej zásob popisuje doc/vstup/prijmy.md.",
+      "cteni": [
+        "9cdb50a9"
+      ]
+    }
+  ]
+}

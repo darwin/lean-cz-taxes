@@ -1,0 +1,85 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.PausalniRezim.onlyMinorOtherIncome",
+    "CzLaw.Zdp.PausalniRezim.failedConditions",
+    "CzLaw.Zdp.PausalniRezim.flatTaxBand",
+    "CzLaw.Zdp.PausalniRezim.flatTax",
+    "CzLaw.Zdp.PausalniRezim.taxAdvance"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2022-10-01",
+      "ustanoveni": [
+        "par_7a/odst_1",
+        "par_7a/odst_5",
+        "par_38lk/odst_4",
+        "par_38lk/odst_7"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_2a/odst_5",
+        "par_2a/odst_7",
+        "par_7a/odst_1",
+        "par_7a/odst_4",
+        "par_7a/odst_5",
+        "par_7a/odst_6",
+        "par_38lk/odst_4",
+        "par_38lk/odst_7"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, daňový rezident České republiky, je na konci roku poplatníkem v paušálním režimu a není-li uvedeno jinak, byla jím po celý rok. Není plátcem DPH ani nemá registrační povinnost, není společníkem veřejné obchodní společnosti ani komplementářem, není účetní jednotkou a majetek v obchodním majetku nikdy neměla. Všechny příjmy jsou z České republiky. Má jen uvedené příjmy. Všechny jsou předmětem daně, nejsou osvobozené, a není-li uvedeno jinak, nejsou zdaněné srážkou. K příjmům z její živnosti lze uplatnit výdaje ve výši 60 % z příjmů. Rok 2022 se posuzuje podle znění účinného od 1. října 2022, rok 2026 podle znění účinného od 1. srpna 2026. Oznámení o jiné výši paušální daně podala včas jen tam, kde je to uvedeno. V případech A rozhodni, zda je daň za uvedený rok rovna paušální dani. Pokud ano, uveď výši paušální daně za rok, jinak odpověz ne. V případech B uveď všechny nesplněné podmínky z § 7a odst. 1: „pasmo“, nejsou-li splněny rozhodné příjmy pásma, „mzda“, brání-li příjem ze závislé činnosti, a „ostatni“, brání-li výše příjmů z kapitálového majetku, nájmu a ostatních příjmů.",
+  "odpovedi": "v případech A celé Kč jen číslicemi bez mezer, nebo ne; v případech B slova pasmo, mzda, ostatni v tomto pořadí oddělená čárkou bez mezer, nebo zadna",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, zvolené první pásmo, příjmy ze živnosti 1 500 000 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 1500000 } } .first none Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené první pásmo, příjmy ze živnosti 1 500 001 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 1500001 } } .first none Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené první pásmo, příjmy ze živnosti 1 500 001 Kč. Podala oznámení o jiné výši paušální daně odpovídající druhému pásmu.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 1500001 } } .first (some .second) Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené druhé pásmo, příjmy ze živnosti 900 000 Kč. Podala oznámení o jiné výši paušální daně odpovídající prvnímu pásmu.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 900000 } } .second (some .first) Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené druhé pásmo, příjmy ze živnosti 900 000 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 900000 } } .second none Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené první pásmo, příjmy ze živnosti 800 000 Kč a z nájmu 50 000 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 800000 }, rent := { income := 50000 } } .first none Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené první pásmo, příjmy ze živnosti 800 000 Kč a z nájmu 50 001 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 800000 }, rent := { income := 50001 } } .first none Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené první pásmo, příjmy ze živnosti 800 000 Kč, z nájmu 10 000 Kč a úrok 60 000 Kč z účtu, který je podle podmínek banky určen k podnikání poplatníka.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 800000 }, rent := { income := 10000 }, capital := { businessInterest := 60000 } } .first none Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2022, příjmy ze živnosti 800 000 Kč a z nájmu 15 001 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 800000 }, rent := { income := 15001 } } .first none Zdp.Dpfo.p2022 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2022, příjmy ze živnosti 1 000 000 Kč a z nájmu 15 000 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 1000000 }, rent := { income := 15000 } } .first none Zdp.Dpfo.p2022 with | some b => toString (Zdp.PausalniRezim.flatTax b 12) | none => \"ne\""
+    },
+    {
+      "zadani": "A. Rok 2026, zvolené třetí pásmo, v paušálním režimu od 1. dubna 2026, kdy zahájila živnost. Příjmy ze živnosti 1 700 000 Kč.",
+      "lean": "match Zdp.PausalniRezim.flatTaxBand { selfEmployed := { trade := 1700000 } } .third none Zdp.Dpfo.p2026 with | some b => toString (Zdp.PausalniRezim.flatTax b 9) | none => \"ne\""
+    },
+    {
+      "zadani": "B. Rok 2026, zvolené třetí pásmo, příjmy ze živnosti 2 000 001 Kč, mzda zdaněná zálohou 1 000 Kč a příjmy z nájmu 50 001 Kč.",
+      "lean": "let f := (Zdp.PausalniRezim.failedConditions { selfEmployed := { trade := 2000001 }, rent := { income := 50001 }, employment := 1000 } .third none Zdp.Dpfo.p2026).map (fun | .bandIncome => \"pasmo\" | .employment => \"mzda\" | .otherIncome => \"ostatni\"); if f.isEmpty then \"zadna\" else \",\".intercalate f"
+    }
+  ]
+}

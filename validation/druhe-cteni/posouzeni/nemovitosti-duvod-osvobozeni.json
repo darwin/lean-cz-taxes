@@ -1,0 +1,56 @@
+{
+  "rozdily": [
+    {
+      "pripad": 5,
+      "odpoved": "ano",
+      "posouzeni": "Sporný výklad. Model osvobození zemědělských pozemků u stavebního pozemku nepřijme, čtenář ano (doc/otazky.md, otázka 32)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "338/1992 par_1a/odst_1/pism_c",
+      "posouzeni": "Definice. Druh pozemku z katastru zadává uživatel v poli druh."
+    },
+    {
+      "ustanoveni": "338/1992 par_1a/odst_1/pism_n",
+      "posouzeni": "Druh pozemku z katastru zadává uživatel v poli druh. Definici cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_1a/odst_4/pism_a",
+      "posouzeni": "Druh pozemku z katastru zadává uživatel v poli druh. Definici cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_9/odst_2",
+      "posouzeni": "Osvobození části počítá pravidlo buildingRelief, které ustanovení cituje. Otázka zkouší jen to, zda důvod u nemovitosti přichází v úvahu."
+    },
+    {
+      "ustanoveni": "338/1992 par_1a/odst_1/pism_b",
+      "posouzeni": "Vymezuje budovu pro rodinnou rekreaci. Zařazení stavby zadává uživatel (doc/nemovitosti.md, Co zadat)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Rozsah osvobození podle vyhlášky",
+      "posouzeni": "Zda vyhláška obce pozemek zahrnuje, přebírá model ze vstupu jako ostatní podmínky osvobození (doc/hranice-modelu.md).",
+      "cteni": [
+        "01c5a20e",
+        "eb058193"
+      ]
+    },
+    {
+      "vec": "Podmínky jednotlivých důvodů",
+      "posouzeni": "Podmínky osvobození přebírá model ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "18be15fe",
+        "550a97ae"
+      ]
+    },
+    {
+      "vec": "Osvobozená jen část",
+      "posouzeni": "Osvobozenou část zadává uživatel v poli osvobozeni.vymera, u staveb a jednotek v podlahové ploše (doc/nemovitosti.md).",
+      "cteni": [
+        "e8e95fd7"
+      ]
+    }
+  ]
+}

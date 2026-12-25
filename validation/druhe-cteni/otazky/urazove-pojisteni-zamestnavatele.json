@@ -1,0 +1,73 @@
+{
+  "pravidla": [
+    "CzLaw.UrazovePojisteni.Zamestnavatel.rateOf",
+    "CzLaw.UrazovePojisteni.Zamestnavatel.premium",
+    "CzLaw.UrazovePojisteni.Zamestnavatel.payment"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1993-125/2012-01-01",
+      "ustanoveni": [
+        "par_1/odst_3",
+        "par_12",
+        "priloha_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_15a/odst_1",
+        "par_15a/odst_2",
+        "par_15a/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnavatel je zákonně pojištěn podle vyhlášky č. 125/1993 Sb. V případech A urči sazbu pojistného pro uvedenou převažující činnost, v promile. V případech B urči pojistné, které zaměstnavatel zaplatí za uvedené čtvrtletí roku 2026, jeho sazba činí 5,6 ‰. Pojistné zaokrouhli na celé koruny nahoru. Základy jsou úhrny vyměřovacích základů všech zaměstnanců za čtvrtletí.",
+  "odpovedi": "v případech A promile na dvě desetinná místa s čárkou (například 12,30); v případech B celé Kč bez mezer, 0 znamená, že za čtvrtletí neplatí nic",
+  "pripady": [
+    {
+      "zadani": "A. Provoz zoologické zahrady (kód 92.53).",
+      "lean": "((UrazovePojisteni.Zamestnavatel.rateOf ⟨4, 9253⟩).map castka).getD \"nelze\""
+    },
+    {
+      "zadani": "A. Činnost knihovny (kód 92.51).",
+      "lean": "((UrazovePojisteni.Zamestnavatel.rateOf ⟨4, 9251⟩).map castka).getD \"nelze\""
+    },
+    {
+      "zadani": "A. Protipožární ochrana (kód 75.25).",
+      "lean": "((UrazovePojisteni.Zamestnavatel.rateOf ⟨4, 7525⟩).map castka).getD \"nelze\""
+    },
+    {
+      "zadani": "A. Maloobchod (kód 52).",
+      "lean": "((UrazovePojisteni.Zamestnavatel.rateOf ⟨2, 52⟩).map castka).getD \"nelze\""
+    },
+    {
+      "zadani": "A. Protektorování pneumatik.",
+      "lean": "((UrazovePojisteni.Zamestnavatel.rateOf ⟨4, 2512⟩).map castka).getD \"nelze\""
+    },
+    {
+      "zadani": "B. II. čtvrtletí. Základ za I. čtvrtletí 210 001 Kč, za II. čtvrtletí 300 000 Kč.",
+      "lean": "toString (((UrazovePojisteni.Zamestnavatel.payment UrazovePojisteni.Zamestnavatel.otherRate 2026 2 (some 210001) (some 300000)).map (·.amount)).getD 0)"
+    },
+    {
+      "zadani": "B. II. čtvrtletí. Jediná zaměstnankyně je od listopadu 2025 na rodičovské dovolené, pracovní poměr trvá. Základ za I. i II. čtvrtletí je nula.",
+      "lean": "toString (((UrazovePojisteni.Zamestnavatel.payment UrazovePojisteni.Zamestnavatel.otherRate 2026 2 (some 0) (some 0)).map (·.amount)).getD 0)"
+    },
+    {
+      "zadani": "B. II. čtvrtletí. Prvního zaměstnance v historii firmy přijal 15. května 2026. Základ za II. čtvrtletí 300 000 Kč.",
+      "lean": "toString (((UrazovePojisteni.Zamestnavatel.payment UrazovePojisteni.Zamestnavatel.otherRate 2026 2 none (some 300000)).map (·.amount)).getD 0)"
+    },
+    {
+      "zadani": "B. III. čtvrtletí. Prvního zaměstnance v historii firmy přijal 15. května 2026. Základ za II. čtvrtletí 300 000 Kč, za III. čtvrtletí 900 000 Kč.",
+      "lean": "toString (((UrazovePojisteni.Zamestnavatel.payment UrazovePojisteni.Zamestnavatel.otherRate 2026 3 (some 300000) (some 900000)).map (·.amount)).getD 0)"
+    },
+    {
+      "zadani": "B. III. čtvrtletí. Poslednímu zaměstnanci skončil pracovní poměr 30. června 2026, dalšího do konce roku nepřijal. Základ za II. čtvrtletí 300 000 Kč.",
+      "lean": "toString (((UrazovePojisteni.Zamestnavatel.payment UrazovePojisteni.Zamestnavatel.otherRate 2026 3 (some 300000) none).map (·.amount)).getD 0)"
+    },
+    {
+      "zadani": "B. II. čtvrtletí. Jediný zaměstnanec má za leden, únor i březen zúčtovaný příjem 1 000 000 Kč, který jinak celý patří do vyměřovacího základu. Maximální vyměřovací základ pro rok 2026 činí 2 350 416 Kč. V zaměstnání pokračuje.",
+      "lean": "toString (UrazovePojisteni.Zamestnavatel.premium UrazovePojisteni.Zamestnavatel.otherRate ((Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 1000000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 2, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 1000000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 1000000, 0⟩] } : Zdp.Mzdy.Job)])).map (·.socialBase)).sum)"
+    }
+  ]
+}

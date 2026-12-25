@@ -1,0 +1,64 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.taxableGifts"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_10/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_10/odst_1/pism_n",
+        "par_10/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, dostala v uvedeném roce uvedené peněžní dary. Nesouvisejí se zaměstnáním ani s podnikáním a neplynou ze svěřenského fondu ani rodinné fundace. S přáteli ani známými nežila ve společné domácnosti a nejsou jejími příbuznými. Urči, kolik Kč z darů není osvobozeno od daně. Každý rok se posuzuje podle znění, které je pro něj účinné. Znění z 1. října 2023 platí pro rok 2023, znění z 1. srpna 2026 pro rok 2026.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "Rok 2026. Jednorázový dar 50 000 Kč od přítele.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 50000, true, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Jednorázový dar 50 001 Kč od přítele.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 50001, true, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Od téhož přítele dostala příležitostně 30 000 Kč v březnu a 25 000 Kč v listopadu.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 30000, true, .none⟩, ⟨1, 25000, true, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Jednorázově dostala 50 000 Kč od jednoho přítele a 50 000 Kč od druhého.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 50000, true, .none⟩, ⟨2, 50000, true, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Jednorázově dostala 60 000 Kč od jednoho přítele a 20 000 Kč od druhého.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 60000, true, .none⟩, ⟨2, 20000, true, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Jednorázově dostala 700 000 Kč od matky a 40 000 Kč od přítele.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 700000, true, .relative⟩, ⟨2, 40000, true, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Od známého dostává podle dohody pravidelně každý měsíc 3 000 Kč, za rok 36 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 36000, false, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Od známého dostává podle dohody pravidelně každý měsíc 1 000 Kč, za rok 12 000 Kč. Tentýž známý jí jednorázově a mimo tuto dohodu daroval 45 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 12000, false, .none⟩, ⟨1, 45000, true, .none⟩] Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2023. Jednorázový dar 15 000 Kč od přítele.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 15000, true, .none⟩] Zdp.Dpfo.p2023)"
+    },
+    {
+      "zadani": "Rok 2023. Jednorázový dar 15 001 Kč od přítele.",
+      "lean": "toString (Zdp.Dpfo.taxableGifts [⟨1, 15001, true, .none⟩] Zdp.Dpfo.p2023)"
+    }
+  ]
+}

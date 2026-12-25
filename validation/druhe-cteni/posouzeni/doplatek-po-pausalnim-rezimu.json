@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Opožděný nebo nepodaný přehled",
+      "posouzeni": "Den podání po konci lhůty příkaz terminy odmítne. Bez zadaného dne počítá s posledním dnem lhůty (doc/hranice-modelu.md).",
+      "cteni": [
+        "fc67958b"
+      ]
+    },
+    {
+      "vec": "Daň rovná paušální dani",
+      "posouzeni": "Oba přehledy v kalendáři odpadnou (doc/hranice-modelu.md).",
+      "cteni": [
+        "0826e9bf"
+      ]
+    },
+    {
+      "vec": "Přehled bez povinnosti podat přiznání",
+      "posouzeni": "Počítá pravidlo reportDeadline při volbě bezPriznani (doc/hranice-modelu.md). Otázka zkouší jen případy s přiznáním.",
+      "cteni": [
+        "863875b5"
+      ]
+    },
+    {
+      "vec": "Zálohy zaplacené finanční správě",
+      "posouzeni": "Převedené zálohy započte vypořádání u jednotlivých pojištění (doc/hranice-modelu.md). Otázka zkouší jen den splatnosti.",
+      "cteni": [
+        "e4ac16ce"
+      ]
+    },
+    {
+      "vec": "Přehled podaný poštou",
+      "posouzeni": "U ČSSZ stačí podat zásilku v poslední den lhůty, kalendář uvádí jen tento den (doc/hranice-modelu.md).",
+      "cteni": [
+        "bef8c987"
+      ]
+    }
+  ]
+}

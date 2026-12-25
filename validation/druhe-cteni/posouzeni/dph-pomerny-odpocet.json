@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "461/2024 cl_2/bod_1",
+      "posouzeni": "Obecné přechodné ustanovení. Pravidlo revises má roky do 2024 a od 2025 rozlišené a každé znění § 75 cituje s jeho účinností."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Celý odpočet a zdanění soukromé části",
+      "posouzeni": "Volbu podle § 75 odst. 2 model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "39de192b"
+      ]
+    },
+    {
+      "vec": "Celý odpočet bereme jako odhad 100 %",
+      "posouzeni": "Kdo pole pomer vynechá, má odhad 100 % a skutecnyPomer opraví odpočet proti němu.",
+      "cteni": [
+        "41e974ef"
+      ]
+    },
+    {
+      "vec": "Odpočet možný až rok po pořízení",
+      "posouzeni": "Rok, za který se skutečnost porovnává, zadává uživatel v poli rokPouziti (doc/dph.md).",
+      "cteni": [
+        "ccb127a2"
+      ]
+    },
+    {
+      "vec": "Změna použití v dalších letech",
+      "posouzeni": "Model ji počítá podle § 78 až § 78a, zkouší ji otázka dph-zmena-pouziti.",
+      "cteni": [
+        "4a4505d9"
+      ]
+    },
+    {
+      "vec": "Majetek vytvořený vlastní činností",
+      "posouzeni": "Přechodná pravidla pro takový majetek model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "b9ffeebf"
+      ]
+    }
+  ]
+}

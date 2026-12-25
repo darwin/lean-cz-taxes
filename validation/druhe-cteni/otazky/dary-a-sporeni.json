@@ -1,0 +1,82 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.giftDeduction",
+    "CzLaw.Zdp.Dpfo.Deductions.savings",
+    "CzLaw.Zdp.Dpfo.deductions"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_15/odst_5",
+        "par_15/odst_6"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_15/odst_1",
+        "par_15/odst_6",
+        "par_15/odst_7"
+      ]
+    },
+    {
+      "soubor": "sb-2022-128/2025-02-11",
+      "ustanoveni": [
+        "par_1/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba je český daňový rezident. Znění z 1. října 2023 platí pro rok 2023, ostatní znění pro roky 2024 a další. § 15 odst. 1 měl ve všech posuzovaných letech stejné znění. V případech A darovala peníze obci na školství ze svého výlučného majetku, příjemce i účel splňují podmínky. Urči, kolik Kč z darů může za uvedený rok nejvýše odečíst od základu daně. V případech B splňují penzijní i životní produkty všechny podmínky a uvedené částky už obsahují jen tu část příspěvků, která převyšuje hranici pro nejvyšší státní příspěvek. Urči, kolik Kč může za uvedený rok celkem odečíst.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, základ daně 40 000 Kč, jediný dar 800 Kč.",
+      "lean": "castka (Zdp.Dpfo.giftDeduction 40000 800 Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Rok 2026, základ daně 40 000 Kč, jediný dar 801 Kč.",
+      "lean": "castka (Zdp.Dpfo.giftDeduction 40000 801 Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Rok 2026, základ daně 500 000 Kč, jediný dar 999 Kč.",
+      "lean": "castka (Zdp.Dpfo.giftDeduction 500000 999 Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Rok 2026, základ daně 500 000 Kč, dva dary 600 Kč a 400 Kč.",
+      "lean": "castka (Zdp.Dpfo.giftDeduction 500000 1000 Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Rok 2026, základ daně 500 000 Kč, jediný dar 200 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.giftDeduction 500000 200000 Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Rok 2027, základ daně 500 000 Kč, jediný dar 200 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.giftDeduction 500000 200000 Zdp.Dpfo.p2027)"
+    },
+    {
+      "zadani": "A. Rok 2021, základ daně 500 000 Kč, jediný dar 200 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.giftDeduction 500000 200000 Zdp.Dpfo.p2021)"
+    },
+    {
+      "zadani": "A. Rok 2026, základ daně 500 000 Kč ze samostatné činnosti, jediný dar 200 000 Kč. Od základu daně za rok 2026 odečítá také ztrátu stanovenou za rok 2024 ve výši 100 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.deductions { selfEmployed := { trade := 500000, mode := .actual }, deductions := { gifts := 200000 }, priorLosses := [⟨2024, 100000, 100000, false⟩] })"
+    },
+    {
+      "zadani": "B. Rok 2023, penzijní spoření 30 000 Kč, životní pojištění 10 000 Kč.",
+      "lean": "toString (({ pensionSaving := 30000, lifeInsurance := 10000 } : Zdp.Dpfo.Deductions).savings Zdp.Dpfo.p2023)"
+    },
+    {
+      "zadani": "B. Rok 2026, penzijní spoření 30 000 Kč, životní pojištění 10 000 Kč.",
+      "lean": "toString (({ retirement := 40000 } : Zdp.Dpfo.Deductions).savings Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "B. Rok 2023, penzijní spoření 30 000 Kč, životní pojištění 20 000 Kč.",
+      "lean": "toString (({ pensionSaving := 30000, lifeInsurance := 20000 } : Zdp.Dpfo.Deductions).savings Zdp.Dpfo.p2023)"
+    },
+    {
+      "zadani": "B. Rok 2026, penzijní spoření 30 000 Kč, životní pojištění 20 000 Kč.",
+      "lean": "toString (({ retirement := 50000 } : Zdp.Dpfo.Deductions).savings Zdp.Dpfo.p2026)"
+    }
+  ]
+}

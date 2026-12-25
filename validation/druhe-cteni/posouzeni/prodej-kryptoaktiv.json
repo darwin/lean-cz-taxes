@@ -1,0 +1,41 @@
+{
+  "rozdily": [
+    {
+      "pripad": 5,
+      "odpoved": "80000",
+      "posouzeni": "Model do limitu 100 000 Kč nezahrnuje prodeje před 15. únorem 2025 a řídí se stanoviskem GFŘ (doc/vstup/ostatni.md, Kryptoaktiva do roku 2025). Dubnový příjem 50 000 Kč je proto osvobozený a do základu vstoupí jen lednový zisk 50 000 Kč. Čtenář započítal i lednový příjem, odpověď označil za spornou a výsledek modelu uvedl jako druhé čtení."
+    }
+  ],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Elektronický peněžní token a kapitálové příjmy",
+      "posouzeni": "Krátkodobý převod tokenu patří do kryptoBezTestu (doc/vstup/ostatni.md). Druh příjmu určuje volba pole (doc/hranice-modelu.md).",
+      "cteni": [
+        "29d257e9"
+      ]
+    },
+    {
+      "vec": "Obchodní majetek, budoucí převod, dědictví a výměna",
+      "posouzeni": "Splnění podmínek držby potvrzuje vstup casovyTest, výluky u obchodního majetku posoudí uživatel (doc/vstup/ostatni.md).",
+      "cteni": [
+        "50a85c5b",
+        "3dcda78e"
+      ]
+    },
+    {
+      "vec": "Společný strop 40 mil. Kč",
+      "posouzeni": "Model do něj v roce 2025 počítá i podíly podle § 4 odst. 1 písm. q) (holdingTransfers).",
+      "cteni": [
+        "46de8709"
+      ]
+    },
+    {
+      "vec": "Ztráta v rámci druhu příjmu a prokázané výdaje",
+      "posouzeni": "Model základ pod nulu nesníží (Transfers.gain). Prokazatelnost výdajů předpokládá u vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "0e70730e"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.grossAdvance",
+    "CzLaw.Zdp.Dpfo.payslip"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2021-07-01",
+      "ustanoveni": [
+        "par_35c/odst_1",
+        "par_35d/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-2021-285/2021-07-28",
+      "ustanoveni": [
+        "cl_4/bod_1",
+        "cl_4/bod_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_38h/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_35c/odst_1",
+        "par_35d/odst_1",
+        "par_35d/odst_2",
+        "par_35d/odst_3",
+        "par_35d/odst_4",
+        "par_38h/odst_1",
+        "par_38h/odst_2",
+        "par_38h/odst_3",
+        "par_38h/odst_4",
+        "par_38h/odst_5",
+        "par_38h/odst_6"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec, daňový rezident České republiky, má za celý měsíc jedinou mzdu od jednoho zaměstnavatele. Mzda je zdanitelná a není zdaněna srážkou podle zvláštní sazby daně. Každý rok se posuzuje podle znění pro něj účinného: rok 2021 u § 35c odst. 1 a § 35d odst. 4 podle prvního znění a podle přechodných ustanovení čl. IV zákona č. 285/2021 Sb., který nabyl účinnosti 28. července 2021; rok 2023 u § 38h odst. 2 podle znění účinného od 1. října 2023; ve všem ostatním podle posledního uvedeného znění. Částka podle § 35ba odst. 1 písm. a) je 27 840 Kč ročně v roce 2021 a 30 840 Kč ročně od roku 2022. Sleva podle § 35ba odst. 1 písm. b) (na manžela) je 24 840 Kč ročně. Průměrná mzda je 40 324 Kč v roce 2023, 43 967 Kč v roce 2024 a 48 967 Kč v roce 2026. Minimální mzda je 15 200 Kč v roce 2021 a 22 400 Kč v roce 2026. Nárok na slevy a na děti je zaměstnavateli prokázán, slevu podle § 35ba odst. 1 písm. c) až e) zaměstnanec nemá. V případech A urči zálohu, kterou zaměstnavatel srazí (u zaměstnance s prohlášením zálohu po slevě). V případech B urči měsíční daňový bonus, který zaměstnavatel vyplatí; nevyplatí-li žádný, odpověz 0.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, bez prohlášení k dani, mzda 50 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2026 50)"
+    },
+    {
+      "zadani": "A. Rok 2026, bez prohlášení k dani, mzda 101 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2026 101)"
+    },
+    {
+      "zadani": "A. Rok 2026, bez prohlášení k dani, mzda 146 901 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2026 146901)"
+    },
+    {
+      "zadani": "A. Rok 2023, bez prohlášení k dani, mzda 161 300 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2023 161300)"
+    },
+    {
+      "zadani": "A. Rok 2024, bez prohlášení k dani, mzda 161 300 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2024 161300)"
+    },
+    {
+      "zadani": "A. Rok 2026, s prohlášením k dani podle § 38k odst. 4, mzda 30 000 Kč. Zaměstnanec má jedno vyživované dítě a splňuje podmínky slevy na manžela.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2026 30000 true { children := Zdp.Dpfo.kids [false], claimSpouse := true }).advance"
+    },
+    {
+      "zadani": "B. Rok 2026, s prohlášením k dani, mzda 29 200 Kč. V domácnosti jsou dvě děti. Zaměstnanec uplatňuje jen zvýhodnění na druhé dítě, na první ho uplatňuje druhý rodič.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2026 29200 true { children := (Zdp.Dpfo.kids [false, false]).drop 1 }).bonus"
+    },
+    {
+      "zadani": "B. Rok 2026, s prohlášením k dani, mzda 29 300 Kč. V domácnosti jsou dvě děti. Zaměstnanec uplatňuje jen zvýhodnění na druhé dítě, na první ho uplatňuje druhý rodič.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2026 29300 true { children := (Zdp.Dpfo.kids [false, false]).drop 1 }).bonus"
+    },
+    {
+      "zadani": "B. Rok 2026, s prohlášením k dani, mzda 11 200 Kč, jedno vyživované dítě.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2026 11200 true { children := Zdp.Dpfo.kids [false] }).bonus"
+    },
+    {
+      "zadani": "B. Rok 2026, s prohlášením k dani, mzda 11 199 Kč, jedno vyživované dítě.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2026 11199 true { children := Zdp.Dpfo.kids [false] }).bonus"
+    },
+    {
+      "zadani": "B. Říjen 2021, s prohlášením k dani, mzda 15 200 Kč, čtyři vyživované děti.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2021 15200 true { children := Zdp.Dpfo.kids [false, false, false, false] }).bonus"
+    },
+    {
+      "zadani": "B. Říjen 2021, s prohlášením k dani, mzda 30 000 Kč, dvě vyživované děti.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2021 30000 true { children := Zdp.Dpfo.kids [false, false] }).bonus"
+    }
+  ]
+}

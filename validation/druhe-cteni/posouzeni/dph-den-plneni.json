@@ -1,0 +1,40 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_21/odst_3",
+      "posouzeni": "Den uskutečnění služby určuje pravidlo taxPoint, které odstavec cituje. Pravidlo o zálohách ho dostává hotový."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Splátkový kalendář a doklad na přijatou úplatu",
+      "posouzeni": "Do vstupu patří jen den vystavení běžného dokladu (doc/dph.md).",
+      "cteni": [
+        "41c15f92"
+      ]
+    },
+    {
+      "vec": "Plnění delší než dvanáct měsíců",
+      "posouzeni": "Model ho sám nerozdělí (doc/hranice-modelu.md).",
+      "cteni": [
+        "87990fc5"
+      ]
+    },
+    {
+      "vec": "Energie, voda, telekomunikace a služby k nájmu",
+      "posouzeni": "Model ji nepočítá, omezení jsme doplnili do doc/hranice-modelu.md.",
+      "cteni": [
+        "fe2092db",
+        "a331bb2e"
+      ]
+    },
+    {
+      "vec": "Jednoúčelový poukaz",
+      "posouzeni": "Poukazy jsou mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "c9f4e859"
+      ]
+    }
+  ]
+}

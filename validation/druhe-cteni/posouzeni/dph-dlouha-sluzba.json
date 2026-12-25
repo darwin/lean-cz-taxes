@@ -1,0 +1,58 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_24/odst_1",
+      "posouzeni": "Povinnost přiznat daň ke dni uskutečnění počítá pravidlo events, které odstavec cituje. Otázka zkouší jen konce roku."
+    },
+    {
+      "ustanoveni": "235/2004 par_24a/odst_1",
+      "posouzeni": "Povinnost přiznat službu s místem plnění mimo tuzemsko počítá pravidlo declares, které ustanovení cituje. Otázka zkouší jen konce roku."
+    },
+    {
+      "ustanoveni": "235/2004 par_24a/odst_1/pism_a",
+      "posouzeni": "Povinnost přiznat službu s místem plnění mimo tuzemsko počítá pravidlo declares, které ustanovení cituje. Otázka zkouší jen konce roku."
+    },
+    {
+      "ustanoveni": "235/2004 par_24a/odst_1/pism_a/bod_1",
+      "posouzeni": "Související nákupy model nezkoumá a přiznává všechny ostatní služby plátce (doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Úplata za neurčité plnění",
+      "posouzeni": "Zda byla služba v den platby známa, říká pole urcite (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
+      "cteni": [
+        "93caefd6"
+      ]
+    },
+    {
+      "vec": "Rok dokončení služby",
+      "posouzeni": "Pravidlo yearEnds rok dokončení vynechává.",
+      "cteni": [
+        "f7756098"
+      ]
+    },
+    {
+      "vec": "Kdo službu poskytl a kdo daň přiznává",
+      "posouzeni": "Postavení dodavatele zadává pole dodavatel (doc/dph.md). Plátce a identifikovanou osobu posuzuje pravidlo liable v otázce dph-sluzba-ze-zahranici.",
+      "cteni": [
+        "21cf351a"
+      ]
+    },
+    {
+      "vec": "Související nákupy s nárokem na odpočet",
+      "posouzeni": "Model je nezkoumá a přiznává všechny ostatní služby plátce (doc/hranice-modelu.md).",
+      "cteni": [
+        "3a603b39"
+      ]
+    },
+    {
+      "vec": "Služba osvobozená bez nároku na odpočet",
+      "posouzeni": "Konce roku u ní model počítá. Vazbu na související nákupy nepočítá, omezení jsme doplnili do doc/hranice-modelu.md.",
+      "cteni": [
+        "536eea56"
+      ]
+    }
+  ]
+}

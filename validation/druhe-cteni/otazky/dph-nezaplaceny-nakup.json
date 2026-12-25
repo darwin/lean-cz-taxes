@@ -1,0 +1,85 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Pohledavky.grace",
+    "CzLaw.Dph.Pohledavky.Part.unpaid",
+    "CzLaw.Dph.Pohledavky.changes"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_74b/odst_3",
+        "par_74b/odst_4",
+        "par_74b/odst_6",
+        "par_74b/odst_7"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2027-01-01",
+      "ustanoveni": [
+        "par_74b/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2024-461/2025-01-01",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_17"
+      ]
+    },
+    {
+      "soubor": "sb-2026-180/2027-01-01",
+      "ustanoveni": [
+        "par_33/bod_1"
+      ]
+    }
+  ],
+  "otazka": "Odběratel, plátce DPH, koupil v tuzemsku službu od jiného plátce a uplatnil z ní celý odpočet. Dodavatel základ daně podle § 46 neopravil. V případech A urči poslední den, do kterého odběratel může celou cenu zaplatit, aby nemusel snížit odpočet podle § 74b odst. 3. Jeho zdaňovacím obdobím je měsíc. V případech B nakoupil 1. dubna 2025 za 121 000 Kč včetně daně 21 000 Kč, nárok na odpočet vznikl týž den a celá cena byla splatná 15. dubna 2025, pokud není uvedeno jinak. Urči v Kč, o kolik za uvedené období odpočet sníží, nebo zvýší. Víc změn téhož období sečti. Znění § 74b odst. 3 od roku 2025 do konce roku 2026 se nezměnilo.",
+  "odpovedi": "v případech A datum RRRR-MM-DD, nebo slovo nesnižuje, pokud se odpočet podle § 74b odst. 3 kvůli dluhu vůbec nesnižuje; v případech B celé Kč bez znaménka",
+  "pripady": [
+    {
+      "zadani": "A. Nárok na odpočet vznikl 20. prosince 2024, cena splatná 20. ledna 2025.",
+      "lean": "((Dph.Pohledavky.lapse (dayOf 2024 12 20) (dayOf 2025 1 20)).map den).getD \"nesnižuje\""
+    },
+    {
+      "zadani": "A. Nárok na odpočet vznikl 2. ledna 2025, cena splatná 31. ledna 2025.",
+      "lean": "((Dph.Pohledavky.lapse (dayOf 2025 1 2) (dayOf 2025 1 31)).map den).getD \"nesnižuje\""
+    },
+    {
+      "zadani": "A. Nárok na odpočet vznikl 1. srpna 2025, cena splatná 1. srpna 2025.",
+      "lean": "((Dph.Pohledavky.lapse (dayOf 2025 8 1) (dayOf 2025 8 1)).map den).getD \"nesnižuje\""
+    },
+    {
+      "zadani": "A. Nárok na odpočet vznikl 20. prosince 2026, cena splatná 26. ledna 2027.",
+      "lean": "((Dph.Pohledavky.lapse (dayOf 2026 12 20) (dayOf 2027 1 26)).map den).getD \"nesnižuje\""
+    },
+    {
+      "zadani": "A. Nárok na odpočet vznikl 10. ledna 2027, cena splatná 26. ledna 2027.",
+      "lean": "((Dph.Pohledavky.lapse (dayOf 2027 1 10) (dayOf 2027 1 26)).map den).getD \"nesnižuje\""
+    },
+    {
+      "zadani": "B. Měsíční plátce zaplatil 60 500 Kč 31. října 2025 a nic dalšího. Snížení za říjen 2025.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (((Dph.Pohledavky.changes ⟨dayOf 2025 4 15, 0, 121000⟩ (dayOf 2025 10 31) (dayOf 2025 10 31) [((dayOf 2025 10 31), 60500)]).filter fun c => c.date.month.val == 10).map (·.price)).sum)"
+    },
+    {
+      "zadani": "B. Měsíční plátce zaplatil celou cenu 1. listopadu 2025. Snížení za říjen 2025.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (((Dph.Pohledavky.changes ⟨dayOf 2025 4 15, 0, 121000⟩ (dayOf 2025 10 31) (dayOf 2025 10 31) [((dayOf 2025 11 1), 121000)]).filter fun c => c.date.month.val == 10).map (·.price)).sum)"
+    },
+    {
+      "zadani": "B. Měsíční plátce zaplatil 48 400 Kč 15. listopadu 2025, předtím nic. Zvýšení za listopad 2025.",
+      "lean": "castka (-Dph.Pohledavky.share 21000 121000 (((Dph.Pohledavky.changes ⟨dayOf 2025 4 15, 0, 121000⟩ (dayOf 2025 10 31) (dayOf 2025 10 31) [((dayOf 2025 11 15), 48400)]).filter fun c => c.date.month.val == 11).map (·.price)).sum)"
+    },
+    {
+      "zadani": "B. Čtvrtletní plátce zaplatil celou cenu 31. prosince 2025. Snížení za 4. čtvrtletí 2025.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (((Dph.Pohledavky.changes ⟨dayOf 2025 4 15, 0, 121000⟩ (dayOf 2025 10 31) (dayOf 2025 12 31) [((dayOf 2025 12 31), 121000)]).filter fun c => c.date.year.toInt == 2025).map (·.price)).sum)"
+    },
+    {
+      "zadani": "B. Čtvrtletní plátce zaplatil 60 500 Kč 15. listopadu 2025 a zbytek 1. ledna 2026. Snížení za 4. čtvrtletí 2025 po všech změnách.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (((Dph.Pohledavky.changes ⟨dayOf 2025 4 15, 0, 121000⟩ (dayOf 2025 10 31) (dayOf 2025 12 31) [((dayOf 2025 11 15), 60500), ((dayOf 2026 1 1), 60500)]).filter fun c => c.date.year.toInt == 2025).map (·.price)).sum)"
+    },
+    {
+      "zadani": "B. Měsíční plátce. Podle smlouvy bylo 15. dubna 2025 splatných jen 108 900 Kč, pozastávka 12 100 Kč je splatná 15. dubna 2027. Do 31. října 2025 zaplatil 96 800 Kč. Snížení za říjen 2025.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (((Dph.Pohledavky.changes ⟨dayOf 2025 4 15, 0, 108900⟩ (dayOf 2025 10 31) (dayOf 2025 10 31) [((dayOf 2025 10 20), 96800)]).filter fun c => c.date.month.val == 10).map (·.price)).sum)"
+    }
+  ]
+}

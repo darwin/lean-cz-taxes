@@ -1,0 +1,94 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.PausalniRezim.monthlyByYear",
+    "CzLaw.Zdp.Dpfo.dueTax",
+    "CzLaw.Zdp.PausalniRezim.advancesTotal",
+    "CzLaw.Zdp.PausalniRezim.surchargeTotal",
+    "CzLaw.Zdp.PausalniRezim.withSurcharge",
+    "CzLaw.Zdp.PausalniRezim.settleAfterFlat"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_2b/odst_1",
+        "par_2b/odst_4",
+        "par_7a/odst_6",
+        "par_7a/odst_7",
+        "par_16ab",
+        "par_38b",
+        "par_38lk/odst_1",
+        "par_38lk/odst_2",
+        "par_38lk/odst_4",
+        "par_38lk/odst_7",
+        "par_38lk/odst_8"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2027-01-01",
+      "ustanoveni": [
+        "par_7/odst_1/pism_e",
+        "par_7/odst_3",
+        "par_14/odst_3",
+        "par_14/odst_5",
+        "par_14/odst_13"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2026-11-01",
+      "ustanoveni": [
+        "par_2",
+        "par_3a",
+        "par_8a"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, daňový rezident České republiky, je v roce 2027 poplatníkem v paušálním režimu a není-li uvedeno jinak, je jím po celý rok. Vykonává hlavní samostatnou výdělečnou činnost a je účastna jen důchodového pojištění. Není-li uvedeno jinak, vykonává ji nepřetržitě už mnoho let. Průměrná mzda pro pojistné na sociální i zdravotní pojištění je v roce 2027 51 663 Kč. Každá ze tří částí paušální zálohy se zaokrouhluje na celé koruny nahoru. V případech A urči výši paušální zálohy na jeden měsíc. V případech B urči úhrn paušálních záloh za všechna zálohová období roku 2027. V případech C urči paušální daň za rok. V případech D není daň rovna paušální dani, protože se poplatník v prosinci 2027 stal plátcem DPH. Jiné příjmy než uvedené nemá, daň podle § 16a je nula a žádná daň ani záloha z příjmů nebyla vybrána srážkou. Urči daň, kterou správce daně za rok 2027 předepíše a poplatník zaplatí (bez ohledu na zaplacené paušální zálohy); není-li žádná, odpověz 0. V případech E platí totéž co v případech D a určuje se daňový bonus po zohlednění přirážky; není-li žádný, odpověz 0. V případech F platí totéž co v případech D a určuje se pojistné na veřejné zdravotní pojištění za rok 2027.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. První pásmo, bez přihlášení k přirážce.",
+      "lean": "((Zdp.PausalniRezim.monthlyByYear .y2027 .first none).toOption.map fun a => toString a.total).getD \"\""
+    },
+    {
+      "zadani": "A. První pásmo, poplatník je přihlášen k přirážce.",
+      "lean": "((Zdp.PausalniRezim.monthlyByYear .y2027 .first (some 900000)).toOption.map fun a => toString a.total).getD \"\""
+    },
+    {
+      "zadani": "A. Druhé pásmo.",
+      "lean": "((Zdp.PausalniRezim.monthlyByYear .y2027 .second none).toOption.map fun a => toString a.total).getD \"\""
+    },
+    {
+      "zadani": "B. Druhé pásmo, poplatník je v paušálním režimu od 1. května 2027, kdy samostatnou činnost zahájil.",
+      "lean": "toString (Zdp.PausalniRezim.advancesTotal Zdp.Dpfo.p2027 .second 8)"
+    },
+    {
+      "zadani": "C. Zvolené první pásmo, přihlášen k přirážce celý rok. Příjmy přesáhly rozhodné příjmy pro první pásmo, ne pro druhé, a poplatník podal oznámení o jiné výši paušální daně odpovídající druhému pásmu.",
+      "lean": "toString (Zdp.PausalniRezim.flatTax .second 12 + Zdp.PausalniRezim.surchargeTotal 12)"
+    },
+    {
+      "zadani": "D. První pásmo, přihlášen k přirážce celý rok. Příjmy ze živnosti 680 750 Kč, daň podle § 16 snížená o slevy je 10 005 Kč.",
+      "lean": "let t : Zdp.Dpfo.Taxpayer := { selfEmployed := { trade := 680750 } }; toString (Zdp.PausalniRezim.settleAfterFlat Zdp.Dpfo.p2027 t (SocialniPojistne.Osvc.compute Zdp.Dpfo.p2027 .main 12 t 12) none none (Zdp.PausalniRezim.surchargeTotal 12)).tax.taxDue"
+    },
+    {
+      "zadani": "D. První pásmo, přihlášen k přirážce celý rok. Příjmy ze živnosti 516 500 Kč, daň podle § 16 snížená o slevy je 150 Kč.",
+      "lean": "let t : Zdp.Dpfo.Taxpayer := { selfEmployed := { trade := 516500 } }; toString (Zdp.PausalniRezim.settleAfterFlat Zdp.Dpfo.p2027 t (SocialniPojistne.Osvc.compute Zdp.Dpfo.p2027 .main 12 t 12) none none (Zdp.PausalniRezim.surchargeTotal 12)).tax.taxDue"
+    },
+    {
+      "zadani": "D. První pásmo, přihlášen k přirážce celý rok. Příjmy ze živnosti 200 000 Kč, daň podle § 16 snížená o slevy je nula a daňový bonus podle § 35c odst. 3 činí 15 204 Kč.",
+      "lean": "let t : Zdp.Dpfo.Taxpayer := { selfEmployed := { trade := 200000 }, personal := { children := Zdp.Dpfo.kids [false] } }; toString (Zdp.PausalniRezim.settleAfterFlat Zdp.Dpfo.p2027 t (SocialniPojistne.Osvc.compute Zdp.Dpfo.p2027 .main 12 t 12) none none (Zdp.PausalniRezim.surchargeTotal 12)).tax.taxDue"
+    },
+    {
+      "zadani": "D. První pásmo, přihlášen k přirážce celý rok. Příjmy ze živnosti 45 000 Kč, daň podle § 16 snížená o slevy je nula a daňový bonus nemá.",
+      "lean": "let t : Zdp.Dpfo.Taxpayer := { selfEmployed := { trade := 45000 } }; toString (Zdp.PausalniRezim.settleAfterFlat Zdp.Dpfo.p2027 t (SocialniPojistne.Osvc.compute Zdp.Dpfo.p2027 .main 12 t 12) none none (Zdp.PausalniRezim.surchargeTotal 12)).tax.taxDue"
+    },
+    {
+      "zadani": "E. První pásmo, přihlášen k přirážce celý rok. Příjmy ze živnosti 200 000 Kč, daň podle § 16 snížená o slevy je nula a daňový bonus podle § 35c odst. 3 činí 37 524 Kč.",
+      "lean": "let t : Zdp.Dpfo.Taxpayer := { selfEmployed := { trade := 200000 }, personal := { children := Zdp.Dpfo.kids [false, false] } }; toString (Zdp.PausalniRezim.settleAfterFlat Zdp.Dpfo.p2027 t (SocialniPojistne.Osvc.compute Zdp.Dpfo.p2027 .main 12 t 12) none none (Zdp.PausalniRezim.surchargeTotal 12)).tax.annualBonus"
+    },
+    {
+      "zadani": "F. První pásmo, v paušálním režimu od 1. července 2027, kdy samostatnou činnost zahájil; dřív ji nevykonával. Příjmy ze živnosti 200 000 Kč, dílčí základ daně ze samostatné činnosti 80 000 Kč.",
+      "lean": "let t : Zdp.Dpfo.Taxpayer := { selfEmployed := { trade := 200000 } }; toString (Zdp.PausalniRezim.settleAfterFlat Zdp.Dpfo.p2027 t (SocialniPojistne.Osvc.compute Zdp.Dpfo.p2027 .main 6 t 6) none none (Zdp.PausalniRezim.surchargeTotal 0)).health.premium"
+    }
+  ]
+}

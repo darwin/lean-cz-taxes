@@ -1,0 +1,44 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "48/1997 par_5/pism_b",
+      "posouzeni": "Zda je osoba OSVČ, výpočet nerozhoduje. Měsíce přebírá ze vstupu obzp.osvc (doc/vstup/pojistne.md)."
+    },
+    {
+      "ustanoveni": "48/1997 par_5/pism_b/bod_1",
+      "posouzeni": "Zda je osoba OSVČ, výpočet nerozhoduje. Měsíce přebírá ze vstupu obzp.osvc (doc/vstup/pojistne.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Úhrn dohod a odměna po skončení",
+      "posouzeni": "Model to počítá. Dohody jednoho druhu u plátce sčítá a odměnu po skončení přiřadí měsíci skončení (health). Měsíce s účastí pak připojí k výpočtu (doc/vstup/pojistne.md).",
+      "cteni": [
+        "9d291d3e",
+        "a2404ceb"
+      ]
+    },
+    {
+      "vec": "Spolupracující osoba",
+      "posouzeni": "Kdo je OSVČ podle § 5 písm. b), posoudí uživatel (doc/hranice-modelu.md). Měsíce zadá do obzp.osvc.",
+      "cteni": [
+        "a630da97"
+      ]
+    },
+    {
+      "vec": "Práce jen s osvobozenými příjmy",
+      "posouzeni": "Takový poměr uživatel do `prace` nezadá (doc/hranice-modelu.md, oddíl Zdravotní pojistné OBZP).",
+      "cteni": [
+        "63bc0ffc"
+      ]
+    },
+    {
+      "vec": "Děti cizinců s dlouhodobým pobytem",
+      "posouzeni": "Nepočítáme je (doc/hranice-modelu.md, oddíl Zdravotní pojistné OBZP).",
+      "cteni": [
+        "f69bc197"
+      ]
+    }
+  ]
+}

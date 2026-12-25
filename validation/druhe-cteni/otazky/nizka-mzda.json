@@ -1,0 +1,97 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.wageThreshold",
+    "CzLaw.Zdp.Dpfo.separateWage",
+    "CzLaw.Zdp.Dpfo.separateWageTax",
+    "CzLaw.Zdp.Dpfo.wageForReturn"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2006-187/2026-11-01",
+      "ustanoveni": [
+        "par_6/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2024-01-01",
+      "ustanoveni": [
+        "par_6/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_5/odst_5",
+        "par_6/odst_4",
+        "par_36/odst_2/pism_m",
+        "par_36/odst_3",
+        "par_36/odst_6",
+        "par_38h/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_5/odst_5",
+        "par_6/odst_4",
+        "par_6/odst_18",
+        "par_38h/odst_1",
+        "par_38h/odst_2",
+        "par_38h/odst_3",
+        "par_38h/odst_10"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec, daňový rezident České republiky, má u zaměstnavatele jen jednu dohodu o pracovní činnosti a jiné příjmy ze závislé činnosti nemá. Celá mzda je zdanitelným příjmem zúčtovaným za jeden měsíc. Každý rok se posuzuje podle znění pro něj účinného; roky 2025 a 2026 podle znění zákona č. 586/1992 Sb. účinného od 1. srpna 2026. Znění § 6 odst. 2 zákona č. 187/2006 Sb. je ve všech letech stejné a rozhodný příjem podle něj je částkou rozhodnou pro účast zaměstnanců na nemocenském pojištění. Zvláštní sazba daně podle § 36 odst. 2 je 15 %. Průměrná mzda pro § 38h je v roce 2027 51 663 Kč. V případech A urči výši rozhodného příjmu pro uvedený rok. V případech B urči částku, kterou zaměstnavatel za měsíc srazí ze samostatného základu podle § 6 odst. 4 (daň srážkou, nebo zálohu). Nepatří-li mzda do samostatného základu, odpověz 0. V případech C urči, kolik z uvedené mzdy vstoupí do dílčího základu daně podle § 6 v daňovém přiznání za daný rok.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2024. Všeobecný vyměřovací základ za rok 2022 je 40 638 Kč, přepočítací koeficient 1,0819, rozhodný příjem v roce 2023 byl 4 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.wageThreshold Zdp.Dpfo.p2024)"
+    },
+    {
+      "zadani": "A. Rok 2025. Všeobecný vyměřovací základ za rok 2023 je 43 682 Kč, přepočítací koeficient 1,0658, rozhodný příjem v roce 2024 byl 4 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.wageThreshold Zdp.Dpfo.p2025)"
+    },
+    {
+      "zadani": "A. Rok 2027. Všeobecný vyměřovací základ za rok 2025 je 48 900 Kč, přepočítací koeficient 1,0565, rozhodný příjem v roce 2026 byl 4 500 Kč.",
+      "lean": "toString (Zdp.Dpfo.wageThreshold Zdp.Dpfo.p2027)"
+    },
+    {
+      "zadani": "B. Rok 2024, rozhodný příjem 4 000 Kč, mzda 4 000 Kč, prohlášení k dani zaměstnanec neučinil.",
+      "lean": "toString (if Zdp.Dpfo.separateWage Zdp.Dpfo.p2024 4000 false then Zdp.Dpfo.separateWageTax Zdp.Dpfo.p2024 4000 else 0)"
+    },
+    {
+      "zadani": "B. Rok 2024, rozhodný příjem 4 000 Kč, mzda 4 001 Kč, prohlášení k dani zaměstnanec neučinil.",
+      "lean": "toString (if Zdp.Dpfo.separateWage Zdp.Dpfo.p2024 4001 false then Zdp.Dpfo.separateWageTax Zdp.Dpfo.p2024 4001 else 0)"
+    },
+    {
+      "zadani": "B. Rok 2026, rozhodný příjem 4 500 Kč, mzda 4 499 Kč, prohlášení k dani zaměstnanec neučinil.",
+      "lean": "toString (if Zdp.Dpfo.separateWage Zdp.Dpfo.p2026 4499 false then Zdp.Dpfo.separateWageTax Zdp.Dpfo.p2026 4499 else 0)"
+    },
+    {
+      "zadani": "B. Rok 2026, rozhodný příjem 4 500 Kč, mzda 4 500 Kč, prohlášení k dani zaměstnanec neučinil.",
+      "lean": "toString (if Zdp.Dpfo.separateWage Zdp.Dpfo.p2026 4500 false then Zdp.Dpfo.separateWageTax Zdp.Dpfo.p2026 4500 else 0)"
+    },
+    {
+      "zadani": "B. Rok 2026, rozhodný příjem 4 500 Kč, mzda 4 499 Kč, zaměstnanec učinil prohlášení k dani podle § 38k odst. 4.",
+      "lean": "toString (if Zdp.Dpfo.separateWage Zdp.Dpfo.p2026 4499 true then Zdp.Dpfo.separateWageTax Zdp.Dpfo.p2026 4499 else 0)"
+    },
+    {
+      "zadani": "B. Rok 2027, rozhodný příjem 5 000 Kč, mzda 4 999 Kč, prohlášení k dani zaměstnanec neučinil.",
+      "lean": "toString (if Zdp.Dpfo.separateWage Zdp.Dpfo.p2027 4999 false then Zdp.Dpfo.separateWageTax Zdp.Dpfo.p2027 4999 else 0)"
+    },
+    {
+      "zadani": "C. Rok 2026, rozhodný příjem 4 500 Kč, mzda 4 499 Kč bez prohlášení k dani. Zaměstnanec postup podle § 36 odst. 6 nevyužije.",
+      "lean": "toString (Zdp.Dpfo.wageForReturn Zdp.Dpfo.p2026 4499 false false)"
+    },
+    {
+      "zadani": "C. Rok 2026, rozhodný příjem 4 500 Kč, mzda 4 500 Kč bez prohlášení k dani. Zaměstnanec postup podle § 36 odst. 6 nevyužije.",
+      "lean": "toString (Zdp.Dpfo.wageForReturn Zdp.Dpfo.p2026 4500 false false)"
+    },
+    {
+      "zadani": "C. Rok 2027, rozhodný příjem 5 000 Kč, mzda 4 999 Kč bez prohlášení k dani. Zaměstnanec využije postup podle § 38h odst. 10.",
+      "lean": "toString (Zdp.Dpfo.wageForReturn Zdp.Dpfo.p2027 4999 false true)"
+    }
+  ]
+}

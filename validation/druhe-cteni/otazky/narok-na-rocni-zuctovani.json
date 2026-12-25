@@ -1,0 +1,84 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Mzdy.obstacles",
+    "CzLaw.Zdp.Mzdy.Group.signedLater",
+    "CzLaw.Zdp.Mzdy.declaredOnce",
+    "CzLaw.Zdp.Mzdy.settlementDeadline"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38ch/odst_1",
+        "par_38ch/odst_2",
+        "par_38ch/odst_3",
+        "par_38ch/odst_4",
+        "par_38g/odst_1",
+        "par_38g/odst_2",
+        "par_38k/odst_3",
+        "par_38k/odst_4/pism_b",
+        "par_38k/odst_4/pism_d",
+        "par_38k/odst_6",
+        "par_38k/odst_7"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec je daňovým rezidentem České republiky a za rok má zdanitelnou mzdu celkem 480 000 Kč, vždy zdaněnou zálohou, ne srážkou. Jiné příjmy než uvedené nemá, daňovou ztrátu nevykazuje a přiznání sám podat nechce, pokud není uvedeno jinak. Prohlášení k dani znamená prohlášení podle § 38k odst. 4, u posledního plátce ho v únoru 2027 doplnil i prohlášením podle § 38k odst. 5. Není-li uvedeno jinak, učinil všechna prohlášení včas, o roční zúčtování požádal posledního plátce 15. února 2027 a téhož dne mu předložil doklady od všech předchozích plátců. Všichni plátci dál existují. V případech A rozhodni, zda poslední plátce provede roční zúčtování záloh za rok 2026. V případech B rozhodni, zda zaměstnanec může učinit prohlášení podle § 38k odst. 4 u obou zaměstnavatelů, aniž by porušil § 38k odst. 6; slevu na dani podle § 35ba za žádný měsíc neuplatní dvakrát. V případech C urči poslední den, kdy má plátce provést výpočet daně a roční zúčtování záloh za uvedený rok; na tuto lhůtu použij § 33 daňového řádu. Dny 31. března 2024 a 1. dubna 2024 jsou velikonoční neděle a pondělí, 1. duben 2024 je státem uznaný svátek; 31. březen 2027 je středa. Oba předpisy měly v roce 2024 v uvedených ustanoveních o lhůtě stejný text.",
+  "odpovedi": "v případech A a B ano, nebo ne; v případech C datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Jediný zaměstnavatel po celý rok 2026, prohlášení k dani učinil. Vedle mzdy má příjem z nájmu 20 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.obstacles { wage := 480000, concurrent := false, signed := true, filing := Zdp.Dpfo.filingReason { employment := 480000, rent := { income := 20000 } } (some (false)) (some (true)) }).isEmpty"
+    },
+    {
+      "zadani": "A. Jediný zaměstnavatel po celý rok 2026, prohlášení k dani učinil. Vedle mzdy má příjem z nájmu 20 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.obstacles { wage := 480000, concurrent := false, signed := true, filing := Zdp.Dpfo.filingReason { employment := 480000, rent := { income := 20001 } } (some (false)) (some (true)) }).isEmpty"
+    },
+    {
+      "zadani": "A. Jediný zaměstnavatel po celý rok 2026, prohlášení k dani učinil. Přiznání podat nemusí, ale rozhodl se je podat.",
+      "lean": "ano (Zdp.Mzdy.obstacles { wage := 480000, concurrent := false, signed := true, filing := Zdp.Dpfo.filingReason { employment := 480000 } (some (false)) (some (true)), willFile := true }).isEmpty"
+    },
+    {
+      "zadani": "A. Dva zaměstnavatelé po sobě, u obou prohlášení k dani učinil. Doklad o mzdě od prvního předložil poslednímu plátci až 16. února 2027.",
+      "lean": "ano (Zdp.Mzdy.obstacles { wage := 480000, concurrent := false, signed := true, filing := Zdp.Dpfo.filingReason { employment := 480000 } (some (false)) (some (true)), documents := false }).isEmpty"
+    },
+    {
+      "zadani": "A. Dva zaměstnavatelé, u obou pracoval současně celý leden 2026 za mzdu 20 000 Kč. Prohlášení k dani učinil jen u prvního.",
+      "lean": "let gs := (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [{ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 20000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] }, { payer := some 2, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 20000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩] }])); ano (Zdp.Mzdy.obstacles { wage := 480000, concurrent := Zdp.Mzdy.concurrent Zdp.Dpfo.p2026 gs, signed := gs.all (·.signed), filing := Zdp.Dpfo.filingReason { employment := 480000 } (some (Zdp.Mzdy.concurrent Zdp.Dpfo.p2026 gs)) (some (gs.all (·.signed))) }).isEmpty"
+    },
+    {
+      "zadani": "A. Jediný zaměstnavatel po celý rok 2026. Prohlášení k dani za rok 2026 u něj v průběhu roku neučinil, učinil je až 10. února 2027 společně s prohlášením podle § 38k odst. 5.",
+      "lean": "let gs := (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [{ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 20000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩] }])); ano (Zdp.Mzdy.obstacles { wage := 480000, concurrent := false, signed := (gs.all fun g => (g.signedLater [1]).signed), filing := Zdp.Dpfo.filingReason { employment := 480000 } (some (false)) (some ((gs.all fun g => (g.signedLater [1]).signed))) }).isEmpty"
+    },
+    {
+      "zadani": "A. Dva zaměstnavatelé po sobě, první do konce ledna 2026 a druhý od února 2026. Prohlášení k dani v průběhu roku neučinil u žádného. Dne 10. února 2027 je učinil dodatečně jen u druhého.",
+      "lean": "let gs := (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [{ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 20000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩] }, { payer := some 2, contract := 1, month := 2, days := List.range' 1 28, kind := .regular, agreed := some 20000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩] }])); ano (Zdp.Mzdy.obstacles { wage := 480000, concurrent := false, signed := (gs.all fun g => (g.signedLater [2]).signed), filing := Zdp.Dpfo.filingReason { employment := 480000 } (some (false)) (some ((gs.all fun g => (g.signedLater [2]).signed))) }).isEmpty"
+    },
+    {
+      "zadani": "B. Zaměstnání u prvního trvá od 1. do 15. ledna 2026, zaměstnání u druhého od 10. do 31. ledna 2026.",
+      "lean": "ano (Zdp.Mzdy.declaredOnce (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [{ payer := some 1, contract := 1, month := 1, days := List.range' 1 15, kind := .regular, agreed := some 20000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] }, { payer := some 2, contract := 1, month := 1, days := List.range' 10 22, kind := .regular, agreed := some 20000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] }])))"
+    },
+    {
+      "zadani": "B. Zaměstnání u prvního trvá od 1. do 15. ledna 2026, zaměstnání u druhého od 16. do 31. ledna 2026.",
+      "lean": "ano (Zdp.Mzdy.declaredOnce (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [{ payer := some 1, contract := 1, month := 1, days := List.range' 1 15, kind := .regular, agreed := some 20000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] }, { payer := some 2, contract := 1, month := 1, days := List.range' 16 16, kind := .regular, agreed := some 20000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] }])))"
+    },
+    {
+      "zadani": "B. Zaměstnání u prvního trvá od 1. do 31. ledna 2026, zaměstnání u druhého od 1. do 28. února 2026.",
+      "lean": "ano (Zdp.Mzdy.declaredOnce (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [{ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 20000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] }, { payer := some 2, contract := 1, month := 2, days := List.range' 1 28, kind := .regular, agreed := some 20000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] }])))"
+    },
+    {
+      "zadani": "C. Rok 2026.",
+      "lean": "((Zdp.Mzdy.settlementDeadline 2026).map fun d => den d.last).getD \"\""
+    },
+    {
+      "zadani": "C. Rok 2023.",
+      "lean": "((Zdp.Mzdy.settlementDeadline 2023).map fun d => den d.last).getD \"\""
+    }
+  ]
+}

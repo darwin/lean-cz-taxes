@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Právnická osoba nepovinná k dani s DIČ",
+      "posouzeni": "Zda je osoba registrovaná k dani v jiném členském státě, zadává pole odberatel nebo dodavatel (doc/dph.md).",
+      "cteni": [
+        "0154f88a"
+      ]
+    },
+    {
+      "vec": "Online účast na akci",
+      "posouzeni": "Online účast podnikatele se od roku 2025 zadá jako sluzbaPodleOdberatele (doc/dph.md). Online akci pro spotřebitele podle § 10ba nepočítáme (doc/hranice-modelu.md).",
+      "cteni": [
+        "2bfcec71"
+      ]
+    },
+    {
+      "vec": "Poradenství využité v Česku",
+      "posouzeni": "U služby, kterou zákazník využije v Česku, zůstává česká daň (doc/dph.md). Místo zadává pole misto.",
+      "cteni": [
+        "7c8583fa"
+      ]
+    },
+    {
+      "vec": "Služba pro provozovnu zákazníka",
+      "posouzeni": "Stát provozovny zákazníka zapisuje uživatel do pole `odberatel` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
+      "cteni": [
+        "25e478c7"
+      ]
+    },
+    {
+      "vec": "Skutečné užití najatého vozidla",
+      "posouzeni": "Stát užívání zapisuje uživatel do pole `misto` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
+      "cteni": [
+        "f78328b5"
+      ]
+    }
+  ]
+}

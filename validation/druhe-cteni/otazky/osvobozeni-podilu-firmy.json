@@ -1,0 +1,69 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dppo.parentRelief",
+    "CzLaw.Zdp.Dppo.holdingCosts"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_19/odst_1/pism_ze",
+        "par_19/odst_2/pism_a",
+        "par_19/odst_3/pism_b",
+        "par_19/odst_3/pism_c",
+        "par_19/odst_4",
+        "par_19/odst_6",
+        "par_19/odst_11",
+        "par_25/odst_1/pism_zk"
+      ]
+    }
+  ],
+  "otazka": "Česká společnost s ručením omezeným A vyplácí podíl na zisku svému společníkovi B. Pokud případ neuvádí něco jiného, je B česká společnost s ručením omezeným a daňový rezident České republiky, podíl na zisku přijímá ve svůj prospěch, má podíl ve svém obchodním majetku a A i B podléhají dani z příjmů se sazbou 21 %. V případech A rozhodni, zda je příjem B ke dni výplaty osvobozen od daně. Odpověď „podmíněně“ použij, když osvobození ke dni výplaty uplatnit lze, ale některá podmínka se ještě musí splnit později a případ neříká, zda se splnila. V případech B urči, jaká částka nákladů společnosti B souvisejících s držbou podílu není daňově uznatelná. Podíl na zisku je v těchto případech u společnosti B od daně osvobozený.",
+  "odpovedi": "u případů A osvobozeno, podmíněně, nebo neosvobozeno; u případů B částka v celých Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. B drží 10 % základního kapitálu nepřetržitě od 1. března 2025. Výplata 1. března 2026.",
+      "lean": "match Zdp.Dppo.parentRelief (some 10) (some (dayOf 2025 3 1)) (some (dayOf 2026 3 1)) (some true) false none with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "A. B drží 9 % základního kapitálu a 15 % hlasovacích práv nepřetržitě od roku 2020. Výplata 1. března 2026.",
+      "lean": "match Zdp.Dppo.parentRelief (some 9) (some (dayOf 2020 1 1)) (some (dayOf 2026 3 1)) (some true) false none with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "A. B drží 10 % základního kapitálu od 1. března 2025. Výplata 10. ledna 2026, osvobození bylo uplatněno hned. Další vývoj podílu není známý.",
+      "lean": "match Zdp.Dppo.parentRelief (some 10) (some (dayOf 2025 3 1)) (some (dayOf 2026 1 10)) (some true) true none with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "A. B drží 10 % základního kapitálu od 1. března 2025. Výplata 10. ledna 2026, osvobození bylo uplatněno hned. Dne 15. února 2026 B polovinu svého podílu prodala.",
+      "lean": "match Zdp.Dppo.parentRelief (some 10) (some (dayOf 2025 3 1)) (some (dayOf 2026 1 10)) (some true) true (some false) with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "A. B drží 10 % základního kapitálu od 1. března 2025. Výplata 10. ledna 2026, osvobození bylo uplatněno hned. Podíl B držela beze změny ještě na konci roku 2026.",
+      "lean": "match Zdp.Dppo.parentRelief (some 10) (some (dayOf 2025 3 1)) (some (dayOf 2026 1 10)) (some true) true (some true) with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "A. B je český svěřenský fond a drží 20 % základního kapitálu nepřetržitě od roku 2020. Výplata 1. března 2026.",
+      "lean": "match Zdp.Dppo.parentRelief (some 20) (some (dayOf 2020 1 1)) (some (dayOf 2026 3 1)) (some true) false none with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "A. B drží 100 % základního kapitálu nepřetržitě od roku 2020. Společnost A je v likvidaci. Výplata 1. března 2026.",
+      "lean": "match Zdp.Dppo.parentRelief (some 100) (some (dayOf 2020 1 1)) (some (dayOf 2026 3 1)) (some false) false none with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "A. B drží 100 % základního kapitálu nepřetržitě od roku 2020, podíl na zisku ale přijímá jako zmocněnec pro jinou osobu. Výplata 1. března 2026.",
+      "lean": "match Zdp.Dppo.parentRelief (some 100) (some (dayOf 2020 1 1)) (some (dayOf 2026 3 1)) (some false) false none with | .exempt => \"osvobozeno\" | .conditional => \"podmíněně\" | .taxable | .breached => \"neosvobozeno\" | .unknown => \"nelze určit\""
+    },
+    {
+      "zadani": "B. Podíl na zisku 1 000 000 Kč. Úroky z úvěru přijatého tři měsíce před nabytím podílu na jeho koupi 30 000 Kč. Výši režijních nákladů B neprokazuje.",
+      "lean": "castka (Zdp.Dppo.holdingCosts 1000000 30000 none)"
+    },
+    {
+      "zadani": "B. Podíl na zisku 1 000 000 Kč. Přímé náklady nejsou. B prokáže skutečné režijní náklady 20 000 Kč.",
+      "lean": "castka (Zdp.Dppo.holdingCosts 1000000 0 (some 20000))"
+    },
+    {
+      "zadani": "B. Podíl na zisku 1 000 000 Kč. Přímé náklady nejsou. Skutečné režijní náklady jsou podle průkazné evidence 70 000 Kč.",
+      "lean": "castka (Zdp.Dppo.holdingCosts 1000000 0 (some 70000))"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.ShareSale.longHeld",
+    "CzLaw.Zdp.Dpfo.shareSalesGroup",
+    "CzLaw.Zdp.Dpfo.holdingTransfers",
+    "CzLaw.Zdp.Dpfo.cryptoTaxableShare"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2025-02-15",
+      "ustanoveni": [
+        "par_4/odst_1/pism_t",
+        "par_4/odst_1/pism_u",
+        "par_4/odst_3",
+        "par_10/odst_9"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_4/odst_3",
+        "par_10/odst_4",
+        "par_10/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-2012-89/2026-01-01",
+      "ustanoveni": [
+        "par_605"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, daňový rezident České republiky, koupila akcie za peníze do soukromého majetku a prodala je, obchodní majetek nikdy neměla. Nejde o dědictví, přeměnu, výměnu, zaměstnaneckou opci ani budoucí převod a jiné příjmy podle § 10 nemá. Kupní cena akcií byla zaplacena v den převodu. Prodej za rok 2025 se posuzuje podle znění účinného od 15. února 2025, prodej za rok 2026 podle znění účinného od 1. srpna 2026. Ustanovení uvedená jen v jednom znění platí v obou letech, změny mezi nimi se týkaly jen zaměstnaneckých opcí. Výjimkou je § 10 odst. 9, který v uvedené podobě platí jen v roce 2025. Pro prodej za rok 2024 platilo § 4 odst. 1 písm. t) a u) stejně, § 4 odst. 3 a § 10 odst. 9 v uvedené podobě tehdy zákon neobsahoval. Doby počítej podle § 605 občanského zákoníku. Výdaje jsou prokázané. V případech A rozhodni, zda je příjem z prodeje osvobozen podle § 4 odst. 1 písm. u). V případech B urči dílčí základ daně podle § 10. Kde lze výdaje určit různými způsoby, použij ten, který dá nejnižší základ.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Akcie nabyté 10. března 2023 a převedené 10. března 2026.",
+      "lean": "ano (Zdp.Dpfo.ShareSale.longHeld ⟨(dayOf 2023 3 10), (dayOf 2026 3 10), 0, 0, 0, none⟩)"
+    },
+    {
+      "zadani": "A. Akcie nabyté 10. března 2023 a převedené 11. března 2026.",
+      "lean": "ano (Zdp.Dpfo.ShareSale.longHeld ⟨(dayOf 2023 3 10), (dayOf 2026 3 11), 0, 0, 0, none⟩)"
+    },
+    {
+      "zadani": "A. Akcie nabyté 29. února 2020 a převedené 28. února 2023.",
+      "lean": "ano (Zdp.Dpfo.ShareSale.longHeld ⟨(dayOf 2020 2 29), (dayOf 2023 2 28), 0, 0, 0, none⟩)"
+    },
+    {
+      "zadani": "B. Rok 2026. Akcie držené rok prodala za 80 000 Kč (kupní cena 50 000 Kč), akcie držené pět let za 20 000 Kč (kupní cena 5 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2025 5 10), (dayOf 2026 5 12), 80000, 50000, 0, none⟩, ⟨(dayOf 2021 5 10), (dayOf 2026 5 12), 20000, 5000, 0, none⟩]) {} {}).fst.gain Zdp.Dpfo.securitiesExemptLimit)"
+    },
+    {
+      "zadani": "B. Rok 2026. Akcie držené rok prodala za 80 000 Kč (kupní cena 50 000 Kč), akcie držené pět let za 20 001 Kč (kupní cena 5 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2025 5 10), (dayOf 2026 5 12), 80000, 50000, 0, none⟩, ⟨(dayOf 2021 5 10), (dayOf 2026 5 12), 20001, 5000, 0, none⟩]) {} {}).fst.gain Zdp.Dpfo.securitiesExemptLimit)"
+    },
+    {
+      "zadani": "B. Rok 2026. Akcie společnosti X držené rok prodala za 150 000 Kč (kupní cena 100 000 Kč, poplatky obchodníkovi 500 Kč), akcie společnosti Y držené rok za 40 000 Kč (kupní cena 70 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2025 5 10), (dayOf 2026 5 12), 150000, 100000, 500, none⟩, ⟨(dayOf 2025 5 10), (dayOf 2026 5 12), 40000, 70000, 0, none⟩]) {} {}).fst.gain Zdp.Dpfo.securitiesExemptLimit)"
+    },
+    {
+      "zadani": "B. Rok 2024. Akcie držené šest let prodala za 50 000 000 Kč (kupní cena 10 000 000 Kč, výdaje prodeje 1 000 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2024 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2024 [⟨(dayOf 2018 5 10), (dayOf 2024 5 12), 50000000, 10000000, 1000000, some 40000000⟩]) {} {}).fst.gain Zdp.Dpfo.securitiesExemptLimit)"
+    },
+    {
+      "zadani": "B. Rok 2025. Akcie držené sedm let prodala v květnu za 50 000 000 Kč (kupní cena 10 000 000 Kč, výdaje prodeje 1 000 000 Kč, tržní hodnota k 31. prosinci 2024 40 000 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2025 [⟨(dayOf 2018 5 10), (dayOf 2025 5 12), 50000000, 10000000, 1000000, some 40000000⟩]) {} {}).fst.gain Zdp.Dpfo.securitiesExemptLimit)"
+    },
+    {
+      "zadani": "B. Rok 2025. Akcie držené sedm let prodala v květnu za 40 000 000 Kč (kupní cena 10 000 000 Kč, tržní hodnota k 31. prosinci 2024 30 000 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2025 [⟨(dayOf 2018 5 10), (dayOf 2025 5 12), 40000000, 10000000, 0, some 30000000⟩]) {} {}).fst.gain Zdp.Dpfo.securitiesExemptLimit)"
+    },
+    {
+      "zadani": "B. Rok 2026. Akcie držené osm let prodala v květnu za 50 000 000 Kč (kupní cena 10 000 000 Kč, výdaje prodeje 1 000 000 Kč, tržní hodnota k 31. prosinci 2024 40 000 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2018 5 10), (dayOf 2026 5 12), 50000000, 10000000, 1000000, some 40000000⟩]) {} {}).fst.gain Zdp.Dpfo.securitiesExemptLimit)"
+    }
+  ]
+}

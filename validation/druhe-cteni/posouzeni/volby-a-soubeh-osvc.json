@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Vedlejší činnost bez účasti v roce s oběma druhy",
+      "posouzeni": "Model použije jen podíl a minimum za hlavní činnost (pravidlo computeMixed, doc/hranice-modelu.md).",
+      "cteni": [
+        "3fdd7962"
+      ]
+    },
+    {
+      "vec": "Měsíce s dávkami",
+      "posouzeni": "Do minima se nezapočtou, jejich počet určuje vstup (doc/vstup/pojistne.md).",
+      "cteni": [
+        "31b51f53"
+      ]
+    },
+    {
+      "vec": "Potvrzení základů ze zaměstnání",
+      "posouzeni": "Úhrn se zadává podle potvrzení zaměstnavatelů (doc/hranice-modelu.md).",
+      "cteni": [
+        "47442476"
+      ]
+    },
+    {
+      "vec": "Důchodový věk a měsíc úmrtí",
+      "posouzeni": "Obě podmínky splňují měsíce zadané v poli pojistne.starobniDuchodMesicu (doc/hranice-modelu.md).",
+      "cteni": [
+        "5e48b640"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení vyměřovacího základu",
+      "posouzeni": "Základ se zaokrouhlí na celé koruny nahoru (pravidlo Result.withChoices, doc/hranice-modelu.md).",
+      "cteni": [
+        "6b637d84"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_38k/odst_3",
+      "posouzeni": "Dvojí měsíční slevu hlídá declarations, která odstavec 3 cituje (model/CzLaw/Zdp/Mzdy/Quotes.lean). O dvou prohlášeních rozhoduje odst. 6, který výpočet cituje."
+    },
+    {
+      "ustanoveni": "586/1992 par_38k/odst_4/pism_b",
+      "posouzeni": "Jde o obsah prohlášení. Zákaz dvou prohlášení na stejné období stanoví odst. 6, který výpočet cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Zánik plátce",
+      "posouzeni": "Zúčtování u správce daně model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "57872451"
+      ]
+    },
+    {
+      "vec": "Ztráta a příjmy mimo limit",
+      "posouzeni": "Ztrátu jako důvod přiznání model zná. Osvobozené a srážkou zdaněné příjmy do limitu nepočítá (filingReason).",
+      "cteni": [
+        "2b69fb71"
+      ]
+    },
+    {
+      "vec": "Nerezident, mzda za uplynulá léta a dar do zahraničí",
+      "posouzeni": "Model posuzuje jen rezidenta a zbylé dva důvody nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "79951180"
+      ]
+    },
+    {
+      "vec": "Doplatky mezd a podmínky bonusu",
+      "posouzeni": "Doplatek po skončení práce souběh nezakládá (concurrent). Podmínky § 35d odst. 6 až 9 model počítá (model/CzLaw/Zdp/Mzdy/Settlement.lean).",
+      "cteni": [
+        "843f9be1"
+      ]
+    },
+    {
+      "vec": "Dítě u jiného plátce nebo jiné osoby",
+      "posouzeni": "Totéž dítě smí za stejný měsíc uplatnit jen jeden poplatník (doc/vstup/rodina.md). Slevy u dvou plátců v jednom měsíci vylučuje declarations.",
+      "cteni": [
+        "bcc48698"
+      ]
+    }
+  ]
+}

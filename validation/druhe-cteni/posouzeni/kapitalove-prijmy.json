@@ -1,0 +1,58 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_8/odst_1/pism_a",
+      "posouzeni": "Jen vymezuje druh příjmu. Zahraniční dividendu zařadí uživatel do pole kapital.ostatni a že se nesnižuje o výdaje, plyne z citovaného odstavce 4."
+    },
+    {
+      "ustanoveni": "586/1992 par_8/odst_1/pism_c",
+      "posouzeni": "Jen vymezuje úroky ze soukromých účtů. Úrok z účtu určeného k podnikání spadá pod písmeno g), které výpočet cituje."
+    },
+    {
+      "ustanoveni": "586/1992 par_8/odst_1/pism_f",
+      "posouzeni": "Jen vymezuje druh příjmu. Plnění ze zahraničního pojištění má pole kapital.zahranicniPlneni a jeho snížení plyne z citovaného odstavce 6."
+    },
+    {
+      "ustanoveni": "586/1992 par_8/odst_3",
+      "posouzeni": "Model ho cituje jako vyloučené. Tuzemské příjmy zdaněné srážkou do dílčího základu nepatří a do vstupu se nezadávají."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Přednost závislé činnosti a podílu ve v. o. s.",
+      "posouzeni": "Druh příjmu určuje uživatel volbou pole a společníka v. o. s. ani komplementáře k. s. model nezahrnuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "79df2e87"
+      ]
+    },
+    {
+      "vec": "Volba samostatného základu",
+      "posouzeni": "Zahraniční dividendy pro samostatný základ mají pole samostatnyZaklad.zahranicniDividendy a patří tam všechny. Jiné příjmy s touto volbou model nepředpokládá (doc/hranice-modelu.md).",
+      "cteni": [
+        "1adacd49"
+      ]
+    },
+    {
+      "vec": "Příjem do společného jmění manželů",
+      "posouzeni": "Do vstupu patří příjem až po rozdělení mezi manžely (doc/hranice-modelu.md).",
+      "cteni": [
+        "8b5afbe1"
+      ]
+    },
+    {
+      "vec": "Úrok z podnikatelského účtu při paušální dani",
+      "posouzeni": "Model ho má v samostatném poli. V paušálním režimu ho pravidlo activityForBands přičte k příjmům z činnosti.",
+      "cteni": [
+        "eca8faf3"
+      ]
+    },
+    {
+      "vec": "Penze a důchod vyplácené po částech",
+      "posouzeni": "U zahraničních plnění se zadává už přidělená část zákonného snížení (doc/hranice-modelu.md).",
+      "cteni": [
+        "7645782f"
+      ]
+    }
+  ]
+}

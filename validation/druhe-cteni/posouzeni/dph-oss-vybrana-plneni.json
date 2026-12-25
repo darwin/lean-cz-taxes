@@ -1,0 +1,35 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Nový dopravní prostředek a zboží s montáží",
+      "posouzeni": "Evidence je nepozná a jako prodej na dálku se nezapisují (doc/hranice-modelu.md).",
+      "cteni": [
+        "e802c35b"
+      ]
+    },
+    {
+      "vec": "Přeprava zajištěná kupujícím",
+      "posouzeni": "Zboží předané v Česku se zadá s kam = tuzemsko a zůstává u něj česká daň (doc/dph.md).",
+      "cteni": [
+        "e7536f8d"
+      ]
+    },
+    {
+      "vec": "Sídlo a provozovna prodávajícího",
+      "posouzeni": "Prodávající má v modelu sídlo i sklad jen v Česku a provozovnu v jiném státě nemá (doc/hranice-modelu.md).",
+      "cteni": [
+        "7aa548b3",
+        "f3e5a7e3"
+      ]
+    },
+    {
+      "vec": "Kdo smí režim použít",
+      "posouzeni": "Plátce nebo identifikovanou osobu model vyžaduje. Se sídlem jen v Česku (doc/hranice-modelu.md) režim v jiném členském státě použít nejde.",
+      "cteni": [
+        "b8258a6e"
+      ]
+    }
+  ]
+}

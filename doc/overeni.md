@@ -654,9 +654,9 @@ Totéž bez spouštění modelů ověřuje `just check`. Ke každé otázce nav�
 nepsal. Psaly je modely Claude i GPT, nezávislý na obou je Gemini. Čtení od GPT se ukládají také, samy ale nestačí,
 a modely Claude nástroj odmítne. Po změně zákona nebo případu dřívější čtení přestanou platit, v evidenci ale zůstanou.
 
-**Nové pravidlo s podmínkou** potřebuje otázku, nebo důvod ve `vynechana.json`. Chybějící vypíše
-`python3 -BEs tools/second_reading.py --pokryti`. Tabulky částek podle roku mezi ně nepatří, ty hlídají citace.
-Při psaní otázky dodržte:
+**Nové pravidlo s podmínkou** potřebuje otázku, nebo důvod ve `vynechana.json`. Chybějící ohlásí `just check`, samotné
+je vypíše `python3 -BEs tools/second_reading.py --pokryti`. Tabulky částek podle roku mezi ně nepatří, hlídají je
+citace. Při psaní otázky dodržte:
 
 - Případy leží na hranicích: přesně na limitu, těsně za ním, den předtím a den potom.
 - Zadání uvádí všechna fakta, která model přebírá ze vstupu, a odpověď nenapovídá.

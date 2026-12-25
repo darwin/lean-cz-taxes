@@ -1,0 +1,72 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.PrijateSluzby.yearEnds",
+    "CzLaw.Dph.PoskytnuteSluzby.ownYearEnds"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_24/odst_1",
+        "par_24/odst_4",
+        "par_24a"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2025-01-01",
+      "ustanoveni": [
+        "par_24/odst_1",
+        "par_24/odst_4",
+        "par_24a"
+      ]
+    }
+  ],
+  "otazka": "Služba se poskytuje nepřetržitě po uvedenou dobu a dokončí se posledním dnem. Považuje se za uskutečněnou už k 31. prosinci posuzovaného roku? Každý 31. prosinec se posuzuje podle znění, které bylo ten den účinné. Znění účinné od 1. ledna 2025 platilo i v letech 2026 a 2027. V případech A český plátce přijímá od osoby neusazené v tuzemsku zdanitelnou službu s místem plnění podle § 9 odst. 1. V případech B český plátce službu sám poskytuje a v souvislosti s ní přijal zdanitelná plnění, u kterých je oprávněn k odpočtu daně podle § 72 odst. 1 písm. c). Jiné úplaty než uvedené před dokončením služby nebyly. Z uvedené úplaty plátci vždy vznikla povinnost přiznat daň ke dni úplaty.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Služba od 1. června 2025 do 31. března 2027, bez úplat. Posuzovaný rok 2025.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2025 6 1) (dayOf 2027 3 31) []).contains (dayOf 2025 12 31))"
+    },
+    {
+      "zadani": "A. Služba od 1. června 2025 do 31. března 2027, bez úplat. Posuzovaný rok 2026.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2025 6 1) (dayOf 2027 3 31) []).contains (dayOf 2026 12 31))"
+    },
+    {
+      "zadani": "A. Služba od 1. června 2025 do 31. března 2027, úplata 5. května 2026. Posuzovaný rok 2026.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2025 6 1) (dayOf 2027 3 31) [(dayOf 2026 5 5)]).contains (dayOf 2026 12 31))"
+    },
+    {
+      "zadani": "A. Služba od 1. června 2025 do 31. března 2027, úplata 5. listopadu 2025. Posuzovaný rok 2026.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2025 6 1) (dayOf 2027 3 31) [(dayOf 2025 11 5)]).contains (dayOf 2026 12 31))"
+    },
+    {
+      "zadani": "A. Služba od 1. června 2023 do 31. května 2024, bez úplat. Posuzovaný rok 2023.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2023 6 1) (dayOf 2024 5 31) []).contains (dayOf 2023 12 31))"
+    },
+    {
+      "zadani": "A. Služba od 1. června 2023 do 1. června 2024, bez úplat. Posuzovaný rok 2023.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2023 6 1) (dayOf 2024 6 1) []).contains (dayOf 2023 12 31))"
+    },
+    {
+      "zadani": "A. Služba od 1. června 2023 do 31. března 2026, úplata 5. září 2023. Posuzovaný rok 2024.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2023 6 1) (dayOf 2026 3 31) [(dayOf 2023 9 5)]).contains (dayOf 2024 12 31))"
+    },
+    {
+      "zadani": "A. Služba od 1. června 2023 do 31. března 2026, úplata 5. září 2023. Posuzovaný rok 2025.",
+      "lean": "ano ((Dph.PrijateSluzby.yearEnds (dayOf 2023 6 1) (dayOf 2026 3 31) [(dayOf 2023 9 5)]).contains (dayOf 2025 12 31))"
+    },
+    {
+      "zadani": "B. Konzultace pro německou společnost registrovanou k dani v Německu, místo plnění podle § 9 odst. 1, služba patří do souhrnného hlášení. Od 1. června 2023 do 31. března 2026, bez úplat. Posuzovaný rok 2024.",
+      "lean": "ano ((Dph.PoskytnuteSluzby.ownYearEnds true (dayOf 2023 6 1) (dayOf 2026 3 31) []).contains (dayOf 2024 12 31))"
+    },
+    {
+      "zadani": "B. Dozor na stavbě ve Vídni s místem plnění podle § 10, do souhrnného hlášení nepatří. Od 1. června 2023 do 31. března 2026, bez úplat. Posuzovaný rok 2024.",
+      "lean": "ano ((Dph.PoskytnuteSluzby.ownYearEnds false (dayOf 2023 6 1) (dayOf 2026 3 31) []).contains (dayOf 2024 12 31))"
+    },
+    {
+      "zadani": "B. Dozor na stavbě ve Vídni s místem plnění podle § 10, do souhrnného hlášení nepatří. Od 1. června 2023 do 31. března 2026, bez úplat. Posuzovaný rok 2025.",
+      "lean": "ano ((Dph.PoskytnuteSluzby.ownYearEnds false (dayOf 2023 6 1) (dayOf 2026 3 31) []).contains (dayOf 2025 12 31))"
+    }
+  ]
+}

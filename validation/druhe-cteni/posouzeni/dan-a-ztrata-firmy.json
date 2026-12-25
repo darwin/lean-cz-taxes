@@ -1,0 +1,66 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_21a/frag_2454237",
+      "posouzeni": "Úvod výčtu. Pravidlo termKind cituje jeho písmena a) a b)."
+    },
+    {
+      "ustanoveni": "586/1992 par_21a/pism_a",
+      "posouzeni": "Kalendářní rok pozná pravidlo termKind, které písmeno cituje. Zápočet záloh a ztrátu počítají jiná pravidla."
+    },
+    {
+      "ustanoveni": "586/1992 par_21a/pism_b",
+      "posouzeni": "Hospodářský rok pozná pravidlo termKind, které písmeno cituje. Daň a ztrátu počítají jiná pravidla."
+    },
+    {
+      "ustanoveni": "586/1992 par_21a/pism_c",
+      "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md)."
+    },
+    {
+      "ustanoveni": "586/1992 par_21a/pism_d",
+      "posouzeni": "Období delší než dvanáct měsíců vstup nepřijme (doc/hranice-modelu.md)."
+    },
+    {
+      "ustanoveni": "586/1992 par_38ma/odst_1/pism_c",
+      "posouzeni": "Období před změnou roku pozná pravidlo termKind, které písmeno cituje. Pravidlo forward dostává pořadí ztráty ze vstupu."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Jiná sazba podle § 21 odst. 2 a 3",
+      "posouzeni": "Nestandardní sazby model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "42109d86"
+      ]
+    },
+    {
+      "vec": "Zpětné uplatnění ztráty",
+      "posouzeni": "Počítá pravidlo backward s limitem backwardLimit 30 000 000 Kč. Otázka zkouší jen odpočet dopředu.",
+      "cteni": [
+        "00731ed6"
+      ]
+    },
+    {
+      "vec": "Vzdání se práva a podíl v. o. s. a k. s.",
+      "posouzeni": "Vzdání se práva přebírá model z pole vzdani (doc/dppo.md). Podíl na základu nebo ztrátě v. o. s. a k. s. nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "4c56dd91"
+      ]
+    },
+    {
+      "vec": "Přeměny firmy",
+      "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "24ad15ce"
+      ]
+    },
+    {
+      "vec": "Poslední známá daňová povinnost",
+      "posouzeni": "Samostatný základ do záloh nevstupuje (doc/dppo.md). Po opožděném podání se zálohy mění až po dni podání (pravidlo installments). Daň z neočekávaných zisků model nepočítá (validation/ustanoveni.json).",
+      "cteni": [
+        "1f7c329a"
+      ]
+    }
+  ]
+}

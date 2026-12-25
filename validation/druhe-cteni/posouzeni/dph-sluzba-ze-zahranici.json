@@ -1,0 +1,98 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_10/odst_1",
+      "posouzeni": "Místo plnění podle nemovité věci počítá pravidlo place, které odstavec cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_108/odst_3",
+      "posouzeni": "Kdo daň přiznává, počítá pravidlo liable, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_108/odst_3/pism_a",
+      "posouzeni": "Kdo daň přiznává, počítá pravidlo liable, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_108/odst_3/pism_a/bod_1",
+      "posouzeni": "Kdo daň přiznává, počítá pravidlo liable, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_20a/odst_3",
+      "posouzeni": "Určitost úplaty počítá pravidlo prepaid, které ustanovení cituje. V případu ji udává zadání."
+    },
+    {
+      "ustanoveni": "235/2004 par_20a/odst_3/pism_a",
+      "posouzeni": "Určitost úplaty počítá pravidlo prepaid, které ustanovení cituje. V případu ji udává zadání."
+    },
+    {
+      "ustanoveni": "235/2004 par_20a/odst_3/pism_b",
+      "posouzeni": "Určitost úplaty počítá pravidlo prepaid, které ustanovení cituje. V případu ji udává zadání."
+    },
+    {
+      "ustanoveni": "235/2004 par_20a/odst_3/pism_c",
+      "posouzeni": "Určitost úplaty počítá pravidlo prepaid, které ustanovení cituje. V případu ji udává zadání."
+    },
+    {
+      "ustanoveni": "235/2004 par_24/odst_1",
+      "posouzeni": "Povinnost přiznat daň ke dni uskutečnění počítá pravidlo events, které odstavec cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_24/odst_2",
+      "posouzeni": "Den uskutečnění počítá pravidlo completionDay, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_24/odst_2/pism_b",
+      "posouzeni": "Den uskutečnění počítá pravidlo completionDay, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_36/odst_1",
+      "posouzeni": "Sjednanou cenu bez daně zadává pole zaklad (doc/dph.md). Odstavec cituje pravidlo price."
+    },
+    {
+      "ustanoveni": "235/2004 par_36/odst_2",
+      "posouzeni": "Úplata za službu ze zahraničí českou daň neobsahuje, nic se z ní neodečítá. Odstavec cituje pravidlo advances."
+    },
+    {
+      "ustanoveni": "235/2004 par_9/odst_1",
+      "posouzeni": "Místo plnění podle sídla příjemce počítá pravidlo general, které odstavec cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Provozovna příjemce v jiném státě",
+      "posouzeni": "Podnikatel v modelu provozovnu v jiném státě nemá (doc/hranice-modelu.md). Soukromý nákup do evidence DPH nepatří.",
+      "cteni": [
+        "91efa64d"
+      ]
+    },
+    {
+      "vec": "Splátkový kalendář a doklad na úplatu",
+      "posouzeni": "Do pole vystaveno patří den vystavení běžného dokladu (doc/dph.md).",
+      "cteni": [
+        "f09638e8"
+      ]
+    },
+    {
+      "vec": "Zálohy vyšší než cena",
+      "posouzeni": "Úhrn plateb vyšší než cena nepočítáme (doc/hranice-modelu.md).",
+      "cteni": [
+        "32f49d63"
+      ]
+    },
+    {
+      "vec": "Zboží s montáží",
+      "posouzeni": "Dodání s montáží je mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "6d83fd91"
+      ]
+    },
+    {
+      "vec": "Opožděná registrace kupujícího",
+      "posouzeni": "Evidence opožděnou registraci kupujícího nepozná (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
+      "cteni": [
+        "b880ebef"
+      ]
+    }
+  ]
+}

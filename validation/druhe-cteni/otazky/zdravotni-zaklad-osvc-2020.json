@@ -1,0 +1,50 @@
+{
+  "pravidla": [
+    "CzLaw.ZdravotniPojistne.Osvc.incomeBase"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-592/2020-06-01",
+      "ustanoveni": [
+        "par_3a/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2021-01-01",
+      "ustanoveni": [
+        "par_3a/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2020-11-03",
+      "ustanoveni": [
+        "par_7/odst_3",
+        "par_23/odst_8"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná vede daňovou evidenci. Účetnictví nevede, společníkem žádné společnosti není a příjmy s nikým nerozděluje. Za rok měla příjmy ze samostatné činnosti 800 000 Kč a výdaje na jejich dosažení, zajištění a udržení 500 000 Kč. Minimální vyměřovací základ pro ni neplatí. Urči vyměřovací základ pro pojistné na veřejné zdravotní pojištění podle § 3a odst. 1. Pro rok 2020 použij znění z 1. 6. 2020, pro rok 2021 znění z 1. 1. 2021. Přiložená ustanovení zákona o daních z příjmů platila v těchto případech stejně i v roce 2021.",
+  "odpovedi": "částka v Kč bez mezer, celá čísla bez desetinných míst, haléře s desetinnou čárkou na dvě místa",
+  "pripady": [
+    {
+      "zadani": "Rok 2020, základ daně se podle § 23 odst. 8 neupravoval.",
+      "lean": "castka (ZdravotniPojistne.Osvc.assessmentBase (ZdravotniPojistne.Osvc.incomeBase Zdp.Dpfo.p2020 { selfEmployed := { trade := 800000, mode := .actual, actualExpenses := 500000 } }))"
+    },
+    {
+      "zadani": "Rok 2020. Základ daně podle § 23 odst. 8 písm. b) bodu 2 zvýšila o neuhrazené pohledávky 100 000 Kč.",
+      "lean": "castka (ZdravotniPojistne.Osvc.assessmentBase (ZdravotniPojistne.Osvc.incomeBase Zdp.Dpfo.p2020 { selfEmployed := { trade := 800000, mode := .actual, actualExpenses := 500000, transition := some { receivables := 100000 } } }))"
+    },
+    {
+      "zadani": "Rok 2021. Základ daně podle § 23 odst. 8 písm. b) bodu 2 zvýšila o neuhrazené pohledávky 100 000 Kč.",
+      "lean": "castka (ZdravotniPojistne.Osvc.assessmentBase (ZdravotniPojistne.Osvc.incomeBase Zdp.Dpfo.p2021 { selfEmployed := { trade := 800000, mode := .actual, actualExpenses := 500000, transition := some { receivables := 100000 } } }))"
+    },
+    {
+      "zadani": "Rok 2020. Základ daně podle § 23 odst. 8 písm. b) bodu 2 snížila o neuhrazené dluhy 40 000 Kč.",
+      "lean": "castka (ZdravotniPojistne.Osvc.assessmentBase (ZdravotniPojistne.Osvc.incomeBase Zdp.Dpfo.p2020 { selfEmployed := { trade := 800000, mode := .actual, actualExpenses := 500000, transition := some { debts := 40000 } } }))"
+    },
+    {
+      "zadani": "Rok 2021. Základ daně podle § 23 odst. 8 písm. b) bodu 2 snížila o neuhrazené dluhy 40 000 Kč.",
+      "lean": "castka (ZdravotniPojistne.Osvc.assessmentBase (ZdravotniPojistne.Osvc.incomeBase Zdp.Dpfo.p2021 { selfEmployed := { trade := 800000, mode := .actual, actualExpenses := 500000, transition := some { debts := 40000 } } }))"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Mzdy.settle",
+    "CzLaw.Zdp.Mzdy.Settlement.payout",
+    "CzLaw.Zdp.Mzdy.Settlement.refund"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_35c/odst_1",
+        "par_35c/odst_2",
+        "par_35c/odst_3",
+        "par_35c/odst_4",
+        "par_35d/odst_6",
+        "par_35d/odst_7",
+        "par_35d/odst_8",
+        "par_38ch/odst_4",
+        "par_38ch/odst_5"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnavatel provádí zaměstnanci, daňovému rezidentovi České republiky, roční zúčtování záloh a daňového zvýhodnění za rok 2026. Zaměstnanec měl celý rok jen mzdu od tohoto zaměstnavatele, učinil prohlášení k dani a o zúčtování včas požádal. Daň před slevami je 15 % z ročního úhrnu mezd zaokrouhleného na celá sta Kč dolů. Z daně se odečte sleva na poplatníka 30 840 Kč, jinou slevu podle § 35ba nemá. Minimální mzda je 22 400 Kč. Sražené zálohy a vyplacené měsíční daňové bonusy jsou uvedeny u každého případu; měsíční bonusy vyplatil zaměstnavatel jen v měsících, kdy příjem dosáhl poloviny minimální mzdy. V případech A urči částku, kterou zaměstnavatel zaměstnanci na základě zúčtování vyplatí celkem. V případech B urči, jaká část vyplacené částky je přeplatkem na dani, tedy ne doplatkem na daňovém bonusu. Nevyplatí-li nic, odpověz 0.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Mzda 480 000 Kč, bez dětí, sražené zálohy 41 210 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 480000, withheld := true } 41210 0).payout"
+    },
+    {
+      "zadani": "A. Mzda 480 000 Kč, bez dětí, sražené zálohy 41 211 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 480000, withheld := true } 41211 0).payout"
+    },
+    {
+      "zadani": "A. Mzda 480 000 Kč, bez dětí, sražené zálohy 41 000 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 480000, withheld := true } 41000 0).payout"
+    },
+    {
+      "zadani": "A. Mzda 240 000 Kč, jedno dítě, sražené zálohy 3 000 Kč, vyplacené měsíční bonusy 11 500 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 240000, withheld := true, personal := { children := Zdp.Dpfo.kids [false] } } 3000 11500).payout"
+    },
+    {
+      "zadani": "A. Mzda 240 000 Kč, jedno dítě, sražené zálohy 1 000 Kč, vyplacené měsíční bonusy 11 500 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 240000, withheld := true, personal := { children := Zdp.Dpfo.kids [false] } } 1000 11500).payout"
+    },
+    {
+      "zadani": "A. Mzda 134 400 Kč, jedno dítě, sražené zálohy 500 Kč, vyplacené měsíční bonusy 6 335 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 134400, withheld := true, personal := { children := Zdp.Dpfo.kids [false] } } 500 6335).payout"
+    },
+    {
+      "zadani": "A. Mzda 134 399 Kč, jedno dítě, sražené zálohy 500 Kč, vyplacené měsíční bonusy 6 335 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 134399, withheld := true, personal := { children := Zdp.Dpfo.kids [false] } } 500 6335).payout"
+    },
+    {
+      "zadani": "B. Mzda 240 000 Kč, jedno dítě, sražené zálohy 3 000 Kč, vyplacené měsíční bonusy 11 500 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 240000, withheld := true, personal := { children := Zdp.Dpfo.kids [false] } } 3000 11500).refund"
+    },
+    {
+      "zadani": "B. Mzda 134 400 Kč, jedno dítě, sražené zálohy 500 Kč, vyplacené měsíční bonusy 6 335 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 134400, withheld := true, personal := { children := Zdp.Dpfo.kids [false] } } 500 6335).refund"
+    },
+    {
+      "zadani": "B. Mzda 240 000 Kč, jedno dítě, sražené zálohy 20 Kč, vyplacené měsíční bonusy 10 014 Kč.",
+      "lean": "toString (Zdp.Mzdy.settle Zdp.Dpfo.p2026 { employment := 240000, withheld := true, personal := { children := Zdp.Dpfo.kids [false] } } 20 10014).refund"
+    }
+  ]
+}

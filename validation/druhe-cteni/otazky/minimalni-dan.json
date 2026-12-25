@@ -1,0 +1,85 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.assessedTax",
+    "CzLaw.Zdp.Dpfo.otherTaxableIncome",
+    "CzLaw.Zdp.Dpfo.Params.filingLimit",
+    "CzLaw.Zdp.Dpfo.Params.employeeLimit"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2022-10-01",
+      "ustanoveni": [
+        "par_38b",
+        "par_38g/odst_1",
+        "par_38g/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_16a",
+        "par_38b",
+        "par_38g/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_38g/odst_1",
+        "par_38g/odst_2"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, má v uvedeném roce jen uvedené příjmy. V paušálním režimu nebyla a daňovou ztrátu nevykazuje. Není-li uvedeno jinak, příjmy nejsou osvobozené a daň ani záloha z nich nebyla sražena. V případech A urči, kolik Kč daně se předepíše. Vypočtená daň je už po slevách. V případech B rozhodni, zda musí osoba podat daňové přiznání. Zaměstnanec má mzdu 400 000 Kč od jediného zaměstnavatele, u kterého na celý rok učinil prohlášení k dani, a jiný důvod k podání přiznání než uvedený příjem nemá. Každý rok se posuzuje podle znění, které je pro něj účinné. Znění z 1. října 2022 platí pro rok 2022, znění z 1. srpna 2026 pro rok 2026, znění z 1. ledna 2027 pro rok 2027.",
+  "odpovedi": "v případech A celé Kč jen číslicemi bez mezer; v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026. Jediným příjmem je zahraniční dividenda 50 001 Kč v samostatném základu daně. Vypočtená daň je 7 500 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 {} (some 50001)).taxDue"
+    },
+    {
+      "zadani": "A. Rok 2022. Jediným příjmem je zahraniční dividenda 15 001 Kč v samostatném základu daně. Vypočtená daň je 2 250 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2022 {} (some 15001)).taxDue"
+    },
+    {
+      "zadani": "A. Rok 2026. Příjmy z nájmu 45 000 Kč, výdaje k nim 13 500 Kč. Zahraniční dividenda v samostatném základu daně 10 000 Kč. Vypočtená daň je 1 500 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { rent := { income := 45000 } } (some 10000)).taxDue"
+    },
+    {
+      "zadani": "A. Rok 2026. Příjmy z nájmu 40 000 Kč. Zahraniční dividenda v samostatném základu daně 10 000 Kč. Prodej akcií za 90 000 Kč je od daně osvobozený. Vypočtená daň je 1 500 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { rent := { income := 40000 }, other := { securities := { proceeds := 90000 } } } (some 10000)).taxDue"
+    },
+    {
+      "zadani": "A. Rok 2026. Zdanitelné příjmy celkem 400 000 Kč, vypočtená daň 200 Kč.",
+      "lean": "toString (Zdp.Dpfo.assessedTax false 400000 200 Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Rok 2026. Zdanitelné příjmy celkem 400 000 Kč, vypočtená daň 201 Kč.",
+      "lean": "toString (Zdp.Dpfo.assessedTax false 400000 201 Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "A. Rok 2026. Jediným příjmem je mzda 206 700 Kč, ze které plátce během roku srazil zálohy na daň. Vypočtená daň je 165 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 206700, withheld := true } none).taxDue"
+    },
+    {
+      "zadani": "B. Rok 2027. Jediným příjmem je nájem 100 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { rent := { income := 100000 } } (some false) (some true) none Zdp.Dpfo.p2027))"
+    },
+    {
+      "zadani": "B. Rok 2027. Jediným příjmem je nájem 100 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { rent := { income := 100001 } } (some false) (some true) none Zdp.Dpfo.p2027))"
+    },
+    {
+      "zadani": "B. Rok 2022. Zaměstnanec má navíc příjem z nájmu 6 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 400000, withheld := true, rent := { income := 6001 } } (some false) (some true) none Zdp.Dpfo.p2022))"
+    },
+    {
+      "zadani": "B. Rok 2027. Zaměstnanec má navíc příjem z nájmu 40 000 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 400000, withheld := true, rent := { income := 40000 } } (some false) (some true) none Zdp.Dpfo.p2027))"
+    },
+    {
+      "zadani": "B. Rok 2027. Zaměstnanec má navíc příjem z nájmu 40 001 Kč.",
+      "lean": "ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 400000, withheld := true, rent := { income := 40001 } } (some false) (some true) none Zdp.Dpfo.p2027))"
+    }
+  ]
+}

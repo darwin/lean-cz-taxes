@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Plátcem následující den po překročení 2 536 500 Kč",
+      "posouzeni": "Počítají to pravidla crossings a status, zkouší je otázka dph-registrace-od-2025.",
+      "cteni": [
+        "70a891e6"
+      ]
+    },
+    {
+      "vec": "Příležitostná doplňková činnost",
+      "posouzeni": "Do obratu ji nezahrnuje pravidlo included. Uživatel ji označí v poli `rezim` hodnotou `prilezitostneDoplnkove` (doc/dph.md).",
+      "cteni": [
+        "5a7c0d2b"
+      ]
+    },
+    {
+      "vec": "Návrat po zrušené registraci",
+      "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
+      "cteni": [
+        "32257f67"
+      ]
+    },
+    {
+      "vec": "Dobrovolná registrace",
+      "posouzeni": "Rozhodnutí o ní přebíráme ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "fb9e63b2"
+      ]
+    },
+    {
+      "vec": "Ostatní podmínky paušální daně",
+      "posouzeni": "Tady se zkouší jen podmínka DPH (doc/dph.md). Limit 50 000 Kč počítá paušální režim jako otherIncomeLimit (model/CzLaw/Zdp/PausalniRezim/Model.lean).",
+      "cteni": [
+        "aaf6bab4"
+      ]
+    }
+  ]
+}

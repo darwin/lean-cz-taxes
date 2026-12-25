@@ -1,0 +1,87 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dppo.assess",
+    "CzLaw.Zdp.Dppo.forward",
+    "CzLaw.Zdp.Dppo.termKind",
+    "CzLaw.Zdp.Dppo.credited"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_20/odst_11",
+        "par_21/odst_1",
+        "par_21/odst_4",
+        "par_21/odst_7",
+        "par_21a",
+        "par_34/odst_1",
+        "par_38a/odst_1",
+        "par_38ma/odst_1/pism_c"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_21/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-2023-349/2024-01-01",
+      "ustanoveni": [
+        "cl_16/bod_1"
+      ]
+    }
+  ],
+  "otazka": "Česká společnost s ručením omezeným, daň z příjmů právnických osob. Zdaňovací období je kalendářní rok, pokud případ neuvádí něco jiného. V případech A urči celkovou daň za období. V případech B urči, jakou část daňové ztráty lze v uvedeném období odečíst. Ztráta je pravomocně stanovená, dosud neuplatněná a společnost chce uplatnit co nejvíc. V případech C rozhodni, zda je uvedené období zdaňovacím obdobím. V případech D urči, jaká částka zálohy se započte na daň za rok 2026. Přiznání za rok 2026 má společnost podat do 1. dubna 2027 a podala ho včas. Zákon č. 349/2023 Sb. nabyl účinnosti 1. ledna 2024.",
+  "odpovedi": "u případů A, B a D částka v celých Kč bez mezer; u případů C ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, základ daně 1 234 999 Kč. Společnost odečte celou daňovou ztrátu 200 000 Kč za rok 2024, jiné odpočty ani slevy nemá.",
+      "lean": "toString (Zdp.Dppo.assess 1234999 { losses := [⟨⟨dayOf 2024 1 1, dayOf 2024 12 31⟩, 2, 200000, 0, 200000, false, true⟩] } .tax2026).tax"
+    },
+    {
+      "zadani": "A. Rok 2026, obecný základ daně 500 000 Kč a samostatný základ daně podle § 20b 99 999 Kč. Odpočty, slevy ani zápočet zahraniční daně společnost nemá.",
+      "lean": "toString (Zdp.Dppo.assess 500000 { separate := 99999 } .tax2026).tax"
+    },
+    {
+      "zadani": "A. Hospodářský rok od 1. října 2023 do 30. září 2024, základ daně 1 000 500 Kč.",
+      "lean": "toString (Zdp.Dppo.assess 1000500 {} .tax2023).tax"
+    },
+    {
+      "zadani": "B. Odpočet za rok 2026, základ daně 1 000 000 Kč. Ztráta 200 000 Kč za rok 2021.",
+      "lean": "castka (((Zdp.Dppo.forward 1000000 [⟨⟨dayOf 2021 1 1, dayOf 2021 12 31⟩, 5, 200000, 0, 200000, false, true⟩]).map (·.used)).sum)"
+    },
+    {
+      "zadani": "B. Odpočet za rok 2026, základ daně 1 000 000 Kč. Ztráta 200 000 Kč za rok 2020.",
+      "lean": "castka (((Zdp.Dppo.forward 1000000 [⟨⟨dayOf 2020 1 1, dayOf 2020 12 31⟩, 6, 200000, 0, 200000, false, true⟩]).map (·.used)).sum)"
+    },
+    {
+      "zadani": "B. Odpočet za rok 2026, základ daně 150 000 Kč. Ztráta 200 000 Kč za rok 2024.",
+      "lean": "castka (((Zdp.Dppo.forward 150000 [⟨⟨dayOf 2024 1 1, dayOf 2024 12 31⟩, 2, 200000, 0, 200000, false, true⟩]).map (·.used)).sum)"
+    },
+    {
+      "zadani": "B. Odpočet za hospodářský rok od 1. dubna 2025 do 31. března 2026, základ daně 1 000 000 Kč. Ztráta 200 000 Kč za kalendářní rok 2020. Rok 2021 byl také kalendářní. Za leden až březen 2022 podala společnost přiznání za období před změnou a od 1. dubna 2022 má hospodářský rok od dubna do března.",
+      "lean": "castka (((Zdp.Dppo.forward 1000000 [⟨⟨dayOf 2020 1 1, dayOf 2020 12 31⟩, 5, 200000, 0, 200000, false, true⟩]).map (·.used)).sum)"
+    },
+    {
+      "zadani": "C. Období od 1. ledna do 31. března 2026 před přechodem na hospodářský rok začínající 1. dubna.",
+      "lean": "ano (Zdp.Dppo.termKind ⟨dayOf 2026 1 1, dayOf 2026 3 31⟩ != .transition)"
+    },
+    {
+      "zadani": "C. Účetní období od 1. ledna 2026 do 31. března 2027, které předchází přechodu na hospodářský rok začínající 1. dubna.",
+      "lean": "ano (Zdp.Dppo.termKind ⟨dayOf 2026 1 1, dayOf 2027 3 31⟩ != .transition)"
+    },
+    {
+      "zadani": "D. Záloha 50 000 Kč splatná 15. června 2026, zaplacená 20. ledna 2027.",
+      "lean": "toString (Zdp.Dppo.credited ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ (dayOf 2027 4 1) [⟨dayOf 2026 6 15, dayOf 2027 1 20, 50000⟩])"
+    },
+    {
+      "zadani": "D. Záloha 50 000 Kč splatná 15. prosince 2026, zaplacená 2. dubna 2027.",
+      "lean": "toString (Zdp.Dppo.credited ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ (dayOf 2027 4 1) [⟨dayOf 2026 12 15, dayOf 2027 4 2, 50000⟩])"
+    },
+    {
+      "zadani": "D. Záloha 50 000 Kč splatná 15. března 2027, zaplacená 10. března 2027.",
+      "lean": "toString (Zdp.Dppo.credited ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ (dayOf 2027 4 1) [⟨dayOf 2027 3 15, dayOf 2027 3 10, 50000⟩])"
+    }
+  ]
+}

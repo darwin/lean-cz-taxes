@@ -1,0 +1,82 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Majetek.carLimited",
+    "CzLaw.Dph.Majetek.carTax"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2023-09-23",
+      "ustanoveni": [
+        "par_72/odst_2",
+        "par_72/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_72/odst_2",
+        "par_72/odst_3",
+        "par_72/odst_4",
+        "par_72/odst_10"
+      ]
+    },
+    {
+      "soubor": "sb-2023-349/2024-01-01",
+      "ustanoveni": [
+        "cl_61/bod_2"
+      ]
+    },
+    {
+      "soubor": "sb-2026-180/2027-01-01",
+      "ustanoveni": [
+        "par_33/bod_4",
+        "par_33/bod_5",
+        "par_33/bod_6"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH pořídil osobní automobil kategorie M1 jako dlouhodobý majetek a používá ho jen pro zdanitelná plnění. Automobil není sanitní, pohřební ani sportovní a neslouží koncesované silniční dopravě. Nárok na odpočet vznikl v den nákupu, žádnou zálohu plátce předem neplatil. Kolik Kč činí daň na vstupu, ze které může plátce u popsaného nákupu nakonec uplatnit odpočet, využije-li všechny své možnosti? Ustanovení § 72 odst. 3 a 4 ve znění účinném od 1. ledna 2026 platila se stejnými částkami už od 1. ledna 2024, od 1. ledna 2027 je zákon č. 180/2026 Sb. zrušil. Zákon č. 349/2023 Sb. nabyl v této části účinnosti 1. ledna 2024.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Automobil koupený a uvedený do užívání 31. prosince 2023, daň na dokladu 945 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2023 12 31) (dayOf 2023 12 31) 945000 0)"
+    },
+    {
+      "zadani": "Automobil koupený a uvedený do užívání 1. ledna 2024, daň na dokladu 945 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2024 1 1) (dayOf 2024 1 1) 945000 0)"
+    },
+    {
+      "zadani": "Automobil koupený a uvedený do užívání 1. června 2025, daň na dokladu 399 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2025 6 1) (dayOf 2025 6 1) 399000 0)"
+    },
+    {
+      "zadani": "Automobil koupený 1. prosince 2026 a uvedený do stavu způsobilého k užívání 31. prosince 2026, daň na dokladu 945 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2026 12 1) (dayOf 2026 12 31) 945000 0)"
+    },
+    {
+      "zadani": "Automobil koupený 1. prosince 2026 a uvedený do stavu způsobilého k užívání 1. ledna 2027, daň na dokladu 945 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2026 12 1) (dayOf 2027 1 1) 945000 0)"
+    },
+    {
+      "zadani": "Technické zhodnocení koupené a dokončené v květnu 2026, daň na dokladu 84 000 Kč. Automobil byl pořízen v roce 2025 s daní na dokladu 336 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2026 5 1) (dayOf 2026 5 1) 84000 336000)"
+    },
+    {
+      "zadani": "Technické zhodnocení koupené a dokončené v květnu 2026, daň na dokladu 84 000 Kč. Automobil byl pořízen v roce 2025 s daní na dokladu 357 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2026 5 1) (dayOf 2026 5 1) 84000 357000)"
+    },
+    {
+      "zadani": "Technické zhodnocení koupené a dokončené v květnu 2026, daň na dokladu 84 000 Kč. Automobil byl pořízen v roce 2025 s daní na dokladu 294 000 Kč a první technické zhodnocení mělo daň 105 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2026 5 1) (dayOf 2026 5 1) 84000 399000)"
+    },
+    {
+      "zadani": "Technické zhodnocení koupené a dokončené v květnu 2026, daň na dokladu 84 000 Kč. Automobil byl pořízen v roce 2025 s daní na dokladu 945 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2026 5 1) (dayOf 2026 5 1) 84000 945000)"
+    },
+    {
+      "zadani": "Technické zhodnocení koupené v listopadu 2026 a uvedené do stavu způsobilého k užívání 5. ledna 2027, daň na dokladu 84 000 Kč. Automobil byl pořízen a užíván od roku 2025, daň na dokladu 945 000 Kč.",
+      "lean": "castka (Dph.Majetek.carTax (dayOf 2026 11 20) (dayOf 2027 1 5) 84000 945000)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.taxPoint",
+    "CzLaw.Dph.Tuzemsko.advances"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_20a",
+        "par_21/odst_1",
+        "par_21/odst_3",
+        "par_21/odst_4",
+        "par_21/odst_7",
+        "par_21/odst_8"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH uskutečňuje v tuzemsku zdanitelné plnění pro jiného plátce. V případech A urči den uskutečnění zdanitelného plnění. Úplatu předem v nich nepřijal. V případech B plátce poskytne službu 10. června 2026 a předem nevystaví běžný daňový doklad. Rozhodni, zda mu ke dni přijetí úplaty vzniká povinnost přiznat z ní daň podle § 20a odst. 2. Služba, sazba i místo plnění jsou v den úplaty známé a osoba je plátcem od roku 2020, pokud není uvedeno jinak.",
+  "odpovedi": "v případech A datum RRRR-MM-DD; v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Služba poskytnutá 10. června 2026, běžný daňový doklad vystaven 5. června 2026.",
+      "lean": "den (Dph.Tuzemsko.taxPoint .service (dayOf 2026 6 10) (some (dayOf 2026 6 5)) none)"
+    },
+    {
+      "zadani": "A. Služba poskytnutá 10. června 2026, běžný daňový doklad vystaven 12. června 2026.",
+      "lean": "den (Dph.Tuzemsko.taxPoint .service (dayOf 2026 6 10) (some (dayOf 2026 6 12)) none)"
+    },
+    {
+      "zadani": "A. Zboží dodané 10. června 2026, daňový doklad vystaven 5. června 2026.",
+      "lean": "den (Dph.Tuzemsko.taxPoint .goods (dayOf 2026 6 10) (some (dayOf 2026 6 5)) none)"
+    },
+    {
+      "zadani": "A. Oprava stroje jako dílo podle smlouvy o dílo. Dílo převzato 10. června 2026, daňový doklad vystaven 5. června 2026.",
+      "lean": "den (Dph.Tuzemsko.taxPoint .work (dayOf 2026 6 10) (some (dayOf 2026 6 5)) none)"
+    },
+    {
+      "zadani": "A. Úklid podle roční smlouvy, která stanoví, že se měsíční dílčí plnění uskutečňuje posledním dnem měsíce. Dílčí plnění za červen 2026, daňový doklad vystaven 2. července 2026.",
+      "lean": "den (Dph.Tuzemsko.taxPoint .part (dayOf 2026 6 30) (some (dayOf 2026 7 2)) none)"
+    },
+    {
+      "zadani": "A. Dílčí plnění podle smlouvy o dílo. Smlouva uvádí den 30. června 2026, dílčí část převzata 25. června 2026.",
+      "lean": "den (Dph.Tuzemsko.taxPoint .work (dayOf 2026 6 25) none (some (dayOf 2026 6 30)))"
+    },
+    {
+      "zadani": "A. Dílčí plnění podle smlouvy o dílo. Smlouva uvádí den 30. června 2026, dílčí část převzata 3. července 2026.",
+      "lean": "den (Dph.Tuzemsko.taxPoint .work (dayOf 2026 7 3) none (some (dayOf 2026 6 30)))"
+    },
+    {
+      "zadani": "B. Úplata přijatá 9. června 2026.",
+      "lean": "ano (!(Dph.Tuzemsko.advances (some (dayOf 2020 1 1)) (dayOf 2026 6 10) [⟨dayOf 2026 6 9, 1210, true, 21, none⟩]).isEmpty)"
+    },
+    {
+      "zadani": "B. Úplata přijatá 10. června 2026.",
+      "lean": "ano (!(Dph.Tuzemsko.advances (some (dayOf 2020 1 1)) (dayOf 2026 6 10) [⟨dayOf 2026 6 10, 1210, true, 21, none⟩]).isEmpty)"
+    },
+    {
+      "zadani": "B. Úplata přijatá 1. června 2026. V ten den nebylo známo, jaké sazbě bude plnění podléhat.",
+      "lean": "ano (!(Dph.Tuzemsko.advances (some (dayOf 2020 1 1)) (dayOf 2026 6 10) [⟨dayOf 2026 6 1, 1210, false, 21, none⟩]).isEmpty)"
+    },
+    {
+      "zadani": "B. Úplata přijatá 31. května 2026. Osoba je plátcem od 1. června 2026.",
+      "lean": "ano (!(Dph.Tuzemsko.advances (some (dayOf 2026 6 1)) (dayOf 2026 6 10) [⟨dayOf 2026 5 31, 1210, true, 21, none⟩]).isEmpty)"
+    }
+  ]
+}

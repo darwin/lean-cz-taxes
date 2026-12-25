@@ -1,0 +1,84 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Osvobozeni.landAllows",
+    "CzLaw.Dnv.Osvobozeni.buildingAllows",
+    "CzLaw.Dnv.Osvobozeni.trade"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_1a",
+        "par_4/odst_1/pism_m",
+        "par_4/odst_1/pism_s",
+        "par_4/odst_1/pism_v",
+        "par_4/odst_1/pism_z",
+        "par_4/odst_5",
+        "par_4/odst_6",
+        "par_5a",
+        "par_9/odst_1/pism_d",
+        "par_9/odst_1/pism_n",
+        "par_9/odst_1/pism_o",
+        "par_9/odst_2",
+        "par_9/odst_3",
+        "par_10a/odst_1/pism_a",
+        "par_10a/odst_1/pism_b",
+        "par_10a/odst_1/pism_f",
+        "par_10a/odst_1/pism_h",
+        "par_10a/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Rozhodni, zda je nemovitá věc nebo aspoň její část v roce 2026 osvobozená od daně podle uvedeného písmene § 4 odst. 1 (pozemky) nebo § 9 odst. 1 (stavby a jednotky). Skutečnosti, které případ neuvádí, osvobození nebrání.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Písmeno m) u pozemku. Trvalý travní porost byl po rekultivaci technickým opatřením v roce 2024 vrácen zemědělské výrobě.",
+      "lean": "ano (Dnv.Osvobozeni.landAllows .grassland \"m\")"
+    },
+    {
+      "zadani": "Písmeno m) u pozemku. Pozemek evidovaný v katastru jako ostatní plocha se způsobem využití zeleň vlastník po rekultivaci v roce 2024 začal užívat k zemědělské výrobě. Druh pozemku v katastru se nezměnil.",
+      "lean": "ano (Dnv.Osvobozeni.landAllows .unusable \"m\")"
+    },
+    {
+      "zadani": "Písmeno s) u pozemku. Orná půda leží mezi lesy pod vlivem imisí zařazenými do nejvyššího pásma ohrožení.",
+      "lean": "ano (Dnv.Osvobozeni.landAllows .farmland \"s\")"
+    },
+    {
+      "zadani": "Písmeno v) u pozemku. Obec vyhláškou osvobodila všechny zemědělské pozemky na svém území. Pozemek je lesní s hospodářským lesem.",
+      "lean": "ano (Dnv.Osvobozeni.landAllows .forest \"v\")"
+    },
+    {
+      "zadani": "Písmeno v) u pozemku. Obec vyhláškou osvobodila všechny zemědělské pozemky na svém území a žádné z osvobození nevyloučila. Jde o část pozemku evidovaného v katastru jako orná půda, kterou má podle pravomocného povolení stavby zastavět rodinný dům.",
+      "lean": "ano (Dnv.Osvobozeni.landAllows .buildingPlot \"v\")"
+    },
+    {
+      "zadani": "Písmeno z) u pozemku. Obec vyhláškou osvobodila ostatní plochy se způsobem využití mez, stráň a jiná plocha. Pozemek je ostatní plocha se způsobem využití jiná plocha.",
+      "lean": "ano (Dnv.Osvobozeni.landAllows .miscellaneous \"z\")"
+    },
+    {
+      "zadani": "Písmeno z) u pozemku. Obec osvobození vyhláškou zavedla. Pozemek je ostatní plocha se způsobem využití manipulační plocha.",
+      "lean": "ano (Dnv.Osvobozeni.landAllows .otherArea \"z\")"
+    },
+    {
+      "zadani": "Písmeno d) u stavby nebo jednotky. V zámku, který je kulturní památkou veřejně přístupnou podle smlouvy s Ministerstvem kultury, je vymezena samostatná zdanitelná jednotka.",
+      "lean": "ano (Dnv.Osvobozeni.buildingAllows .otherUnit true \"d\")"
+    },
+    {
+      "zadani": "Písmeno n) u stavby nebo jednotky. Byt vlastní držitel průkazu ZTP, který pobírá dávku státní sociální pomoci se složkou na živobytí a v bytě trvale bydlí.",
+      "lean": "ano (Dnv.Osvobozeni.buildingAllows .otherUnit true \"n\")"
+    },
+    {
+      "zadani": "Písmeno n) u stavby nebo jednotky. Rodinný dům vlastní držitel průkazu ZTP/P, který pobírá dávku státní sociální pomoci se složkou na živobytí. Na 60 % podlahové plochy provozuje jeho dcera obchod, ve zbytku domu vlastník trvale bydlí.",
+      "lean": "ano (Dnv.Osvobozeni.buildingAllows .business false \"n\")"
+    },
+    {
+      "zadani": "Písmeno o) u stavby nebo jednotky. Držitel průkazu ZTP/P vlastní v horském apartmánovém domě jednotku, kterou užívá jen k rodinné rekreaci.",
+      "lean": "ano (Dnv.Osvobozeni.buildingAllows .otherUnit true \"o\")"
+    },
+    {
+      "zadani": "Písmeno o) u stavby nebo jednotky. Držitel průkazu ZTP/P vlastní chatu se způsobem využití stavba pro rodinnou rekreaci.",
+      "lean": "ano (Dnv.Osvobozeni.buildingAllows .cottage false \"o\")"
+    }
+  ]
+}

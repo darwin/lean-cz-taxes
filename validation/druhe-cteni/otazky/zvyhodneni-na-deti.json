@@ -1,0 +1,99 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.prorate",
+    "CzLaw.Zdp.Dpfo.childAmount",
+    "CzLaw.Zdp.Dpfo.bonusIncome",
+    "CzLaw.Zdp.Dpfo.cappedBonus",
+    "CzLaw.Zdp.Dpfo.compute"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2020-11-03",
+      "ustanoveni": [
+        "par_35ba/odst_1/pism_a",
+        "par_35c/odst_1",
+        "par_35c/odst_2",
+        "par_35c/odst_3",
+        "par_35c/odst_4",
+        "par_35c/odst_7"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2021-10-01",
+      "ustanoveni": [
+        "par_35ba/odst_1/pism_a"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_35ba/odst_1/pism_a",
+        "par_35c/odst_1",
+        "par_35c/odst_2",
+        "par_35c/odst_3",
+        "par_35c/odst_4",
+        "par_35c/odst_7",
+        "par_35c/odst_9",
+        "par_35c/odst_10"
+      ]
+    },
+    {
+      "soubor": "sb-2021-285/2021-07-28",
+      "ustanoveni": [
+        "cl_4/bod_1"
+      ]
+    }
+  ],
+  "otazka": "Poplatník je fyzická osoba, český daňový rezident. Uvedené děti jsou vyživované, žijí s ním celý rok ve společně hospodařící domácnosti v Česku a zvýhodnění na ně uplatňuje jen on, není-li uvedeno jinak. Slevy podle § 35, § 35a a § 35b neuplatňuje, z § 35ba má jen základní slevu na poplatníka. Žádné jeho příjmy nejsou osvobozené, zdaněné srážkou podle zvláštní sazby ani vyňaté. Znění z 3. listopadu 2020 platí pro rok 2020, znění z 1. srpna 2026 pro rok 2026. Pro rok 2021 mají § 35c odst. 2 až 10 stejné znění jako v roce 2026 a § 35c odst. 1 ve znění z 1. srpna 2026 zavedl zákon č. 285/2021 Sb. Minimální mzda k 1. lednu činila 14 600 Kč v roce 2020, 15 200 Kč v roce 2021 a 22 400 Kč v roce 2026. V případech A urči daňové zvýhodnění za celý rok. V případech B urči roční daňový bonus, který může poplatník uplatnit. Pokud žádný uplatnit nemůže, odpověz 0.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, tři děti, druhé z nich má průkaz ZTP/P.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 600000, personal := { children := [{ order := 1, ztpp := false, months := none }, { order := 2, ztpp := true, months := none }, { order := 3, ztpp := false, months := none }] } }).childBenefit"
+    },
+    {
+      "zadani": "A. Rok 2020, čtyři děti.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2020 { employment := 600000, personal := { children := [{ order := 1, ztpp := false, months := none }, { order := 2, ztpp := false, months := none }, { order := 3, ztpp := false, months := none }, { order := 4, ztpp := false, months := none }] } }).childBenefit"
+    },
+    {
+      "zadani": "A. Rok 2026, jediné dítě, které se narodilo 31. března 2026.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 600000, personal := { children := [{ order := 1, ztpp := false, months := some [2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }] } }).childBenefit"
+    },
+    {
+      "zadani": "B. Rok 2026, jedno dítě. Jediným příjmem je mzda 134 400 Kč. Daň podle § 16 činí 20 160 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 134400, personal := { children := [{ order := 1, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2026, jedno dítě. Jediným příjmem je mzda 134 399 Kč. Daň podle § 16 činí 20 145 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 134399, personal := { children := [{ order := 1, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2026, jedno dítě. Mzda 70 000 Kč a příjmy ze samostatné činnosti 70 000 Kč s výdaji 42 000 Kč. Daň podle § 16 činí 14 700 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 70000, selfEmployed := { trade := 70000 }, personal := { children := [{ order := 1, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2026, jedno dítě. Jen samostatná činnost, příjmy 140 000 Kč, výdaje 130 000 Kč. Daň podle § 16 činí 1 500 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { selfEmployed := { trade := 140000, mode := .actual, actualExpenses := 130000 }, personal := { children := [{ order := 1, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2026, jedno dítě. Jediným příjmem je nájem bytu podle § 9, příjmy 200 000 Kč, výdaje 60 000 Kč. Daň podle § 16 činí 21 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { rent := { income := 200000 }, personal := { children := [{ order := 1, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2026, jedno dítě. Jediným příjmem je mzda 306 200 Kč. Daň podle § 16 činí 45 930 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 306200, personal := { children := [{ order := 1, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2026, jedno dítě. Jediným příjmem je mzda 306 300 Kč. Daň podle § 16 činí 45 945 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2026 { employment := 306300, personal := { children := [{ order := 1, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2020, čtyři děti. Jediným příjmem je mzda 120 000 Kč. Daň podle § 16 činí 24 075 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2020 { employment := 120000, employerPremium := 40560, personal := { children := [{ order := 1, ztpp := false, months := none }, { order := 2, ztpp := false, months := none }, { order := 3, ztpp := false, months := none }, { order := 4, ztpp := false, months := none }] } }).annualBonus"
+    },
+    {
+      "zadani": "B. Rok 2021, čtyři děti. Jediným příjmem je mzda 120 000 Kč. Daň podle § 16 činí 18 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.compute Zdp.Dpfo.p2021 { employment := 120000, personal := { children := [{ order := 1, ztpp := false, months := none }, { order := 2, ztpp := false, months := none }, { order := 3, ztpp := false, months := none }, { order := 4, ztpp := false, months := none }] } }).annualBonus"
+    }
+  ]
+}

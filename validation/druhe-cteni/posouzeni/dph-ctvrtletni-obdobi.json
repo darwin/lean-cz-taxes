@@ -1,0 +1,40 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_99/frag_5904433",
+      "posouzeni": "Měsíc jako základní zdaňovací období počítají pravidla periods a quarterlyAt. Otázka zkouší jen podmínky čtvrtletí."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Obrat v tuzemsku",
+      "posouzeni": "Obrat minulého roku zadává uživatel v poli minulyObrat (doc/dph.md).",
+      "cteni": [
+        "1fce93c3"
+      ]
+    },
+    {
+      "vec": "Rok registrace a výjimka správce daně",
+      "posouzeni": "V roce registrace pravidlo čtvrtletí nepřipustí. Kladné rozhodnutí o výjimce dokládá vstup (doc/dph.md).",
+      "cteni": [
+        "19f681f5",
+        "70a225b6"
+      ]
+    },
+    {
+      "vec": "Nespolehlivost vzniklá během roku",
+      "posouzeni": "Přechod na měsíc od dalšího čtvrtletí počítá pravidlo quarterlyAt a zkouší ho otázka dph-obdobi-platce.",
+      "cteni": [
+        "2ee02f38"
+      ]
+    },
+    {
+      "vec": "Posun lhůty ze svátku",
+      "posouzeni": "Víkendy i svátky posouvá společná funkce lastDay.",
+      "cteni": [
+        "bba2b6bd"
+      ]
+    }
+  ]
+}

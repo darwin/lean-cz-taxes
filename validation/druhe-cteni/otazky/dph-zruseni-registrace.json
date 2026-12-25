@@ -1,0 +1,78 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Majetek.idleMonths",
+    "CzLaw.Dph.Majetek.closing",
+    "CzLaw.Dph.Majetek.owed",
+    "CzLaw.Dph.Majetek.unpaid"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_78/odst_3",
+        "par_78a/odst_1",
+        "par_78d/odst_2",
+        "par_79a/odst_1",
+        "par_79a/odst_2",
+        "par_79a/odst_3",
+        "par_79a/odst_5",
+        "par_79c",
+        "par_79e/odst_1",
+        "par_79e/odst_2",
+        "par_79e/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Plátci DPH, podnikateli s měsíčním zdaňovacím obdobím, byla zrušena registrace. S podnikáním nikdo nepokračuje. V případech A mu ke dni 20. prosince 2026, kdy registrace skončila, zůstal v obchodním majetku uvedený majetek, ze kterého uplatnil odpočet. Urči, o kolik Kč uplatněný odpočet sníží. V případech B jde o fakturu za přijaté plnění, kterou plátce ke dni zrušení registrace zčásti nezaplatil. Dluh je splatný, nezanikl a podmínky pro postup podle § 74b nenastaly. Rozhodni, zda je povinen kvůli dluhu snížit odpočet. V případech C urči, o kolik Kč odpočet kvůli takovému dluhu sníží.",
+  "odpovedi": "v případech A a C celé Kč jen číslicemi bez mezer a jednotky, v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Notebook, který není dlouhodobým majetkem a používá se, koupený 20. září 2026. Odpočet 4 200 Kč.",
+      "lean": "castka (Dph.Majetek.closing 4200 (dayOf 2026 12 20) (.small (dayOf 2026 9 20)))"
+    },
+    {
+      "zadani": "A. Notebook, který není dlouhodobým majetkem a používá se, koupený 5. prosince 2026. Odpočet 4 200 Kč.",
+      "lean": "castka (Dph.Majetek.closing 4200 (dayOf 2026 12 20) (.small (dayOf 2026 12 5)))"
+    },
+    {
+      "zadani": "A. Notebook, který není dlouhodobým majetkem a používá se, koupený 15. ledna 2026. Odpočet 4 200 Kč.",
+      "lean": "castka (Dph.Majetek.closing 4200 (dayOf 2026 12 20) (.small (dayOf 2026 1 15)))"
+    },
+    {
+      "zadani": "A. Notebook, který není dlouhodobým majetkem a používá se, koupený 31. prosince 2025. Odpočet 4 200 Kč.",
+      "lean": "castka (Dph.Majetek.closing 4200 (dayOf 2026 12 20) (.small (dayOf 2025 12 31)))"
+    },
+    {
+      "zadani": "A. Tiskárna, která není dlouhodobým majetkem a používá se, koupená 20. září 2026. Odpočet 2 100 Kč.",
+      "lean": "castka (Dph.Majetek.closing 2100 (dayOf 2026 12 20) (.small (dayOf 2026 9 20)))"
+    },
+    {
+      "zadani": "A. Tiskárna, která není dlouhodobým majetkem a používá se, koupená 20. září 2026. Odpočet 2 099 Kč.",
+      "lean": "castka (Dph.Majetek.closing 2099 (dayOf 2026 12 20) (.small (dayOf 2026 9 20)))"
+    },
+    {
+      "zadani": "A. Zásoby zboží koupené v roce 2024. Odpočet 1 890 Kč.",
+      "lean": "castka (Dph.Majetek.closing 1890 (dayOf 2026 12 20) .stock)"
+    },
+    {
+      "zadani": "A. Stroj, dlouhodobý majetek pořízený v roce 2023. Odpočet 94 500 Kč v plné výši.",
+      "lean": "castka (Dph.Majetek.closing 94500 (dayOf 2026 12 20) (.capital false 2023))"
+    },
+    {
+      "zadani": "B. Plnění se uskutečnilo 5. října 2023, registrace byla zrušena ke dni 31. října 2026.",
+      "lean": "ano (Dph.Majetek.owed (Dph.Tuzemsko.containing (dayOf 2023 10 5) false) (dayOf 2026 10 31))"
+    },
+    {
+      "zadani": "B. Plnění se uskutečnilo 5. října 2023, registrace byla zrušena ke dni 1. listopadu 2026.",
+      "lean": "ano (Dph.Majetek.owed (Dph.Tuzemsko.containing (dayOf 2023 10 5) false) (dayOf 2026 11 1))"
+    },
+    {
+      "zadani": "C. Služba za 7 260 Kč včetně daně 21 %, odpočet 1 260 Kč. Nezaplacených zůstalo 3 630 Kč.",
+      "lean": "castka (Dph.Majetek.unpaid 3630 21 1260)"
+    },
+    {
+      "zadani": "C. Zboží za 7 260 Kč včetně daně 21 %, odpočet 1 260 Kč, celá cena nezaplacená. Kvůli zásobám, které z tohoto zboží zbyly, už plátce při zrušení registrace snížil odpočet o 260 Kč.",
+      "lean": "castka (Dph.Majetek.unpaid 7260 21 1000)"
+    }
+  ]
+}

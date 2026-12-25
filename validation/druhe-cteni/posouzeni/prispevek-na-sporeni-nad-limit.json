@@ -1,0 +1,35 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Druh spoření",
+      "posouzeni": "Vstup produkt přijme jen penzijní připojištění a doplňkové penzijní spoření (doc/vstup/prijmy.md).",
+      "cteni": [
+        "eca0d5ef"
+      ]
+    },
+    {
+      "vec": "Kategorie a faktory práce",
+      "posouzeni": "Zařazení práce dokládá uživatel, jiné faktory příspěvek nezakládají (savings.category v doc/hranice-modelu.md).",
+      "cteni": [
+        "93599490"
+      ]
+    },
+    {
+      "vec": "Započtení směn",
+      "posouzeni": "Model to počítá. Převážnou část směny posuzuje qualifies, započaté hodiny eighths. Zkouší je otázka povinny-prispevek-na-sporeni.",
+      "cteni": [
+        "eaa88f6e",
+        "3c016b81"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení příspěvku",
+      "posouzeni": "Model to počítá, příspěvek zaokrouhlí na celé koruny nahoru (contribution).",
+      "cteni": [
+        "3229e6f6"
+      ]
+    }
+  ]
+}

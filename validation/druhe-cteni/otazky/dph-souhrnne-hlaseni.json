@@ -1,0 +1,68 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.PoskytnuteSluzby.reported",
+    "CzLaw.Dph.PoskytnuteSluzby.declares",
+    "CzLaw.Dph.PrijateSluzby.prepaid"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_24a/odst_3",
+        "par_102/odst_1",
+        "par_102/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2025-01-01",
+      "ustanoveni": [
+        "par_4/odst_1/pism_f",
+        "par_9/odst_1",
+        "par_10/odst_1",
+        "par_20a/odst_3",
+        "par_24a/odst_1",
+        "par_24a/odst_2",
+        "par_24a/odst_3",
+        "par_102/odst_1",
+        "par_102/odst_3",
+        "par_102/odst_5"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel se sídlem v Česku poskytl zahraničnímu podnikateli službu. Není osvobozená od daně a daň přiznává její příjemce. Uvede podnikatel popsanou službu nebo přijatou úplatu v souhrnném hlášení za období, do kterého patří uvedený den? Konzultace má místo plnění podle § 9 odst. 1, dozor na stavbě podle § 10. Znění účinné od 1. ledna 2025 platilo beze změny i v roce 2026.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Plátce. Konzultace poskytnutá 20. května 2026 společnosti registrované k dani v Německu.",
+      "lean": "ano (Dph.PoskytnuteSluzby.reported .recipient .registered)"
+    },
+    {
+      "zadani": "Plátce. Konzultace poskytnutá 20. května 2026 podnikateli se sídlem v Mnichově, kterému daňové identifikační číslo pro DPH přiděleno nebylo.",
+      "lean": "ano (Dph.PoskytnuteSluzby.reported .recipient .unregistered)"
+    },
+    {
+      "zadani": "Plátce. Dozor na stavbě ve Vídni poskytnutý 20. května 2026 společnosti registrované k dani v Rakousku.",
+      "lean": "ano (Dph.PoskytnuteSluzby.reported .property .registered)"
+    },
+    {
+      "zadani": "Plátce. Konzultace poskytnutá 20. května 2026 společnosti se sídlem v Curychu, která není nikde registrována k dani v EU.",
+      "lean": "ano (Dph.PoskytnuteSluzby.reported .recipient .third)"
+    },
+    {
+      "zadani": "Identifikovaná osoba. Úplata přijatá 20. prosince 2024 od společnosti registrované k dani v Německu za konzultaci, kterou poskytla 10. ledna 2025. V den přijetí byly známy služba, sazba daně i místo plnění.",
+      "lean": "let r := Dph.PoskytnuteSluzby.reported .recipient .registered; ano (r && Dph.PrijateSluzby.prepaid (dayOf 2025 1 10) (dayOf 2024 12 20) true && Dph.PoskytnuteSluzby.declares none (some (dayOf 2024 3 1)) r (dayOf 2024 12 20))"
+    },
+    {
+      "zadani": "Plátce. Úplata přijatá 20. prosince 2024 od společnosti registrované k dani v Německu za konzultaci, kterou poskytl 10. ledna 2025. V den přijetí byly známy služba, sazba daně i místo plnění.",
+      "lean": "let r := Dph.PoskytnuteSluzby.reported .recipient .registered; ano (r && Dph.PrijateSluzby.prepaid (dayOf 2025 1 10) (dayOf 2024 12 20) true && Dph.PoskytnuteSluzby.declares (some (dayOf 2024 3 1)) none r (dayOf 2024 12 20))"
+    },
+    {
+      "zadani": "Identifikovaná osoba. Úplata přijatá 20. prosince 2025 od společnosti registrované k dani v Německu za konzultaci, kterou poskytla 10. ledna 2026. V den přijetí byly známy služba, sazba daně i místo plnění.",
+      "lean": "let r := Dph.PoskytnuteSluzby.reported .recipient .registered; ano (r && Dph.PrijateSluzby.prepaid (dayOf 2026 1 10) (dayOf 2025 12 20) true && Dph.PoskytnuteSluzby.declares none (some (dayOf 2024 3 1)) r (dayOf 2025 12 20))"
+    },
+    {
+      "zadani": "Plátce. Úplata přijatá 20. března 2026 od společnosti registrované k dani v Německu. V den přijetí nebylo dohodnuto, jakou službu za ni poskytne. Konzultaci poskytl 10. dubna 2026.",
+      "lean": "let r := Dph.PoskytnuteSluzby.reported .recipient .registered; ano (r && Dph.PrijateSluzby.prepaid (dayOf 2026 4 10) (dayOf 2026 3 20) false && Dph.PoskytnuteSluzby.declares (some (dayOf 2024 3 1)) none r (dayOf 2026 3 20))"
+    }
+  ]
+}

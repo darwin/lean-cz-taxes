@@ -1,0 +1,44 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_72/odst_1/pism_b",
+      "posouzeni": "Použití nákupu přebíráme z pole `ucel`. Lhůta dostává už jen nákup s nárokem."
+    },
+    {
+      "ustanoveni": "235/2004 par_72/odst_5",
+      "posouzeni": "Vznik nároku cituje pravidlo entitlement. Pravidla o lhůtě dostávají jeho den z pole `datum`."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Reprezentace",
+      "posouzeni": "Účel zadává pole `ucel` s hodnotou `reprezentace`, výjimku pro dárky a vzorky popisuje doc/dph.md.",
+      "cteni": [
+        "501ad3a1"
+      ]
+    },
+    {
+      "vec": "Kratší lhůta u částečného odpočtu",
+      "posouzeni": "Lhůtu do konce roku použijeme na každý částečný odpočet, výjimku od 95 % popisují hranice modelu (doc/hranice-modelu.md).",
+      "cteni": [
+        "c6241e45"
+      ]
+    },
+    {
+      "vec": "Daň, kterou přiznal sám příjemce",
+      "posouzeni": "Počítá ji pravidlo claimable bez obecné lhůty a s jiným důkazem místo dokladu. Zkouší ho otázka dph-odpocet-samovymereni.",
+      "cteni": [
+        "998a9b99",
+        "4ef91b4f"
+      ]
+    },
+    {
+      "vec": "Neúplný daňový doklad",
+      "posouzeni": "Náležitosti dokladu nekontrolujeme (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby).",
+      "cteni": [
+        "8e5f7acb"
+      ]
+    }
+  ]
+}

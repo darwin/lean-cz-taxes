@@ -1,0 +1,46 @@
+{
+  "rozdily": [
+    {
+      "pripad": 6,
+      "odpoved": "2026-09-15",
+      "posouzeni": "Sporný výklad. Pokyny Evropské komise uvádějí poslední den lhůty i v neděli, Gemini lhůtu posunul podle § 33 odst. 4 daňového řádu. Model ponechává dřívější den (doc/otazky.md, otázka 33)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "280/2009 par_33/odst_4",
+      "posouzeni": "Posun na pracovní den model u přihlášky nepoužívá a ustanovení cituje jako vyloučené (doc/otazky.md, otázka 33)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Pověřující osoba a dovozní režim",
+      "posouzeni": "Pověřující osoba vystupuje jen v dovozním režimu (§ 110c). Model zná jen režim Evropské unie (doc/hranice-modelu.md).",
+      "cteni": [
+        "c143843b",
+        "93af79ca"
+      ]
+    },
+    {
+      "vec": "Přemístění sídla do Česka",
+      "posouzeni": "Prodávající má v modelu sídlo i sklad jen v Česku (doc/hranice-modelu.md).",
+      "cteni": [
+        "981c3e23"
+      ]
+    },
+    {
+      "vec": "Období, do kterého oprava patří",
+      "posouzeni": "Určuje je pravidlo correctedIn. Tříletou lhůtu kontroluje model zvlášť.",
+      "cteni": [
+        "ded83246"
+      ]
+    },
+    {
+      "vec": "Konec lhůty pro opravu o víkendu",
+      "posouzeni": "Pravidlo correctionLimit den neposouvá a § 110zd odst. 4 cituje.",
+      "cteni": [
+        "b3f8d6b2"
+      ]
+    }
+  ]
+}

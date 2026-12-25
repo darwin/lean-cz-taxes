@@ -1,0 +1,46 @@
+{
+  "rozdily": [
+    {
+      "pripad": 4,
+      "odpoved": "3550",
+      "posouzeni": "Čtenář slevu počítá z celého vyměřovacího základu u zaměstnavatele, model jen z odměny ze sezónní dohody. Zákon to výslovně neřeší (doc/otazky.md, otázka 20)."
+    },
+    {
+      "pripad": 9,
+      "odpoved": "3550",
+      "posouzeni": "Čtenář slevu počítá z celého vyměřovacího základu u zaměstnavatele, model jen z odměny ze sezónní dohody. Zákon to výslovně neřeší (doc/otazky.md, otázka 20)."
+    }
+  ],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Vzdání se slevy",
+      "posouzeni": "Vzdání se slevy i jeho odvolání promítne uživatel do období nároku (doc/hranice-modelu.md).",
+      "cteni": [
+        "a7679bda"
+      ]
+    },
+    {
+      "vec": "Uplatnění v měsíčním hlášení",
+      "posouzeni": "Zadaný nárok znamená, že ho zaměstnavatel v hlášení uplatní. Způsob podání výši slevy nemění.",
+      "cteni": [
+        "2cd7ad2f"
+      ]
+    },
+    {
+      "vec": "Žádost důchodce a doložení důchodu",
+      "posouzeni": "Pole zadost je den, kdy důchodce požádal zaměstnavatele a doložil důchod (doc/vstup/prijmy.md). Za dřívější měsíce model slevu nedá (pensionerObstacles).",
+      "cteni": [
+        "43388c94",
+        "bcded3c7"
+      ]
+    },
+    {
+      "vec": "Podmínky důchodce po celý měsíc",
+      "posouzeni": "Model to počítá (coversMonth). Pro měsíc úmrtí zadá uživatel poslední den toho měsíce (doc/vstup/prijmy.md).",
+      "cteni": [
+        "2888f38b"
+      ]
+    }
+  ]
+}

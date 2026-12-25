@@ -1,0 +1,62 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Vypocet.Ground.limitedLocal",
+    "CzLaw.Dnv.Vypocet.localFactor"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_5a",
+        "par_11c/odst_3",
+        "par_11d/odst_5",
+        "par_12",
+        "par_12ab"
+      ]
+    }
+  ],
+  "otazka": "Výchozí daň za výpočtový list činí za rok 2026 přesně 1 000 Kč. Kolik Kč činí daň za tento výpočtový list po použití místního koeficientu? Na listu je jen uvedená nemovitá věc. Jiné místní koeficienty než uvedené obec nestanovila.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Zahrada. Obec stanovila místní koeficient pro obec 3,0.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .farmland) (some 3) none).ceil"
+    },
+    {
+      "zadani": "Lesní pozemek s hospodářským lesem. Obec stanovila místní koeficient pro obec 3,0.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .forest) (some 3) none).ceil"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití zeleň. Obec stanovila místní koeficient pro městskou část 2,0.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .unusable) (some 2) none).ceil"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití jiná plocha. Obec stanovila místní koeficient pro obec 2,0.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .miscellaneous) (some 2) none).ceil"
+    },
+    {
+      "zadani": "Trvalý travní porost. Obec stanovila místní koeficient pro obec 3,0 a pro skupinu trvalých travních porostů 1,5.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .grassland) (some 3) (some (15/10))).ceil"
+    },
+    {
+      "zadani": "Orná půda. Obec stanovila místní koeficient pro katastrální území 2,0 a pro skupinu vybraných zemědělských pozemků 0,5.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .farmland) (some 2) (some (5/10))).ceil"
+    },
+    {
+      "zadani": "Zahrada, která je součástí areálu. Obec opatřením obecné povahy stanovila pro vymezené nemovité věci, mezi nimiž je celý areál včetně zahrady, místní koeficient 1,2.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .farmland) none none).ceil"
+    },
+    {
+      "zadani": "Byt. Obec stanovila místní koeficient pro obec 3,0 a opatřením obecné povahy pro vymezené nemovité věci, mezi nimiž je i tento byt, 0,5.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (false) (some 3) (some (5/10))).ceil"
+    },
+    {
+      "zadani": "Byt. Obec žádný místní koeficient nestanovila.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (false) none none).ceil"
+    },
+    {
+      "zadani": "Zpevněná plocha pozemku užívaná k podnikání v zemědělské prvovýrobě. Obec stanovila místní koeficient pro katastrální území 2,0.",
+      "lean": "toString (1000 * Dnv.Vypocet.localFactor (Dnv.Vypocet.Ground.limitedLocal .farmPaving) (some 2) none).ceil"
+    }
+  ]
+}

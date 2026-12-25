@@ -1,0 +1,41 @@
+{
+  "rozdily": [
+    {
+      "pripad": 7,
+      "odpoved": "0",
+      "posouzeni": "Výdaj u splátky krátíme podle jarního klíče KDP (validation/priklady/kdp-zkousky-2025-jaro.json). Čtenář použil § 10 odst. 5 a uvedl i výsledek modelu jako druhé čtení."
+    }
+  ],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Obchodní majetek a budoucí převod",
+      "posouzeni": "Model je nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "ee987bf5",
+        "5d0c8925"
+      ]
+    },
+    {
+      "vec": "Převod před 31. prosincem 2024",
+      "posouzeni": "Model ho počítá podle pole trzniHodnotaPriPrevodu (doc/vstup/ostatni.md).",
+      "cteni": [
+        "532b47e9"
+      ]
+    },
+    {
+      "vec": "Vklady a přikoupení podílu",
+      "posouzeni": "Tyto případy jsou mimo model (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
+      "cteni": [
+        "06dc1fd0"
+      ]
+    },
+    {
+      "vec": "Dědictví, výměna podílů a přeměny",
+      "posouzeni": "Tyto případy jsou mimo model (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
+      "cteni": [
+        "4c9ee407"
+      ]
+    }
+  ]
+}

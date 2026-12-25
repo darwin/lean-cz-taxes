@@ -1,0 +1,67 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.annualDecisiveAmount",
+    "CzLaw.SocialniPojistne.Osvc.decisiveAmount",
+    "CzLaw.SocialniPojistne.Osvc.participates"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1995-155/2026-11-01",
+      "ustanoveni": [
+        "par_9/odst_7",
+        "par_10/odst_1",
+        "par_10/odst_2",
+        "par_10/odst_3",
+        "par_10/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná (OSVČ) není v paušálním režimu a k účasti na pojištění se nepřihlásila. V případech A rozhodni, zda je v daném roce z titulu samostatné výdělečné činnosti účastna důchodového pojištění. V případech B urči rozhodnou částku. Vykonává-li činnost jako vedlejší, trvají skutečnosti podle § 9 odst. 6 po celou dobu výkonu. Všeobecný vyměřovací základ za rok 2023 je 43 682 Kč a jeho přepočítací koeficient 1,0658. Za rok 2024 je to 46 278 Kč a 1,0581.",
+  "odpovedi": "u případů A ano, nebo ne; u případů B částka v celých Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, vedlejší činnost po celý rok, daňový základ 117 521 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .secondary 12 117521)"
+    },
+    {
+      "zadani": "A. Rok 2026, vedlejší činnost po celý rok, daňový základ 117 520 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .secondary 12 117520)"
+    },
+    {
+      "zadani": "A. Rok 2026, vedlejší činnost od 1. dubna do 31. prosince, daňový základ 88 139 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .secondary 9 88139)"
+    },
+    {
+      "zadani": "A. Rok 2026, vedlejší činnost od 1. dubna do 31. prosince, daňový základ 88 138 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .secondary 9 88138)"
+    },
+    {
+      "zadani": "A. Rok 2026, vedlejší činnost od 31. března do 31. prosince, daňový základ 97 000 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .secondary 10 97000)"
+    },
+    {
+      "zadani": "A. Rok 2026, vedlejší činnost po celý rok. Od 1. do 31. března byla OSVČ dočasně práce neschopná, z pojištění OSVČ jí náleželo nemocenské od 15. března. Daňový základ 107 727 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .secondary 11 107727)"
+    },
+    {
+      "zadani": "A. Rok 2026, vedlejší činnost po celý rok. Od 2. do 31. března byla OSVČ dočasně práce neschopná, z pojištění OSVČ jí náleželo nemocenské od 16. března. Daňový základ 107 727 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .secondary 12 107727)"
+    },
+    {
+      "zadani": "A. Rok 2026, hlavní činnost po celý rok, daňový základ 0 Kč.",
+      "lean": "ano (SocialniPojistne.Osvc.participates Zdp.Dpfo.p2026 .main 12 0)"
+    },
+    {
+      "zadani": "B. Rok 2026, vedlejší činnost po celý rok.",
+      "lean": "toString (SocialniPojistne.Osvc.decisiveAmount Zdp.Dpfo.p2026 12)"
+    },
+    {
+      "zadani": "B. Rok 2025, vedlejší činnost po celý rok.",
+      "lean": "toString (SocialniPojistne.Osvc.decisiveAmount Zdp.Dpfo.p2025 12)"
+    },
+    {
+      "zadani": "B. Rok 2026, vedlejší činnost jen od 5. do 20. listopadu.",
+      "lean": "toString (SocialniPojistne.Osvc.decisiveAmount Zdp.Dpfo.p2026 1)"
+    }
+  ]
+}

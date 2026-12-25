@@ -1,0 +1,73 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Vypocet.Use.rate",
+    "CzLaw.Dnv.Vypocet.Use.scaled",
+    "CzLaw.Dnv.Vypocet.Town.factor",
+    "CzLaw.Dnv.Vypocet.Town.raised"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_1a/odst_1/pism_a",
+        "par_1a/odst_1/pism_b",
+        "par_1a/odst_5",
+        "par_10a",
+        "par_11",
+        "par_12f"
+      ]
+    }
+  ],
+  "otazka": "Vlastník platí za rok 2026 daň ze staveb a jednotek. Kolik Kč činí součin základu daně 100 m2 a výsledné sazby podle § 11, před zvýšením za podnikání, osvobozením, inflačním a místním koeficientem? Základem je u stavby zastavěná plocha, u jednotky už upravená podlahová plocha. Stavby mají jediné nadzemní podlaží a neleží v chráněném území. Obec koeficient podle počtu obyvatel neupravila, pokud to není uvedeno. Není-li řeč o podnikání, nemovitost se k němu neužívá a není v obchodním majetku.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Dřevník, který plní doplňkovou funkci k rekreační chatě, v obci s 2 000 obyvatel.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .cottageOutbuilding 0 (Dnv.Vypocet.Town.factor .upTo6000) false))"
+    },
+    {
+      "zadani": "Jednotka užívaná k bydlení v obci s přesně 50 000 obyvateli, která není statutárním městem.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .otherUnit 0 (Dnv.Vypocet.Town.factor .upTo50000) false))"
+    },
+    {
+      "zadani": "Jednotka užívaná k bydlení ve statutárním městě se 45 000 obyvateli.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .otherUnit 0 (Dnv.Vypocet.Town.factor .over50000) false))"
+    },
+    {
+      "zadani": "Jednotka užívaná k bydlení v obci s 6 001 obyvatelem. Obec vyhláškou zvýšila koeficient o jednu kategorii pro všechny obytné budovy a ostatní zdanitelné jednotky na území celého katastrálního území.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .otherUnit 0 (Dnv.Vypocet.Town.raised .upTo10000) false))"
+    },
+    {
+      "zadani": "Jednotka užívaná k bydlení v Praze. Praha vyhláškou zvýšila koeficient pro všechny obytné budovy a ostatní zdanitelné jednotky na území celé městské části na nejvyšší hodnotu, kterou zákon dovoluje.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .otherUnit 0 (Dnv.Vypocet.Town.raised .prague) false))"
+    },
+    {
+      "zadani": "Jednotka v Praze užívaná jako garáž.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .garage 0 (Dnv.Vypocet.Town.factor .prague) false))"
+    },
+    {
+      "zadani": "Jednotka v Praze, jejíž podlahová plocha se z přesně 50 % užívá k bydlení a z 50 % k poradenské činnosti podnikatele.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .business 0 (Dnv.Vypocet.Town.factor .prague) false))"
+    },
+    {
+      "zadani": "Jednotka v Praze, jejíž převažující část podlahové plochy se užívá k podnikání v zemědělské prvovýrobě.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .farming 0 (Dnv.Vypocet.Town.factor .prague) false))"
+    },
+    {
+      "zadani": "Rodinný dům v Praze, 60 % podlahové plochy nadzemní části se užívá jako obchod, zbytek k bydlení.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .business 0 (Dnv.Vypocet.Town.factor .prague) false))"
+    },
+    {
+      "zadani": "Rodinný dům v Praze, 40 % podlahové plochy nadzemní části se užívá jako obchod, zbytek k bydlení.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .house 0 (Dnv.Vypocet.Town.factor .prague) false))"
+    },
+    {
+      "zadani": "Hala, jejíž převažující část podlahové plochy se užívá k podnikání ve stavebnictví, v obci s 2 000 obyvatel.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .industry 0 (Dnv.Vypocet.Town.factor .upTo6000) false))"
+    },
+    {
+      "zadani": "Samostatná budova se způsobem využití jiná stavba, kterou nepodnikající vlastník užívá jako soukromý sklad, v obci s 2 000 obyvatel. K domu ani k chatě nepatří.",
+      "lean": "toString (Dnv.Vypocet.gross 100 (Dnv.Vypocet.finalRate .otherBuilding 0 (Dnv.Vypocet.Town.factor .upTo6000) false))"
+    }
+  ]
+}

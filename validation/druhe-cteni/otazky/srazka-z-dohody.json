@@ -1,0 +1,100 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.agreementThreshold",
+    "CzLaw.Zdp.Dpfo.agreementInsured",
+    "CzLaw.Zdp.Dpfo.AgreementMonth.finalWithholding",
+    "CzLaw.Zdp.Dpfo.AgreementMonth.withheld",
+    "CzLaw.Zdp.Dpfo.separateWageTax"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2024-01-01",
+      "ustanoveni": [
+        "par_6/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_6/odst_4",
+        "par_36/odst_2/pism_m",
+        "par_36/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_6/odst_4",
+        "par_6/odst_18",
+        "par_38h/odst_1",
+        "par_38h/odst_2",
+        "par_38h/odst_3",
+        "par_38h/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-2006-187/2024-01-01",
+      "ustanoveni": [
+        "par_7a"
+      ]
+    },
+    {
+      "soubor": "sb-2006-187/2026-11-01",
+      "ustanoveni": [
+        "par_7a"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec, daňový rezident České republiky, pracuje v Česku jen na dohody o provedení práce a splňuje podmínku § 6 odst. 1 písm. a) zákona č. 187/2006 Sb. Celá odměna je zdanitelným a započitatelným příjmem a je zúčtována za měsíc, ve kterém práci vykonal. Každý rok se posuzuje podle znění pro něj účinného. Znění zákona č. 187/2006 Sb. účinné od 1. ledna 2024 platí v případech roku 2024, znění účinné od 1. listopadu 2026 má § 7a stejný jako od 1. ledna 2025 a platí v případech ostatních let. Rok 2024 upravuje znění zákona č. 586/1992 Sb. účinné od 1. ledna 2024, roky 2025 a 2026 znění účinné od 1. srpna 2026, které má v uvedených ustanoveních stejný text jako znění pro rok 2025. Vyhlášená částka podle § 7a odst. 1 zákona č. 187/2006 Sb. činí 11 500 Kč pro rok 2025, 12 000 Kč pro rok 2026 a 12 500 Kč pro rok 2027. Zvláštní sazba daně podle § 36 odst. 2 je 15 %. Průměrná mzda pro § 38h je v roce 2027 51 663 Kč. V případech A rozhodni, zda je zaměstnanec v daném měsíci účasten nemocenského pojištění. V případech B urči částku, kterou zaměstnavatel za měsíc srazí ze samostatného základu podle § 6 odst. 4 (daň srážkou, nebo zálohu). Nepatří-li odměna do samostatného základu, odpověz 0.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2024, dvě dohody u téhož zaměstnavatele s odměnami 4 000 Kč a 6 000 Kč.",
+      "lean": "ano (Zdp.Dpfo.agreementInsured Zdp.Dpfo.p2024 10000)"
+    },
+    {
+      "zadani": "A. Rok 2024, dvě dohody u téhož zaměstnavatele s odměnami 4 000 Kč a 6 001 Kč.",
+      "lean": "ano (Zdp.Dpfo.agreementInsured Zdp.Dpfo.p2024 10001)"
+    },
+    {
+      "zadani": "A. Rok 2025, jedna dohoda s odměnou 11 500 Kč.",
+      "lean": "ano (Zdp.Dpfo.agreementInsured Zdp.Dpfo.p2025 11500)"
+    },
+    {
+      "zadani": "A. Rok 2026, dvě dohody u téhož zaměstnavatele s odměnami 5 000 Kč a 6 999 Kč.",
+      "lean": "ano (Zdp.Dpfo.agreementInsured Zdp.Dpfo.p2026 11999)"
+    },
+    {
+      "zadani": "B. Rok 2024, jedna dohoda s odměnou 10 000 Kč, zaměstnanec prohlášení k dani neučinil.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [10000], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2024)"
+    },
+    {
+      "zadani": "B. Rok 2024, dvě dohody u téhož zaměstnavatele s odměnami 4 000 Kč a 6 001 Kč, zaměstnanec prohlášení k dani neučinil.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [4000, 6001], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2024)"
+    },
+    {
+      "zadani": "B. Rok 2025, dvě dohody u téhož zaměstnavatele s odměnami 5 000 Kč a 6 499 Kč, zaměstnanec prohlášení k dani neučinil.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [5000, 6499], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2025)"
+    },
+    {
+      "zadani": "B. Rok 2025, jedna dohoda s odměnou 11 500 Kč, zaměstnanec prohlášení k dani neučinil.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [11500], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2025)"
+    },
+    {
+      "zadani": "B. Rok 2026, jedna dohoda s odměnou 11 999 Kč, zaměstnanec prohlášení k dani neučinil.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [11999], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "B. Rok 2026, jedna dohoda s odměnou 11 999 Kč, zaměstnanec u zaměstnavatele učinil prohlášení k dani podle § 38k odst. 4.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [11999], signed := true } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "B. Rok 2027, jedna dohoda s odměnou 12 499 Kč, zaměstnanec prohlášení k dani neučinil.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [12499], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2027)"
+    },
+    {
+      "zadani": "B. Rok 2027, jedna dohoda s odměnou 12 500 Kč, zaměstnanec prohlášení k dani neučinil.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [12500], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2027)"
+    }
+  ]
+}

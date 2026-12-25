@@ -1,0 +1,82 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Priznani.payments",
+    "CzLaw.Dnv.Priznani.dueAfter",
+    "CzLaw.Dnv.Vypocet.officeTax"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_11e",
+        "par_13a/odst_1",
+        "par_13a/odst_4",
+        "par_13a/odst_5",
+        "par_13a/odst_11",
+        "par_15/odst_1",
+        "par_15/odst_2",
+        "par_15/odst_3",
+        "par_15/odst_4",
+        "par_15/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Daň z nemovitých věcí za rok 2026 se platí jedinému správci daně. V případech A urči poslední den, kdy lze včas zaplatit daň, nebo její první splátku, má-li splátky dvě. V případech B urči, kolik Kč je třeba do tohoto dne nejméně zaplatit; pokud se daň nepředepíše, odpověz 0. V případech C urči, kolik Kč činí daň z pozemků poplatníka. Přiznání se podává do 31. ledna 2026, pokud případ neuvádí opožděný zápis vkladu. Opožděný zápis znamená, že návrh na vklad byl podán v prosinci 2025, do konce roku 2025 o něm nebylo rozhodnuto a jde o jedinou nemovitost poplatníka. 31. květen 2026 je neděle, 31. srpen a 30. listopad 2026 jsou pondělí, 30. červen úterý, 30. září středa a 31. prosinec čtvrtek. Žádný z těchto dnů ani následující den není svátek, s výjimkou 1. ledna 2027.",
+  "odpovedi": "v případech A datum RRRR-MM-DD, v případech B a C celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "A. Daň 5 000 Kč, poplatník provozuje zemědělskou výrobu.",
+      "lean": "match Dnv.Priznani.payments 2026 5000 true (Dnv.Priznani.filingDay 2026) with | (d, _) :: _ => den d.last | [] => \"nic\""
+    },
+    {
+      "zadani": "A. Daň 5 001 Kč, poplatník provozuje zemědělskou výrobu.",
+      "lean": "match Dnv.Priznani.payments 2026 5001 true (Dnv.Priznani.filingDay 2026) with | (d, _) :: _ => den d.last | [] => \"nic\""
+    },
+    {
+      "zadani": "A. Daň 5 001 Kč, poplatník zemědělskou výrobu neprovozuje.",
+      "lean": "match Dnv.Priznani.payments 2026 5001 false (Dnv.Priznani.filingDay 2026) with | (d, _) :: _ => den d.last | [] => \"nic\""
+    },
+    {
+      "zadani": "A. Daň 1 200 Kč, poplatník zemědělskou výrobu neprovozuje. Vklad byl zapsán opožděně 10. března 2026.",
+      "lean": "match Dnv.Priznani.payments 2026 1200 false (Dnv.Priznani.lateFilingDay (dayOf 2026 3 10)) with | (d, _) :: _ => den d.last | [] => \"nic\""
+    },
+    {
+      "zadani": "A. Daň 8 000 Kč, poplatník provozuje zemědělskou výrobu. Vklad byl zapsán opožděně 10. března 2026.",
+      "lean": "match Dnv.Priznani.payments 2026 8000 true (Dnv.Priznani.lateFilingDay (dayOf 2026 3 10)) with | (d, _) :: _ => den d.last | [] => \"nic\""
+    },
+    {
+      "zadani": "B. Daň 49 Kč, poplatník zemědělskou výrobu neprovozuje.",
+      "lean": "match Dnv.Priznani.payments 2026 49 false (Dnv.Priznani.filingDay 2026) with | (_, x) :: _ => toString x | [] => \"0\""
+    },
+    {
+      "zadani": "B. Daň 50 Kč, poplatník zemědělskou výrobu neprovozuje.",
+      "lean": "match Dnv.Priznani.payments 2026 50 false (Dnv.Priznani.filingDay 2026) with | (_, x) :: _ => toString x | [] => \"0\""
+    },
+    {
+      "zadani": "B. Daň 5 002 Kč, poplatník zemědělskou výrobu neprovozuje.",
+      "lean": "match Dnv.Priznani.payments 2026 5002 false (Dnv.Priznani.filingDay 2026) with | (_, x) :: _ => toString x | [] => \"0\""
+    },
+    {
+      "zadani": "B. Daň 8 000 Kč, poplatník zemědělskou výrobu neprovozuje. Vklad byl zapsán opožděně 9. září 2026.",
+      "lean": "match Dnv.Priznani.payments 2026 8000 false (Dnv.Priznani.lateFilingDay (dayOf 2026 9 9)) with | (_, x) :: _ => toString x | [] => \"0\""
+    },
+    {
+      "zadani": "C. Spoluvlastník podává přiznání jen za svůj podíl na pozemku. Daň z pozemků za tento podíl vychází 20 Kč. Kromě toho je výlučným vlastníkem jiného pozemku, za který daň vychází 45 Kč. Osvobozeno není nic.",
+      "lean": "toString (Dnv.Vypocet.officeTax [20, 45] true)"
+    },
+    {
+      "zadani": "C. Spoluvlastník podává přiznání jen za svůj podíl na pozemku. Daň z pozemků za tento podíl vychází 90 Kč, jiné pozemky nemá.",
+      "lean": "toString (Dnv.Vypocet.officeTax [90] true)"
+    },
+    {
+      "zadani": "C. Přiznání za celý pozemek podal za všechny spoluvlastníky jejich společný zástupce. Daň vychází 60 Kč.",
+      "lean": "toString (Dnv.Vypocet.officeTax [60] false)"
+    }
+  ]
+}

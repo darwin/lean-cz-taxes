@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_72/odst_1/pism_a",
+      "posouzeni": "Zda je plnění zdanitelné s místem plnění v tuzemsku, přebírá model ze vstupu. Výpočet cituje § 76 odst. 3 písm. a), který na § 72 odst. 1 odkazuje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Osvobození v režimu pro malé podniky",
+      "posouzeni": "Plnění před registrací model do koeficientu nepočítá, vychází z informace Finanční správy. Osvobození malého podniku v jiném státě EU neposuzuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "e858f6e2"
+      ]
+    },
+    {
+      "vec": "Zálohy v koeficientu",
+      "posouzeni": "Model do koeficientu počítá zdaněné zálohy i určité zálohy na plnění osvobozená bez nároku.",
+      "cteni": [
+        "6fd2f48a"
+      ]
+    },
+    {
+      "vec": "Finanční služby mimo EU",
+      "posouzeni": "Nárok na odpočet u osvobozené služby zadává uživatel v poli rezim a výpočet ji podle něj zařadí do čitatele.",
+      "cteni": [
+        "6831b80f"
+      ]
+    },
+    {
+      "vec": "Souběh s poměrným odpočtem",
+      "posouzeni": "Model krátí koeficientem až poměrnou část daně (doc/dph.md).",
+      "cteni": [
+        "8a8a921f"
+      ]
+    },
+    {
+      "vec": "Nulový nebo záporný jmenovatel",
+      "posouzeni": "Pravidlo coefficient dává 100 %. Jsou-li čitatel i jmenovatel záporné, zákon výsledek neuvádí a model nechává celý odpočet (doc/hranice-modelu.md).",
+      "cteni": [
+        "30de85eb"
+      ]
+    }
+  ]
+}

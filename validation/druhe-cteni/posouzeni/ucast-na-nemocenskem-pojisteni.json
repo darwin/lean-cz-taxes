@@ -1,0 +1,34 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "187/2006 par_6/odst_1/pism_a/bod_1",
+      "posouzeni": "Výkon práce v Česku výpočet nezkoumá. Rozpis vztahů počítá jen tuzemského zaměstnance (doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Práce v cizině a zahraniční zaměstnavatel",
+      "posouzeni": "Rozpis vztahů počítá jednoho tuzemského zaměstnance (doc/hranice-modelu.md). Práci trvale v cizině ani zahraničního zaměstnavatele nepokrývá.",
+      "cteni": [
+        "178978d4",
+        "03244408",
+        "0ad3e6e4"
+      ]
+    },
+    {
+      "vec": "Odměna z DPP po skončení dohody",
+      "posouzeni": "Model to počítá. Pro test účasti ji přiřadí měsíci, ve kterém dohoda skončila (social).",
+      "cteni": [
+        "b7429b05"
+      ]
+    },
+    {
+      "vec": "Právní nástupce zaměstnavatele",
+      "posouzeni": "Právního nástupce model nepozná, omezení uvádí doc/hranice-modelu.md. Účast posuzuje po kalendářních měsících, ve kterých zaměstnání trvá.",
+      "cteni": [
+        "b87ff91f"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.JednoSpravniMisto.selected"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_4/odst_1/pism_f",
+        "par_4/odst_9",
+        "par_110a/odst_1",
+        "par_110b",
+        "par_110l"
+      ]
+    }
+  ],
+  "otazka": "Český plátce má sídlo i sklad jen v Česku a nemá provozovnu v jiném státě. V tuzemsku používá režim Evropské unie zvláštního režimu jednoho správního místa. Místo plnění je v každém případě uvedené. Použije se na plnění režim Evropské unie?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Boty odeslané z Brna soukromé osobě do Mnichova. Místo plnění je v Německu.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .distance .consumer .member)"
+    },
+    {
+      "zadani": "Boty odeslané z Brna soukromé osobě do Mnichova. Místo plnění je v Česku.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .distance .consumer .domestic)"
+    },
+    {
+      "zadani": "Stroj odeslaný z Brna rakouskému podnikateli, kterému nebylo přiděleno daňové identifikační číslo a pro kterého pořízení zboží v Rakousku není předmětem daně. Místo plnění je v Rakousku.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .distance .unregistered .member)"
+    },
+    {
+      "zadani": "Oprava střechy domu ve Vídni pro soukromou osobu s bydlištěm v Brně. Místo plnění je v Rakousku.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .property .consumer .member)"
+    },
+    {
+      "zadani": "Oprava střechy domu ve Vídni pro rakouskou společnost, která je osobou povinnou k dani. Místo plnění je v Rakousku.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .property .registered .member)"
+    },
+    {
+      "zadani": "Oprava hodinek v dílně v Brně pro soukromou osobu s bydlištěm ve Vídni. Místo plnění je v Česku.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .handling .consumer .domestic)"
+    },
+    {
+      "zadani": "Elektronická kniha pro soukromou osobu s bydlištěm v Paříži. Místo plnění je ve Francii.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .digital .consumer .member)"
+    },
+    {
+      "zadani": "Elektronická kniha pro soukromou osobu s bydlištěm v Curychu. Místo plnění je ve Švýcarsku.",
+      "lean": "ano (Dph.JednoSpravniMisto.selected .digital .consumer .third)"
+    }
+  ]
+}

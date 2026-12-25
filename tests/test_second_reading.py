@@ -133,6 +133,11 @@ class SecondReadingTests(unittest.TestCase):
         self.computed = [case._replace(rules=set()) for case in self.computed]
         self.assertEqual(self.findings(), [f"případy nepoužívají pravidlo {rule}" for rule in sorted(self.question["pravidla"])])
 
+    def test_answer_value(self):
+        for text, value in ((" 80 000 Kč ", "80000"), ("80\u00a0000", "80000"), ("-1 234,50 Kč", "-1234,50"), ("0 Kč", "0"),
+                            ("80 00 Kč", "80 00 Kč"), ("1, 2", "1, 2"), ("2026-01-01", "2026-01-01"), ("ano", "ano")):
+            self.assertEqual(tool.answer_value(text), value)
+
     def test_similar(self):
         """Napoveda bere nejblizsi ustanoveni a u prvnich cteni ho najde v textu."""
         topics = {"výzvy": [["par_46", "odst_1", "pism_i"]], "lhůta": [["par_46", "odst_1", "pism_i", "bod_2"]],
@@ -245,6 +250,19 @@ class SecondReadingTests(unittest.TestCase):
         self.assertRegex(text, r"gpt-6-high +1/1 +5/6 +1 +1 +20 +1\n")
         self.assertTrue(text.endswith(f"{NAME}, případ 4: 2026-01-04 (gemini-4-high); 2026-03-02 (gpt-6-high)"))
         self.assertIn("nikde nerozcházejí", tool.overview({NAME: self.question}, [self.reading()], {NAME: self.computed}))
+
+    def test_uncovered(self):
+        """Pravidlo s podminkou potrebuje otazku, nebo duvod. Duvod pro zrusene ci uz dotazovane pravidlo neplati."""
+        asked = self.question["pravidla"][0]
+        with mock.patch.object(tool, "run_lean", return_value=[[asked, "A.nova", "A.vynechana"]]):
+            result = tool.uncovered({NAME: self.question}, {"A.vynechana": "Tabulka.", asked: "x", "A.zrusena": "x"})
+        self.assertEqual([line.split(":")[0] for line in result], ["A.nova", "A.zrusena", asked])
+
+    def test_unasked_rule_in_the_model(self):
+        """Lean opravdu najde pravidlo, ve kterem rozhoduje podminka, a pouhy soucet vynecha."""
+        rules, = tool.run_lean(tool.BRANCHING)
+        self.assertIn("CzLaw.Zdp.Dpfo.assessedTax", rules)
+        self.assertNotIn("CzLaw.Zdp.Dpfo.credits35ba", rules)
 
     def test_model_answers(self):
         """Lean k pripadu vrati vysledek i pravidla a ustanoveni, ktera vypocet opravdu pouziva."""

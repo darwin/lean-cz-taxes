@@ -1,0 +1,94 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Pohledavky.applied",
+    "CzLaw.Dph.Pohledavky.documentless",
+    "CzLaw.Dph.Pohledavky.increaseLimit",
+    "CzLaw.Dph.Pohledavky.assigned",
+    "CzLaw.Dph.Pohledavky.Withheld.after"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_74b"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_74a"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2021-01-01",
+      "ustanoveni": [
+        "par_74a/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-2024-461/2025-01-01",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_17"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Dlužník, měsíční plátce DPH, koupil službu za 121 000 Kč včetně daně 21 000 Kč, uplatnil celý odpočet a nezaplatil. Věřitel, také měsíční plátce, opravuje základ daně kvůli nedobytné pohledávce. Nárok na odpočet vznikl v roce 2025, pokud není uvedeno jinak. V případech A urči zdaňovací období, za které dlužník odpočet změní, u zvýšení nejdřívější možné, a odpověz jeho posledním dnem. V případech B urči poslední den, kdy lze odpočet zvýšit. V případech C rozhodni, zda dlužník smí odpočet zvýšit. V případech D urči v Kč, o kolik se odpočet změní poslední uvedenou událostí. Znění § 74a odst. 5 zákona č. 235/2004 Sb. účinné od 1. ledna 2021 platilo do 30. září 2021, znění účinné od roku 2024 platí v tomto odstavci od 1. října 2021. Svátky jsou 1. ledna, Velký pátek, Velikonoční pondělí, 1. května, 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince.",
+  "odpovedi": "v případech A a B datum RRRR-MM-DD; v případech C ano, nebo ne; v případech D celé Kč bez znaménka, žádná změna je 0",
+  "pripady": [
+    {
+      "zadani": "A. Konkurs na majetek dlužníka byl prohlášen 5. ledna 2026. Dlužník se dozvěděl a dozvědět měl o rozhodných skutečnostech 10. února 2026, opravný daňový doklad dostal 5. března 2026. Snížení odpočtu.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Pohledavky.applied (dayOf 2026 1 5) (dayOf 2026 2 10) (some (dayOf 2026 3 5)) false) false).finish"
+    },
+    {
+      "zadani": "A. Po snížení odpočtu kvůli konkursu dlužník 5. ledna 2026 část ceny zaplatil. Opravný daňový doklad věřitele dostal 5. března 2026. Zvýšení odpočtu.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Pohledavky.applied (dayOf 2026 1 5) (dayOf 2026 1 5) (some (dayOf 2026 3 5)) true) false).finish"
+    },
+    {
+      "zadani": "A. Po snížení odpočtu kvůli konkursu dlužník 5. ledna 2026 část ceny zaplatil. Věřiteli povinnost vystavit opravný daňový doklad nevznikla. Zvýšení odpočtu.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Pohledavky.applied (dayOf 2026 1 5) (dayOf 2026 1 5) none true) false).finish"
+    },
+    {
+      "zadani": "B. Dodatečná oprava věřitele, která zvyšuje odpočet, se považuje za uskutečněnou 8. prosince 2026.",
+      "lean": "den (Dph.Pohledavky.increaseLimit (dayOf 2025 2 1) (dayOf 2026 12 8))"
+    },
+    {
+      "zadani": "B. Nárok na odpočet vznikl v roce 2020. Dodatečná oprava věřitele, která zvyšuje odpočet, se považuje za uskutečněnou 10. září 2021.",
+      "lean": "den (Dph.Pohledavky.increaseLimit (dayOf 2020 2 1) (dayOf 2021 9 10))"
+    },
+    {
+      "zadani": "B. Nárok na odpočet vznikl v roce 2022. Dodatečná oprava věřitele, která zvyšuje odpočet, se považuje za uskutečněnou 5. září 2023.",
+      "lean": "den (Dph.Pohledavky.increaseLimit (dayOf 2022 2 1) (dayOf 2023 9 5))"
+    },
+    {
+      "zadani": "B. Nárok na odpočet vznikl v roce 2022. Dodatečná oprava věřitele, která zvyšuje odpočet, se považuje za uskutečněnou 8. prosince 2023.",
+      "lean": "den (Dph.Pohledavky.increaseLimit (dayOf 2022 2 1) (dayOf 2023 12 8))"
+    },
+    {
+      "zadani": "C. Nárok na odpočet vznikl 20. prosince 2024. Dlužník po snížení odpočtu část ceny v roce 2026 zaplatil. Opravný daňový doklad nedostal a nedostane, protože věřiteli povinnost ho vystavit nevznikla.",
+      "lean": "ano (Dph.Pohledavky.documentless (dayOf 2024 12 20))"
+    },
+    {
+      "zadani": "D. Věřitel opravil základ daně z celé ceny a dlužník snížil celý odpočet. Věřitel potom pohledávku postoupil za 60 500 Kč, základ daně podle toho zvýšil a dlužníkovi doručil doklad. Dlužník zaplatil postupníkovi 30 250 Kč.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (121000 - Dph.Pohledavky.assigned 121000 60500 30250))"
+    },
+    {
+      "zadani": "D. Věřitel nic neopravil a dlužník po marném uplynutí lhůty podle § 74b odst. 3 snížil celý odpočet. Potom byl na jeho majetek prohlášen konkurs a věřitel opravil základ daně z celé ceny.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (((([.debt 121000] : List Dph.Pohledavky.Cause).foldl Dph.Pohledavky.Withheld.after {}).after (.loss 121000)).total - (([.debt 121000] : List Dph.Pohledavky.Cause).foldl Dph.Pohledavky.Withheld.after {}).total))"
+    },
+    {
+      "zadani": "D. Soud schválil oddlužení, podle zprávy věřitel neobdrží 60 500 Kč, a dlužník podle § 74b odst. 1 snížil odpočet o 10 500 Kč. Potom uplynula lhůta podle § 74b odst. 3 a dlužník do té doby nezaplatil nic.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 (((([.loss 60500] : List Dph.Pohledavky.Cause).foldl Dph.Pohledavky.Withheld.after {}).after (.debt 121000)).total - (([.loss 60500] : List Dph.Pohledavky.Cause).foldl Dph.Pohledavky.Withheld.after {}).total))"
+    },
+    {
+      "zadani": "D. Dlužník kvůli konkursu snížil podle § 74b odst. 1 celý odpočet dřív, než uplynula lhůta podle odst. 3. Po uplynutí lhůty zaplatil 24 200 Kč. Opravný daňový doklad věřitel vystavit musí, dlužník ho ale zatím nedostal. Změna odpočtu před doručením dokladu.",
+      "lean": "castka (Dph.Pohledavky.share 21000 121000 ((([.loss 121000, .debt 121000] : List Dph.Pohledavky.Cause).foldl Dph.Pohledavky.Withheld.after {}).total - ((([.loss 121000, .debt 121000] : List Dph.Pohledavky.Cause).foldl Dph.Pohledavky.Withheld.after {}).after (.debt (-24200))).total))"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "324/2025 par_2/pism_d",
+      "posouzeni": "Definice povinného příspěvku. Částku ani podmínky neurčuje, ty počítají pravidla due a obstacles podle § 3 a § 4."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Druh spoření",
+      "posouzeni": "Vstup produkt přijme jen penzijní připojištění a doplňkové penzijní spoření (doc/vstup/prijmy.md).",
+      "cteni": [
+        "d3911f9b"
+      ]
+    },
+    {
+      "vec": "Kategorie a faktory práce",
+      "posouzeni": "Zařazení práce dokládá uživatel, jiné faktory příspěvek nezakládají (savings.category v doc/hranice-modelu.md).",
+      "cteni": [
+        "dd3a7f47"
+      ]
+    },
+    {
+      "vec": "Obsah a forma oznámení",
+      "posouzeni": "Model přebírá den oznámení ze vstupu uplatneno. Katalog u něj žádá písemné oznámení (doc/gramatika/katalog-v1.json), údaje v oznámení model nekontroluje.",
+      "cteni": [
+        "0a431fe8",
+        "9f7ef11f"
+      ]
+    },
+    {
+      "vec": "Příjmy ve vyměřovacím základu",
+      "posouzeni": "Model to počítá. Základ tvoří neosvobozené příjmy (component) ze vztahů s účastí na nemocenském pojištění (groups).",
+      "cteni": [
+        "fa4f8446"
+      ]
+    }
+  ]
+}

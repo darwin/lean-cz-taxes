@@ -1,0 +1,76 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Osvobozeni.landYears",
+    "CzLaw.Dnv.Osvobozeni.buildingYears",
+    "CzLaw.Dnv.Osvobozeni.inForce",
+    "CzLaw.Dnv.Priznani.claimsRelief"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_4/odst_1/pism_m",
+        "par_4/odst_1/pism_z",
+        "par_4/odst_4",
+        "par_4/odst_5",
+        "par_9/odst_1/pism_p",
+        "par_9/odst_1/pism_r",
+        "par_9/odst_5",
+        "par_13a/odst_1",
+        "par_13a/odst_2"
+      ]
+    }
+  ],
+  "otazka": "V případech A rozhodni, zda je nemovitá věc v uvedeném roce od daně z uvedeného důvodu osvobozená. V případech B rozhodni, zda musí vlastník kvůli popsané skutečnosti podat do 31. ledna 2026 daňové přiznání nebo dílčí daňové přiznání. V případech B nemovitost vlastní po celou dobu, dřívější povinnosti splnil a jiná než popsaná změna nenastala.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Orná půda byla po rekultivaci vrácena zemědělské výrobě v květnu 2021. Rok 2026.",
+      "lean": "ano (((Dnv.Osvobozeni.landYears .farmland \"m\").map (Dnv.Osvobozeni.inForce 2026 2021)).getD true)"
+    },
+    {
+      "zadani": "A. Orná půda byla po rekultivaci vrácena zemědělské výrobě v květnu 2021. Rok 2027.",
+      "lean": "ano (((Dnv.Osvobozeni.landYears .farmland \"m\").map (Dnv.Osvobozeni.inForce 2027 2021)).getD true)"
+    },
+    {
+      "zadani": "A. Orná půda byla po rekultivaci vrácena zemědělské výrobě 2. ledna 2026. Rok 2026.",
+      "lean": "ano (((Dnv.Osvobozeni.landYears .farmland \"m\").map (Dnv.Osvobozeni.inForce 2026 2026)).getD true)"
+    },
+    {
+      "zadani": "A. Lesní pozemek byl po rekultivaci vrácen lesní výrobě v roce 2001. Rok 2026.",
+      "lean": "ano (((Dnv.Osvobozeni.landYears .forest \"m\").map (Dnv.Osvobozeni.inForce 2026 2001)).getD true)"
+    },
+    {
+      "zadani": "A. Lesní pozemek byl po rekultivaci vrácen lesní výrobě v roce 2000. Rok 2026.",
+      "lean": "ano (((Dnv.Osvobozeni.landYears .forest \"m\").map (Dnv.Osvobozeni.inForce 2026 2000)).getD true)"
+    },
+    {
+      "zadani": "A. Dům je kulturní památkou. Kolaudační rozhodnutí po stavební úpravě nabylo právní moci v listopadu 2018. Rok 2026.",
+      "lean": "ano (((Dnv.Osvobozeni.buildingYears \"p\").map (Dnv.Osvobozeni.inForce 2026 2018)).getD true)"
+    },
+    {
+      "zadani": "A. Dům je kulturní památkou. Kolaudační rozhodnutí po stavební úpravě nabylo právní moci v listopadu 2017. Rok 2026.",
+      "lean": "ano (((Dnv.Osvobozeni.buildingYears \"p\").map (Dnv.Osvobozeni.inForce 2026 2017)).getD true)"
+    },
+    {
+      "zadani": "A. Dům přešel v říjnu 2020 z uhlí na tepelné čerpadlo, které využívá geotermální energii. Rok 2026.",
+      "lean": "ano (((Dnv.Osvobozeni.buildingYears \"r\").map (Dnv.Osvobozeni.inForce 2026 2020)).getD true)"
+    },
+    {
+      "zadani": "B. Dům přešel v říjnu 2025 z uhlí na tepelné čerpadlo, které využívá geotermální energii.",
+      "lean": "ano (Dnv.Priznani.claimsRelief 2026 2025 (Dnv.Osvobozeni.buildingClaimed \"r\"))"
+    },
+    {
+      "zadani": "B. Dům přešel v říjnu 2020 z uhlí na tepelné čerpadlo, které využívá geotermální energii. Osvobození uplatnil v přiznání na rok 2021. Žádná část domu není osvobozená z jiného důvodu.",
+      "lean": "ano (Dnv.Priznani.claimsRelief 2026 2020 (Dnv.Osvobozeni.buildingClaimed \"r\"))"
+    },
+    {
+      "zadani": "B. Dům přešel v říjnu 2020 z uhlí na tepelné čerpadlo, které využívá geotermální energii. Osvobození uplatnil v přiznání na rok 2021. Část domu slouží škole zapsané ve školském rejstříku a je proto trvale osvobozená.",
+      "lean": "ano (Dnv.Priznani.claimsRelief 2026 2020 (Dnv.Osvobozeni.buildingClaimed \"r\"))"
+    },
+    {
+      "zadani": "B. Obec vyhláškou účinnou od 1. ledna 2026 osvobodila ostatní plochy se způsobem využití zeleň. Vlastník takový pozemek má.",
+      "lean": "ano (Dnv.Priznani.claimsRelief 2026 2025 (Dnv.Osvobozeni.landClaimed \"z\"))"
+    }
+  ]
+}

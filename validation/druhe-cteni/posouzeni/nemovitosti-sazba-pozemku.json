@@ -1,0 +1,29 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Inflační koeficient",
+      "posouzeni": "Model jím násobí výchozí daň listu, do roku 2027 je 1,0 (doc/hranice-modelu.md).",
+      "cteni": [
+        "fb2d7825"
+      ]
+    },
+    {
+      "vec": "Koeficient podle počtu obyvatel",
+      "posouzeni": "Výsledný koeficient zadává uživatel v poli koeficientObce podle vyhledávače Finanční správy (doc/nemovitosti.md). Model kontroluje jen, zda ho zákon připouští.",
+      "cteni": [
+        "1bea791b",
+        "11fcf732",
+        "947925b4"
+      ]
+    },
+    {
+      "vec": "Druh pozemku z katastru",
+      "posouzeni": "Návod ukládá zadat druh pozemku z katastru (doc/nemovitosti.md).",
+      "cteni": [
+        "a2137a44"
+      ]
+    }
+  ]
+}

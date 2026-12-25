@@ -1,0 +1,68 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Majetek.span",
+    "CzLaw.Dph.Majetek.indicator",
+    "CzLaw.Dph.Majetek.adjustment",
+    "CzLaw.Dph.Majetek.annual",
+    "CzLaw.Dph.Majetek.levelled"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_73/odst_3",
+        "par_77",
+        "par_78",
+        "par_78a"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH změnil použití majetku. V případech A jde o dlouhodobý majetek pořízený v roce 2024 a odpočet uplatněný v témže roce. Urči částku úpravy odpočtu za rok 2026. Povinné vrácení zapiš se záporným znaménkem, zvýšení, na které má plátce právo, kladně, a nedochází-li k úpravě, odpověz 0. Změnu v průběhu roku zohledni podle počtu měsíců, po které změněné použití trvalo. Majetek se neprodal. V případech B jde o majetek, který není dlouhodobým majetkem. Plátce ho koupil 10. června 2025 a hned uplatnil odpočet v plné výši, protože ho chtěl použít pro zdanitelná plnění. V uvedený den ho poprvé použil, a to pro plnění bez nároku na odpočet. Rozhodni, zda odpočet podléhá vyrovnání.",
+  "odpovedi": "v případech A celé Kč jen číslicemi bez mezer a jednotky, případně se znaménkem minus; v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Stroj, daň na vstupu 100 000 Kč, odpočet v plné výši. V roce 2026 poměrný koeficient 90 %.",
+      "lean": "castka (Dph.Majetek.annual 100000 false (Dph.Majetek.indicator true 100 100) [(12, (Dph.Majetek.indicator true 90 100))])"
+    },
+    {
+      "zadani": "A. Stroj, daň na vstupu 100 000 Kč, odpočet v plné výši. V roce 2026 poměrný koeficient 89 %.",
+      "lean": "castka (Dph.Majetek.annual 100000 false (Dph.Majetek.indicator true 100 100) [(12, (Dph.Majetek.indicator true 89 100))])"
+    },
+    {
+      "zadani": "A. Budova, daň na vstupu 1 000 000 Kč, krácený odpočet s vypořádacím koeficientem roku 2024 ve výši 60 %. Vypořádací koeficient roku 2026 je 71 %.",
+      "lean": "castka (Dph.Majetek.annual 1000000 true (Dph.Majetek.indicator true 100 60) [(12, (Dph.Majetek.indicator true 100 71))])"
+    },
+    {
+      "zadani": "A. Pozemek, daň na vstupu 210 000 Kč, odpočet v plné výši. Po celý rok 2026 slouží jen plněním bez nároku na odpočet.",
+      "lean": "castka (Dph.Majetek.annual 210000 true (Dph.Majetek.indicator true 100 100) [(12, (Dph.Majetek.indicator false 100 100))])"
+    },
+    {
+      "zadani": "A. Stroj, daň na vstupu 100 000 Kč, při pořízení určený jen k plněním bez nároku na odpočet, odpočet proto nebyl. Po celý rok 2026 slouží jen zdanitelným plněním.",
+      "lean": "castka (Dph.Majetek.annual 100000 false (Dph.Majetek.indicator false 100 100) [(12, (Dph.Majetek.indicator true 100 100))])"
+    },
+    {
+      "zadani": "A. Stroj, daň na vstupu 100 000 Kč. V roce 2024 poměrný koeficient 80 % a zároveň vypořádací koeficient 50 %. V roce 2026 poměrný koeficient 80 % a vypořádací koeficient 75 %.",
+      "lean": "castka (Dph.Majetek.annual 100000 false (Dph.Majetek.indicator true 80 50) [(12, (Dph.Majetek.indicator true 80 75))])"
+    },
+    {
+      "zadani": "A. Stroj, daň na vstupu 100 000 Kč, odpočet v plné výši. Od 1. července 2026 slouží jen plněním bez nároku na odpočet.",
+      "lean": "castka (Dph.Majetek.annual 100000 false (Dph.Majetek.indicator true 100 100) [(6, (Dph.Majetek.indicator true 100 100)), (6, (Dph.Majetek.indicator false 100 100))])"
+    },
+    {
+      "zadani": "A. Stroj, daň na vstupu 120 000 Kč, odpočet v plné výši. Od 1. prosince 2026 slouží jen plněním bez nároku na odpočet.",
+      "lean": "castka (Dph.Majetek.annual 120000 false (Dph.Majetek.indicator true 100 100) [(11, (Dph.Majetek.indicator true 100 100)), (1, (Dph.Majetek.indicator false 100 100))])"
+    },
+    {
+      "zadani": "B. Zásoby, použité 31. prosince 2027.",
+      "lean": "ano (Dph.Majetek.levelled (Dph.Tuzemsko.claimLimit (dayOf 2025 6 10) false) (dayOf 2027 12 31) false)"
+    },
+    {
+      "zadani": "B. Zásoby, použité 1. ledna 2028.",
+      "lean": "ano (Dph.Majetek.levelled (Dph.Tuzemsko.claimLimit (dayOf 2025 6 10) false) (dayOf 2028 1 1) false)"
+    },
+    {
+      "zadani": "B. Bytová jednotka určená k prodeji, vedená v zásobách, použitá 1. ledna 2028.",
+      "lean": "ano (Dph.Majetek.levelled (Dph.Tuzemsko.claimLimit (dayOf 2025 6 10) false) (dayOf 2028 1 1) true)"
+    }
+  ]
+}

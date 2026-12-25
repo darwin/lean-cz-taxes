@@ -1,0 +1,52 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_42/odst_1/pism_a",
+      "posouzeni": "Kdy se základ opravuje, řeší pravidlo correctionDates, které ustanovení cituje. Pravidlo correction počítá jen částku."
+    },
+    {
+      "ustanoveni": "235/2004 par_42/odst_1/pism_f",
+      "posouzeni": "Kdy se základ opravuje, řeší pravidlo correctionDates, které ustanovení cituje. Pravidlo correction počítá jen částku."
+    },
+    {
+      "ustanoveni": "235/2004 par_42/odst_3",
+      "posouzeni": "Den opravy počítá pravidlo correctionDates, které odstavec cituje. Pravidlo correction počítá jen částku."
+    },
+    {
+      "ustanoveni": "235/2004 par_47/odst_1/pism_a",
+      "posouzeni": "Sazbu zadává pole `sazba`. Povolené sazby počítá pravidlo rates, které ustanovení cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Jiné daně, poplatky a materiál v ceně",
+      "posouzeni": "Výpočet zdaní celou částku z polí `cena` a `vedlejsi` (doc/dph.md). Co do ceny patří, přebíráme ze vstupu.",
+      "cteni": [
+        "63e062a8",
+        "38e6a97b"
+      ]
+    },
+    {
+      "vec": "Přeplatek na zálohách v cizí měně",
+      "posouzeni": "Tuzemské prodeje počítáme v Kč. U služeb přes hranice je úhrn plateb vyšší než cena mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "c83cb73e"
+      ]
+    },
+    {
+      "vec": "Vrácená záloha na neuskutečněné plnění",
+      "posouzeni": "Zapisuje se jako oprava s důvodem `storno` (doc/dph.md).",
+      "cteni": [
+        "5f23744d"
+      ]
+    },
+    {
+      "vec": "Kurz prvního pracovního dne roku",
+      "posouzeni": "Tuto volbu kurzu při opravě ceny neumíme (doc/hranice-modelu.md, oddíl Služby přes hranice).",
+      "cteni": [
+        "a16326b7"
+      ]
+    }
+  ]
+}

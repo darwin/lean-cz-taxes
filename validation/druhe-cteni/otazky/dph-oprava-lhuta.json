@@ -1,0 +1,76 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.priceLimit",
+    "CzLaw.Dph.Tuzemsko.errorLimit"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_42/odst_1",
+        "par_42/odst_3",
+        "par_42/odst_8",
+        "par_42/odst_9",
+        "par_43"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_42/odst_3",
+        "par_42/odst_8",
+        "par_42/odst_9",
+        "par_42/odst_10"
+      ]
+    },
+    {
+      "soubor": "sb-2024-461/2025-01-01",
+      "ustanoveni": [
+        "cl_2/bod_1"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33",
+        "par_141/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH poskytl v tuzemsku v uvedený den jednorázovou zdanitelnou službu. Úplatu předem nepřijal a žádné soudní, rozhodčí ani insolvenční řízení se plnění netýká. V případech A se později změní cena. Urči poslední den, ve kterém ještě může nastat skutečnost rozhodná pro opravu základu daně, aby šlo opravu provést. V případech B plátce zjistil chybu v sazbě, cena bez daně se nemění. Urči poslední den, kdy lze opravu provést, nebo kdy je nejpozději povinen podat dodatečné přiznání. Svátky jsou 1. ledna, Velký pátek, Velikonoční pondělí, 1. května, 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince. Velikonoční neděle je 28. března 2027, 16. dubna 2028 a 1. dubna 2029.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Služba 5. března 2024, zdaňovacím obdobím byl měsíc.",
+      "lean": "den (Dph.Tuzemsko.priceLimit (Dph.Tuzemsko.containing (dayOf 2024 3 5) false))"
+    },
+    {
+      "zadani": "A. Služba 5. srpna 2024, zdaňovacím obdobím bylo čtvrtletí.",
+      "lean": "den (Dph.Tuzemsko.priceLimit (Dph.Tuzemsko.containing (dayOf 2024 8 5) true))"
+    },
+    {
+      "zadani": "A. Služba 5. ledna 2025, zdaňovacím obdobím byl měsíc.",
+      "lean": "den (Dph.Tuzemsko.priceLimit (Dph.Tuzemsko.containing (dayOf 2025 1 5) false))"
+    },
+    {
+      "zadani": "A. Služba 20. prosince 2026, zdaňovacím obdobím byl měsíc.",
+      "lean": "den (Dph.Tuzemsko.priceLimit (Dph.Tuzemsko.containing (dayOf 2026 12 20) false))"
+    },
+    {
+      "zadani": "B. Služba 5. října 2026, zdaňovacím obdobím byl měsíc. Plátce přiznal vyšší daň, než stanoví zákon, a chybu zjistil v roce 2029.",
+      "lean": "den (Dph.Tuzemsko.errorLimit (Dph.Tuzemsko.containing (dayOf 2026 10 5) false) (dayOf 2029 1 10) false).last"
+    },
+    {
+      "zadani": "B. Služba 5. dubna 2026, zdaňovacím obdobím byl měsíc. Plátce přiznal vyšší daň, než stanoví zákon, a chybu zjistil v roce 2029.",
+      "lean": "den (Dph.Tuzemsko.errorLimit (Dph.Tuzemsko.containing (dayOf 2026 4 5) false) (dayOf 2029 1 10) false).last"
+    },
+    {
+      "zadani": "B. Služba 5. března 2026, zdaňovacím obdobím byl měsíc. Plátce přiznal nižší daň, než stanoví zákon, a zjistil to 10. dubna 2026.",
+      "lean": "den (Dph.Tuzemsko.errorLimit (Dph.Tuzemsko.containing (dayOf 2026 3 5) false) (dayOf 2026 4 10) true).last"
+    },
+    {
+      "zadani": "B. Služba 5. března 2026, zdaňovacím obdobím byl měsíc. Plátce přiznal nižší daň, než stanoví zákon, a zjistil to 31. ledna 2027.",
+      "lean": "den (Dph.Tuzemsko.errorLimit (Dph.Tuzemsko.containing (dayOf 2026 3 5) false) (dayOf 2027 1 31) true).last"
+    }
+  ]
+}

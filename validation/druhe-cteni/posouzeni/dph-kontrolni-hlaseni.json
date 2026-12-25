@@ -1,0 +1,58 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_108/odst_3/pism_a/bod_1",
+      "posouzeni": "Že daň ze služby od neusazené osoby přiznává příjemce, počítá a cituje pravidlo scope v PrijateSluzby. Hlášení dostává plnění už zařazené."
+    },
+    {
+      "ustanoveni": "235/2004 par_108/odst_4/pism_c",
+      "posouzeni": "Dovoz zařazuje a cituje pravidlo scope v oddílu Zbozi. Hlášení dostává plnění už zařazené."
+    },
+    {
+      "ustanoveni": "235/2004 par_2/odst_2/pism_a",
+      "posouzeni": "Definice. Zda je plnění zdanitelné, říká pole `rezim`."
+    },
+    {
+      "ustanoveni": "235/2004 par_2/odst_2/pism_b",
+      "posouzeni": "Definice. Zda je plnění osvobozené, říká pole `rezim`."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Podmínky čtvrtletního období",
+      "posouzeni": "Počítá je pravidlo admissible, zkouší ho otázka dph-ctvrtletni-obdobi. Vstupy popisuje doc/dph.md.",
+      "cteni": [
+        "d34438c8"
+      ]
+    },
+    {
+      "vec": "Lhůta pro hlášení se neprodlužuje",
+      "posouzeni": "Prodloužení model nezná. Den určuje jen pravidlo statementDeadline.",
+      "cteni": [
+        "aabd1220"
+      ]
+    },
+    {
+      "vec": "Zálohy v hlášení",
+      "posouzeni": "Záloha a vyúčtování jsou v hlášení dva doklady (doc/dph.md).",
+      "cteni": [
+        "2605cbf4"
+      ]
+    },
+    {
+      "vec": "Osvobozené investiční zlato",
+      "posouzeni": "Část A.3 hlášení neobsahuje a doplňuje se ručně (doc/hranice-modelu.md).",
+      "cteni": [
+        "d479f50b"
+      ]
+    },
+    {
+      "vec": "Opožděná registrace kupujícího",
+      "posouzeni": "Evidence opožděnou registraci kupujícího nepozná (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
+      "cteni": [
+        "6d4d3db9"
+      ]
+    }
+  ]
+}

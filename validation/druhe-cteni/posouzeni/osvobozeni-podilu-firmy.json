@@ -1,0 +1,29 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Forma, daňový režim a obchodní majetek",
+      "posouzeni": "Firmy jsou v modelu běžné české s.r.o. Právní formu příjemce, daňový režim a další podmínky § 19 přebírá model z podkladů (doc/hranice-modelu.md, holding.domestic).",
+      "cteni": [
+        "45631ea3",
+        "0b50ceef",
+        "e547cc34"
+      ]
+    },
+    {
+      "vec": "Likvidace a mateřská společnost z EU",
+      "posouzeni": "Pravidlo parentRelief počítá jen s českým příjemcem. U zahraničního dokládá výsledek posouzení osvobození uživatel (doc/hranice-modelu.md, holding.foreign).",
+      "cteni": [
+        "95dc4125"
+      ]
+    },
+    {
+      "vec": "Úroky z úvěru před nabytím podílu",
+      "posouzeni": "Přímé náklady včetně úroků zadává uživatel v úhrnu (doc/hranice-modelu.md, holding.domestic).",
+      "cteni": [
+        "c73cbed1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Zbozi.scope",
+    "CzLaw.Dph.Zbozi.exemption"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_2/odst_1",
+        "par_4/odst_1/pism_f",
+        "par_4/odst_1/pism_l",
+        "par_7/odst_1",
+        "par_7/odst_2",
+        "par_16/odst_1",
+        "par_16/odst_2",
+        "par_16/odst_5",
+        "par_20",
+        "par_64/odst_1",
+        "par_66/odst_1",
+        "par_66/odst_2",
+        "par_66/odst_8",
+        "par_108/odst_2",
+        "par_108/odst_3",
+        "par_108/odst_4/pism_c"
+      ]
+    }
+  ],
+  "otazka": "Český plátce DPH se sídlem v Praze obchoduje v roce 2026 se zbožím, které není novým dopravním prostředkem ani předmětem spotřební daně a nemontuje se. V případech A zboží koupil a zahraniční prodávající mu ho sám odeslal. Prodávající nemá v tuzemsku sídlo ani provozovnu a není českým plátcem. Urči, čím je nákup pro kupujícího: pořízení je pořízení zboží z jiného členského státu, dovoz je dovoz zboží do tuzemska, tuzemské dodání je dodání s místem plnění v tuzemsku, ze kterého přizná daň kupující, a nic znamená, že kupujícímu z nákupu povinnost přiznat českou daň nevzniká. V případech B zboží prodal a odeslal ze svého skladu v Praze. Rozhodni, zda je dodání osvobozené od daně. Zákazník registrovaný k dani v jiném státě EU mu sdělil své daňové identifikační číslo, dodání je v souhrnném hlášení, pokud do něj patří.",
+  "odpovedi": "v případech A pořízení, dovoz, tuzemské dodání, nebo nic; v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Zboží odeslala z Mnichova do Prahy německá společnost, která je v Německu registrována k dani a není v režimu pro malé podniky.",
+      "lean": "match Dph.Zbozi.scope .registered .member with | some .acquired => \"pořízení\" | some .imported => \"dovoz\" | some .foreign => \"tuzemské dodání\" | some .domestic => \"tuzemské dodání\" | _ => \"nic\""
+    },
+    {
+      "zadani": "A. Zboží odeslal z Mnichova do Prahy německý podnikatel, kterému žádné daňové identifikační číslo přiděleno nebylo a registrační povinnost mu nevznikla.",
+      "lean": "match Dph.Zbozi.scope .unestablished .member with | some .acquired => \"pořízení\" | some .imported => \"dovoz\" | some .foreign => \"tuzemské dodání\" | some .domestic => \"tuzemské dodání\" | _ => \"nic\""
+    },
+    {
+      "zadani": "A. Zboží odeslal z Mnichova do Prahy německý podnikatel, který má německé daňové identifikační číslo a v Německu je osobou registrovanou do režimu pro malé podniky.",
+      "lean": "match Dph.Zbozi.scope .unestablished .member with | some .acquired => \"pořízení\" | some .imported => \"dovoz\" | some .foreign => \"tuzemské dodání\" | some .domestic => \"tuzemské dodání\" | _ => \"nic\""
+    },
+    {
+      "zadani": "A. Zboží odeslala z Curychu do Prahy německá společnost registrovaná k dani v Německu. Do volného oběhu bylo na účet kupujícího propuštěno v Praze.",
+      "lean": "match Dph.Zbozi.scope .registered .third with | some .acquired => \"pořízení\" | some .imported => \"dovoz\" | some .foreign => \"tuzemské dodání\" | some .domestic => \"tuzemské dodání\" | _ => \"nic\""
+    },
+    {
+      "zadani": "A. Zboží odeslala ze skladu v Brně do Prahy německá společnost registrovaná k dani v Německu.",
+      "lean": "match Dph.Zbozi.scope .registered .domestic with | some .acquired => \"pořízení\" | some .imported => \"dovoz\" | some .foreign => \"tuzemské dodání\" | some .domestic => \"tuzemské dodání\" | _ => \"nic\""
+    },
+    {
+      "zadani": "B. Zboží odeslal do Vídně společnosti registrované k dani v Rakousku a přepravu do Rakouska doloží.",
+      "lean": "ano (Dph.Zbozi.exemption .registered .member true).isSome"
+    },
+    {
+      "zadani": "B. Zboží podle smlouvy odeslal do Vídně společnosti registrované k dani v Rakousku, že zboží opustilo Česko, ale nijak nedoloží.",
+      "lean": "ano (Dph.Zbozi.exemption .registered .member false).isSome"
+    },
+    {
+      "zadani": "B. Zboží odeslal do Vídně rakouskému podnikateli, který není registrován k dani v žádném státě EU, a přepravu doloží.",
+      "lean": "ano (Dph.Zbozi.exemption .unregistered .member true).isSome"
+    },
+    {
+      "zadani": "B. Zboží odeslal do Vídně na stavbu společnosti se sídlem v Praze, která je českým plátcem a v jiném státě EU registrována není. Přepravu doloží.",
+      "lean": "ano (Dph.Zbozi.exemption .domestic .member true).isSome"
+    },
+    {
+      "zadani": "B. Zboží odeslal do Curychu soukromé osobě s bydlištěm v Curychu a výstup zboží z území Evropské unie prokáže.",
+      "lean": "ano (Dph.Zbozi.exemption .consumer .third true).isSome"
+    },
+    {
+      "zadani": "B. Zboží odeslal do Curychu na objednávku společnosti registrované k dani v Rakousku a výstup zboží z území Evropské unie prokáže.",
+      "lean": "ano (Dph.Zbozi.exemption .registered .third true).isSome"
+    },
+    {
+      "zadani": "B. Zboží odeslal do Curychu společnosti se sídlem v Curychu, výstup zboží z území Evropské unie ale neprokáže.",
+      "lean": "ano (Dph.Zbozi.exemption .third .third false).isSome"
+    }
+  ]
+}

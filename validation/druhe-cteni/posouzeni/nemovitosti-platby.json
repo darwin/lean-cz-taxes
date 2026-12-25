@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "338/1992 par_13a/odst_4",
+      "posouzeni": "Zda přiznání podává společný zástupce za celou nemovitost, říká vstup. Pole podil se pak vynechá (doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Nejnižší daň za podíl",
+      "posouzeni": "Model ji počítá zvlášť za pozemky a zvlášť za stavby a jednotky. Neplatí, když jsou všechny podíly zcela osvobozené (doc/nemovitosti.md).",
+      "cteni": [
+        "07cd24da"
+      ]
+    },
+    {
+      "vec": "Posun splatnosti z jiných důvodů",
+      "posouzeni": "Přiznání po dražbě se zadává jako později zapsaný vklad. Prodloužení lhůty při úmrtí model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "1e5a1472"
+      ]
+    },
+    {
+      "vec": "Hranice 50 Kč",
+      "posouzeni": "Model ji posuzuje u každého finančního úřadu zvlášť, a to až po zvýšení na nejnižší daň za podíl.",
+      "cteni": [
+        "43190998"
+      ]
+    },
+    {
+      "vec": "Pozemek evidovaný zjednodušeně",
+      "posouzeni": "Neověřujeme to (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí, Podíl).",
+      "cteni": [
+        "affb7f91"
+      ]
+    },
+    {
+      "vec": "Přiznání podané zástupcem",
+      "posouzeni": "Uživatel pak pole `zapsano` vynechá (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí).",
+      "cteni": [
+        "613c1492"
+      ]
+    }
+  ]
+}

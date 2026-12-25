@@ -1,0 +1,60 @@
+{
+  "rozdily": [
+    {
+      "pripad": 2,
+      "odpoved": "0",
+      "posouzeni": "Čtenář posunul neděli 31. ledna 2027 na pondělí podle § 33 odst. 4 daňového řádu. Model den neposouvá, protože zákon neukládá lhůtu k úkonu vůči správci daně (doc/otazky.md, otázka 35)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "280/2009 par_33/odst_4",
+      "posouzeni": "Konec lhůty pro zaplacení pojistného model z víkendu neposouvá, zákon to výslovně neřeší (doc/hranice-modelu.md)."
+    },
+    {
+      "ustanoveni": "586/1992 par_38ma/odst_1/pism_c",
+      "posouzeni": "Kratší období pozná pravidlo termKind, které písmeno cituje. Pravidlo paymentLimit počítá jen s koncem následujícího měsíce (doc/hranice-modelu.md)."
+    },
+    {
+      "ustanoveni": "586/1992 par_38ma/odst_2/pism_b",
+      "posouzeni": "Lhůtu přiznání počítá pravidlo filing, které písmeno cituje. Pravidlo paymentLimit s ní nepočítá (doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Pozdější odvedení sraženého pojistného",
+      "posouzeni": "V období platby sníží základ pravidlo adjustment. Přeměny firmy model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "e0dedf68"
+      ]
+    },
+    {
+      "vec": "Reklamní předměty do 500 Kč",
+      "posouzeni": "Za zařazení nákladů odpovídá firma (doc/hranice-modelu.md). Nedaňovou reprezentaci označí důvodem reprezentace (doc/dppo.md).",
+      "cteni": [
+        "4feb8bf1"
+      ]
+    },
+    {
+      "vec": "Náklady hrazené z osvobozeného daru a veřejně prospěšní poplatníci",
+      "posouzeni": "Za zařazení nákladů odpovídá firma. Model předpokládá běžnou českou s.r.o. (doc/hranice-modelu.md).",
+      "cteni": [
+        "1137346c"
+      ]
+    },
+    {
+      "vec": "Úroky ze zápůjčky od věřitele bez účetnictví",
+      "posouzeni": "Uživatel je zadává pod důvodem smluvniPokuta (doc/dppo.md).",
+      "cteni": [
+        "6a3ddb74"
+      ]
+    },
+    {
+      "vec": "Úroky nad limitem podle § 25 odst. 1 písm. w)",
+      "posouzeni": "Model je nepočítá, úpravu zadává firma sama (doc/hranice-modelu.md).",
+      "cteni": [
+        "8dca981d"
+      ]
+    }
+  ]
+}

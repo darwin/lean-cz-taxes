@@ -1,0 +1,79 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dppo.paymentLimit",
+    "CzLaw.Zdp.Dppo.adjustment"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_23/odst_1",
+        "par_23/odst_3/pism_a/bod_2",
+        "par_23/odst_3/pism_a/bod_5",
+        "par_23/odst_3/pism_b/bod_2",
+        "par_23/odst_3/pism_b/bod_3",
+        "par_24/odst_2/pism_f",
+        "par_24/odst_2/pism_zi",
+        "par_25/odst_1/pism_f",
+        "par_25/odst_1/pism_i",
+        "par_25/odst_1/pism_t",
+        "par_38ma/odst_1/pism_c",
+        "par_38ma/odst_2/pism_b"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Česká společnost s ručením omezeným vede účetnictví a její zdaňovací období je kalendářní rok, pokud případ neuvádí něco jiného. O kolik se musí pro základ daně za uvedené období upravit výsledek hospodaření kvůli popsané položce? Zvýšení uveď jako kladné číslo, snížení jako záporné, 0 znamená, že se neupravuje. Každá položka je v účetnictví zaúčtována v roce nebo období, ve kterém vznikla, náklad jako náklad a výnos jako výnos. 31. ledna 2027 je neděle a 1. února 2027 pondělí.",
+  "odpovedi": "částka v celých Kč bez mezer, snížení se znaménkem minus",
+  "pripady": [
+    {
+      "zadani": "Období 2026. Pojistné za prosinec 2026 hrazené zaměstnavatelem 100 000 Kč, zaplacené 29. ledna 2027.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .insurance, amount := 100000, origin := dayOf 2026 12 31, paid := some (dayOf 2027 1 29) })"
+    },
+    {
+      "zadani": "Období 2026. Pojistné za prosinec 2026 hrazené zaměstnavatelem 100 000 Kč, zaplacené 1. února 2027.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .insurance, amount := 100000, origin := dayOf 2026 12 31, paid := some (dayOf 2027 2 1) })"
+    },
+    {
+      "zadani": "Období 2027. Pojistné za prosinec 2026 hrazené zaměstnavatelem 100 000 Kč, zaplacené 10. března 2027. Základ daně za rok 2026 se o ně zvýšil.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2027 1 1, dayOf 2027 12 31⟩ { id := \"a\", reason := .insurance, amount := 100000, origin := dayOf 2026 12 31, paid := some (dayOf 2027 3 10) })"
+    },
+    {
+      "zadani": "Období 2026. Pojistné sražené zaměstnancům z prosincových mezd 60 000 Kč, odvedené 15. února 2027.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .withheld, amount := 60000, origin := dayOf 2026 12 31, paid := some (dayOf 2027 2 15) })"
+    },
+    {
+      "zadani": "Období 1. ledna až 31. března 2026, protože společnost od 1. dubna 2026 přešla na hospodářský rok. Pojistné za březen 2026 hrazené zaměstnavatelem 80 000 Kč, zaplacené 20. května 2026. Daňové přiznání za toto období má společnost podat do 30. června 2026.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 3 31⟩ { id := \"a\", reason := .insurance, amount := 80000, origin := dayOf 2026 3 31, paid := some (dayOf 2026 5 20) })"
+    },
+    {
+      "zadani": "Období 2026. Smluvní pokuta 40 000 Kč dodavateli z roku 2026, zaplacená 5. ledna 2027.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .penalty, amount := 40000, origin := dayOf 2026 12 31, paid := some (dayOf 2027 1 5) })"
+    },
+    {
+      "zadani": "Období 2027. Smluvní pokuta 40 000 Kč dodavateli z roku 2026, zaplacená 5. ledna 2027. Základ daně za rok 2026 se o ni zvýšil.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2027 1 1, dayOf 2027 12 31⟩ { id := \"a\", reason := .penalty, amount := 40000, origin := dayOf 2026 12 31, paid := some (dayOf 2027 1 5) })"
+    },
+    {
+      "zadani": "Období 2026. Pokuta 5 000 Kč uložená úřadem za přestupek, zaplacená v roce 2026.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .fine, amount := 5000, origin := dayOf 2026 12 31, paid := some (dayOf 2026 10 1) })"
+    },
+    {
+      "zadani": "Období 2026. Pohoštění pro obchodní partnery 15 000 Kč.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .hospitality, amount := 15000, origin := dayOf 2026 12 31 })"
+    },
+    {
+      "zadani": "Období 2026. Výnos osvobozený od daně 500 000 Kč.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .exempt, amount := 500000, origin := dayOf 2026 12 31 })"
+    },
+    {
+      "zadani": "Období 2026. Náklad 20 000 Kč vynaložený na výnos osvobozený od daně ve výši 500 000 Kč. Urči úpravu jen za tento náklad.",
+      "lean": "castka (Zdp.Dppo.adjustment ⟨dayOf 2026 1 1, dayOf 2026 12 31⟩ { id := \"a\", reason := .related, amount := 20000, origin := dayOf 2026 12 31 })"
+    }
+  ]
+}

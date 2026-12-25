@@ -1,0 +1,74 @@
+{
+  "pravidla": [
+    "CzLaw.DanovyRad.Deadlines.isWorkingDay"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-2000-245/2026-05-13",
+      "ustanoveni": [
+        "par_1",
+        "par_2",
+        "par_3",
+        "par_4"
+      ]
+    }
+  ],
+  "otazka": "Může být uvedený den posledním dnem lhůty stanovené podle měsíců, aniž by se její konec posunul podle § 33 odst. 4 daňového řádu? Velikonoční neděle připadá v roce 2026 na 5. dubna.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Čtvrtek 2. dubna 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 4 2))"
+    },
+    {
+      "zadani": "Pátek 3. dubna 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 4 3))"
+    },
+    {
+      "zadani": "Pondělí 6. dubna 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 4 6))"
+    },
+    {
+      "zadani": "Úterý 7. dubna 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 4 7))"
+    },
+    {
+      "zadani": "Úterý 5. května 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 5 5))"
+    },
+    {
+      "zadani": "Pátek 8. května 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 5 8))"
+    },
+    {
+      "zadani": "Pondělí 6. července 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 7 6))"
+    },
+    {
+      "zadani": "Středa 11. listopadu 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 11 11))"
+    },
+    {
+      "zadani": "Úterý 17. listopadu 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 11 17))"
+    },
+    {
+      "zadani": "Čtvrtek 24. prosince 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 12 24))"
+    },
+    {
+      "zadani": "Čtvrtek 31. prosince 2026.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2026 12 31))"
+    },
+    {
+      "zadani": "Sobota 2. ledna 2027.",
+      "lean": "ano (DanovyRad.Deadlines.isWorkingDay (dayOf 2027 1 2))"
+    }
+  ]
+}

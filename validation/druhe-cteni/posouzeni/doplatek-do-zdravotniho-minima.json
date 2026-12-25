@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Invalidní důchodce u zaměstnavatele s více než 50 % osob se zdravotním postižením",
+      "posouzeni": "Model ji nepočítá, omezení jsme doplnili do doc/hranice-modelu.md.",
+      "cteni": [
+        "0e7a759d"
+      ]
+    },
+    {
+      "vec": "Důchodový věk bez nároku na důchod",
+      "posouzeni": "Dny s výjimkou podle § 3 odst. 8 zadává uživatel důvodem vyjimka (doc/vstup/prijmy.md) a model je od minima odečte (minimum).",
+      "cteni": [
+        "15853f0a"
+      ]
+    },
+    {
+      "vec": "Jen příjemce odměny pěstouna",
+      "posouzeni": "Dny s výjimkou podle § 3 odst. 8 zadává uživatel důvodem vyjimka (doc/vstup/prijmy.md) a model je od minima odečte (minimum).",
+      "cteni": [
+        "9e339a45"
+      ]
+    },
+    {
+      "vec": "Stát platí pojistné celý měsíc",
+      "posouzeni": "Model to počítá. Dny s důvodem stat od minima odečte, za celý měsíc tedy vyjde nula (minimum).",
+      "cteni": [
+        "44963a3a"
+      ]
+    },
+    {
+      "vec": "Nepeněžní plnění a osvobozené příjmy v základu",
+      "posouzeni": "Do základu vstupuje jen neosvobozená část složky (component). Náhrady výdajů představitelů státní moci mezi složkami mzdy v návodu nejsou (doc/vstup/prijmy.md).",
+      "cteni": [
+        "f0efa1da"
+      ]
+    }
+  ]
+}

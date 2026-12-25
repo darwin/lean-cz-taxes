@@ -1,0 +1,86 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Vypocet.settle",
+    "CzLaw.Dnv.Vypocet.buildingRelief",
+    "CzLaw.Dnv.Vypocet.buildingSheet",
+    "CzLaw.Dnv.Vypocet.unitBusinessRate",
+    "CzLaw.Dnv.Vypocet.unitSheet"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_9/odst_2",
+        "par_9/odst_3",
+        "par_10/odst_1",
+        "par_10/odst_3",
+        "par_10a/odst_1",
+        "par_10a/odst_2",
+        "par_10a/odst_3",
+        "par_11/odst_1",
+        "par_11/odst_4",
+        "par_11a",
+        "par_11d",
+        "par_12/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_146"
+      ]
+    }
+  ],
+  "otazka": "Kolik Kč činí za rok 2026 daň ze staveb a jednotek za výpočtový list, na kterém je jen uvedená nemovitost? Leží v obci do 1 000 obyvatel, pokud případ neuvádí Prahu. Inflační i místní koeficient je 1,0. Budovy mají jediné nadzemní podlaží, poplatník je vlastní sám, nejsou v obchodním majetku a nic není osvobozené, pokud případ neuvádí jinak. Jednotky jsou v budově bytového domu a jejich součástí je podíl na pozemku.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Rodinný dům se zastavěnou plochou 100,2 m2. Nebytový prostor s podlahovou plochou 10 m2, menší část domu, slouží jako kadeřnictví.",
+      "lean": "toString (Dnv.Vypocet.buildingSheet .house (1002/10) 0 1 false (10) (0) {}).tax"
+    },
+    {
+      "zadani": "Garáž pro vlastní potřebu se zastavěnou plochou 100 m2, samostatná budova. Menší část s podlahovou plochou 10 m2 slouží k podnikání jako opravna kol.",
+      "lean": "toString (Dnv.Vypocet.buildingSheet .garage (100) 0 1 false (10) (0) {}).tax"
+    },
+    {
+      "zadani": "Rodinný dům se zastavěnou plochou 100 m2. Podmínky osvobození splňuje 50 m2 z celkové podlahové plochy nadzemní části 200 m2.",
+      "lean": "toString (Dnv.Vypocet.buildingSheet .house (100) 0 1 false (0) (50/200) {}).tax"
+    },
+    {
+      "zadani": "Rodinný dům se zastavěnou plochou 101 m2. Podmínky osvobození splňuje 50 m2 z celkové podlahové plochy nadzemní části 200 m2. Jiný nebytový prostor s podlahovou plochou 10,1 m2 slouží jako kadeřnictví.",
+      "lean": "toString (Dnv.Vypocet.buildingSheet .house (101) 0 1 false (101/10) (50/200) {}).tax"
+    },
+    {
+      "zadani": "Rodinný dům se zastavěnou plochou 101 m2, celý osvobozený.",
+      "lean": "toString (Dnv.Vypocet.buildingSheet .house (101) 0 1 false (0) (1) {}).tax"
+    },
+    {
+      "zadani": "Byt s podlahovou plochou 50 m2.",
+      "lean": "toString (Dnv.Vypocet.unitSheet .otherUnit (50) true 1 (0) (0) {}).tax"
+    },
+    {
+      "zadani": "Byt s podlahovou plochou 50 m2. Nebytový prostor s podlahovou plochou 10 m2, který je jeho částí, slouží jako kancelář k podnikání.",
+      "lean": "toString (Dnv.Vypocet.unitSheet .otherUnit (50) true 1 (10) (0) {}).tax"
+    },
+    {
+      "zadani": "Byt v Praze s podlahovou plochou 50 m2. Nebytový prostor s podlahovou plochou 10 m2, který je jeho částí, slouží jako kancelář k podnikání.",
+      "lean": "toString (Dnv.Vypocet.unitSheet .otherUnit (50) true (Dnv.Vypocet.Town.factor .prague) (10) (0) {}).tax"
+    },
+    {
+      "zadani": "Jednotka s podlahovou plochou 50 m2, která se z převažující části užívá jako obchod. Dalších 10 m2 z těchto 50 m2 slouží jako kancelář k témuž podnikání.",
+      "lean": "toString (Dnv.Vypocet.unitSheet .business (50) true 1 (10) (0) {}).tax"
+    },
+    {
+      "zadani": "Jednotka užívaná jako garáž s podlahovou plochou 50 m2. Nebytový prostor s podlahovou plochou 10 m2, který je její částí, slouží jako opravna kol k podnikání.",
+      "lean": "toString (Dnv.Vypocet.unitSheet .garage (50) true 1 (10) (0) {}).tax"
+    },
+    {
+      "zadani": "Jednotka s podlahovou plochou 50 m2, která se z převažující části užívá k podnikání v zemědělské prvovýrobě. Nebytový prostor s podlahovou plochou 10 m2, který je její částí, slouží jako prodejna oblečení.",
+      "lean": "toString (Dnv.Vypocet.unitSheet .farming (50) true 1 (10) (0) {}).tax"
+    },
+    {
+      "zadani": "Byt s podlahovou plochou 50 m2. Podmínky osvobození splňuje 20 m2 z této plochy.",
+      "lean": "toString (Dnv.Vypocet.unitSheet .otherUnit (50) true 1 (0) (20/50) {}).tax"
+    }
+  ]
+}

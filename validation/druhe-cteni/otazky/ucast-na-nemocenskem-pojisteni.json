@@ -1,0 +1,74 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Mzdy.small",
+    "CzLaw.Zdp.Mzdy.social"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2006-187/2024-01-01",
+      "ustanoveni": [
+        "par_7a"
+      ]
+    },
+    {
+      "soubor": "sb-2006-187/2026-01-01",
+      "ustanoveni": [
+        "par_6",
+        "par_7",
+        "par_7a"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec pracuje v Česku. Rozhodný příjem podle § 6 odst. 2 zákona č. 187/2006 Sb. činí v roce 2026 4 500 Kč, částka podle § 7a odst. 1 téhož zákona v roce 2026 činí 12 000 Kč. Všechny uvedené částky jsou započitatelný příjem. Rok 2024 posuď podle znění účinného od 1. ledna 2024, rok 2026 podle znění účinného od 1. ledna 2026. Je zaměstnanec v uvedeném měsíci účasten nemocenského pojištění z uvedeného zaměstnání?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Březen 2026, dohoda o pracovní činnosti se sjednanou odměnou 4 500 Kč měsíčně. Dohoda celý měsíc trvala, zaměstnanec ale nepracoval a zaměstnavatel mu nezúčtoval nic.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpc, agreed := some 4500, signed := false, claim := false, items := [⟨.reward, 0, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026, dohoda o pracovní činnosti se sjednanou odměnou 4 499 Kč měsíčně, zúčtováno 4 499 Kč. Jiné zaměstnání nemá.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpc, agreed := some 4499, signed := false, claim := false, items := [⟨.reward, 4499, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026, dohoda o pracovní činnosti se sjednanou odměnou 4 499 Kč měsíčně, zúčtováno 4 500 Kč. Jiné zaměstnání nemá.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpc, agreed := some 4499, signed := false, claim := false, items := [⟨.reward, 4500, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026, pracovní poměr s hodinovou mzdou, měsíční částka příjmu nebyla sjednána. Zúčtováno 4 499 Kč. Jiné zaměstnání nemá.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := none, signed := false, claim := false, items := [⟨.salary, 4499, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026. U téhož zaměstnavatele má dohodu o pracovní činnosti bez sjednané částky, zúčtováno 2 500 Kč, a pracovní poměr se sjednanou mzdou 2 000 Kč, zúčtováno 2 000 Kč. Otázka se týká dohody o pracovní činnosti.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpc, agreed := none, signed := false, claim := false, items := [⟨.reward, 2500, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 2000, signed := false, claim := false, items := [⟨.salary, 2000, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026. U téhož zaměstnavatele má dohodu o pracovní činnosti bez sjednané částky, zúčtováno 2 500 Kč, a dohodu o provedení práce, zúčtováno 11 000 Kč. Otázka se týká dohody o pracovní činnosti.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpc, agreed := none, signed := false, claim := false, items := [⟨.reward, 2500, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 3, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 11000, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026, dohoda o pracovní činnosti bez sjednané částky, zúčtováno 4 000 Kč. Dohoda skončila 31. března. V květnu 2026 zaměstnavatel zúčtoval ještě odměnu 500 Kč z téže dohody.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpc, agreed := none, signed := false, claim := false, items := [⟨.reward, 4000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 5, days := [], kind := .dpc, agreed := none, signed := false, claim := false, items := [⟨.reward, 500, 0⟩], ended := some 3 } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026, dohoda o pracovní činnosti bez sjednané částky, zúčtováno 4 000 Kč. Dohoda trvá celý rok. V květnu 2026 zaměstnavatel zúčtoval odměnu 500 Kč za práci v březnu.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpc, agreed := none, signed := false, claim := false, items := [⟨.reward, 4000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 5, days := List.range' 1 31, kind := .dpc, agreed := none, signed := false, claim := false, items := [⟨.reward, 500, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026, jediná dohoda o provedení práce, zúčtováno 11 999 Kč.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 11999, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2026, dvě dohody o provedení práce u téhož zaměstnavatele, zúčtováno 7 000 Kč a 5 000 Kč. Otázka se týká první z nich.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 7000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 3, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 5000, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2026 all))"
+    },
+    {
+      "zadani": "Březen 2024, jediná dohoda o provedení práce, zúčtováno 10 000 Kč.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2024 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 10000, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2024 all))"
+    },
+    {
+      "zadani": "Březen 2024, dvě dohody o provedení práce u téhož zaměstnavatele, zúčtováno 5 000 Kč a 5 000 Kč. Otázka se týká první z nich.",
+      "lean": "let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2024 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 5000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 3, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 5000, 0⟩] } : Zdp.Mzdy.Job)]; ano ((all.find? (·.contract == 1)).any (Zdp.Mzdy.social Zdp.Dpfo.p2024 all))"
+    }
+  ]
+}

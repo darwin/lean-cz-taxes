@@ -1,0 +1,40 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_36/odst_2/pism_m",
+      "posouzeni": "Sazba tyto případy neovlivní. O srážce rozhoduje § 6 odst. 4, který výpočet cituje. Sazbu cituje separateWageTax (model/CzLaw/Zdp/Dpfo/Quotes.lean)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Zvláštní hranice pro DPP",
+      "posouzeni": "Model ji počítá (AgreementMonth.finalWithholding).",
+      "cteni": [
+        "48ad19c0"
+      ]
+    },
+    {
+      "vec": "Více příjmů u téhož plátce",
+      "posouzeni": "Mzdy mimo DPP model u plátce za měsíc sčítá (groups). DPP posuzuje odděleně (doc/vstup/prijmy.md).",
+      "cteni": [
+        "4d27cdea"
+      ]
+    },
+    {
+      "vec": "Zahrnutí srážky do přiznání",
+      "posouzeni": "Model pokrývá jen českého rezidenta (doc/hranice-modelu.md). Volba platí pro všechny příjmy podle § 6 odst. 4 (doc/vstup/prijmy.md). Lednovou výplatu za minulý rok zařadí uživatel (doc/hranice-modelu.md).",
+      "cteni": [
+        "054086cf",
+        "7c9dd98e"
+      ]
+    },
+    {
+      "vec": "Osvobozené příjmy a zaokrouhlení základu",
+      "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Zaokrouhlení do 100 Kč i nad 100 Kč počítá grossAdvance.",
+      "cteni": [
+        "a8964bac"
+      ]
+    }
+  ]
+}

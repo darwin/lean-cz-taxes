@@ -1,0 +1,89 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.AgreementMonth.slip",
+    "CzLaw.Zdp.Dpfo.AgreementMonth.slipWithWage",
+    "CzLaw.Zdp.Dpfo.agreementWages",
+    "CzLaw.Zdp.Dpfo.separateWage",
+    "CzLaw.Zdp.Dpfo.separateWageTax",
+    "CzLaw.Zdp.Mzdy.monthlyAdvances",
+    "CzLaw.Zdp.Mzdy.monthlyWithholding"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_5/odst_5",
+        "par_6/odst_4",
+        "par_36/odst_2/pism_m",
+        "par_36/odst_3",
+        "par_36/odst_6",
+        "par_38d/odst_3",
+        "par_38h/odst_1",
+        "par_38h/odst_2",
+        "par_38h/odst_3",
+        "par_38h/odst_4",
+        "par_38h/odst_5",
+        "par_38h/odst_10"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_6/odst_4",
+        "par_6/odst_18",
+        "par_38h/odst_1",
+        "par_38h/odst_5",
+        "par_38h/odst_10",
+        "par_38ha/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec, daňový rezident České republiky, má u jednoho zaměstnavatele uvedené příjmy, všechny zdanitelné a zúčtované za jeden měsíc. Rok 2026 se posuzuje podle znění účinného od 1. srpna 2026, rok 2027 podle znění účinného od 1. ledna 2027; ustanovení, která jsou uvedena jen ve starším znění, platí v roce 2027 beze změny, kromě § 5 odst. 5, § 36 odst. 2 písm. m), § 36 odst. 6 a § 38h odst. 10. Částka rozhodná pro účast na nemocenském pojištění u dohod o provedení práce je 12 000 Kč v roce 2026 a 12 500 Kč v roce 2027, u ostatních zaměstnání 4 500 Kč v roce 2026 a 5 000 Kč v roce 2027. Průměrná mzda je 48 967 Kč v roce 2026 a 51 663 Kč v roce 2027. Zvláštní sazba daně podle § 36 odst. 2 je 15 %. Měsíční sleva na dani podle § 35ba je 2 570 Kč a uplatní ji jen zaměstnanec, který učinil prohlášení k dani podle § 38k odst. 4; děti nemá. V případech A urči zálohu po slevě, kterou zaměstnavatel srazí ze základu pro výpočet zálohy podle § 38h odst. 1, bez daně nebo zálohy ze samostatného základu podle § 6 odst. 4. V případech B urči požadovaný úhrn za všechny zaměstnance zaměstnavatele. V případech C urči úhrn odměn, které vstoupí do dílčího základu daně podle § 6 v daňovém přiznání za rok 2026.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, bez prohlášení k dani. Mzda z pracovního poměru 20 000 Kč a odměna z dohody o provedení práce 11 999 Kč.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [11999], signed := false } : Zdp.Dpfo.AgreementMonth).slipWithWage 20000 {} Zdp.Dpfo.p2026).advance"
+    },
+    {
+      "zadani": "A. Rok 2026, bez prohlášení k dani. Mzda z pracovního poměru 20 000 Kč a odměna z dohody o provedení práce 12 000 Kč.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [12000], signed := false } : Zdp.Dpfo.AgreementMonth).slipWithWage 20000 {} Zdp.Dpfo.p2026).advance"
+    },
+    {
+      "zadani": "A. Rok 2026, s prohlášením k dani. Mzda z pracovního poměru 20 000 Kč a odměna z dohody o provedení práce 5 000 Kč.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [5000], signed := true } : Zdp.Dpfo.AgreementMonth).slipWithWage 20000 {} Zdp.Dpfo.p2026).advance"
+    },
+    {
+      "zadani": "A. Rok 2026, bez prohlášení k dani. Jen odměna z dohody o provedení práce 12 050 Kč.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [12050], signed := false } : Zdp.Dpfo.AgreementMonth).slip Zdp.Dpfo.p2026).advance"
+    },
+    {
+      "zadani": "A. Rok 2026, s prohlášením k dani. Jen dvě dohody o provedení práce s odměnami 8 000 Kč a 9 150 Kč.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [8000, 9150], signed := true } : Zdp.Dpfo.AgreementMonth).slip Zdp.Dpfo.p2026).advance"
+    },
+    {
+      "zadani": "A. Rok 2027, bez prohlášení k dani. Mzda z pracovního poměru 20 050 Kč a odměna z dohody o provedení práce 12 499 Kč.",
+      "lean": "toString (({ payer := 1, month := 3, earnings := [12499], signed := false } : Zdp.Dpfo.AgreementMonth).slipWithWage 20050 {} Zdp.Dpfo.p2027).advance"
+    },
+    {
+      "zadani": "B. Rok 2026. Zaměstnanec bez prohlášení k dani má mzdu z dohody o pracovní činnosti 4 000 Kč a odměnu z dohody o provedení práce 11 000 Kč. Jiné zaměstnance zaměstnavatel nemá. Kolik celkem srazí jako daň zvláštní sazbou?",
+      "lean": "toString (Zdp.Mzdy.monthlyWithholding Zdp.Dpfo.p2026 [{ advance := 0, separate := ({ payer := 1, month := 3, earnings := [11000], signed := false } : Zdp.Dpfo.AgreementMonth).withheld Zdp.Dpfo.p2026 + if Zdp.Dpfo.separateWage Zdp.Dpfo.p2026 4000 false then Zdp.Dpfo.separateWageTax Zdp.Dpfo.p2026 4000 else 0 }])"
+    },
+    {
+      "zadani": "B. Rok 2026. Jednomu zaměstnanci zaměstnavatel srazil zálohu po slevě 3 000 Kč, druhému z příjmu podle § 6 odst. 4 částku 1 500 Kč. Jaký úhrn záloh odvede za tento měsíc podle § 38h?",
+      "lean": "toString (Zdp.Mzdy.monthlyAdvances Zdp.Dpfo.p2026 [{ advance := 3000 }, { advance := 0, separate := 1500 }])"
+    },
+    {
+      "zadani": "B. Rok 2027. Jednomu zaměstnanci zaměstnavatel srazil zálohu po slevě 3 000 Kč, druhému z příjmu podle § 6 odst. 4 částku 1 500 Kč. Jaký úhrn záloh uvede v hlášení k záloze za tento měsíc?",
+      "lean": "toString (Zdp.Mzdy.monthlyAdvances Zdp.Dpfo.p2027 [{ advance := 3000 }, { advance := 0, separate := 1500 }])"
+    },
+    {
+      "zadani": "C. Odměny z dohod o provedení práce u tří různých zaměstnavatelů: v březnu 11 999 Kč bez prohlášení k dani u prvního, v březnu 12 000 Kč bez prohlášení k dani u druhého a v dubnu 5 000 Kč s prohlášením k dani u třetího. Postup podle § 36 odst. 6 zaměstnanec nevyužije.",
+      "lean": "toString (Zdp.Dpfo.agreementWages [({ payer := 1, month := 3, earnings := [11999], signed := false } : Zdp.Dpfo.AgreementMonth), ({ payer := 2, month := 3, earnings := [12000], signed := false } : Zdp.Dpfo.AgreementMonth), ({ payer := 3, month := 4, earnings := [5000], signed := true } : Zdp.Dpfo.AgreementMonth)] false Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "C. Odměny z dohod o provedení práce u tří různých zaměstnavatelů: v březnu 11 999 Kč bez prohlášení k dani u prvního, v březnu 12 000 Kč bez prohlášení k dani u druhého a v dubnu 5 000 Kč s prohlášením k dani u třetího. Zaměstnanec využije postup podle § 36 odst. 6.",
+      "lean": "toString (Zdp.Dpfo.agreementWages [({ payer := 1, month := 3, earnings := [11999], signed := false } : Zdp.Dpfo.AgreementMonth), ({ payer := 2, month := 3, earnings := [12000], signed := false } : Zdp.Dpfo.AgreementMonth), ({ payer := 3, month := 4, earnings := [5000], signed := true } : Zdp.Dpfo.AgreementMonth)] true Zdp.Dpfo.p2026)"
+    }
+  ]
+}

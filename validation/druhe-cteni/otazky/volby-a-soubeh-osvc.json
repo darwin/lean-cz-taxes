@@ -1,0 +1,84 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.Result.withChoices",
+    "CzLaw.SocialniPojistne.Osvc.Result.withEmploymentBase",
+    "CzLaw.SocialniPojistne.Osvc.retirementBase"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-11-01",
+      "ustanoveni": [
+        "par_5b/odst_1",
+        "par_5b/odst_2/pism_a",
+        "par_5b/odst_2/pism_b",
+        "par_5d",
+        "par_14/odst_1",
+        "par_14/odst_5",
+        "par_14/odst_13",
+        "par_14bb/odst_1",
+        "par_15a/odst_5",
+        "par_15a/odst_6"
+      ]
+    },
+    {
+      "soubor": "sb-1995-155/2026-11-01",
+      "ustanoveni": [
+        "par_10/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-2026-90/2026-07-01",
+      "ustanoveni": [
+        "cl_2/bod_5"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná (OSVČ) v roce 2026, pojistné na důchodové pojištění. Není v paušálním režimu a samostatnou činnost vykonávala i v letech 2000 až 2025. Pokud případ neuvádí něco jiného, trvala činnost celý rok 2026. V případech A urči roční vyměřovací základ OSVČ. V případech B rozhodni, zda si OSVČ smí uvedenou částku určit jako svůj roční vyměřovací základ. V případech C urči, z jaké částky vyměřovacího základu náleží sleva na pojistném. Průměrná mzda v roce 2026 je 48 967 Kč, zákon č. 90/2026 Sb. nabyl účinnosti 1. 7. 2026.",
+  "odpovedi": "u případů A a C částka v celých Kč bez mezer; u případů B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Vedlejší činnost, daňový základ 80 000 Kč. Příjem k účasti na pojištění nestačil, OSVČ se k ní na rok 2026 včas přihlásila. Vyšší vyměřovací základ si neurčila.",
+      "lean": "castka ((((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .secondary 12 { selfEmployed := { trade := 80000, mode := .actual } }).withChoices Zdp.Dpfo.p2026 ⟨true, none⟩).map (·.premiumBase)).getD (-1))"
+    },
+    {
+      "zadani": "A. Hlavní činnost, daňový základ 600 000 Kč. OSVČ si určila vyměřovací základ 400 000 Kč.",
+      "lean": "castka ((((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .main 12 { selfEmployed := { trade := 600000, mode := .actual } }).withChoices Zdp.Dpfo.p2026 ⟨false, some 400000⟩).map (·.premiumBase)).getD (-1))"
+    },
+    {
+      "zadani": "B. Hlavní činnost, daňový základ 600 000 Kč. Částka 329 999 Kč.",
+      "lean": "ano ((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .main 12 { selfEmployed := { trade := 600000, mode := .actual } }).withChoices Zdp.Dpfo.p2026 ⟨false, some 329999⟩).isSome"
+    },
+    {
+      "zadani": "B. Hlavní činnost, daňový základ 600 000 Kč. Částka 330 000 Kč.",
+      "lean": "ano ((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .main 12 { selfEmployed := { trade := 600000, mode := .actual } }).withChoices Zdp.Dpfo.p2026 ⟨false, some 330000⟩).isSome"
+    },
+    {
+      "zadani": "B. Hlavní činnost, daňový základ 200 000 Kč. Částka 150 000 Kč.",
+      "lean": "ano ((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .main 12 { selfEmployed := { trade := 200000, mode := .actual } }).withChoices Zdp.Dpfo.p2026 ⟨false, some 150000⟩).isSome"
+    },
+    {
+      "zadani": "A. Hlavní činnost, daňový základ 2 000 000 Kč, vyšší základ si OSVČ neurčila. Současně byla část roku zaměstnaná, úhrn vyměřovacích základů zaměstnance je 1 250 416 Kč.",
+      "lean": "castka ((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .main 12 { selfEmployed := { trade := 2000000, mode := .actual } }).withEmploymentBase Zdp.Dpfo.p2026 1250416).premiumBase"
+    },
+    {
+      "zadani": "A. Hlavní činnost, daňový základ 2 000 000 Kč, vyšší základ si OSVČ neurčila. Současně byla část roku zaměstnaná, úhrn vyměřovacích základů zaměstnance je 1 500 000 Kč.",
+      "lean": "castka ((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .main 12 { selfEmployed := { trade := 2000000, mode := .actual } }).withEmploymentBase Zdp.Dpfo.p2026 1500000).premiumBase"
+    },
+    {
+      "zadani": "A. Hlavní činnost, daňový základ 2 000 000 Kč, vyšší základ si OSVČ neurčila. Současně byla část roku zaměstnaná, úhrn vyměřovacích základů zaměstnance je 2 400 000 Kč.",
+      "lean": "castka ((SocialniPojistne.Osvc.compute Zdp.Dpfo.p2026 .main 12 { selfEmployed := { trade := 2000000, mode := .actual } }).withEmploymentBase Zdp.Dpfo.p2026 2400000).premiumBase"
+    },
+    {
+      "zadani": "C. Vyměřovací základ za rok je 198 000 Kč. Starobní důchod v plné výši OSVČ pobírá od 1. dubna 2026, rozhodnutí o jeho přiznání dostala v březnu 2026.",
+      "lean": "castka (SocialniPojistne.Osvc.retirementBase 198000 12 9)"
+    },
+    {
+      "zadani": "C. Vyměřovací základ za rok je 198 000 Kč. Starobní důchod v plné výši OSVČ pobírá od 15. dubna 2026, rozhodnutí o jeho přiznání dostala v březnu 2026.",
+      "lean": "castka (SocialniPojistne.Osvc.retirementBase 198000 12 8)"
+    },
+    {
+      "zadani": "C. Vyměřovací základ za rok je 198 000 Kč. Starobní důchod v plné výši OSVČ pobírá od roku 2020. Činnost v roce 2026 vykonávala jen od 1. května do 31. prosince.",
+      "lean": "castka (SocialniPojistne.Osvc.retirementBase 198000 8 8)"
+    }
+  ]
+}

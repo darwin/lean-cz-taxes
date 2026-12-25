@@ -1,0 +1,77 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Kraceni.coefficient",
+    "CzLaw.Dph.Kraceni.lifted",
+    "CzLaw.Dph.Kraceni.credits",
+    "CzLaw.Dph.Kraceni.exempts",
+    "CzLaw.Dph.Kraceni.exemptPostings"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_51/odst_2",
+        "par_63/odst_2",
+        "par_72/odst_1",
+        "par_76/odst_1",
+        "par_76/odst_2",
+        "par_76/odst_3",
+        "par_76/odst_4",
+        "par_76/odst_5",
+        "par_76/odst_7"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH se sídlem v Česku má za rok 2026 jen uvedená plnění. Částky jsou bez daně. V případech A urči vypořádací koeficient pro rok 2026, tedy hodnotu, kterou se odpočet nakonec krátí. V případech B urči, jakou hodnotu plnění má plátce přiznat za uvedený měsíc; pokud žádnou, odpověz 0. Plátce podává přiznání každý měsíc. Kde není uvedeno jinak, jde o obvyklou hlavní činnost plátce.",
+  "odpovedi": "v případech A celé číslo v procentech bez znaku %, v případech B celé číslo v Kč",
+  "pripady": [
+    {
+      "zadani": "A. Zdanitelná plnění 940 000 Kč, nájem bytů osvobozený bez nároku na odpočet 60 000 Kč.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .domestic (940000) false, r .exempt (60000) false])"
+    },
+    {
+      "zadani": "A. Zdanitelná plnění 940 001 Kč, nájem bytů osvobozený bez nároku na odpočet 59 999 Kč.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .domestic (940001) false, r .exempt (59999) false])"
+    },
+    {
+      "zadani": "A. Zdanitelná plnění 100 000 Kč, nájem bytů osvobozený bez nároku na odpočet 200 000 Kč.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .domestic (100000) false, r .exempt (200000) false])"
+    },
+    {
+      "zadani": "A. Zdanitelná plnění 300 000 Kč, poradenství pro německou firmu s místem plnění v Německu, které by v Česku bylo zdanitelné, 300 000 Kč, nájem bytů osvobozený bez nároku na odpočet 400 000 Kč.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .domestic (300000) false, r .reported (300000) false, r .exempt (400000) false])"
+    },
+    {
+      "zadani": "A. Zdanitelná plnění 500 000 Kč, nájem bytů osvobozený bez nároku na odpočet 500 000 Kč a zdaněný prodej dodávky, která byla dlouhodobým majetkem používaným v podnikání, 400 000 Kč. S vozidly plátce běžně neobchoduje.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .domestic (500000) false, r .exempt (500000) false, r .domestic (400000) true])"
+    },
+    {
+      "zadani": "A. Zdanitelná plnění 300 000 Kč, nájem bytů osvobozený bez nároku na odpočet 700 000 Kč a úrok 200 000 Kč z jediné zápůjčky. Úrok je osvobozený bez nároku na odpočet a zápůjčka byla příležitostnou doplňkovou činností.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .domestic (300000) false, r .exempt (700000) false, r .exempt (200000) true])"
+    },
+    {
+      "zadani": "A. Nájem bytů osvobozený bez nároku na odpočet 200 000 Kč. Zdanitelná plnění se v roce skládají jen z opravného dokladu, který základ daně z loňska snižuje, v součtu −50 000 Kč.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .exempt (200000) false, r .domestic (-50000) false])"
+    },
+    {
+      "zadani": "A. Zdanitelná plnění 300 000 Kč, vrácené nájemné bytů z loňska osvobozené bez nároku na odpočet v součtu −20 000 Kč.",
+      "lean": "let r (s : Dph.Tuzemsko.Scope) (b : Rat) (u : Bool) : Dph.Tuzemsko.Record := { date := dayOf 2026 3 5, rate := 0, amount := ⟨b, 0⟩, source := \"\", id := \"\", scope := s, uncounted := u }; toString (Dph.Kraceni.yearly [r .domestic (300000) false, r .exempt (-20000) false])"
+    },
+    {
+      "zadani": "B. Březen 2026. Dne 5. března 2026 plátce přijal zálohu 40 000 Kč na školení osvobozené bez nároku na odpočet za 100 000 Kč, které se uskutečnilo 20. května 2026. Při platbě bylo plnění známo dostatečně určitě.",
+      "lean": "castka (((Dph.Kraceni.exemptPostings (some (dayOf 2024 1 1)) false (dayOf 2026 5 20) 100000 [⟨dayOf 2026 3 5, 40000, true, 0, none⟩]).filter (·.date.month.val == 3)).map (·.amount.base)).sum"
+    },
+    {
+      "zadani": "B. Květen 2026. Dne 5. března 2026 plátce přijal zálohu 40 000 Kč na školení osvobozené bez nároku na odpočet za 100 000 Kč, které se uskutečnilo 20. května 2026. Při platbě bylo plnění známo dostatečně určitě.",
+      "lean": "castka (((Dph.Kraceni.exemptPostings (some (dayOf 2024 1 1)) false (dayOf 2026 5 20) 100000 [⟨dayOf 2026 3 5, 40000, true, 0, none⟩]).filter (·.date.month.val == 5)).map (·.amount.base)).sum"
+    },
+    {
+      "zadani": "B. Březen 2026. Dne 5. března 2026 plátce přijal zálohu 40 000 Kč na blíže neurčené školení. Dne 20. května 2026 uskutečnil za 100 000 Kč školení osvobozené bez nároku na odpočet a zálohu na ně použil.",
+      "lean": "castka (((Dph.Kraceni.exemptPostings (some (dayOf 2024 1 1)) false (dayOf 2026 5 20) 100000 [⟨dayOf 2026 3 5, 40000, false, 0, none⟩]).filter (·.date.month.val == 3)).map (·.amount.base)).sum"
+    },
+    {
+      "zadani": "B. Březen 2026. Dne 5. března 2026 plátce přijal zálohu 40 000 Kč na dodání knih osvobozené s nárokem na odpočet za 100 000 Kč, které se uskutečnilo 20. května 2026. Při platbě bylo plnění známo dostatečně určitě.",
+      "lean": "castka (((Dph.Kraceni.exemptPostings (some (dayOf 2024 1 1)) true (dayOf 2026 5 20) 100000 [⟨dayOf 2026 3 5, 40000, true, 0, none⟩]).filter (·.date.month.val == 3)).map (·.amount.base)).sum"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.status",
+    "CzLaw.Dph.Tuzemsko.application",
+    "CzLaw.Dph.Registrace.crossings"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_4a",
+        "par_6",
+        "par_94/odst_1",
+        "par_94/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_6"
+      ]
+    },
+    {
+      "soubor": "sb-2024-461/2025-01-01",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_4"
+      ]
+    }
+  ],
+  "otazka": "Osoba povinná k dani se sídlem v tuzemsku nebyla dosud plátcem. Pronajímá v tuzemsku byty. Nájem je osvobozený bez nároku na odpočet podle § 56a, je její obvyklou činností a nárok na odpočet by u něj neměla ani jako plátce. Poradenská služba je zdanitelná, má místo plnění v tuzemsku a plátce by u ní nárok na odpočet měl. Částky jsou úplaty bez daně, jiná plnění osoba v roce 2024 ani později neuskutečnila. O dobrovolnou registraci nežádala a sdělení, že se chce stát plátcem dříve, neučinila, pokud to není uvedeno. V případech A urči den, od kterého je plátcem. V případě B urči poslední den lhůty pro podání přihlášky k registraci. Svátky v roce 2026 jsou mimo jiné 5. a 6. července.",
+  "odpovedi": "datum RRRR-MM-DD; v případech A slovo nestane, pokud plátcovství z uvedených plnění nevznikne",
+  "pripady": [
+    {
+      "zadani": "A. Nájemné roku 2026 přesáhlo 2 000 000 Kč 10. dubna 2026 a za celý rok činilo 2 400 000 Kč.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 4 10, 2000001, .exemptIncluded, false⟩, ⟨dayOf 2026 12 10, 399999, .exemptIncluded, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Nájemné roku 2026 přesáhlo 2 000 000 Kč 10. dubna 2026 a za celý rok činilo 2 400 000 Kč. Dne 5. června 2026 poskytla poradenskou službu za 10 000 Kč.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 4 10, 2000001, .exemptIncluded, false⟩, ⟨dayOf 2026 6 5, 10000, .taxable, false⟩, ⟨dayOf 2026 12 10, 399999, .exemptIncluded, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Nájemné roku 2026 přesáhlo 2 000 000 Kč 10. dubna 2026 a za celý rok činilo 2 400 000 Kč. Dne 5. června 2026 poskytla poradenskou službu za 10 000 Kč. V přihlášce k registraci podané 10. června 2026 sdělila, že se chce stát plátcem nejdřívějším možným dnem.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 4 10, 2000001, .exemptIncluded, false⟩, ⟨dayOf 2026 6 5, 10000, .taxable, false⟩, ⟨dayOf 2026 12 10, 399999, .exemptIncluded, false⟩] none none (some (dayOf 2026 6 10)) false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Dne 5. února 2026 poskytla poradenskou službu za 10 000 Kč. Nájemné roku 2026 přesáhlo 2 536 500 Kč 10. dubna 2026.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 2 5, 10000, .taxable, false⟩, ⟨dayOf 2026 4 10, 2536501, .exemptIncluded, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Nájemné roku 2026 přesáhlo 2 536 500 Kč 10. dubna 2026. Dne 5. června 2026 poskytla poradenskou službu za 10 000 Kč.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 4 10, 2536501, .exemptIncluded, false⟩, ⟨dayOf 2026 6 5, 10000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Nájemné za rok 2025 činilo 2 000 001 Kč, za leden 2026 činilo 100 000 Kč. Dne 5. února 2026 poskytla poradenskou službu za 10 000 Kč. Další plnění v roce 2026 neměla.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 1 10, 100000, .exemptIncluded, false⟩, ⟨dayOf 2026 2 5, 10000, .taxable, false⟩] none none none (Dph.Tuzemsko.status 2025 [⟨dayOf 2025 10 10, 2000001, .exemptIncluded, false⟩] none none none false).exempt).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Nájemné za rok 2025 činilo 2 000 000 Kč, za leden 2026 činilo 100 000 Kč. Dne 5. února 2026 poskytla poradenskou službu za 10 000 Kč. Další plnění v roce 2026 neměla.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 1 10, 100000, .exemptIncluded, false⟩, ⟨dayOf 2026 2 5, 10000, .taxable, false⟩] none none none (Dph.Tuzemsko.status 2025 [⟨dayOf 2025 10 10, 2000000, .exemptIncluded, false⟩] none none none false).exempt).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Nájemné za rok 2024 činilo 2 400 000 Kč, za leden 2025 činilo 100 000 Kč. Dne 5. února 2025 poskytla poradenskou službu za 10 000 Kč. Další plnění v roce 2025 neměla.",
+      "lean": "((Dph.Tuzemsko.status 2025 [⟨dayOf 2024 10 10, 2400000, .exemptIncluded, false⟩, ⟨dayOf 2025 1 10, 100000, .exemptIncluded, false⟩, ⟨dayOf 2025 2 5, 10000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Nájemné roku 2026 přesáhlo 2 000 000 Kč 10. dubna 2026 a za celý rok činilo 2 400 000 Kč. Dne 5. června 2026 jednorázově prodala vlastní automobil za 300 000 Kč. Automobil byl dlouhodobým majetkem, prodej je zdanitelný, není součástí její obvyklé činnosti a plátce by u něj nárok na odpočet měl. Poradenskou službu neposkytla.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 4 10, 2000001, .exemptIncluded, false⟩, ⟨dayOf 2026 12 10, 399999, .exemptIncluded, false⟩] none none none false (outside := [(dayOf 2026 6 5)])).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "B. Nájemné roku 2026 přesáhlo 2 000 000 Kč 10. dubna 2026. První poradenskou službu poskytla 24. června 2026.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 4 10, 2000001, .exemptIncluded, false⟩, ⟨dayOf 2026 6 24, 10000, .taxable, false⟩] none none none false).first.map (den ∘ Dph.Tuzemsko.application)).getD \"není\""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Výjimky pro vozidla M1",
+      "posouzeni": "Výjimky M1 model neřeší (doc/hranice-modelu.md).",
+      "cteni": [
+        "c29b5f47"
+      ]
+    },
+    {
+      "vec": "Podmínky mimořádných odpisů",
+      "posouzeni": "Prvního odpisovatele a bezemisní vozidlo potvrzuje uživatel v polích prvniOdpisovatel a bezemisni (doc/dppo.md). Přerušení u mimořádných odpisů vstup odmítne. Výpočet končí rokem 2027, tedy před koncem roku 2028.",
+      "cteni": [
+        "b707c146"
+      ]
+    },
+    {
+      "vec": "Další zhodnocení téhož vozidla",
+      "posouzeni": "Nový poměr po dalším zhodnocení model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "58fd6097"
+      ]
+    },
+    {
+      "vec": "Nižší sazby podle rozhodnutí",
+      "posouzeni": "Nepočítáme je (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
+      "cteni": [
+        "c64611f8"
+      ]
+    },
+    {
+      "vec": "Majetek podle doby použitelnosti",
+      "posouzeni": "Majetek podle § 30 odst. 4 a 5 nepočítáme (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
+      "cteni": [
+        "f0ef08dc"
+      ]
+    }
+  ]
+}

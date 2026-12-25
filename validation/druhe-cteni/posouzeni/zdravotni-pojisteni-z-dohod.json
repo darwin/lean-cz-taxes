@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "187/2006 par_6/odst_1/pism_b",
+      "posouzeni": "Sjednaná částka pro zdravotní pojištění nerozhoduje, porovnává se skutečný příjem (health). Výši rozhodného příjmu určuje odst. 2, který cituje wageThreshold."
+    },
+    {
+      "ustanoveni": "187/2006 par_7/odst_2",
+      "posouzeni": "Zaměstnání malého rozsahu upravuje jen nemocenské pojištění a cituje ho pravidlo social. O zdravotním rozhoduje § 5 písm. a) bod 6 zákona č. 48/1997 Sb., který výpočet cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Práce jen s osvobozenými příjmy",
+      "posouzeni": "Takový poměr uživatel do `prace` nezadá (doc/hranice-modelu.md, oddíl Zdravotní pojistné OBZP).",
+      "cteni": [
+        "67cb2493"
+      ]
+    },
+    {
+      "vec": "Osoba bez zdanitelných příjmů",
+      "posouzeni": "Měsíce bez jiného pojištění počítá pravidlo liable, zapíná ho objekt obzp (doc/vstup/pojistne.md).",
+      "cteni": [
+        "fb67fc6a"
+      ]
+    },
+    {
+      "vec": "Práce trvale v cizině",
+      "posouzeni": "Rozpis vztahů počítá jednoho tuzemského zaměstnance (doc/hranice-modelu.md). Práci trvale v cizině ani zahraničního zaměstnavatele nepokrývá.",
+      "cteni": [
+        "168a9faf"
+      ]
+    },
+    {
+      "vec": "Příjmy po skončení zaměstnání",
+      "posouzeni": "Model to počítá. Do základu vstupují stejně jako ostatní příjmy (component).",
+      "cteni": [
+        "86a61d9e"
+      ]
+    },
+    {
+      "vec": "Odměna za praktický výcvik",
+      "posouzeni": "Takový příjem uživatel do vstupu prace nezadává (doc/hranice-modelu.md).",
+      "cteni": [
+        "885c7fed"
+      ]
+    }
+  ]
+}

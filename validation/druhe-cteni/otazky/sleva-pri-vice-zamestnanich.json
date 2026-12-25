@@ -1,0 +1,65 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Zamestnanec.DiscountClaim.covers",
+    "CzLaw.Zdp.Mzdy.Group.positions",
+    "CzLaw.Zdp.Mzdy.firstEmployer",
+    "CzLaw.Zdp.Mzdy.employerRelief"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_7a",
+        "par_7b",
+        "par_7c",
+        "par_15a/odst_1",
+        "par_15a/odst_2",
+        "par_15a/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnavatel uplatňuje včas slevu na pojistném za červen 2026 (30 dnů) za zaměstnance, kterému je 56 let, není-li uvedeno jinak. Pracovní poměr trvá celý měsíc, zakládá účast na pojištění a stanovená týdenní pracovní doba je 40 hodin. Průměrná mzda činí 48 967 Kč. Záměr oznámil v květnu 2026. Zaměstnavatel není na chráněném trhu práce a nečerpá příspěvek v době částečné práce. Hodiny jsou odpracované. Kolik Kč činí sleva zaměstnavatele za tohoto zaměstnance?",
+  "odpovedi": "celé Kč bez mezer, 0 znamená, že sleva nenáleží",
+  "pripady": [
+    {
+      "zadani": "Dva pracovní poměry u téhož zaměstnavatele. První: sjednáno 20 hodin týdně, vyměřovací základ 20 000 Kč, odpracováno 80 hodin. Druhý: 10 hodin týdně, 8 000 Kč, 40 hodin. Zaměstnavatel uplatňuje slevu z prvního.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 20, paid := 80, worked := 80 } } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 8000, 0⟩], hours := { weekly := 10, paid := 40, worked := 40 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 1 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Dva pracovní poměry u téhož zaměstnavatele. První: sjednáno 20 hodin týdně, vyměřovací základ 20 000 Kč, odpracováno 80 hodin. Druhý: 11 hodin týdně, 8 000 Kč, 40 hodin. Zaměstnavatel uplatňuje slevu z prvního.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 20, paid := 80, worked := 80 } } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 8000, 0⟩], hours := { weekly := 11, paid := 40, worked := 40 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 1 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "U téhož zaměstnavatele pracovní poměr se sjednanými 20 hodinami týdně, vyměřovacím základem 20 000 Kč a 80 odpracovanými hodinami a dohoda o pracovní činnosti s vyměřovacím základem 60 000 Kč a 60 odpracovanými hodinami.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 20, paid := 80, worked := 80 } } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 6, days := List.range' 1 30, kind := .dpc, agreed := some 60000, signed := false, claim := false, items := [⟨.reward, 60000, 0⟩], hours := { weekly := 15, paid := 60, worked := 60 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 1 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Zaměstnanec má jediný pracovní poměr na 20 hodin týdně, vyměřovací základ 20 000 Kč, odpracováno 80 hodin. Kromě věku splňuje i to, že pečuje o své osmileté dítě. Zaměstnavatel uplatňuje oba důvody.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 20, paid := 80, worked := 80 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 1 1, contract := some 1 }, { kind := .employer .child, payer := 1, first := dayOf 2026 1 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Zaměstnanec má dva zaměstnavatele, u každého pracovní poměr na 15 hodin týdně, vyměřovací základ 20 000 Kč a 60 odpracovaných hodin. Oba zaměstnavatelé chtějí slevu uplatnit od 1. června. První oznámil záměr 20. května, druhý 10. května. Otázka se týká slevy prvního zaměstnavatele.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 15, paid := 60, worked := 60 } } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 15, paid := 60, worked := 60 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 6 1, contract := some 1, notice := some (dayOf 2026 5 20) }, { kind := .employer .over55, payer := 2, first := dayOf 2026 6 1, contract := some 2, notice := some (dayOf 2026 5 10) }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Zaměstnanec má pracovní poměr na 15 hodin týdně, vyměřovací základ 20 000 Kč a 60 odpracovaných hodin. Zaměstnavatel oznámil záměr 20. května 2026 od 1. června. Jiný zaměstnavatel oznámil záměr za téhož zaměstnance už 10. ledna 2026, pracovní poměr u něj ale skončil 31. května.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 15, paid := 60, worked := 60 } } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 15, paid := 60, worked := 60 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 6 1, contract := some 1, notice := some (dayOf 2026 5 20) }, { kind := .employer .over55, payer := 2, first := dayOf 2026 1 10, contract := some 2, last := some (dayOf 2026 5 31), notice := some (dayOf 2026 1 10) }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Zaměstnanec má dva zaměstnavatele. U prvního pracovní poměr na 15 hodin týdně, vyměřovací základ 20 000 Kč a 60 odpracovaných hodin. U druhého pracovní poměr na 35 hodin týdně. Oba oznámili záměr uplatňovat slevu od 1. června, první 20. května, druhý 10. května. Otázka se týká slevy prvního zaměstnavatele.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 15, paid := 60, worked := 60 } } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 40000, 0⟩], hours := { weekly := 35, paid := 130, worked := 130 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 6 1, contract := some 1, notice := some (dayOf 2026 5 20) }, { kind := .employer .over55, payer := 2, first := dayOf 2026 6 1, contract := some 2, notice := some (dayOf 2026 5 10) }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Zaměstnanec dosáhl 55 let 10. června 2026, jiný důvod slevy nesplňuje. Pracovní poměr na 20 hodin týdně trvá od ledna, vyměřovací základ 20 000 Kč, odpracováno 80 hodin.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 20000, 0⟩], hours := { weekly := 20, paid := 80, worked := 80 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 6 10, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Zaměstnanec dosáhl 55 let 10. června 2026, jiný důvod slevy nesplňuje. Pracovní poměr na 20 hodin týdně vznikl 10. června, vyměřovací základ 14 000 Kč, odpracováno 60 hodin.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 10 21, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 14000, 0⟩], hours := { weekly := 20, paid := 60, worked := 60 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 6 10, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Jediný zaměstnavatel a jediný pracovní poměr na 20 hodin týdně. Vyměřovací základy od ledna do května činily kvůli mimořádným odměnám dohromady 2 340 416 Kč. Za červen zúčtoval mzdu 30 000 Kč, odpracováno 80 hodin. Maximální vyměřovací základ pro rok 2026 činí 2 350 416 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 2340416, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 30000, 0⟩], hours := { weekly := 20, paid := 80, worked := 80 } } : Zdp.Mzdy.Job)])) [{ kind := .employer .over55, payer := 1, first := dayOf 2026 1 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.companyDiscount).sum) | .error e => e"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.price",
+    "CzLaw.Dph.Tuzemsko.rounded",
+    "CzLaw.Dph.Tuzemsko.rates",
+    "CzLaw.Dph.Tuzemsko.settle",
+    "CzLaw.Dph.Tuzemsko.correction"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_36/odst_1",
+        "par_36/odst_2",
+        "par_36/odst_3",
+        "par_36/odst_4",
+        "par_36/odst_5",
+        "par_37",
+        "par_37a",
+        "par_42/odst_1",
+        "par_42/odst_3",
+        "par_42/odst_7",
+        "par_47/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2023-09-23",
+      "ustanoveni": [
+        "par_37",
+        "par_47/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2024-01-01",
+      "ustanoveni": [
+        "par_146/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH uskutečňuje v tuzemsku zdanitelná plnění v Kč. V případech A urči daň, v případech B daň při uskutečnění plnění 20. ledna 2024 po zohlednění dříve zdaněných úplat a v případech C změnu daně při opravě základu daně. Snížení daně zapiš se znaménkem minus. Daň každého plnění i zálohy se zaokrouhluje matematicky na haléře. V případech D vypiš výši všech sazeb daně od nejvyšší. Každý případ posuď podle znění účinného v uvedené době.",
+  "odpovedi": "částka v Kč, haléře za desetinnou čárkou na dvě místa, celá částka bez nich (210; 173,55; -75); v případech D čísla oddělená čárkou a mezerou",
+  "pripady": [
+    {
+      "zadani": "A. Květen 2024, základní sazba. Cena 1 000 Kč bez daně, k ní účtované dopravné 100 Kč bez daně, sleva z ceny 50 Kč bez daně poskytnutá ke dni uskutečnění.",
+      "lean": "castka (Dph.Tuzemsko.invoiced false (Dph.Tuzemsko.price 21 false (1000) 100 50)).tax"
+    },
+    {
+      "zadani": "A. Květen 2024, základní sazba. Cena 1 000 Kč včetně daně.",
+      "lean": "castka (Dph.Tuzemsko.invoiced true (Dph.Tuzemsko.price 21 true (1000) 0 0)).tax"
+    },
+    {
+      "zadani": "A. Květen 2024, snížená sazba. Cena 1 000 Kč včetně daně.",
+      "lean": "castka (Dph.Tuzemsko.invoiced true (Dph.Tuzemsko.price 12 true (1000) 0 0)).tax"
+    },
+    {
+      "zadani": "A. Květen 2024, základní sazba. Cena 1 000,33 Kč bez daně. Zákazník platí hotově a celková úplata se zaokrouhlila na celou korunu.",
+      "lean": "castka (Dph.Tuzemsko.invoiced false (Dph.Tuzemsko.price 21 false (100033 / 100) 0 0)).tax"
+    },
+    {
+      "zadani": "B. Cena 3 000 Kč bez daně. Dne 15. prosince 2023 plátce přijal úplatu 1 150 Kč včetně daně a zdanil ji sazbou 15 %. Při uskutečnění se použije sazba 12 %.",
+      "lean": "castka (Dph.Tuzemsko.sum ((Dph.Tuzemsko.settle (dayOf 2024 1 20) 12 false 3000 (Dph.Tuzemsko.advances (some (dayOf 2020 1 1)) (dayOf 2024 1 20) [⟨dayOf 2023 12 15, 1150, true, 15, none⟩])).map (·.amount))).tax"
+    },
+    {
+      "zadani": "B. Cena 1 500 Kč bez daně. Dne 15. prosince 2023 plátce přijal úplatu 1 150 Kč včetně daně a zdanil ji sazbou 15 %, 10. ledna 2024 přijal úplatu 1 120 Kč včetně daně a zdanil ji sazbou 12 %.",
+      "lean": "castka (Dph.Tuzemsko.sum ((Dph.Tuzemsko.settle (dayOf 2024 1 20) 12 false 1500 (Dph.Tuzemsko.advances (some (dayOf 2020 1 1)) (dayOf 2024 1 20) [⟨dayOf 2023 12 15, 1150, true, 15, none⟩, ⟨dayOf 2024 1 10, 1120, true, 12, none⟩])).map (·.amount))).tax"
+    },
+    {
+      "zadani": "B. Cena 800 Kč bez daně. Dne 15. prosince 2023 plátce přijal úplatu 1 150 Kč včetně daně a zdanil ji sazbou 15 %, 10. ledna 2024 přijal úplatu 1 120 Kč včetně daně a zdanil ji sazbou 12 %.",
+      "lean": "castka (Dph.Tuzemsko.sum ((Dph.Tuzemsko.settle (dayOf 2024 1 20) 12 false 800 (Dph.Tuzemsko.advances (some (dayOf 2020 1 1)) (dayOf 2024 1 20) [⟨dayOf 2023 12 15, 1150, true, 15, none⟩, ⟨dayOf 2024 1 10, 1120, true, 12, none⟩])).map (·.amount))).tax"
+    },
+    {
+      "zadani": "C. Plnění z 15. prosince 2023 se základem 2 000 Kč, zdaněné sazbou 15 %. Dne 10. března 2024 strany sjednaly slevu 500 Kč bez daně. Totéž plnění by v březnu 2024 podléhalo sazbě 12 %.",
+      "lean": "castka (Dph.Tuzemsko.correction 15 ⟨2000, 300⟩ 500 true).tax"
+    },
+    {
+      "zadani": "C. Plnění z března 2024 se základem 82,64 Kč a daní 17,36 Kč, celkem 100 Kč, základní sazba. V dubnu 2024 bylo celé plnění zrušeno a úplata vrácena.",
+      "lean": "castka (Dph.Tuzemsko.correction 21 ⟨8264 / 100, 1736 / 100⟩ (8264 / 100) true).tax"
+    },
+    {
+      "zadani": "D. Den 31. prosince 2023.",
+      "lean": "String.intercalate \", \" ((Dph.Tuzemsko.rates (dayOf 2023 12 31)).map toString)"
+    },
+    {
+      "zadani": "D. Den 1. ledna 2024.",
+      "lean": "String.intercalate \", \" ((Dph.Tuzemsko.rates (dayOf 2024 1 1)).map toString)"
+    }
+  ]
+}

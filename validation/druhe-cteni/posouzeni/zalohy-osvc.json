@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "589/1992 par_14/odst_2",
+      "posouzeni": "Průměr z přehledu počítá pravidlo reportedMonthlyBase, které odstavec cituje. Vratku model počítá jen při minimální záloze i podle nového znění (doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Sleva pracujícího důchodce v zálohách",
+      "posouzeni": "Rozpis záloh ji nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "4c6d4b1f"
+      ]
+    },
+    {
+      "vec": "Činnost jen po část předchozího roku",
+      "posouzeni": "Pravidlo reportedMonthlyBase dělí základ počtem měsíců z pole mesicuVykonu (doc/vstup/pojistne.md).",
+      "cteni": [
+        "ad0c6382"
+      ]
+    },
+    {
+      "vec": "Dvacet let bez činnosti",
+      "posouzeni": "Počítá pravidlo StartHistory.reducedMinimum podle pole pojistne.zahajeniOsvc (doc/hranice-modelu.md).",
+      "cteni": [
+        "37a66765"
+      ]
+    },
+    {
+      "vec": "Opožděný přehled",
+      "posouzeni": "Uživatel zadá měsíc, ve kterém měl být přehled podán (doc/vstup/pojistne.md).",
+      "cteni": [
+        "7be40863"
+      ]
+    },
+    {
+      "vec": "Vrácení rozdílu záloh za první pololetí 2026",
+      "posouzeni": "Zálohy se vracet nemusí, ročnímu vypořádání odpovídá pojistné podle nového minima. Písemnou žádost do 31. prosince 2026 uvádí doc/hranice-modelu.md.",
+      "cteni": [
+        "9c50d16a"
+      ]
+    }
+  ]
+}

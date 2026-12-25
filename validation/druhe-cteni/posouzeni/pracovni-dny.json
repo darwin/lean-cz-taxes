@@ -1,0 +1,43 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "245/2000 par_4/odst_1",
+      "posouzeni": "Dny pracovního klidu vyjmenovávají § 1 a § 2, které výpočet cituje. Významné dny k nim nic nepřidávají."
+    },
+    {
+      "ustanoveni": "245/2000 par_4/odst_2",
+      "posouzeni": "Dny pracovního klidu vyjmenovávají § 1 a § 2, které výpočet cituje. Významné dny k nim nic nepřidávají."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Lhůty v hodinách",
+      "posouzeni": "Model počítá jen lhůty, které končí určitým dnem.",
+      "cteni": [
+        "94b530fc"
+      ]
+    },
+    {
+      "vec": "Významný den, který je i svátkem",
+      "posouzeni": "Model 1. květen počítá mezi svátky podle § 2.",
+      "cteni": [
+        "713cb177"
+      ]
+    },
+    {
+      "vec": "Neděle",
+      "posouzeni": "Pravidlo isWorkingDay ji mezi pracovní dny nepočítá.",
+      "cteni": [
+        "fcb54b7a"
+      ]
+    },
+    {
+      "vec": "Několik nepracovních dnů za sebou",
+      "posouzeni": "Pravidlo lastDay hledá první pracovní den, přeskočí proto i navazující svátky a víkend.",
+      "cteni": [
+        "454e0b7e"
+      ]
+    }
+  ]
+}

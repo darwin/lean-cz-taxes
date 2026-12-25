@@ -1,0 +1,39 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Přihlášení k přirážce",
+      "posouzeni": "Splnění podmínek i trvání po všechny měsíce režimu přebírá model ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "66e3f484",
+        "3bb50013",
+        "c5be8ccb",
+        "24073c59"
+      ]
+    },
+    {
+      "vec": "Bonus a samostatný základ daně",
+      "posouzeni": "Model bonus nejdřív odečte od daně podle § 16a (offsetSeparate) a přirážku připočte až k výsledku (withSurcharge).",
+      "cteni": [
+        "5a1f0a84",
+        "ed2edc80"
+      ]
+    },
+    {
+      "vec": "Daň nebo záloha vybraná srážkou",
+      "posouzeni": "Výjimku z § 38b zapnou kladné srazeneZalohy (doc/vstup/pausalni-rezim.md).",
+      "cteni": [
+        "6a4ce2c9",
+        "be7489ed"
+      ]
+    },
+    {
+      "vec": "Nemocenské pojištění OSVČ",
+      "posouzeni": "Model ho nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "f93cb68e"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.Params.averageWage",
+    "CzLaw.Zdp.Dpfo.tax16Halere",
+    "CzLaw.Zdp.Dpfo.solidarity"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2020-11-03",
+      "ustanoveni": [
+        "par_6/odst_12",
+        "par_16",
+        "par_16a"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_16"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_16",
+        "par_21g/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_23b/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_146/odst_1",
+        "par_146/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Poplatníkem je fyzická osoba, český daňový rezident. Každý rok se posuzuje podle znění, které je pro něj účinné. Znění z 3. listopadu 2020 platí pro rok 2020, znění z 1. října 2023 pro roky 2021 až 2023, znění z 1. srpna 2026 pro roky 2024 až 2026. Ustanovení o průměrné mzdě a o zaokrouhlování se mezi roky nezměnila. V případech A urči průměrnou mzdu pro uvedený rok. V případech B urči daň před slevami na dani, u roku 2020 včetně solidárního zvýšení a po zaokrouhlení výsledné daně. Průměrná mzda činí 34 835 Kč pro rok 2020, 40 324 Kč pro rok 2023 a 43 967 Kč pro rok 2024, pro rok 2026 vyplývá z případu A. Nezdanitelné části ani odčitatelné položky poplatník nemá. Umožňuje-li zákon v roce 2020 něco odečíst, poplatník to využije. Mzda se rozumí hrubá, povinné pojistné zaměstnavatele je uvedené zvlášť.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026. Všeobecný vyměřovací základ za rok 2024 je 46 278 Kč a přepočítací koeficient 1,0581.",
+      "lean": "toString Zdp.Dpfo.p2026.averageWage"
+    },
+    {
+      "zadani": "A. Rok 2024. Všeobecný vyměřovací základ za rok 2022 je 40 638 Kč a přepočítací koeficient 1,0819.",
+      "lean": "toString Zdp.Dpfo.p2024.averageWage"
+    },
+    {
+      "zadani": "B. Rok 2026, základ daně 1 762 899 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2026 { employment := 1762899 })"
+    },
+    {
+      "zadani": "B. Rok 2026, základ daně 1 762 900 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2026 { employment := 1762900 })"
+    },
+    {
+      "zadani": "B. Rok 2023, základ daně 1 800 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2023 { employment := 1800000 })"
+    },
+    {
+      "zadani": "B. Rok 2024, základ daně 1 800 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2024 { employment := 1800000 })"
+    },
+    {
+      "zadani": "B. Rok 2020. Mzda 1 800 000 Kč, povinné pojistné zaměstnavatele 575 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2020 { employment := 1800000, employerPremium := 575000 })"
+    },
+    {
+      "zadani": "B. Rok 2020. Mzda 1 600 000 Kč, povinné pojistné zaměstnavatele 540 000 Kč, dílčí základ z kapitálového majetku 500 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2020 { employment := 1600000, employerPremium := 540000, capital := { other := 500000 } })"
+    },
+    {
+      "zadani": "B. Rok 2020. Mzda 1 000 000 Kč, povinné pojistné zaměstnavatele 338 000 Kč, dílčí základ ze samostatné činnosti 700 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2020 { employment := 1000000, employerPremium := 338000, selfEmployed := { trade := 700000, mode := .actual } })"
+    },
+    {
+      "zadani": "B. Rok 2020. Mzda 1 800 000 Kč, povinné pojistné zaměstnavatele 575 000 Kč, daňová ztráta ze samostatné činnosti 200 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.incomeTax Zdp.Dpfo.p2020 { employment := 1800000, employerPremium := 575000, selfEmployed := { trade := 100000, mode := .actual, actualExpenses := 300000 } })"
+    }
+  ]
+}

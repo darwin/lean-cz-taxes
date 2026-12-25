@@ -1,0 +1,75 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Mzdy.minimum",
+    "CzLaw.Zdp.Mzdy.supplement",
+    "CzLaw.ZdravotniPojistne.Zamestnanec.withMinimum",
+    "CzLaw.Zdp.Mzdy.contributions"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-592/2026-01-01",
+      "ustanoveni": [
+        "par_2",
+        "par_3/odst_1",
+        "par_3/odst_4",
+        "par_3/odst_6",
+        "par_3/odst_7",
+        "par_3/odst_8",
+        "par_3/odst_9",
+        "par_3/odst_10"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec má v dubnu 2026 (30 kalendářních dnů) pracovní poměr. Minimální mzda pro rok 2026 činí 22 400 Kč měsíčně. Rozhodným obdobím je kalendářní měsíc. Mzda v zadání je jeho vyměřovací základ podle § 3 odst. 1 až 3. Není-li uvedeno jinak, pracovní poměr trval celý měsíc, zaměstnanec nemá jiného zaměstnavatele a žádná skutečnost z § 3 odst. 8 a 9 nenastala. V případech A urči, kolik Kč je povinen na pojistném z rozdílu základů podle § 3 odst. 10 doplatit zaměstnanec. V případech B urči, kolik Kč z téhož rozdílu je povinen doplatit zaměstnavatel.",
+  "odpovedi": "celé Kč bez mezer, nula znamená, že se nedoplácí",
+  "pripady": [
+    {
+      "zadani": "A. Mzda 22 399 Kč.",
+      "lean": "toString ((ZdravotniPojistne.Zamestnanec.withMinimum Zdp.Dpfo.p2026 22399 .employee).employee - (ZdravotniPojistne.Zamestnanec.month 22399).2)"
+    },
+    {
+      "zadani": "A. Pracovní poměr vznikl 16. dubna, mzda 11 200 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 16 15, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 11200, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, business := false } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Pracovní poměr vznikl 16. dubna, mzda 10 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 16 15, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 10000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, business := false } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Mzda 10 000 Kč. Od 16. dubna do konce měsíce za zaměstnance platí pojistné i stát.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 10000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, state := List.range' 16 15 } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Mzda 10 000 Kč. Od 16. dubna je zaměstnanec také osobou samostatně výdělečně činnou a odvádí zálohy z minimálního vyměřovacího základu pro tyto osoby.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 10000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, business := false } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Mzda 10 000 Kč. Zaměstnanec je už od loňska také osobou samostatně výdělečně činnou a odvádí zálohy z minimálního vyměřovacího základu pro tyto osoby.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 10000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, business := true } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Mzda 10 000 Kč. Od 1. do 10. dubna měl zaměstnanec na vlastní žádost neplacené volno na cestu do zahraničí, žádná osobní překážka v práci ho nevyvolala.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 10000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, business := false } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Mzda 10 000 Kč. Od 1. do 10. dubna byl zaměstnanec dočasně práce neschopen, jde o důležitou osobní překážku v práci.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 10000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, excluded := List.range' 1 10 } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Mzda 10 000 Kč. Zaměstnanec je celý měsíc držitelem průkazu ZTP kvůli těžkému tělesnému postižení.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 10000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, excluded := List.range' 1 30 } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Dva zaměstnavatelé. U prvního pracovní poměr od 1. do 20. dubna a mzda 5 000 Kč, u druhého od 11. do 30. dubna a mzda 5 000 Kč. Pro doplatek si zvolil druhého.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 20, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 5000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 4, days := List.range' 11 20, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 5000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, via := some 2 } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Mzda 15 000 Kč je nižší jen kvůli překážkám v práci na straně zaměstnavatele.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 15000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, obstacle := true } [] with | .ok rows => toString ((rows.map fun i => i.health.employee - (ZdravotniPojistne.Zamestnanec.month i.healthBase).2).sum) | .error e => e"
+    },
+    {
+      "zadani": "B. Mzda 15 000 Kč je nižší jen kvůli překážkám v práci na straně zaměstnavatele.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 15000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 4, days := 30, obstacle := true } [] with | .ok rows => toString ((rows.map fun i => i.health.employer - (ZdravotniPojistne.Zamestnanec.month i.healthBase).1).sum) | .error e => e"
+    }
+  ]
+}

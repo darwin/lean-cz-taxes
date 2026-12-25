@@ -1,0 +1,79 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.PoskytnuteSluzby.reportPeriod",
+    "CzLaw.Dph.Zbozi.reportPeriod",
+    "CzLaw.Dph.Zbozi.reportDeadline"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_22/odst_1",
+        "par_99",
+        "par_99a/odst_1",
+        "par_99a/odst_4",
+        "par_102/odst_1",
+        "par_102/odst_3",
+        "par_102/odst_5",
+        "par_102/odst_6",
+        "par_102/odst_7"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33/odst_2",
+        "par_33/odst_4",
+        "par_136/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Konzultace je plnění podle § 102 odst. 1 písm. d), nebo podle odst. 3 písm. a). Dodání zboží je plnění podle § 102 odst. 1 písm. a), osvobozené od daně. Jiná plnění do souhrnného hlášení osoba v roce 2026 neměla. Čtvrtletní plátce je plátce, jehož zdaňovacím obdobím je v roce 2026 od začátku kalendářní čtvrtletí. V případech A urči poslední den období, za které se podá souhrnné hlášení s uvedenou konzultací. V případech B urči poslední den lhůty pro podání tohoto hlášení. Státní svátky v roce 2026 jsou 1. ledna, 3. a 6. dubna, 1. a 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Plátce, jehož zdaňovacím obdobím je kalendářní měsíc. Konzultace 20. května 2026.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026 } (some (dayOf 2020 1 1)) none (dayOf 2026 5 20)).finish"
+    },
+    {
+      "zadani": "A. Čtvrtletní plátce. Konzultace 20. května 2026.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) none (dayOf 2026 5 20)).finish"
+    },
+    {
+      "zadani": "A. Identifikovaná osoba. Konzultace 20. května 2026.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } none none (dayOf 2026 5 20)).finish"
+    },
+    {
+      "zadani": "A. Čtvrtletní plátce, který se 10. května 2026 stal nespolehlivým plátcem. Konzultace 3. července 2026.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true, unreliable := some (dayOf 2026 5 10) } (some (dayOf 2020 1 1)) none (dayOf 2026 7 3)).finish"
+    },
+    {
+      "zadani": "A. Čtvrtletní plátce. Konzultace 7. dubna 2026. Zboží do Německa dodal jen 20. května 2026 a týž den vystavil doklad.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (dayOf 2026 4 7)).finish"
+    },
+    {
+      "zadani": "A. Čtvrtletní plátce. Konzultace 3. února 2026. Zboží do Německa dodal jen 20. května 2026 a týž den vystavil doklad.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (dayOf 2026 2 3)).finish"
+    },
+    {
+      "zadani": "A. Čtvrtletní plátce. Konzultace 1. září 2026. Zboží do Německa dodal jen 20. května 2026 a týž den vystavil doklad.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (dayOf 2026 9 1)).finish"
+    },
+    {
+      "zadani": "A. Čtvrtletní plátce. Konzultace 3. února 2026. Zboží do Německa dodal jen 28. března 2026, doklad vystavil 2. dubna 2026.",
+      "lean": "den (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) (some (Dph.Zbozi.declaredOn (dayOf 2026 3 28) (some (dayOf 2026 4 2)))) (dayOf 2026 2 3)).finish"
+    },
+    {
+      "zadani": "B. Čtvrtletní plátce. Konzultace 7. dubna 2026. Zboží do Německa dodal jen 20. května 2026 a týž den vystavil doklad.",
+      "lean": "den (Dph.Zbozi.reportDeadline { year := 2026, quarterly := true } (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (dayOf 2026 4 7))).last"
+    },
+    {
+      "zadani": "B. Čtvrtletní plátce. Konzultace 3. února 2026. Zboží do Německa dodal jen 20. května 2026 a týž den vystavil doklad. 25. duben 2026 je sobota.",
+      "lean": "den (Dph.Zbozi.reportDeadline { year := 2026, quarterly := true } (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (dayOf 2026 2 3))).last"
+    },
+    {
+      "zadani": "B. Čtvrtletní plátce. Konzultace 1. září 2026. Zboží do Německa dodal jen 20. května 2026 a týž den vystavil doklad. 25. říjen 2026 je neděle.",
+      "lean": "den (Dph.Zbozi.reportDeadline { year := 2026, quarterly := true } (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (Dph.Zbozi.reportPeriod { year := 2026, quarterly := true } (some (dayOf 2020 1 1)) (some (Dph.Zbozi.declaredOn (dayOf 2026 5 20) (some (dayOf 2026 5 20)))) (dayOf 2026 9 1))).last"
+    }
+  ]
+}

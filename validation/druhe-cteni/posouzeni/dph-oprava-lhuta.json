@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_42/odst_3/pism_a",
+      "posouzeni": "Den opravy počítá pravidlo correctionDates, které ustanovení cituje. Lhůta ho dostává hotový."
+    },
+    {
+      "ustanoveni": "235/2004 par_43/odst_1",
+      "posouzeni": "Období opravy počítá pravidlo correctionDates, které odstavec cituje. Tyto případy zkoušejí jen lhůtu."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Snížení daně až po doručení dokladu",
+      "posouzeni": "Den doručení zadává pole `doruceno`, výpočet podle něj hlídá tříletou lhůtu (model/CzTax/Vat/Corrections.lean).",
+      "cteni": [
+        "9fd9d201"
+      ]
+    },
+    {
+      "vec": "Daň už vrácená odběrateli",
+      "posouzeni": "Předpokládáme, že ji správce daně nevrátil (doc/hranice-modelu.md).",
+      "cteni": [
+        "6cf91a70"
+      ]
+    },
+    {
+      "vec": "Zálohy a leasing",
+      "posouzeni": "Lhůtu u záloh popisují hranice modelu, zvláštní režim leasingu neřešíme (doc/hranice-modelu.md).",
+      "cteni": [
+        "95bf402c"
+      ]
+    },
+    {
+      "vec": "Stavení lhůty a dílčí plnění",
+      "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "3ccc11c7"
+      ]
+    },
+    {
+      "vec": "Běžící lhůta pro stanovení daně",
+      "posouzeni": "Lhůtu pro stanovení daně u zvýšení daně nekontrolujeme (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby).",
+      "cteni": [
+        "f2ac69c6"
+      ]
+    }
+  ]
+}

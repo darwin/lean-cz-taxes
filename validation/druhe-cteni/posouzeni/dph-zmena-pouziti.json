@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_77/odst_2/pism_a",
+      "posouzeni": "Rozdíl nároku počítá pravidlo levelling, které ustanovení cituje. Případ zkouší jen lhůtu pro vyrovnání."
+    },
+    {
+      "ustanoveni": "235/2004 par_78/odst_1",
+      "posouzeni": "Zda se odpočet v daném roce upravuje, posuzuje pravidlo adjustable, které ustanovení cituje. Případy zkoušejí jen částku."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Nedoložená ztráta zboží",
+      "posouzeni": "Model ji počítá jako použití bez nároku ke dni, kdy se o ní plátce dozvěděl (doc/dph.md).",
+      "cteni": [
+        "7b73f53d"
+      ]
+    },
+    {
+      "vec": "Technické zhodnocení",
+      "posouzeni": "Návod ukládá zapsat zhodnocení jako samostatný nákup s vlastní lhůtou (doc/dph.md).",
+      "cteni": [
+        "80552a49"
+      ]
+    },
+    {
+      "vec": "Období úpravy",
+      "posouzeni": "Model upraví odpočet v posledním přiznání roku (doc/dph.md).",
+      "cteni": [
+        "76c5f7ce"
+      ]
+    },
+    {
+      "vec": "Majetek koupený před registrací",
+      "posouzeni": "Úprava vychází z odpočtu uplatněného při registraci. Majetek, ze kterého při registraci odpočet nebyl, model neupravuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "82db5d9e"
+      ]
+    },
+    {
+      "vec": "Zvýšení odpočtu je právo",
+      "posouzeni": "Kdo změnu použití zadá, tomu zvýšení započteme (doc/hranice-modelu.md, oddíl Zboží použité jinak).",
+      "cteni": [
+        "7e7249da"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_36/odst_2/pism_m",
+      "posouzeni": "Sazba tyto případy neovlivní. O srážce rozhoduje § 6 odst. 4, který výpočet cituje. Sazbu cituje separateWageTax (model/CzLaw/Zdp/Dpfo/Quotes.lean)."
+    },
+    {
+      "ustanoveni": "586/1992 par_38d/odst_3",
+      "posouzeni": "Případ se ptá jen na úhrn záloh. Odvod srážky cituje monthlyWithholding (model/CzLaw/Zdp/Mzdy/Quotes.lean)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Vyšší sazba zálohy",
+      "posouzeni": "Model ji počítá (grossAdvance).",
+      "cteni": [
+        "592e1d58"
+      ]
+    },
+    {
+      "vec": "Zahrnutí srážky do přiznání",
+      "posouzeni": "Model pokrývá jen českého rezidenta (doc/hranice-modelu.md). Volba platí pro všechny příjmy podle § 6 odst. 4 (doc/vstup/prijmy.md). Lednovou výplatu za minulý rok zařadí uživatel (doc/hranice-modelu.md).",
+      "cteni": [
+        "b0fea7f4"
+      ]
+    },
+    {
+      "vec": "Daňové zvýhodnění na děti",
+      "posouzeni": "Model ho od zálohy odečítá (payslip). Doložení nároku nekontroluje (doc/hranice-modelu.md).",
+      "cteni": [
+        "501cdd57"
+      ]
+    },
+    {
+      "vec": "Osvobozené příjmy a zaokrouhlení základu",
+      "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Zaokrouhlení do 100 Kč i nad 100 Kč počítá grossAdvance.",
+      "cteni": [
+        "e7f35171"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení samostatné zálohy od roku 2027",
+      "posouzeni": "Model ho počítá (separateWageTax, doc/hranice-modelu.md).",
+      "cteni": [
+        "c9696e26"
+      ]
+    }
+  ]
+}

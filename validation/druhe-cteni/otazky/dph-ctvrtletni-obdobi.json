@@ -1,0 +1,73 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.admissible"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_99",
+        "par_99a/odst_1",
+        "par_99a/odst_2",
+        "par_99a/odst_3",
+        "par_99a/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_99a/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH se sídlem v tuzemsku není skupinou ani nespolehlivým plátcem, registrován byl v roce 2020 a v předchozím roce bylo jeho zdaňovacím obdobím čtvrtletí jen tehdy, když je to uvedeno. Chce mít pro uvedený rok jako zdaňovací období kalendářní čtvrtletí. Je čtvrtletí od začátku tohoto roku jeho zdaňovacím obdobím? Dny 31. ledna a 1. února 2026 jsou sobota a neděle.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Rok 2026. Obrat za rok 2025 činil 15 000 000 Kč. Změnu oznámil 2. února 2026.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 15000000, notified := (some (dayOf 2026 2 2)) } (dayOf 2020 1 1))"
+    },
+    {
+      "zadani": "Rok 2026. Obrat za rok 2025 činil 15 000 001 Kč. Změnu oznámil 15. ledna 2026.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 15000001, notified := (some (dayOf 2026 1 15)) } (dayOf 2020 1 1))"
+    },
+    {
+      "zadani": "Rok 2026. Obrat za rok 2025 činil 5 000 000 Kč. Změnu oznámil 3. února 2026.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 5000000, notified := (some (dayOf 2026 2 3)) } (dayOf 2020 1 1))"
+    },
+    {
+      "zadani": "Rok 2026. Obrat za rok 2025 činil 5 000 000 Kč. V roce 2025 bylo jeho zdaňovacím obdobím čtvrtletí. V lednu 2026 správci daně nic neoznámil.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 5000000, kept := true } (dayOf 2020 1 1))"
+    },
+    {
+      "zadani": "Rok 2024. Obrat za rok 2023 činil 10 000 001 Kč. Změnu oznámil 15. ledna 2024.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2024, quarterly := true, turnover := 10000001, notified := (some (dayOf 2024 1 15)) } (dayOf 2020 1 1))"
+    },
+    {
+      "zadani": "Rok 2026. Registrován byl 1. června 2025, obrat za rok 2025 činil 900 000 Kč. Změnu oznámil 15. ledna 2026, o rozhodnutí správce daně nežádal.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 900000, notified := (some (dayOf 2026 1 15)) } (dayOf 2025 6 1))"
+    },
+    {
+      "zadani": "Rok 2026. Registrován byl 1. června 2025, obrat za rok 2025 činil 900 000 Kč. Dne 20. října 2025 požádal o změnu z důvodů hodných zvláštního zřetele a správce daně v prosinci 2025 rozhodl, že změnu lze učinit. V lednu 2026 už nic neoznámil.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 900000, exception := true } (dayOf 2025 6 1))"
+    },
+    {
+      "zadani": "Rok 2026. Obrat za rok 2025 činil 5 000 000 Kč a zdaňovacím obdobím roku 2025 bylo čtvrtletí. Dne 10. prosince 2025 se stal nespolehlivým plátcem a je jím dosud.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 5000000, kept := true, unreliable := (some (dayOf 2025 12 10)) } (dayOf 2020 1 1))"
+    },
+    {
+      "zadani": "Rok 2026. Obrat za rok 2025 činil 5 000 000 Kč a zdaňovacím obdobím roku 2025 byl měsíc. Dne 12. ledna 2026 se stal nespolehlivým plátcem a je jím dosud. Změnu na čtvrtletí oznámil 20. ledna 2026.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 5000000, notified := (some (dayOf 2026 1 20)), unreliable := (some (dayOf 2026 1 12)) } (dayOf 2020 1 1))"
+    },
+    {
+      "zadani": "Rok 2026. Plátcem je skupina s obratem 5 000 000 Kč za rok 2025. Změnu oznámila 15. ledna 2026.",
+      "lean": "ano (Dph.Tuzemsko.admissible { year := 2026, quarterly := true, turnover := 5000000, notified := (some (dayOf 2026 1 15)), group := true } (dayOf 2020 1 1))"
+    }
+  ]
+}

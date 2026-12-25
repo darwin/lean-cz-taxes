@@ -1,0 +1,87 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Majetek.within",
+    "CzLaw.Dph.Majetek.eligible",
+    "CzLaw.Dph.Majetek.opening",
+    "CzLaw.Dph.Kraceni.earlier"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_79/odst_1",
+        "par_79/odst_2",
+        "par_79/odst_5",
+        "par_79/odst_6"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_50/odst_1",
+        "par_76/odst_1",
+        "par_78/odst_3",
+        "par_78a/odst_1",
+        "par_78d/odst_2",
+        "par_79/odst_1",
+        "par_79/odst_2",
+        "par_79/odst_3",
+        "par_79/odst_6",
+        "par_79/odst_7",
+        "par_79/odst_8"
+      ]
+    }
+  ],
+  "otazka": "Osoba povinná k dani se sídlem v Česku se stala plátcem DPH a do té doby plátcem nebyla. Ke dni, kdy se stala plátcem, má uvedené věci ve svém obchodním majetku, použije je jen pro zdanitelná plnění a má daňové doklady s českou daní. Den nákupu je dnem uskutečnění plnění. V případech A rozhodni, zda má u nákupu nárok na odpočet podle § 79. V případech B urči, kolik Kč z daně na vstupu odečte. V případech C rozhodni, zda v daňovém přiznání za první zdaňovací období uvede hodnotu popsaného plnění. Kdo se stal plátcem v roce 2024, postupuje podle znění účinného od 1. ledna 2024, ostatní podle znění účinného od 1. ledna 2026.",
+  "odpovedi": "v případech A a C ano, nebo ne; v případech B celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "A. Plátcem od 1. března 2026. Zásoby koupené 28. února 2025.",
+      "lean": "ano (Dph.Majetek.eligible (dayOf 2026 3 1) (dayOf 2025 2 28) none)"
+    },
+    {
+      "zadani": "A. Plátcem od 1. března 2026. Zásoby koupené 1. března 2025.",
+      "lean": "ano (Dph.Majetek.eligible (dayOf 2026 3 1) (dayOf 2025 3 1) none)"
+    },
+    {
+      "zadani": "A. Plátcem od 1. března 2026. Cihly koupené 1. března 2021 se staly součástí rozestavěné haly, která byla uvedena do stavu způsobilého k užívání 1. března 2025.",
+      "lean": "ano (Dph.Majetek.eligible (dayOf 2026 3 1) (dayOf 2021 3 1) (some (dayOf 2025 3 1)))"
+    },
+    {
+      "zadani": "A. Plátcem od 1. března 2026. Cihly koupené 28. února 2021 se staly součástí rozestavěné haly, která byla uvedena do stavu způsobilého k užívání 1. března 2025.",
+      "lean": "ano (Dph.Majetek.eligible (dayOf 2026 3 1) (dayOf 2021 2 28) (some (dayOf 2025 3 1)))"
+    },
+    {
+      "zadani": "A. Plátcem od 1. března 2026. Cihly koupené 1. června 2023 se staly součástí rozestavěné haly, která byla uvedena do stavu způsobilého k užívání 28. února 2025.",
+      "lean": "ano (Dph.Majetek.eligible (dayOf 2026 3 1) (dayOf 2023 6 1) (some (dayOf 2025 2 28)))"
+    },
+    {
+      "zadani": "A. Plátcem od 1. března 2026. Cihly koupené 1. června 2023 se staly součástí rozestavěné haly, která bude uvedena do stavu způsobilého k užívání 10. září 2026.",
+      "lean": "ano (Dph.Majetek.eligible (dayOf 2026 3 1) (dayOf 2023 6 1) (some (dayOf 2026 9 10)))"
+    },
+    {
+      "zadani": "A. Plátcem od 1. března 2024. Cihly koupené 1. června 2022 se staly součástí rozestavěné haly, která byla uvedena do stavu způsobilého k užívání 10. září 2024.",
+      "lean": "ano (Dph.Majetek.eligible (dayOf 2024 3 1) (dayOf 2022 6 1) (some (dayOf 2024 9 10)))"
+    },
+    {
+      "zadani": "B. Plátcem od 1. března 2026. Hotový stroj, dlouhodobý majetek, koupený a uvedený do užívání v červnu 2025, daň 21 000 Kč.",
+      "lean": "castka (Dph.Majetek.opening 21000 (some (false, 2025)) 2026)"
+    },
+    {
+      "zadani": "B. Plátcem od 1. března 2026. Budova, dlouhodobý majetek, koupená a uvedená do užívání v červnu 2025, daň 210 000 Kč.",
+      "lean": "castka (Dph.Majetek.opening 210000 (some (true, 2025)) 2026)"
+    },
+    {
+      "zadani": "C. Plátcem od 10. března 2026. Nájem bytu osvobozený bez nároku na odpočet, uskutečněný 9. března 2026.",
+      "lean": "ano (Dph.Kraceni.earlier (dayOf 2026 3 10) (dayOf 2026 3 9))"
+    },
+    {
+      "zadani": "C. Plátcem od 10. března 2026. Nájem bytu osvobozený bez nároku na odpočet, uskutečněný 31. prosince 2025.",
+      "lean": "ano (Dph.Kraceni.earlier (dayOf 2026 3 10) (dayOf 2025 12 31))"
+    },
+    {
+      "zadani": "C. Plátcem od 10. března 2024. Nájem bytu osvobozený bez nároku na odpočet, uskutečněný 1. února 2024.",
+      "lean": "ano (Dph.Kraceni.earlier (dayOf 2024 3 10) (dayOf 2024 2 1))"
+    }
+  ]
+}

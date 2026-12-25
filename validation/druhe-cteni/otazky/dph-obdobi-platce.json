@@ -1,0 +1,65 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.periods",
+    "CzLaw.Dph.Tuzemsko.quarterlyAt",
+    "CzLaw.Dph.Tuzemsko.standing"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_99",
+        "par_99a/odst_1",
+        "par_99a/odst_2",
+        "par_99a/odst_3",
+        "par_99a/odst_4",
+        "par_101",
+        "par_106/odst_1",
+        "par_106/odst_7",
+        "par_106/odst_8",
+        "par_107b/odst_2",
+        "par_107b/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH má sídlo v tuzemsku a je plátcem od roku 2020, pokud není uvedeno jinak. V případech A urči, zda je v uvedený den ještě plátcem. V případech B urči délku zdaňovacího období, do kterého uvedený den patří. V případech C urči, kolik řádných daňových přiznání k DPH má za rok 2026 podat. Za neúplné období se podává jedno přiznání.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B slovo měsíc, nebo čtvrtletí; v případech C celé číslo",
+  "pripady": [
+    {
+      "zadani": "A. Registrace mu byla zrušena na jeho žádost, rozhodnutí mu bylo oznámeno 1. září 2026. Den 1. září 2026.",
+      "lean": "ano (Dph.Tuzemsko.active (Dph.Tuzemsko.standing (some (dayOf 2020 1 1)) (some (dayOf 2026 9 1)) (dayOf 2026 9 1)) (dayOf 2026 9 1))"
+    },
+    {
+      "zadani": "A. Registrace mu byla zrušena na jeho žádost, rozhodnutí mu bylo oznámeno 1. září 2026. Den 2. září 2026.",
+      "lean": "ano (Dph.Tuzemsko.active (Dph.Tuzemsko.standing (some (dayOf 2020 1 1)) (some (dayOf 2026 9 1)) (dayOf 2026 9 2)) (dayOf 2026 9 2))"
+    },
+    {
+      "zadani": "A. Registrace mu byla zrušena z moci úřední, rozhodnutí nabylo právní moci 1. září 2026. Den 1. září 2026.",
+      "lean": "ano (Dph.Tuzemsko.active (Dph.Tuzemsko.standing (some (dayOf 2020 1 1)) (some (dayOf 2026 8 31)) (dayOf 2026 9 1)) (dayOf 2026 9 1))"
+    },
+    {
+      "zadani": "B. Zdaňovacím obdobím bylo od 1. ledna 2026 čtvrtletí. Dne 12. května 2026 se stal nespolehlivým plátcem. Den 30. června 2026.",
+      "lean": "if Dph.Tuzemsko.quarterlyAt { year := 2026, quarterly := true, unreliable := (some (dayOf 2026 5 12)) } (dayOf 2026 6 30) then \"čtvrtletí\" else \"měsíc\""
+    },
+    {
+      "zadani": "B. Zdaňovacím obdobím bylo od 1. ledna 2026 čtvrtletí. Dne 12. května 2026 se stal nespolehlivým plátcem. Den 1. července 2026.",
+      "lean": "if Dph.Tuzemsko.quarterlyAt { year := 2026, quarterly := true, unreliable := (some (dayOf 2026 5 12)) } (dayOf 2026 7 1) then \"čtvrtletí\" else \"měsíc\""
+    },
+    {
+      "zadani": "C. Plátcem se stal 31. května 2026. Od června do prosince nic neprodal ani nenakoupil.",
+      "lean": "toString (Dph.Tuzemsko.periods { year := 2026 } (some (dayOf 2026 5 31))).length"
+    },
+    {
+      "zadani": "C. Zdaňovacím obdobím bylo od 1. ledna 2026 čtvrtletí. Dne 12. května 2026 se stal nespolehlivým plátcem.",
+      "lean": "toString (Dph.Tuzemsko.periods { year := 2026, quarterly := true, unreliable := (some (dayOf 2026 5 12)) } (some (dayOf 2020 1 1))).length"
+    },
+    {
+      "zadani": "C. Měsíční plátce. Registrace mu byla zrušena na jeho žádost, rozhodnutí mu bylo oznámeno 1. září 2026.",
+      "lean": "toString (Dph.Tuzemsko.periods { year := 2026, ended := (some (dayOf 2026 9 1)) } (some (dayOf 2020 1 1))).length"
+    },
+    {
+      "zadani": "C. Měsíční plátce. Registrace mu byla zrušena z moci úřední, rozhodnutí nabylo právní moci 1. září 2026.",
+      "lean": "toString (Dph.Tuzemsko.periods { year := 2026, ended := (some (dayOf 2026 8 31)) } (some (dayOf 2020 1 1))).length"
+    }
+  ]
+}

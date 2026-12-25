@@ -1,0 +1,60 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Zbozi.taxableFrom",
+    "CzLaw.Dph.Zbozi.taxedAcquisition"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2025-01-01",
+      "ustanoveni": [
+        "par_2/odst_1",
+        "par_2a",
+        "par_2b"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel se sídlem v Česku pořizuje pro své podnikání zboží z Německa, kde není předmětem zvláštního režimu ani spotřební daně. Není plátcem, pokud to není uvedeno, a jeho obrat v tuzemsku nikdy nepřesáhl 1 000 000 Kč. Hodnoty jsou bez daně. Uvedená pořízení jsou všechna zboží z jiných členských států od roku 2024. Pokud to není uvedeno, žádné rozhodnutí o předmětu daně neučinil. Uvedené znění platí beze změny i v roce 2026. Je poslední uvedené pořízení předmětem daně?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "5. března 2026 za 200 000 Kč, 10. září 2026 za 126 000 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2026 3 5), 200000), ((dayOf 2026 9 10), 126000)]) (dayOf 2026 9 10))"
+    },
+    {
+      "zadani": "5. března 2026 za 200 000 Kč, 10. září 2026 za 126 001 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2026 3 5), 200000), ((dayOf 2026 9 10), 126001)]) (dayOf 2026 9 10))"
+    },
+    {
+      "zadani": "Jediné pořízení 5. března 2026 za 326 001 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2026 3 5), 326001)]) (dayOf 2026 3 5))"
+    },
+    {
+      "zadani": "5. března 2026 za 326 001 Kč, 10. září 2026 za 100 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2026 3 5), 326001), ((dayOf 2026 9 10), 100)]) (dayOf 2026 9 10))"
+    },
+    {
+      "zadani": "5. března 2025 za 326 000 Kč, 10. ledna 2026 za 100 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2025 3 5), 326000), ((dayOf 2026 1 10), 100)]) (dayOf 2026 1 10))"
+    },
+    {
+      "zadani": "5. března 2025 za 326 001 Kč, 31. prosince 2026 za 100 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2025 3 5), 326001), ((dayOf 2026 12 31), 100)]) (dayOf 2026 12 31))"
+    },
+    {
+      "zadani": "5. března 2024 za 400 000 Kč, 5. března 2025 za 100 000 Kč, 10. ledna 2026 za 100 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2024 3 5), 400000), ((dayOf 2025 3 5), 100000), ((dayOf 2026 1 10), 100)]) (dayOf 2026 1 10))"
+    },
+    {
+      "zadani": "10. února 2025 se rozhodl, že jeho pořízení jsou předmětem daně. 31. prosince 2026 pořídil zboží za 100 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 (some (dayOf 2025 2 10)) [((dayOf 2026 12 31), 100)]) (dayOf 2026 12 31))"
+    },
+    {
+      "zadani": "Od 1. června 2026 se rozhodl, že jeho pořízení jsou předmětem daně. 31. května 2026 pořídil zboží za 100 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition none (Dph.Zbozi.taxableFrom 2026 (some (dayOf 2026 6 1)) [((dayOf 2026 5 31), 100)]) (dayOf 2026 5 31))"
+    },
+    {
+      "zadani": "Je plátcem od roku 2024. 5. března 2026 pořídil zboží za 100 Kč.",
+      "lean": "ano (Dph.Zbozi.taxedAcquisition (some (dayOf 2024 1 1)) (Dph.Zbozi.taxableFrom 2026 none [((dayOf 2026 3 5), 100)]) (dayOf 2026 3 5))"
+    }
+  ]
+}

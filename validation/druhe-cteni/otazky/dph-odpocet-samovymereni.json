@@ -1,0 +1,64 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.PrijateSluzby.claimable",
+    "CzLaw.Dph.PrijateSluzby.ownCorrection"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_24/odst_1",
+        "par_42/odst_1",
+        "par_42/odst_3",
+        "par_42/odst_4",
+        "par_42/odst_5",
+        "par_42/odst_6",
+        "par_42/odst_8",
+        "par_42/odst_11",
+        "par_72/odst_2",
+        "par_73/odst_1",
+        "par_73/odst_2",
+        "par_73/odst_3",
+        "par_74/odst_1",
+        "par_74/odst_4",
+        "par_74/odst_6"
+      ]
+    }
+  ],
+  "otazka": "Český plátce DPH, jehož zdaňovacím obdobím je kalendářní měsíc, používá všechna přijatá plnění jen pro zdanitelná plnění. Daň z nich přiznává sám. V případech A rozhodni, zda smí odpočet této daně uplatnit v řádném daňovém přiznání za uvedené období. Odpočet ještě neuplatnil. Uvedené znění je účinné i v dalších letech. V případech B jde o zboží pořízené z Německa v říjnu 2025, ze kterého plátce daň řádně přiznal a odpočet v plné výši uplatnil. Urči měsíc, do jehož přiznání oprava patří.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B měsíc RRRR-MM",
+  "pripady": [
+    {
+      "zadani": "A. Reklama od irské společnosti, povinnost přiznat daň vznikla 31. března 2026 a plátce ji v přiznání za březen přizná. Daňový doklad nemá, přijetí služby prokáže smlouvou a výpisem z účtu. Přiznání za březen 2026 podané 20. dubna 2026.",
+      "lean": "ano (Dph.PrijateSluzby.claimable (Dph.Tuzemsko.containing (dayOf 2026 3 1) false) (dayOf 2026 3 31) (some (dayOf 2026 4 20)))"
+    },
+    {
+      "zadani": "A. Reklama od irské společnosti, povinnost přiznat daň vznikla 1. dubna 2026, daňový doklad má plátce od 15. března 2026. Přiznání za březen 2026 podané 20. dubna 2026.",
+      "lean": "ano (Dph.PrijateSluzby.claimable (Dph.Tuzemsko.containing (dayOf 2026 3 1) false) (dayOf 2026 4 1) (some (dayOf 2026 4 20)))"
+    },
+    {
+      "zadani": "A. Reklama od irské společnosti, povinnost přiznat daň vznikla 10. května 2025 a plátce ji v přiznání za květen 2025 přiznal. Přiznání za prosinec 2027 podané 20. ledna 2028.",
+      "lean": "ano (Dph.PrijateSluzby.claimable (Dph.Tuzemsko.containing (dayOf 2027 12 1) false) (dayOf 2025 5 10) (some (dayOf 2028 1 20)))"
+    },
+    {
+      "zadani": "A. Reklama od irské společnosti, povinnost přiznat daň vznikla 10. května 2025 a plátce ji v přiznání za květen 2025 přiznal. Přiznání za duben 2028 podané 20. května 2028.",
+      "lean": "ano (Dph.PrijateSluzby.claimable (Dph.Tuzemsko.containing (dayOf 2028 4 1) false) (dayOf 2025 5 10) (some (dayOf 2028 5 20)))"
+    },
+    {
+      "zadani": "B. Oprava přiznané daně. 28. ledna 2026 byla podle smlouvy splněna podmínka pro slevu z ceny už dodaného plnění. Plátce se o tom dozvěděl a dozvědět mohl až 5. února 2026, opravný daňový doklad mu byl doručen 3. března 2026.",
+      "lean": "String.ofList ((den (Dph.PrijateSluzby.ownCorrection (dayOf 2026 1 28) (dayOf 2026 2 5) (dayOf 2026 3 3) true).1).toList.take 7)"
+    },
+    {
+      "zadani": "B. Oprava uplatněného odpočtu. 28. ledna 2026 byla podle smlouvy splněna podmínka pro slevu z ceny už dodaného plnění. Plátce se o tom dozvěděl a dozvědět mohl až 5. února 2026, opravný daňový doklad mu byl doručen 3. března 2026.",
+      "lean": "String.ofList ((den (Dph.PrijateSluzby.ownCorrection (dayOf 2026 1 28) (dayOf 2026 2 5) (dayOf 2026 3 3) true).2).toList.take 7)"
+    },
+    {
+      "zadani": "B. Oprava přiznané daně. 28. ledna 2026 byla podle smlouvy splněna podmínka pro zvýšení ceny už dodaného plnění. Plátce se o tom dozvěděl a dozvědět mohl až 5. února 2026, opravný daňový doklad mu byl doručen 3. března 2026.",
+      "lean": "String.ofList ((den (Dph.PrijateSluzby.ownCorrection (dayOf 2026 1 28) (dayOf 2026 2 5) (dayOf 2026 3 3) false).1).toList.take 7)"
+    },
+    {
+      "zadani": "B. Oprava uplatněného odpočtu. 28. ledna 2026 byla podle smlouvy splněna podmínka pro zvýšení ceny už dodaného plnění. Plátce se o tom dozvěděl a dozvědět mohl až 5. února 2026, opravný daňový doklad mu byl doručen 3. března 2026.",
+      "lean": "String.ofList ((den (Dph.PrijateSluzby.ownCorrection (dayOf 2026 1 28) (dayOf 2026 2 5) (dayOf 2026 3 3) false).2).toList.take 7)"
+    }
+  ]
+}

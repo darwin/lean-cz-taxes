@@ -1,0 +1,85 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Odpisy.eligible",
+    "CzLaw.Zdp.Odpisy.raised",
+    "CzLaw.Zdp.Odpisy.annual",
+    "CzLaw.Zdp.Odpisy.bounded",
+    "CzLaw.Zdp.Odpisy.charge"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_24/odst_2/pism_b/bod_2",
+        "par_26/odst_2/pism_a",
+        "par_26/odst_6",
+        "par_26/odst_7",
+        "par_29/odst_1/frag_2458875",
+        "par_29/odst_2",
+        "par_29/odst_3",
+        "par_30/odst_3",
+        "par_31/odst_1/pism_a",
+        "par_31/odst_7",
+        "par_31/odst_8",
+        "par_31/odst_9",
+        "par_32/odst_1",
+        "par_32/odst_2",
+        "par_32/odst_3",
+        "par_32/odst_5",
+        "par_33/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Česká společnost s ručením omezeným má zdaňovací období kalendářní rok. Kupuje jen samostatné movité věci pro zdanitelné příjmy, žádná z nich není vozidlem kategorie M1, dotace nedostala a odpisy nikdy nepřerušila. Vstupní cenou věci je její pořizovací cena. Odpisuje v nejvyšší možné výši, zvýšení odpisu v prvním roce ale nevyužívá. V případech A rozhodni, zda je věc hmotným majetkem podle § 26 odst. 2 písm. a). V případech B urči daňový odpis věci odpisové skupiny 2 za rok 2026. Poloviny ročního odpisu zaokrouhluj na celé koruny nahoru. V případu C urči zůstatkovou cenu, kterou lze v roce 2026 uplatnit jako výdaj.",
+  "odpovedi": "u případů A ano, nebo ne; u případů B a C částka v celých Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Vstupní cena 80 000 Kč, použitelnost pět let.",
+      "lean": "ano (Zdp.Odpisy.eligible ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 80000, 0, 0, 0, 0, false, false, false, none, 0, false, false, 0, 12, false⟩)"
+    },
+    {
+      "zadani": "A. Cena zaplacená prodejci 78 000 Kč, doprava a montáž, které patří do pořizovací ceny, 2 001 Kč, použitelnost pět let.",
+      "lean": "ano (Zdp.Odpisy.eligible ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 78000, 2001, 0, 0, 0, false, false, false, none, 0, false, false, 0, 12, false⟩)"
+    },
+    {
+      "zadani": "B. Zrychleně. Koupě v roce 2025 za 500 003 Kč, za rok 2025 uplatněno 100 001 Kč.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .accelerated, false, true, 500003, 0, 0, 100001, 1, false, false, false, none, 100001, false, true, 0, 12, false⟩).amount"
+    },
+    {
+      "zadani": "B. Rovnoměrně. Koupě v roce 2021 za 500 000 Kč, technické zhodnocení 100 000 Kč dokončeno v roce 2022. Za roky 2021 až 2025 uplatněno celkem 535 000 Kč.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 600000, 0, 0, 535000, 4, true, false, false, none, 535000, false, true, 0, 12, false⟩).amount"
+    },
+    {
+      "zadani": "B. Rovnoměrně. Koupě v únoru 2026 za 500 000 Kč, technické zhodnocení 100 000 Kč dokončeno v listopadu 2026.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 500000, 0, 100000, 0, 0, false, false, false, none, 0, false, false, 0, 12, false⟩).amount"
+    },
+    {
+      "zadani": "B. Rovnoměrně. Koupě v roce 2024 za 500 000 Kč, za roky 2024 a 2025 uplatněno celkem 166 250 Kč. Technické zhodnocení 100 000 Kč dokončeno v listopadu 2026.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 500000, 0, 100000, 166250, 2, false, false, false, none, 166250, false, true, 0, 12, false⟩).amount"
+    },
+    {
+      "zadani": "B. Rovnoměrně. Společnost od 1. dubna 2026 mění účetní období na hospodářský rok a za leden až březen 2026 podává samostatné přiznání, urči odpis za tyto tři měsíce. Koupě v roce 2025 za 1 000 000 Kč, za rok 2025 uplatněno 110 000 Kč. Věc zůstala v evidenci.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 1000000, 0, 0, 110000, 1, false, false, false, none, 110000, false, true, 0, 3, true⟩).amount"
+    },
+    {
+      "zadani": "B. Zrychleně. Koupě v roce 2024 za 500 000 Kč, za roky 2024 a 2025 uplatněno celkem 260 000 Kč. Technické zhodnocení 90 000 Kč dokončeno v červnu 2026.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .accelerated, false, true, 500000, 0, 90000, 260000, 2, false, false, false, none, 260000, false, true, 0, 12, false⟩).amount"
+    },
+    {
+      "zadani": "B. Zrychleně. Koupě v roce 2023 za 500 000 Kč, technické zhodnocení 90 000 Kč dokončeno v červnu 2025. Za roky 2023 až 2025 uplatněno celkem 392 000 Kč, zůstatková cena na začátku roku 2026 je 198 000 Kč.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .accelerated, false, true, 590000, 0, 0, 392000, 1, true, false, false, none, 392000, false, true, 0, 12, false⟩).amount"
+    },
+    {
+      "zadani": "B. Rovnoměrně. Koupě v roce 2023 za 1 000 000 Kč, za roky 2023 až 2025 uplatněno celkem 555 000 Kč. Prodej 30. června 2026.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 1000000, 0, 0, 555000, 3, false, false, false, none, 555000, true, true, 0, 6, false⟩).amount"
+    },
+    {
+      "zadani": "C. Rovnoměrně. Koupě v roce 2023 za 1 000 000 Kč, za roky 2023 až 2025 uplatněno celkem 555 000 Kč. Prodej 30. června 2026.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 1000000, 0, 0, 555000, 3, false, false, false, none, 555000, true, true, 0, 6, false⟩).deductibleResidual"
+    },
+    {
+      "zadani": "B. Rovnoměrně. Koupě v únoru 2026 za 1 000 000 Kč, prodej v říjnu 2026.",
+      "lean": "toString (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 1000000, 0, 0, 0, 0, false, false, false, none, 0, true, false, 0, 8, false⟩).amount"
+    }
+  ]
+}

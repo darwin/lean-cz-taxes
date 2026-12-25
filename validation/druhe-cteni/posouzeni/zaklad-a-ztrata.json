@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_5/odst_2",
+      "posouzeni": "Součet dílčích základů podle § 6 až 10 počítá a cituje `taxBase`. `unusedLoss` porovnává ztrátu jen s úhrnem podle § 7 až 10, který upravuje odstavec 3, a ten cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Zpětné uplatnění ztráty",
+      "posouzeni": "Zpětný odpočet model nepokrývá (doc/vstup/prijmy.md, Dřívější ztráty).",
+      "cteni": [
+        "549682b7"
+      ]
+    },
+    {
+      "vec": "Pravomocně stanovená ztráta",
+      "posouzeni": "Do `drivejsiZtraty` patří jen už pravomocně stanovené ztráty (doc/vstup/prijmy.md, Dřívější ztráty).",
+      "cteni": [
+        "39c1aa50"
+      ]
+    },
+    {
+      "vec": "Společník v. o. s. a komplementář k. s.",
+      "posouzeni": "Jejich účast výpočet nezahrnuje (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "8aed878a"
+      ]
+    },
+    {
+      "vec": "Vznik ztráty a uznatelné výdaje",
+      "posouzeni": "Záporné mohou být jen dílčí základy `partial7` a `partial9` (model/CzLaw/Zdp/Dpfo/Model.lean). Výdaje předpokládáme uznatelné podle § 23 až 33 (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "e1f6ed75"
+      ]
+    },
+    {
+      "vec": "Zvláštní pravidla u jednotlivých příjmů",
+      "posouzeni": "Model počítá každý dílčí základ podle jeho vlastního paragrafu, od `partial6` po `partial10` (model/CzLaw/Zdp/Dpfo/Model.lean).",
+      "cteni": [
+        "a3127736"
+      ]
+    }
+  ]
+}

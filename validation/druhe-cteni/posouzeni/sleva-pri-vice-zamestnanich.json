@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Lhůta pro uplatnění slevy",
+      "posouzeni": "Lhůtu uvádí doc/vstup/prijmy.md. Oznámení doručené až po splatnosti pojistného model odmítne (employerObstacles), včasné uplatnění v hlášení předpokládá (discount.conditions v Discounts.lean).",
+      "cteni": [
+        "9ac7b791"
+      ]
+    },
+    {
+      "vec": "Chráněný trh práce",
+      "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
+      "cteni": [
+        "e7dfa641"
+      ]
+    },
+    {
+      "vec": "Příspěvek v době částečné práce",
+      "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
+      "cteni": [
+        "4422b556"
+      ]
+    },
+    {
+      "vec": "Zaměstnanec mladší 21 let",
+      "posouzeni": "Model to počítá. Kratší úvazek ani limit 138 hodin u něj neposuzuje (employerObstacles).",
+      "cteni": [
+        "7d218c9b"
+      ]
+    },
+    {
+      "vec": "Kdy lze záměr oznámit",
+      "posouzeni": "Nejdřívější i nejpozdější den model hlídá (employerObstacles). Den oznámení o nástupu nezná (doc/vstup/prijmy.md).",
+      "cteni": [
+        "a9a17a09"
+      ]
+    }
+  ]
+}

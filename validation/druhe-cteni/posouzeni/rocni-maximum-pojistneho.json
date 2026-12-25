@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "589/1992 par_15a/odst_2/pism_b",
+      "posouzeni": "Případy počítají jen srážku u jednoho plátce. Přeplatek při více zaměstnavatelích počítá pravidlo overpayment, které písmeno cituje."
+    },
+    {
+      "ustanoveni": "589/1992 par_15a/odst_3",
+      "posouzeni": "Potvrzení zaměstnavatele srážku nemění. Je podkladem vratky a cituje ho pravidlo overpayment."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Přeplatek nižší než 100 Kč",
+      "posouzeni": "Model ukáže přeplatek celý. Že ho správa sociálního zabezpečení pod 100 Kč vrátí jen výjimečně, uvádí doc/hranice-modelu.md u přeplatku OSVČ, § 17 odst. 5 je společný.",
+      "cteni": [
+        "70c4800c"
+      ]
+    },
+    {
+      "vec": "Přeplatek nejvýše ve výši sražené částky",
+      "posouzeni": "Model to počítá. Vratku omezí součtem sraženého pojistného (overpayment).",
+      "cteni": [
+        "6de0a655"
+      ]
+    },
+    {
+      "vec": "Pojistné zaměstnavatelů při více zaměstnáních",
+      "posouzeni": "Model maximum sleduje u každého plátce zvlášť a základ zaměstnavatele kvůli jinému plátci nesnižuje (contributions). Přesah z úhrnu řeší jen přeplatek zaměstnance (overpayment).",
+      "cteni": [
+        "d0b80bb6"
+      ]
+    },
+    {
+      "vec": "Žádost o přeplatek do pěti let",
+      "posouzeni": "Model přeplatek vypočte, žádost a lhůtu popisuje doc/hranice-modelu.md.",
+      "cteni": [
+        "b9bad9a4"
+      ]
+    },
+    {
+      "vec": "Přednostní úhrada splatného dluhu",
+      "posouzeni": "Dluh u správy sociálního zabezpečení model nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "f6554ab2"
+      ]
+    }
+  ]
+}

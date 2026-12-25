@@ -1,0 +1,52 @@
+{
+  "rozdily": [
+    {
+      "pripad": 8,
+      "odpoved": "2025-02-06",
+      "posouzeni": "Podle informace GFŘ č. j. 11977/25 se § 6 odst. 3 písm. b) bod 3 použije až od roku 2026 za obrat roku 2025 (doc/hranice-modelu.md, oddíl Obrat pro registraci k DPH). Gemini odpověď označil za spornou."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "461/2024 cl_2/bod_1",
+      "posouzeni": "Obecné přechodné ustanovení. Pro registraci cituje model zvláštní bod 4 téhož článku."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Příležitostná doplňková činnost",
+      "posouzeni": "Do obratu ji nezahrnuje pravidlo included. Uživatel ji označí v poli `rezim` hodnotou `prilezitostneDoplnkove` (doc/dph.md).",
+      "cteni": [
+        "89bf35a0"
+      ]
+    },
+    {
+      "vec": "Bezúplatná plnění v obratu",
+      "posouzeni": "Plnění podle § 13 odst. 4 a 6 a § 14 odst. 3 a 4 jsou mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "300fb05f"
+      ]
+    },
+    {
+      "vec": "Návrat po zrušené registraci",
+      "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
+      "cteni": [
+        "3c78ff96"
+      ]
+    },
+    {
+      "vec": "Osvobozená plnění s nárokem v obratu",
+      "posouzeni": "Do obratu je zahrnuje pravidlo included. Uživatel je označí v poli `rezim` hodnotou `osvobozenoSNarokem` (doc/dph.md).",
+      "cteni": [
+        "8caf997d"
+      ]
+    },
+    {
+      "vec": "Zahraniční osoby",
+      "posouzeni": "Evidence sleduje jen tuzemskou osobu (doc/hranice-modelu.md).",
+      "cteni": [
+        "15e00e43"
+      ]
+    }
+  ]
+}

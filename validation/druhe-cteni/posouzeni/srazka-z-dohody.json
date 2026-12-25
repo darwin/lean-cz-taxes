@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "187/2006 par_7a/odst_2",
+      "posouzeni": "Případ se ptá jen na výši příjmu za daný měsíc. Měsíc zúčtování určuje vstup, odstavec cituje social (model/CzLaw/Zdp/Mzdy/Quotes.lean)."
+    },
+    {
+      "ustanoveni": "187/2006 par_7a/odst_3",
+      "posouzeni": "Případ dostává už sečtený úhrn. Součet dohod cituje AgreementMonth.insured (model/CzLaw/Zdp/Dpfo/Quotes.lean)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Výkon práce v Česku",
+      "posouzeni": "Model počítá jen tuzemského zaměstnance (doc/hranice-modelu.md).",
+      "cteni": [
+        "19188167"
+      ]
+    },
+    {
+      "vec": "Trvání dohody a příjem po jejím skončení",
+      "posouzeni": "Příjem po skončení přiřadí model podle poSkonceni měsíci, ve kterém vztah skončil (doc/vstup/prijmy.md, doc/hranice-modelu.md).",
+      "cteni": [
+        "f704e334"
+      ]
+    },
+    {
+      "vec": "Dodatečné prohlášení a zahrnutí do přiznání",
+      "posouzeni": "Dodatečné prohlášení určuje vstup dodatecneProhlaseni (doc/vstup/platby.md), zahrnutí do přiznání volba zahrnoutSrazkuDpp (doc/vstup/prijmy.md).",
+      "cteni": [
+        "e760626d"
+      ]
+    },
+    {
+      "vec": "Nízká mzda mimo DPP",
+      "posouzeni": "Model ji počítá zvlášť včetně změny hranice od roku 2025 (separateWage).",
+      "cteni": [
+        "406a1d15"
+      ]
+    },
+    {
+      "vec": "Právní nástupce zaměstnavatele",
+      "posouzeni": "Právního nástupce model nepozná, omezení uvádí doc/hranice-modelu.md. Účast posuzuje po kalendářních měsících, ve kterých zaměstnání trvá.",
+      "cteni": [
+        "f5649398"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Registrace.rollingLimit",
+    "CzLaw.Dph.Registrace.crossings",
+    "CzLaw.Dph.Registrace.Registration.starts",
+    "CzLaw.Dph.Tuzemsko.included",
+    "CzLaw.Dph.Tuzemsko.status"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2022-07-01",
+      "ustanoveni": [
+        "par_4a",
+        "par_6"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_4a",
+        "par_6"
+      ]
+    },
+    {
+      "soubor": "sb-2022-366/2022-12-03",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_2",
+        "cl_2/bod_4"
+      ]
+    },
+    {
+      "soubor": "sb-2024-461/2025-01-01",
+      "ustanoveni": [
+        "cl_2/bod_4"
+      ]
+    }
+  ],
+  "otazka": "Osoba povinná k dani se sídlem v tuzemsku dosud nebyla plátcem, o registraci dobrovolně nežádala ani nepotvrdila zájem o ni podle přechodných ustanovení. Uskutečnila jen uvedená plnění s místem plnění v tuzemsku, částky jsou úplaty bez daně. Služby jsou zdanitelné a zakládají nárok na odpočet. Nájem bytů je osvobozený bez nároku na odpočet podle § 56a a je její obvyklou činností, pokud není uvedeno jinak. Urči den, od kterého je z těchto plnění plátcem. Každý případ posuď podle znění a přechodných ustanovení, která se na danou dobu použijí. Částka 2 000 000 Kč v § 6 odst. 1 platí od 1. ledna 2023.",
+  "odpovedi": "datum RRRR-MM-DD, nebo slovo nestane, pokud osobě plátcovství z uvedených plnění nevznikne",
+  "pripady": [
+    {
+      "zadani": "Služby za 1 000 000 Kč v březnu 2021 a za 1 Kč v únoru 2022.",
+      "lean": "((Dph.Tuzemsko.status 2022 [⟨dayOf 2021 3 10, 1000000, .taxable, false⟩, ⟨dayOf 2022 2 10, 1, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 1 000 000 Kč v únoru 2021 a za 1 Kč v únoru 2022.",
+      "lean": "((Dph.Tuzemsko.status 2022 [⟨dayOf 2021 2 10, 1000000, .taxable, false⟩, ⟨dayOf 2022 2 10, 1, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 1 500 000 Kč v říjnu 2022.",
+      "lean": "((Dph.Tuzemsko.status 2022 [⟨dayOf 2022 10 10, 1500000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 1 500 000 Kč v listopadu 2022.",
+      "lean": "((Dph.Tuzemsko.status 2022 [⟨dayOf 2022 11 10, 1500000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 2 000 001 Kč v prosinci 2022.",
+      "lean": "((Dph.Tuzemsko.status 2022 [⟨dayOf 2022 12 10, 2000001, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 1 500 000 Kč v květnu 2023 a za 500 000 Kč v březnu 2024.",
+      "lean": "((Dph.Tuzemsko.status 2024 [⟨dayOf 2023 5 10, 1500000, .taxable, false⟩, ⟨dayOf 2024 3 10, 500000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 2 000 001 Kč v prosinci 2024.",
+      "lean": "((Dph.Tuzemsko.status 2024 [⟨dayOf 2024 12 10, 2000001, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Nájem bytů za 3 000 000 Kč v květnu 2024.",
+      "lean": "((Dph.Tuzemsko.status 2024 [⟨dayOf 2024 5 10, 3000000, .exemptIncluded, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Nájem bytů za 3 000 000 Kč v květnu 2024 a první služba za 1 000 Kč v červenci 2024.",
+      "lean": "((Dph.Tuzemsko.status 2024 [⟨dayOf 2024 5 10, 3000000, .exemptIncluded, false⟩, ⟨dayOf 2024 7 10, 1000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 1 500 000 Kč v dubnu 2024 a prodej vlastního výrobního stroje za 900 000 Kč v červnu 2024. Stroj byl dlouhodobým majetkem a jeho prodej není součástí obvyklé činnosti.",
+      "lean": "((Dph.Tuzemsko.status 2024 [⟨dayOf 2024 4 10, 1500000, .taxable, false⟩, ⟨dayOf 2024 6 10, 900000, .taxable, true⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "Služby za 1 800 000 Kč v dubnu 2024 a nájem bytu za 300 000 Kč v červnu 2024, který je jen doplňkovou činností uskutečňovanou příležitostně.",
+      "lean": "((Dph.Tuzemsko.status 2024 [⟨dayOf 2024 4 10, 1800000, .taxable, false⟩, ⟨dayOf 2024 6 10, 300000, .occasional, false⟩] none none none false).start.map den).getD \"nestane\""
+    }
+  ]
+}

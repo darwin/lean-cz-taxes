@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_79a/odst_1",
+      "posouzeni": "Snížení podle § 79a je v případu zadané. Počítá ho pravidlo closing, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_79a/odst_2",
+      "posouzeni": "Snížení podle § 79a je v případu zadané. Počítá ho pravidlo closing, které ustanovení cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Desetiletá lhůta u nemovitých věcí",
+      "posouzeni": "Model ji počítá podle pole nemovitost (doc/dph.md).",
+      "cteni": [
+        "6720e239"
+      ]
+    },
+    {
+      "vec": "Pokračování v činnosti",
+      "posouzeni": "Případy podle § 79c vyjádří pole zruseniBezSnizeni (doc/dph.md). Zda nastaly, model neověřuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "06c3c925"
+      ]
+    },
+    {
+      "vec": "Splatnost dluhu",
+      "posouzeni": "Dluh zadaný v poli dluhKeZruseni přebírá model ze vstupu i s tím, že je po splatnosti (doc/hranice-modelu.md).",
+      "cteni": [
+        "3f9279e0"
+      ]
+    },
+    {
+      "vec": "Souběh s opravou podle § 74b",
+      "posouzeni": "S polem splatnost model odečte, co už snížila lhůta podle § 74b, a dál snižuje jen o zbytek. U pole dluhKeZruseni to přebírá ze vstupu (model/CzLaw/Dph/Majetek/Model.lean).",
+      "cteni": [
+        "68e8d275"
+      ]
+    },
+    {
+      "vec": "Úmrtí plátce",
+      "posouzeni": "Dědictví ani pozůstalost model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "29dcd6a0"
+      ]
+    }
+  ]
+}

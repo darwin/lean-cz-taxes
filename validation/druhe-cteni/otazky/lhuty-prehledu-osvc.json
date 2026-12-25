@@ -1,0 +1,80 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.reportDeadline",
+    "CzLaw.ZdravotniPojistne.Osvc.reportDeadline"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-11-01",
+      "ustanoveni": [
+        "par_15/odst_1",
+        "par_23",
+        "par_23a"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2026-11-01",
+      "ustanoveni": [
+        "par_24/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2021-04-10",
+      "ustanoveni": [
+        "par_24/odst_2",
+        "par_28d"
+      ]
+    },
+    {
+      "soubor": "sb-2012-89/2026-01-01",
+      "ustanoveni": [
+        "par_605",
+        "par_607"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná nebyla v paušálním režimu. Který den je posledním dnem, kdy lze včas podat přehled za předcházející rok? V případech A jde o přehled o příjmech a výdajích pro správu sociálního zabezpečení (zákon č. 589/1992 Sb.), v případech B o přehled pro zdravotní pojišťovnu (zákon č. 592/1992 Sb.). Zákon č. 592/1992 Sb. vlastní pravidlo pro počítání času nemá, v případech B je doplň podle občanského zákoníku. 1. 5. 2026 je svátek a pátek, 1. 8. 2026 sobota, 31. 7. 2027 sobota, 31. 7. 2026 pátek, 8. 4. 2026 středa, 4. 6. 2026 čtvrtek, 30. 9. 2026 středa a 2. 8. 2021 pondělí.",
+  "odpovedi": "datum ve tvaru RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Lhůta pro podání daňového přiznání uplynula 1. dubna 2026.",
+      "lean": "den (SocialniPojistne.Osvc.reportDeadline (dayOf 2026 4 1)).last"
+    },
+    {
+      "zadani": "A. Lhůta pro podání daňového přiznání uplynula 4. května 2026.",
+      "lean": "den (SocialniPojistne.Osvc.reportDeadline (dayOf 2026 5 4)).last"
+    },
+    {
+      "zadani": "A. Lhůta pro podání daňového přiznání uplynula 1. července 2026.",
+      "lean": "den (SocialniPojistne.Osvc.reportDeadline (dayOf 2026 7 1)).last"
+    },
+    {
+      "zadani": "A. Lhůta pro podání daňového přiznání uplynula po prodloužení 31. srpna 2026.",
+      "lean": "den (SocialniPojistne.Osvc.reportDeadline (dayOf 2026 8 31)).last"
+    },
+    {
+      "zadani": "A. Osoba nemá za rok 2025 povinnost podat daňové přiznání.",
+      "lean": "den (SocialniPojistne.Osvc.reportDeadline (dayOf 2026 4 1) true).last"
+    },
+    {
+      "zadani": "A. Osoba nemá za rok 2026 povinnost podat daňové přiznání.",
+      "lean": "den (SocialniPojistne.Osvc.reportDeadline (dayOf 2027 4 1) true).last"
+    },
+    {
+      "zadani": "B. Lhůta pro podání daňového přiznání uplynula 4. května 2026.",
+      "lean": "den (ZdravotniPojistne.Osvc.reportDeadline (dayOf 2026 5 4)).last"
+    },
+    {
+      "zadani": "B. Lhůta pro podání daňového přiznání uplynula 1. července 2026.",
+      "lean": "den (ZdravotniPojistne.Osvc.reportDeadline (dayOf 2026 7 1)).last"
+    },
+    {
+      "zadani": "B. Osoba nemá za rok 2025 povinnost podat daňové přiznání.",
+      "lean": "den (ZdravotniPojistne.Osvc.reportDeadline (dayOf 2026 4 1) true).last"
+    },
+    {
+      "zadani": "B. Přehled za rok 2020, lhůta pro podání daňového přiznání uplynula 1. dubna 2021.",
+      "lean": "den (ZdravotniPojistne.Osvc.reportDeadline (dayOf 2021 4 1)).last"
+    }
+  ]
+}

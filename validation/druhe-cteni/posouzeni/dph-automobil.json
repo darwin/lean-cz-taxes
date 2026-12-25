@@ -1,0 +1,51 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "180/2026 par_33/bod_6",
+      "posouzeni": "Bod jen říká, jak zvýšit odpočet uplatněný před rokem 2027. Dodatečné přiznání model nesestavuje (doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Které automobily limit mají",
+      "posouzeni": "Zda jde o vybraný osobní automobil, přebírá model ze vstupu (doc/hranice-modelu.md). Výjimky vyjmenovává návod (doc/dph.md).",
+      "cteni": [
+        "bfee9f3d",
+        "d92854a0"
+      ]
+    },
+    {
+      "vec": "Automobil koupený jako zboží",
+      "posouzeni": "Limit platí jen u nákupu označeného jako dlouhodobý majetek. Pozdější zařazení zboží do majetku model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "77ee1577",
+        "8dc76e05"
+      ]
+    },
+    {
+      "vec": "Záloha před rokem 2024",
+      "posouzeni": "O výjimce rozhoduje vstup, pole vybranyAutomobil se u takového automobilu vynechá (doc/dph.md).",
+      "cteni": [
+        "40630aa1",
+        "f6481aae"
+      ]
+    },
+    {
+      "vec": "Zvýšení odpočtu v lednu 2027",
+      "posouzeni": "Lhůtu uvádí návod (doc/dph.md). Dodatečné přiznání model nesestavuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "704aa56b",
+        "69902d84"
+      ]
+    },
+    {
+      "vec": "Pozdější změny odpočtu",
+      "posouzeni": "Úprava odpočtu u majetku vychází v modelu z omezené daně na vstupu.",
+      "cteni": [
+        "4fa4703d",
+        "d051e3b4"
+      ]
+    }
+  ]
+}

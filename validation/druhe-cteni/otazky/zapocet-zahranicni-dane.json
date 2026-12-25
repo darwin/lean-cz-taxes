@@ -1,0 +1,78 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.ForeignIncome.eligibleTax",
+    "CzLaw.Zdp.Dpfo.simpleCredit",
+    "CzLaw.Zdp.Dpfo.foreignCredit",
+    "CzLaw.Zdp.Dpfo.computeCredited"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_8/odst_4",
+        "par_8/odst_5",
+        "par_8/odst_8",
+        "par_16",
+        "par_16a",
+        "par_16ab",
+        "par_35ba/odst_1/pism_a",
+        "par_35c/odst_1",
+        "par_35c/odst_2",
+        "par_35c/odst_3",
+        "par_35c/odst_4",
+        "par_38f/odst_1",
+        "par_38f/odst_2",
+        "par_38f/odst_3",
+        "par_38f/odst_8"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, má v roce 2026 mzdu z Česka a uvedené kapitálové příjmy ze zahraničí. Smlouvy o zamezení dvojímu zdanění se všemi uvedenými státy předepisují prostý zápočet a dovolují státu zdroje zdanit příjem nejvýše uvedenou sazbou z jeho hrubé částky. Zahraniční příjmy jsou v obecném základu daně, pokud není uvedeno, že je osoba zahrnula do samostatného základu daně podle § 16a. Nezdanitelné části základu ani jiné odpočty nemá, není-li to uvedeno. Ze slev uplatňuje jen základní slevu na poplatníka a uvedené daňové zvýhodnění na dítě. Průměrná mzda je 48 967 Kč, minimální mzda 22 400 Kč. V případech A urči daň zaplacenou v zahraničí, kterou lze celkem započíst na českou daň podle § 38f. V případech B urči daň poplatníka po zápočtu, slevách a zvýhodnění. V případech C urči daňový bonus, který po výpočtu daně poplatníka zbude.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Mzda 600 000 Kč, dividenda ze státu X 100 000 Kč. Stát X srazil 30 000 Kč, smlouva dovoluje 10 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 600000, capital := { other := 100000 } } none [⟨100000, 30000, 10, none⟩] []).generalCredit"
+    },
+    {
+      "zadani": "A. Mzda 600 000 Kč, dividenda ze státu X 100 000 Kč. Stát X srazil 20 000 Kč, smlouva dovoluje 25 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 600000, capital := { other := 100000 } } none [⟨100000, 20000, 25, none⟩] []).generalCredit"
+    },
+    {
+      "zadani": "A. Mzda 600 000 Kč, dividenda ze státu X 100 000 Kč, stát X srazil 20 000 Kč a smlouva dovoluje 25 %. Dividenda ze státu Y 100 000 Kč, stát Y srazil 5 000 Kč a smlouva dovoluje 5 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 600000, capital := { other := 200000 } } none [⟨100000, 20000, 25, none⟩, ⟨100000, 5000, 5, none⟩] []).generalCredit"
+    },
+    {
+      "zadani": "A. Mzda 300 000 Kč, dividenda ze státu X 100 000 Kč, stát X srazil 15 000 Kč a smlouva dovoluje 15 %. Osoba odečítá úroky z úvěru na bydlení 100 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 300000, capital := { other := 100000 }, deductions := { mortgageInterest := 100000 } } none [⟨100000, 15000, 15, none⟩] []).generalCredit"
+    },
+    {
+      "zadani": "A. Mzda 600 000 Kč, úrok ze zápůjčky ze státu X 100 000 Kč, stát X srazil 10 000 Kč a smlouva dovoluje 10 %. Na peníze použité k poskytnutí této zápůjčky osoba zaplatila úrok 60 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 600000, capital := { loans := [⟨100000, 60000⟩] } } none [⟨40000, 10000, 10, some 100000⟩] []).generalCredit"
+    },
+    {
+      "zadani": "A. Mzda 600 000 Kč, dividenda ze státu X 100 000 Kč v samostatném základu daně. Stát X srazil 20 000 Kč, smlouva dovoluje 25 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 600000 } (some 100000) [] [⟨100000, 20000, 25, none⟩]).separateCredit"
+    },
+    {
+      "zadani": "B. Mzda 600 000 Kč, dividenda ze státu X 100 000 Kč, stát X srazil 15 000 Kč a smlouva dovoluje 15 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 600000, capital := { other := 100000 } } none [⟨100000, 15000, 15, none⟩] []).result.taxComputed"
+    },
+    {
+      "zadani": "B. Mzda 600 000 Kč, dividenda ze státu X 100 000 Kč v samostatném základu daně, stát X srazil 10 000 Kč a smlouva dovoluje 10 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 600000 } (some 100000) [] [⟨100000, 10000, 10, none⟩]).result.taxComputed"
+    },
+    {
+      "zadani": "B. Mzda 150 000 Kč, jedno dítě s nárokem na celoroční zvýhodnění 15 204 Kč. Dividenda ze státu X 200 000 Kč v samostatném základu daně, stát X srazil 10 000 Kč a smlouva dovoluje 5 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 150000, personal := { children := [{ order := 1 }] } } (some 200000) [] [⟨200000, 10000, 5, none⟩]).result.taxComputed"
+    },
+    {
+      "zadani": "C. Mzda 150 000 Kč, jedno dítě s nárokem na celoroční zvýhodnění 15 204 Kč. Dividenda ze státu X 50 000 Kč v samostatném základu daně, stát X nic nesrazil.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 150000, personal := { children := [{ order := 1 }] } } (some 50000) [] [⟨50000, 0, 15, none⟩]).result.annualBonus"
+    },
+    {
+      "zadani": "C. Mzda 150 000 Kč, jedno dítě s nárokem na celoroční zvýhodnění 15 204 Kč. Dividenda ze státu X 200 000 Kč v obecném základu daně, stát X srazil 30 000 Kč a smlouva dovoluje 15 %.",
+      "lean": "castka (Zdp.Dpfo.computeCredited Zdp.Dpfo.p2026 { employment := 150000, capital := { other := 200000 }, personal := { children := [{ order := 1 }] } } none [⟨200000, 30000, 15, none⟩] []).result.annualBonus"
+    }
+  ]
+}

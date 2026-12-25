@@ -1,0 +1,53 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.flatAllowed"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_2a/odst_1/pism_a",
+        "par_7a/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_4a/odst_1",
+        "par_6",
+        "par_6f/odst_1",
+        "par_94/odst_1",
+        "par_94/odst_2",
+        "par_94a/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba se sídlem v tuzemsku je od 1. ledna 2026 do konce roku 2026 poplatníkem v paušálním režimu a splňuje všechny podmínky § 7a odst. 1 zákona o daních z příjmů kromě podmínky pod písmenem c), kterou máš posoudit. Do konce roku 2025 nebyla plátcem DPH a její obrat v tuzemsku v roce 2025 nepřekročil 1 000 000 Kč. Je v případě za rok 2026 splněna podmínka podle § 7a odst. 1 písm. c)?",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "Obrat v tuzemsku ze zdanitelných služeb dosáhl za rok 2026 přesně 2 000 000 Kč.",
+      "lean": "ano (Dph.Tuzemsko.flatAllowed (Dph.Tuzemsko.status 2026 [⟨dayOf 2026 12 10, 2000000, .taxable, false⟩] none none none false) 2026)"
+    },
+    {
+      "zadani": "Obrat v tuzemsku ze zdanitelných služeb přesáhl 10. prosince 2026 částku 2 000 000 Kč a do konce roku činil 2 000 001 Kč. O dřívější plátcovství nepožádala.",
+      "lean": "ano (Dph.Tuzemsko.flatAllowed (Dph.Tuzemsko.status 2026 [⟨dayOf 2026 12 10, 2000001, .taxable, false⟩] none none none false) 2026)"
+    },
+    {
+      "zadani": "Obrat činil 500 000 Kč. Na vlastní žádost byla registrována jako plátce, rozhodnutí jí bylo oznámeno 30. prosince 2026.",
+      "lean": "ano (Dph.Tuzemsko.flatAllowed (Dph.Tuzemsko.status 2026 [⟨dayOf 2026 5 10, 500000, .taxable, false⟩] none (some (dayOf 2026 12 30)) none false) 2026)"
+    },
+    {
+      "zadani": "Obrat činil 500 000 Kč. Na vlastní žádost byla registrována jako plátce, rozhodnutí jí bylo oznámeno 31. prosince 2026.",
+      "lean": "ano (Dph.Tuzemsko.flatAllowed (Dph.Tuzemsko.status 2026 [⟨dayOf 2026 5 10, 500000, .taxable, false⟩] none (some (dayOf 2026 12 31)) none false) 2026)"
+    },
+    {
+      "zadani": "Obrat činil 500 000 Kč. V květnu 2026 přijala službu od německé firmy a registrovala se jako identifikovaná osoba.",
+      "lean": "ano (Dph.Tuzemsko.flatAllowed (Dph.Tuzemsko.status 2026 [⟨dayOf 2026 5 10, 500000, .taxable, false⟩] none none none false) 2026)"
+    },
+    {
+      "zadani": "Pronajímá jen byty. Nájem je osvobozený bez nároku na odpočet podle § 56a a jeho obrat přesáhl 10. června 2026 částku 2 000 000 Kč, za celý rok činil 2 100 000 Kč. Jiná plnění neměla.",
+      "lean": "ano (Dph.Tuzemsko.flatAllowed (Dph.Tuzemsko.status 2026 [⟨dayOf 2026 6 10, 2100000, .exemptIncluded, false⟩] none none none false) 2026)"
+    }
+  ]
+}

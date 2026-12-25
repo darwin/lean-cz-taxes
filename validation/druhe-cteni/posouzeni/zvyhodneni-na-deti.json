@@ -1,0 +1,35 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Jediný uplatňující poplatník",
+      "posouzeni": "Totéž dítě může za stejný měsíc uplatnit jen jeden poplatník, zajišťuje to uživatel (doc/vstup/rodina.md, Manžel a děti).",
+      "cteni": [
+        "1ad01cf3"
+      ]
+    },
+    {
+      "vec": "Domácnost v EU nebo EHP a slevy podle § 35a a 35b",
+      "posouzeni": "Společnou domácnost v EU nebo EHP potvrzuje vstup `deti` (doc/vstup/rodina.md, Manžel a děti). Dočasný pobyt dítěte jinde nárok nemění a model ho neposuzuje. Slevy podle § 35a a 35b předpokládáme nulové (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
+      "cteni": [
+        "af10c662",
+        "80077cae"
+      ]
+    },
+    {
+      "vec": "Příjem rozhodný pro bonus",
+      "posouzeni": "Osvobozené, vyňaté a srážkou zdaněné příjmy uživatel do vstupu nezahrne (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
+      "cteni": [
+        "d5940e37"
+      ]
+    },
+    {
+      "vec": "První měsíc nároku",
+      "posouzeni": "Měsíce nároku zadává uživatel v poli `mesice` (doc/vstup/rodina.md, Měsíce nároku).",
+      "cteni": [
+        "119951b9"
+      ]
+    }
+  ]
+}

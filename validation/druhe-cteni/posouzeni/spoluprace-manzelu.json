@@ -1,0 +1,35 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Společník v. o. s. a komplementář k. s.",
+      "posouzeni": "Jejich účast výpočet nezahrnuje (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "b46a6724"
+      ]
+    },
+    {
+      "vec": "Stejný podíl na příjmech i výdajích",
+      "posouzeni": "Počítá `splitActivity`, které jedním podílem rozdělí každý druh příjmů i výdaje (model/CzLaw/Zdp/Dpfo/Cooperation.lean).",
+      "cteni": [
+        "02c9458f"
+      ]
+    },
+    {
+      "vec": "Jiné spolupracující osoby než manžel",
+      "posouzeni": "Model dělí příjmy jen mezi manžele. U ostatních osob, tedy i u dítěte, zadává uživatel už přidělené částky (doc/vstup/prijmy.md, Spolupráce manželů).",
+      "cteni": [
+        "292cb633",
+        "599d3b3c"
+      ]
+    },
+    {
+      "vec": "Zpětná změna způsobu uplatnění výdajů",
+      "posouzeni": "Způsob vybírá uživatel. Že ho po podání přiznání změnit nejde, uvádí doc/vstup/prijmy.md.",
+      "cteni": [
+        "01b75bc9"
+      ]
+    }
+  ]
+}

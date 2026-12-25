@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Účetnictví, spolupráce a daň paušální částkou",
+      "posouzeni": "Model předpokládá OSVČ bez účetnictví mimo v. o. s. a k. s. a jen tuzemské příjmy (doc/hranice-modelu.md). Příjmy a výdaje při spolupráci rozdělí předem (doc/vstup/prijmy.md). Daň stanovenou paušální částkou za rok 2020 nepočítá (validation/odkazy.json).",
+      "cteni": [
+        "d0908a1b"
+      ]
+    },
+    {
+      "vec": "Zásoby, rezervy, leasing a zálohy",
+      "posouzeni": "Zásoby přičítá pravidlo transitionAdjustment, rezervy a leasing nepočítá. Zda pohledávky a dluhy podmínky splňují, určuje vstup (doc/hranice-modelu.md).",
+      "cteni": [
+        "8cc0e589"
+      ]
+    },
+    {
+      "vec": "Výdaje procentem z příjmů",
+      "posouzeni": "Základ zvýší jen pohledávky (pravidlo transitionAdjustment, doc/vstup/prijmy.md).",
+      "cteni": [
+        "3d6154bf"
+      ]
+    },
+    {
+      "vec": "Ukončení a přerušení činnosti",
+      "posouzeni": "Model je nepočítá. Úpravu při změně způsobu uplatňování výdajů zadává uživatel v osvc.prechod u roku před změnou (doc/hranice-modelu.md).",
+      "cteni": [
+        "dc6a07fe"
+      ]
+    },
+    {
+      "vec": "Příjmy mimo dílčí základ",
+      "posouzeni": "Autorské příspěvky zdaněné srážkou do vstupu nepatří (doc/vstup/prijmy.md). Podíly společníků v. o. s. a k. s. model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "dd68e565"
+      ]
+    }
+  ]
+}

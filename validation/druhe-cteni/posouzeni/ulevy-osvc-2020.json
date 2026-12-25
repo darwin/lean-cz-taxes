@@ -1,0 +1,44 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "136/2020 par_1/odst_1",
+      "posouzeni": "Zálohy za březen až srpen počítá pravidlo scheduledAdvance, které odstavec cituje. Případy 1 až 4 zkoušejí roční snížení podle odstavce 2."
+    },
+    {
+      "ustanoveni": "592/1992 par_3a/odst_2",
+      "posouzeni": "Částku 2 352 Kč počítá pravidlo creditedAdvance z minimálního základu, u kterého model odstavec cituje. Případy 10 a 11 zkoušejí jen odklad."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Zaplacené důchodové zálohy za březen až srpen",
+      "posouzeni": "Přesun plateb na dluhy a další zálohy model nepočítá. Do pole zaplaceno patří jen zálohy započtené na tento rok (doc/vstup/pojistne.md).",
+      "cteni": [
+        "ea492279"
+      ]
+    },
+    {
+      "vec": "Zdravotní záloha za březen",
+      "posouzeni": "Přesun na září popisuje doc/hranice-modelu.md. Roční úhrn zaplacených záloh se jím nemění.",
+      "cteni": [
+        "e7288149"
+      ]
+    },
+    {
+      "vec": "Pozdní zaplacení a penále",
+      "posouzeni": "Odložený rozdíl vstupuje do vypořádání (doc/vstup/pojistne.md). Penále model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "e146c1ff",
+        "6fba52cf"
+      ]
+    },
+    {
+      "vec": "Nižší záloha už v měsíci podání",
+      "posouzeni": "Do roku 2023 ji počítá pravidlo scheduledAdvance (doc/vstup/pojistne.md).",
+      "cteni": [
+        "aef6a25c"
+      ]
+    }
+  ]
+}

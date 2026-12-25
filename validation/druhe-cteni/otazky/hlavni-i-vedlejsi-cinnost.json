@@ -1,0 +1,77 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.splitTaxBase",
+    "CzLaw.SocialniPojistne.Osvc.mixedMinimumBase",
+    "CzLaw.SocialniPojistne.Osvc.computeMixed"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1995-155/2026-11-01",
+      "ustanoveni": [
+        "par_9/odst_7",
+        "par_10/odst_2",
+        "par_10/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-11-01",
+      "ustanoveni": [
+        "par_5b/odst_1",
+        "par_5b/odst_2/pism_c",
+        "par_5d",
+        "par_14/odst_5",
+        "par_14/odst_13"
+      ]
+    },
+    {
+      "soubor": "sb-2026-90/2026-07-01",
+      "ustanoveni": [
+        "cl_2/bod_5"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná (OSVČ) vykonávala v roce 2026 samostatnou činnost po celý rok, část roku jako hlavní a část jako vedlejší. Není v paušálním režimu, k účasti na pojištění se nepřihlásila, vyšší vyměřovací základ si neurčila a činnost vykonávala i v letech 2000 až 2025. V případech A urči příjem z vedlejší činnosti rozhodný pro účast na důchodovém pojištění. V případech B rozhodni, zda je OSVČ účastna důchodového pojištění i za dobu výkonu vedlejší činnosti. V případech C urči roční vyměřovací základ pro pojistné na důchodové pojištění. Část základu z hlavní a část z vedlejší činnosti zaokrouhli každou zvlášť na celé koruny nahoru. Rozhodná částka za celý rok 2026 je 117 521 Kč a její zaokrouhlená dvanáctina 9 794 Kč. Průměrná mzda v roce 2026 je 48 967 Kč. Zákon č. 90/2026 Sb. nabyl účinnosti 1. 7. 2026.",
+  "odpovedi": "u případů A a C částka v celých Kč bez mezer; u případů B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Hlavní činnost do 15. června. Od 16. června do konce roku byla OSVČ také zaměstnaná a zaměstnání zakládá vedlejší činnost. Daňový základ 240 000 Kč.",
+      "lean": "castka ((((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 5 } { worked := 7 } 240000).bind (·.mixed)).map (·.secondaryIncome)).getD (-1))"
+    },
+    {
+      "zadani": "B. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Daňový základ 117 514 Kč.",
+      "lean": "ano (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6 } 117514).bind (·.mixed)).any (·.secondaryInsured))"
+    },
+    {
+      "zadani": "B. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Daňový základ 117 512 Kč.",
+      "lean": "ano (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6 } 117512).bind (·.mixed)).any (·.secondaryInsured))"
+    },
+    {
+      "zadani": "C. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Daňový základ 96 000 Kč.",
+      "lean": "castka (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6 } 96000).map (·.premiumBase)).getD (-1))"
+    },
+    {
+      "zadani": "C. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Daňový základ 240 000 Kč.",
+      "lean": "castka (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6 } 240000).map (·.premiumBase)).getD (-1))"
+    },
+    {
+      "zadani": "C. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Daňový základ 1 200 000 Kč.",
+      "lean": "castka (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6 } 1200000).map (·.premiumBase)).getD (-1))"
+    },
+    {
+      "zadani": "C. Leden až září hlavní, říjen až prosinec vedlejší činnost. Daňový základ 480 000 Kč.",
+      "lean": "castka (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 9 } { worked := 3 } 480000).map (·.premiumBase)).getD (-1))"
+    },
+    {
+      "zadani": "A. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Od 1. do 30. září byla OSVČ dočasně práce neschopná, z pojištění OSVČ jí náleželo nemocenské od 15. září. Daňový základ 264 000 Kč.",
+      "lean": "castka ((((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6, forBase := 6, forParticipation := 5 } 264000).bind (·.mixed)).map (·.secondaryIncome)).getD (-1))"
+    },
+    {
+      "zadani": "C. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Od 1. do 30. září byla OSVČ dočasně práce neschopná, z pojištění OSVČ měla nárok na výplatu nemocenského až od 15. září. Daňový základ 264 000 Kč.",
+      "lean": "castka (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6, forBase := 6, forParticipation := 5 } 264000).map (·.premiumBase)).getD (-1))"
+    },
+    {
+      "zadani": "C. Leden až červen hlavní, červenec až prosinec vedlejší činnost. Od 10. září do 5. listopadu byla OSVČ dočasně práce neschopná, z pojištění OSVČ měla nárok na výplatu nemocenského od 24. září do 5. listopadu. Daňový základ 330 000 Kč.",
+      "lean": "castka (((SocialniPojistne.Osvc.computeMixed Zdp.Dpfo.p2026 { worked := 6 } { worked := 6, forBase := 5, forParticipation := 5 } 330000).map (·.premiumBase)).getD (-1))"
+    }
+  ]
+}

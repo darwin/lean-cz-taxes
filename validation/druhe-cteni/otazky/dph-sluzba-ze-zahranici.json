@@ -1,0 +1,79 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.PrijateSluzby.completionDay",
+    "CzLaw.Dph.PrijateSluzby.prepaid",
+    "CzLaw.Dph.PrijateSluzby.events",
+    "CzLaw.Dph.PrijateSluzby.liable"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_6h",
+        "par_24/odst_1",
+        "par_24/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2025-01-01",
+      "ustanoveni": [
+        "par_6h",
+        "par_9/odst_1",
+        "par_10/odst_1",
+        "par_20a/odst_3",
+        "par_21/odst_3",
+        "par_24/odst_1",
+        "par_24/odst_2",
+        "par_24/odst_3",
+        "par_36/odst_1",
+        "par_36/odst_2",
+        "par_37a",
+        "par_108/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel se sídlem v Praze přijal zdanitelnou službu od osoby neusazené v tuzemsku. Pokud není uvedeno jinak, je plátcem. Reklama má místo plnění podle § 9 odst. 1, projekt budovy podle § 10. Vystavený doklad není dokladem na přijatou úplatu ani splátkovým nebo platebním kalendářem. V případech A do dne poskytnutí služby nic nezaplatil a jde o den, ke kterému vznikla povinnost přiznat daň. V případech B je sjednaná cena 100 000 Kč bez daně a jde o základ daně, ze kterého přizná daň ke dni uskutečnění zdanitelného plnění. Znění účinné od 1. ledna 2025 platilo beze změny i v roce 2026, každý den se posuzuje podle znění pro něj účinného.",
+  "odpovedi": "v případech A datum RRRR-MM-DD, v případech B celé Kč bez mezer, například 25000",
+  "pripady": [
+    {
+      "zadani": "A. Reklama poskytnutá 5. března 2026, doklad vystavený 20. února 2026.",
+      "lean": "den (Dph.PrijateSluzby.completionDay true (dayOf 2026 3 5) (some (dayOf 2026 2 20)))"
+    },
+    {
+      "zadani": "A. Reklama poskytnutá 5. března 2026, doklad vystavený 2. dubna 2026.",
+      "lean": "den (Dph.PrijateSluzby.completionDay true (dayOf 2026 3 5) (some (dayOf 2026 4 2)))"
+    },
+    {
+      "zadani": "A. Projekt budovy v Praze poskytnutý 5. března 2026, doklad vystavený 20. února 2026.",
+      "lean": "den (Dph.PrijateSluzby.completionDay false (dayOf 2026 3 5) (some (dayOf 2026 2 20)))"
+    },
+    {
+      "zadani": "A. Projekt budovy v Praze poskytnutý 5. března 2026, doklad vystavený 2. dubna 2026.",
+      "lean": "den (Dph.PrijateSluzby.completionDay false (dayOf 2026 3 5) (some (dayOf 2026 4 2)))"
+    },
+    {
+      "zadani": "B. Reklama poskytnutá 5. března 2026. Zaplatil 40 000 Kč 4. března 2026, kdy byla známa služba, sazba daně i místo plnění.",
+      "lean": "castka ((((Dph.PrijateSluzby.events (Dph.PrijateSluzby.liable (some (dayOf 2024 1 1)) none) { date := (dayOf 2026 3 5), value := 100000, advances := (([((dayOf 2026 3 4), 40000, true)] : List (PlainDate × Rat × Bool)).filter fun p => Dph.PrijateSluzby.prepaid (dayOf 2026 3 5) p.1 p.2.2).map fun p => { date := p.1, value := p.2.1 } }).filter fun e => e.cause == .completion).map (·.value)).sum)"
+    },
+    {
+      "zadani": "B. Reklama poskytnutá 5. března 2026. Zaplatil 40 000 Kč 5. března 2026, kdy byla známa služba, sazba daně i místo plnění.",
+      "lean": "castka ((((Dph.PrijateSluzby.events (Dph.PrijateSluzby.liable (some (dayOf 2024 1 1)) none) { date := (dayOf 2026 3 5), value := 100000, advances := (([((dayOf 2026 3 5), 40000, true)] : List (PlainDate × Rat × Bool)).filter fun p => Dph.PrijateSluzby.prepaid (dayOf 2026 3 5) p.1 p.2.2).map fun p => { date := p.1, value := p.2.1 } }).filter fun e => e.cause == .completion).map (·.value)).sum)"
+    },
+    {
+      "zadani": "B. Služba poskytnutá 5. března 2026. Zaplatil 40 000 Kč 4. března 2026, kdy byla známa služba i místo plnění, ale sazba daně ještě ne.",
+      "lean": "castka ((((Dph.PrijateSluzby.events (Dph.PrijateSluzby.liable (some (dayOf 2024 1 1)) none) { date := (dayOf 2026 3 5), value := 100000, advances := (([((dayOf 2026 3 4), 40000, false)] : List (PlainDate × Rat × Bool)).filter fun p => Dph.PrijateSluzby.prepaid (dayOf 2026 3 5) p.1 p.2.2).map fun p => { date := p.1, value := p.2.1 } }).filter fun e => e.cause == .completion).map (·.value)).sum)"
+    },
+    {
+      "zadani": "B. Reklama poskytnutá 5. března 2026. Zaplatil 40 000 Kč 4. února 2026 a 60 000 Kč 4. března 2026, vždy byla známa služba, sazba daně i místo plnění.",
+      "lean": "castka ((((Dph.PrijateSluzby.events (Dph.PrijateSluzby.liable (some (dayOf 2024 1 1)) none) { date := (dayOf 2026 3 5), value := 100000, advances := (([((dayOf 2026 2 4), 40000, true), ((dayOf 2026 3 4), 60000, true)] : List (PlainDate × Rat × Bool)).filter fun p => Dph.PrijateSluzby.prepaid (dayOf 2026 3 5) p.1 p.2.2).map fun p => { date := p.1, value := p.2.1 } }).filter fun e => e.cause == .completion).map (·.value)).sum)"
+    },
+    {
+      "zadani": "B. Podnikatel není plátcem a identifikovanou osobou před touto službou nebyl. Reklama poskytnutá 10. ledna 2025. Zaplatil 40 000 Kč 20. prosince 2024, kdy byla známa služba, sazba daně i místo plnění.",
+      "lean": "let s : Dph.PrijateSluzby.Service := { date := (dayOf 2025 1 10), value := 100000, advances := [{ date := (dayOf 2024 12 20), value := 40000 }] }; castka (((Dph.PrijateSluzby.events (Dph.PrijateSluzby.liable none (Dph.PrijateSluzby.identifiedFrom none none [Dph.PrijateSluzby.statusDay s])) s).filter fun e => e.cause == .completion).map (·.value)).sum"
+    },
+    {
+      "zadani": "B. Podnikatel není plátcem a identifikovanou osobou před touto službou nebyl. Reklama poskytnutá 10. ledna 2026. Zaplatil 40 000 Kč 20. prosince 2025, kdy byla známa služba, sazba daně i místo plnění.",
+      "lean": "let s : Dph.PrijateSluzby.Service := { date := (dayOf 2026 1 10), value := 100000, advances := [{ date := (dayOf 2025 12 20), value := 40000 }] }; castka (((Dph.PrijateSluzby.events (Dph.PrijateSluzby.liable none (Dph.PrijateSluzby.identifiedFrom none none [Dph.PrijateSluzby.statusDay s])) s).filter fun e => e.cause == .completion).map (·.value)).sum"
+    }
+  ]
+}

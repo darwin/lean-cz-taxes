@@ -1,0 +1,81 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dppo.trustProfit",
+    "CzLaw.Zdp.Dppo.trustFree",
+    "CzLaw.Zdp.Dppo.validManagers"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_4a/pism_a",
+        "par_4a/pism_b",
+        "par_8/odst_1/pism_i",
+        "par_10/odst_1/pism_m",
+        "par_10/odst_3/pism_c",
+        "par_21c/odst_1",
+        "par_21f/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-2012-89/2026-01-01",
+      "ustanoveni": [
+        "par_1448",
+        "par_1453",
+        "par_1454"
+      ]
+    }
+  ],
+  "otazka": "Český svěřenský fond a obmyšlený O, svéprávný člověk a český daňový rezident. V případech A urči, jaká část plnění se pro daň z příjmů považuje za plnění ze zisku fondu. V případech B rozhodni, zda je od daně z příjmů fyzických osob osvobozen příjem O z ostatního majetku fondu (tedy ne ze zisku). Tento majetek pochází vždy jen od jedné uvedené osoby a hodnota plnění je 900 000 Kč. V případech C rozhodni, zda uvedené obsazení správy fondu vyhovuje zákonu. Zakladatel Z, obmyšlený O i třetí osoby T a U jsou svéprávní lidé, T a U nejsou ani zakladateli, ani obmyšlenými.",
+  "odpovedi": "u případů A částka v celých Kč bez mezer; u případů B a C ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Fond má nevyplacený zisk 200 000 Kč a ostatní majetek 3 000 000 Kč. Obmyšlenému vyplatí 300 000 Kč.",
+      "lean": "toString (Zdp.Dppo.trustProfit 200000 300000)"
+    },
+    {
+      "zadani": "A. Fond má nevyplacený zisk 200 000 Kč a ostatní majetek 3 000 000 Kč. Obmyšlenému vyplatí 150 000 Kč a statut označuje toto plnění za plnění z ostatního majetku.",
+      "lean": "toString (Zdp.Dppo.trustProfit 200000 150000)"
+    },
+    {
+      "zadani": "B. Majetek do fondu vyčlenil smlouvou sám O.",
+      "lean": "ano (Zdp.Dppo.trustFree \"o\" \"o\" [] [] false false false)"
+    },
+    {
+      "zadani": "B. Majetek do fondu vyčlenila smlouvou matka O.",
+      "lean": "ano (Zdp.Dppo.trustFree \"m\" \"o\" [\"m\"] [] false false false)"
+    },
+    {
+      "zadani": "B. Majetek fondu zvýšil smlouvou syn O.",
+      "lean": "ano (Zdp.Dppo.trustFree \"s\" \"o\" [] [\"o\"] false false false)"
+    },
+    {
+      "zadani": "B. Majetek do fondu vyčlenil smlouvou bratranec O, který s O nikdy nežil v domácnosti.",
+      "lean": "ano (Zdp.Dppo.trustFree \"b\" \"o\" [] [] false false false)"
+    },
+    {
+      "zadani": "B. Majetek do fondu vyčlenil bratranec O pořízením pro případ smrti.",
+      "lean": "ano (Zdp.Dppo.trustFree \"b\" \"o\" [] [] true false false)"
+    },
+    {
+      "zadani": "C. Jediným správcem je Z.",
+      "lean": "ano (Zdp.Dppo.validManagers \"z\" [\"o\"] [\"z\"] true)"
+    },
+    {
+      "zadani": "C. Správci jsou Z a T a právně jednají společně.",
+      "lean": "ano (Zdp.Dppo.validManagers \"z\" [\"o\"] [\"z\", \"t\"] true)"
+    },
+    {
+      "zadani": "C. Správci jsou Z a T a každý z nich může právně jednat samostatně.",
+      "lean": "ano (Zdp.Dppo.validManagers \"z\" [\"o\"] [\"z\", \"t\"] false)"
+    },
+    {
+      "zadani": "C. Správci jsou Z a O a právně jednají společně.",
+      "lean": "ano (Zdp.Dppo.validManagers \"z\" [\"o\"] [\"z\", \"o\"] true)"
+    },
+    {
+      "zadani": "C. Správci jsou T a U a každý z nich může právně jednat samostatně.",
+      "lean": "ano (Zdp.Dppo.validManagers \"z\" [\"o\"] [\"t\", \"u\"] false)"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_76/odst_1",
+      "posouzeni": "Která plnění do prvního přiznání patří, říká vstup. § 76 odst. 1 je jen cíl odkazu z § 79 odst. 7 a cituje ho pravidlo coefficient."
+    },
+    {
+      "ustanoveni": "235/2004 par_76/odst_1/pism_b",
+      "posouzeni": "Která plnění do prvního přiznání patří, říká vstup. § 76 odst. 1 je jen cíl odkazu z § 79 odst. 7 a cituje ho pravidlo coefficient."
+    },
+    {
+      "ustanoveni": "235/2004 par_76/odst_1/pism_b/bod_1",
+      "posouzeni": "Která plnění do prvního přiznání patří, říká vstup. § 76 odst. 1 je jen cíl odkazu z § 79 odst. 7 a cituje ho pravidlo coefficient."
+    },
+    {
+      "ustanoveni": "235/2004 par_79/odst_1",
+      "posouzeni": "Podmínky nároku posuzuje pravidlo eligible, které ustanovení cituje. Případ zkouší jen výši odpočtu."
+    },
+    {
+      "ustanoveni": "235/2004 par_79/odst_1/pism_a",
+      "posouzeni": "Podmínky nároku posuzuje pravidlo eligible, které ustanovení cituje. Případ zkouší jen výši odpočtu."
+    },
+    {
+      "ustanoveni": "235/2004 par_79/odst_1/pism_b",
+      "posouzeni": "Podmínky nároku posuzuje pravidlo eligible, které ustanovení cituje. Případ zkouší jen výši odpočtu."
+    },
+    {
+      "ustanoveni": "235/2004 par_79/odst_6",
+      "posouzeni": "Čtenář míní znění do konce roku 2024, které určuje jen období uplatnění. Povinnost uvést dřívější plnění přidal od roku 2025 odst. 7 a ten výpočet cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Nárok na vrácení daně",
+      "posouzeni": "Daň, kterou by šlo získat vrácením, model neposuzuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "d51e6644",
+        "66d98a97"
+      ]
+    },
+    {
+      "vec": "Zboží použité k vývozu",
+      "posouzeni": "Nárok podle § 79 odst. 3 model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "0cd4bf2b",
+        "07bd63d6"
+      ]
+    },
+    {
+      "vec": "Použití i pro osvobozená plnění",
+      "posouzeni": "Částečný odpočet při registraci vyjádří pole ucel a pomer (doc/dph.md).",
+      "cteni": [
+        "d9149ffd",
+        "8b02e0f4"
+      ]
+    },
+    {
+      "vec": "Která plnění uvést v prvním přiznání",
+      "posouzeni": "Návod uvádí na řádcích 50 a 51 i prodeje z téhož roku před registrací kromě osvobozených s nárokem (doc/dph.md).",
+      "cteni": [
+        "6768fc8e",
+        "7a0007d2"
+      ]
+    },
+    {
+      "vec": "Období uplatnění",
+      "posouzeni": "Odpočet patří jen do přiznání za období registrace (doc/dph.md).",
+      "cteni": [
+        "db06106d",
+        "aeb3e074"
+      ]
+    }
+  ]
+}

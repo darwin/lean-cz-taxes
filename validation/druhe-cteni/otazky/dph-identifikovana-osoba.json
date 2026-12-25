@@ -1,0 +1,87 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.PoskytnuteSluzby.identifies",
+    "CzLaw.Dph.PrijateSluzby.statusDay",
+    "CzLaw.Dph.PrijateSluzby.identifiedFrom",
+    "CzLaw.Dph.PrijateSluzby.identifiedPeriods"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_6h",
+        "par_6i",
+        "par_24/odst_1",
+        "par_24/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2025-01-01",
+      "ustanoveni": [
+        "par_6h",
+        "par_6i",
+        "par_9/odst_1",
+        "par_10/odst_1",
+        "par_24",
+        "par_24a/odst_3",
+        "par_99",
+        "par_101/odst_1",
+        "par_101/odst_3",
+        "par_101/odst_5",
+        "par_107/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel má sídlo v Česku. Pokud není uvedeno jinak, není plátcem a identifikovanou osobou dosud nebyl. Uvedená služba je jeho jedinou službou přes hranice. Služby, které přijal, jsou zdanitelné a poskytla je osoba neusazená v tuzemsku. Reklama a konzultace mají místo plnění podle § 9 odst. 1 a v jiném státě EU nejsou osvobozené od daně. Zaplatilo-li se předem, byly v den platby známy služba, sazba daně i místo plnění. Znění účinné od 1. ledna 2025 platilo beze změny i v roce 2026, každý den se posuzuje podle znění pro něj účinného. V případech A urči den, od kterého je kvůli této službě identifikovanou osobou, nebo odpověz ne. V případech B odpověz, zda má povinnost podat za březen 2026 daňové přiznání.",
+  "odpovedi": "v případech A datum RRRR-MM-DD, nebo ne; v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Přijal reklamu 12. května 2026 a zaplatil ji 20. května 2026.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 5 12), value := 100, advances := [] }] with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Přijal konzultaci 10. ledna 2026, cenu zaplatil 20. prosince 2025.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 1 10), value := 100, advances := [{ date := (dayOf 2025 12 20), value := 40 }] }] with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Přijal konzultaci 10. ledna 2025, cenu zaplatil 20. prosince 2024.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none [Dph.PrijateSluzby.statusDay { date := (dayOf 2025 1 10), value := 100, advances := [{ date := (dayOf 2024 12 20), value := 40 }] }] with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Poskytl konzultaci 10. ledna 2026 společnosti registrované k dani v Německu, která mu cenu zaplatila 20. prosince 2025.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none (if Dph.PoskytnuteSluzby.identifies .recipient .registered then [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 1 10), value := 100, advances := [{ date := (dayOf 2025 12 20), value := 40 }] }] else []) with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Poskytl konzultaci 5. června 2026 podnikateli se sídlem v Mnichově, který v Německu není registrován k dani.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none (if Dph.PoskytnuteSluzby.identifies .recipient .unregistered then [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 6 5), value := 100, advances := [] }] else []) with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Poskytl konzultaci 5. června 2026 společnosti se sídlem v Curychu.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none (if Dph.PoskytnuteSluzby.identifies .recipient .third then [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 6 5), value := 100, advances := [] }] else []) with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Poskytl 5. června 2026 rakouské společnosti registrované k dani v Rakousku dozor na stavbě ve Vídni.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none (if Dph.PoskytnuteSluzby.identifies .property .registered then [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 6 5), value := 100, advances := [] }] else []) with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Přijal reklamu 14. května 2026, plátcem se stal 15. května 2026.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom (some (dayOf 2026 5 15)) none [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 5 14), value := 100, advances := [] }] with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Přijal reklamu 15. května 2026, plátcem se stal 15. května 2026.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom (some (dayOf 2026 5 15)) none [Dph.PrijateSluzby.statusDay { date := (dayOf 2026 5 15), value := 100, advances := [] }] with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "A. Reklamu přijímá nepřetržitě od 1. června 2025 do 31. března 2027, celou ji zaplatí až po skončení.",
+      "lean": "match Dph.PrijateSluzby.identifiedFrom none none [Dph.PrijateSluzby.statusDay { date := (dayOf 2027 3 31), value := 100, yearly := (Dph.PrijateSluzby.yearEnds (dayOf 2025 6 1) (dayOf 2027 3 31) []).map fun x => { date := x, value := 40 } }] with | some x => den x | none => \"ne\""
+    },
+    {
+      "zadani": "B. Identifikovanou osobou je od roku 2025. V březnu 2026 mu povinnost přiznat daň nevznikla, v dubnu ano.",
+      "lean": "ano ((Dph.PrijateSluzby.identifiedPeriods 2026 none [(dayOf 2026 4 10)]).any fun p => p.start.month.val == 3)"
+    },
+    {
+      "zadani": "B. Identifikovanou osobou je od roku 2025. Reklamu přijal 31. března 2026.",
+      "lean": "ano ((Dph.PrijateSluzby.identifiedPeriods 2026 none [(dayOf 2026 3 31)]).any fun p => p.start.month.val == 3)"
+    }
+  ]
+}

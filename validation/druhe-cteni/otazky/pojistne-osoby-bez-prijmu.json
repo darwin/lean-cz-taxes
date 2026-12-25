@@ -1,0 +1,63 @@
+{
+  "pravidla": [
+    "CzLaw.ZdravotniPojistne.Obzp.liable",
+    "CzLaw.ZdravotniPojistne.Obzp.monthlyPremium"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1997-48/2026-01-01",
+      "ustanoveni": [
+        "par_5"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2026-01-01",
+      "ustanoveni": [
+        "par_2",
+        "par_3b"
+      ]
+    },
+    {
+      "soubor": "sb-2006-187/2026-01-01",
+      "ustanoveni": [
+        "par_7a/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Minimální mzda pro rok 2026 činí 22 400 Kč měsíčně, částka podle § 7a odst. 1 zákona č. 187/2006 Sb. činí 12 000 Kč. Osoba má na území České republiky trvalý pobyt, není-li uvedeno jinak, a za duben 2026 platí jen uvedené skutečnosti. Kolik Kč pojistného na veřejné zdravotní pojištění za duben 2026 platí jako osoba bez zdanitelných příjmů?",
+  "odpovedi": "celé Kč bez mezer, 0 znamená, že jako osoba bez zdanitelných příjmů neplatí",
+  "pripady": [
+    {
+      "zadani": "Celý duben není zaměstnaná ani samostatně výdělečně činná a stát za ni pojistné neplatí.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 true false false false)"
+    },
+    {
+      "zadani": "Pracovní poměr se mzdou skončil 1. dubna. Po zbytek měsíce nemá příjmy a stát za ni pojistné neplatí.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 true (let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 1, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 1500, 0⟩] } : Zdp.Mzdy.Job)]; all.any (Zdp.Mzdy.health Zdp.Dpfo.p2026 all)) false false)"
+    },
+    {
+      "zadani": "Celý duben má dohodu o provedení práce s odměnou 11 999 Kč. Jinou činnost nemá a stát za ni pojistné neplatí.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 true (let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 11999, 0⟩] } : Zdp.Mzdy.Job)]; all.any (Zdp.Mzdy.health Zdp.Dpfo.p2026 all)) false false)"
+    },
+    {
+      "zadani": "Celý duben má dohodu o provedení práce s odměnou 12 000 Kč. Jinou činnost nemá a stát za ni pojistné neplatí.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 true (let all := Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 12000, 0⟩] } : Zdp.Mzdy.Job)]; all.any (Zdp.Mzdy.health Zdp.Dpfo.p2026 all)) false false)"
+    },
+    {
+      "zadani": "Dne 30. dubna zahájila samostatnou výdělečnou činnost. Před tím v měsíci neměla příjmy a stát za ni pojistné neplatil.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 true false true false)"
+    },
+    {
+      "zadani": "Do 10. dubna byla v evidenci uchazečů o zaměstnání a stát za ni platil pojistné. Od 11. dubna nemá příjmy ani jiný status.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 true false false true)"
+    },
+    {
+      "zadani": "Celý duben má jen příjem z nájmu bytu 20 000 Kč. Není zaměstnaná ani samostatně výdělečně činná a stát za ni pojistné neplatí.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 true false false false)"
+    },
+    {
+      "zadani": "Osoba nemá na území České republiky trvalý pobyt. Celý duben není zaměstnaná ani samostatně výdělečně činná a stát za ni pojistné neplatí.",
+      "lean": "toString (ZdravotniPojistne.Obzp.monthlyPremium Zdp.Dpfo.p2026 false false false false)"
+    }
+  ]
+}

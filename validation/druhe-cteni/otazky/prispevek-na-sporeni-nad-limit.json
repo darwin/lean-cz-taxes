@@ -1,0 +1,59 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Mzdy.withSavings",
+    "CzLaw.Zdp.Mzdy.receiveSavings",
+    "CzLaw.Zdp.Mzdy.exempt",
+    "CzLaw.Zdp.Mzdy.earnings"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2025-324/2026-01-01",
+      "ustanoveni": [
+        "par_2",
+        "par_3",
+        "par_4"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_6/odst_9/pism_m"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_3/odst_3",
+        "par_5/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec má u jediného zaměstnavatele za každý měsíc roku 2026, ve kterém zaměstnání trvá, mzdu 250 000 Kč a v každém měsíci odpracuje tři osmihodinové směny jen s rizikovou prací. Právo na povinný příspěvek na svůj daňově podporovaný produkt spoření na stáří uplatnil 15. ledna 2026. Zaměstnavatel platí příspěvek za každý rozhodný měsíc v následujícím kalendářním měsíci a v měsíci platby ho zúčtuje. Jiná plnění než uvedená zaměstnanec nedostává. V případech A urči povinný příspěvek za uvedený měsíc. V případech B urči vyměřovací základ zaměstnance pro pojistné na sociální zabezpečení za uvedený měsíc bez ohledu na maximální vyměřovací základ.",
+  "odpovedi": "celé Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "B. Červenec 2026.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (Zdp.Mzdy.withSavings Zdp.Dpfo.p2026 [⟨1, dayOf 2026 1 15⟩] ((List.range' 1 12).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 250000, signed := true, claim := true, items := [⟨.salary, 250000, 0⟩], shifts := [⟨8, 8, 3⟩] } : Zdp.Mzdy.Job))))) [] { month := 7, days := 31, business := true } [⟨1, dayOf 2026 1 15⟩] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.socialBase).sum) | .error e => e"
+    },
+    {
+      "zadani": "B. Srpen 2026.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (Zdp.Mzdy.withSavings Zdp.Dpfo.p2026 [⟨1, dayOf 2026 1 15⟩] ((List.range' 1 12).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 250000, signed := true, claim := true, items := [⟨.salary, 250000, 0⟩], shifts := [⟨8, 8, 3⟩] } : Zdp.Mzdy.Job))))) [] { month := 8, days := 31, business := true } [⟨1, dayOf 2026 1 15⟩] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.socialBase).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Srpen 2026.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (Zdp.Mzdy.withSavings Zdp.Dpfo.p2026 [⟨1, dayOf 2026 1 15⟩] ((List.range' 1 12).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 250000, signed := true, claim := true, items := [⟨.salary, 250000, 0⟩], shifts := [⟨8, 8, 3⟩] } : Zdp.Mzdy.Job))))) [] { month := 8, days := 31, business := true } [⟨1, dayOf 2026 1 15⟩] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.savingsDue).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Září 2026.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (Zdp.Mzdy.withSavings Zdp.Dpfo.p2026 [⟨1, dayOf 2026 1 15⟩] ((List.range' 1 12).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 250000, signed := true, claim := true, items := [⟨.salary, 250000, 0⟩], shifts := [⟨8, 8, 3⟩] } : Zdp.Mzdy.Job))))) [] { month := 9, days := 30, business := true } [⟨1, dayOf 2026 1 15⟩] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.savingsDue).sum) | .error e => e"
+    },
+    {
+      "zadani": "B. Červenec 2026. V lednu 2026 zaměstnavatel navíc dobrovolně přispěl na týž produkt 5 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (Zdp.Mzdy.withSavings Zdp.Dpfo.p2026 [⟨1, dayOf 2026 1 15⟩] ((List.range' 1 12).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 250000, signed := true, claim := true, items := [⟨.salary, 250000, 0⟩] ++ (if m == 1 then [⟨.savings, 5000, 0⟩] else []), shifts := [⟨8, 8, 3⟩] } : Zdp.Mzdy.Job))))) [] { month := 7, days := 31, business := true } [⟨1, dayOf 2026 1 15⟩] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.socialBase).sum) | .error e => e"
+    },
+    {
+      "zadani": "B. Září 2026. Zaměstnání skončilo 31. srpna 2026.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (Zdp.Mzdy.withSavings Zdp.Dpfo.p2026 [⟨1, dayOf 2026 1 15⟩] ((List.range' 1 8).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 250000, signed := true, claim := true, items := [⟨.salary, 250000, 0⟩], shifts := [⟨8, 8, 3⟩] } : Zdp.Mzdy.Job))))) [] { month := 9, days := 30, business := true } [⟨1, dayOf 2026 1 15⟩] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.socialBase).sum) | .error e => e"
+    }
+  ]
+}

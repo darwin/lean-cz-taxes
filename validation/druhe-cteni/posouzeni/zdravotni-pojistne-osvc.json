@@ -1,0 +1,29 @@
+{
+  "rozdily": [
+    {
+      "pripad": 11,
+      "odpoved": "3143",
+      "posouzeni": "Podle § 8 odst. 2 čtenář počítá zálohu jen z průměru loňského základu a uvádí i výklad modelu, odpověď označil za spornou. Model ji v měsících s minimem počítá aspoň z letošního minimálního základu, jak ji požadují pojišťovny (doc/hranice-modelu.md, health-advance.minimum)."
+    }
+  ],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Osoby bez minimálního základu",
+      "posouzeni": "Splnění podmínky po celý kalendářní měsíc určuje vstup zdravotniMinimumMesicu nebo jinaVyjimka (doc/vstup/pojistne.md). Péči o děti lze takto zadat jen do roku 2025.",
+      "cteni": [
+        "86943294",
+        "72651914",
+        "1ec6ebd4"
+      ]
+    },
+    {
+      "vec": "Neúplný rok činnosti a dávky",
+      "posouzeni": "Měsíce bez činnosti a s nárokem na dávky uživatel do počtu měsíců s minimem nezahrne (doc/vstup/pojistne.md), roční minimum krátí minimumBase.",
+      "cteni": [
+        "6d03d277",
+        "a75a8fcd"
+      ]
+    }
+  ]
+}

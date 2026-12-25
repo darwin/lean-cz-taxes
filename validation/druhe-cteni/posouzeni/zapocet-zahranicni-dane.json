@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Všechny příjmy v samostatném základu",
+      "posouzeni": "Do samostatného základu patří všechny způsobilé dividendy. Jiné příjmy s touto volbou podle předpokladu vstupu poplatník nemá (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "ae02b9ce"
+      ]
+    },
+    {
+      "vec": "Sazba 23 %",
+      "posouzeni": "Počítá `tax16Halere` (model/CzLaw/Zdp/Dpfo/Model.lean). Vliv na volbu samostatného základu ukazuje věta `dividend_choice_2026` (model/CzLaw/Zdp/Dpfo/ForeignCredit.lean).",
+      "cteni": [
+        "69b0de3e"
+      ]
+    },
+    {
+      "vec": "Podmínky a výše zvýhodnění na děti",
+      "posouzeni": "Výši podle pořadí počítá `childAmount` (model/CzLaw/Zdp/Dpfo/Model.lean). Nárok na dítě potvrzuje vstup (doc/vstup/rodina.md, Manžel a děti), slevy podle § 35a a 35b předpokládáme nulové (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
+      "cteni": [
+        "ca981096"
+      ]
+    },
+    {
+      "vec": "Příjem rozhodný pro bonus",
+      "posouzeni": "Osvobozené, vyňaté a srážkou zdaněné příjmy uživatel do vstupu nezahrne (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
+      "cteni": [
+        "42889902"
+      ]
+    },
+    {
+      "vec": "Metoda vynětí",
+      "posouzeni": "Vynětí nepočítáme, jen prostý zápočet (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "40559d17"
+      ]
+    }
+  ]
+}

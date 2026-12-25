@@ -1,0 +1,40 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_2/odst_1/pism_c/bod_1",
+      "posouzeni": "Vymezuje předmět daně. Kdy pořízení předmětem daně není, počítá pravidlo taxedAcquisition."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Nový dopravní prostředek a spotřební daň",
+      "posouzeni": "Nové dopravní prostředky jsou mimo model. Zboží se spotřební daní se zdaní přes porizeniZboziOd (doc/hranice-modelu.md).",
+      "cteni": [
+        "9ebc565c"
+      ]
+    },
+    {
+      "vec": "Co se do limitu počítá",
+      "posouzeni": "Model počítá všechno zboží z EU, které je v evidenci, výjimky nepozná (doc/hranice-modelu.md).",
+      "cteni": [
+        "460daede",
+        "7cfe3878"
+      ]
+    },
+    {
+      "vec": "Osoba jen s osvobozenými plněními",
+      "posouzeni": "Evidence ji nepozná, pořízení se zdaní přes porizeniZboziOd (doc/hranice-modelu.md).",
+      "cteni": [
+        "85ad8799"
+      ]
+    },
+    {
+      "vec": "Pořízení mimo předmět daně",
+      "posouzeni": "Takové zboží zadá uživatel s dodavatelem `ostatniNeusazeny` (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
+      "cteni": [
+        "cf41e9a7"
+      ]
+    }
+  ]
+}

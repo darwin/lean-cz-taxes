@@ -1,0 +1,72 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Zamestnanec.limitAmount",
+    "CzLaw.SocialniPojistne.Zamestnanec.hoursLimit"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2023-02-01",
+      "ustanoveni": [
+        "par_7a/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2024-01-01",
+      "ustanoveni": [
+        "par_7a/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnavatel zjišťuje, zda za zaměstnance staršího 55 let náleží sleva na pojistném. Průměrná mzda činí 40 324 Kč v roce 2023 a 43 967 Kč v roce 2024. Rok 2023 posuď podle znění účinného od 1. února 2023, rok 2024 podle znění účinného od 1. ledna 2024. V případech A urči nejvyšší počet hodin, který smí odpracovaná doba v uvedeném měsíci dosáhnout, aby slevu nevyloučila. V případech B rozhodni, zda úhrn vyměřovacích základů připadající na 1 odpracovanou hodinu slevu vylučuje. V případech C rozhodni, zda slevu vylučuje úhrn vyměřovacích základů za měsíc.",
+  "odpovedi": "v případech A celé číslo; v případech B a C ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Únor 2023 (28 dnů). Pracovní poměr trval od roku 2020 do 14. února 2023.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.hoursLimit Zdp.Dpfo.p2023 28 [{ contract := 1, days := List.range' 1 14, base := 0, hours := {} }])"
+    },
+    {
+      "zadani": "A. Březen 2023 (31 dnů). Pracovní poměr vznikl 2. března 2023 a trvá dál.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.hoursLimit Zdp.Dpfo.p2023 31 [{ contract := 1, days := List.range' 2 30, base := 0, hours := {} }])"
+    },
+    {
+      "zadani": "A. Únor 2024 (29 dnů). Pracovní poměr trval od roku 2020 do 14. února 2024.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.hoursLimit Zdp.Dpfo.p2024 29 [{ contract := 1, days := List.range' 1 14, base := 0, hours := {} }])"
+    },
+    {
+      "zadani": "A. Duben 2024 (30 dnů). Pracovní poměr vznikl 16. dubna 2024 a trvá dál.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.hoursLimit Zdp.Dpfo.p2024 30 [{ contract := 1, days := List.range' 16 15, base := 0, hours := {} }])"
+    },
+    {
+      "zadani": "A. Duben 2024 (30 dnů). U téhož zaměstnavatele první pracovní poměr trvá od roku 2020, druhý vznikl 16. dubna 2024. Oba trvají dál.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.hoursLimit Zdp.Dpfo.p2024 30 [{ contract := 1, days := List.range' 1 30, base := 0, hours := {} }, { contract := 2, days := List.range' 16 15, base := 0, hours := {} }])"
+    },
+    {
+      "zadani": "A. Duben 2024 (30 dnů). U téhož zaměstnavatele první pracovní poměr trval od 1. do 10. dubna, druhý od 6. do 25. dubna 2024.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.hoursLimit Zdp.Dpfo.p2024 30 [{ contract := 1, days := List.range' 1 10, base := 0, hours := {} }, { contract := 2, days := List.range' 6 20, base := 0, hours := {} }])"
+    },
+    {
+      "zadani": "B. Březen 2023, úhrn základů 46 372 Kč, odpracováno 100 hodin.",
+      "lean": "ano (decide (SocialniPojistne.Zamestnanec.limitAmount Zdp.Dpfo.p2023 ((46372 : Rat) / 100) > SocialniPojistne.Zamestnanec.hourlyWageLimit Zdp.Dpfo.p2023))"
+    },
+    {
+      "zadani": "B. Březen 2023, úhrn základů 46 373 Kč, odpracováno 100 hodin.",
+      "lean": "ano (decide (SocialniPojistne.Zamestnanec.limitAmount Zdp.Dpfo.p2023 ((46373 : Rat) / 100) > SocialniPojistne.Zamestnanec.hourlyWageLimit Zdp.Dpfo.p2023))"
+    },
+    {
+      "zadani": "B. Březen 2024, úhrn základů 50 600 Kč, odpracováno 100 hodin.",
+      "lean": "ano (decide (SocialniPojistne.Zamestnanec.limitAmount Zdp.Dpfo.p2024 ((50600 : Rat) / 100) > SocialniPojistne.Zamestnanec.hourlyWageLimit Zdp.Dpfo.p2024))"
+    },
+    {
+      "zadani": "B. Březen 2024, úhrn základů 50 601 Kč, odpracováno 100 hodin.",
+      "lean": "ano (decide (SocialniPojistne.Zamestnanec.limitAmount Zdp.Dpfo.p2024 ((50601 : Rat) / 100) > SocialniPojistne.Zamestnanec.hourlyWageLimit Zdp.Dpfo.p2024))"
+    },
+    {
+      "zadani": "C. Březen 2024, úhrn základů 65 951 Kč.",
+      "lean": "ano (decide ((65951 : Rat) > SocialniPojistne.Zamestnanec.wageLimit Zdp.Dpfo.p2024))"
+    },
+    {
+      "zadani": "C. Březen 2024, úhrn základů 65 952 Kč.",
+      "lean": "ano (decide ((65952 : Rat) > SocialniPojistne.Zamestnanec.wageLimit Zdp.Dpfo.p2024))"
+    }
+  ]
+}

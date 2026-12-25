@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Daň rovná paušální dani",
+      "posouzeni": "Oba přehledy v kalendáři odpadnou (doc/hranice-modelu.md).",
+      "cteni": [
+        "ee268ead"
+      ]
+    },
+    {
+      "vec": "Změna zdravotní pojišťovny",
+      "posouzeni": "Lhůta je u všech pojišťoven stejná. Změnu pojišťovny během roku model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "409b498c"
+      ]
+    },
+    {
+      "vec": "Doložení vedlejší činnosti a daňový poradce",
+      "posouzeni": "Druh činnosti přebírá model ze vstupu a neposuzuje ho (doc/hranice-modelu.md). Údaj o poradci v přehledu lhůtu nemění, rozhoduje zadaná lhůta přiznání.",
+      "cteni": [
+        "defc65bf"
+      ]
+    },
+    {
+      "vec": "Přehled po neúspěšném paušálu",
+      "posouzeni": "Den, ke kterému se počítá dřívější přehled, určuje `failedFlatDay` a ověřuje ho otázka doplatek-po-pausalnim-rezimu.",
+      "cteni": [
+        "3dd64170"
+      ]
+    },
+    {
+      "vec": "Podání poštou",
+      "posouzeni": "Kalendář uvádí jen poslední den lhůty (doc/hranice-modelu.md, oddíl Lhůty a splatnost).",
+      "cteni": [
+        "4df09e95"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.NedobytnePohledavky.Receivable.lost",
+    "CzLaw.Dph.NedobytnePohledavky.Receivable.after",
+    "CzLaw.Dph.NedobytnePohledavky.effective"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2027-01-01",
+      "ustanoveni": [
+        "par_46a/odst_1",
+        "par_46a/odst_2",
+        "par_46a/odst_3",
+        "par_46a/odst_8",
+        "par_46b",
+        "par_46c",
+        "par_46d",
+        "par_46e/odst_1",
+        "par_46e/odst_2",
+        "par_46e/odst_7",
+        "par_46f/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Dodavatel, plátce DPH, prodal zboží za 121 000 Kč včetně daně 21 % (základ 100 000 Kč) a odběratel v základní lhůtě nezaplatil. Podmínky § 46 pro opravu i všechny lhůty jsou splněné. V případech A urči, o kolik Kč je po všech uvedených událostech základ daně celkem snížen. V případech B urči den, ke kterému se uvedená oprava nebo změna považuje za samostatné zdanitelné plnění uskutečněné.",
+  "odpovedi": "v případech A celé Kč, snížení jako kladné číslo; v případech B datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Odběratel zaplatil 24 200 Kč. Potom soud prohlásil konkurs a dodavatel opravil základ daně.",
+      "lean": "castka (([.corrected none false] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 24200 }).reduction.base"
+    },
+    {
+      "zadani": "A. Dodavatel opravil základ daně kvalifikovaným odhadem o 80 000 Kč. Podle skončeného řízení odpovídá skutečně neobdržená úplata základu 80 999 Kč.",
+      "lean": "castka (([.corrected (some (96800)) true, .corrected (some (80999 * 121 / 100)) false] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 0 }).reduction.base"
+    },
+    {
+      "zadani": "A. Dodavatel opravil základ daně kvalifikovaným odhadem o 80 000 Kč. Podle skončeného řízení odpovídá skutečně neobdržená úplata základu 81 000 Kč.",
+      "lean": "castka (([.corrected (some (96800)) true, .corrected (some (81000 * 121 / 100)) false] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 0 }).reduction.base"
+    },
+    {
+      "zadani": "A. Soud schválil oddlužení. Podle zprávy pro oddlužení odběratel zaplatí 36 300 Kč a 84 700 Kč dodavatel neobdrží, podle toho základ daně opravil. Odběratel potom zaplatil 36 300 Kč.",
+      "lean": "castka (([.corrected (some (84700)) false, .paid 36300] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 0 }).reduction.base"
+    },
+    {
+      "zadani": "A. Soud schválil oddlužení. Podle zprávy pro oddlužení odběratel zaplatí 36 300 Kč a 84 700 Kč dodavatel neobdrží, podle toho základ daně opravil. Odběratel potom zaplatil celkem 48 400 Kč.",
+      "lean": "castka (([.corrected (some (84700)) false, .paid 48400] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 0 }).reduction.base"
+    },
+    {
+      "zadani": "A. Soud schválil oddlužení. Podle zprávy pro oddlužení odběratel zaplatí 36 300 Kč a 84 700 Kč dodavatel neobdrží, podle toho základ daně opravil. Potom mu pojišťovna vyplatila z pojištění této pohledávky 12 100 Kč. Odběratel zatím nezaplatil nic a očekává se, že podle zprávy zaplatí.",
+      "lean": "castka (([.corrected (some (84700)) false, .paid 12100] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 0 }).reduction.base"
+    },
+    {
+      "zadani": "A. Strany se dohodly na slevě a dodavatel snížil základ daně podle § 42 o 10 000 Kč. Potom soud prohlásil konkurs, odběratel nezaplatil nic a dodavatel opravil základ daně podle § 46. Urči jen snížení podle § 46.",
+      "lean": "castka (([.repriced ⟨-10000, -2100⟩, .corrected none false] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 0 }).reduction.base"
+    },
+    {
+      "zadani": "A. Soud prohlásil konkurs a dodavatel opravil základ daně o 100 000 Kč. Potom soud konkurs zrušil, protože nebyl osvědčen úpadek dlužníka.",
+      "lean": "castka (([.corrected none false, .cancelled] : List Dph.NedobytnePohledavky.Event).foldl Dph.NedobytnePohledavky.Receivable.after { amount := ⟨100000, 21000⟩, paid := 0 }).reduction.base"
+    },
+    {
+      "zadani": "B. Základní oprava po prohlášení konkursu 5. ledna 2027, opravný daňový doklad doručen odběrateli 5. března 2027.",
+      "lean": "den (Dph.NedobytnePohledavky.effective (dayOf 2027 1 5) (some (dayOf 2027 3 5)) true)"
+    },
+    {
+      "zadani": "B. Základní oprava po prohlášení konkursu 5. ledna 2027. Odběratelem je spotřebitel, dodavatel neměl povinnost vystavit daňový doklad a žádný nevystavil.",
+      "lean": "den (Dph.NedobytnePohledavky.effective (dayOf 2027 1 5) none true)"
+    },
+    {
+      "zadani": "B. Po opravě na celou pohledávku odběratel 5. ledna 2027 část zaplatil. Dodavatel mu doručil opravný daňový doklad k dodatečné opravě 5. března 2027.",
+      "lean": "den (Dph.NedobytnePohledavky.effective (dayOf 2027 1 5) (some (dayOf 2027 3 5)) false)"
+    }
+  ]
+}

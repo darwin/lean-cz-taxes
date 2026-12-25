@@ -1,0 +1,29 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Obchodní majetek, budoucí prodej, dědictví a pozemkové úpravy",
+      "posouzeni": "Tyto případy jsou mimo model (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
+      "cteni": [
+        "b32372e2",
+        "51dbe9f8",
+        "d7b40bbd"
+      ]
+    },
+    {
+      "vec": "Nebytový prostor a společné jmění manželů",
+      "posouzeni": "Splnění podmínek bydliště určuje vstup bydlisteOd, omezení na garáž, sklep a komoru uvádí doc/vstup/ostatni.md. Společné jmění manželů model neposuzuje (doc/hranice-modelu.md).",
+      "cteni": [
+        "a70e2ce1"
+      ]
+    },
+    {
+      "vec": "Část prostředků na bytovou potřebu",
+      "posouzeni": "Osvobození platí jen při použití všech prostředků, částečné použití model nepočítá (doc/vstup/ostatni.md).",
+      "cteni": [
+        "caf791d3"
+      ]
+    }
+  ]
+}

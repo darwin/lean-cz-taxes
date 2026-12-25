@@ -1,0 +1,54 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "589/1992 par_5a/odst_1/pism_a",
+      "posouzeni": "Písmeno vymezuje základ, ne sazbu. Cituje ho pravidlo employerMonth."
+    },
+    {
+      "ustanoveni": "589/1992 par_5a/odst_1/pism_b",
+      "posouzeni": "Písmeno vymezuje základ, ne sazbu. Cituje ho pravidlo employerPremium."
+    },
+    {
+      "ustanoveni": "589/1992 par_5a/odst_1/pism_c",
+      "posouzeni": "Písmeno vymezuje základ, ne sazbu. Cituje ho pravidlo employerPremium."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Roční maximum u více zaměstnavatelů",
+      "posouzeni": "Model maximum sleduje u každého plátce zvlášť a základ zaměstnavatele kvůli jinému plátci nesnižuje (contributions). Přesah z úhrnu řeší jen přeplatek zaměstnance (overpayment).",
+      "cteni": [
+        "26ea0c14"
+      ]
+    },
+    {
+      "vec": "Dělení podle hodin v témže zaměstnání",
+      "posouzeni": "Model to počítá. Každý vztah dělí podle jeho vlastních hodin (specialWork, splitBase). Měsíc bez odpracované hodiny v roce 2024 řeší předpoklad activity.previous v doc/hranice-modelu.md.",
+      "cteni": [
+        "221b731a"
+      ]
+    },
+    {
+      "vec": "Kdo do zvýšené sazby patří",
+      "posouzeni": "Do rozdělení vstupují jen vztahy s účastí na pojištění (bases). Činnost záchranáře nebo podnikového hasiče dokládá uživatel (activity.category v doc/hranice-modelu.md).",
+      "cteni": [
+        "dd6fa1b5"
+      ]
+    },
+    {
+      "vec": "Příspěvek na spoření a vyšší sazba",
+      "posouzeni": "Model to počítá. Při povinném příspěvku použije běžnou sazbu u všech náročných činností (bases).",
+      "cteni": [
+        "e2965542"
+      ]
+    },
+    {
+      "vec": "Výše ročního maxima",
+      "posouzeni": "Model to počítá. Maximum je 48násobek průměrné mzdy daného roku (maximumBase) a základy se načítají po měsících (contributions).",
+      "cteni": [
+        "cfbdf175"
+      ]
+    }
+  ]
+}

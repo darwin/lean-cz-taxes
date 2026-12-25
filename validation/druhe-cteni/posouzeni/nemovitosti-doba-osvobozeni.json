@@ -1,0 +1,44 @@
+{
+  "rozdily": [
+    {
+      "pripad": 11,
+      "odpoved": "ano",
+      "posouzeni": "Čtenář má pravdu, osvobození trvá z jiného důvodu. Model zná u nemovitosti jediný důvod a posuzuje jen jeho konec (doc/nemovitosti.md, Osvobození, a doc/hranice-modelu.md)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "338/1992 par_4/odst_1/pism_z",
+      "posouzeni": "Písmeno důvodu je v případu zadané. Že se osvobození podle vyhlášky v přiznání neuplatňuje, plyne z § 4 odst. 4 a § 13a odst. 2 písm. d), které výpočet cituje."
+    },
+    {
+      "ustanoveni": "338/1992 par_4/odst_1/pism_z/bod_4",
+      "posouzeni": "Písmeno důvodu je v případu zadané. Že se osvobození podle vyhlášky v přiznání neuplatňuje, plyne z § 4 odst. 4 a § 13a odst. 2 písm. d), které výpočet cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Uplatnění nároku v přiznání",
+      "posouzeni": "Která osvobození se uplatňují v přiznání, počítají pravidla landClaimed a buildingClaimed. Návod na to upozorňuje (doc/nemovitosti.md).",
+      "cteni": [
+        "3d396615",
+        "4da8972b"
+      ]
+    },
+    {
+      "vec": "Podmínky jednotlivých důvodů",
+      "posouzeni": "Podmínky osvobození přebírá model ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "27489eac",
+        "d371ab4e"
+      ]
+    },
+    {
+      "vec": "Osvobozená jen část",
+      "posouzeni": "Osvobozenou výměru pozemku zadává uživatel v poli osvobozeni.vymera (doc/nemovitosti.md).",
+      "cteni": [
+        "79be1b89"
+      ]
+    }
+  ]
+}

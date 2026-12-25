@@ -1,0 +1,91 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.PropertySale.legacy",
+    "CzLaw.Zdp.Dpfo.PropertySale.ownershipAnniversary",
+    "CzLaw.Zdp.Dpfo.PropertySale.longOwned",
+    "CzLaw.Zdp.Dpfo.PropertySale.longResident",
+    "CzLaw.Zdp.Dpfo.PropertySale.exempt",
+    "CzLaw.Zdp.Dpfo.propertySales"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2020-11-03",
+      "ustanoveni": [
+        "par_4/odst_1/pism_b"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_4/odst_1/pism_a",
+        "par_4/odst_1/pism_b",
+        "par_10/odst_4",
+        "par_10/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-2020-386/2021-01-01",
+      "ustanoveni": [
+        "cl_4/bod_2"
+      ]
+    },
+    {
+      "soubor": "sb-2012-89/2026-01-01",
+      "ustanoveni": [
+        "par_605"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, daňový rezident České republiky, koupila sama do soukromého majetku byt (jednotku bez nebytového prostoru) nebo stavební pozemek v Česku a později ho prodala. Nemovitá věc nikdy nebyla v obchodním majetku, smlouva o budoucím prodeji uzavřena nebyla. Dnem nabytí i prodeje se rozumí den převodu vlastnického práva, kupní cena byla zaplacena týž den. Článek III zákona č. 386/2020 Sb. nabyl účinnosti 1. ledna 2021 a zavedl druhé z uvedených znění § 4 odst. 1 písm. b); předtím platilo první. Předpokládej, že se zákon po 1. srpnu 2026 v uvedených ustanoveních nezmění. Podmínky použití prostředků na vlastní bytovou potřebu včetně lhůt a oznámení správci daně jsou splněny jen tam, kde je to uvedeno; jinak prodávající prostředky na bytovou potřebu nepoužil. Bydliště měl prodávající v bytě jen tam, kde je to uvedeno, a to nepřetržitě od uvedeného dne až do prodeje. Doby počítej podle § 605 občanského zákoníku. V případech A rozhodni, zda je příjem z prodeje osvobozen od daně. V případech B urči dílčí základ daně podle § 10 z uvedených prodejů, jiné příjmy podle § 10 prodávající nemá.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Pozemek nabytý 15. června 2020 a prodaný 15. června 2025.",
+      "lean": "ano (⟨(dayOf 2020 6 15), (dayOf 2025 6 15), 0, 0, 0, none, false⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Pozemek nabytý 15. června 2020 a prodaný 16. června 2025.",
+      "lean": "ano (⟨(dayOf 2020 6 15), (dayOf 2025 6 16), 0, 0, 0, none, false⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Pozemek nabytý 31. prosince 2020 a prodaný 5. ledna 2026.",
+      "lean": "ano (⟨(dayOf 2020 12 31), (dayOf 2026 1 5), 0, 0, 0, none, false⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Pozemek nabytý 1. ledna 2021 a prodaný 5. ledna 2026.",
+      "lean": "ano (⟨(dayOf 2021 1 1), (dayOf 2026 1 5), 0, 0, 0, none, false⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Pozemek nabytý 10. května 2021 a prodaný 11. května 2031.",
+      "lean": "ano (⟨(dayOf 2021 5 10), (dayOf 2031 5 11), 0, 0, 0, none, false⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Pozemek nabytý 10. května 2021 a prodaný 1. září 2026. Získané prostředky prodávající použil na obstarání vlastní bytové potřeby.",
+      "lean": "ano (⟨(dayOf 2021 5 10), (dayOf 2026 9 1), 0, 0, 0, none, true⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Pozemek nabytý 10. listopadu 2020 a prodaný 1. září 2025. Získané prostředky prodávající použil na obstarání vlastní bytové potřeby.",
+      "lean": "ano (⟨(dayOf 2020 11 10), (dayOf 2025 9 1), 0, 0, 0, none, true⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Byt nabytý 20. února 2024, bydliště v něm měl prodávající od 1. března 2024. Byt prodal 28. února 2026.",
+      "lean": "ano (⟨(dayOf 2024 2 20), (dayOf 2026 2 28), 0, 0, 0, (some (dayOf 2024 3 1)), false⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Byt nabytý 20. února 2024, bydliště v něm měl prodávající od 1. března 2024. Byt prodal 1. března 2026.",
+      "lean": "ano (⟨(dayOf 2024 2 20), (dayOf 2026 3 1), 0, 0, 0, (some (dayOf 2024 3 1)), false⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "A. Byt nabytý 20. února 2024, bydliště v něm měl prodávající od 1. března 2024. Byt prodal 28. února 2026 a získané prostředky použil na obstarání vlastní bytové potřeby.",
+      "lean": "ano (⟨(dayOf 2024 2 20), (dayOf 2026 2 28), 0, 0, 0, (some (dayOf 2024 3 1)), true⟩ : Zdp.Dpfo.PropertySale).exempt"
+    },
+    {
+      "zadani": "B. V roce 2026 prodal pozemek nabytý v roce 2023 za 2 000 000 Kč (kupní cena 1 500 000 Kč, náklady prodeje 20 000 Kč) a jiný pozemek nabytý v roce 2024 za 800 000 Kč (kupní cena 1 000 000 Kč).",
+      "lean": "castka (Zdp.Dpfo.propertySales [(⟨(dayOf 2023 4 1), (dayOf 2026 5 1), 2000000, 1500000, 20000, none, false⟩ : Zdp.Dpfo.PropertySale), (⟨(dayOf 2024 4 1), (dayOf 2026 6 1), 800000, 1000000, 0, none, false⟩ : Zdp.Dpfo.PropertySale)]).gain"
+    },
+    {
+      "zadani": "B. V roce 2026 prodal pozemek nabytý v roce 2023 za 2 000 000 Kč (kupní cena 1 500 000 Kč, náklady prodeje 20 000 Kč) a jiný pozemek nabytý v roce 2015 za 800 000 Kč (kupní cena 1 000 000 Kč).",
+      "lean": "castka (Zdp.Dpfo.propertySales [(⟨(dayOf 2023 4 1), (dayOf 2026 5 1), 2000000, 1500000, 20000, none, false⟩ : Zdp.Dpfo.PropertySale), (⟨(dayOf 2015 4 1), (dayOf 2026 6 1), 800000, 1000000, 0, none, false⟩ : Zdp.Dpfo.PropertySale)]).gain"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.advanceDates"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38a/odst_1",
+        "par_38a/odst_2",
+        "par_38a/odst_3",
+        "par_38a/odst_4",
+        "par_38a/odst_7",
+        "par_38a/odst_8"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel, fyzická osoba, má jen příjmy ze samostatné činnosti a přiznání za celý kalendářní rok podává vždy ve lhůtě. Poslední známá daňová povinnost se během zálohového období nemění, činnost trvá a správce daně zálohy nestanovil jinak. Lhůta pro přiznání se rok od roku liší podle toho, kdo a jak přiznání podává. Posuzuj jen zálohové období, které začíná po první uvedené lhůtě a končí druhou. Potřebné znění § 38a a § 33 daňového řádu platilo v letech 2025 až 2027 beze změny. Na víkend připadá mimo jiné 14. a 15. června 2025, 13. a 14. září 2025, 13. a 14. prosince 2025, 14. a 15. března 2026. Na 15. den března, června, září ani prosince svátek nepřipadá.",
+  "odpovedi": "datum RRRR-MM-DD, nebo počet jen číslicemi",
+  "pripady": [
+    {
+      "zadani": "Poslední známá daňová povinnost je 200 000 Kč. Lhůta pro přiznání za rok 2024 skončila 1. dubna 2025, lhůta za rok 2025 končí 1. dubna 2026. Který je poslední den splatnosti první zálohy?",
+      "lean": "den ((((Zdp.Dpfo.advanceDates 2024 3 3).filter fun r => (Zdp.Dpfo.incomeTaxAdvancesExact 200000 1).any (·.month == r.1)).map (·.2.last)).foldl (fun a b => if b.toEpochDay.val < a.toEpochDay.val then b else a) (dayOf 2099 1 1))"
+    },
+    {
+      "zadani": "Poslední známá daňová povinnost je 200 000 Kč. Lhůta pro přiznání za rok 2024 skončila 1. dubna 2025, lhůta za rok 2025 končí 1. dubna 2026. Který je poslední den splatnosti poslední zálohy?",
+      "lean": "den ((((Zdp.Dpfo.advanceDates 2024 3 3).filter fun r => (Zdp.Dpfo.incomeTaxAdvancesExact 200000 1).any (·.month == r.1)).map (·.2.last)).foldl (fun a b => if b.toEpochDay.val > a.toEpochDay.val then b else a) (dayOf 2000 1 1))"
+    },
+    {
+      "zadani": "Poslední známá daňová povinnost je 200 000 Kč. Lhůta pro přiznání za rok 2025 skončila 1. července 2026, lhůta za rok 2026 končí 1. července 2027. Který je poslední den splatnosti první zálohy?",
+      "lean": "den ((((Zdp.Dpfo.advanceDates 2025 6 6).filter fun r => (Zdp.Dpfo.incomeTaxAdvancesExact 200000 1).any (·.month == r.1)).map (·.2.last)).foldl (fun a b => if b.toEpochDay.val < a.toEpochDay.val then b else a) (dayOf 2099 1 1))"
+    },
+    {
+      "zadani": "Poslední známá daňová povinnost je 100 000 Kč. Lhůta pro přiznání za rok 2025 skončila 1. července 2026, lhůta za rok 2026 končí 1. července 2027. Který je poslední den splatnosti poslední zálohy?",
+      "lean": "den ((((Zdp.Dpfo.advanceDates 2025 6 6).filter fun r => (Zdp.Dpfo.incomeTaxAdvancesExact 100000 1).any (·.month == r.1)).map (·.2.last)).foldl (fun a b => if b.toEpochDay.val > a.toEpochDay.val then b else a) (dayOf 2000 1 1))"
+    },
+    {
+      "zadani": "Poslední známá daňová povinnost je 200 000 Kč. Lhůta pro přiznání za rok 2025 skončila 1. dubna 2026, lhůta za rok 2026 končí 1. dubna 2027. Kolik záloh je v zálohovém období splatných?",
+      "lean": "toString (((Zdp.Dpfo.advanceDates 2025 3 3).filter fun r => (Zdp.Dpfo.incomeTaxAdvancesExact 200000 1).any (·.month == r.1)).map (·.2.last)).length"
+    },
+    {
+      "zadani": "Poslední známá daňová povinnost je 200 000 Kč. Lhůta pro přiznání za rok 2025 skončila 1. dubna 2026, lhůta za rok 2026 končí 1. července 2027. Kolik záloh je v zálohovém období splatných?",
+      "lean": "toString (((Zdp.Dpfo.advanceDates 2025 3 6).filter fun r => (Zdp.Dpfo.incomeTaxAdvancesExact 200000 1).any (·.month == r.1)).map (·.2.last)).length"
+    },
+    {
+      "zadani": "Poslední známá daňová povinnost je 100 000 Kč. Lhůta pro přiznání za rok 2025 skončila 1. července 2026, lhůta za rok 2026 končí 1. dubna 2027. Kolik záloh je v zálohovém období splatných?",
+      "lean": "toString (((Zdp.Dpfo.advanceDates 2025 6 3).filter fun r => (Zdp.Dpfo.incomeTaxAdvancesExact 100000 1).any (·.month == r.1)).map (·.2.last)).length"
+    }
+  ]
+}

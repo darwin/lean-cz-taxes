@@ -1,0 +1,88 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Preneseni.obstacle",
+    "CzLaw.Dph.Preneseni.selected",
+    "CzLaw.Dph.Preneseni.settlement"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_36/odst_2",
+        "par_37a/odst_1",
+        "par_92a",
+        "par_92d",
+        "par_92e"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_92a",
+        "par_92d"
+      ]
+    },
+    {
+      "soubor": "sb-2014-361/2022-08-10",
+      "ustanoveni": [
+        "par_2/odst_2",
+        "par_2/odst_3/pism_c",
+        "par_2/odst_3/pism_e",
+        "par_2/odst_3/pism_f",
+        "par_2/odst_5"
+      ]
+    }
+  ],
+  "otazka": "Dodavatel i odběratel jsou plátci DPH se sídlem v tuzemsku, jejich plátcovství je zveřejněné a odběratel nakupuje pro svou ekonomickou činnost, pokud není uvedeno jinak. Plnění má místo v tuzemsku, je zdanitelné a uskutečnilo se 10. června uvedeného roku. Dohodu o použití režimu přenesení strany nemají, pokud to není uvedeno. V případech A urči, kdo má podle zákona přiznat daň. V případech B urči v Kč základ daně, ze kterého při uskutečnění přizná daň odběratel. Ceny jsou bez daně.",
+  "odpovedi": "v případech A slovo dodavatel, nebo odběratel; v případech B celé Kč",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026. Jedna dodávka mobilních telefonů za 100 000 Kč.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.phones, true, true, false, false, 100000⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2026. Jedna dodávka, ve které jsou mobilní telefony za 60 000 Kč a přenosné počítače (kód 8471 30 00) za 40 001 Kč.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.phones, true, true, false, false, 100001⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2026. Jedna dodávka mobilních telefonů za 99 999 Kč. Strany se písemně dohodly na použití režimu přenesení.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.phones, true, true, false, true, 99999⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2026. Jedna dodávka mobilních telefonů za 100 000 Kč. Strany se písemně dohodly na použití režimu přenesení.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.phones, true, true, false, true, 100000⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2026. Stavební práce s kódem 43 klasifikace CZ-CPA za 500 Kč.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.construction, true, true, false, false, 500⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2026. Stavební práce s kódem 43 klasifikace CZ-CPA na rodinném domě, který odběratel užívá jen soukromě. Při jejich přijetí nejedná jako osoba povinná k dani.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.construction, true, false, false, false, 50000⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2024. Budova prodaná v nuceném prodeji, který nařídil soud.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2024 6 10) ⟨.property, true, true, true, false, 5000000⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2026. Budova z obchodního majetku dodavatele prodaná v nuceném prodeji. Zdanitelná je na základě rozhodnutí podle § 56 odst. 8.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.property, true, true, true, false, 5000000⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2024. Stavební práce s kódem 43 klasifikace CZ-CPA. Odběratel je plátcem od 1. června 2024. Přihlášku k registraci podal včas, správce daně ho však registroval a jeho plátcovství zveřejnil až 20. června 2024.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2024 6 10) ⟨.construction, true, true, false, false, 50000⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "A. Rok 2026. Stavební práce s kódem 43 klasifikace CZ-CPA. Odběratel je plátcem od 1. června 2026. Přihlášku k registraci podal včas, správce daně ho však registroval a jeho plátcovství zveřejnil až 20. června 2026.",
+      "lean": "if (Dph.Preneseni.obstacle (dayOf 2026 6 10) ⟨.construction, false, true, false, false, 50000⟩).isNone then \"odběratel\" else \"dodavatel\""
+    },
+    {
+      "zadani": "B. Rok 2026. Stavební práce za 1 000 Kč. V květnu dodavatel přijal úplatu 363 Kč a zdanil ji sám základní sazbou 21 %, protože odběratel tehdy ještě nebyl plátcem.",
+      "lean": "castka (((Dph.Preneseni.settlement (dayOf 2026 6 10) 1000 [⟨dayOf 2026 5 5, 21, ⟨300, 300 * 21 / 100⟩, \"\", none⟩]).filter (·.source == \"preneseni\")).map (·.amount.base)).sum"
+    },
+    {
+      "zadani": "B. Rok 2026. Stavební práce za 1 000 Kč. V květnu dodavatel přijal úplatu 1 210 Kč a zdanil ji sám základní sazbou 21 %, protože odběratel tehdy ještě nebyl plátcem.",
+      "lean": "castka (((Dph.Preneseni.settlement (dayOf 2026 6 10) 1000 [⟨dayOf 2026 5 5, 21, ⟨1000, 1000 * 21 / 100⟩, \"\", none⟩]).filter (·.source == \"preneseni\")).map (·.amount.base)).sum"
+    }
+  ]
+}

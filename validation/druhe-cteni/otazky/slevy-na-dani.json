@@ -1,0 +1,92 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.prorate", "CzLaw.Zdp.Dpfo.invalidityCredit", "CzLaw.Zdp.Dpfo.ztppCredit",
+    "CzLaw.Zdp.Dpfo.spouseCredit",
+    "CzLaw.Zdp.Dpfo.studentCredit",
+    "CzLaw.Zdp.Dpfo.preschoolCredit",
+    "CzLaw.Zdp.Dpfo.credits35ba",
+    "CzLaw.Zdp.Dpfo.taxpayerCredit"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2020-11-03",
+      "ustanoveni": [
+        "par_35ba/odst_1/pism_a"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2021-10-01",
+      "ustanoveni": [
+        "par_35ba/odst_1/pism_a"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_35ba/odst_1",
+        "par_35ba/odst_3",
+        "par_35bb"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_35ba/odst_1",
+        "par_35ba/odst_3",
+        "par_35bb"
+      ]
+    }
+  ],
+  "otazka": "Poplatník je fyzická osoba, český daňový rezident. Urči úhrn slev na dani podle § 35ba, na které má za uvedený rok nárok. Uvedené podmínky trvaly celý rok, není-li uvedeno jinak, a slevu za umístění dítěte ani na manžela neuplatňuje nikdo jiný. Každý rok se posuzuje podle znění, které je pro něj účinné. Znění z 3. listopadu 2020 platí pro rok 2020, znění z 1. října 2021 pro rok 2021, znění z 1. října 2023 pro rok 2023, znění z 1. srpna 2026 pro rok 2026. Ustanovení, která u roku 2021 nejsou uvedena, měla stejný obsah jako v roce 2023. Minimální mzda k 1. lednu činila 15 200 Kč v roce 2021, 17 300 Kč v roce 2023 a 22 400 Kč v roce 2026.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "Rok 2020. Poplatník uplatňuje jen základní slevu na poplatníka.",
+      "lean": "toString (Zdp.Dpfo.credits35ba {} Zdp.Dpfo.p2020)"
+    },
+    {
+      "zadani": "Rok 2026. Poplatník měl příjmy jen od října do prosince. Jinou slevu než základní na poplatníka neuplatňuje.",
+      "lean": "toString (Zdp.Dpfo.credits35ba {} Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Žije ve společně hospodařící domácnosti s manželem a jejich dvouletým dítětem. Manžel měl za rok vlastní příjem 68 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { claimSpouse := true, spouseIncome := 68000 } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Žije ve společně hospodařící domácnosti s manželem a jejich dvouletým dítětem. Manžel měl za rok vlastní příjem 68 001 Kč.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { claimSpouse := true, spouseIncome := 68001 } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Podmínky pro slevu na manžela byly splněné na počátku srpna, září, října, listopadu a prosince, dříve ne. Manžel má průkaz ZTP/P a za rok neměl vlastní příjem.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { claimSpouse := true, spouseZtpp := true, spouseMonths := some [7, 8, 9, 10, 11] } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2023. Poplatníkovi je 22 let a na počátku ledna až června se soustavně připravoval na budoucí povolání studiem. V dalších měsících už ne.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { studentMonths := some [0, 1, 2, 3, 4, 5] } Zdp.Dpfo.p2023)"
+    },
+    {
+      "zadani": "Rok 2026. Poplatníkovi je 22 let a celý rok se soustavně připravoval na budoucí povolání studiem.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { studentMonths := none } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2023. Za umístění prvního dítěte v mateřské škole zaplatil 20 000 Kč a za umístění druhého 6 000 Kč. Obě děti s ním žijí ve společné domácnosti.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { preschool := [20000, 6000] } Zdp.Dpfo.p2023)"
+    },
+    {
+      "zadani": "Rok 2021. Za umístění dítěte v mateřské škole zaplatil 16 000 Kč. Dítě s ním žije ve společné domácnosti.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { preschool := [16000] } Zdp.Dpfo.p2021)"
+    },
+    {
+      "zadani": "Rok 2026. Za umístění dítěte v mateřské škole zaplatil 16 000 Kč. Dítě s ním žije ve společné domácnosti.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { preschool := [16000] } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Celý rok má přiznaný invalidní důchod pro invaliditu třetího stupně a nárok na průkaz ZTP/P.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { invalidity := .third, ztpp := true } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Invalidní důchod pro invaliditu třetího stupně mu byl poprvé přiznán 10. června 2026 a od té doby trvá. Průkaz ZTP/P nemá.",
+      "lean": "toString (Zdp.Dpfo.credits35ba { invalidity := .third, invalidityMonths := some [6, 7, 8, 9, 10, 11] } Zdp.Dpfo.p2026)"
+    }
+  ]
+}

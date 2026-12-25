@@ -1,0 +1,89 @@
+{
+  "pravidla": [
+    "CzLaw.ZdravotniPojistne.Osvc.averageWage",
+    "CzLaw.ZdravotniPojistne.Osvc.minimumBase",
+    "CzLaw.ZdravotniPojistne.Osvc.premiumBase",
+    "CzLaw.ZdravotniPojistne.Osvc.advanceDuty",
+    "CzLaw.ZdravotniPojistne.Osvc.ordinaryAdvance"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-592/2026-11-01",
+      "ustanoveni": [
+        "par_2",
+        "par_3/odst_8",
+        "par_3a/odst_1",
+        "par_3a/odst_2",
+        "par_3a/odst_3",
+        "par_3a/odst_4",
+        "par_7/odst_2",
+        "par_8/odst_1",
+        "par_8/odst_2",
+        "par_8/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2025-01-01",
+      "ustanoveni": [
+        "par_3/odst_8",
+        "par_3a/odst_3",
+        "par_3a/odst_4",
+        "par_8/odst_1",
+        "par_8/odst_2",
+        "par_8/odst_3"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná (OSVČ) není v paušálním režimu a není uvedena v § 3 odst. 8, pokud to případ neříká. V případech A urči roční vyměřovací základ, ze kterého odvede zdravotní pojistné. V případech B urči výši zálohy na zdravotní pojistné za uvedený měsíc. OSVČ si vyšší zálohu nestanovila a o snížení nežádala. Přehled za předchozí rok podala v dubnu. Zálohy zaokrouhluj na celé koruny nahoru. Pro rok 2025 použij znění z 1. 1. 2025, pro rok 2026 znění z 1. 11. 2026, které platilo celý rok. Ustanovení, která jsou uvedena jen ve znění z 1. 11. 2026, platila stejně i v roce 2025. Všeobecný vyměřovací základ za rok 2023 je 43 682 Kč a jeho přepočítací koeficient 1,0658. Za rok 2024 je to 46 278 Kč a 1,0581.",
+  "odpovedi": "částka v Kč bez mezer, celá čísla bez desetinných míst, haléře s desetinnou čárkou na dvě místa",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, činnost celý rok, daňový základ 500 000 Kč.",
+      "lean": "castka (ZdravotniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 12 500000)"
+    },
+    {
+      "zadani": "A. Rok 2026, činnost celý rok, daňový základ 600 000 Kč.",
+      "lean": "castka (ZdravotniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 12 600000)"
+    },
+    {
+      "zadani": "A. Rok 2026, činnost celý rok, daňový základ 100 000 Kč. Od 1. června do konce roku je OSVČ také zaměstnancem a ze zaměstnání odvádí pojistné alespoň z minimálního vyměřovacího základu zaměstnance.",
+      "lean": "castka (ZdravotniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 5 100000)"
+    },
+    {
+      "zadani": "A. Rok 2026, činnost celý rok, daňový základ 100 000 Kč. Od 15. června do konce roku je OSVČ také zaměstnancem a ze zaměstnání odvádí pojistné alespoň z minimálního vyměřovacího základu zaměstnance.",
+      "lean": "castka (ZdravotniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 6 100000)"
+    },
+    {
+      "zadani": "A. Rok 2025, činnost celý rok, daňový základ 100 000 Kč. Celý rok je za OSVČ plátcem pojistného i stát.",
+      "lean": "castka (ZdravotniPojistne.Osvc.premiumBase Zdp.Dpfo.p2025 0 100000)"
+    },
+    {
+      "zadani": "B. Září 2026. OSVČ zahájila činnost poprvé v srpnu 2026.",
+      "lean": "toString (match ZdravotniPojistne.Osvc.advanceDuty Zdp.Dpfo.p2026 true true false false false with | .exempt => 0 | .fromReport => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 false none | .withMinimum => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 true none)"
+    },
+    {
+      "zadani": "B. Září 2025. OSVČ zahájila činnost poprvé v srpnu 2025, je studentem a po celý rok je za ni plátcem pojistného i stát.",
+      "lean": "toString (match ZdravotniPojistne.Osvc.advanceDuty Zdp.Dpfo.p2025 false true true false false with | .exempt => 0 | .fromReport => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2025 false none | .withMinimum => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2025 true none)"
+    },
+    {
+      "zadani": "B. Září 2025. OSVČ vykonává činnost od roku 2020, po celý rok 2024 i 2025 je za ni plátcem pojistného i stát a zaměstnaná není. Vyměřovací základ za rok 2024 byl 120 000 Kč za 12 měsíců činnosti.",
+      "lean": "toString (match ZdravotniPojistne.Osvc.advanceDuty Zdp.Dpfo.p2025 false false true false false with | .exempt => 0 | .fromReport => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2025 false (some ⟨120000, 12⟩) | .withMinimum => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2025 true (some ⟨120000, 12⟩))"
+    },
+    {
+      "zadani": "B. Září 2026. OSVČ vykonává činnost od roku 2020, po celý rok 2025 i 2026 je za ni plátcem pojistného i stát a zaměstnaná není. Vyměřovací základ za rok 2025 byl 120 000 Kč za 12 měsíců činnosti.",
+      "lean": "toString (match ZdravotniPojistne.Osvc.advanceDuty Zdp.Dpfo.p2026 false false true false false with | .exempt => 0 | .fromReport => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 false (some ⟨120000, 12⟩) | .withMinimum => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 true (some ⟨120000, 12⟩))"
+    },
+    {
+      "zadani": "B. Září 2025. OSVČ je zároveň zaměstnancem a samostatná činnost není hlavním zdrojem jejích příjmů. Vyměřovací základ za rok 2024 byl 120 000 Kč za 12 měsíců činnosti.",
+      "lean": "toString (match ZdravotniPojistne.Osvc.advanceDuty Zdp.Dpfo.p2025 false false false true false with | .exempt => 0 | .fromReport => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2025 false (some ⟨120000, 12⟩) | .withMinimum => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2025 true (some ⟨120000, 12⟩))"
+    },
+    {
+      "zadani": "B. Září 2026. OSVČ vykonává činnost od roku 2020 a minimální vyměřovací základ pro ni platí. Vyměřovací základ za rok 2025 byl 279 342 Kč za 12 měsíců činnosti.",
+      "lean": "toString (match ZdravotniPojistne.Osvc.advanceDuty Zdp.Dpfo.p2026 true false false false false with | .exempt => 0 | .fromReport => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 false (some ⟨279342, 12⟩) | .withMinimum => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 true (some ⟨279342, 12⟩))"
+    },
+    {
+      "zadani": "B. Září 2026. OSVČ vykonává činnost od roku 2020 a minimální vyměřovací základ pro ni platí. Vyměřovací základ za rok 2025 byl 600 000 Kč za 12 měsíců činnosti. Od 1. do 30. září byla uznána neschopnou práce.",
+      "lean": "toString (match ZdravotniPojistne.Osvc.advanceDuty Zdp.Dpfo.p2026 true false false false true with | .exempt => 0 | .fromReport => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 false (some ⟨600000, 12⟩) | .withMinimum => ZdravotniPojistne.Osvc.ordinaryAdvance Zdp.Dpfo.p2026 true (some ⟨600000, 12⟩))"
+    }
+  ]
+}

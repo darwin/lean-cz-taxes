@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Další nadzemní podlaží",
+      "posouzeni": "Model sazbu zvyšuje podle pole dalsiPodlazi (doc/nemovitosti.md).",
+      "cteni": [
+        "898f0fae"
+      ]
+    },
+    {
+      "vec": "Rekreační budova v chráněném území",
+      "posouzeni": "Model sazbu násobí dvěma podle pole chraneneUzemi.",
+      "cteni": [
+        "2c82c254"
+      ]
+    },
+    {
+      "vec": "Příslušenství do 16 m²",
+      "posouzeni": "Prvních 16 m² každé budovy model odečte (doc/nemovitosti.md).",
+      "cteni": [
+        "7b888f6a"
+      ]
+    },
+    {
+      "vec": "Způsob využití z katastru",
+      "posouzeni": "Druh stavby a jednotky zadává uživatel, návod ho odkazuje na list vlastnictví (doc/nemovitosti.md).",
+      "cteni": [
+        "ce8a7cb4"
+      ]
+    },
+    {
+      "vec": "Stavba v obchodním majetku",
+      "posouzeni": "Uživatel ji zadá jako `podnikani` (doc/nemovitosti.md, Co zadat).",
+      "cteni": [
+        "0f2eb918"
+      ]
+    }
+  ]
+}

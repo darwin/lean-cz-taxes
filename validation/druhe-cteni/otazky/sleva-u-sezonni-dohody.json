@@ -1,0 +1,76 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Zamestnanec.Discount.effective",
+    "CzLaw.SocialniPojistne.Zamestnanec.DiscountClaim.covers",
+    "CzLaw.SocialniPojistne.Zamestnanec.seasonalObstacles",
+    "CzLaw.Zdp.Mzdy.seasonalRelief",
+    "CzLaw.Zdp.Mzdy.employeeRelief"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_3/odst_3",
+        "par_5/odst_1",
+        "par_7d",
+        "par_7e",
+        "par_7f",
+        "par_7g",
+        "par_23n",
+        "par_23o"
+      ]
+    }
+  ],
+  "otazka": "Sezónní dohodou se rozumí dohoda o provedení práce, která splňuje podmínky podle § 6 zákona o zemědělství. Průměrná mzda podle § 23b odst. 4 činí 48 967 Kč. Ustanovení § 7f, § 7g, § 23n a § 23o byla do zákona doplněna s účinností od 1. ledna 2026. Všechny vztahy jsou u jediného zaměstnavatele a zakládají účast na nemocenském pojištění, není-li uvedeno jinak. Slevy se nikdo nevzdal, žádosti i doklady byly předloženy v lednu 2026. Kolik Kč činí za uvedený měsíc sleva na pojistném zaměstnance, případně součet slev zaměstnance?",
+  "odpovedi": "celé Kč bez mezer, 0 znamená, že sleva nenáleží",
+  "pripady": [
+    {
+      "zadani": "Červen 2026. Sezónní dohoda, zúčtovaný započitatelný příjem 48 500 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 48500, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Sezónní dohoda, zúčtovaný započitatelný příjem 48 501 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 48501, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Dvě sezónní dohody, zúčtovaný započitatelný příjem 30 000 Kč a 18 501 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 30000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 18501, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }, { kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 2 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Sezónní dohoda, zúčtováno 30 000 Kč, a jiná dohoda o provedení práce, která podmínky zákona o zemědělství nesplňuje, zúčtováno 20 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 30000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 20000, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Dohoda o provedení práce trvala od 1. do 30. června a zúčtováno z ní bylo 20 000 Kč. Podmínky zákona o zemědělství splňovala až od 10. června.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 20000, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 6 10, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Dohoda o provedení práce vznikla 10. června, zúčtováno z ní bylo 20 000 Kč. Podmínky zákona o zemědělství splňovala od svého vzniku.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 10 21, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 20000, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 6 10, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červenec 2026. Sezónní dohoda skončila 20. června. Za červen z ní bylo zúčtováno 20 000 Kč, v červenci ještě doplatek 2 000 Kč, který patří do vyměřovacího základu.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 20, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 20000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 7, days := [], kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 2000, 0⟩], ended := some 6 } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1, last := some (dayOf 2026 6 20) }] { month := 7, days := 31, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Zaměstnanec splňuje i podmínky § 7d. Má jen sezónní dohodu, zúčtováno 30 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 30000, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }, { kind := .pensioner, payer := 1, first := dayOf 2026 1 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Zaměstnanec splňuje i podmínky § 7d. Má sezónní dohodu, zúčtováno 20 000 Kč, a vedle ní pracovní poměr s vyměřovacím základem 30 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 20000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 30000, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }, { kind := .pensioner, payer := 1, first := dayOf 2026 1 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Zaměstnanec splňuje i podmínky § 7d. Má sezónní dohodu, zúčtovaný započitatelný příjem 48 501 Kč, a vedle ní pracovní poměr s vyměřovacím základem 30 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 48501, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 6, days := List.range' 1 30, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 30000, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }, { kind := .pensioner, payer := 1, first := dayOf 2026 1 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2026. Sezónní dohoda, zúčtováno 11 999 Kč. Dohoda účast na nemocenském pojištění nezakládá.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 11999, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2026 4 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    },
+    {
+      "zadani": "Červen 2025. Dohoda o provedení práce splňuje podmínky zákona o zemědělství, zúčtováno 20 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2025 (Zdp.Mzdy.groups Zdp.Dpfo.p2025 (Zdp.Mzdy.earnings Zdp.Dpfo.p2025 [({ payer := some 1, contract := 1, month := 6, days := List.range' 1 30, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 20000, 0⟩] } : Zdp.Mzdy.Job)])) [{ kind := .seasonal, payer := 1, first := dayOf 2025 4 1, contract := some 1 }] { month := 6, days := 30, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeDiscount).sum) | .error e => e"
+    }
+  ]
+}

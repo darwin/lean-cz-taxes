@@ -1,0 +1,57 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.grossAdvance",
+    "CzLaw.Zdp.Dpfo.payslip"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2020-11-03",
+      "ustanoveni": [
+        "par_6/odst_12",
+        "par_35c/odst_1",
+        "par_35d/odst_1",
+        "par_35d/odst_2",
+        "par_35d/odst_3",
+        "par_35d/odst_4",
+        "par_38h/odst_1",
+        "par_38h/odst_2",
+        "par_38h/odst_3",
+        "par_38h/odst_4",
+        "par_38h/odst_5",
+        "par_38ha"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnanec, daňový rezident České republiky, má v listopadu 2020 jedinou mzdu od jednoho zaměstnavatele. Mzda je zdanitelná a není zdaněna srážkou. Povinné pojistné, které z ní platí zaměstnavatel, je uvedeno u každého případu. Průměrná mzda stanovená podle zákona upravujícího pojistné na sociální zabezpečení je 34 835 Kč, minimální mzda 14 600 Kč. Měsíční sleva na dani podle § 35ba je 2 070 Kč, jinou slevu podle § 35ba zaměstnanec nemá. Nárok na slevu i na dítě je zaměstnavateli prokázán. V případech A urči zálohu, kterou zaměstnavatel srazí (u zaměstnance s prohlášením zálohu po slevě). V případech B urči měsíční daňový bonus, který zaměstnavatel vyplatí; nevyplatí-li žádný, odpověz 0.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Bez prohlášení k dani, hrubá mzda 100 010 Kč, povinné pojistné 33 804 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2020 100010 33804)"
+    },
+    {
+      "zadani": "A. Bez prohlášení k dani, hrubá mzda 120 000 Kč, povinné pojistné 40 560 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2020 120000 40560)"
+    },
+    {
+      "zadani": "A. Bez prohlášení k dani, hrubá mzda 150 000 Kč, povinné pojistné 50 700 Kč.",
+      "lean": "toString (Zdp.Dpfo.grossAdvance Zdp.Dpfo.p2020 150000 50700)"
+    },
+    {
+      "zadani": "A. S prohlášením k dani podle § 38k odst. 4, hrubá mzda 20 000 Kč, povinné pojistné 6 760 Kč, jedno vyživované dítě.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2020 20000 true { children := Zdp.Dpfo.kids [false] } 6760).advance"
+    },
+    {
+      "zadani": "B. S prohlášením k dani, hrubá mzda 7 300 Kč, povinné pojistné 2 468 Kč, jedno vyživované dítě.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2020 7300 true { children := Zdp.Dpfo.kids [false] } 2468).bonus"
+    },
+    {
+      "zadani": "B. S prohlášením k dani, hrubá mzda 6 000 Kč, povinné pojistné 2 028 Kč, jedno vyživované dítě.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2020 6000 true { children := Zdp.Dpfo.kids [false] } 2028).bonus"
+    },
+    {
+      "zadani": "B. S prohlášením k dani, hrubá mzda 14 600 Kč, povinné pojistné 4 935 Kč, čtyři vyživované děti.",
+      "lean": "toString (Zdp.Dpfo.payslip Zdp.Dpfo.p2020 14600 true { children := Zdp.Dpfo.kids [false, false, false, false] } 4935).bonus"
+    }
+  ]
+}

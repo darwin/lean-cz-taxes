@@ -1,0 +1,82 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.scheduledAdvance",
+    "CzLaw.SocialniPojistne.Osvc.pandemicReduction",
+    "CzLaw.ZdravotniPojistne.Osvc.creditedAdvance",
+    "CzLaw.ZdravotniPojistne.Osvc.postponed"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2020-136/2020-03-27",
+      "ustanoveni": [
+        "par_1"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2020-06-01",
+      "ustanoveni": [
+        "par_28c",
+        "par_3a/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2020-06-01",
+      "ustanoveni": [
+        "par_14/odst_5",
+        "par_14/odst_6"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná (OSVČ) v roce 2020, mimo paušální daň, která tehdy neexistovala. Průměrná mzda je 34 835 Kč. Sazba zdravotního pojistného je 13,5 % a pojistné i zálohy se zaokrouhlují na celé koruny nahoru. V případech A urči, o kolik se sníží roční pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti. V případech B urči zálohu na důchodové pojištění, kterou má OSVČ zaplatit za uvedený měsíc. V případech C urči, jaká část uvedené měsíční zálohy na zdravotní pojistné se považuje za zaplacenou, i když ji OSVČ nezaplatila. V případech D rozhodni, zda smí OSVČ zaplatit zbývající část zdravotní zálohy za uvedený měsíc bez následků až s doplatkem po podání přehledu za rok 2020.",
+  "odpovedi": "u případů A až C částka v celých Kč bez mezer; u případů D ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Hlavní činnost po celý rok, roční pojistné před snížením 31 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.pandemicReduction Zdp.Dpfo.p2020 6 0 31000)"
+    },
+    {
+      "zadani": "A. Hlavní činnost do 30. dubna, od 1. května do konce roku vedlejší činnost s účastí na pojištění. Roční pojistné před snížením 20 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.pandemicReduction Zdp.Dpfo.p2020 2 4 20000)"
+    },
+    {
+      "zadani": "A. Hlavní činnost jen od 15. července do 31. prosince. Roční pojistné před snížením 15 266 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.pandemicReduction Zdp.Dpfo.p2020 2 0 15266)"
+    },
+    {
+      "zadani": "A. Vedlejší činnost po celý rok, OSVČ je účastna pojištění. Roční pojistné před snížením 6 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.pandemicReduction Zdp.Dpfo.p2020 0 6 6000)"
+    },
+    {
+      "zadani": "B. Srpen 2020, hlavní činnost. Dosavadní záloha 5 000 Kč, přehled za rok 2019 podán v červnu 2020 a nová záloha podle něj vychází také 5 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2020 .main false 8 none 5000)"
+    },
+    {
+      "zadani": "B. Září 2020, hlavní činnost. Dosavadní záloha 5 000 Kč, přehled za rok 2019 podán v červnu 2020 a nová záloha podle něj vychází také 5 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2020 .main false 9 none 5000)"
+    },
+    {
+      "zadani": "C. Záloha za květen 2020 ve výši 4 000 Kč.",
+      "lean": "toString (if ZdravotniPojistne.Osvc.postponed Zdp.Dpfo.p2020 5 then ZdravotniPojistne.Osvc.creditedAdvance Zdp.Dpfo.p2020 4000 else 0)"
+    },
+    {
+      "zadani": "C. Záloha za květen 2020 ve výši 1 000 Kč. Minimální vyměřovací základ pro OSVČ neplatí.",
+      "lean": "toString (if ZdravotniPojistne.Osvc.postponed Zdp.Dpfo.p2020 5 then ZdravotniPojistne.Osvc.creditedAdvance Zdp.Dpfo.p2020 1000 else 0)"
+    },
+    {
+      "zadani": "C. Záloha za září 2020 ve výši 4 000 Kč.",
+      "lean": "toString (if ZdravotniPojistne.Osvc.postponed Zdp.Dpfo.p2020 9 then ZdravotniPojistne.Osvc.creditedAdvance Zdp.Dpfo.p2020 4000 else 0)"
+    },
+    {
+      "zadani": "D. Březen 2020, záloha 4 000 Kč.",
+      "lean": "ano (ZdravotniPojistne.Osvc.postponed Zdp.Dpfo.p2020 3)"
+    },
+    {
+      "zadani": "D. Srpen 2020, záloha 4 000 Kč.",
+      "lean": "ano (ZdravotniPojistne.Osvc.postponed Zdp.Dpfo.p2020 8)"
+    },
+    {
+      "zadani": "D. Únor 2020, záloha 4 000 Kč.",
+      "lean": "ano (ZdravotniPojistne.Osvc.postponed Zdp.Dpfo.p2020 2)"
+    }
+  ]
+}

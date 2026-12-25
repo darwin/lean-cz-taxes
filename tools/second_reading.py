@@ -297,10 +297,11 @@ def run_lean(source):
 
 
 def uncovered(questions, skipped):
-    """Pravidla s podminkou, na ktera se nikdo nepta a nemaji duvod, a duvody, ktere uz neplati."""
+    """Nalezy k pravidlum s podminkou, na ktera se nikdo nepta a nemaji duvod, a k duvodum, ktere uz neplati."""
     rules, = run_lean(BRANCHING)
     asked = {rule for question in questions.values() for rule in question["pravidla"]}
-    return sorted(set(rules) - asked - set(skipped)), sorted(rule for rule in skipped if rule in asked or rule not in rules)
+    return [*(f"{rule}: na pravidlo s podmínkou se žádná otázka neptá" for rule in sorted(set(rules) - asked - set(skipped))),
+            *(f"{rule}: důvod ve vynechana.json už neplatí" for rule in sorted(skipped) if rule in asked or rule not in rules)]
 
 
 def model_answers(questions):
@@ -311,8 +312,8 @@ def model_answers(questions):
                         f"def cases : List Lean.Name := [{', '.join('``' + name for name in names)}]",
                         f"#eval IO.println (Lean.toJson [{', '.join(names)}]).compress", CITATIONS])
     values, uses = run_lean(source)
-    rows = (Computed(value, set(rules), {(act_number(source.split("_")[0]), path[path.index("par_"):])
-                                         for source, path in quotes if "par_" in path})
+    rows = (Computed(value, set(rules), {(act_number(source.split("_")[0]), path[start.start():])
+                                         for source, path in quotes if (start := re.search("(?:par|cl|priloha)_", path))})
             for value, (rules, quotes) in zip(values, uses, strict=True))
     return {name: [next(rows) for _ in question["pripady"]] for name, question in questions.items()}
 
@@ -342,6 +343,14 @@ def similar(item, topics):
     return [name for name, length in common.items() if length == best >= min(2, len(wanted)) > 0]
 
 
+def answer_value(text):
+    """Odpoved bez mezer mezi tisici a bez Kc. Jiny zapis stejne castky neni rozdil."""
+    text = text.strip()
+    if amount := re.fullmatch(r"(-?\d{1,3}(?:\s\d{3})+|-?\d+)(,\d+)?(?:\s*Kč)?", text):
+        return re.sub(r"\s", "", amount[1]) + (amount[2] or "")
+    return text
+
+
 def findings(question, readings, assessment, computed):
     """Co v platnych ctenich jeste nikdo neposoudil, a posouzeni, ktera uz k nicemu nepatri."""
     current = fingerprint(question)
@@ -354,8 +363,8 @@ def findings(question, readings, assessment, computed):
     for reading in valid:
         check_answer(reading, question)
         for case, result in zip(reading["pripady"], computed):
-            if case["odpoved"].strip() != result.value:
-                differences[case["cislo"], case["odpoved"].strip()].add(reader(reading))
+            if (answer := answer_value(case["odpoved"])) != result.value:
+                differences[case["cislo"], answer].add(reader(reading))
             for label in case.get("ustanoveni", []):
                 if not is_cited(label, result.cited):
                     provisions[label].add(f"{reader(reading)}, případ {case['cislo']}")
@@ -405,14 +414,14 @@ def overview(questions, readings, computed):
     answers = defaultdict(lambda: defaultdict(list))
     for name in sorted({reader(reading) for reading in readings}):
         cases = [(question, case) for question, reading in latest[name].items() for case in reading["pripady"]]
-        agreed = sum(case["odpoved"].strip() == computed[question][case["cislo"] - 1].value for question, case in cases)
+        agreed = sum(answer_value(case["odpoved"]) == computed[question][case["cislo"] - 1].value for question, case in cases)
         times = [reading["trvani"] for reading in latest[name].values() if "trvani" in reading]
         rows.append((name, f"{len(latest[name])}/{len(questions)}", f"{agreed}/{len(cases)}",
                      str(sum(case["jistota"] == "sporne" for _, case in cases)),
                      str(sum(len(reading["opomenuto"]) for reading in latest[name].values())),
                      f"{sum(times) / len(times):.0f}" if times else "–", str(stale[name])))
         for question, case in cases:
-            answers[question, case["cislo"]][case["odpoved"].strip()].append(name)
+            answers[question, case["cislo"]][answer_value(case["odpoved"])].append(name)
     widths = [max(map(len, column)) for column in zip(*rows)]
     lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
     split = []
@@ -444,9 +453,9 @@ def main():
         print("\n\n".join(map(assignment, selected.values())))
         return 0
     if args.pokryti:
-        missing, obsolete = uncovered(questions, load_skipped())
-        print("\n".join([*missing, *(f"{rule}: důvod už neplatí" for rule in obsolete), f"Bez otázky i důvodu {len(missing)}."]))
-        return 1 if missing or obsolete else 0
+        missing = uncovered(questions, load_skipped())
+        print("\n".join([*missing, f"Nálezů {len(missing)}."]))
+        return 1 if missing else 0
     if args.vypocet:
         for name, results in model_answers(selected).items():
             print(f"{name}: {selected[name]['odpovedi']}")
@@ -467,7 +476,9 @@ def main():
     if args.prehled:
         print(overview(selected, [r for r in readings if r["otazka"] in selected or not args.otazky], computed))
         return 0
-    total = 0
+    missing = [] if args.otazky else uncovered(questions, load_skipped())
+    print("".join(f"{error}\n" for error in missing), end="")
+    total = len(missing)
     for name, question in selected.items():
         own = [reading for reading in readings if reading["otazka"] == name]
         for error in findings(question, own, assessments.get(name) or {kind: [] for kind in ASSESSMENT}, computed[name]):

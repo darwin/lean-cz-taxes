@@ -1,0 +1,64 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Zamestnanec.month",
+    "CzLaw.Zdp.Mzdy.contributions",
+    "CzLaw.Zdp.Mzdy.overpayment"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2023-02-01",
+      "ustanoveni": [
+        "par_7/odst_1/pism_c"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_7/odst_1/pism_a",
+        "par_7/odst_1/pism_d",
+        "par_7/odst_3",
+        "par_15a/odst_1",
+        "par_15a/odst_2",
+        "par_15a/odst_3",
+        "par_15a/odst_4",
+        "par_17"
+      ]
+    }
+  ],
+  "otazka": "Všechna zaměstnání zakládají účast na nemocenském pojištění, jde o běžnou práci a slevy nikdo neuplatňuje. Maximální vyměřovací základ činí 2 350 416 Kč v roce 2026 a 1 935 552 Kč v roce 2023. Zaměstnanec má jediného zaměstnavatele, není-li uvedeno jinak. Rok 2023 posuď podle sazby zaměstnance účinné v roce 2023 a jinak podle znění účinného od 1. ledna 2026. V případech A urči pojistné na sociální zabezpečení, které za prosinec platí zaměstnanec. V případech B totéž pro zaměstnavatele. V případech C urči přeplatek na pojistném, který se zaměstnanci po konci roku na jeho žádost vrátí. Přeplatek zaokrouhli na celé koruny nahoru.",
+  "odpovedi": "celé Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026. Úhrn vyměřovacích základů od ledna do listopadu 2 350 000 Kč, zúčtovaný příjem za prosinec 100 000 Kč.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.month Zdp.Dpfo.p2026 100000 (2350416 - 2350000)).2"
+    },
+    {
+      "zadani": "B. Rok 2026. Úhrn vyměřovacích základů od ledna do listopadu 2 350 000 Kč, zúčtovaný příjem za prosinec 100 000 Kč.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.month Zdp.Dpfo.p2026 100000 (2350416 - 2350000)).1"
+    },
+    {
+      "zadani": "A. Rok 2023. Úhrn vyměřovacích základů od ledna do listopadu 1 935 000 Kč, zúčtovaný příjem za prosinec 100 000 Kč.",
+      "lean": "toString (SocialniPojistne.Zamestnanec.month Zdp.Dpfo.p2023 100000 (1935552 - 1935000)).2"
+    },
+    {
+      "zadani": "A. Rok 2026. U téhož zaměstnavatele má celý rok dva pracovní poměry. Úhrn vyměřovacích základů od ledna do listopadu činil v prvním 1 350 416 Kč a ve druhém 1 000 000 Kč. Za prosinec má v prvním zúčtováno 50 000 Kč a ve druhém 40 000 Kč. Urči pojistné z obou dohromady.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 11, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 1350416, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 11, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 1000000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 50000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 40000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 12, days := 31, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeSocial).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Rok 2026. Zaměstnanec má celý rok dva zaměstnavatele. U prvního činí úhrn vyměřovacích základů od ledna do listopadu 2 300 000 Kč, u druhého 1 000 000 Kč. Druhý mu za prosinec zúčtoval 100 000 Kč. Urči pojistné, které mu za prosinec srazí druhý zaměstnavatel.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 11, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 2300000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 11, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 1000000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 100000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 12, days := 31, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 2)).map fun i => i.employeeSocial).sum) | .error e => e"
+    },
+    {
+      "zadani": "A. Rok 2026. Zaměstnanec má celý rok dva zaměstnavatele. U prvního činí úhrn vyměřovacích základů od ledna do listopadu 2 350 416 Kč, u druhého 110 000 Kč. První mu za prosinec zúčtoval 100 000 Kč. Urči pojistné, které mu za prosinec srazí první zaměstnavatel.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 11, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 2350416, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 11, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 110000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 100000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 12, days := 31, business := true } [] with | .ok rows => toString (((rows.filter (·.payer == some 1)).map fun i => i.employeeSocial).sum) | .error e => e"
+    },
+    {
+      "zadani": "C. Rok 2026. Dva zaměstnavatelé, vyměřovací základy za rok 2 000 000 Kč a 400 000 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 2000000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 400000, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 12, days := 31, business := true } with | .ok rows => toString (Zdp.Mzdy.overpayment Zdp.Dpfo.p2026 rows) | .error e => e"
+    },
+    {
+      "zadani": "C. Rok 2026. Dva zaměstnavatelé, vyměřovací základy za rok 2 000 000 Kč a 350 416 Kč.",
+      "lean": "match Zdp.Mzdy.contributions Zdp.Dpfo.p2026 (Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 2000000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 12, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 350416, 0⟩] } : Zdp.Mzdy.Job)])) [] { month := 12, days := 31, business := true } with | .ok rows => toString (Zdp.Mzdy.overpayment Zdp.Dpfo.p2026 rows) | .error e => e"
+    }
+  ]
+}

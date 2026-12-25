@@ -1,0 +1,91 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.HoldingGroup.addCrypto",
+    "CzLaw.Zdp.Dpfo.cryptoTaxableShare",
+    "CzLaw.Zdp.Dpfo.holdingTransfers",
+    "CzLaw.Zdp.Dpfo.Transfers.breakdown"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2024-01-01",
+      "ustanoveni": [
+        "par_10/odst_1/pism_b",
+        "par_10/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2025-02-15",
+      "ustanoveni": [
+        "par_4/odst_1/pism_u",
+        "par_4/odst_1/pism_zj",
+        "par_4/odst_1/pism_zk",
+        "par_4/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_4/odst_3",
+        "par_10/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-2025-32/2025-02-15",
+      "ustanoveni": [
+        "cl_22"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, daňový rezident České republiky, koupila kryptoaktiva, která nejsou elektronickým peněžním tokenem, za peníze do soukromého majetku a prodala je, obchodní majetek nikdy neměla. Nejde o dědictví, přeměnu, výměnu, zaměstnaneckou opci ani budoucí převod a jiné příjmy podle § 10 nemá. Osvobození podle § 4 odst. 1 písm. zj) a zk) zavedl čl. XVIII zákona č. 32/2025 Sb. vyhlášeného 14. února 2025, k němuž zákon nestanovil přechodné ustanovení. Do té doby zákon osvobození kryptoaktiv neobsahoval, § 10 odst. 1 písm. b) a odst. 4 platily v roce 2024 podle prvního uvedeného znění. Od roku 2025 platí § 10 odst. 4 podle posledního uvedeného znění a § 10 odst. 1 písm. b) beze změny. Prodeje v roce 2026 posuď podle znění účinného od 1. srpna 2026; § 4 odst. 1 písm. zj) a zk) v něm mají stejný text jako ve znění účinném od 15. února 2025. Podíl v obchodní korporaci neprodala. Výdaje jsou prokázané. „Držená krátce“ znamená rok, „držená dlouho“ znamená čtyři roky. V případech A urči za uvedený rok dílčí základ daně podle § 10 z převodů kryptoaktiv. V případech B urči za uvedený rok úhrn příjmů z převodů kryptoaktiv, které jsou osvobozeny od daně.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2024. V květnu prodala kryptoaktiva držená krátce za 90 000 Kč (kupní cena 60 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2024 {} (({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2024 5 10) false 90000 60000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2024. V květnu prodala kryptoaktiva držená dlouho za 500 000 Kč (kupní cena 100 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2024 {} (({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2024 5 10) true 500000 100000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2025. Dne 14. února prodala kryptoaktiva držená dlouho za 500 000 Kč (kupní cena 100 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 {} (({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2025 2 14) true 500000 100000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2025. Dne 15. února prodala kryptoaktiva držená dlouho za 500 000 Kč (kupní cena 100 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 {} (({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2025 2 15) true 500000 100000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2025. Dne 20. ledna prodala kryptoaktiva držená krátce za 60 000 Kč (kupní cena 10 000 Kč) a 4. dubna jiná kryptoaktiva držená krátce za 50 000 Kč (kupní cena 20 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 {} ((({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2025 1 20) false 60000 10000).addCrypto (dayOf 2025 4 4) false 50000 20000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2026. V květnu prodala kryptoaktiva držená krátce za 80 000 Kč (kupní cena 30 000 Kč) a kryptoaktiva držená dlouho za 20 000 Kč (kupní cena 1 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} ((({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2026 5 10) false 80000 30000).addCrypto (dayOf 2026 5 10) true 20000 1000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2026. V květnu prodala kryptoaktiva držená krátce za 80 000 Kč (kupní cena 30 000 Kč) a kryptoaktiva držená dlouho za 20 001 Kč (kupní cena 1 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} ((({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2026 5 10) false 80000 30000).addCrypto (dayOf 2026 5 10) true 20001 1000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2026. V květnu prodala kryptoaktiva držená dlouho za 50 000 000 Kč (kupní cena 10 000 000 Kč) a kryptoaktiva držená krátce za 1 000 000 Kč (kupní cena 1 500 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} ((({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2026 5 10) true 50000000 10000000).addCrypto (dayOf 2026 5 10) false 1000000 1500000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2025. V květnu prodala kryptoaktiva držená dlouho za 30 000 000 Kč (kupní cena 5 000 000 Kč) a ve stejném měsíci akcie držené dlouho za 20 000 000 Kč.",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2025 [⟨(dayOf 2021 5 1), (dayOf 2025 5 10), 20000000, 1000000, 0, none⟩]) (({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2025 5 10) true 30000000 5000000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "A. Rok 2026. V květnu prodala kryptoaktiva držená dlouho za 30 000 000 Kč (kupní cena 5 000 000 Kč) a ve stejném měsíci akcie držené dlouho za 20 000 000 Kč.",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2022 5 1), (dayOf 2026 5 10), 20000000, 1000000, 0, none⟩]) (({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2026 5 10) true 30000000 5000000) {}).snd.fst.gain Zdp.Dpfo.cryptoExemptLimit)"
+    },
+    {
+      "zadani": "B. Rok 2026. V květnu prodala kryptoaktiva držená dlouho za 50 000 000 Kč (kupní cena 10 000 000 Kč) a kryptoaktiva držená krátce za 1 000 000 Kč (kupní cena 1 500 000 Kč).",
+      "lean": "let b := (Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} ((({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2026 5 10) true 50000000 10000000).addCrypto (dayOf 2026 5 10) false 1000000 1500000) {}).snd.fst.breakdown Zdp.Dpfo.cryptoExemptLimit; castka (b[0]!)"
+    },
+    {
+      "zadani": "B. Rok 2026. V květnu prodala kryptoaktiva držená krátce za 80 000 Kč (kupní cena 30 000 Kč) a kryptoaktiva držená dlouho za 20 001 Kč (kupní cena 1 000 Kč).",
+      "lean": "let b := (Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} ((({} : Zdp.Dpfo.HoldingGroup).addCrypto (dayOf 2026 5 10) false 80000 30000).addCrypto (dayOf 2026 5 10) true 20001 1000) {}).snd.fst.breakdown Zdp.Dpfo.cryptoExemptLimit; castka (b[0]!)"
+    }
+  ]
+}

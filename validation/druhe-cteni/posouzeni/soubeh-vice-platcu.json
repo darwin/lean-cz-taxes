@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_38k/odst_4/pism_b",
+      "posouzeni": "Jde o obsah prohlášení. Zákaz dvojí slevy a dvou prohlášení na stejné období stanoví odst. 3 a 6, které výpočet cituje."
+    },
+    {
+      "ustanoveni": "586/1992 par_38k/odst_6",
+      "posouzeni": "Souběh plátců určují dny zaměstnání (concurrent). Dvě prohlášení na stejné dny hlídá declarations, které odstavec cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Další důvody k podání přiznání",
+      "posouzeni": "Jiné příjmy nad limitem počítá filingReason. Model pokrývá jen rezidenta. Mzda za uplynulá léta a dar do zahraničí jsou mezi důvody, které nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "a6807650"
+      ]
+    },
+    {
+      "vec": "Lhůta pro podpis prohlášení",
+      "posouzeni": "Měsíce s prohlášením zadává uživatel, včasný podpis model nekontroluje (doc/hranice-modelu.md).",
+      "cteni": [
+        "b38642b6"
+      ]
+    },
+    {
+      "vec": "Zvýhodnění na totéž dítě u jiné osoby",
+      "posouzeni": "Totéž dítě může za stejný měsíc uplatnit jen jeden poplatník, hlídá to uživatel (doc/vstup/rodina.md).",
+      "cteni": [
+        "ba216ed7"
+      ]
+    },
+    {
+      "vec": "Zahrnutí srážky do přiznání",
+      "posouzeni": "Postup podle § 36 odst. 6 a 7 volí uživatel polem zahrnoutSrazkuDpp (doc/vstup/prijmy.md). Otázka ho vylučuje.",
+      "cteni": [
+        "c15fac69"
+      ]
+    },
+    {
+      "vec": "Přiznání kvůli ztrátě",
+      "posouzeni": "Model to počítá. Vykázaná ztráta zakládá povinnost i při nízkých příjmech (filingReason).",
+      "cteni": [
+        "c8046acd"
+      ]
+    }
+  ]
+}

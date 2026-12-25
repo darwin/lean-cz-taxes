@@ -1,0 +1,54 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_38a/odst_1",
+      "posouzeni": "Poslední známou povinnost bez § 10 má případ v zadání. V ročním výpočtu ji určuje `lastKnownLiability` a odstavec cituje (model/CzLaw/Zdp/Dpfo/Advances.lean)."
+    },
+    {
+      "ustanoveni": "586/1992 par_36/odst_6",
+      "posouzeni": "Zahrnutí příjmů do přiznání řeší `agreementWages` a `wageForReturn`, které odstavec citují. `withoutAdvanceDuty` dostane zahrnutou částku hotovou."
+    },
+    {
+      "ustanoveni": "586/1992 par_38h/odst_10",
+      "posouzeni": "Zahrnutí příjmů do přiznání řeší `agreementWages` a `wageForReturn`, které odstavec citují. `withoutAdvanceDuty` od roku 2027 žádnou částku nevylučuje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Poslední známá daňová povinnost",
+      "posouzeni": "Příjmy podle § 10 a samostatný základ vynechá `taxForAdvances` (model/CzLaw/Zdp/Dpfo/Advances.lean). Změny povinnosti během období, tedy i pozdější přiznání, nepočítáme (doc/hranice-modelu.md, oddíl Roční daň a peněžní tok). Daň z neočekávaných zisků se týká velkých podniků (validation/ustanoveni.json).",
+      "cteni": [
+        "2d29ee97"
+      ]
+    },
+    {
+      "vec": "Jen příjmy ze závislé činnosti",
+      "posouzeni": "Tvoří-li základ jen § 6, vrátí `advanceShare` nulu a zálohy nevzniknou (model/CzLaw/Zdp/Dpfo/Advances.lean). Závislou činnost ze zahraničí nepočítáme (doc/hranice-modelu.md, oddíl Roční daň a peněžní tok).",
+      "cteni": [
+        "896b8aa5"
+      ]
+    },
+    {
+      "vec": "Nízká mzda bez prohlášení",
+      "posouzeni": "Hranici pro mzdu posuzuje `separateWage` odděleně od DPP (model/CzLaw/Zdp/Dpfo/Agreements.lean; doc/vstup/prijmy.md, Měsíční rozpis mzdy).",
+      "cteni": [
+        "3b100536"
+      ]
+    },
+    {
+      "vec": "Zahrnutí všech příjmů podle § 6 odst. 4",
+      "posouzeni": "Volba `zahrnoutSrazkuDpp` zahrne všechny zadané příjmy a předpokládá jejich úplný seznam (doc/vstup/prijmy.md, Zahrnutí srážky do přiznání). Model pokrývá jen rezidenta ČR (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "2b9156aa"
+      ]
+    },
+    {
+      "vec": "Úmrtí poplatníka",
+      "posouzeni": "Konec záloh při úmrtí poplatníka model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "0d4c1cb1"
+      ]
+    }
+  ]
+}

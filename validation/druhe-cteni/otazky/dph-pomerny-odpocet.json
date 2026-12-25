@@ -1,0 +1,83 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Kraceni.proportional",
+    "CzLaw.Dph.Kraceni.revises"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_75/odst_4",
+        "par_75/odst_5",
+        "par_75/odst_6"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_75",
+        "par_78/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2024-461/2025-01-01",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_5",
+        "cl_2/bod_19"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH používá přijaté zdanitelné plnění zčásti pro svá uskutečněná plnění a zčásti soukromě. Plnou volbu podle § 75 odst. 2 nevyužil. V případech A urči odpočet v poměrné výši. V případech B uplatnil odpočet podle kvalifikovaného odhadu poměrného koeficientu a na konci roku zjistil skutečný poměrný koeficient. Rozhodni, zda se uplatněný odpočet opraví. Pokud zákon opravu jen dovoluje, plátce ji provede. Pro rok 2024 použij znění účinné od 1. ledna 2024, pro pozdější roky znění účinné od 1. ledna 2026, které v těchto ustanoveních platí už od roku 2025. Stroj je pořízený dlouhodobý majetek, materiál se jeho součástí nestal a žádný stroj není vytvořený vlastní činností.",
+  "odpovedi": "v případech A částka v Kč, haléře za čárkou na dvě místa (například 12,30), celá částka bez desetinných míst (například 126); v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Daň na vstupu 210 Kč, použití pro uskutečněná plnění přesně 60 %.",
+      "lean": "castka (Dph.Kraceni.proportional ⟨210 * 100 / 21, 210⟩ (Dph.Kraceni.percent (60) 100)).tax"
+    },
+    {
+      "zadani": "A. Daň na vstupu 210 Kč, použití pro uskutečněná plnění 33,2 %.",
+      "lean": "castka (Dph.Kraceni.proportional ⟨210 * 100 / 21, 210⟩ (Dph.Kraceni.percent (332/10) 100)).tax"
+    },
+    {
+      "zadani": "A. Daň na vstupu 210 Kč, použití pro uskutečněná plnění 99,2 %.",
+      "lean": "castka (Dph.Kraceni.proportional ⟨210 * 100 / 21, 210⟩ (Dph.Kraceni.percent (992/10) 100)).tax"
+    },
+    {
+      "zadani": "B. Materiál koupený a použitý v roce 2026, odhad 80 %, skutečnost 70 %.",
+      "lean": "ano (Dph.Kraceni.revises false 2026 80 70)"
+    },
+    {
+      "zadani": "B. Materiál koupený a použitý v roce 2026, odhad 80 %, skutečnost 69 %.",
+      "lean": "ano (Dph.Kraceni.revises false 2026 80 69)"
+    },
+    {
+      "zadani": "B. Materiál koupený a použitý v roce 2026, odhad 80 %, skutečnost 90 %.",
+      "lean": "ano (Dph.Kraceni.revises false 2026 80 90)"
+    },
+    {
+      "zadani": "B. Materiál koupený a použitý v roce 2026, odhad 80 %, skutečnost 91 %.",
+      "lean": "ano (Dph.Kraceni.revises false 2026 80 91)"
+    },
+    {
+      "zadani": "B. Stroj pořízený v roce 2026, odhad 80 %, skutečnost za rok 2026 79 %.",
+      "lean": "ano (Dph.Kraceni.revises true 2026 80 79)"
+    },
+    {
+      "zadani": "B. Stroj pořízený v roce 2026, odhad 80 %, skutečnost za rok 2026 81 %.",
+      "lean": "ano (Dph.Kraceni.revises true 2026 80 81)"
+    },
+    {
+      "zadani": "B. Stroj pořízený v roce 2024, odhad 80 %, skutečnost za rok 2024 70 %.",
+      "lean": "ano (Dph.Kraceni.revises true 2024 80 70)"
+    },
+    {
+      "zadani": "B. Stroj pořízený v roce 2024, odhad 80 %, skutečnost za rok 2024 69 %.",
+      "lean": "ano (Dph.Kraceni.revises true 2024 80 69)"
+    },
+    {
+      "zadani": "B. Stroj pořízený v březnu 2025. Odpočet ze zálohy zaplacené v listopadu 2024 plátce uplatnil v roce 2024 podle odhadu 80 %, skutečnost za rok 2025 je 75 %. Opraví se odpočet z této zálohy?",
+      "lean": "ano (Dph.Kraceni.revises true 2025 80 75)"
+    }
+  ]
+}

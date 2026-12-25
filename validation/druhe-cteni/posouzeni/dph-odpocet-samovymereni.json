@@ -1,0 +1,50 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_42/odst_1/pism_a",
+      "posouzeni": "Den, kdy se cena změnila, zadává pole datum (doc/dph.md). Písmeno cituje pravidlo correctionDates."
+    },
+    {
+      "ustanoveni": "235/2004 par_42/odst_4/pism_b/bod_1",
+      "posouzeni": "Výpočet ho nepotřebuje. Příjemce opravný doklad nevystavuje, a pravidlo ownCorrection proto den doručení u opravy daně nezná."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Lhůta pro opravu základu daně",
+      "posouzeni": "Počítá ji pravidlo priceLimit a zkouší ji otázka dph-oprava-lhuta. Leasing neřešíme (doc/hranice-modelu.md).",
+      "cteni": [
+        "d137c226"
+      ]
+    },
+    {
+      "vec": "Snížení základu daně dodavatelem",
+      "posouzeni": "Den vynaloženého úsilí počítá pravidlo correctionDates v otázce dph-oprava-obdobi.",
+      "cteni": [
+        "281326f7"
+      ]
+    },
+    {
+      "vec": "Odpočet daně, kterou uplatnil jiný plátce",
+      "posouzeni": "Doklad vyžaduje pravidlo permitted v otázce dph-odpocet-lhuta.",
+      "cteni": [
+        "1c7f5547"
+      ]
+    },
+    {
+      "vec": "Lhůta pro zvýšení odpočtu",
+      "posouzeni": "Model ji nekontroluje (doc/hranice-modelu.md).",
+      "cteni": [
+        "1054d894"
+      ]
+    },
+    {
+      "vec": "Ztracená záloha a poukaz",
+      "posouzeni": "Zálohu na neuskutečněný nákup lze opravit jako storno, poukazy jsou mimo model (doc/hranice-modelu.md). Den, kdy se plátce o změně měl dozvědět, zadává pole zjisteno (doc/dph.md).",
+      "cteni": [
+        "ff52edc9"
+      ]
+    }
+  ]
+}

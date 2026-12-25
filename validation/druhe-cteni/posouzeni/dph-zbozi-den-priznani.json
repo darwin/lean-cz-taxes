@@ -1,0 +1,52 @@
+{
+  "rozdily": [
+    {
+      "pripad": 6,
+      "odpoved": "2026-05-15",
+      "posouzeni": "Otevřený výklad. Čtenář přiznává zboží nejdřív po dodání, model už k předčasné faktuře (doc/otazky.md, otázka 26)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_66/odst_1",
+      "posouzeni": "Vymezuje vývoz. Osvobození počítá pravidlo exemption, které odstavec cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Třístranný obchod a osoby s výsadami",
+      "posouzeni": "Třístranný obchod je mimo model (doc/hranice-modelu.md). Osvobození podle § 71l míří na osoby s výsadami a imunitami, ne na podnikatele.",
+      "cteni": [
+        "4ffe5a14"
+      ]
+    },
+    {
+      "vec": "Přemístění vlastního zboží a sklad",
+      "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "964167dd"
+      ]
+    },
+    {
+      "vec": "Osvobození a souhrnné hlášení",
+      "posouzeni": "Osvobozené dodání zařadí model do souhrnného hlášení sám. Přepravu a DIČ dokládají pole prepravaDolozena a dic (doc/dph.md).",
+      "cteni": [
+        "7960d461"
+      ]
+    },
+    {
+      "vec": "Prokázání výstupu zboží z EU",
+      "posouzeni": "Den výstupu zadává pole vyvezeno. Bez něj zůstává česká daň (doc/dph.md).",
+      "cteni": [
+        "414693e6"
+      ]
+    },
+    {
+      "vec": "Vývoz kupujícím",
+      "posouzeni": "Podmínky vývozu kupujícím přebíráme ze vstupu (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
+      "cteni": [
+        "1048d991"
+      ]
+    }
+  ]
+}

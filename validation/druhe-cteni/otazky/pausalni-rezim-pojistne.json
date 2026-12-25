@@ -1,0 +1,108 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.flatMonthlyBase",
+    "CzLaw.SocialniPojistne.Osvc.secondBandMonthlyBase",
+    "CzLaw.SocialniPojistne.Osvc.thirdBandMonthlyBase",
+    "CzLaw.SocialniPojistne.Osvc.flatPremiumBase",
+    "CzLaw.SocialniPojistne.Osvc.flatAdvanceOverpaid",
+    "CzLaw.ZdravotniPojistne.Osvc.flatBase",
+    "CzLaw.ZdravotniPojistne.Osvc.flatPremiumBase"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-11-01",
+      "ustanoveni": [
+        "par_5b/odst_3",
+        "par_14/odst_3",
+        "par_14/odst_5",
+        "par_14/odst_13"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_14/odst_3",
+        "par_14/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2023-02-01",
+      "ustanoveni": [
+        "par_5b/odst_3",
+        "par_14/odst_3",
+        "par_14/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-2026-90/2026-07-01",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_4",
+        "cl_2/bod_5"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2026-11-01",
+      "ustanoveni": [
+        "par_3a/odst_2",
+        "par_3a/odst_3",
+        "par_3a/odst_4",
+        "par_3a/odst_5",
+        "par_3a/odst_6",
+        "par_3a/odst_7"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná (OSVČ) je v paušálním režimu a její daň z příjmů je rovna paušální dani. V případech A urči její roční vyměřovací základ pro pojistné na důchodové pojištění podle zákona č. 589/1992 Sb., v případech B pro zdravotní pojistné podle zákona č. 592/1992 Sb. V případu C urči rozdíl mezi dvěma měsíčními zálohami na důchodové pojištění. Sazba zálohy na důchodové pojištění je 29,2 % a záloha se zaokrouhluje na celé koruny nahoru. Každý rok posuzuj podle znění a přechodných ustanovení pro něj účinných. Znění § 14 odst. 3 a 5 z 1. 1. 2026 platilo od 1. 1. 2024 do 30. 6. 2026, znění z 1. 2. 2023 po celý rok 2023. Ustanovení § 3a odst. 2 a 5 až 7 zákona č. 592/1992 Sb. platila v uvedené podobě i v roce 2025. Zákon č. 90/2026 Sb. nabyl účinnosti 1. 7. 2026. Průměrná mzda činí v roce 2023 40 324 Kč, 2024 43 967 Kč, 2025 46 557 Kč a 2026 48 967 Kč.",
+  "odpovedi": "částka v Kč bez mezer, celá čísla bez desetinných míst, haléře s desetinnou čárkou na dvě místa",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026, první pásmo, paušální režim po celý rok.",
+      "lean": "castka (SocialniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2026 .first 12)"
+    },
+    {
+      "zadani": "A. Rok 2023, první pásmo, paušální režim po celý rok.",
+      "lean": "castka (SocialniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2023 .first 12)"
+    },
+    {
+      "zadani": "A. Rok 2026, druhé pásmo, v paušálním režimu od 1. srpna, kdy OSVČ zahájila činnost.",
+      "lean": "castka (SocialniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2026 .second 5)"
+    },
+    {
+      "zadani": "A. Rok 2026, OSVČ si zvolila první pásmo, její daň je však rovna paušální dani pro třetí pásmo. Paušální režim po celý rok.",
+      "lean": "castka (SocialniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2026 .third 12)"
+    },
+    {
+      "zadani": "A. Rok 2023, druhé pásmo, paušální režim po celý rok.",
+      "lean": "castka (SocialniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2023 .second 12)"
+    },
+    {
+      "zadani": "A. Rok 2023, třetí pásmo, paušální režim jen od 1. ledna do 30. dubna, kdy OSVČ ukončila činnost.",
+      "lean": "castka (SocialniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2023 .third 4)"
+    },
+    {
+      "zadani": "A. Rok 2024, druhé pásmo, paušální režim po celý rok.",
+      "lean": "castka (SocialniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2024 .second 12)"
+    },
+    {
+      "zadani": "B. Rok 2026, první pásmo, paušální režim po celý rok.",
+      "lean": "castka (ZdravotniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2026 .first 12)"
+    },
+    {
+      "zadani": "B. Rok 2025, první pásmo, v paušálním režimu od 1. srpna, kdy OSVČ zahájila činnost. Je studentem, za kterého platí pojistné i stát.",
+      "lean": "castka (ZdravotniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2025 .first 5)"
+    },
+    {
+      "zadani": "B. Rok 2026, druhé pásmo, v paušálním režimu od 1. června, kdy OSVČ zahájila činnost.",
+      "lean": "castka (ZdravotniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2026 .second 7)"
+    },
+    {
+      "zadani": "B. Rok 2026, OSVČ si zvolila první pásmo, její daň je však rovna paušální dani pro třetí pásmo. Paušální režim po celý rok.",
+      "lean": "castka (ZdravotniPojistne.Osvc.flatPremiumBase Zdp.Dpfo.p2026 .third 12)"
+    },
+    {
+      "zadani": "C. První pásmo, březen 2026. O kolik je záloha vypočtená podle znění zákona č. 589/1992 Sb. účinného 1. března 2026 vyšší než záloha, která se za březen 2026 stanoví po účinnosti zákona č. 90/2026 Sb.?",
+      "lean": "toString (SocialniPojistne.Osvc.flatAdvanceOverpaid Zdp.Dpfo.p2026)"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.mortgageCap",
+    "CzLaw.Zdp.Dpfo.Deductions.interest",
+    "CzLaw.Zdp.Dpfo.deductions",
+    "CzLaw.Zdp.Dpfo.legacyHousing"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2020-11-03",
+      "ustanoveni": [
+        "par_15/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_15/odst_3",
+        "par_15/odst_4"
+      ]
+    },
+    {
+      "soubor": "sb-2020-386/2021-01-01",
+      "ustanoveni": [
+        "cl_4/bod_1",
+        "cl_4/bod_3",
+        "cl_4/bod_4"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, žije sama ve svém domě nebo bytě, který vlastní a používá k trvalému bydlení. Uvedené úvěry jsou hypoteční, od české banky a jen pro bytové potřeby této osoby, je jejich jediným dlužníkem. Podmínky vlastnictví a bydlení jsou splněné a jde o bytové potřeby podle znění § 15 účinného před změnou i po ní. Čl. III zákona č. 386/2020 Sb., který změnil § 15 zákona o daních z příjmů, nabyl účinnosti 1. ledna 2021. V případech A urči, o kolik Kč úroků může za uvedený rok nejvýše snížit základ daně. V případu B urči základ daně po odečtení úroků.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2026. Byt koupila v prosinci 2020 na úvěr. V roce 2026 zaplatila za všech dvanáct měsíců úroky 200 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2020 then (0 : Int) else 200000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2020 then (200000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "A. Rok 2026. Byt koupila v lednu 2021 na úvěr. V roce 2026 zaplatila za všech dvanáct měsíců úroky 200 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2021 then (0 : Int) else 200000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2021 then (200000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "A. Rok 2026. Byt koupila v říjnu 2026 na úvěr. Úroky platila v říjnu, listopadu a prosinci, celkem 60 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2026 then (0 : Int) else 60000), mortgageMonths := 3, legacyInterest := (if Zdp.Dpfo.legacyHousing 2026 then (60000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "A. Rok 2026. Byt koupila v roce 2019 na úvěr, který v březnu 2026 splatila. Úroky platila v lednu, únoru a březnu, celkem 90 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2019 then (0 : Int) else 90000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2019 then (90000 : Int) else 0), legacyMonths := 3 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "A. Rok 2026. Byt koupila v roce 2018 na úvěr. V roce 2023 ho splatila z nového hypotečního úvěru, z něhož v roce 2026 zaplatila za všech dvanáct měsíců úroky 250 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2018 then (0 : Int) else 250000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2018 then (250000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "A. Rok 2020. Byt koupila v roce 2017 na úvěr. V roce 2020 zaplatila za všech dvanáct měsíců úroky 320 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2017 then (0 : Int) else 320000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2017 then (320000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "A. Rok 2026. Má dva úvěry, z obou platila úroky celý rok. Z úvěru na dům koupený v roce 2016 zaplatila 200 000 Kč. Z úvěru na změnu stavby téhož domu, kterou začala a dokončila v roce 2024, zaplatila 170 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2016 then (0 : Int) else 200000) + (if Zdp.Dpfo.legacyHousing 2024 then (0 : Int) else 170000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2016 then (200000 : Int) else 0) + (if Zdp.Dpfo.legacyHousing 2024 then (170000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "A. Rok 2026. Má dva úvěry, z obou platila úroky celý rok. Z úvěru na dům koupený v roce 2016 zaplatila 100 000 Kč. Z úvěru na změnu stavby téhož domu, kterou začala a dokončila v roce 2024, zaplatila 170 000 Kč.",
+      "lean": "toString ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2016 then (0 : Int) else 100000) + (if Zdp.Dpfo.legacyHousing 2024 then (0 : Int) else 170000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2016 then (100000 : Int) else 0) + (if Zdp.Dpfo.legacyHousing 2024 then (170000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions).interest"
+    },
+    {
+      "zadani": "B. Rok 2026. Základ daně je 100 000 Kč ze samostatné činnosti. Byt koupila v roce 2022 na úvěr. V roce 2026 zaplatila za všech dvanáct měsíců úroky 120 000 Kč. Jiné odpočty nemá.",
+      "lean": "let t : Zdp.Dpfo.Taxpayer := { selfEmployed := { trade := 100000, mode := .actual }, deductions := ({ mortgageInterest := (if Zdp.Dpfo.legacyHousing 2022 then (0 : Int) else 120000), mortgageMonths := 12, legacyInterest := (if Zdp.Dpfo.legacyHousing 2022 then (120000 : Int) else 0), legacyMonths := 12 } : Zdp.Dpfo.Deductions) }; castka (Zdp.Dpfo.taxBase t - Zdp.Dpfo.deductions t)"
+    }
+  ]
+}

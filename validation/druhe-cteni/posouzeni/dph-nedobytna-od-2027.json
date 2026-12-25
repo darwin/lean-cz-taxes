@@ -1,0 +1,54 @@
+{
+  "rozdily": [
+    {
+      "pripad": 3,
+      "odpoved": "2028-07-04",
+      "posouzeni": "Uplynutí čekací doby není lhůta k úkonu, konec o víkendu se proto neposouvá. Počítáme jako informace GFŘ (`vat.bad-debt-wait` v model/CzLaw/Dph/NedobytnePohledavky)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_46/odst_1",
+      "posouzeni": "Od kdy lze důvod použít, počítá pravidlo Ground.available, které odstavec cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_46/odst_1/pism_i",
+      "posouzeni": "Od kdy lze důvod použít, počítá pravidlo Ground.available, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "280/2009 par_33/odst_4",
+      "posouzeni": "Posun na pracovní den se týká lhůt k úkonu, ne čekací doby, po které smí věřitel základ daně opravit."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Limit jedné pohledávky a roční souhrn",
+      "posouzeni": "Počítají je pravidla smallEnough a withinYear, zkouší je otázka drobne-pohledavky.",
+      "cteni": [
+        "5524813a",
+        "c0fd1928"
+      ]
+    },
+    {
+      "vec": "Přednost jiného důvodu před výzvami",
+      "posouzeni": "Nekontrolujeme ji (doc/hranice-modelu.md).",
+      "cteni": [
+        "06e27b2c"
+      ]
+    },
+    {
+      "vec": "Doručení výzev",
+      "posouzeni": "Obsah výzev přebíráme ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "b3067251"
+      ]
+    },
+    {
+      "vec": "Postup věřitele v probíhajícím řízení",
+      "posouzeni": "Průběh exekuce, insolvence a dědictví přebíráme ze vstupu (doc/hranice-modelu.md). Důvod `odhad` volí uživatel.",
+      "cteni": [
+        "0cf425cf"
+      ]
+    }
+  ]
+}

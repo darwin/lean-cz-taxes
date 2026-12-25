@@ -1,0 +1,83 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.exemptUpTo",
+    "CzLaw.Zdp.Dpfo.Transfers.withinLimit",
+    "CzLaw.Zdp.Dpfo.Transfers.gain",
+    "CzLaw.Zdp.Dpfo.PropertyIncome.gain",
+    "CzLaw.Zdp.Dpfo.DerivativeIncome.gain",
+    "CzLaw.Zdp.Dpfo.DerivativeIncome.afterExemption"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_10/odst_3/pism_a"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_4/odst_1/pism_t",
+        "par_4/odst_1/pism_zj",
+        "par_10/odst_1/pism_a",
+        "par_10/odst_1/pism_b",
+        "par_10/odst_1/pism_c",
+        "par_10/odst_1/pism_r",
+        "par_10/odst_3/pism_a",
+        "par_10/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, má v uvedeném roce jen uvedené ostatní příjmy podle § 10, všechny z tuzemska. Cenné papíry, kryptoaktiva i nemovitou věc držela krátce, takže je neosvobozuje doba držby ani bydliště. Není-li uvedeno jinak, nebyly nikdy v obchodním majetku. Kryptoaktiva nejsou elektronickými peněžními tokeny. Výdaje jsou prokázané. Urči dílčí základ daně podle § 10 za uvedený rok. Každý rok se posuzuje podle znění, které je pro něj účinné. Znění z 1. října 2023 platí pro rok 2023, znění z 1. srpna 2026 pro rok 2026.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "Rok 2026. Příjmy z příležitostných činností 50 000 Kč, výdaje k nim 10 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { occasional := 50000, occasionalCost := 10000 } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Příjmy z příležitostných činností 50 001 Kč, výdaje k nim 10 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { occasional := 50001, occasionalCost := 10000 } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2023. Příjmy z příležitostných činností 30 001 Kč, výdaje k nim 10 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { occasional := 30001, occasionalCost := 10000 } } Zdp.Dpfo.p2023)"
+    },
+    {
+      "zadani": "Rok 2026. Příjmy z příležitostných činností 50 000 Kč a jiné ostatní příjmy, které nespadají do písmen a) až q) § 10 odst. 1, 50 000 Kč. Výdaje k nim nebyly.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { occasional := 50000, derivatives := [({ proceeds := 50000, cost := 0 } : Zdp.Dpfo.DerivativeIncome).afterExemption 2026] } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Jiné ostatní příjmy, které nespadají do písmen a) až q) § 10 odst. 1, 50 001 Kč, výdaje k nim 10 000 Kč. Z příležitostných činností měla příjmy 60 000 Kč a výdaje 75 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { occasional := 60000, occasionalCost := 75000, derivatives := [({ proceeds := 50001, cost := 10000 } : Zdp.Dpfo.DerivativeIncome).afterExemption 2026] } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Prodala cenné papíry za 100 000 Kč, pořídila je za 40 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { securities := { proceeds := 100000, cost := 40000 } } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Prodala cenné papíry za 100 001 Kč, pořídila je za 40 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { securities := { proceeds := 100001, cost := 40000 } } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Prodala cenné papíry za 60 000 Kč, pořídila je za 20 000 Kč. Prodala také kryptoaktiva za 60 000 Kč, pořídila je za 20 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { securities := { proceeds := 60000, cost := 20000 }, crypto := { proceeds := 60000, cost := 20000 } } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Prodala akcie jedné společnosti za 90 000 Kč, pořídila je za 130 000 Kč. Prodala akcie druhé společnosti za 80 000 Kč, pořídila je za 20 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { securities := { proceeds := 170000, cost := 150000 } } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Prodala cenné papíry za 150 000 Kč, pořídila je za 180 000 Kč. Prodala také kryptoaktiva za 120 000 Kč, pořídila je za 100 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { securities := { proceeds := 150000, cost := 180000 }, crypto := { proceeds := 120000, cost := 100000 } } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Prodala nemovitou věc za 3 000 000 Kč, pořídila ji za 3 200 000 Kč. Z příležitostných činností měla příjmy 60 000 Kč bez výdajů.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { property := { proceeds := 3000000, cost := 3200000 }, occasional := 60000 } } Zdp.Dpfo.p2026)"
+    },
+    {
+      "zadani": "Rok 2026. Prodala cenné papíry za 80 000 Kč, pořídila je za 50 000 Kč. Prodala také jiné cenné papíry za 30 000 Kč, pořídila je za 20 000 Kč. Ty byly do ukončení její samostatné činnosti v roce 2025 v obchodním majetku.",
+      "lean": "castka (Zdp.Dpfo.partial10 { other := { securities := { proceeds := 80000, cost := 50000, excludedProceeds := 30000, excludedCost := 20000 } } } Zdp.Dpfo.p2026)"
+    }
+  ]
+}

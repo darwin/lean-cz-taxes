@@ -1,0 +1,44 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_15/odst_3",
+      "posouzeni": "Které úroky lze odečíst, určuje vstup (doc/vstup/rodina.md, Úroky z úvěrů na bydlení). `Deductions.interest` počítá limit podle odstavce 4. Odečet od základu provádí `deductions` a odstavec 3 cituje."
+    },
+    {
+      "ustanoveni": "386/2020 cl_4/bod_1",
+      "posouzeni": "Výpočet ho nepotřebuje. Pro rok 2020 model cituje přímo tehdejší § 15 odst. 4 s limitem 300 000 Kč (model/CzLaw/Zdp/Dpfo/Quotes.lean) a vstup jiný limit nepoužije (model/CzTax/Input.lean)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Více účastníků jedné smlouvy",
+      "posouzeni": "Odpočet uplatní jediný účastník, nebo všichni rovným dílem přes pole `urokyPodilPoLimitu` (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
+      "cteni": [
+        "61672343"
+      ]
+    },
+    {
+      "vec": "Společný limit domácnosti",
+      "posouzeni": "Limit uplatní `Deductions.interest` na úroky celé domácnosti (model/CzLaw/Zdp/Dpfo/Model.lean). Úroky za celou domácnost včetně podílu na úvěru bytového družstva zadává uživatel (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
+      "cteni": [
+        "bb80a1b8"
+      ]
+    },
+    {
+      "vec": "Uznatelná výše úroků",
+      "posouzeni": "Úroky se zadávají v uznatelné výši, při smíšeném užití jen poměrná část na bydlení. Bytovou potřebu podle § 15 odst. 3 až 5 ověřuje uživatel (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
+      "cteni": [
+        "0ade7519",
+        "7be8db87"
+      ]
+    },
+    {
+      "vec": "Výstavba nezahájená do 4 let",
+      "posouzeni": "Zánik odpočtu a zdanění dřívějších odpočtů model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "5a2db369"
+      ]
+    }
+  ]
+}

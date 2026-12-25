@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Plnění s místem mimo tuzemsko",
+      "posouzeni": "Do obratu nepatří (doc/dph.md). Místo plnění přebíráme ze vstupu.",
+      "cteni": [
+        "2ff31304"
+      ]
+    },
+    {
+      "vec": "Osvobozená plnění bez nároku",
+      "posouzeni": "Rozlišuje je pole `rezim` (doc/dph.md), do obratu je zařadí pravidlo included.",
+      "cteni": [
+        "726763f8"
+      ]
+    },
+    {
+      "vec": "Bezúplatná plnění v obratu",
+      "posouzeni": "Plnění podle § 13 odst. 4 a 6 a § 14 odst. 3 a 4 jsou mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "095fd7a4"
+      ]
+    },
+    {
+      "vec": "Osoba jen s plněními bez nároku",
+      "posouzeni": "Počítá ji pravidlo status, zkouší ho otázka dph-registrace-bez-naroku.",
+      "cteni": [
+        "ccd5d935"
+      ]
+    },
+    {
+      "vec": "Návrat po zrušené registraci",
+      "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
+      "cteni": [
+        "0d882ce9"
+      ]
+    }
+  ]
+}

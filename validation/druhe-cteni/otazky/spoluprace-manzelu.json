@@ -1,0 +1,63 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.cooperate"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_13",
+        "par_7/odst_3",
+        "par_7/odst_7"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel, fyzická osoba, má v roce 2026 příjmy ze samostatné činnosti podle § 7. Jedinou spolupracující osobou je jeho manžel. Podíl společníka veřejné obchodní společnosti ani komplementáře v příjmech není. Není-li uvedeno jinak, oba žijí, na manžela není uplatněna sleva a daň žádného z nich není rovna paušální dani. V případech A rozhodni, zda lze příjmy a výdaje popsaným způsobem rozdělit. V případech B urči dílčí základ daně z příjmů ze samostatné činnosti, který po rozdělení připadne manželovi.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Příjmy 1 380 000 Kč, skutečné výdaje 300 000 Kč. Manžel spolupracoval celý rok, připadá na něj 50 % příjmů i výdajů.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 1380000, mode := .actual, actualExpenses := 300000 } } {} 50 12 false false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 1 380 002 Kč, skutečné výdaje 300 000 Kč. Manžel spolupracoval celý rok, připadá na něj 50 % příjmů i výdajů.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 1380002, mode := .actual, actualExpenses := 300000 } } {} 50 12 false false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 200 000 Kč, skutečné výdaje 100 000 Kč. Manžel spolupracoval celý rok, připadá na něj 51 % příjmů i výdajů.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 200000, mode := .actual, actualExpenses := 100000 } } {} 51 12 false false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 900 000 Kč, skutečné výdaje 360 000 Kč. Manžel spolupracoval od 31. července do 31. prosince, připadá na něj 50 % příjmů i výdajů.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 900000, mode := .actual, actualExpenses := 360000 } } {} 50 6 false false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 900 000 Kč, skutečné výdaje 360 000 Kč. Manžel spolupracoval od 1. srpna do 31. prosince, připadá na něj 50 % příjmů i výdajů.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 900000, mode := .actual, actualExpenses := 360000 } } {} 50 5 false false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 300 000 Kč, skutečné výdaje 500 000 Kč. Manžel spolupracoval celý rok, připadá na něj 50 % příjmů i výdajů.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 300000, mode := .actual, actualExpenses := 500000 } } {} 50 12 false false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 400 000 Kč, skutečné výdaje 200 000 Kč. Manžel spolupracoval od července do prosince, připadá na něj 50 % příjmů i výdajů. Podnikatel na něj za leden až březen téhož roku uplatnil slevu na manžela.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 400000, mode := .actual, actualExpenses := 200000 }, personal := { claimSpouse := true, spouseMonths := some [0, 1, 2] } } {} 50 6 false false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 400 000 Kč, skutečné výdaje 200 000 Kč. Manžel spolupracoval od ledna do června, připadá na něj 50 % příjmů i výdajů. Podnikatel v září zemřel.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 400000, mode := .actual, actualExpenses := 200000 } } {} 50 6 true false).toBool"
+    },
+    {
+      "zadani": "A. Příjmy 400 000 Kč. Manžel spolupracoval celý rok, připadá na něj 50 % příjmů i výdajů. Daň podnikatele za rok 2026 je rovna paušální dani.",
+      "lean": "ano (Zdp.Dpfo.cooperate { selfEmployed := { trade := 400000 } } {} 50 12 false true).toBool"
+    },
+    {
+      "zadani": "B. Podnikatel má příjmy 2 500 000 Kč z řemeslné živnosti a uplatňuje výdaje podle § 7 odst. 7. Manžel spolupracoval celý rok, připadá na něj 50 % příjmů i výdajů. Jiné příjmy ze samostatné činnosti manžel nemá.",
+      "lean": "match Zdp.Dpfo.cooperate { selfEmployed := { craft := 2500000 } } {} 50 12 false false with | .ok (_, b) => castka (Zdp.Dpfo.partial7 { selfEmployed := b }) | .error e => e"
+    },
+    {
+      "zadani": "B. Podnikatel má příjmy 1 000 000 Kč z řemeslné živnosti a uplatňuje výdaje podle § 7 odst. 7. Manžel spolupracoval celý rok, připadá na něj 30 % příjmů i výdajů. Sám má navíc příjmy 500 000 Kč z jiné než řemeslné živnosti a uplatňuje u nich také výdaje podle § 7 odst. 7.",
+      "lean": "match Zdp.Dpfo.cooperate { selfEmployed := { craft := 1000000 } } { selfEmployed := { trade := 500000 } } 30 12 false false with | .ok (_, b) => castka (Zdp.Dpfo.partial7 { selfEmployed := b }) | .error e => e"
+    }
+  ]
+}

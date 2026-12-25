@@ -1,0 +1,64 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.JednoSpravniMisto.Tally.add",
+    "CzLaw.Dph.JednoSpravniMisto.Tally.foreign"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_4/odst_9",
+        "par_8",
+        "par_10i/odst_1",
+        "par_10i/odst_3",
+        "par_10i/odst_4",
+        "par_10i/odst_5",
+        "par_10i/odst_6"
+      ]
+    }
+  ],
+  "otazka": "Český plátce má sídlo i sklad jen v Česku a nemá provozovnu v jiném státě. Zboží posílá z Česka soukromým osobám do jiných států EU a těmto osobám prodává také elektronicky poskytované služby. Hodnoty jsou v eurech bez daně. V každém případě jsou uvedena všechna taková plnění za všechny roky, jiná neuskutečnil. Pokud to není uvedeno, žádné rozhodnutí o určení místa plnění neučinil. Uvedená ustanovení platila beze změny i v letech 2025 a 2026. Kde je místo plnění posledního uvedeného plnění?",
+  "odpovedi": "tuzemsko, nebo stát zákazníka",
+  "pripady": [
+    {
+      "zadani": "10. února 2026 zboží za 6 000 EUR, 10. března 2026 zboží za 4 000 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations none { year := 2026 } [((dayOf 2026 2 10), 6000), ((dayOf 2026 3 10), 4000)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "10. února 2026 zboží za 6 000 EUR, 10. března 2026 zboží za 4 000,01 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations none { year := 2026 } [((dayOf 2026 2 10), 6000), ((dayOf 2026 3 10), 400001 / 100)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "10. února 2026 zboží za 9 000 EUR, 10. března 2026 elektronické knihy za 1 500 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations none { year := 2026 } [((dayOf 2026 2 10), 9000), ((dayOf 2026 3 10), 1500)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "Jediné plnění: 5. ledna 2026 zboží za 12 000 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations none { year := 2026 } [((dayOf 2026 1 5), 12000)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "V roce 2025 zboží za 10 000 EUR, vše 1. října 2025. 5. ledna 2026 zboží za 50 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations none { year := 2025 } [((dayOf 2025 10 1), 10000), ((dayOf 2026 1 5), 50)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "V roce 2025 zboží za 10 001 EUR, vše 1. října 2025. 5. ledna 2026 zboží za 50 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations none { year := 2025 } [((dayOf 2025 10 1), 10001), ((dayOf 2026 1 5), 50)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "1. října 2024 zboží za 15 000 EUR, 1. října 2025 zboží za 3 000 EUR, 5. ledna 2026 zboží za 50 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations none { year := 2024 } [((dayOf 2024 10 1), 15000), ((dayOf 2025 10 1), 3000), ((dayOf 2026 1 5), 50)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "Od 1. března 2026 se rozhodl určovat místo plnění podle místa, kde přeprava končí. 28. února 2026 prodal zboží za 100 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations (some (dayOf 2026 3 1)) { year := 2026 } [((dayOf 2026 2 28), 100)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "Od 1. března 2026 se rozhodl určovat místo plnění podle místa, kde přeprava končí. 1. března 2026 prodal zboží za 100 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations (some (dayOf 2026 3 1)) { year := 2026 } [((dayOf 2026 3 1), 100)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    },
+    {
+      "zadani": "Od 1. května 2024 se rozhodl určovat místo plnění podle místa, kde přeprava končí. 1. června 2024 zboží za 100 EUR, 31. prosince 2026 zboží za 100 EUR.",
+      "lean": "if (Dph.JednoSpravniMisto.destinations (some (dayOf 2024 5 1)) { year := 2024 } [((dayOf 2024 6 1), 100), ((dayOf 2026 12 31), 100)]).getLast? == some true then \"stát zákazníka\" else \"tuzemsko\""
+    }
+  ]
+}

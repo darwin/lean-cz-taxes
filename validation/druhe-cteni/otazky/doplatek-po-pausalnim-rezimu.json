@@ -1,0 +1,98 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.failedFlatDay",
+    "CzLaw.SocialniPojistne.Osvc.countedReport",
+    "CzLaw.SocialniPojistne.Osvc.balanceDueDay",
+    "CzLaw.ZdravotniPojistne.Osvc.failedFlatDay",
+    "CzLaw.ZdravotniPojistne.Osvc.countedReport",
+    "CzLaw.ZdravotniPojistne.Osvc.balanceDueDay"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2022-01-01",
+      "ustanoveni": [
+        "par_14a/odst_3",
+        "par_15/odst_1",
+        "par_23"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2023-02-01",
+      "ustanoveni": [
+        "par_15/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2022-08-31",
+      "ustanoveni": [
+        "par_8/odst_5",
+        "par_24/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-1992-592/2023-01-01",
+      "ustanoveni": [
+        "par_24/odst_2"
+      ]
+    },
+    {
+      "soubor": "sb-2012-89/2026-01-01",
+      "ustanoveni": [
+        "par_605",
+        "par_607"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná podala přehled za předcházející rok a vyšel jí doplatek pojistného. Který den je posledním dnem jeho splatnosti? V případech A jde o pojistné na důchodové pojištění podle zákona č. 589/1992 Sb., v případech B o pojistné na zdravotní pojištění podle zákona č. 592/1992 Sb. Zákon č. 592/1992 Sb. vlastní pravidlo pro počítání času nemá, v případech B je doplň podle občanského zákoníku. Lhůta pro podání přiznání za rok 2021 uplynula v pátek 1. dubna 2022 a lhůta pro podání přehledu v pondělí 2. května 2022. Za rok 2022 to bylo pondělí 3. dubna 2023 a středa 3. května 2023. Svátky jsou 15. a 18. dubna 2022, 7. a 10. dubna 2023 a v obou letech 1. a 8. května. Znění účinná od roku 2023 nemají k přehledu zvláštní přechodné ustanovení.",
+  "odpovedi": "datum ve tvaru RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. V roce 2021 v paušálním režimu nebyla. Přehled podala ve čtvrtek 10. března 2022.",
+      "lean": "den (SocialniPojistne.Osvc.balanceDueDay (dayOf 2022 3 10)).last"
+    },
+    {
+      "zadani": "A. Část roku 2021 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala ve čtvrtek 10. března 2022.",
+      "lean": "den (SocialniPojistne.Osvc.balanceDueDay (dayOf 2022 3 10) (some (SocialniPojistne.Osvc.failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last"
+    },
+    {
+      "zadani": "A. Část roku 2021 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala v úterý 12. dubna 2022.",
+      "lean": "den (SocialniPojistne.Osvc.balanceDueDay (dayOf 2022 4 12) (some (SocialniPojistne.Osvc.failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last"
+    },
+    {
+      "zadani": "A. Část roku 2021 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala v pondělí 2. května 2022.",
+      "lean": "den (SocialniPojistne.Osvc.balanceDueDay (dayOf 2022 5 2) (some (SocialniPojistne.Osvc.failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last"
+    },
+    {
+      "zadani": "A. Část roku 2022 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala v pátek 10. března 2023.",
+      "lean": "den (SocialniPojistne.Osvc.balanceDueDay (dayOf 2023 3 10) (some (SocialniPojistne.Osvc.failedFlatDay 2022 (dayOf 2023 4 3) (dayOf 2023 5 3)))).last"
+    },
+    {
+      "zadani": "A. Část roku 2022 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala ve středu 12. dubna 2023.",
+      "lean": "den (SocialniPojistne.Osvc.balanceDueDay (dayOf 2023 4 12) (some (SocialniPojistne.Osvc.failedFlatDay 2022 (dayOf 2023 4 3) (dayOf 2023 5 3)))).last"
+    },
+    {
+      "zadani": "B. V roce 2021 v paušálním režimu nebyla. Přehled podala ve čtvrtek 10. března 2022.",
+      "lean": "den (ZdravotniPojistne.Osvc.balanceDueDay (dayOf 2022 3 10)).last"
+    },
+    {
+      "zadani": "B. Část roku 2021 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala ve čtvrtek 10. března 2022.",
+      "lean": "den (ZdravotniPojistne.Osvc.balanceDueDay (dayOf 2022 3 10) (some (ZdravotniPojistne.Osvc.failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last"
+    },
+    {
+      "zadani": "B. Část roku 2021 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala v úterý 12. dubna 2022.",
+      "lean": "den (ZdravotniPojistne.Osvc.balanceDueDay (dayOf 2022 4 12) (some (ZdravotniPojistne.Osvc.failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last"
+    },
+    {
+      "zadani": "B. Část roku 2021 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala v pondělí 2. května 2022.",
+      "lean": "den (ZdravotniPojistne.Osvc.balanceDueDay (dayOf 2022 5 2) (some (ZdravotniPojistne.Osvc.failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last"
+    },
+    {
+      "zadani": "B. Část roku 2022 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala v pátek 10. března 2023.",
+      "lean": "den (ZdravotniPojistne.Osvc.balanceDueDay (dayOf 2023 3 10) (some (ZdravotniPojistne.Osvc.failedFlatDay 2022 (dayOf 2023 4 3) (dayOf 2023 5 3)))).last"
+    },
+    {
+      "zadani": "B. Část roku 2022 byla poplatníkem v paušálním režimu a její daň se paušální dani nerovná. Přehled podala ve středu 12. dubna 2023.",
+      "lean": "den (ZdravotniPojistne.Osvc.balanceDueDay (dayOf 2023 4 12) (some (ZdravotniPojistne.Osvc.failedFlatDay 2022 (dayOf 2023 4 3) (dayOf 2023 5 3)))).last"
+    }
+  ]
+}

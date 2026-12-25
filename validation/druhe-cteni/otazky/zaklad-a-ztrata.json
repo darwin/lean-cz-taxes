@@ -1,0 +1,70 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.taxBase",
+    "CzLaw.Zdp.Dpfo.unusedLoss",
+    "CzLaw.Zdp.Dpfo.baseAfterLoss"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_5/odst_1",
+        "par_5/odst_2",
+        "par_5/odst_3",
+        "par_34/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, podává přiznání za rok 2026. Příjmy ze samostatné činnosti a z nájmu snižuje o prokázané výdaje, které jsou všechny daňově uznatelné. Žádné příjmy nejsou osvobozené, zdaněné srážkou ani v samostatném základu daně. Účast ve veřejné obchodní ani komanditní společnosti nemá. V případech A urči základ daně (součet dílčích základů po zohlednění ztráty z téhož roku). V případech B urči, jaká část ztráty z roku 2026 základ daně za rok 2026 nesnížila. V případech C urči základ daně po odečtení pravomocně stanovených ztrát z dřívějších let v nejvyšší možné výši, nebo ve výši zvolené poplatníkem, je-li uvedena. Ztráty z dřívějších let dosud nebyly uplatněny ani zčásti a práva na jejich uplatnění se poplatník nevzdal, není-li uvedeno jinak.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Mzda 600 000 Kč. Samostatná činnost: příjmy 300 000 Kč, výdaje 500 000 Kč. Kapitálové příjmy (§ 8) 150 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.taxBase { employment := 600000, selfEmployed := { trade := 300000, mode := .actual, actualExpenses := 500000 }, capital := { other := 150000 } })"
+    },
+    {
+      "zadani": "A. Mzda 600 000 Kč. Samostatná činnost: příjmy 300 000 Kč, výdaje 500 000 Kč. Kapitálové příjmy (§ 8) 250 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.taxBase { employment := 600000, selfEmployed := { trade := 300000, mode := .actual, actualExpenses := 500000 }, capital := { other := 250000 } })"
+    },
+    {
+      "zadani": "A. Samostatná činnost: příjmy 400 000 Kč, výdaje 300 000 Kč. Nájem: příjmy 120 000 Kč, výdaje 200 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.taxBase { selfEmployed := { trade := 400000, mode := .actual, actualExpenses := 300000 }, rent := { income := 120000, mode := .actual, actualExpenses := 200000 } })"
+    },
+    {
+      "zadani": "A. Samostatná činnost: příjmy 100 000 Kč, výdaje 150 000 Kč. Příležitostná činnost (§ 10): příjmy 90 000 Kč, výdaje 20 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.taxBase { selfEmployed := { trade := 100000, mode := .actual, actualExpenses := 150000 }, other := { occasional := 90000, occasionalCost := 20000 } })"
+    },
+    {
+      "zadani": "B. Mzda 600 000 Kč. Samostatná činnost: příjmy 300 000 Kč, výdaje 500 000 Kč. Kapitálové příjmy (§ 8) 150 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.unusedLoss { employment := 600000, selfEmployed := { trade := 300000, mode := .actual, actualExpenses := 500000 }, capital := { other := 150000 } })"
+    },
+    {
+      "zadani": "B. Mzda 600 000 Kč. Samostatná činnost: příjmy 300 000 Kč, výdaje 500 000 Kč. Kapitálové příjmy (§ 8) 250 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.unusedLoss { employment := 600000, selfEmployed := { trade := 300000, mode := .actual, actualExpenses := 500000 }, capital := { other := 250000 } })"
+    },
+    {
+      "zadani": "C. Samostatná činnost: příjmy 900 000 Kč, výdaje 400 000 Kč. Ztráta stanovená za rok 2021 činí 200 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.baseAfterLoss { selfEmployed := { trade := 900000, mode := .actual, actualExpenses := 400000 }, priorLosses := [⟨2021, 200000, 200000, false⟩] })"
+    },
+    {
+      "zadani": "C. Samostatná činnost: příjmy 900 000 Kč, výdaje 400 000 Kč. Ztráta stanovená za rok 2020 činí 200 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.baseAfterLoss { selfEmployed := { trade := 900000, mode := .actual, actualExpenses := 400000 }, priorLosses := [⟨2020, 200000, 200000, false⟩] })"
+    },
+    {
+      "zadani": "C. Mzda 600 000 Kč. Samostatná činnost: příjmy 900 000 Kč, výdaje 800 000 Kč. Ztráta stanovená za rok 2024 činí 300 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.baseAfterLoss { employment := 600000, selfEmployed := { trade := 900000, mode := .actual, actualExpenses := 800000 }, priorLosses := [⟨2024, 300000, 300000, false⟩] })"
+    },
+    {
+      "zadani": "C. Mzda 600 000 Kč. Samostatná činnost: příjmy 150 000 Kč, výdaje 200 000 Kč. Kapitálové příjmy (§ 8) 80 000 Kč. Ztráta stanovená za rok 2023 činí 100 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.baseAfterLoss { employment := 600000, selfEmployed := { trade := 150000, mode := .actual, actualExpenses := 200000 }, capital := { other := 80000 }, priorLosses := [⟨2023, 100000, 100000, false⟩] })"
+    },
+    {
+      "zadani": "C. Samostatná činnost: příjmy 900 000 Kč, výdaje 400 000 Kč. Ztráta stanovená za rok 2024 činí 200 000 Kč. Ve lhůtě pro přiznání za rok 2024 se poplatník vzdal práva na její uplatnění v následujících obdobích.",
+      "lean": "castka (Zdp.Dpfo.baseAfterLoss { selfEmployed := { trade := 900000, mode := .actual, actualExpenses := 400000 }, priorLosses := [⟨2024, 200000, 200000, true⟩] })"
+    },
+    {
+      "zadani": "C. Samostatná činnost: příjmy 900 000 Kč, výdaje 400 000 Kč. Ztráta stanovená za rok 2024 činí 200 000 Kč, poplatník z ní za rok 2026 uplatní jen 50 000 Kč.",
+      "lean": "castka (Zdp.Dpfo.baseAfterLoss { selfEmployed := { trade := 900000, mode := .actual, actualExpenses := 400000 }, priorLosses := [⟨2024, 200000, 50000, false⟩] })"
+    }
+  ]
+}

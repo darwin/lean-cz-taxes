@@ -1,0 +1,74 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "338/1992 par_11c/odst_3",
+      "posouzeni": "Součin s výchozí daní a zaokrouhlení počítá pravidlo settle, které ustanovení cituje. Otázka zkouší jen koeficient."
+    },
+    {
+      "ustanoveni": "338/1992 par_11d/odst_5",
+      "posouzeni": "Součin s výchozí daní a zaokrouhlení počítá pravidlo settle, které ustanovení cituje. Otázka zkouší jen koeficient."
+    },
+    {
+      "ustanoveni": "338/1992 par_11d/odst_5/pism_a",
+      "posouzeni": "Součin s výchozí daní a zaokrouhlení počítá pravidlo settle, které ustanovení cituje. Otázka zkouší jen koeficient."
+    },
+    {
+      "ustanoveni": "338/1992 par_11d/odst_5/pism_b",
+      "posouzeni": "Součin s výchozí daní a zaokrouhlení počítá pravidlo settle, které ustanovení cituje. Otázka zkouší jen koeficient."
+    },
+    {
+      "ustanoveni": "338/1992 par_5a/odst_1/pism_a",
+      "posouzeni": "Skupinu pozemku určuje vstup v polích druh a vyuziti. Vymezení skupin cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_5a/odst_1/pism_b",
+      "posouzeni": "Skupinu pozemku určuje vstup v polích druh a vyuziti. Vymezení skupin cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_5a/odst_1/pism_c",
+      "posouzeni": "Skupinu pozemku určuje vstup v polích druh a vyuziti. Vymezení skupin cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_5a/odst_1/pism_d",
+      "posouzeni": "Skupinu pozemku určuje vstup v polích druh a vyuziti. Vymezení skupin cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_5a/odst_1/pism_d/bod_1",
+      "posouzeni": "Skupinu pozemku určuje vstup v polích druh a vyuziti. Vymezení skupin cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_5a/odst_1/pism_g",
+      "posouzeni": "Skupinu pozemku určuje vstup v polích druh a vyuziti. Vymezení skupin cituje pravidlo Ground.rate."
+    },
+    {
+      "ustanoveni": "338/1992 par_5a/odst_1/pism_h",
+      "posouzeni": "Skupinu pozemku určuje vstup v polích druh a vyuziti. Vymezení skupin cituje pravidlo Ground.rate."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Přednost mezi koeficienty",
+      "posouzeni": "Přednost podle § 12 odst. 4 až 8 model neřeší (doc/hranice-modelu.md). Který koeficient zapsat, vysvětluje návod (doc/nemovitosti.md).",
+      "cteni": [
+        "04fdfbc2",
+        "a6522e5f",
+        "1b9691ee"
+      ]
+    },
+    {
+      "vec": "Zpevněná plocha k více druhům podnikání",
+      "posouzeni": "Skupinu zpevněné plochy určuje pole podnikani.",
+      "cteni": [
+        "7ab96548"
+      ]
+    },
+    {
+      "vec": "Meze a forma koeficientu",
+      "posouzeni": "Meze 0,5 až 5 a jedno desetinné místo kontroluje vstup. Zda obec koeficient platně stanovila, model neověřuje.",
+      "cteni": [
+        "1d99ded1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.PrijateSluzby.validQuote",
+    "CzLaw.Dph.JednoSpravniMisto.validRate"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_4/odst_8",
+        "par_110zb",
+        "par_110ze"
+      ]
+    }
+  ],
+  "otazka": "Rozhodni, zda lze pro přepočet eur a korun použít uvedený kurz. V případech A přepočítává český plátce hodnotu plnění pro daňové přiznání za březen až říjen 2026, v případech B daň v režimu Evropské unie zvláštního režimu jednoho správního místa. Žádný vnitřní předpis o kurzech nemá. Kurz devizového trhu vyhlašuje Česká národní banka každý český pracovní den, a to s platností pro tento den a pro následující sobotu, neděli nebo svátek. Evropská centrální banka zveřejňuje kurz pro každý den od pondělí do pátku kromě 1. ledna, Velkého pátku, Velikonočního pondělí, 1. května a 25. a 26. prosince. Ustanovení § 110ze platilo beze změny i v roce 2024.",
+  "odpovedi": "ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Povinnost přiznat daň vznikla v neděli 17. května 2026. Kurz České národní banky vyhlášený v pátek 15. května 2026.",
+      "lean": "ano (Dph.PrijateSluzby.validQuote (dayOf 2026 5 17) (dayOf 2026 5 15) false)"
+    },
+    {
+      "zadani": "A. Povinnost přiznat daň vznikla v neděli 17. května 2026. Kurz České národní banky vyhlášený ve čtvrtek 14. května 2026.",
+      "lean": "ano (Dph.PrijateSluzby.validQuote (dayOf 2026 5 17) (dayOf 2026 5 14) false)"
+    },
+    {
+      "zadani": "A. Povinnost přiznat daň vznikla v neděli 17. května 2026. Kurz České národní banky vyhlášený v pondělí 18. května 2026.",
+      "lean": "ano (Dph.PrijateSluzby.validQuote (dayOf 2026 5 17) (dayOf 2026 5 18) false)"
+    },
+    {
+      "zadani": "A. Povinnost přiznat daň vznikla ve středu 20. května 2026. Kurz České národní banky vyhlášený v úterý 19. května 2026.",
+      "lean": "ano (Dph.PrijateSluzby.validQuote (dayOf 2026 5 20) (dayOf 2026 5 19) false)"
+    },
+    {
+      "zadani": "A. Povinnost přiznat daň vznikla ve středu 28. října 2026, v Česku je svátek. Kurz České národní banky vyhlášený v úterý 27. října 2026.",
+      "lean": "ano (Dph.PrijateSluzby.validQuote (dayOf 2026 10 28) (dayOf 2026 10 27) false)"
+    },
+    {
+      "zadani": "A. Povinnost přiznat daň vznikla ve středu 28. října 2026, v Česku je svátek. Referenční kurz Evropské centrální banky zveřejněný pro středu 28. října 2026.",
+      "lean": "ano (Dph.PrijateSluzby.validQuote (dayOf 2026 10 28) (dayOf 2026 10 28) false)"
+    },
+    {
+      "zadani": "B. První čtvrtletí 2026 skončilo v úterý 31. března. Kurz zveřejněný pro pondělí 30. března 2026.",
+      "lean": "ano (Dph.JednoSpravniMisto.validRate (Dph.Tuzemsko.containing (dayOf 2026 3 31) true) (dayOf 2026 3 30))"
+    },
+    {
+      "zadani": "B. První čtvrtletí 2026 skončilo v úterý 31. března. Kurz zveřejněný pro úterý 31. března 2026.",
+      "lean": "ano (Dph.JednoSpravniMisto.validRate (Dph.Tuzemsko.containing (dayOf 2026 3 31) true) (dayOf 2026 3 31))"
+    },
+    {
+      "zadani": "B. První čtvrtletí 2024 skončilo na Velikonoční neděli 31. března. Kurz zveřejněný pro čtvrtek 28. března 2024.",
+      "lean": "ano (Dph.JednoSpravniMisto.validRate (Dph.Tuzemsko.containing (dayOf 2024 3 31) true) (dayOf 2024 3 28))"
+    },
+    {
+      "zadani": "B. První čtvrtletí 2024 skončilo na Velikonoční neděli 31. března. Kurz zveřejněný pro úterý 2. dubna 2024.",
+      "lean": "ano (Dph.JednoSpravniMisto.validRate (Dph.Tuzemsko.containing (dayOf 2024 3 31) true) (dayOf 2024 4 2))"
+    },
+    {
+      "zadani": "B. První čtvrtletí 2024 skončilo na Velikonoční neděli 31. března. Kurz zveřejněný pro pondělí 8. dubna 2024.",
+      "lean": "ano (Dph.JednoSpravniMisto.validRate (Dph.Tuzemsko.containing (dayOf 2024 3 31) true) (dayOf 2024 4 8))"
+    }
+  ]
+}

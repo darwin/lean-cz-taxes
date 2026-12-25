@@ -1,0 +1,96 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.monthlyMinimumBase",
+    "CzLaw.SocialniPojistne.Osvc.minimumBase",
+    "CzLaw.SocialniPojistne.Osvc.premiumBase"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-11-01",
+      "ustanoveni": [
+        "par_5b/odst_1",
+        "par_5b/odst_2/pism_a",
+        "par_5b/odst_2/pism_b",
+        "par_5d",
+        "par_14/odst_5",
+        "par_14/odst_13",
+        "par_15a/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_14/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2023-02-01",
+      "ustanoveni": [
+        "par_5b/odst_1",
+        "par_5b/odst_2/pism_a",
+        "par_14/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-2023-349/2024-01-01",
+      "ustanoveni": [
+        "cl_18/bod_2"
+      ]
+    },
+    {
+      "soubor": "sb-2026-90/2026-07-01",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_5"
+      ]
+    }
+  ],
+  "otazka": "Jaký je roční vyměřovací základ osoby samostatně výdělečně činné (OSVČ) pro pojistné na důchodové pojištění? OSVČ je ve všech případech účastna důchodového pojištění, vyšší než nejnižší možný základ si neurčila, není v paušálním režimu a není zaměstnancem. Pokud případ neuvádí něco jiného, činnost trvala celý rok a OSVČ ji vykonávala i v letech 2000 až 2022. Každý rok posuzuj podle znění a přechodných ustanovení pro něj účinných, znění z 1. 1. 2026 platilo v § 14 odst. 5 od 1. 1. 2024 do 30. 6. 2026 a zákon č. 90/2026 Sb. nabyl účinnosti 1. 7. 2026. Průměrná mzda činí v roce 2023 40 324 Kč, v roce 2024 43 967 Kč a v roce 2026 48 967 Kč.",
+  "odpovedi": "částka v celých Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "Rok 2026, hlavní činnost, daňový základ 200 000 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 .main 12 200000)"
+    },
+    {
+      "zadani": "Rok 2026, hlavní činnost, daňový základ 373 942 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 .main 12 373942)"
+    },
+    {
+      "zadani": "Rok 2026, hlavní činnost, daňový základ 600 000 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 .main 12 600000)"
+    },
+    {
+      "zadani": "Rok 2026, hlavní činnost, daňový základ 5 000 000 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 .main 12 5000000)"
+    },
+    {
+      "zadani": "Rok 2026, vedlejší činnost, daňový základ 117 521 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 .secondary 12 117521)"
+    },
+    {
+      "zadani": "Rok 2026, hlavní činnost od 15. března do 10. listopadu, daňový základ 150 000 Kč. Od 1. do 31. července měla OSVČ nárok na výplatu nemocenského z pojištění OSVČ.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 .main 8 150000)"
+    },
+    {
+      "zadani": "Rok 2026, hlavní činnost, daňový základ 100 000 Kč. Samostatnou činnost OSVČ zahájila poprvé v životě 1. července 2025.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2026 .main 12 100000 12 true)"
+    },
+    {
+      "zadani": "Rok 2023, hlavní činnost, daňový základ 600 000 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2023 .main 12 600000)"
+    },
+    {
+      "zadani": "Rok 2024, hlavní činnost, daňový základ 600 000 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2024 .main 12 600000)"
+    },
+    {
+      "zadani": "Rok 2023, hlavní činnost, daňový základ 100 000 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2023 .main 12 100000)"
+    },
+    {
+      "zadani": "Rok 2024, hlavní činnost, daňový základ 100 000 Kč.",
+      "lean": "castka (SocialniPojistne.Osvc.premiumBase Zdp.Dpfo.p2024 .main 12 100000)"
+    }
+  ]
+}

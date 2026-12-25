@@ -1,0 +1,63 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Zbozi.acquiredOn",
+    "CzLaw.Dph.Zbozi.declaredOn",
+    "CzLaw.Dph.Zbozi.suppliedOn"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_6g",
+        "par_21/odst_1",
+        "par_22/odst_1",
+        "par_25",
+        "par_64/odst_1",
+        "par_66/odst_1",
+        "par_66/odst_2",
+        "par_66/odst_7",
+        "par_66/odst_8"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel má sídlo v Česku. V případech A pořídil zboží z Německa, které je předmětem daně a není nijak osvobozené, a jde o den, ke kterému mu vznikla povinnost přiznat daň. V případech B je plátcem, sám zboží prodal, dodání je osvobozené od daně a jde o den, kterým se plnění považuje za uskutečněné. Doklad je vždy daňový doklad na celou cenu, nic nebylo zaplaceno předem.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Plátce od roku 2024. Zboží pořízené 28. března 2026, doklad vystavený 2. dubna 2026.",
+      "lean": "den (Dph.Zbozi.acquiredOn (some (dayOf 2024 1 1)) none (dayOf 2026 3 28) (some (dayOf 2026 4 2)))"
+    },
+    {
+      "zadani": "A. Plátce od roku 2024. Zboží pořízené 28. března 2026, doklad vystavený 20. dubna 2026.",
+      "lean": "den (Dph.Zbozi.acquiredOn (some (dayOf 2024 1 1)) none (dayOf 2026 3 28) (some (dayOf 2026 4 20)))"
+    },
+    {
+      "zadani": "A. Plátce od roku 2024. Zboží pořízené 10. prosince 2026, doklad dosud nebyl vystaven.",
+      "lean": "den (Dph.Zbozi.acquiredOn (some (dayOf 2024 1 1)) none (dayOf 2026 12 10) none)"
+    },
+    {
+      "zadani": "A. Plátce od roku 2024. Zboží pořízené 5. dubna 2026, doklad vystavený 28. března 2026.",
+      "lean": "den (Dph.Zbozi.acquiredOn (some (dayOf 2024 1 1)) none (dayOf 2026 4 5) (some (dayOf 2026 3 28)))"
+    },
+    {
+      "zadani": "A. Není plátcem a do pořízení tohoto zboží nebyl ani identifikovanou osobou. Zboží pořízené 28. března 2026, doklad vystavený 2. dubna 2026.",
+      "lean": "den (Dph.Zbozi.acquiredOn none none (dayOf 2026 3 28) (some (dayOf 2026 4 2)))"
+    },
+    {
+      "zadani": "A. Není plátcem a do pořízení tohoto zboží nebyl ani identifikovanou osobou. Zboží pořízené 5. dubna 2026, doklad vystavený 28. března 2026.",
+      "lean": "den (Dph.Zbozi.acquiredOn none none (dayOf 2026 4 5) (some (dayOf 2026 3 28)))"
+    },
+    {
+      "zadani": "A. Není plátcem, identifikovanou osobou je nepřetržitě od roku 2025. Zboží pořízené 5. dubna 2026, doklad vystavený 28. března 2026.",
+      "lean": "den (Dph.Zbozi.acquiredOn none (some (dayOf 2025 1 1)) (dayOf 2026 4 5) (some (dayOf 2026 3 28)))"
+    },
+    {
+      "zadani": "B. Zboží odeslané zákazníkovi do Curychu a předané dopravci 30. března 2026, doklad vystavený týž den. Území Evropské unie zboží opustilo 2. dubna 2026.",
+      "lean": "den (Dph.Zbozi.suppliedOn .exported (dayOf 2026 3 30) (some (dayOf 2026 4 2)))"
+    },
+    {
+      "zadani": "B. Zboží dodané 30. března 2026 společnosti registrované k dani v Rakousku a přepravené do Rakouska, kam dorazilo 2. dubna 2026. Doklad vystavený 10. dubna 2026.",
+      "lean": "den (Dph.Zbozi.suppliedOn .shipped (dayOf 2026 3 30) (some (dayOf 2026 4 2)))"
+    }
+  ]
+}

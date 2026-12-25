@@ -1,0 +1,60 @@
+{
+  "rozdily": [
+    {
+      "pripad": 4,
+      "odpoved": "2029-01-02",
+      "posouzeni": "Konec druhého roku z víkendu neposouváme, stejně jako u běžného odpočtu. Posun by přidal i poslední období roku (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby)."
+    }
+  ],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_74a/odst_6",
+      "posouzeni": "Průkaz opravy je vstup, odstavec tak cituje pravidlo applied."
+    },
+    {
+      "ustanoveni": "235/2004 par_74b/odst_2",
+      "posouzeni": "Den zvýšení počítá pravidlo applied, které odstavec cituje. Tento případ zkouší jen výši odpočtu po postoupení pohledávky."
+    },
+    {
+      "ustanoveni": "235/2004 par_74b/odst_2/pism_a",
+      "posouzeni": "Den zvýšení počítá pravidlo applied, které ustanovení cituje. Tento případ zkouší jen výši odpočtu po postoupení pohledávky."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Čtvrtletní plátce a lhůta pro zaplacení",
+      "posouzeni": "Počítá ji pravidlo changes, zkouší ho otázka dph-nezaplaceny-nakup.",
+      "cteni": [
+        "9019d688"
+      ]
+    },
+    {
+      "vec": "Lhůta dodavatele a vědomost odběratele",
+      "posouzeni": "Den, kdy se odběratel dozvěděl, je vstup. Zda dodavatel stihl svou lhůtu, neposuzujeme (doc/hranice-modelu.md).",
+      "cteni": [
+        "4f899325"
+      ]
+    },
+    {
+      "vec": "Lhůta pro zvýšení po zaplacení",
+      "posouzeni": "Poslední den počítá pravidlo restoreLimit a výstup ho uvádí v poli `nejpozdeji` (doc/dph.md).",
+      "cteni": [
+        "26451469"
+      ]
+    },
+    {
+      "vec": "Prokázání opravy",
+      "posouzeni": "Vstup, odstavec citují pravidla changes a applied jako podmínku.",
+      "cteni": [
+        "2b009189"
+      ]
+    },
+    {
+      "vec": "Konec lhůty v kratším měsíci",
+      "posouzeni": "Počítá ho monthsAfter, který chybějící den nahradí posledním dnem měsíce.",
+      "cteni": [
+        "5fbdf6b1"
+      ]
+    }
+  ]
+}

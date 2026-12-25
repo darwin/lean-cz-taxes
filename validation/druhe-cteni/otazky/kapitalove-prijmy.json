@@ -1,0 +1,49 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.partial8"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_8"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, má v roce 2026 uvedené příjmy z kapitálového majetku. Žádný není osvobozený ani nepatří do jejího podnikání a neplyne do společného jmění manželů. Možnost zahrnout zahraniční příjmy do samostatného základu daně podle § 16a nevyužila. Urči dílčí základ daně z příjmů z kapitálového majetku, který vstoupí do součtu dílčích základů daně. Nepatří do něj příjmy, které jsou samostatným základem daně pro zvláštní sazbu.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "Na poskytnuté zápůjčce přijala úrok 50 000 Kč. Peníze na ni si sama půjčila a zaplatila z nich úrok 30 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { loans := [⟨50000, 30000⟩] } })"
+    },
+    {
+      "zadani": "Na poskytnuté zápůjčce přijala úrok 50 000 Kč. Peníze na ni si sama půjčila a zaplatila z nich úrok 60 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { loans := [⟨50000, 60000⟩] } })"
+    },
+    {
+      "zadani": "Poskytla dvě zápůjčky. Na první přijala úrok 50 000 Kč a na peníze použité k jejímu poskytnutí zaplatila úrok 60 000 Kč. Na druhé přijala úrok 40 000 Kč a na peníze použité k jejímu poskytnutí zaplatila úrok 10 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { loans := [⟨50000, 60000⟩, ⟨40000, 10000⟩] } })"
+    },
+    {
+      "zadani": "Byl jí splacen dluhopis se jmenovitou hodnotou 100 000 Kč, který nabyla za 95 000 Kč, a jiný dluhopis se jmenovitou hodnotou 100 000 Kč, který nabyla za 104 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { redemptions := [⟨100000, 95000⟩, ⟨100000, 104000⟩] } })"
+    },
+    {
+      "zadani": "Přijala zahraniční dividendu 80 000 Kč. Za její připsání a správu účtu zaplatila 2 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { other := 80000 } })"
+    },
+    {
+      "zadani": "Přijala od české společnosti podíl na zisku 50 000 Kč. Na účtu, který je podle podmínek banky určen k podnikání, jí banka připsala úrok 3 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { businessInterest := 3000 } })"
+    },
+    {
+      "zadani": "Přijala ze zahraničí plnění z pojištění pro případ dožití 300 000 Kč, na pojistném zaplatila 250 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { benefits := [⟨300000, 250000⟩] } })"
+    },
+    {
+      "zadani": "Přijala ze zahraničí plnění z pojištění pro případ dožití 200 000 Kč, na pojistném zaplatila 250 000 Kč. Přijala také zahraniční dividendu 10 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.partial8 { capital := { benefits := [⟨200000, 250000⟩], other := 10000 } })"
+    }
+  ]
+}

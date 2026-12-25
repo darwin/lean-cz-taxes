@@ -1,0 +1,67 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Priznani.filing"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_4/odst_4",
+        "par_9/odst_5",
+        "par_13a/odst_1",
+        "par_13a/odst_2",
+        "par_13a/odst_4",
+        "par_13a/odst_9",
+        "par_13a/odst_10"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba podala na rok 2025 správné daňové přiznání k dani z nemovitých věcí. V průběhu roku 2025 nastala jen uvedená změna, vlastnická práva se změnila s účinky v témže roce a nemovitosti nejsou osvobozené. Co musí do 31. ledna 2026 podat finančnímu úřadu, v jehož obvodu nemovitosti leží, není-li v případu uveden jiný úřad?",
+  "odpovedi": "jedno slovo: přiznání (řádné nebo dílčí), oznámení (stačí oznámit skutečnost), nebo nic",
+  "pripady": [
+    {
+      "zadani": "Vlastní byt a v roce 2025 koupila v témže městě garáž.",
+      "lean": "match Dnv.Priznani.filing { acquired := true, kept := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastnila jen chatu a v roce 2025 ji prodala.",
+      "lean": "match Dnv.Priznani.filing { lost := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastnila byt a chatu v obvodu téhož úřadu a chatu v roce 2025 prodala.",
+      "lean": "match Dnv.Priznani.filing { lost := true, kept := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastnila jen chatu, v roce 2025 ji prodala a koupila v obvodu téhož úřadu byt.",
+      "lean": "match Dnv.Priznani.filing { acquired := true, lost := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastní byt. Obec od roku 2026 zvýšila místní koeficient a stát sazbu daně podle téhož ustanovení.",
+      "lean": "match Dnv.Priznani.filing { kept := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastní byt. V roce 2025 v něm začala užívat jednu místnost jako nebytový prostor k podnikání.",
+      "lean": "match Dnv.Priznani.filing { altered := true, kept := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastnila jen garáž, která nestála na jejím pozemku. V roce 2025 ji nechala zbourat.",
+      "lean": "match Dnv.Priznani.filing { lost := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastnila dům na vlastním pozemku. V roce 2025 dům nechala zbourat a pozemek si ponechala.",
+      "lean": "match Dnv.Priznani.filing { altered := true, lost := true, kept := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Byla jediným vlastníkem domu a v roce 2025 darovala polovinu bratrovi.",
+      "lean": "match Dnv.Priznani.filing { altered := true, kept := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Vlastnila byt v obvodu úřadu X a chatu v obvodu úřadu Y. V roce 2025 chatu prodala. Co podá úřadu Y?",
+      "lean": "match Dnv.Priznani.filing { lost := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    },
+    {
+      "zadani": "Do roku 2025 vlastnila jen byt v obvodu úřadu X. V roce 2025 koupila chatu v obvodu úřadu Y. Co podá úřadu Y?",
+      "lean": "match Dnv.Priznani.filing { acquired := true } with | .nothing => \"nic\" | .notice => \"oznámení\" | _ => \"přiznání\""
+    }
+  ]
+}

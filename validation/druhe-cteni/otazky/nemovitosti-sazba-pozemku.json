@@ -1,0 +1,75 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Vypocet.Ground.rate",
+    "CzLaw.Dnv.Vypocet.Ground.priced",
+    "CzLaw.Dnv.Vypocet.Ground.valued",
+    "CzLaw.Dnv.Vypocet.Ground.unit",
+    "CzLaw.Dnv.Vypocet.landRate",
+    "CzLaw.Dnv.Vypocet.Town.factor"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_1a",
+        "par_5",
+        "par_5a",
+        "par_6",
+        "par_11c/odst_1",
+        "par_12f"
+      ]
+    }
+  ],
+  "otazka": "Vlastník platí za rok 2026 daň z pozemků. Každý případ je samostatný výpočtový list s jediným pozemkem ve výlučném vlastnictví, žádný není osvobozený ani zastavěný zdanitelnou stavbou. Průměrná cena zemědělských pozemků podle vyhlášky je ve všech katastrálních územích 8,53 Kč za 1 m2. Žádná obec neupravila vyhláškou koeficient podle počtu obyvatel. Kolik Kč činí součin zaokrouhleného základu daně a sazby, tedy částka podle § 11c odst. 1 písm. a) bodu 1?",
+  "odpovedi": "celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Orná půda, 10 000 m2.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .farmland (853/100) (10000)) (Dnv.Vypocet.landRate .farmland 1))"
+    },
+    {
+      "zadani": "Trvalý travní porost, 10 000 m2.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .grassland (853/100) (10000)) (Dnv.Vypocet.landRate .grassland 1))"
+    },
+    {
+      "zadani": "Lesní pozemek s hospodářským lesem, 10 000 m2.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .forest (853/100) (10000)) (Dnv.Vypocet.landRate .forest 1))"
+    },
+    {
+      "zadani": "Zahrada, 620,5 m2.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .farmland (853/100) (6205/10)) (Dnv.Vypocet.landRate .farmland 1))"
+    },
+    {
+      "zadani": "Ostatní plocha, 1 000 m2, celá zpevněná asfaltem bez svislé nosné konstrukce. Vlastník ji užívá jen k podnikání v zemědělské prvovýrobě.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .farmPaving (853/100) (1000)) (Dnv.Vypocet.landRate .farmPaving 1))"
+    },
+    {
+      "zadani": "Ostatní plocha, 1 000 m2, celá zpevněná asfaltem bez svislé nosné konstrukce. Vlastník ji užívá zároveň k zemědělské prvovýrobě a k autodopravě a části pro jednotlivé druhy podnikání nelze vymezit.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .otherPaving (853/100) (1000)) (Dnv.Vypocet.landRate .otherPaving 1))"
+    },
+    {
+      "zadani": "Část pozemku evidovaného jako orná půda, 100 m2, kterou má podle pravomocného povolení stavby zastavět nadzemní část rodinného domu. Obec má přesně 1 000 obyvatel.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .buildingPlot (853/100) (100)) (Dnv.Vypocet.landRate .buildingPlot (Dnv.Vypocet.Town.factor .upTo1000)))"
+    },
+    {
+      "zadani": "Stejná část pozemku, 100 m2, v obci s 1 001 obyvatelem.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .buildingPlot (853/100) (100)) (Dnv.Vypocet.landRate .buildingPlot (Dnv.Vypocet.Town.factor .upTo6000)))"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití zeleň, 1 000 m2.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .unusable (853/100) (1000)) (Dnv.Vypocet.landRate .unusable 1))"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití jiná plocha, 1 000 m2.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .miscellaneous (853/100) (1000)) (Dnv.Vypocet.landRate .miscellaneous 1))"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití manipulační plocha, 1 000 m2, bez zpevněného povrchu.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .otherArea (853/100) (1000)) (Dnv.Vypocet.landRate .otherArea 1))"
+    },
+    {
+      "zadani": "Zastavěná plocha a nádvoří, 1 000 m2, v Praze.",
+      "lean": "toString (Dnv.Vypocet.gross (Dnv.Vypocet.landBase .courtyard (853/100) (1000)) (Dnv.Vypocet.landRate .courtyard (Dnv.Vypocet.Town.factor .prague)))"
+    }
+  ]
+}

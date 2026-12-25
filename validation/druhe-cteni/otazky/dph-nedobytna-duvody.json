@@ -1,0 +1,79 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.NedobytnePohledavky.wording",
+    "CzLaw.Dph.NedobytnePohledavky.Ground.available",
+    "CzLaw.Dph.NedobytnePohledavky.Ground.waiting",
+    "CzLaw.Dph.NedobytnePohledavky.onTime"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2024-01-01",
+      "ustanoveni": [
+        "par_46/odst_1"
+      ]
+    },
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_46/odst_1",
+        "par_46/odst_9"
+      ]
+    },
+    {
+      "soubor": "sb-2024-461/2025-01-01",
+      "ustanoveni": [
+        "cl_2/bod_1"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Dodavateli, měsíčnímu plátci DPH, nezaplatil odběratel, který je také plátcem, za zdanitelné plnění s uvedeným dnem uskutečnění. Dodavatel chce opravit základ daně podle § 46. Všechny podmínky, které případ nezmiňuje, jsou splněné. V případech A urči první den, kdy je splněna podmínka uplynutí doby v uvedeném písmenu. V případech B rozhodni, zda lze opravu provést uvedeným způsobem. Vyber znění, které se na plnění a dobu opravy použije. Znění účinná v letech 2025 a 2026 se v § 46 neliší.",
+  "odpovedi": "v případech A datum RRRR-MM-DD; v případech B ano, nebo ne",
+  "pripady": [
+    {
+      "zadani": "A. Plnění 10. března 2024, oprava v roce 2026. Vlastní exekuce podle písmene a), první exekuční příkaz vydán 14. dubna 2024.",
+      "lean": "((Dph.NedobytnePohledavky.Ground.waiting .enforcement (Dph.NedobytnePohledavky.wording (dayOf 2024 3 10) (dayOf 2026 6 1)) { supplied := Dph.Tuzemsko.containing (dayOf 2024 3 10) false, due := none, order := (some (dayOf 2024 4 14)) }).map fun d => den (d.addDays 1)).getD \"hned\""
+    },
+    {
+      "zadani": "A. Plnění 10. března 2025, oprava v roce 2026. Vlastní exekuce podle písmene a), první exekuční příkaz vydán 14. dubna 2025.",
+      "lean": "((Dph.NedobytnePohledavky.Ground.waiting .enforcement (Dph.NedobytnePohledavky.wording (dayOf 2025 3 10) (dayOf 2026 6 1)) { supplied := Dph.Tuzemsko.containing (dayOf 2025 3 10) false, due := none, order := (some (dayOf 2025 4 14)) }).map fun d => den (d.addDays 1)).getD \"hned\""
+    },
+    {
+      "zadani": "A. Plnění 10. června 2025 splatné 30. června 2025, oprava v roce 2025. Exekuce jiné pohledávky skončila v roce 2024 zastavením pro nemajetnost, písmeno g).",
+      "lean": "((Dph.NedobytnePohledavky.Ground.waiting .otherExhausted (Dph.NedobytnePohledavky.wording (dayOf 2025 6 10) (dayOf 2025 12 1)) { supplied := Dph.Tuzemsko.containing (dayOf 2025 6 10) false, due := (some (dayOf 2025 6 30)), order := none }).map fun d => den (d.addDays 1)).getD \"hned\""
+    },
+    {
+      "zadani": "A. Plnění 10. června 2025 splatné 1. července 2025, oprava v roce 2026. Exekuce jiné pohledávky trvá, první exekuční příkaz v ní byl vydán 5. ledna 2025, písmeno h).",
+      "lean": "((Dph.NedobytnePohledavky.Ground.waiting .otherEnforcement (Dph.NedobytnePohledavky.wording (dayOf 2025 6 10) (dayOf 2026 6 1)) { supplied := Dph.Tuzemsko.containing (dayOf 2025 6 10) false, due := (some (dayOf 2025 7 1)), order := (some (dayOf 2025 1 5)) }).map fun d => den (d.addDays 1)).getD \"hned\""
+    },
+    {
+      "zadani": "A. Plnění 10. června 2025 splatné 1. října 2025, oprava v roce 2026. Exekuce jiné pohledávky trvá, první exekuční příkaz v ní byl vydán 5. ledna 2025, písmeno h).",
+      "lean": "((Dph.NedobytnePohledavky.Ground.waiting .otherEnforcement (Dph.NedobytnePohledavky.wording (dayOf 2025 6 10) (dayOf 2026 6 1)) { supplied := Dph.Tuzemsko.containing (dayOf 2025 6 10) false, due := (some (dayOf 2025 10 1)), order := (some (dayOf 2025 1 5)) }).map fun d => den (d.addDays 1)).getD \"hned\""
+    },
+    {
+      "zadani": "A. Plnění 5. ledna 2026 splatné 15. ledna 2026, oprava v roce 2026. Dvě písemné výzvy, písmeno i), doba podle bodu 2.",
+      "lean": "((Dph.NedobytnePohledavky.Ground.waiting .reminders (Dph.NedobytnePohledavky.wording (dayOf 2026 1 5) (dayOf 2026 12 1)) { supplied := Dph.Tuzemsko.containing (dayOf 2026 1 5) false, due := (some (dayOf 2026 1 15)), order := none }).map fun d => den (d.addDays 1)).getD \"hned\""
+    },
+    {
+      "zadani": "B. Plnění 20. prosince 2024, oprava v prosinci 2026 na základě dvou písemných výzev u pohledávky za 5 000 Kč včetně daně.",
+      "lean": "ano (Dph.NedobytnePohledavky.Ground.available .reminders (Dph.NedobytnePohledavky.wording (dayOf 2024 12 20) (dayOf 2026 12 1)))"
+    },
+    {
+      "zadani": "B. Plnění 2. ledna 2025, oprava v prosinci 2026 na základě dvou písemných výzev u pohledávky za 5 000 Kč včetně daně.",
+      "lean": "ano (Dph.NedobytnePohledavky.Ground.available .reminders (Dph.NedobytnePohledavky.wording (dayOf 2025 1 2) (dayOf 2026 12 1)))"
+    },
+    {
+      "zadani": "B. Plnění 2. ledna 2025. Podmínky podle písmene i) se splnily v květnu 2026. Oprava v přiznání za květen 2026.",
+      "lean": "ano (Dph.NedobytnePohledavky.onTime (Dph.NedobytnePohledavky.wording (dayOf 2025 1 2) (dayOf 2026 5 25)) (dayOf 2026 5 20) (dayOf 2026 5 25) (Dph.Tuzemsko.containing (dayOf 2026 12 31) false))"
+    },
+    {
+      "zadani": "B. Plnění 2. ledna 2025. Podmínky podle písmene i) se splnily v květnu 2026. Oprava v přiznání za prosinec 2026.",
+      "lean": "ano (Dph.NedobytnePohledavky.onTime (Dph.NedobytnePohledavky.wording (dayOf 2025 1 2) (dayOf 2026 12 5)) (dayOf 2026 5 20) (dayOf 2026 12 5) (Dph.Tuzemsko.containing (dayOf 2026 12 31) false))"
+    }
+  ]
+}

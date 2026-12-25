@@ -1,0 +1,35 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Plnění s místem mimo tuzemsko",
+      "posouzeni": "Do obratu nepatří (doc/dph.md). Místo plnění přebíráme ze vstupu.",
+      "cteni": [
+        "78a36713"
+      ]
+    },
+    {
+      "vec": "Osvobozená plnění s nárokem i bez něj",
+      "posouzeni": "Rozlišuje je pole `rezim` (doc/dph.md), do obratu je zařadí pravidlo included.",
+      "cteni": [
+        "ccdeb3b3",
+        "4a2ada90"
+      ]
+    },
+    {
+      "vec": "Osoba bez sídla v tuzemsku",
+      "posouzeni": "Evidence sleduje jen tuzemskou osobu (doc/hranice-modelu.md).",
+      "cteni": [
+        "6ec3563c"
+      ]
+    },
+    {
+      "vec": "Dřívější plátcovství z jiného důvodu",
+      "posouzeni": "Zadává se dnem `platceOd` nebo `rozhodnuti` (doc/dph.md), pravidlo status použije dřívější den.",
+      "cteni": [
+        "070d7d16"
+      ]
+    }
+  ]
+}

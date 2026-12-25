@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Obchodní majetek a kapitálové příjmy",
+      "posouzeni": "Seznam akcie platí jen pro soukromý majetek, zákonné výluky a pět let u kmenového listu posoudí uživatel (doc/vstup/ostatni.md). Druh příjmu určuje volba pole (doc/hranice-modelu.md).",
+      "cteni": [
+        "0f1fd3a2"
+      ]
+    },
+    {
+      "vec": "Společný strop 40 mil. Kč",
+      "posouzeni": "Model ho v roce 2025 počítá společně pro cenné papíry, podíly a kryptoaktiva, od roku 2026 jen pro kryptoaktiva (holdingTransfers).",
+      "cteni": [
+        "19676222"
+      ]
+    },
+    {
+      "vec": "Ztráta v rámci druhu příjmu",
+      "posouzeni": "Model základ pod nulu nesníží a druhy příjmů sčítá odděleně (Transfers.gain, partial10).",
+      "cteni": [
+        "20580f5a"
+      ]
+    },
+    {
+      "vec": "Dědictví, výměna akcií a budoucí převod",
+      "posouzeni": "Datované převody jsou jen pro akcie bez těchto okolností. Ostatní převody zadává uživatel souhrnně a osvobození posoudí sám (doc/vstup/ostatni.md).",
+      "cteni": [
+        "2055623d"
+      ]
+    },
+    {
+      "vec": "Převod před 31. prosincem 2024 zaplacený v roce 2025",
+      "posouzeni": "Datovaný převod musí proběhnout v roce přiznání. Starší převody zadává uživatel souhrnně, tržní hodnotu ke dni převodu určí sám (doc/vstup/ostatni.md, doc/hranice-modelu.md).",
+      "cteni": [
+        "1edc752c"
+      ]
+    }
+  ]
+}

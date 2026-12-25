@@ -1,0 +1,40 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "338/1992 par_13a/odst_4",
+      "posouzeni": "Kdo ze spoluvlastníků přiznání podá, přebírá model ze vstupu. Společného zástupce popisují hranice modelu u podílu (doc/hranice-modelu.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Uplatnění osvobození v přiznání",
+      "posouzeni": "Nový nárok patří do přiznání. Model ho v prvním roce doplní u časově omezeného osvobození, jinak ho vyjádří pole zmena (doc/nemovitosti.md).",
+      "cteni": [
+        "54b9637a",
+        "d97b5214"
+      ]
+    },
+    {
+      "vec": "Konec osvobození",
+      "posouzeni": "Konec lhůty model do přiznání nedává. Výjimku při dalším osvobození uvádí návod (doc/nemovitosti.md).",
+      "cteni": [
+        "e4e21da8"
+      ]
+    },
+    {
+      "vec": "Změna finančního úřadu",
+      "posouzeni": "Podání zakládají jen změny, které uživatel označí (doc/hranice-modelu.md). Samotná změna místní příslušnosti podání nezakládá, § 13a odst. 2 písm. f) výpočet cituje.",
+      "cteni": [
+        "0387eb7a"
+      ]
+    },
+    {
+      "vec": "Změna ostatních údajů",
+      "posouzeni": "Oznámení jiných údajů do 30 dnů model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "c31d07e3"
+      ]
+    }
+  ]
+}

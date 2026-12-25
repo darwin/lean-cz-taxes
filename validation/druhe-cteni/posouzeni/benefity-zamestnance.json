@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Plnění místo mzdy a zdroj, ze kterého se hradí",
+      "posouzeni": "Splnění podmínek benefitů podle § 6 odst. 9 přebírá model z dokladu (doc/hranice-modelu.md).",
+      "cteni": [
+        "47e43faf"
+      ]
+    },
+    {
+      "vec": "Lékařský předpis a zdravotnické zařízení",
+      "posouzeni": "Splnění podmínek benefitů podle § 6 odst. 9 přebírá model z dokladu (doc/hranice-modelu.md).",
+      "cteni": [
+        "d97653bc"
+      ]
+    },
+    {
+      "vec": "Společenské, kulturní a sportovní akce a knihy",
+      "posouzeni": "Dokumentace uvádí, že podporujeme jen uvedené druhy benefitů (doc/hranice-modelu.md). Akce ani knihy mezi nimi nejsou.",
+      "cteni": [
+        "be3e751b"
+      ]
+    },
+    {
+      "vec": "Daňově podporovaný produkt zaměstnance",
+      "posouzeni": "Zda je spoření na stáří nebo pojištění dlouhodobé péče daňově podporované, přebírá model ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "85c0ae9e"
+      ]
+    },
+    {
+      "vec": "Odstupné bez zákonného nároku",
+      "posouzeni": "Druh odstupne je jen pro zákonné odstupné (doc/vstup/prijmy.md). Jeho nárok přebírá model z dokladu (doc/hranice-modelu.md).",
+      "cteni": [
+        "efb48835"
+      ]
+    }
+  ]
+}

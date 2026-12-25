@@ -1,0 +1,65 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Mzdy.declarations",
+    "CzLaw.Zdp.Mzdy.groups",
+    "CzLaw.Zdp.Mzdy.concurrent"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_6/odst_4",
+        "par_38g/odst_1",
+        "par_38g/odst_2",
+        "par_38h/odst_1",
+        "par_38k/odst_3",
+        "par_38k/odst_4",
+        "par_38k/odst_6"
+      ]
+    }
+  ],
+  "otazka": "Poplatník je český daňový rezident a má jen uvedené příjmy ze závislé činnosti v Česku za rok 2026. Částka rozhodná pro účast zaměstnanců na nemocenském pojištění činí 4 500 Kč, u dohod o provedení práce 12 000 Kč. Postup podle § 36 odst. 6 nebo 7 poplatník nevyužije. V případech A rozhodni, zda je popsaný postup poplatníka v souladu s § 38k. V případech B urči úhrn příjmů, který u plátce vstoupí do základu pro výpočet zálohy podle § 38h odst. 1 za duben, před zaokrouhlením základu. V případech C rozhodni, zda poplatník musí za rok 2026 podat daňové přiznání.",
+  "odpovedi": "v případech A a C ano, nebo ne; v případech B celé Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. U prvního plátce pracoval do 15. dubna, u druhého od 16. dubna. U obou učinil prohlášení k dani. Měsíční slevu na poplatníka za duben uplatnil jen u prvního.",
+      "lean": "ano (Zdp.Mzdy.declarations ({ payer := some 1, contract := 1, month := 4, days := List.range' 1 15, kind := .regular, agreed := some 30000, signed := true, claim := true, items := [⟨.salary, 20000, 0⟩] } : Zdp.Mzdy.Job) ({ payer := some 2, contract := 2, month := 4, days := List.range' 16 15, kind := .regular, agreed := some 30000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] } : Zdp.Mzdy.Job))"
+    },
+    {
+      "zadani": "A. U prvního plátce pracoval do 15. dubna, u druhého od 16. dubna. U obou učinil prohlášení k dani a u obou uplatnil měsíční slevu na poplatníka za duben.",
+      "lean": "ano (Zdp.Mzdy.declarations ({ payer := some 1, contract := 1, month := 4, days := List.range' 1 15, kind := .regular, agreed := some 30000, signed := true, claim := true, items := [⟨.salary, 20000, 0⟩] } : Zdp.Mzdy.Job) ({ payer := some 2, contract := 2, month := 4, days := List.range' 16 15, kind := .regular, agreed := some 30000, signed := true, claim := true, items := [⟨.salary, 20000, 0⟩] } : Zdp.Mzdy.Job))"
+    },
+    {
+      "zadani": "A. U prvního plátce pracoval do 15. dubna, u druhého od 15. dubna. U obou učinil prohlášení k dani platné i pro 15. duben. Měsíční slevu na poplatníka za duben uplatnil jen u prvního.",
+      "lean": "ano (Zdp.Mzdy.declarations ({ payer := some 1, contract := 1, month := 4, days := List.range' 1 15, kind := .regular, agreed := some 30000, signed := true, claim := true, items := [⟨.salary, 20000, 0⟩] } : Zdp.Mzdy.Job) ({ payer := some 2, contract := 2, month := 4, days := List.range' 15 16, kind := .regular, agreed := some 30000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] } : Zdp.Mzdy.Job))"
+    },
+    {
+      "zadani": "B. Bez prohlášení k dani. U plátce má dohodu o pracovní činnosti s odměnou 4 499 Kč a dohodu o provedení práce s odměnou 12 000 Kč.",
+      "lean": "let gs := Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 31, kind := .dpc, agreed := some 4499, signed := false, claim := false, items := [⟨.reward, 4499, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 4, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 12000, 0⟩] } : Zdp.Mzdy.Job)]); toString ((gs.map fun g => Zdp.Dpfo.wageForReturn Zdp.Dpfo.p2026 g.wage g.signed false + (if ({ payer := 1, month := g.month, earnings := [g.agreement], signed := g.signed } : Zdp.Dpfo.AgreementMonth).finalWithholding Zdp.Dpfo.p2026 then 0 else g.agreement)).sum)"
+    },
+    {
+      "zadani": "B. Bez prohlášení k dani. U plátce má dohody o pracovní činnosti s odměnami 2 500 Kč a 2 000 Kč a dohodu o provedení práce s odměnou 11 999 Kč.",
+      "lean": "let gs := Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 31, kind := .dpc, agreed := some 2500, signed := false, claim := false, items := [⟨.reward, 2500, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 4, days := List.range' 1 31, kind := .dpc, agreed := some 2000, signed := false, claim := false, items := [⟨.reward, 2000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 3, month := 4, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 11999, 0⟩] } : Zdp.Mzdy.Job)]); toString ((gs.map fun g => Zdp.Dpfo.wageForReturn Zdp.Dpfo.p2026 g.wage g.signed false + (if ({ payer := 1, month := g.month, earnings := [g.agreement], signed := g.signed } : Zdp.Dpfo.AgreementMonth).finalWithholding Zdp.Dpfo.p2026 then 0 else g.agreement)).sum)"
+    },
+    {
+      "zadani": "B. S prohlášením k dani. U plátce má dohodu o pracovní činnosti s odměnou 2 000 Kč a dohodu o provedení práce s odměnou 5 000 Kč.",
+      "lean": "let gs := Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 31, kind := .dpc, agreed := some 2000, signed := true, claim := false, items := [⟨.reward, 2000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 4, days := List.range' 1 31, kind := .dpp, agreed := none, signed := true, claim := false, items := [⟨.reward, 5000, 0⟩] } : Zdp.Mzdy.Job)]); toString ((gs.map fun g => Zdp.Dpfo.wageForReturn Zdp.Dpfo.p2026 g.wage g.signed false + (if ({ payer := 1, month := g.month, earnings := [g.agreement], signed := g.signed } : Zdp.Dpfo.AgreementMonth).finalWithholding Zdp.Dpfo.p2026 then 0 else g.agreement)).sum)"
+    },
+    {
+      "zadani": "C. Celý rok pracoval u prvního plátce s prohlášením k dani za 40 000 Kč měsíčně. V dubnu měl u druhého plátce bez prohlášení dohodu o provedení práce s odměnou 11 999 Kč.",
+      "lean": "let gs := Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (((List.range' 1 12).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 40000, signed := true, claim := true, items := [⟨.salary, 40000, 0⟩] } : Zdp.Mzdy.Job)) ++ [({ payer := some 2, contract := 2, month := 4, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 11999, 0⟩] } : Zdp.Mzdy.Job)])); ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 480000, withheld := true } (some (Zdp.Mzdy.concurrent Zdp.Dpfo.p2026 gs)) (some true) none))"
+    },
+    {
+      "zadani": "C. Celý rok pracoval u prvního plátce s prohlášením k dani za 40 000 Kč měsíčně. V dubnu měl u druhého plátce bez prohlášení dohodu o provedení práce s odměnou 12 000 Kč.",
+      "lean": "let gs := Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 (((List.range' 1 12).map fun m => ({ payer := some 1, contract := 1, month := m, days := List.range' 1 28, kind := .regular, agreed := some 40000, signed := true, claim := true, items := [⟨.salary, 40000, 0⟩] } : Zdp.Mzdy.Job)) ++ [({ payer := some 2, contract := 2, month := 4, days := List.range' 1 31, kind := .dpp, agreed := none, signed := false, claim := false, items := [⟨.reward, 12000, 0⟩] } : Zdp.Mzdy.Job)])); ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 492000, withheld := true } (some (Zdp.Mzdy.concurrent Zdp.Dpfo.p2026 gs)) (some false) none))"
+    },
+    {
+      "zadani": "C. Do 15. dubna pracoval u prvního plátce, od 16. dubna u druhého. U obou měl po dobu zaměstnání prohlášení k dani. Celkem mu zúčtovali 480 000 Kč.",
+      "lean": "let gs := Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 15, kind := .regular, agreed := some 30000, signed := true, claim := false, items := [⟨.salary, 20000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 4, days := List.range' 16 15, kind := .regular, agreed := some 30000, signed := true, claim := false, items := [⟨.salary, 460000, 0⟩] } : Zdp.Mzdy.Job)]); ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 480000, withheld := true } (some (Zdp.Mzdy.concurrent Zdp.Dpfo.p2026 gs)) (some true) none))"
+    },
+    {
+      "zadani": "C. Do 31. března pracoval u prvního plátce, od 1. dubna do konce roku u druhého. U obou měl po dobu zaměstnání prohlášení k dani. První plátce mu v květnu zúčtoval ještě doplatek mzdy 8 000 Kč. Celkem mu oba zúčtovali 480 000 Kč.",
+      "lean": "let gs := Zdp.Mzdy.groups Zdp.Dpfo.p2026 (Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := true, claim := false, items := [⟨.salary, 120000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 5, days := [], kind := .regular, agreed := some 30000, signed := true, claim := false, items := [⟨.salary, 8000, 0⟩], ended := some 3 } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := true, claim := false, items := [⟨.salary, 352000, 0⟩] } : Zdp.Mzdy.Job)]); ano (Zdp.Mzdy.mustFile (Zdp.Dpfo.filingReason { employment := 480000, withheld := true } (some (Zdp.Mzdy.concurrent Zdp.Dpfo.p2026 gs)) (some true) none))"
+    }
+  ]
+}

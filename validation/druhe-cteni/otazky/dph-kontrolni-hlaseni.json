@@ -1,0 +1,82 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.KontrolniHlaseni.stated",
+    "CzLaw.Dph.KontrolniHlaseni.statementPeriod",
+    "CzLaw.Dph.KontrolniHlaseni.amendment"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_2/odst_1",
+        "par_2/odst_2",
+        "par_99",
+        "par_99a/odst_1",
+        "par_101c",
+        "par_101d/odst_1",
+        "par_101e",
+        "par_101f",
+        "par_108/odst_1",
+        "par_108/odst_2",
+        "par_108/odst_3",
+        "par_108/odst_4"
+      ]
+    }
+  ],
+  "otazka": "Plátce DPH má sídlo v tuzemsku. V případech A rozhodni, zda se uvedené plnění nebo odpočet uvádí v kontrolním hlášení. V případech B má plátce pro daňové přiznání čtvrtletní zdaňovací období. Urči, za jaké období podává kontrolní hlášení. V případech C plátce podal kontrolní hlášení za leden 2026 dne 20. února 2026, lhůta pro podání uplynula koncem středy 25. února 2026. Urči, jaké hlášení má podat k nápravě chyby.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B slovo měsíc, nebo čtvrtletí; v případech C slovo opravné, nebo následné",
+  "pripady": [
+    {
+      "zadani": "A. Prodej zdanitelné služby s místem plnění v tuzemsku jinému plátci.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .domestic, input := false })"
+    },
+    {
+      "zadani": "A. Nájem bytu osvobozený od daně bez nároku na odpočet.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .exempt, input := false })"
+    },
+    {
+      "zadani": "A. Poradenství pro rakouskou firmu s místem plnění v Rakousku.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .reported, input := false })"
+    },
+    {
+      "zadani": "A. Služba přijatá od německé firmy neusazené v tuzemsku, místo plnění je v tuzemsku a daň přiznává plátce jako příjemce. Údaj o přiznané dani.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .member, input := false })"
+    },
+    {
+      "zadani": "A. Služba přijatá od německé firmy neusazené v tuzemsku, místo plnění je v tuzemsku a daň přiznává plátce jako příjemce. Údaj o odpočtu této daně.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .member, input := true })"
+    },
+    {
+      "zadani": "A. Zboží pořízené z Polska s místem plnění v tuzemsku. Údaj o dani, kterou plátce přiznává jako pořizovatel.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .acquired, input := false })"
+    },
+    {
+      "zadani": "A. Zboží dovezené z Číny a propuštěné do volného oběhu, daň přiznává plátce v daňovém přiznání.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .imported, input := false })"
+    },
+    {
+      "zadani": "A. Stavební práce, které plátce poskytl jinému plátci v tuzemsku v režimu přenesení daňové povinnosti.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .transferred, input := false })"
+    },
+    {
+      "zadani": "A. Odpočet daně z faktury, kterou vůči plátci uplatnil jiný plátce za zdanitelné plnění v tuzemsku.",
+      "lean": "ano (Dph.KontrolniHlaseni.stated { date := (dayOf 2026 5 5), rate := 21, amount := ⟨1000, 210⟩, source := \"\", id := \"a\", scope := .domestic, input := true })"
+    },
+    {
+      "zadani": "B. Plátcem je společnost s ručením omezeným.",
+      "lean": "if Dph.Tuzemsko.day (Dph.KontrolniHlaseni.statementPeriod { year := 2026, quarterly := true } true (dayOf 2026 5 12)).finish == Dph.Tuzemsko.day (dayOf 2026 5 31) then \"měsíc\" else \"čtvrtletí\""
+    },
+    {
+      "zadani": "B. Plátcem je fyzická osoba.",
+      "lean": "if Dph.Tuzemsko.day (Dph.KontrolniHlaseni.statementPeriod { year := 2026, quarterly := true } false (dayOf 2026 5 12)).finish == Dph.Tuzemsko.day (dayOf 2026 5 31) then \"měsíc\" else \"čtvrtletí\""
+    },
+    {
+      "zadani": "C. Chybu zjistil a hned opravuje 25. února 2026.",
+      "lean": "match Dph.KontrolniHlaseni.amendment (Dph.KontrolniHlaseni.statementDeadline (Dph.Tuzemsko.containing (dayOf 2026 1 10) false)).last (dayOf 2026 2 25) with | .corrective => \"opravné\" | .subsequent => \"následné\""
+    },
+    {
+      "zadani": "C. Chybu zjistil a hned opravuje 26. února 2026.",
+      "lean": "match Dph.KontrolniHlaseni.amendment (Dph.KontrolniHlaseni.statementDeadline (Dph.Tuzemsko.containing (dayOf 2026 1 10) false)).last (dayOf 2026 2 26) with | .corrective => \"opravné\" | .subsequent => \"následné\""
+    }
+  ]
+}

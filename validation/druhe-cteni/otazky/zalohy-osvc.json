@@ -1,0 +1,99 @@
+{
+  "pravidla": [
+    "CzLaw.SocialniPojistne.Osvc.scheduledAdvance",
+    "CzLaw.SocialniPojistne.Osvc.advanceMinimumBase",
+    "CzLaw.SocialniPojistne.Osvc.refundOnRequest"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-589/2026-11-01",
+      "ustanoveni": [
+        "par_7/odst_1/pism_e/bod_1",
+        "par_14/odst_1",
+        "par_14/odst_2",
+        "par_14/odst_5",
+        "par_14/odst_6",
+        "par_14/odst_13"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_14/odst_5"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2023-02-01",
+      "ustanoveni": [
+        "par_14/odst_2",
+        "par_14/odst_5",
+        "par_14/odst_6"
+      ]
+    },
+    {
+      "soubor": "sb-2023-349/2024-01-01",
+      "ustanoveni": [
+        "cl_18/bod_1"
+      ]
+    },
+    {
+      "soubor": "sb-2026-90/2026-07-01",
+      "ustanoveni": [
+        "cl_2/bod_1",
+        "cl_2/bod_2"
+      ]
+    }
+  ],
+  "otazka": "Osoba samostatně výdělečně činná (OSVČ) platí měsíční zálohy na důchodové pojištění a nejnižší přípustnou zálohu sama nezvyšuje. Není v paušálním režimu, o snížení zálohy nežádala, nepobírá důchod ani dávky nemocenského pojištění a není zaměstnancem v rozsahu maxima. Pokud případ neuvádí něco jiného, vykonává hlavní činnost nepřetržitě od roku 2000. Přehled za předchozí rok podala v uvedeném měsíci, ve kterém také končila lhůta pro jeho podání. V případech A urči zálohu za uvedený měsíc. V případech B urči, kolik OSVČ správa sociálního zabezpečení vrátí za uvedený měsíc na žádost podanou písemně 30. listopadu 2026. Sazba je ve všech letech 29,2 % a záloha se zaokrouhluje na celé koruny nahoru. Průměrná mzda činí v roce 2022 38 911 Kč, 2023 40 324 Kč, 2024 43 967 Kč a 2026 48 967 Kč. Znění § 14 odst. 5 z 1. 1. 2026 platilo od 1. 1. 2024 do 30. 6. 2026, § 14 odst. 2 a 6 mají od 1. 1. 2024 podobu uvedenou ve znění z 1. 11. 2026. Zákon č. 90/2026 Sb. nabyl účinnosti 1. 7. 2026.",
+  "odpovedi": "částka v celých Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Záloha za duben 2026. Přehled podán v dubnu 2026, daňový základ za celý rok 2025 je 600 000 Kč. Dosavadní záloha 7 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2026 .main false 4 (some (4, ⟨600000, 12⟩)) 7000)"
+    },
+    {
+      "zadani": "A. Záloha za květen 2026. Přehled podán v dubnu 2026, daňový základ za celý rok 2025 je 600 000 Kč. Dosavadní záloha 7 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2026 .main false 5 (some (4, ⟨600000, 12⟩)) 7000)"
+    },
+    {
+      "zadani": "A. Záloha za červen 2026. Přehled podán v dubnu 2026, daňový základ za celý rok 2025 je 300 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2026 .main false 6 (some (4, ⟨300000, 12⟩)) 5720)"
+    },
+    {
+      "zadani": "A. Záloha za červenec 2026. Přehled podán v dubnu 2026, daňový základ za celý rok 2025 je 300 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2026 .main false 7 (some (4, ⟨300000, 12⟩)) 5720)"
+    },
+    {
+      "zadani": "A. Záloha za červenec 2026. OSVČ vykonává v letech 2025 i 2026 vedlejší činnost a za rok 2025 jí z příjmu vznikla účast na pojištění. Přehled podán v dubnu 2026, daňový základ za celý rok 2025 je 300 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2026 .secondary false 7 (some (4, ⟨300000, 12⟩)) 1574)"
+    },
+    {
+      "zadani": "A. Záloha za červen 2026. OSVČ zahájila činnost poprvé v životě v lednu 2024. Přehled podán v dubnu 2026, daňový základ za celý rok 2025 je 150 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2026 .main true 6 (some (4, ⟨150000, 12⟩)) 0)"
+    },
+    {
+      "zadani": "A. Záloha za březen 2023. Přehled podán v březnu 2023, daňový základ za celý rok 2022 je 300 000 Kč. Dosavadní záloha 5 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2023 .main false 3 (some (3, ⟨300000, 12⟩)) 5000)"
+    },
+    {
+      "zadani": "A. Záloha za březen 2024. Přehled podán v březnu 2024, daňový základ za celý rok 2023 je 300 000 Kč. Dosavadní záloha 5 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2024 .main false 3 (some (3, ⟨300000, 12⟩)) 5000)"
+    },
+    {
+      "zadani": "A. Záloha za leden 2023. Za prosinec 2022 OSVČ platila nejnižší zálohu 2 841 Kč, přehled za rok 2022 podá v dubnu 2023.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2023 .main false 1 none 2841)"
+    },
+    {
+      "zadani": "A. Záloha za leden 2024. Za prosinec 2023 OSVČ platila nejnižší zálohu 2 944 Kč, přehled za rok 2023 podá v dubnu 2024.",
+      "lean": "toString (SocialniPojistne.Osvc.scheduledAdvance Zdp.Dpfo.p2024 .main false 1 none 2944)"
+    },
+    {
+      "zadani": "B. Březen 2026. OSVČ za něj zaplatila nejnižší zálohu 5 720 Kč, daňový základ za roky 2024 i 2025 byl po 200 000 Kč.",
+      "lean": "toString (SocialniPojistne.Osvc.refundOnRequest Zdp.Dpfo.p2026 3)"
+    },
+    {
+      "zadani": "B. Červenec 2026. OSVČ za něj zaplatila omylem 5 720 Kč, daňový základ za roky 2024 i 2025 byl po 200 000 Kč. Urči jen částku vracenou podle zákona č. 90/2026 Sb.",
+      "lean": "toString (SocialniPojistne.Osvc.refundOnRequest Zdp.Dpfo.p2026 7)"
+    }
+  ]
+}

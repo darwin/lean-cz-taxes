@@ -1,0 +1,71 @@
+{
+  "pravidla": [
+    "CzLaw.Dnv.Vypocet.settle",
+    "CzLaw.Dnv.Vypocet.landRelief",
+    "CzLaw.Dnv.Vypocet.taxableArea"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-338/2025-10-01",
+      "ustanoveni": [
+        "par_2",
+        "par_4/odst_1/pism_k",
+        "par_4/odst_1/pism_l",
+        "par_4/odst_5",
+        "par_5",
+        "par_5a",
+        "par_6/odst_1",
+        "par_6/odst_2",
+        "par_11c",
+        "par_11f/odst_3",
+        "par_12/odst_3"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_146"
+      ]
+    }
+  ],
+  "otazka": "Kolik Kč činí za rok 2026 daň z pozemků za výpočtový list, na kterém jsou jen uvedené pozemky? Inflační koeficient pro rok 2026 je 1,0. Místní koeficient je 1,0, pozemky vlastní poplatník sám a nic není osvobozené, pokud případ neuvádí jinak.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer a jednotky",
+  "pripady": [
+    {
+      "zadani": "Zastavěná plocha a nádvoří o výměře 410 m2. Stojí na ní rodinný dům se zastavěnou plochou 142 m2.",
+      "lean": "toString (Dnv.Vypocet.landSheet .courtyard (0) 1 (Dnv.Vypocet.taxableArea 410 142) (0) {}).tax"
+    },
+    {
+      "zadani": "Zastavěná plocha a nádvoří o výměře 100 m2, celá zastavěná rodinným domem. Dům má zastavěnou plochu 160 m2 a přesahuje na sousední pozemek.",
+      "lean": "toString (Dnv.Vypocet.landSheet .courtyard (0) 1 (Dnv.Vypocet.taxableArea 100 160) (0) {}).tax"
+    },
+    {
+      "zadani": "Zastavěná plocha a nádvoří o výměře 101 m2 bez zdanitelné stavby.",
+      "lean": "toString (Dnv.Vypocet.landSheet .courtyard (0) 1 (101) (0) {}).tax"
+    },
+    {
+      "zadani": "Dvě ostatní plochy se stejnými vlastnostmi, každá o výměře 100,4 m2, se způsobem využití manipulační plocha bez zpevněného povrchu.",
+      "lean": "toString (Dnv.Vypocet.landSheet .otherArea (0) 1 (1004/10 + 1004/10) (0) {}).tax"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití sportoviště a rekreační plocha o výměře 1 001 m2. Na 500 m2 z ní je veřejně přístupné sportoviště, které je osvobozené.",
+      "lean": "toString (Dnv.Vypocet.landSheet .otherArea (0) 1 (1001) (500) {}).tax"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití sportoviště a rekreační plocha o výměře 1 001 m2. Veřejně přístupné sportoviště, které je osvobozené, zabírá celý pozemek.",
+      "lean": "toString (Dnv.Vypocet.landSheet .otherArea (0) 1 (1001) (1001) {}).tax"
+    },
+    {
+      "zadani": "Orná půda o výměře 1 000 m2 s průměrnou cenou 10,00 Kč za 1 m2. Na 100 m2 je ekologicky významný prvek, tato část je osvobozená.",
+      "lean": "toString (Dnv.Vypocet.landSheet .farmland (10) 1 (1000) (100) {}).tax"
+    },
+    {
+      "zadani": "Zastavěná plocha a nádvoří o výměře 100 m2 bez zdanitelné stavby. Poplatník přiznává spoluvlastnický podíl jedné poloviny, místní koeficient je 3,0.",
+      "lean": "toString (Dnv.Vypocet.landSheet .courtyard (0) 1 (100) (0) ⟨1/2, 3⟩).tax"
+    },
+    {
+      "zadani": "Ostatní plocha se způsobem využití sportoviště a rekreační plocha o výměře 1 001 m2, z toho 500 m2 je osvobozené veřejně přístupné sportoviště. Poplatník přiznává spoluvlastnický podíl jedné třetiny, místní koeficient je 1,5.",
+      "lean": "toString (Dnv.Vypocet.landSheet .otherArea (0) 1 (1001) (500) ⟨1/3, 15/10⟩).tax"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Dokončení technického zhodnocení",
+      "posouzeni": "Do pole zhodnoceni patří jen zhodnocení dokončené v daném období (doc/dppo.md).",
+      "cteni": [
+        "197c1e01"
+      ]
+    },
+    {
+      "vec": "Zhodnocení do 80 000 Kč",
+      "posouzeni": "Pole zhodnoceni zahrnuje i dobrovolně zařazené zhodnocení (doc/dppo.md).",
+      "cteni": [
+        "45080eb1"
+      ]
+    },
+    {
+      "vec": "Zvýšení prvního odpisu",
+      "posouzeni": "Zvýšení prvního odpisu model nepočítá (doc/hranice-modelu.md).",
+      "cteni": [
+        "0906ec83"
+      ]
+    },
+    {
+      "vec": "Pokračování v odpisování a jiné nabytí než koupě",
+      "posouzeni": "Model pokrývá jen koupi a neřeší spoluvlastnictví (doc/hranice-modelu.md). Pokračování v odpisech po předchůdci je mimo model (validation/odkazy.json).",
+      "cteni": [
+        "2aa7057c"
+      ]
+    },
+    {
+      "vec": "Dotace na pořízení",
+      "posouzeni": "Vstupní cenu zadává uživatel už sníženou (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
+      "cteni": [
+        "8b2bf106"
+      ]
+    }
+  ]
+}

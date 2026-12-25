@@ -1,0 +1,65 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.JednoSpravniMisto.registeredFrom",
+    "CzLaw.Dph.JednoSpravniMisto.applicationDeadline",
+    "CzLaw.Dph.JednoSpravniMisto.returnDeadline",
+    "CzLaw.Dph.JednoSpravniMisto.correctionLimit"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_110l/odst_1",
+        "par_110p",
+        "par_110q/odst_1",
+        "par_110r/odst_1",
+        "par_110r/odst_2",
+        "par_110zb",
+        "par_110zc",
+        "par_110zd"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_33"
+      ]
+    }
+  ],
+  "otazka": "Český plátce se sídlem v Česku splňuje podmínky režimu Evropské unie a v jiném státě ho nepoužívá. Hodlá ho použít co nejdříve. Uskutečnil-li už vybrané plnění, uvedl v přihlášce den prvního z nich. V případech A urči den, od kterého je v tomto režimu registrován. V případech B urči poslední den lhůty. V roce 2026 jsou z uvedených dnů svátky jen 3. a 6. dubna a 28. října.",
+  "odpovedi": "datum RRRR-MM-DD",
+  "pripady": [
+    {
+      "zadani": "A. Přihlášku podal v úterý 31. března 2026, vybrané plnění dosud neuskutečnil.",
+      "lean": "den (Dph.JednoSpravniMisto.registeredFrom (dayOf 2026 3 31) none)"
+    },
+    {
+      "zadani": "A. Přihlášku podal ve středu 1. dubna 2026, vybrané plnění dosud neuskutečnil.",
+      "lean": "den (Dph.JednoSpravniMisto.registeredFrom (dayOf 2026 4 1) none)"
+    },
+    {
+      "zadani": "A. První vybrané plnění uskutečnil v neděli 1. března 2026, přihlášku podal v pátek 10. dubna 2026.",
+      "lean": "den (Dph.JednoSpravniMisto.registeredFrom (dayOf 2026 4 10) (some (dayOf 2026 3 1)))"
+    },
+    {
+      "zadani": "A. První vybrané plnění uskutečnil v neděli 1. března 2026, přihlášku podal v pondělí 13. dubna 2026.",
+      "lean": "den (Dph.JednoSpravniMisto.registeredFrom (dayOf 2026 4 13) (some (dayOf 2026 3 1)))"
+    },
+    {
+      "zadani": "A. První vybrané plnění uskutečnil v úterý 20. ledna 2026, přihlášku podal ve středu 11. února 2026.",
+      "lean": "den (Dph.JednoSpravniMisto.registeredFrom (dayOf 2026 2 11) (some (dayOf 2026 1 20)))"
+    },
+    {
+      "zadani": "A. První vybrané plnění uskutečnil v úterý 15. září 2026, přihlášku podal v pondělí 12. října 2026.",
+      "lean": "den (Dph.JednoSpravniMisto.registeredFrom (dayOf 2026 10 12) (some (dayOf 2026 9 15)))"
+    },
+    {
+      "zadani": "B. Lhůta pro podání daňového přiznání v tomto režimu za čtvrté čtvrtletí 2026. 31. leden 2027 je neděle.",
+      "lean": "den (Dph.JednoSpravniMisto.returnDeadline (Dph.JednoSpravniMisto.period (dayOf 2026 12 1)))"
+    },
+    {
+      "zadani": "B. Lhůta, ve které lze naposledy uvést opravu daně za první čtvrtletí 2026.",
+      "lean": "den (Dph.JednoSpravniMisto.correctionLimit (Dph.JednoSpravniMisto.period (dayOf 2026 2 1)))"
+    }
+  ]
+}

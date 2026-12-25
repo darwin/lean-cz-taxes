@@ -1,0 +1,69 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Tuzemsko.correctionDates",
+    "CzLaw.Dph.Tuzemsko.inputCorrectionDay"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_42/odst_1",
+        "par_42/odst_3",
+        "par_42/odst_4",
+        "par_42/odst_5",
+        "par_42/odst_6",
+        "par_43",
+        "par_73/odst_1",
+        "par_73/odst_2",
+        "par_73/odst_6",
+        "par_74"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_141/odst_1"
+      ]
+    }
+  ],
+  "otazka": "Dodavatel i odběratel jsou plátci DPH a jejich zdaňovacím obdobím je měsíc. Dodavatel poskytl zdanitelnou službu 15. ledna 2026 a daň přiznal za leden. Odběratel v lednu obdržel daňový doklad a uplatnil z něj za leden celý odpočet. Dodavatel má povinnost vystavit opravný daňový doklad. Urči zdaňovací období, za které uvedená strana opravu uvede v řádném nebo dodatečném přiznání, a u oprávnění nejdřívější možné. Odpověz posledním dnem tohoto období.",
+  "odpovedi": "datum RRRR-MM-DD, poslední den zdaňovacího období",
+  "pripady": [
+    {
+      "zadani": "Strany sjednaly 20. dubna 2026 dodatečnou slevu. Dodavatel vystavil opravný doklad a odeslal ho s vynaložením potřebného úsilí 5. května, odběratel ho obdržel 2. června 2026. Oprava základu daně u dodavatele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.correctionDates (dayOf 2026 1 15) (dayOf 2026 4 20) (dayOf 2026 5 5) (dayOf 2026 4 30) (dayOf 2026 6 2) false true).1 false).finish"
+    },
+    {
+      "zadani": "Dodavatel jednostranně přiznal slevu 20. dubna 2026 a odběratel se to dozvěděl 30. dubna. Opravný doklad byl odeslán s vynaložením potřebného úsilí 5. května, odběratel ho obdržel 2. června 2026. Oprava odpočtu u odběratele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.correctionDates (dayOf 2026 1 15) (dayOf 2026 4 20) (dayOf 2026 5 5) (dayOf 2026 4 30) (dayOf 2026 6 2) false true).2 false).finish"
+    },
+    {
+      "zadani": "Dodavatel poskytl množstevní slevu ke dni 29. dubna 2026. Odběratel se o ní dozvěděl a dozvědět mohl až 6. května. Opravný doklad byl odeslán s vynaložením potřebného úsilí 12. května, odběratel ho obdržel 2. června 2026. Oprava odpočtu u odběratele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.correctionDates (dayOf 2026 1 15) (dayOf 2026 4 29) (dayOf 2026 5 12) (dayOf 2026 5 6) (dayOf 2026 6 2) false true).2 false).finish"
+    },
+    {
+      "zadani": "Strany se 20. dubna 2026 dohodly na zvýšení ceny. Opravný doklad dodavatel odeslal 5. května, odběratel ho obdržel 2. června 2026. Oprava základu daně u dodavatele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.correctionDates (dayOf 2026 1 15) (dayOf 2026 4 20) (dayOf 2026 5 5) (dayOf 2026 4 30) (dayOf 2026 6 2) false false).1 false).finish"
+    },
+    {
+      "zadani": "Strany se 20. dubna 2026 dohodly na zvýšení ceny. Opravný doklad dodavatel odeslal 5. května, odběratel ho obdržel 2. června 2026. Zvýšení odpočtu u odběratele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.correctionDates (dayOf 2026 1 15) (dayOf 2026 4 20) (dayOf 2026 5 5) (dayOf 2026 4 30) (dayOf 2026 6 2) false false).2 false).finish"
+    },
+    {
+      "zadani": "Cena se nemění. Dodavatel zjistil 20. dubna 2026, že omylem použil vyšší sazbu, než stanoví zákon. Odběratel obdržel opravný doklad 2. června 2026. Oprava výše daně u dodavatele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.correctionDates (dayOf 2026 1 15) (dayOf 2026 4 20) (dayOf 2026 5 5) (dayOf 2026 4 30) (dayOf 2026 6 2) true true).1 false).finish"
+    },
+    {
+      "zadani": "Cena se nemění. Dodavatel zjistil 20. dubna 2026, že omylem použil vyšší sazbu, než stanoví zákon. Odběratel obdržel opravný doklad 2. června 2026. Vrácení neoprávněné části odpočtu u odběratele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.inputCorrectionDay (dayOf 2026 1 15) (dayOf 2026 6 2) false) false).finish"
+    },
+    {
+      "zadani": "Cena se nemění. Dodavatel zjistil 20. dubna 2026, že omylem použil nižší sazbu, než stanoví zákon. Odběratel obdržel opravný doklad 2. června 2026. Doplnění daně u dodavatele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.correctionDates (dayOf 2026 1 15) (dayOf 2026 4 20) (dayOf 2026 5 5) (dayOf 2026 4 30) (dayOf 2026 6 2) true false).1 false).finish"
+    },
+    {
+      "zadani": "Cena se nemění. Dodavatel zjistil 20. dubna 2026, že omylem použil nižší sazbu, než stanoví zákon. Odběratel obdržel opravný doklad se správnou daní 2. června 2026. Uplatnění zbylé části odpočtu u odběratele.",
+      "lean": "den (Dph.Tuzemsko.containing (Dph.Tuzemsko.inputCorrectionDay (dayOf 2026 1 15) (dayOf 2026 6 2) true) false).finish"
+    }
+  ]
+}

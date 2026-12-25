@@ -1,0 +1,77 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.MistoPlneni.place",
+    "CzLaw.Dph.MistoPlneni.general",
+    "CzLaw.Dph.MistoPlneni.Rule.consumerOnly"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_9",
+        "par_10",
+        "par_10a",
+        "par_10b",
+        "par_10ba",
+        "par_10c",
+        "par_10d",
+        "par_10e",
+        "par_10f",
+        "par_10g",
+        "par_10h"
+      ]
+    }
+  ],
+  "otazka": "Podnikatel má sídlo v Brně, provozovnu v jiném státě nemá a je českým plátcem DPH. V roce 2026 poskytl uvedenou službu. Společnosti a podnikatelé, kteří službu přijali, jsou osobami povinnými k dani, jednají jako takoví, mají jen uvedené sídlo a žádnou provozovnu jinde. Soukromé osoby nejsou osobami povinnými k dani. Není-li uvedeno jinak, služba se využije tam, kde má příjemce sídlo nebo bydliště. Kde je místo plnění?",
+  "odpovedi": "tuzemsko, jiný stát EU, nebo třetí země",
+  "pripady": [
+    {
+      "zadani": "Konzultace pro podnikatele se sídlem v Mnichově, který v Německu není registrován k DPH.",
+      "lean": "match Dph.MistoPlneni.place .recipient .unregistered .member with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Oprava stroje provedená v dílně v Brně pro společnost se sídlem v Linci.",
+      "lean": "match Dph.MistoPlneni.place .handling .registered .domestic with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Oprava hodinek provedená v dílně v Brně pro soukromou osobu s bydlištěm v Linci.",
+      "lean": "match Dph.MistoPlneni.place .handling .consumer .domestic with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Projekt rekonstrukce domu, který stojí ve Vídni, pro společnost se sídlem v Praze.",
+      "lean": "match Dph.MistoPlneni.place .property .domestic .member with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Stavební dozor na budově v Praze pro společnost se sídlem v Curychu.",
+      "lean": "match Dph.MistoPlneni.place .property .third .domestic with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Právní poradenství pro soukromou osobu s bydlištěm v Curychu, kde se také obvykle zdržuje.",
+      "lean": "match Dph.MistoPlneni.place .intangible .consumer .third with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Právní poradenství pro soukromou osobu s bydlištěm ve Vídni, kde se také obvykle zdržuje.",
+      "lean": "match Dph.MistoPlneni.place .intangible .consumer .member with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Zprostředkování pro soukromou osobu z Brna. Podnikatel jejím jménem a na její účet zajistil koupi obrazu, jejíž místo plnění je v Německu.",
+      "lean": "match Dph.MistoPlneni.place .intermediary .consumer .member with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Přeprava nábytku z Brna do Vídně pro soukromou osobu s bydlištěm ve Vídni.",
+      "lean": "match Dph.MistoPlneni.place .cargo .consumer .domestic with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Přeprava palet se zbožím z Vídně do Brna pro společnost se sídlem v Praze.",
+      "lean": "match Dph.MistoPlneni.place .cargo .domestic .member with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Nájem osobního auta na 30 dní společnosti se sídlem v Praze. Její zaměstnanec auto převzal ve Vídni a jezdil s ním jen po Rakousku.",
+      "lean": "match Dph.MistoPlneni.place .rental .domestic .member with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    },
+    {
+      "zadani": "Vstupenka na odbornou konferenci, která se konala v sále v Praze, pro společnost se sídlem v Berlíně. Její zaměstnanec se zúčastnil osobně.",
+      "lean": "match Dph.MistoPlneni.place .admission .registered .domestic with | .domestic => \"tuzemsko\" | .member => \"jiný stát EU\" | .third => \"třetí země\""
+    }
+  ]
+}

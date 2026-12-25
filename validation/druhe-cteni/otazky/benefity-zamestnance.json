@@ -1,0 +1,94 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Mzdy.exempt",
+    "CzLaw.Zdp.Mzdy.earnings",
+    "CzLaw.Zdp.Mzdy.component"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_6/odst_9/pism_d"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2024-01-01",
+      "ustanoveni": [
+        "par_6/odst_9/pism_d"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_6/odst_9/pism_d",
+        "par_6/odst_9/pism_m",
+        "par_6/odst_9/pism_p"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_6/odst_9/pism_d"
+      ]
+    },
+    {
+      "soubor": "sb-1992-589/2026-01-01",
+      "ustanoveni": [
+        "par_5/odst_1",
+        "par_5/odst_2"
+      ]
+    }
+  ],
+  "otazka": "Zaměstnavatel poskytl zaměstnanci plnění ze zisku po zdanění. Zdravotní plnění jsou nepeněžní služby pořízené od zdravotnického zařízení, zájezd je nepeněžní plnění. Průměrná mzda pro daňové účely činí 43 967 Kč v roce 2024, 48 967 Kč v roce 2026 a 51 663 Kč v roce 2027. Jiná plnění zaměstnanec v daném roce nedostal. Každý rok posuď podle znění pro něj účinného. V případech A urči, kolik Kč z uvedených plnění za celý rok dohromady není osvobozeno od daně z příjmů. V případech B urči vyměřovací základ zaměstnance pro pojistné na sociální zabezpečení za uvedený měsíc roku 2026, zaměstnání zakládá účast na nemocenském pojištění.",
+  "odpovedi": "částka v Kč bez mezer, případné haléře za čárkou na dvě místa (například 1234 nebo 1234,50)",
+  "pripady": [
+    {
+      "zadani": "A. Rok 2023, zdravotní plnění 60 000 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2023 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.medical, 60000, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2023, zájezd 25 000 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2023 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 25000, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2024, v lednu zdravotní plnění 15 000 Kč a v květnu zájezd 10 000 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2024 [({ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.medical, 15000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 10000, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2026, v lednu zdravotní plnění 15 000 Kč a v květnu zájezd 24 484 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.medical, 15000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 24484, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2026, v lednu zdravotní plnění 48 000 Kč a v květnu další zdravotní plnění 968 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 1, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.medical, 48000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.medical, 968, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2027, zájezd 20 001 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2027 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 20001, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2026. Zaměstnanec má u téhož zaměstnavatele dva souběžné pracovní poměry. K prvnímu dostal v dubnu zájezd za 20 000 Kč, ke druhému v květnu zájezd za 10 000 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 20000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 2, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 10000, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2026. Zaměstnanec má dva zaměstnavatele. Každý mu poskytl zájezd za 20 000 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 4, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 20000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 2, contract := 2, month := 5, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.leisure, 20000, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2026. Příspěvek zaměstnavatele na penzijní spoření zaměstnance v březnu 30 000 Kč a v říjnu 25 000 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.savings, 30000, 0⟩] } : Zdp.Mzdy.Job), ({ payer := some 1, contract := 1, month := 10, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.savings, 25000, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "A. Rok 2026. Náhrada mzdy za dobu dočasné pracovní neschopnosti 5 000 Kč, minimální nárok podle zákoníku práce činí 3 000 Kč.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.sickness, 5000, 3000⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.taxable)).sum).sum)"
+    },
+    {
+      "zadani": "B. Mzda 40 000 Kč a odstupné 90 000 Kč, na které vznikl nárok podle zákoníku práce.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 40000, 0⟩, ⟨.severance, 90000, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.base)).sum).sum)"
+    },
+    {
+      "zadani": "B. Mzda 40 000 Kč a zájezd 24 484 Kč, první plnění tohoto druhu v roce.",
+      "lean": "castka (((Zdp.Mzdy.earnings Zdp.Dpfo.p2026 [({ payer := some 1, contract := 1, month := 3, days := List.range' 1 31, kind := .regular, agreed := some 30000, signed := false, claim := false, items := [⟨.salary, 40000, 0⟩, ⟨.leisure, 24484, 0⟩] } : Zdp.Mzdy.Job)]).map fun e => (e.parts.map (·.base)).sum).sum)"
+    }
+  ]
+}

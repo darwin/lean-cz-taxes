@@ -1,0 +1,41 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Oprava bez opravného dokladu a reorganizace",
+      "posouzeni": "Předpokládáme povinnost vystavit opravný doklad (doc/hranice-modelu.md). Reorganizace a restrukturalizace jsou mimo model (validation/odkazy.json).",
+      "cteni": [
+        "38921fea"
+      ]
+    },
+    {
+      "vec": "Lhůta pro opravu výše daně",
+      "posouzeni": "Počítá ji pravidlo errorLimit, zkouší ho otázka dph-oprava-lhuta.",
+      "cteni": [
+        "4db73788"
+      ]
+    },
+    {
+      "vec": "Daň už vrácená odběrateli",
+      "posouzeni": "Předpokládáme, že ji správce daně nevrátil (doc/hranice-modelu.md).",
+      "cteni": [
+        "f22ebde3"
+      ]
+    },
+    {
+      "vec": "Lhůta pro zvýšení odpočtu po opravě ceny",
+      "posouzeni": "Nekontrolujeme ji (doc/hranice-modelu.md).",
+      "cteni": [
+        "32a76031"
+      ]
+    },
+    {
+      "vec": "Běžící lhůta pro stanovení daně",
+      "posouzeni": "Lhůtu pro stanovení daně u zvýšení daně nekontrolujeme (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby).",
+      "cteni": [
+        "7e24cf21"
+      ]
+    }
+  ]
+}

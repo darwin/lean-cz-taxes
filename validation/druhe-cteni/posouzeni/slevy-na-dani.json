@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_35bb/odst_6/pism_a",
+      "posouzeni": "Definice předškolního zařízení. Umístění v uznaném zařízení potvrzuje vstup `osobni.skolkovne` (doc/vstup/rodina.md, Rok 2023)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Vlastní příjem manžela",
+      "posouzeni": "Do pole `prijemManzela` patří příjem po zákonných výlukách (doc/vstup/rodina.md, Manžel a děti).",
+      "cteni": [
+        "585004d2"
+      ]
+    },
+    {
+      "vec": "Vnuk místo dítěte",
+      "posouzeni": "U slevy na manžela potvrzuje péči nahrazující péči rodičů pole `manzelSDitetemDo3` (doc/vstup/rodina.md, Manžel a děti). U školkovného potvrzuje splnění podmínek zadavatel (doc/hranice-modelu.md, oddíl Roky 2021 až 2024).",
+      "cteni": [
+        "d0eae9dd"
+      ]
+    },
+    {
+      "vec": "Náhradní důvody slevy na invaliditu",
+      "posouzeni": "Pole `invalidita` potvrzuje přiznaný důchod nebo zákonnou alternativu včetně souběhu se starobním důchodem (doc/vstup/rodina.md, Manžel a děti).",
+      "cteni": [
+        "2c1ad78a"
+      ]
+    },
+    {
+      "vec": "Doktorské studium do 28 let",
+      "posouzeni": "Pole `student` potvrzuje splnění podmínek studia, věk model nezná (doc/vstup/rodina.md, Rok 2023).",
+      "cteni": [
+        "1aa49284"
+      ]
+    },
+    {
+      "vec": "Školkovné uplatněné jako výdaj",
+      "posouzeni": "Model přebírá zaplacenou částku za každé dítě z pole `skolkovne`. Splnění podmínek potvrzuje zadavatel (doc/hranice-modelu.md, oddíl Roky 2021 až 2024).",
+      "cteni": [
+        "94d990e6"
+      ]
+    }
+  ]
+}

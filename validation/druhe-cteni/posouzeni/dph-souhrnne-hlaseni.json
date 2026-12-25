@@ -1,0 +1,74 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_10/odst_1",
+      "posouzeni": "Místo plnění podle nemovité věci počítá pravidlo place, které odstavec cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_102/odst_5",
+      "posouzeni": "Období hlášení počítá pravidlo reportPeriod, které odstavec cituje. Zkouší ho otázka dph-hlaseni-obdobi."
+    },
+    {
+      "ustanoveni": "235/2004 par_24a/odst_1",
+      "posouzeni": "Povinnost přiznat službu s místem plnění mimo tuzemsko počítá pravidlo declares, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_24a/odst_1/pism_d",
+      "posouzeni": "Povinnost přiznat službu s místem plnění mimo tuzemsko počítá pravidlo declares, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_24a/odst_2",
+      "posouzeni": "Povinnost přiznat službu s místem plnění mimo tuzemsko počítá pravidlo declares, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_24a/odst_2/pism_b",
+      "posouzeni": "Povinnost přiznat službu s místem plnění mimo tuzemsko počítá pravidlo declares, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_4/odst_1/pism_f",
+      "posouzeni": "Zda je osoba registrovaná k dani v jiném členském státě, zadává pole odberatel nebo dodavatel (doc/dph.md)."
+    },
+    {
+      "ustanoveni": "235/2004 par_9/odst_1",
+      "posouzeni": "Místo plnění podle sídla příjemce počítá pravidlo general, které odstavec cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Služba osvobozená ve státě odběratele",
+      "posouzeni": "Zadá se jako osvobozenaSluzba a do hlášení nepatří (doc/hranice-modelu.md).",
+      "cteni": [
+        "78c3d61a"
+      ]
+    },
+    {
+      "vec": "Daň přiznává příjemce",
+      "posouzeni": "U služby podle § 9 odst. 1 to platí, když dodavatel nemá v jiném státě provozovnu. Tu model nezná (doc/hranice-modelu.md).",
+      "cteni": [
+        "fa1c2a40"
+      ]
+    },
+    {
+      "vec": "Zákazník nenakupuje pro podnikání",
+      "posouzeni": "Zadá se s odberatel = spotrebitel (doc/dph.md) a do hlášení se nedostane.",
+      "cteni": [
+        "d66d0bb5"
+      ]
+    },
+    {
+      "vec": "Úplata bez známého místa plnění",
+      "posouzeni": "Zda byly služba, sazba i místo plnění v den platby známy, říká pole urcite (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
+      "cteni": [
+        "557a1c93"
+      ]
+    },
+    {
+      "vec": "Služba pro provozovnu zákazníka",
+      "posouzeni": "Stát provozovny zákazníka zapisuje uživatel do pole `odberatel` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
+      "cteni": [
+        "61caa673"
+      ]
+    }
+  ]
+}

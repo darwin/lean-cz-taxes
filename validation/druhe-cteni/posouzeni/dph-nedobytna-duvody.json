@@ -1,0 +1,54 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_46/odst_1",
+      "posouzeni": "Od kdy lze důvod použít, počítá pravidlo Ground.available, které odstavec cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_46/odst_1/pism_i",
+      "posouzeni": "Od kdy lze důvod použít, počítá pravidlo Ground.available, které ustanovení cituje."
+    },
+    {
+      "ustanoveni": "235/2004 par_46/odst_9",
+      "posouzeni": "Zařazení opravy do posledního období roku počítá pravidlo onTime, které odstavec cituje."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Exekuce zastavená kvůli jinému řízení",
+      "posouzeni": "Průběh exekuce přebíráme ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "2e977924"
+      ]
+    },
+    {
+      "vec": "Doručení výzev",
+      "posouzeni": "Obsah výzev přebíráme ze vstupu (doc/hranice-modelu.md).",
+      "cteni": [
+        "8483861e"
+      ]
+    },
+    {
+      "vec": "Roční souhrn za jednoho dlužníka",
+      "posouzeni": "Počítá ho pravidlo withinYear, zkouší ho otázka drobne-pohledavky.",
+      "cteni": [
+        "31b30687"
+      ]
+    },
+    {
+      "vec": "Přednost jiného důvodu před výzvami",
+      "posouzeni": "Nekontrolujeme ji (doc/hranice-modelu.md).",
+      "cteni": [
+        "eb45471a"
+      ]
+    },
+    {
+      "vec": "Posun konce čekací doby",
+      "posouzeni": "Čekací doba není lhůta k úkonu a její konec o víkendu neposouváme (`vat.bad-debt-wait` v model/CzLaw/Dph/NedobytnePohledavky).",
+      "cteni": [
+        "9e82e0e9"
+      ]
+    }
+  ]
+}

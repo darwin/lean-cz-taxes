@@ -1,0 +1,69 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.InterestSale.longHeld",
+    "CzLaw.Zdp.Dpfo.interestSalesGroup",
+    "CzLaw.Zdp.Dpfo.holdingTransfers",
+    "CzLaw.Zdp.Dpfo.cryptoTaxableShare"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2025-02-15",
+      "ustanoveni": [
+        "par_4/odst_1/pism_q",
+        "par_4/odst_3",
+        "par_10/odst_9"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_4/odst_3",
+        "par_10/odst_4",
+        "par_10/odst_5",
+        "par_10/odst_6"
+      ]
+    },
+    {
+      "soubor": "sb-2012-89/2026-01-01",
+      "ustanoveni": [
+        "par_605"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, daňový rezident České republiky, koupila podíl ve společnosti s ručením omezeným, který není cenným papírem, za peníze do soukromého majetku a prodala ho, obchodní majetek nikdy neměla. Nejde o dědictví, přeměnu, výměnu, zaměstnaneckou opci ani budoucí převod a jiné příjmy podle § 10 nemá. Po nabytí do společnosti nic nevložila. Prodej za rok 2025 se posuzuje podle znění účinného od 15. února 2025, prodej za rok 2026 podle znění účinného od 1. srpna 2026. Ustanovení uvedená jen v jednom znění platí v obou letech, změny mezi nimi se týkaly jen zaměstnaneckých opcí. Výjimkou je § 10 odst. 9, který v uvedené podobě platí jen v roce 2025. Doby počítej podle § 605 občanského zákoníku. Výdaje jsou prokázané. Není-li uvedeno jinak, byla celá cena zaplacena v den převodu. V případech A rozhodni, zda je příjem z prodeje osvobozen podle § 4 odst. 1 písm. q). V případech B urči za uvedený rok dílčí základ daně podle § 10 z prodeje podílu. Kde lze výdaje určit různými způsoby, použij ten, který dá nejnižší základ.",
+  "odpovedi": "v případech A ano, nebo ne; v případech B celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "A. Podíl nabytý 10. března 2021 a převedený 10. března 2026.",
+      "lean": "ano (Zdp.Dpfo.InterestSale.longHeld ⟨(dayOf 2021 3 10), (dayOf 2026 3 10), 1, 1, 0, none⟩)"
+    },
+    {
+      "zadani": "A. Podíl nabytý 10. března 2021 a převedený 11. března 2026.",
+      "lean": "ano (Zdp.Dpfo.InterestSale.longHeld ⟨(dayOf 2021 3 10), (dayOf 2026 3 11), 1, 1, 0, none⟩)"
+    },
+    {
+      "zadani": "B. Rok 2026. Podíl držený dva roky prodala za 90 000 Kč (nabývací cena 70 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} {} (Zdp.Dpfo.interestSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2024 5 10), (dayOf 2026 5 12), 90000, 90000, 70000, none⟩])).snd.snd.gain 0)"
+    },
+    {
+      "zadani": "B. Rok 2026. Podíl držený dva roky prodala za 90 000 Kč (nabývací cena 70 000 Kč) a podíl v jiné společnosti držený tři roky za 50 000 Kč (nabývací cena 80 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} {} (Zdp.Dpfo.interestSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2024 5 10), (dayOf 2026 5 12), 90000, 90000, 70000, none⟩, ⟨(dayOf 2023 5 10), (dayOf 2026 5 12), 50000, 50000, 80000, none⟩])).snd.snd.gain 0)"
+    },
+    {
+      "zadani": "B. Rok 2025. Podíl držený deset let prodala v květnu za 60 000 000 Kč (nabývací cena 6 000 000 Kč, tržní hodnota k 31. prosinci 2024 45 000 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 {} {} (Zdp.Dpfo.interestSalesGroup Zdp.Dpfo.p2025 [⟨(dayOf 2015 5 10), (dayOf 2025 5 12), 60000000, 60000000, 6000000, some 45000000⟩])).snd.snd.gain 0)"
+    },
+    {
+      "zadani": "B. Rok 2025. Podíl držený deset let prodala v květnu za 30 000 000 Kč (nabývací cena 6 000 000 Kč, tržní hodnota k 31. prosinci 2024 20 000 000 Kč). Vedle toho prodala za 20 000 000 Kč akcie držené osm let.",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 (Zdp.Dpfo.shareSalesGroup Zdp.Dpfo.p2025 [⟨(dayOf 2017 5 10), (dayOf 2025 5 12), 20000000, 1000000, 0, none⟩]) {} (Zdp.Dpfo.interestSalesGroup Zdp.Dpfo.p2025 [⟨(dayOf 2015 5 10), (dayOf 2025 5 12), 30000000, 30000000, 6000000, some 20000000⟩])).snd.snd.gain 0)"
+    },
+    {
+      "zadani": "B. Rok 2025. Podíl držený deset let převedla v květnu 2025 za 100 000 000 Kč (nabývací cena 6 000 000 Kč, tržní hodnota k 31. prosinci 2024 60 000 000 Kč). Podle smlouvy dostala 50 000 000 Kč v květnu 2025 a 50 000 000 Kč v květnu 2026.",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2025 {} {} (Zdp.Dpfo.interestSalesGroup Zdp.Dpfo.p2025 [⟨(dayOf 2015 5 10), (dayOf 2025 5 12), 100000000, 50000000, 6000000, some 60000000⟩])).snd.snd.gain 0)"
+    },
+    {
+      "zadani": "B. Rok 2026. Podíl držený jedenáct let prodala v květnu za 60 000 000 Kč (nabývací cena 6 000 000 Kč, tržní hodnota k 31. prosinci 2024 45 000 000 Kč).",
+      "lean": "castka ((Zdp.Dpfo.holdingTransfers Zdp.Dpfo.p2026 {} {} (Zdp.Dpfo.interestSalesGroup Zdp.Dpfo.p2026 [⟨(dayOf 2015 5 10), (dayOf 2026 5 12), 60000000, 60000000, 6000000, some 45000000⟩])).snd.snd.gain 0)"
+    }
+  ]
+}

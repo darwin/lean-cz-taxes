@@ -1,0 +1,74 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "235/2004 par_2/odst_1/pism_a",
+      "posouzeni": "Vymezuje předmět daně. Druh plnění počítá pravidlo scope podle dodavatele a místa zahájení přepravy."
+    },
+    {
+      "ustanoveni": "235/2004 par_2/odst_1/pism_c/bod_1",
+      "posouzeni": "Vymezuje předmět daně. Druh plnění počítá pravidlo scope podle dodavatele a místa zahájení přepravy."
+    },
+    {
+      "ustanoveni": "235/2004 par_2/odst_1/pism_d",
+      "posouzeni": "Vymezuje předmět daně. Druh plnění počítá pravidlo scope podle dodavatele a místa zahájení přepravy."
+    },
+    {
+      "ustanoveni": "235/2004 par_4/odst_1/pism_f",
+      "posouzeni": "Zda je osoba registrovaná k dani v jiném členském státě, zadává pole odberatel nebo dodavatel (doc/dph.md)."
+    },
+    {
+      "ustanoveni": "235/2004 par_4/odst_1/pism_l",
+      "posouzeni": "Vymezuje osobu neusazenou v tuzemsku. Model ji pozná podle pole dodavatel (doc/dph.md)."
+    },
+    {
+      "ustanoveni": "235/2004 par_4/odst_1/pism_l/bod_1",
+      "posouzeni": "Vymezuje osobu neusazenou v tuzemsku. Model ji pozná podle pole dodavatel (doc/dph.md)."
+    },
+    {
+      "ustanoveni": "235/2004 par_4/odst_1/pism_l/bod_2",
+      "posouzeni": "Vymezuje osobu neusazenou v tuzemsku. Model ji pozná podle pole dodavatel (doc/dph.md)."
+    },
+    {
+      "ustanoveni": "235/2004 par_4/odst_1/pism_l/bod_3",
+      "posouzeni": "Vymezuje osobu neusazenou v tuzemsku. Model ji pozná podle pole dodavatel (doc/dph.md)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Zásilky nízké hodnoty a celní režim",
+      "posouzeni": "Zvláštní režim pro zásilky nízké hodnoty nepočítáme (doc/hranice-modelu.md). Den propuštění zboží zadává pole datum (doc/dph.md).",
+      "cteni": [
+        "707dbf6f"
+      ]
+    },
+    {
+      "vec": "Osvobození a souhrnné hlášení",
+      "posouzeni": "Osvobozené dodání zařadí model do souhrnného hlášení sám (doc/dph.md).",
+      "cteni": [
+        "8906c203"
+      ]
+    },
+    {
+      "vec": "Opožděná registrace kupujícího",
+      "posouzeni": "Evidence opožděnou registraci kupujícího nepozná (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
+      "cteni": [
+        "2e3ddf7a"
+      ]
+    },
+    {
+      "vec": "Vývoz kupujícím",
+      "posouzeni": "Podmínky vývozu kupujícím přebíráme ze vstupu (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
+      "cteni": [
+        "290cac01"
+      ]
+    },
+    {
+      "vec": "Montáž, sítě a vratné obaly",
+      "posouzeni": "Montáž, sítě ani vratné obaly evidence nezná (doc/hranice-modelu.md, oddíl Zboží přes hranice). Prodej na dálku má vlastní pravidlo.",
+      "cteni": [
+        "86205613"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_38h/odst_5",
+      "posouzeni": "Případ počítá jen zálohu před slevami, na prohlášení nezávisí. Odstavec 5 cituje payslip (model/CzLaw/Zdp/Dpfo/Quotes.lean)."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Domácnost v EU/EHP a slevy podle § 35a a § 35b",
+      "posouzeni": "Společnou domácnost v EU/EHP potvrzuje vstup deti (doc/vstup/rodina.md). Slevy podle § 35a a § 35b model nepředpokládá (doc/hranice-modelu.md).",
+      "cteni": [
+        "06056247"
+      ]
+    },
+    {
+      "vec": "Podmínky měsíčního bonusu",
+      "posouzeni": "Bonus od 50 Kč i polovinu minimální mzdy hlídá payslip. Osvobozené a srážkou zdaněné příjmy do zdanitelné mzdy nevstupují (component, separateWage).",
+      "cteni": [
+        "da56626b"
+      ]
+    },
+    {
+      "vec": "Osvobozené a srážkou zdaněné příjmy",
+      "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Příjmy zdaněné srážkou model odděluje (separateWage, AgreementMonth.finalWithholding). Nerezidenty nepokrývá (doc/hranice-modelu.md).",
+      "cteni": [
+        "aeb56c01",
+        "e1ed2e4f"
+      ]
+    },
+    {
+      "vec": "Slevy na pojistném a zahraniční pojištění",
+      "posouzeni": "Slevy základ nesnižují a zahraniční příspěvky měsíční rozpis nepočítá (doc/hranice-modelu.md, oddíl Rok 2020).",
+      "cteni": [
+        "2e2157a4"
+      ]
+    }
+  ]
+}

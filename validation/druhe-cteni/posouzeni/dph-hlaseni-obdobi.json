@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "280/2009 par_33/odst_2",
+      "posouzeni": "Lhůtu 25 dnů počítá pravidlo deadline od konce období, první den je tedy den následující. Posun z víkendu cituje § 33 odst. 4."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Podmínky čtvrtletního období",
+      "posouzeni": "Počítá je pravidlo admissible a zkouší je otázka dph-ctvrtletni-obdobi.",
+      "cteni": [
+        "f3e3f162"
+      ]
+    },
+    {
+      "vec": "Osvobozená služba a úplata předem",
+      "posouzeni": "Službu osvobozenou ve státě odběratele vyřadí zápis osvobozenaSluzba (doc/hranice-modelu.md). Úplatu předem počítá pravidlo declares v otázce dph-souhrnne-hlaseni.",
+      "cteni": [
+        "e4df47a0"
+      ]
+    },
+    {
+      "vec": "Přemístění zboží a třístranný obchod",
+      "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
+      "cteni": [
+        "d60d705e"
+      ]
+    },
+    {
+      "vec": "Dodání bez dokladu do 15. dne dalšího měsíce",
+      "posouzeni": "Počítá to pravidlo declaredOn.",
+      "cteni": [
+        "4ed47777"
+      ]
+    },
+    {
+      "vec": "Lhůtu nelze prodloužit",
+      "posouzeni": "Model lhůtu pro DPH neprodlužuje. Odstavec cituje pravidlo Tuzemsko.deadline.",
+      "cteni": [
+        "1e792644"
+      ]
+    }
+  ]
+}

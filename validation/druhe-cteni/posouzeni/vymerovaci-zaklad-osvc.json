@@ -1,0 +1,35 @@
+{
+  "rozdily": [],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Hlavní i vedlejší činnost v jednom roce",
+      "posouzeni": "Počítá pravidlo computeMixed. Zkouší ho otázka hlavni-i-vedlejsi-cinnost.",
+      "cteni": [
+        "d328505e"
+      ]
+    },
+    {
+      "vec": "Vyšší určený základ a zahraniční příjmy",
+      "posouzeni": "Určený základ přebírá model ze vstupu. Počítá jen tuzemské příjmy (doc/hranice-modelu.md).",
+      "cteni": [
+        "5f90a6f5"
+      ]
+    },
+    {
+      "vec": "Měsíce s dávkami",
+      "posouzeni": "Které měsíce se započtou, model neposuzuje, jejich počet určuje vstup (doc/hranice-modelu.md). Dávky a část měsíce popisuje doc/vstup/pojistne.md.",
+      "cteni": [
+        "839a0c3f",
+        "e44a2e87"
+      ]
+    },
+    {
+      "vec": "Dvacet let bez činnosti",
+      "posouzeni": "Počítá pravidlo StartHistory.reducedMinimum podle pole pojistne.zahajeniOsvc (doc/hranice-modelu.md).",
+      "cteni": [
+        "dd994307"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "rozdily": [
+    {
+      "pripad": 12,
+      "odpoved": "40000",
+      "posouzeni": "Otevřený výklad. Co patří do úhrnu 100 000 Kč, řeší doc/otazky.md, otázka 2. Uživatel zadá úhrn v poli `cpUhrn`."
+    }
+  ],
+  "ustanoveni": [],
+  "podminky": [
+    {
+      "vec": "Kmenový list a tokeny z obchodního majetku",
+      "posouzeni": "Výluky po obchodním majetku posuzuje uživatel. Převod bez nároku na osvobození zadá do polí cpBezTestu nebo kryptoBezTestu, kam patří i elektronický peněžní token (doc/vstup/ostatni.md).",
+      "cteni": [
+        "e5aa337d",
+        "db37f5be"
+      ]
+    },
+    {
+      "vec": "Splátky, zálohy, včely a zemědělské výdaje",
+      "posouzeni": "Smlouvu o budoucím prodeji, příjem z chovu včel ani zvláštní výdaje zemědělské výroby model nepočítá. U nemovité věci předpokládá příjem v roce převodu (doc/hranice-modelu.md).",
+      "cteni": [
+        "bbd49a31"
+      ]
+    },
+    {
+      "vec": "Druhy příjmů bez vlastního pole",
+      "posouzeni": "Nepočítáme je (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
+      "cteni": [
+        "3bb7df25"
+      ]
+    },
+    {
+      "vec": "Částečné osvobození a zahraniční výhry",
+      "posouzeni": "Výdaje osvobozené části vyčlení uživatel a výhry nepočítáme (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
+      "cteni": [
+        "93a4f20e"
+      ]
+    }
+  ]
+}

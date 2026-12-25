@@ -1,0 +1,68 @@
+{
+  "pravidla": [
+    "CzLaw.Dph.Registrace.crossings",
+    "CzLaw.Dph.Registrace.Registration.starts",
+    "CzLaw.Dph.Tuzemsko.included",
+    "CzLaw.Dph.Tuzemsko.application",
+    "CzLaw.Dph.Tuzemsko.status"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-2004-235/2026-01-01",
+      "ustanoveni": [
+        "par_4a",
+        "par_6",
+        "par_6f/odst_1",
+        "par_94"
+      ]
+    }
+  ],
+  "otazka": "Osoba povinná k dani se sídlem v tuzemsku nebyla do konce roku 2025 plátcem. Poskytuje v tuzemsku zdanitelné služby, částky jsou úplaty bez daně a jiná plnění neuskutečnila. O dobrovolnou registraci nežádala a sdělení, že se chce stát plátcem dříve, neučinila, pokud to není uvedeno. V případech A urči den, od kterého je plátcem. V případech B urči poslední den lhůty pro podání přihlášky k registraci kvůli prvnímu překročení částky podle § 6. Svátky roku 2026 jsou 1. ledna, 3. a 6. dubna, 1. a 8. května, 5. a 6. července, 28. září, 28. října, 17. listopadu a 24. až 26. prosince.",
+  "odpovedi": "datum RRRR-MM-DD; v případech A slovo nestane, pokud plátcovství do 1. ledna 2027 nevznikne",
+  "pripady": [
+    {
+      "zadani": "A. Obrat roku 2026 dosáhl 10. března 2026 přesně 2 000 000 Kč a dál nerostl.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 10, 2000000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Obrat roku 2026 dosáhl 10. března 2026 částky 2 000 001 Kč a dál nerostl.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 10, 2000001, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Obrat roku 2026 dosáhl 10. března 2026 částky 2 000 001 Kč a dál nerostl. V přihlášce podané 24. března 2026 osoba sdělila, že se chce stát plátcem dnem následujícím po překročení.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 10, 2000001, .taxable, false⟩] none none (some (dayOf 2026 3 24)) false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Obrat roku 2026 dosáhl 10. března 2026 částky 2 000 001 Kč a dál nerostl. V přihlášce podané 25. března 2026 osoba sdělila, že se chce stát plátcem dnem následujícím po překročení.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 10, 2000001, .taxable, false⟩] none none (some (dayOf 2026 3 25)) false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Obrat roku 2026 dosáhl 10. března 2026 částky 2 100 000 Kč a 15. září 2026 přesně 2 536 500 Kč. Dál nerostl.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 10, 2100000, .taxable, false⟩, ⟨dayOf 2026 9 15, 436500, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Obrat roku 2026 dosáhl 10. března 2026 částky 2 100 000 Kč a 15. září 2026 částky 2 536 501 Kč.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 10, 2100000, .taxable, false⟩, ⟨dayOf 2026 9 15, 436501, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. V listopadu 2025 poskytla služby za 1 500 000 Kč a v lednu 2026 za dalších 1 500 000 Kč. Jiné služby v letech 2025 a 2026 neposkytla.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2025 11 10, 1500000, .taxable, false⟩, ⟨dayOf 2026 1 10, 1500000, .taxable, false⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. V roce 2026 poskytla do května služby za 1 900 000 Kč. V červnu 2026 prodala za 700 000 Kč vlastní dodávku, která byla dlouhodobým majetkem a jejíž prodej není nedílnou součástí obvyklé činnosti.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 5 10, 1900000, .taxable, false⟩, ⟨dayOf 2026 6 10, 700000, .taxable, true⟩] none none none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "A. Obrat roku 2026 činil 300 000 Kč. Na vlastní žádost byla registrována jako plátce, rozhodnutí jí bylo oznámeno 5. května 2026.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 10, 300000, .taxable, false⟩] none (some (dayOf 2026 5 5)) none false).start.map den).getD \"nestane\""
+    },
+    {
+      "zadani": "B. Obrat roku 2026 překročil 2 000 000 Kč 27. března 2026.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 3 27, 2000001, .taxable, false⟩] none none none false).first.map (den ∘ Dph.Tuzemsko.application)).getD \"není\""
+    },
+    {
+      "zadani": "B. Obrat roku 2026 překročil 2 000 000 Kč v sobotu 12. září 2026.",
+      "lean": "((Dph.Tuzemsko.status 2026 [⟨dayOf 2026 9 12, 2000001, .taxable, false⟩] none none none false).first.map (den ∘ Dph.Tuzemsko.application)).getD \"není\""
+    }
+  ]
+}

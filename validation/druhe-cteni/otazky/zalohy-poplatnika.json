@@ -1,0 +1,83 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.withoutAdvanceDuty",
+    "CzLaw.Zdp.Dpfo.advanceShare",
+    "CzLaw.Zdp.Dpfo.incomeTaxAdvancesExact"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_38a/odst_1",
+        "par_38a/odst_2",
+        "par_38a/odst_3",
+        "par_38a/odst_4",
+        "par_38a/odst_5",
+        "par_38a/odst_9",
+        "par_6/odst_4",
+        "par_36/odst_6"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_6/odst_4",
+        "par_38h/odst_10"
+      ]
+    },
+    {
+      "soubor": "sb-2009-280/2026-01-01",
+      "ustanoveni": [
+        "par_146/odst_2"
+      ]
+    }
+  ],
+  "otazka": "Fyzická osoba, český daňový rezident, podala za uvedený rok řádné přiznání ve lhůtě a za celý kalendářní rok. Uvedená poslední známá daňová povinnost je už vypočtená po vyloučení příjmů a výdajů podle § 10. Během zálohového období se nezmění, činnost trvá a správce daně zálohy nestanovil jinak. Mzdou se rozumí příjem, ze kterého plátce srážel zálohy na daň podle § 38h. Urči, kolik Kč činí každá jednotlivá záloha na daň v následujícím zálohovém období. Pokud se zálohy neplatí, odpověz 0. Znění § 38a platí v roce 2027 beze změny, dohody o provedení práce se posuzují podle znění účinného pro rok, za který se přiznání podává.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "Přiznání za rok 2026. Základ daně 460 000 Kč tvoří jen dílčí základ ze samostatné činnosti. Poslední známá daňová povinnost je 30 000 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 30000 (Zdp.Dpfo.advanceShare { employment := 0, capital := { other := 460000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Základ daně 460 000 Kč tvoří jen dílčí základ ze samostatné činnosti. Poslední známá daňová povinnost je 30 001 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 30001 (Zdp.Dpfo.advanceShare { employment := 0, capital := { other := 460000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Základ daně 1 250 000 Kč tvoří jen dílčí základ ze samostatné činnosti. Poslední známá daňová povinnost je 150 000 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 150000 (Zdp.Dpfo.advanceShare { employment := 0, capital := { other := 1250000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Základ daně 1 250 000 Kč tvoří jen dílčí základ ze samostatné činnosti. Poslední známá daňová povinnost je 150 001 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 150001 (Zdp.Dpfo.advanceShare { employment := 0, capital := { other := 1250000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Dílčí základ ze mzdy 499 999 Kč, dílčí základ ze samostatné činnosti 500 001 Kč. Poslední známá daňová povinnost je 119 160 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 119160 (Zdp.Dpfo.advanceShare { employment := 499999, capital := { other := 500001 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Dílčí základ ze mzdy 500 000 Kč, dílčí základ ze samostatné činnosti 500 000 Kč. Poslední známá daňová povinnost je 119 160 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 119160 (Zdp.Dpfo.advanceShare { employment := 500000, capital := { other := 500000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Dílčí základ ze mzdy 150 000 Kč, dílčí základ ze samostatné činnosti 850 000 Kč. Poslední známá daňová povinnost je 119 160 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 119160 (Zdp.Dpfo.advanceShare { employment := 150000, capital := { other := 850000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Dílčí základ ze mzdy 149 999 Kč, dílčí základ ze samostatné činnosti 850 001 Kč. Poslední známá daňová povinnost je 119 160 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 119160 (Zdp.Dpfo.advanceShare { employment := 149999, capital := { other := 850001 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Dílčí základ ze mzdy 300 000 Kč, dílčí základ ze samostatné činnosti 300 000 Kč, dílčí základ podle § 10 100 000 Kč. Poslední známá daňová povinnost je 59 160 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 59160 (Zdp.Dpfo.advanceShare { employment := 300000, capital := { other := 300000 }, other := { occasional := 100000 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 0) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2026. Dílčí základ 100 000 Kč tvoří odměny z deseti dohod o provedení práce u různých plátců, vždy pod rozhodnou částkou a bez prohlášení k dani. Poplatník je všechny zahrnul do přiznání. Dílčí základ ze samostatné činnosti je 500 000 Kč. Poslední známá daňová povinnost je 59 160 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 59160 (Zdp.Dpfo.advanceShare { employment := 100000, capital := { other := 500000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2026 100000) Zdp.Dpfo.p2026)).map (·.amount)).headD 0)"
+    },
+    {
+      "zadani": "Přiznání za rok 2027. Dílčí základ 100 000 Kč tvoří odměny z deseti dohod o provedení práce u různých plátců, vždy pod rozhodnou částkou a bez prohlášení k dani. Poplatník je všechny zahrnul do přiznání. Dílčí základ ze samostatné činnosti je 500 000 Kč. Poslední známá daňová povinnost je 59 160 Kč.",
+      "lean": "toString (((Zdp.Dpfo.incomeTaxAdvancesExact 59160 (Zdp.Dpfo.advanceShare { employment := 100000, capital := { other := 500000 }, other := { occasional := 0 } } (Zdp.Dpfo.withoutAdvanceDuty Zdp.Dpfo.p2027 100000) Zdp.Dpfo.p2027)).map (·.amount)).headD 0)"
+    }
+  ]
+}

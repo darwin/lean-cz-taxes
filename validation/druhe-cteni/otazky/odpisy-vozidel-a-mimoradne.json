@@ -1,0 +1,90 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Odpisy.annual",
+    "CzLaw.Zdp.Odpisy.priceRatio",
+    "CzLaw.Zdp.Odpisy.allowedRatio",
+    "CzLaw.Zdp.Odpisy.charge"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2026-08-01",
+      "ustanoveni": [
+        "par_29/odst_2",
+        "par_29/odst_3",
+        "par_30a",
+        "par_30e/odst_1",
+        "par_30e/odst_2",
+        "par_30e/odst_3",
+        "par_30e/odst_5",
+        "par_30g/odst_5",
+        "par_30g/odst_6",
+        "par_31/odst_1/pism_a",
+        "par_31/odst_7",
+        "par_31/odst_8",
+        "par_31/odst_9"
+      ]
+    },
+    {
+      "soubor": "sb-1992-586/2023-10-01",
+      "ustanoveni": [
+        "par_30a"
+      ]
+    },
+    {
+      "soubor": "sb-2023-349/2024-01-01",
+      "ustanoveni": [
+        "cl_16/bod_1",
+        "cl_16/bod_9",
+        "cl_16/bod_10"
+      ]
+    }
+  ],
+  "otazka": "Česká společnost s ručením omezeným má zdaňovací období kalendářní rok. Jakou částku odpisu smí za uvedený rok zahrnout do daňových výdajů? Kupuje nové věci, které hned uvede do užívání, je jejich prvním odpisovatelem a používá je jen pro zdanitelné příjmy. Vozidlo kategorie M1 není sanitní ani pohřební, neslouží ke koncesované dopravě ani k finančnímu leasingu. Všechna vozidla patří do odpisové skupiny 2. Společnost odpisuje v nejvyšší možné výši, zvýšení odpisu v prvním roce nevyužívá a odpisy nepřerušuje. Zákon č. 349/2023 Sb. nabyl účinnosti 1. ledna 2024.",
+  "odpovedi": "částka v celých Kč bez mezer",
+  "pripady": [
+    {
+      "zadani": "Rok 2026. Vozidlo M1 koupené v roce 2026 za 2 000 000 Kč, rovnoměrné odpisy.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 2000000, 0, 0, 0, 0, false, false, true, none, 0, false, false, 0, 12, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Vozidlo M1 koupené v roce 2026 za 2 500 000 Kč, rovnoměrné odpisy.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 2500000, 0, 0, 0, 0, false, false, true, none, 0, false, false, 0, 12, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Vozidlo M1 koupené v roce 2025 za 2 500 000 Kč, rovnoměrné odpisy. Odpis za rok 2025 byl 275 000 Kč, z toho výdajem 220 000 Kč.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 2500000, 0, 0, 275000, 1, false, false, true, none, 220000, false, true, 0, 12, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Vozidlo M1 koupené v roce 2025 za 2 500 000 Kč, rovnoměrné odpisy. Odpis za rok 2025 byl 275 000 Kč, z toho výdajem 220 000 Kč. V březnu 2026 dokončeno technické zhodnocení za 1 335 000 Kč.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 2500000, 0, 1335000, 275000, 1, false, false, true, none, 220000, false, true, 0, 12, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Vozidlo M1 koupené v květnu 2023 za 3 000 000 Kč, rovnoměrné odpisy. Za roky 2023 až 2025 uplatněno 1 665 000 Kč.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 3000000, 0, 0, 1665000, 3, false, false, false, none, 1665000, false, true, 0, 12, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Bezemisní vozidlo M1 koupené 15. dubna 2026 za 1 200 000 Kč, mimořádné odpisy.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .extraordinary, false, true, 1200000, 0, 0, 0, 0, false, false, true, none, 0, false, false, 0, 8, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2027. Bezemisní vozidlo M1 koupené 15. dubna 2026 za 1 200 000 Kč, mimořádné odpisy.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .extraordinary, false, true, 1200000, 0, 0, 480000, 1, false, false, true, none, 480000, false, true, 8, 12, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Bezemisní vozidlo M1 koupené 10. ledna 2026 za 2 500 000 Kč, mimořádné odpisy.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .extraordinary, false, true, 2500000, 0, 0, 0, 0, false, false, true, none, 0, false, false, 0, 11, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Bezemisní vozidlo M1 koupené 31. prosince 2026 za 1 200 000 Kč, mimořádné odpisy.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .extraordinary, false, true, 1200000, 0, 0, 0, 0, false, false, true, none, 0, false, false, 0, 0, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2026. Na bezemisním vozidle M1 koupeném v roce 2025 za 2 500 000 Kč a odpisovaném mimořádnými odpisy bylo v roce 2026 dokončeno první technické zhodnocení za 200 000 Kč, které se odpisuje rovnoměrně. Urči jen částku za technické zhodnocení.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[1]!, .linear, false, true, 200000, 0, 0, 0, 0, false, false, true, (some 2500000), 0, false, false, 0, 12, false⟩).allowed"
+    },
+    {
+      "zadani": "Rok 2024. Přístroj odpisové skupiny 1, který není vozidlem, koupený 20. listopadu 2023 za 120 000 Kč, mimořádné odpisy.",
+      "lean": "castka (Zdp.Odpisy.charge ⟨Zdp.Odpisy.schedules[0]!, .extraordinaryFirst, false, true, 120000, 0, 0, 10000, 1, false, false, false, none, 10000, false, true, 1, 12, false⟩).allowed"
+    }
+  ]
+}
