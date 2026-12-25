@@ -46,7 +46,8 @@ Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardn
 2. [law_show.py](law_show.py) zobrazí ustanovení i s podřízenými uzly. [check_quotes.py](check_quotes.py)
    ověří citace a čísla z Leanu. [findings.py](findings.py) prověří historii odkazu na zrušený strop.
    [check_references.py](check_references.py) zkontroluje [odkazy mezi ustanoveními](../doc/overeni.md#odkazy-mezi-ustanoveními),
-   které v textu předpisů najde [law_references.py](law_references.py).
+   které v textu předpisů najde [law_references.py](law_references.py). [check_provisions.py](check_provisions.py) hledá
+   [necitovaná ustanovení](../doc/overeni.md#necitovaná-ustanovení), která nikdo neposoudil.
 3. [external_cases.py](external_cases.py) porovná model se [záznamy](../doc/overeni.md).
    K dalším srovnáním slouží [české kalkulačky a OpenFisca](compare_calculators.py),
    [Lexifina](compare_lexifina.py) a [OECD Taxing Wages](compare_oecd.py).

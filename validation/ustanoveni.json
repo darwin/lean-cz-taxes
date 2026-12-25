@@ -1,0 +1,845 @@
+{
+  "vybrane": [
+    {
+      "predpis": ["280/2009 Sb."],
+      "duvod": "Z daňového řádu bereme lhůty, splatnost, placení a zaokrouhlování. Průběh řízení nepočítáme."
+    },
+    {
+      "predpis": ["89/2012 Sb.", "245/2000 Sb."],
+      "duvod": "Občanský zákoník a zákon o svátcích slouží jen k počítání času."
+    },
+    {
+      "predpis": ["155/1995 Sb.", "187/2006 Sb.", "48/1997 Sb."],
+      "duvod": "Určují účast na pojištění a její hranice. Dávky ani zdravotní péči nepočítáme."
+    },
+    {
+      "predpis": ["323/2025 Sb."],
+      "duvod": "Ze zákona o jednotném měsíčním hlášení zaměstnavatele potřebujeme jen lhůtu."
+    },
+    {
+      "predpis": ["128/2022 Sb.", "386/2020 Sb."],
+      "duvod": "Novely, ze kterých potřebujeme vyšší strop darů a přechodná ustanovení."
+    },
+    {
+      "predpis": ["361/2014 Sb."],
+      "duvod": "Nařízení k přenesení daňové povinnosti. Použijeme jen vyjmenovaná plnění a jejich hranici."
+    },
+    {
+      "predpis": [
+        "260/2019 Sb.", "381/2020 Sb.", "356/2021 Sb.", "290/2022 Sb.", "286/2023 Sb.", "282/2024 Sb.",
+        "365/2025 Sb.", "177/2026 Sb."
+      ],
+      "duvod": "Nařízení vlády, ze kterých počítáme průměrnou mzdu."
+    },
+    {
+      "predpis": ["567/2006 Sb.", "286/2024 Sb.", "356/2025 Sb.", "171/2026 Sb."],
+      "duvod": "Předpisy, ze kterých bereme měsíční minimální mzdu."
+    },
+    {
+      "predpis": ["476/2024 Sb.", "396/2025 Sb.", "184/2026 Sb."],
+      "duvod": "Sdělení, ze kterých bereme rozhodnou částku pro dohody o provedení práce."
+    }
+  ],
+  "paragrafy": [
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Poplatník a příjmy",
+      "ustanoveni": ["§ 2", "§ 6a", "§ 37", "§ 38"],
+      "duvod": "Počítáme jen rezidenta. Přepočet cizí měny, použití smlouvy a zaměstnanecké opce řeší uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Ostatní příjmy a osvobození",
+      "ustanoveni": ["§ 38v", "§ 38w"],
+      "duvod": "Oznámení vysokého osvobozeného příjmu výpočet nehlídá."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Nezdanitelné části základu",
+      "ustanoveni": ["§ 15a", "§ 15b", "§ 15c"],
+      "duvod": "Podmínky podporovaného spoření a pojištění potvrzuje uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Slevy a zvýhodnění na děti",
+      "ustanoveni": ["§ 35", "§ 35a", "§ 35b"],
+      "duvod": "Slevy za zaměstnance se zdravotním postižením a investiční pobídky nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Rok 2027",
+      "ustanoveni": ["§ 35bc", "§ 35bd", "§ 35be"],
+      "duvod": "Slevy zavedené od roku 2027 zatím nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Roční daň a peněžní tok",
+      "ustanoveni": ["§ 38i", "§ 38l"],
+      "duvod": "Opravy zúčtování nepočítáme a doklady k odpočtům neověřujeme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Lhůty a splatnost",
+      "ustanoveni": ["§ 38ldaa", "§ 38ldc", "§ 38lf", "§ 38lg", "§ 38lga"],
+      "duvod": "Tyto lhůty platební kalendář neuvádí."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Daň z příjmů právnických osob",
+      "ustanoveni": ["§ 23e", "§ 23f", "§ 23i", "§ 38fa"],
+      "duvod": "Dopad na základ daně promítne firma do zadaných částek."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Daň z příjmů právnických osob",
+      "ustanoveni": ["§ 21d", "§ 27", "§ 28", "§ 30b", "§ 30c", "§ 30d", "§ 32a", "§ 32b"],
+      "duvod": "Zvláštní případy odpisování karta majetku nepočítá."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 16b"],
+      "duvod": "Zdaňovacím obdobím fyzické osoby je vždy kalendářní rok, který volí uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 20c", "§ 21b", "§ 21h", "§ 21i"],
+      "duvod": "Vymezení majetku, věcí, výnosů a dividend. Zařazení částek určuje uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 17a", "§ 17b", "§ 18a", "§ 18b", "§ 20a", "§ 37a", "§ 37b", "§ 37c", "§ 37d"],
+      "duvod": "Zvláštní pravidla pro neziskové organizace, fondy a osobní společnosti. Počítáme jen běžnou s.r.o."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 17c", "§ 20ba", "§ 20bb", "§ 20bc", "§ 20bd", "§ 20be", "§ 38aa", "§ 38ab"],
+      "duvod": "Daň z neočekávaných zisků se týká velkých podniků ve vybraných odvětvích."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 23a", "§ 23b", "§ 23c", "§ 23d", "§ 23g", "§ 23h", "§ 32c", "§ 32d", "§ 37e", "§ 38zg"],
+      "duvod": "Přeměny, převody závodu a přesuny majetku mezi státy."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 34a", "§ 34aa", "§ 34b", "§ 34ba", "§ 34c", "§ 34d", "§ 34e", "§ 34f", "§ 34g", "§ 34h"],
+      "duvod": "Odpočet na výzkum, vývoj a odborné vzdělávání."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 23j", "§ 38ba", "§ 38bb", "§ 38bc"],
+      "duvod": "Režim vylučování kurzových rozdílů a účetnictví v cizí měně. Firma v modelu účtuje v Kč."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 22", "§ 38da", "§ 38e", "§ 38nb", "§ 38nd"],
+      "duvod": "Zdanění nerezidentů a příjmů plynoucích do zahraničí."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 38ga", "§ 38gb", "§ 38u"],
+      "duvod": "Přiznání za zemřelého, v insolvenci a po odvolání daru."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 24a", "§ 24b", "§ 33a", "§ 38nc"],
+      "duvod": "Žádosti o závazné posouzení."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 7b"],
+      "duvod": "Vedení daňové evidence. Její výsledek přebíráme ze vstupu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": [
+        "§ 38c", "§ 38j", "§ 38hc", "§ 38hd", "§ 38he", "§ 38hf", "§ 38hg", "§ 38hh", "§ 38hi", "§ 38hj"
+      ],
+      "duvod": "Povinnosti plátce při hlášení a opravách záloh ze mzdy, včetně sankcí."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 38mc", "§ 38o", "§ 38p", "§ 38r", "§ 38t", "§ 38zf"],
+      "duvod": "Oznamování, pokuty, penále, lhůta pro stanovení daně a vracení přeplatku."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 38x", "§ 38y", "§ 38z", "§ 38za", "§ 38zb", "§ 38zc", "§ 38zd", "§ 38ze"],
+      "duvod": "Prokazování původu příjmů a prohlášení o majetku."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 38lb", "§ 38ld", "§ 38le", "§ 38ln", "§ 38lo", "§ 38lp", "§ 38lq"],
+      "duvod": "Oznámení, předávání údajů a rozdělení plateb v paušálním režimu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 39", "§ 39a", "§ 39b"],
+      "duvod": "Registrace k dani."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 1", "§ 39p", "§ 39q", "§ 40", "§ 41", "§ 42"],
+      "duvod": "Úvodní, zmocňovací, přechodná a zrušovací ustanovení."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Pojistné zaměstnance",
+      "ustanoveni": ["§ 23j"],
+      "duvod": "Přeplatek z opožděně uplatněné slevy nepočítáme."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Důchodové pojistné OSVČ",
+      "ustanoveni": ["§ 23l"],
+      "duvod": "Slevu uplatněnou mimo přehled nepočítáme."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Lhůty a splatnost",
+      "ustanoveni": ["§ 20"],
+      "duvod": "Penále nepočítáme."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 23m"],
+      "duvod": "Zda důchod zakládá nárok na slevu, potvrzuje uživatel."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 5c", "§ 16", "§ 16a"],
+      "duvod": "Dobrovolná účast na důchodovém pojištění a zahraniční zaměstnanci."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 14c"],
+      "duvod": "Nemocenské pojištění OSVČ."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 11", "§ 24a", "§ 25", "§ 25b", "§ 28a"],
+      "duvod": "Pojistné odsouzených, vojáků, státních zástupců v zahraničí a dalších zvláštních skupin."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 1", "§ 2", "§ 13", "§ 19"],
+      "duvod": "Předmět zákona, obecná povinnost platit a způsob placení. Výši a lhůty určují citovaná ustanovení."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 9a", "§ 23c", "§ 23d", "§ 23e", "§ 23f", "§ 23h", "§ 23i", "§ 23k"],
+      "duvod": "Oznamování a evidence slev na pojistném a oprava neoprávněné slevy."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": [
+        "§ 12", "§ 14ba", "§ 18", "§ 20a", "§ 21", "§ 22a", "§ 22b", "§ 22c", "§ 22d", "§ 24", "§ 25a"
+      ],
+      "duvod": "Přechod dluhu, promlčení, splátky, přirážka, pravděpodobná výše a kontrola."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 25c", "§ 25d", "§ 25e", "§ 25f"],
+      "duvod": "Přestupky."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 26", "§ 27", "§ 27a", "§ 28", "§ 30", "§ 32", "§ 33"],
+      "duvod": "Přechodná a zrušovací ustanovení."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Zdravotní pojistné OBZP",
+      "ustanoveni": ["§ 10"],
+      "duvod": "Kalendář tyto platby neuvádí."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Lhůty a splatnost",
+      "ustanoveni": ["§ 18"],
+      "duvod": "Penále nepočítáme."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 3c", "§ 3d", "§ 11a", "§ 12"],
+      "duvod": "Pojistné hrazené státem a pojistné za děti cizinců."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": [
+        "§ 20", "§ 20a", "§ 20b", "§ 20c", "§ 21", "§ 21a", "§ 21b", "§ 21c", "§ 21d", "§ 21e", "§ 21f"
+      ],
+      "duvod": "Přerozdělování pojistného mezi zdravotními pojišťovnami."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 13"],
+      "duvod": "Pojistné ze souběžných příjmů sčítáme, výši z každého z nich určují citovaná ustanovení."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 1", "§ 11", "§ 14", "§ 15", "§ 15a", "§ 15b", "§ 15c", "§ 16", "§ 17", "§ 19"],
+      "duvod": "Předmět zákona, způsob placení, přeplatky, promlčení, splátky a ručení."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": [
+        "§ 6", "§ 22", "§ 22a", "§ 23", "§ 25", "§ 25a", "§ 26", "§ 26a", "§ 26b", "§ 26c", "§ 26d", "§ 26e"
+      ],
+      "duvod": "Hlášení, kontrola, pokuty a doručování."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 27", "§ 27a", "§ 27b"],
+      "duvod": "Registr pojištěnců."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 28", "§ 28a", "§ 28b"],
+      "duvod": "Tiskopisy a přechodná ustanovení."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Obrat pro registraci k DPH",
+      "ustanoveni": [
+        "§ 6b", "§ 6e", "§ 109bb", "§ 109bc", "§ 109bd", "§ 109be", "§ 109bf", "§ 109bg", "§ 109bh", "§ 109bi",
+        "§ 109bj", "§ 109bk", "§ 109bl", "§ 109bm", "§ 109bn", "§ 109bo", "§ 109bp", "§ 109bq", "§ 109br", "§ 109bs",
+        "§ 109bt", "§ 109bu"
+      ],
+      "duvod": "Zvláštní případy plátcovství a režim pro malé podniky v jiném státě EU neposuzujeme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Doklady, odpočet a platby",
+      "ustanoveni": ["§ 14", "§ 15", "§ 15a", "§ 15b", "§ 36a", "§ 71i", "§ 109"],
+      "duvod": "Zvláštní druhy plnění a ručení za daň dodavatele evidence nezná, osvobození volí uživatel."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Automobil s limitem odpočtu",
+      "ustanoveni": ["§ 77a"],
+      "duvod": "Automobil přeřazený ze zboží do majetku nepočítáme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Zrušení registrace",
+      "ustanoveni": ["§ 42a"],
+      "duvod": "Opravy po zrušení registrace evidence neumí."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Služby přes hranice",
+      "ustanoveni": ["§ 9a", "§ 10ba", "§ 70", "§ 107a"],
+      "duvod": "Méně časté případy místa plnění a konec registrace identifikované osoby nepočítáme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Zboží přes hranice",
+      "ustanoveni": [
+        "§ 17", "§ 18", "§ 19", "§ 41", "§ 65", "§ 71", "§ 71a", "§ 71b", "§ 71c", "§ 71d", "§ 71e", "§ 71f", "§ 71g",
+        "§ 84"
+      ],
+      "duvod": "Evidence zná jen běžný nákup a prodej zboží, zvláštní režimy a osvobození nepočítá."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Prodej spotřebitelům do EU",
+      "ustanoveni": ["§ 13a", "§ 110a", "§ 110s", "§ 110t"],
+      "duvod": "Z režimů jednoho správního místa počítáme jen režim Evropské unie bez ukončení registrace."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Přenesení daňové povinnosti",
+      "ustanoveni": ["§ 81"],
+      "duvod": "Vrácení omylem účtované daně nepočítáme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "omezeni",
+      "hranice": "Kontrolní hlášení",
+      "ustanoveni": ["§ 31b", "§ 89", "§ 90", "§ 101g", "§ 101h", "§ 101i", "§ 101j", "§ 101k"],
+      "duvod": "Zvláštní režimy a sankce kontrolní hlášení nezahrnuje."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 3", "§ 4b", "§ 5"],
+      "duvod": "Vymezení území a osoby povinné k dani. Postavení stran a stát uvádí uživatel."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 6j", "§ 6k", "§ 97a"],
+      "duvod": "Den, od kterého je osoba identifikovanou osobou, uvádí uživatel v `identifikovanaOd`."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 48", "§ 48a", "§ 49"],
+      "duvod": "Zda jde o bydlení se sníženou sazbou, posuzuje uživatel. Sazbu zadává přímo."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 52", "§ 53", "§ 54", "§ 54a", "§ 55", "§ 56a", "§ 57", "§ 58", "§ 59", "§ 60", "§ 61"],
+      "duvod": "Zařazení mezi plnění osvobozená bez nároku na odpočet určuje uživatel v poli `rezim`."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 67", "§ 68", "§ 69"],
+      "duvod": "Zařazení mezi plnění osvobozená s nárokem na odpočet určuje uživatel v poli `rezim`."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 41a"],
+      "duvod": "Hodnotu plnění mimo tuzemsko uvádí uživatel stejně jako u tuzemských plnění."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": [
+        "§ 5a", "§ 5b", "§ 5c", "§ 6d", "§ 29a", "§ 93a", "§ 95a", "§ 95b", "§ 105", "§ 106e", "§ 106f"
+      ],
+      "duvod": "Skupinová registrace."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 6c", "§ 98b", "§ 98c"],
+      "duvod": "Plátcovství osob bez sídla v tuzemsku."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 6ea", "§ 6fa", "§ 8a", "§ 71h", "§ 100b", "§ 109aa", "§ 109ab"],
+      "duvod": "Elektronická rozhraní a prodej dovezeného zboží na dálku."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 19a", "§ 19b", "§ 19c", "§ 19d", "§ 71l"],
+      "duvod": "Nové dopravní prostředky."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": [
+        "§ 79d", "§ 80", "§ 80a", "§ 82", "§ 82a", "§ 82b", "§ 83", "§ 83a", "§ 83b", "§ 85", "§ 86", "§ 86a",
+        "§ 86b", "§ 86c", "§ 86d", "§ 86e", "§ 86f", "§ 86g", "§ 86h", "§ 86i", "§ 86j", "§ 86k", "§ 87"
+      ],
+      "duvod": "Vracení daně cizincům, diplomatům, ozbrojeným silám a z jiných států EU."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 92g"],
+      "duvod": "Dočasný režim přenesení podle rozhodnutí Evropské komise."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 99b", "§ 101b"],
+      "duvod": "Zdaňovací období a přiznání v insolvenci."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 109c", "§ 109d", "§ 109e", "§ 109f", "§ 110"],
+      "duvod": "Zvláštní režim pro dovoz zboží nízké hodnoty."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": [
+        "§ 110c", "§ 110k", "§ 110m", "§ 110u", "§ 110v", "§ 110w", "§ 110x", "§ 110y", "§ 110z", "§ 110za",
+        "§ 110zv", "§ 110zx", "§ 110zy"
+      ],
+      "duvod": "Režim mimo Evropskou unii, dovozní režim a zprostředkovatel v OSS."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "mimo",
+      "ustanoveni": [
+        "§ 110zz", "§ 110zza", "§ 110zzb", "§ 110zzc", "§ 110zzd", "§ 110zze", "§ 110zzf", "§ 110zzg", "§ 110zzh",
+        "§ 110zzi", "§ 110zzj"
+      ],
+      "duvod": "Evidence přeshraničních plateb, kterou vedou poskytovatelé platebních služeb."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "postup",
+      "ustanoveni": [
+        "§ 26", "§ 27", "§ 28", "§ 29", "§ 30", "§ 30a", "§ 31", "§ 31a", "§ 32", "§ 32a", "§ 33a", "§ 34", "§ 35",
+        "§ 35a"
+      ],
+      "duvod": "Vystavování, náležitosti a uchovávání dokladů."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 47a", "§ 47b", "§ 71j", "§ 71k", "§ 92h", "§ 92i"],
+      "duvod": "Žádosti o závazné posouzení."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 96", "§ 97b", "§ 98", "§ 106a", "§ 106aa", "§ 106ab", "§ 106ac", "§ 106b"],
+      "duvod": "Registrační řízení, zveřejňování údajů a nespolehlivý plátce."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 93", "§ 98a", "§ 100a", "§ 101a", "§ 103", "§ 104", "§ 105a", "§ 109a", "§ 109ac"],
+      "duvod": "Příslušnost, podání, evidence, zajištění daně a uvedení daně ve špatném období."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "postup",
+      "ustanoveni": [
+        "§ 110d", "§ 110e", "§ 110f", "§ 110g", "§ 110i", "§ 110j", "§ 110n", "§ 110o", "§ 110q", "§ 110zf",
+        "§ 110zh", "§ 110zi", "§ 110zj", "§ 110zk", "§ 110zl", "§ 110zm", "§ 110zn", "§ 110zo", "§ 110zp", "§ 110zq",
+        "§ 110zr", "§ 110zs", "§ 110zt", "§ 110zu", "§ 110zw"
+      ],
+      "duvod": "Řízení, opravy podaných přiznání a vymáhání v OSS."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 1", "§ 109b", "§ 109ba", "§ 111", "§ 112", "§ 113"],
+      "duvod": "Úvodní, zmocňovací, přechodná a zrušovací ustanovení."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "stav": "omezeni",
+      "hranice": "Daň z nemovitých věcí",
+      "ustanoveni": ["§ 3", "§ 8", "§ 12d"],
+      "duvod": "Zvláštního poplatníka ani osvobození v průmyslových zónách neposuzujeme."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "stav": "vstup",
+      "ustanoveni": ["§ 16a"],
+      "duvod": "Koeficienty platné pro daný rok zadává uživatel podle vyhlášky obce."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 14"],
+      "duvod": "Zánik osvobození z investiční pobídky."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 12a", "§ 12e", "§ 13", "§ 16b"],
+      "duvod": "Označení nemovitostí, společná odpovědnost spoluvlastníků a zasílání vyhlášek."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 1", "§ 18", "§ 19", "§ 19a", "§ 19b", "§ 20", "§ 21", "§ 22"],
+      "duvod": "Úvodní, přechodná a zrušovací ustanovení."
+    },
+    {
+      "predpis": "125/1993 Sb.",
+      "stav": "mimo",
+      "ustanoveni": ["§ 2", "§ 3", "§ 4", "§ 5", "§ 6", "§ 7", "§ 9", "§ 10", "§ 11"],
+      "duvod": "Plnění pojišťovny a její nároky vůči zaměstnavateli. Počítáme jen pojistné."
+    },
+    {
+      "predpis": "125/1993 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 8", "§ 13", "§ 14", "§ 15", "§ 17", "§ 18", "§ 19"],
+      "duvod": "Povinnosti zaměstnavatele, kontrola a závěrečná ustanovení."
+    },
+    {
+      "predpis": "324/2025 Sb.",
+      "stav": "postup",
+      "ustanoveni": ["§ 5", "§ 6", "§ 7", "§ 8", "§ 9"],
+      "duvod": "Informování zaměstnance, potvrzení, záznamy, přestupky a přechodné ustanovení."
+    }
+  ],
+  "zmeny": [
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 4 odst. 1 písm. q) bod 5", "§ 6 odst. 3", "§ 10 odst. 1 písm. q)"],
+      "otisk": "bf884209",
+      "hranice": "Poplatník a příjmy",
+      "duvod": "Kvalifikované zaměstnanecké opce podle § 6a nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 6 odst. 14 písm. f)", "§ 6 odst. 15", "§ 6 odst. 16"],
+      "otisk": "8dde11f8",
+      "hranice": "Poplatník a příjmy",
+      "duvod": "Zaměstnanecké podíly a opce s odloženým zdaněním nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 10 odst. 1 písm. r)"],
+      "otisk": "37117898",
+      "duvod": "Zbytkové ustanovení se přesunulo z písmene q). Ostatní příjmy zadává uživatel úhrnem."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 4a písm. p)"],
+      "otisk": "54773ec7",
+      "duvod": "Osvobození bezúplatného nabytí nemovitosti od obce posuzuje uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 6 odst. 1 písm. d)"],
+      "otisk": "d345d270",
+      "duvod": "Úrok z prodlení od bývalého zaměstnavatele přestal být příjmem ze zaměstnání. Mzdu zadává uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 15 odst. 8", "§ 38g odst. 6"],
+      "otisk": "672400cf",
+      "duvod": "Týká se jen nerezidentů, které nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 38h odst. 11"],
+      "otisk": "9b0b5043",
+      "duvod": "Zda zaměstnavatel z práce v zahraničí zálohy sráží, určuje uživatel volbou vstupu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": [
+        "§ 38k odst. 5 písm. e)", "§ 38k odst. 5 písm. e) bod 1", "§ 38k odst. 5 písm. e) bod 2",
+        "§ 38k odst. 5 písm. e) bod 3"
+      ],
+      "otisk": "753809cb",
+      "duvod": "Údaje, které zaměstnanec sděluje k odpočtu úroků. Společný strop domácnosti určuje § 15, který citujeme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 2a odst. 2 písm. c) bod 5"],
+      "otisk": "b3c6f29f",
+      "hranice": "Paušální režim",
+      "duvod": "Zahájení činnosti během roku neposuzujeme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": [
+        "§ 2b odst. 2", "§ 2b odst. 2 písm. a)", "§ 2b odst. 2 písm. b)", "§ 2b odst. 3", "§ 2b odst. 4",
+        "§ 2b odst. 4 písm. a)", "§ 2b odst. 4 písm. b)", "§ 2b odst. 4 písm. c)", "§ 2b odst. 5",
+        "§ 2b odst. 5 písm. a)", "§ 2b odst. 5 písm. b)", "§ 2b odst. 5 písm. c)", "§ 38lda odst. 2 písm. c)"
+      ],
+      "otisk": "e590b5d5",
+      "hranice": "Rok 2027",
+      "duvod": "Přihlášení k přirážce přebíráme ze vstupu, jeho podmínky neposuzujeme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 6 odst. 7 písm. f)"],
+      "otisk": "f83eb4cb",
+      "duvod": "Péči o zdraví zaměstnanců, která není příjmem, uživatel do mzdy nezapisuje."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 6 odst. 9 písm. d) bod 4"],
+      "otisk": "157f82c7",
+      "hranice": "Pojistné zaměstnance",
+      "duvod": "Příspěvek na sociální služby mezi podporované benefity nepatří."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 6 odst. 9 písm. g)", "§ 6 odst. 19"],
+      "otisk": "a96c114b",
+      "hranice": "Pojistné zaměstnance",
+      "duvod": "Osvobození spropitného nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 25 odst. 1 písm. h) bod 1"],
+      "otisk": "3e0addda",
+      "duvod": "Zda firma smí benefit uplatnit jako výdaj, posuzuje uživatel při zadání nákladů."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": [
+        "§ 35ba odst. 2", "§ 36 odst. 1 písm. a) bod 1", "§ 36 odst. 1 písm. a) bod 4", "§ 38h odst. 13"
+      ],
+      "otisk": "6bd25fb7",
+      "duvod": "Týká se jen nerezidentů, které nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 35c odst. 6 písm. b) bod 1"],
+      "otisk": "8be4a137",
+      "duvod": "Zda se dítě soustavně připravuje na povolání, posuzuje uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 35d odst. 1", "§ 38h odst. 6", "§ 38k odst. 5 písm. h)"],
+      "otisk": "28a2f5f3",
+      "hranice": "Rok 2027",
+      "duvod": "Slevu na studenta a slevu za umístění dítěte zatím nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 36 odst. 6", "§ 38d odst. 4", "§ 38g odst. 3"],
+      "otisk": "213233cb",
+      "duvod": "Příjem podle § 6 odst. 4 už nepodléhá srážkové dani. Jeho zahrnutí do přiznání řídí § 38h odst. 10, který citujeme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 38h odst. 8"],
+      "otisk": "be8da2c9",
+      "duvod": "Mzdu vyplacenou najednou za více měsíců rozepisuje do měsíců uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 38ha odst. 1", "§ 38ha odst. 3", "§ 38ch odst. 6"],
+      "otisk": "eee8235f",
+      "duvod": "Obsah hlášení k záloze, na výši zálohy vliv nemá."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 38k odst. 1", "§ 38k odst. 5 písm. b)"],
+      "otisk": "adaad1bb",
+      "hranice": "Pojistné zaměstnance",
+      "duvod": "Doložení nároku zaměstnavateli nekontrolujeme."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 3 odst. 1 písm. b) bod 20"],
+      "otisk": "0753e70f",
+      "duvod": "Zda je člověk zaměstnancem, určuje uživatel druhem vztahu."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 7g odst. 2", "§ 9 odst. 2", "§ 9 odst. 3", "§ 9 odst. 4"],
+      "otisk": "cf00c666",
+      "duvod": "Obsah měsíčního hlášení, na výši pojistného ani slevy vliv nemá."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "od": "2026-11-01",
+      "misto": ["§ 3 odst. 1 písm. a)", "§ 3 odst. 1 písm. b) bod 4", "§ 3 odst. 1 písm. b) bod 12"],
+      "otisk": "55c4e5c9",
+      "duvod": "Nové názvosloví pro státní zaměstnance, pojistné se počítá stejně."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 8 odst. 4"],
+      "otisk": "3eecb80d",
+      "hranice": "Lhůty a splatnost",
+      "duvod": "Snížení záloh na žádost kalendář nezná."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 24 odst. 7", "§ 24 odst. 7 písm. a)", "§ 24 odst. 7 písm. b)", "§ 24 odst. 8"],
+      "otisk": "6301d615",
+      "duvod": "Forma podání přehledu, na výši pojistného ani lhůtu vliv nemá."
+    },
+    {
+      "predpis": "48/1997 Sb.",
+      "od": "2026-01-01",
+      "misto": ["§ 5 písm. a) bod 4", "§ 5 písm. a) bod 5", "§ 5 písm. a) bod 9", "§ 5 písm. b) bod 1"],
+      "otisk": "06731096",
+      "duvod": "Zda je člověk zaměstnancem nebo OSVČ, určuje uživatel druhem příjmu."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "od": "2026-01-01",
+      "misto": [
+        "§ 66 odst. 3 písm. a)", "§ 66 odst. 3 písm. b)", "§ 66 odst. 3 písm. c)", "§ 66 odst. 4", "§ 66 odst. 5",
+        "§ 66 odst. 6", "§ 66 odst. 9"
+      ],
+      "otisk": "230c061b",
+      "hranice": "Zboží přes hranice",
+      "duvod": "Vývoz v osobním zavazadle cestujícího nepočítáme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "od": "2027-01-01",
+      "misto": ["§ 55a odst. 2 písm. a)", "§ 62 odst. 2"],
+      "otisk": "4b0a8c5d",
+      "duvod": "Osvobození pozemku nebo zboží určuje uživatel v poli `rezim`."
+    }
+  ]
+}

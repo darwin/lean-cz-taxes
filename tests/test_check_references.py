@@ -3,37 +3,20 @@
 
 import unittest
 
-from fixtures import ROOT  # noqa: F401 - zpristupni tools/
+from fixtures.laws import ACT, citations, law, quote
 
-from check_references import (Finding, Law, applicable_citations, compare, label, load_law, orphan_findings, provision_paths,
+from check_references import (Finding, compare, label, load_law, orphan_findings, provision_paths,
                               read_references, registered, renumbering_findings, uncited_findings)
 from law_references import location, references
 from model_cli import run_lake
 
 HERE = location("norma/par_10/odst_3")
-ACT = "sb-2000-1"
 
 
 def read(text, here=HERE):
     """Druh, predpis a cile vsech odkazu. Rozsah ma tvar `prvni až posledni`."""
     return [(r.kind, r.act, [" až ".join(label(a) for a in target if a) for target in r.targets])
             for r in references(text, here)]
-
-
-def law(**versions):
-    """Predpis z cest a textu. Zneni `v2024` plati od 1. 1. 2024."""
-    nodes = [{f"norma/{path}": text for path, text in rows.items()} for rows in versions.values()]
-    return Law([f"{name[1:]}-01-01" for name in versions], nodes, [{path: path for path in rows} for rows in nodes])
-
-
-def quote(path, text, year, name="pravidlo", **changes):
-    return {"ids": [name], "kind": "rule", "source": f"{ACT}_{year}-01-01", "path": f"norma/{path}", "text": text,
-            "since": None, "until": None, "year": year, **changes}
-
-
-def citations(laws, quotes):
-    years = {act: {int(v[:4]): [v] for v in law.versions} for act, law in laws.items()}
-    return applicable_citations(laws, years, quotes)
 
 
 class ReferenceTests(unittest.TestCase):

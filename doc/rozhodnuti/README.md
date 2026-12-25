@@ -71,6 +71,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0057 | 2026-12-24 | [Prodej spotřebitelům do EU a režim OSS](0057-2026-12-24-prodej-spotrebitelum-do-eu.md) |
 | 0058 | 2026-12-25 | [Sledování příbuzných projektů](0058-2026-12-25-sledovani-projektu.md) |
 | 0059 | 2026-12-25 | [Souběžná kontrola a sestavení v CI](0059-2026-12-25-soubezna-kontrola.md) |
+| 0060 | 2026-12-25 | [Evidence necitovaných ustanovení](0060-2026-12-25-necitovana-ustanoveni.md) |
 
 ## Kdy zapsat rozhodnutí
 

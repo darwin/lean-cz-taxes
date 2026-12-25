@@ -93,6 +93,10 @@ start of 2026. The check also lists provisions that a quoted rule refers to and 
 left under an old number after renumbering. Every finding needs a [recorded reason](../validation/odkazy.json). A new finding fails the check, and
 so does a reason that no longer matches one.
 
+[Another check](../tools/check_provisions.py) looks for rules the model does not know about at all. For the seven acts we model as a whole, every
+section without a citation needs a [recorded decision](../validation/ustanoveni.json), and so does every uncited change to a cited section
+since 2026. The check makes sure that a decision exists, not that it is right.
+
 ## What the proofs leave out
 
 - **Reading the law.** The choice of rules, their translation into Lean and the legal classification of your facts.

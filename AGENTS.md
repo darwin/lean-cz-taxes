@@ -42,6 +42,9 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Odkaz v citovaném textu nesmí zapadnout.** `tools/check_references.py` hlásí ustanovení, na která pravidlo
   odkazuje a model je necituje, a citace posunuté přečíslováním. Doplň citaci, omezení do `doc/hranice-modelu.md`
   nebo důvod do `validation/odkazy.json` podle [rozhodnutí 0037](doc/rozhodnuti/0037-2026-12-22-odkazy-ustanoveni.md).
+- **Necitované ustanovení někdo posoudil.** `tools/check_provisions.py` hlásí paragrafy, které model necituje,
+  a necitované změny od roku 2026. Doplň citaci, nebo posouzení do `validation/ustanoveni.json` podle
+  [rozhodnutí 0060](doc/rozhodnuti/0060-2026-12-25-necitovana-ustanoveni.md).
 - **Citace uvádí druh.** `.rule` dokládá, co deklarace počítá, `.input` podmínku, jejíž splnění model přebírá
   ze vstupu, a `.excluded` ustanovení, které model nepoužije. Počítající deklarace `law_rule` potřebuje aspoň
   jednu citaci `.rule`. Konstrukce modelu bez opory v předpisu atribut `law_rule` nenese.

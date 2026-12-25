@@ -270,6 +270,42 @@ Porovnání slov najde přesun nebo výraznou změnu textu. Drobnou změnu čís
 [odkaz na zrušený strop v § 35c odst. 7](otazky.md#7-osiřelý-odkaz-v--35c-odst-7) dál
 [vlastní kontrolu](../tools/findings.py): odstavec 3, na který míří, existuje, jen už neobsahuje maximum.
 
+### Necitovaná ustanovení
+
+Předchozí kontroly začínají u citací, nepoznají proto pravidlo, o kterém model vůbec neví.
+[Kontrola necitovaných ustanovení](../tools/check_provisions.py) jde opačným směrem. Prochází stejná znění předpisů
+a pro každý nález hledá posouzení v [evidenci](../validation/ustanoveni.json).
+
+| Oddíl evidence | Co obsahuje |
+| --- | --- |
+| `paragrafy` | Paragraf, který necituje žádná deklarace v žádném znění. |
+| `zmeny` | Odstavec, písmeno nebo bod citovaného paragrafu, které se od roku 2026 objevily nebo změnily a model je necituje. |
+| `vybrane` | Předpis, ze kterého model potřebuje jen vyjmenovaná ustanovení. Jeho necitované paragrafy se neposuzují. |
+
+Pole `stav` u paragrafu říká, proč citace chybí:
+
+- `mimo`: týká se osob nebo situací, které model nepočítá,
+- `vstup`: posuzuje uživatel a výsledek zapíše do vstupu,
+- `omezeni`: mohlo by se uživatele týkat, v poli `hranice` je oddíl [hranic modelu](hranice-modelu.md), který ho uvádí,
+- `postup`: na výši daně nebo pojistného vliv nemá, například řízení, tiskopisy a přechodná ustanovení.
+
+```json
+{
+  "predpis": "586/1992 Sb.",
+  "stav": "omezeni",
+  "hranice": "Rok 2027",
+  "ustanoveni": ["§ 35bc", "§ 35bd", "§ 35be"],
+  "duvod": "Slevy zavedené od roku 2027 zatím nepočítáme."
+}
+```
+
+Kontrola skončí chybou, když ustanovení v evidenci chybí nebo už do ní nepatří a když uvedený oddíl hranic modelu
+paragraf nezmiňuje. U změny je v poli `otisk` navíc otisk posouzeného textu. Po další úpravě textu kontrola vyžádá nové
+posouzení a nový otisk vypíše. Přesunutý nebo přečíslovaný text za změnu nepovažuje.
+
+O správnosti důvodu kontrola nerozhodne. Paragraf bere za citovaný, jakmile ho cituje aspoň jedna deklarace u jediného
+znění, a změny textu v necitovaných paragrafech nesleduje. Starší změny než z roku 2026 neposuzuje.
+
 ### Kontrola dokumentace
 
 [Testy dokumentace](../tests/test_docs.py) spustíte přes [`just check-docs`](vyvoj.md#kontrola-při-vývoji). Jsou i součástí

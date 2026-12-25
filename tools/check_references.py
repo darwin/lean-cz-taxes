@@ -92,6 +92,12 @@ def load_law(act, versions, directory=ROOT / "sources" / "esbirka"):
     return law
 
 
+def load_laws():
+    """Roky s ucinnymi znenimi a vsechny predpisy z manifestu, ktere k nim patri."""
+    years = act_versions(manifest())
+    return years, {act: load_law(act, sorted(set().union(*by_year.values()))) for act, by_year in years.items()}
+
+
 @lru_cache(None)
 def _shared(text):
     return normalized(text)
@@ -369,8 +375,7 @@ def collect(laws, years, quotes):
 
 
 def main():
-    years = act_versions(manifest())
-    laws = {act: load_law(act, sorted(set().union(*by_year.values()))) for act, by_year in years.items()}
+    years, laws = load_laws()
     findings, counts, unread = collect(laws, years, law_quotes()["quotes"])
     known, errors = registered(json.loads(REGISTER.read_text(encoding="utf-8")))
     errors += [f"Necitelny odkaz. {text}" for text in unread] + compare(findings, known)

@@ -26,7 +26,7 @@ python3 -I tests/test_cli.py
 | E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |
 | Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
 | Rozhraní | [Shoda českých a anglických názvů](test_aliases.py), [instalace, přenos modelu, soukromý plán a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
-| Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py), [odkazy mezi ustanoveními](test_check_references.py) a [vnější případy](test_external_cases.py) |
+| Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py), [odkazy mezi ustanoveními](test_check_references.py), [necitovaná ustanovení](test_check_provisions.py) a [vnější případy](test_external_cases.py) |
 | Příbuzné projekty | [Výběr, změny a kontrola zprávy](test_related_projects.py) nad místními repozitáři bez sítě |
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py), [přehled příkazů](command_reference.py) a [gramatika a katalog polí](test_grammar.py) |
 | Spouštění kontrol | [Úplnost seznamu a rozdělených sad, hlášení selhání](test_run_checks.py) |
@@ -46,6 +46,7 @@ a zprávy v Chromu mají vlastní příkazy, protože potřebují síť nebo dal
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).
   Testy načítají [doklady k DPH](e2e/zadani/0017.md) a [výpis brokera](e2e/zadani/0023.md) přímo z příloh zadání.
   Výpočet z výpisu porovnáváme s [přímo zadanými úhrny](fixtures/prenos.md).
+- [Umělé předpisy a citace](fixtures/laws.py) slouží testům kontrol, které procházejí znění zákonů.
 - [Otisky úředních souborů](fixtures/web.py) zahrnují i schémata XSD pro testy EPO.
 - [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
   [Příprava zkoušky](e2e_prepare.py) odděluje pracovní soubory profilů a návštěv.

@@ -254,7 +254,9 @@ Pro předpis zvolte zažitou zkratku nebo krátký název. Jmenný prostor kopí
    Postupujte podle [návodu k pravidlu](#jak-přidat-pravidlo).
 3. Přidejte importy nových modulů včetně vět do [CzLaw.lean](../model/CzLaw.lean) a seznam citací tématu
    do `CzLaw.allQuotes`. Lake pak téma sestaví a exportér předá všechny jeho citace ke kontrole.
-4. Spusťte `just check`.
+4. Paragrafy, které model necituje, posuďte v [evidenci ustanovení](overeni.md#necitovaná-ustanovení).
+   Předpis, ze kterého potřebujete jen několik ustanovení, zapište do oddílu `vybrane`.
+5. Spusťte `just check`.
 
 Samostatné téma s pravidly a citacemi ukazuje [zaokrouhlování](../model/CzLaw/DanovyRad/Rounding/).
 Na jiný předpis navazuje [zdravotní pojistné](../model/CzLaw/ZdravotniPojistne/Osvc/).
