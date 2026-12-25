@@ -113,7 +113,7 @@ def quotes : List Quote := [
     "v prvním kalendářním roce této činnosti měsíční zálohy na pojistné vypočtené z minimálního vyměřovacího základu"⟩,
   ⟨.rule, [``ratePct, ``premiumFor, ``flatPremium], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_2/odst_1",
     "Výše pojistného činí 13,5 % z vyměřovacího základu za rozhodné období."⟩,
-  ⟨.rule, [``premiumFor, ``flatPremium, ``flatAdvance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_2/odst_2",
+  ⟨.rule, [``premiumFor, ``flatPremium, ``flatAdvance, ``ordinaryAdvance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_2/odst_2",
     "Pojistné se zaokrouhluje na celé koruny směrem nahoru."⟩,
   ⟨.effectiveFrom "2021-01-01" .rule, [``baseSharePct, ``assessmentBase], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_3a/odst_1",
     "Vyměřovacím základem osoby samostatně výdělečně činné je 50 % daňového základu"⟩,

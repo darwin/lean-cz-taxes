@@ -3305,7 +3305,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual([c["zneni"] for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.agreementThreshold"]],
                          ["sb-2026-184_2026-10-13", "sb-2006-187_2026-11-01"])
         self.assertEqual([c["ustanoveni"] for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.AgreementMonth.withheld"]],
-                         ["§ 6 odst. 4", "§ 6 odst. 18", "§ 38h odst. 2"])
+                         ["§ 38h odst. 5", "§ 6 odst. 4", "§ 6 odst. 18", "§ 38h odst. 2"])
         self.assertNotIn("CzLaw.Zdp.Dpfo.agreementWithholdingRate", receipt["pravidla"])
         # § 38g: limity 50 000 a 20 000 Kc se od roku 2027 zdvojnasobuji.
         filing = lambda year, *variants: [v["radky"]["podat priznani § 38g"] for v in data(*variants, year=year)["varianty"]]

@@ -188,6 +188,8 @@ def quotes : List Quote := [
     "(3) Pro stanovení vyměřovacího základu zaměstnance, kterému byly zúčtovány příjmy po skončení zaměstnání, se použijí odstavce 1 a 2 obdobně."⟩,
   ⟨.rule, [``small], "sb-2006-187_2026-11-01", "norma/cast_2/hlava_2/par_6/odst_1/pism_b",
     "b) sjednaná částka započitatelného příjmu z tohoto zaměstnání za kalendářní měsíc činí aspoň částku rozhodnou pro účast na pojištění (dále jen „rozhodný příjem“)."⟩,
+  ⟨.rule, [``small, ``social], "sb-2006-187_2026-11-01", "norma/cast_2/hlava_2/par_6/odst_4",
+    "Ustanovení odstavců 1 až 3 se nevztahují na zaměstnance činné na základě dohody o provedení práce."⟩,
   ⟨.rule, [``small], "sb-2006-187_2026-11-01", "norma/cast_2/hlava_2/par_7/odst_1",
     "(1) Zaměstnáním malého rozsahu se rozumí zaměstnání, v němž není splněna podmínka uvedená v § 6 odst. 1 písm. b), neboť sjednaná částka započitatelného příjmu z tohoto zaměstnání je nižší než rozhodný příjem nebo započitatelný příjem nebyl sjednán vůbec."⟩,
   ⟨.effectiveUntil "2023-12-31" .rule, [``social], "sb-1992-589_2023-02-01", "norma/par_3/odst_3",

@@ -101,6 +101,8 @@ def quotes : List Quote := [2024, 2025, 2026, 2027].flatMap annualRates ++ [
     "zůstává pro tuto osobu samostatně výdělečně činnou měsíční vyměřovací základ stanovený podle věty první nebo druhé v platnosti v následujícím kalendářním roce až do kalendářního měsíce, v němž byl nebo měl být podán přehled"⟩,
   ⟨.effectiveUntil "2023-12-31" .rule, [``scheduledAdvance], "sb-1992-589_2023-02-01", "norma/par_14/odst_6",
     "Za kalendářní měsíc, který následuje po měsíci, v němž byl nebo měl být podán přehled"⟩,
+  ⟨.ruleFor 2023, [``scheduledAdvance, ``reportedMonthlyBase], "sb-2023-349_2024-01-01", "novela/cast_11/cl_18/bod_1",
+    "za období před 1. lednem 2024 se postupuje podle zákona č. 589/1992 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,
   ⟨.ruleFor 2023, [``assessmentBase, ``minimumBase], "sb-2023-349_2024-01-01", "novela/cast_11/cl_18/bod_2",
     "2. Vyměřovací základ osoby samostatně výdělečně činné pro pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti za období před rokem 2024 se stanoví podle zákona č. 589/1992 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,
   ⟨.ruleFor 2023, [``mainMinimumPct, ``monthlyMinimumBase, ``advanceMinimumBase, ``flatMonthlyBase], "sb-1992-589_2023-02-01", "norma/par_14/odst_5",

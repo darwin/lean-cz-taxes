@@ -239,7 +239,9 @@ def quotes : List Quote := [
     "které mu zaměstnavatel zúčtoval v souvislosti se zaměstnáním, které zakládá účast na nemocenském pojištění"⟩,
   ⟨.rule, [``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_1",
     "Maximální vyměřovací základ zaměstnance je tvořen součtem vyměřovacích základů zaměstnance zjištěných v kalendářním roce, za který se maximální vyměřovací základ zjišťuje."⟩,
-  ⟨.rule, [``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_2/pism_a",
+  ⟨.rule, [``month, ``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_4",
+    "Do vyměřovacího základu zaměstnavatele se nezahrnuje částka, která přesahuje maximální vyměřovací základ zaměstnance"⟩,
+  ⟨.rule, [``month, ``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_2/pism_a",
     "neplatí zaměstnanec v tomto kalendářním roce pojistné z částky, která přesahuje tento maximální vyměřovací základ"⟩] ++ discountQuotes ++ activityQuotes ++ remittanceQuotes
 
 end CzLaw.SocialniPojistne.Zamestnanec
