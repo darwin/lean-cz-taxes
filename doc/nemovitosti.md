@@ -77,6 +77,7 @@ varianta Dům se zahradou
   a `podil.jmenovatel`. Společné jmění manželů podíl nemá. Nejnižší daň za podíly je 90 Kč zvlášť za pozemky a zvlášť
   za stavby a jednotky, u každého finančního úřadu znovu. Neplatí, když jsou všechny podíly zcela osvobozené.
 - **Provozovna doma.** Do `podnikaniPlocha` napište podlahovou plochu nebytového prostoru, ve kterém podnikáte.
+  Zemědělskou prvovýrobu, lesní a vodní hospodářství vynechte (§ 11a odst. 1 a 2).
 
 Všechna pole vypíše `./berne katalog evidenceNemovitosti nemovitosti.stavby.dum`.
 
@@ -93,8 +94,8 @@ zákonné meze.
 
 Obec může vyhlásit zvláštní koeficient pro skupinu nemovitostí nebo pro vybrané z nich. Zapište ho přímo k nemovitosti,
 výpočet ho použije místo koeficientu území. Platí-li zároveň koeficient pro skupinu a pro katastrální území nebo
-městskou část, patří tam zpravidla vyšší z nich (§ 12 odst. 7 a 8). U zemědělské půdy a nevyužitelných ploch smí být
-nejvýš 1,5.
+městskou část, patří tam zpravidla vyšší z nich (§ 12 odst. 7 a 8). U zemědělské půdy, travních porostů
+a nevyužitelných ploch zapisujte jen koeficient vyhlášený pro celou jejich skupinu, nejvýš 1,5 (§ 12ab odst. 6).
 
 ## Osvobození
 
@@ -112,7 +113,7 @@ splňujete, ověřte v [zákoně](../sources/esbirka/sb-1992-338/2027-01-01.md#-
 - **Část nemovitosti.** U pozemku doplňte `osvobozeni.vymera`, u stavby `osvobozeni.podlahovaPlocha`
   a `osvobozeni.celkovaPodlahovaPlocha`. Bez nich je osvobozená celá nemovitost.
 - **Časové omezení.** V `osvobozeni.rokUdalosti` uveďte rok změny vytápění, kolaudace nebo rekultivace. Výpis ukáže
-  poslední rok a po něm už daň počítá.
+  poslední rok a po něm už daň počítá. Konec se do přiznání nepíše, pokud nemovitost nemá další osvobození.
 - **Přiznání.** Většinu nároků uplatníte v přiznání a nemovitost v něm zůstane i s nulovou daní. Osvobození podle
   vyhlášky platí samo a nemovitost do přiznání nepatří.
 

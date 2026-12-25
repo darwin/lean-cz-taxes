@@ -734,7 +734,7 @@ K běžným údajům nákupu přidejte tato pole. `dan` vynechte, dopočítá se
 
 | Pole | Hodnota |
 | --- | --- |
-| `dodavatel` | `registrovanyVEu`, pokud má DIČ jiného členského státu, jinak `ostatniNeusazeny`. Výchozí je `tuzemsky`. |
+| `dodavatel` | `registrovanyVEu`, pokud má DIČ jiného členského státu a není tam v režimu pro malé podniky, jinak `ostatniNeusazeny`. Výchozí je `tuzemsky`. |
 | `plneni` | `sluzbaPodleOdberatele` pro běžnou službu, jinak [výjimka z místa plnění](#místo-plnění) nebo `osvobozenaSluzba` |
 | `datum` | Den poskytnutí služby. U `sluzbaPodleOdberatele` den vystavení faktury nerozhoduje. |
 | `urcite` | Povinné při platbě před `datum`. Byla v den platby známa služba, sazba i místo plnění? |
@@ -895,7 +895,7 @@ U prodeje s `druh = zbozi` doplňte [`odberatel`](#služby-do-zahraničí) a `ka
 | --- | --- | --- | --- |
 | `jinyStatEU` | `registrovanyVEu` | `dic` a `prepravaDolozena = ano` | Bez české daně, řádek 20 a souhrnné hlášení s kódem 0 |
 | `jinyStatEU` | Spotřebitel nebo podnikatel z EU bez DIČ | `sazba` a údaje o státu zákazníka | Česká daň, nad limitem [daň státu zákazníka](#prodej-spotřebitelům-do-eu) |
-| `tretiZeme` | Kdokoli | `vyvezeno`, den výstupu z EU | Bez české daně, řádek 22 v období výstupu |
+| `tretiZeme` | Kdokoli, při vlastní dopravě jen kupující bez sídla, pobytu a provozovny v Česku | `vyvezeno`, den výstupu z EU | Bez české daně, řádek 22 v období výstupu |
 | `tuzemsko` | Kdokoli | `sazba` jako v tuzemsku | Česká daň, zboží jste předali v Česku |
 
 - Bez doložené přepravy nebo bez dne výstupu z EU zůstává česká daň. Pro oba případy tedy potřebujete i sazbu.

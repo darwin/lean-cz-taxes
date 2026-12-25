@@ -69,7 +69,8 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 - U [pojistného OSVČ](vstup/pojistne.md#březen-až-srpen-2020) rozlišujeme snížení ročního důchodového pojistného
   podle [zákona č. 136/2020 Sb.](../sources/esbirka/sb-2020-136/2020-03-27.md) a zápočet zdravotních záloh
   podle [§ 28c](../sources/esbirka/sb-1992-592/2020-06-01.md). Zkrácený vstup předpokládá minimální zálohu
-  právě v měsících s minimem. Pro jinou výši záloh zadejte rozpis.
+  právě v měsících s minimem. Pro jinou výši záloh zadejte rozpis. Zálohu zaplacenou za březen 2020 zákon přesouvá na
+  září (§ 28c odst. 7), v ročním úhrnu `zaplaceno` se tím nic nemění.
 - Uvádíme zákonné lhůty pro přiznání a přehledy. Pro zdravotní pojišťovnu platí
   [zvláštní lhůta podle § 28d](../sources/esbirka/sb-1992-592/2021-04-10.md) do 2. srpna 2021.
   [Prominutí sankcí při pozdějším podání](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/danova-priznani-rozcestnik-terminu)
@@ -379,6 +380,11 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
   Osvobození spropitného ve stravovacích službách od roku 2027 (písm. g) model nepočítá.
   Dodatečná odměna v témže roce se pro test účasti z dohody nebo malého rozsahu přiřadí měsíci skončení. Výplata zůstane
   v měsíci zúčtování.
+- Mzdu vyplacenou najednou za více měsíců téhož roku daníme v měsíci zúčtování. Výhodnější rozdělení zálohy do
+  jednotlivých měsíců (§ 38h odst. 8) nepočítáme. Mzdu za minulý rok vyplacenou do konce ledna zahrňte do minulého roku
+  sami (§ 5 odst. 4).
+- Snížený zdravotní základ zaměstnance s invalidním důchodem u zaměstnavatele, který zaměstnává víc než 50 % osob se
+  zdravotním postižením (§ 3 odst. 7 zákona č. 592/1992 Sb.), nepočítáme.
 - Zdravotní minimum vychází ze sjednocení pojištěných dnů po odečtení výjimek. Zohlední i
   celé měsíce státu v rozpisu záloh OSVČ. Překážku zaměstnavatele zadávejte, pokud vysvětluje
   celý nedoplatek. Při více příčinách ho nedělíme. OBZP vyžaduje samostatný vstup, dny
@@ -444,6 +450,8 @@ Vstupy · [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-os
 - Model počítá pojistné OSVČ za zvolený kalendářní rok (§ 2, § 3a a § 4 odst. 2 zákona č. 592/1992 Sb.). Daňovým
   základem je dílčí základ § 7 z modelu DPFO, tedy jen tuzemské příjmy. Pojistné OSVČ, jejíž daň je rovna paušální dani,
   popisuje oddíl [Paušální režim](#paušální-režim). Kdo je OSVČ podle § 5 písm. b) zákona č. 48/1997 Sb., posoudí uživatel.
+- Zálohu počítáme v měsících s minimem aspoň z letošního minimálního základu (`health-advance.minimum`). Zákon mluví jen
+  o průměru z loňského základu (§ 8 odst. 2).
 - Počet měsíců s minimem určí model z rozpisu `zdravotniZalohy` nebo ze zadaného počtu `zdravotniMinimumMesicu`. Podle
   tohoto počtu krátí roční minimum (§ 3a odst. 4). Zda některá skutečnost podle § 3a odst. 3 a 4 nastala a trvala celý
   kalendářní měsíc, neposuzuje. Přímo zadaný počet ani neporovnává s ostatními údaji varianty. V rozpisu záloh odvodí
@@ -674,6 +682,8 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   let od konce původního období dodavatele. Od roku 2025 počítáme sedm let od konce roku. Neřešíme stavení lhůty ani
   zvláštní režim leasingu. Oprava chybné daně předpokládá, že ji správce daně odběrateli nevrátil jako bezdůvodně
   zaplacenou (§ 43 odst. 7).
+- Zvláštní den uskutečnění u energií, vody, telekomunikací a služeb k nájmu (§ 21 odst. 4 písm. b) a c)) neodvozujeme.
+  Do `datum` zadejte den, který pro ně stanoví zákon.
 - Plnění s českou daní delší než dvanáct měsíců se považuje za uskutečněné i ke konci kalendářních let (§ 21 odst. 8).
   Výpočet ho sám nerozdělí, rozepište ho na samostatné doklady. Roční části umí jen u [služeb přes hranice](#služby-přes-hranice).
 - Ručení za daň, kterou dodavatel nezaplatil (§ 109), nesledujeme. Rizikem je nespolehlivý plátce nebo platba na
@@ -843,7 +853,8 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
   identifikovanou osobu výslovně popisuje jen u zboží. Opravu odmítneme, když část daně vznikla identifikované osobě
   a část už plátci s odpočtem.
 - Na řádek 26 dáváme všechny ostatní služby plátce s místem mimo tuzemsko. Od roku 2025 váže § 24a odst. 1 písm. a) tuto
-  povinnost na související nákupy s nárokem na odpočet. Výše daně se tím nemění.
+  povinnost na související nákupy s nárokem na odpočet. Výše daně se tím nemění. U osvobozených služeb na řádku 50 váže
+  povinnost na související nákupy písm. f), ani ty neposuzujeme.
 - Počet plnění v souhrnném hlášení je počet záloh, vyúčtování a oprav v období. Následné
   souhrnné hlášení po opravě chyby model nesestavuje.
 - V daňové evidenci započteme neodečtenou daň v haléřích do výdajů dnem prvního vypořádání přiznání. Zaplacená částka
@@ -861,6 +872,10 @@ Vstupy · [Zboží přes hranice](dph.md#zboží-přes-hranice) · Roky 2020 až
 - Do limitu 326 000 Kč počítáme všechno zboží z EU, které je v evidenci. Zboží se spotřební daní limit nemá a stejně tak
   některé osoby s pouze osvobozenými plněními a vyšším obratem (§ 2a odst. 2 a 5). Evidence je nepozná, takové
   pořízení zdaňte přes `porizeniZboziOd`.
+- Zboží od dodavatele, který je ve svém státě v režimu pro malé podniky, se jako pořízení z EU nedaní (§ 16 odst. 2).
+  Dodavatele zadejte jako `ostatniNeusazeny`.
+- Odváží-li zboží do třetí země kupující sám, je vývoz osvobozený, jen když nemá v Česku sídlo, pobyt ani provozovnu
+  (§ 66 odst. 2 písm. b)). To přebíráme ze vstupu.
 - Vývoz v osobním zavazadle cestujícího s vrácením daně (§ 66 a § 84) nepočítáme.
 - U dovozu přebíráme celní hodnotu i clo z rozhodnutí. Osvobození pořízení z EU (§ 65) a dovozu (§ 71 až 71g), zvláštní
   režim pro zásilky nízké hodnoty ani opravu celní hodnoty nepočítáme. Den propuštění bereme i jako den zaplacení cla a
@@ -909,6 +924,9 @@ Vstupy · [Přenesení daňové povinnosti](dph.md#přenesení-daňové-povinnos
 - Za jedno plnění vybraného zboží považujeme položky na jednom daňovém dokladu. Nařízení mluví o celkové částce
   veškerého dodávaného vybraného zboží. Je-li totéž dodání na více dokladech, přičtěte základ ostatních do
   `zdanenyZaklad`, i když do přenesení patří také.
+- Limit musí základ překročit, přesně 100 000 Kč tedy zůstává v běžném režimu. Použijí-li strany přenesení i tak,
+  protože ho důvodně považovaly za správné, zadejte `dohodaPreneseni = ano`.
+- Do konce roku 2024 rozhodovala i včasná žádost o registraci. Kdo ji podal pozdě, toho zadejte jako neplátce.
 - Zda strany v den zálohy čekaly přenesení, říká vstup. Bez údaje bereme výsledný režim.
 - Zvýšení ceny, kterým vybrané zboží hranici přesáhne, patří do přenesení celé. Vycházíme z
   [informace GFŘ k letům 2015 a 2016](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=11), zákon ani nařízení to výslovně neuvádí.
@@ -1070,6 +1088,10 @@ rozdíly (§ 23i) a příjmy ovládané zahraniční společnosti (§ 38fa). Př
 režim a stejný způsob podání, pokud není zadaný jiný. Prodloužení lhůty pro přiznání na žádost (§ 36 daňového řádu)
 nepočítáme. Zálohy vycházejí z řádného přiznání, jejich změnu po dodatečném přiznání (§ 38a odst. 1) nepočítáme.
 Nepočítáme ani podíl na základu nebo ztrátě v. o. s. a k. s. (§ 34 odst. 1).
+
+Pojistné za zaměstnance uznáme jen při zaplacení do konce měsíce po skončení období (§ 24 odst. 2 písm. f)). Den
+neposouváme, i když připadne na víkend, zákon to výslovně neřeší. Delší dobu až do termínu přiznání podávaného v průběhu
+období nepočítáme.
 
 U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. I v něm ztrátu
 odečteme, ale do pěti období ho nepočítáme. Zákon (§ 34 odst. 1) mluví jen o zdaňovacích obdobích, obojí dovozuje
