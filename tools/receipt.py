@@ -141,7 +141,9 @@ NOTE_GROUPS = {"ordinary.solidarity": "solidarity", "salary.annual-premium": "an
                "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax",
                "salary.cost": "company"}
 
+@lru_cache(maxsize=1)
 def model_notes():
+    """Vyklady ze zdrojovych textu modelu. Volajici je nesmi menit, do vystupu patri kopie."""
     notes = {}
     paths = [MODEL / "Main.lean"]
     for folder in ("CzLaw", "CzTax", "CzViews"):
@@ -174,13 +176,26 @@ def model_notes():
     return notes
 
 
-@lru_cache(maxsize=64)
-def nodes(source):
+PATH = '{"path": "'
+
+
+@lru_cache(maxsize=None)
+def records(source):
+    """Radky jednoho zneni podle ustanoveni. Pro jeden rok jich projdeme statisice, dekodujeme jen pouzite."""
     act, version = source.split("_")
     with (ROOT / "sources/esbirka" / act / (version + ".jsonl")).open(encoding="utf-8") as file:
-        # Prilozene JSONL cteme jednim pruchodem dekoderu. Normalizujeme jen pouzite uzly.
-        rows = json.loads("[" + ",".join(file) + "]")
-    return {provision(n["path"]): (n["path"], n["text"]) for n in rows}
+        return {provision(line[len(PATH):line.index('"', len(PATH))] if line.startswith(PATH) else json.loads(line)["path"]): line
+                for line in file}
+
+
+@lru_cache(maxsize=None)
+def node(source, key):
+    """Cesta a normalizovany text ustanoveni, nebo None."""
+    line = records(source).get(key)
+    if line is None:
+        return None
+    row = json.loads(line)
+    return row["path"], normalized(row["text"])
 
 
 def witnesses(quotes, batch, year):
@@ -206,16 +221,17 @@ def witnesses(quotes, batch, year):
             pass
         elif source in annual and act.replace("-", "/") in active:
             key = provision(path)
-            ref_text = normalized(nodes(source)[key][1])
+            _, ref_text = node(source, key)
             versions = active[act.replace("-", "/")]
             # Vlastni zneni ma prednost, jinak posledni prokazatelne shodny uzel v danem roce.
             dates = sorted(versions, key=lambda date: (source == act + "_" + date, date), reverse=True)
             for date in dates:
                 candidate = act + "_" + date
-                node = nodes(candidate).get(key)
-                if ((not q["since"] or date >= q["since"]) and (not q.get("until") or date <= q["until"])
-                        and node and normalized(node[1]) == ref_text):
-                    source, path = candidate, node[0]
+                if (q["since"] and date < q["since"]) or (q.get("until") and date > q["until"]):
+                    continue
+                found = node(candidate, key)
+                if found and found[1] == ref_text:
+                    source, path = candidate, found[0]
                     break
             else:
                 continue
@@ -231,6 +247,18 @@ def witnesses(quotes, batch, year):
                          "eli": sources[source] + "/" + path, "text": q["text"]}
 
 
+RESOLVED = {}
+
+
+def citations(quotes, year):
+    """Citace ucinne v danem roce. Vypocty jednoho behu sdileji model, a tim i uryvky, proto je dohledame jen jednou.
+    Volajici je nesmi menit, do vystupu patri kopie."""
+    known = RESOLVED.get(year)
+    if known is None or known[0] != quotes:
+        known = RESOLVED[year] = (quotes, tuple(witnesses(quotes, manifest(), year)))
+    return known[1]
+
+
 # Vyhlasene parametry roku, ktere predpoklad nahrazuje.
 ASSUMED = {DPFO + name for name in ("Period.minimumWage", "WageYear.assessmentBase", "WageYear.conversionCoefficient",
                                     "AgreementYear.threshold")}
@@ -244,7 +272,7 @@ def annual_rules(data, quotes):
     notes = model_notes()
     by_name = defaultdict(list)
     replaced = set()
-    for ids, citation in witnesses(quotes, manifest(), year):
+    for ids, citation in citations(quotes, year):
         if estimate and ASSUMED & set(ids):
             replaced.update(ids)
             continue
@@ -321,8 +349,8 @@ def annual_rules(data, quotes):
         assumptions.update(selected)
     if estimate:
         data = dict(data, odhad=dict(estimate, nahrazeneDeklarace=sorted(replaced - by_name.keys())))
-    return dict(data, schema=1, pravidla={key: by_name[key] for key in sorted(used)},
-                vyklady={key: notes[key] for key in sorted(assumptions)})
+    return dict(data, schema=1, pravidla={key: [dict(c) for c in by_name[key]] for key in sorted(used)},
+                vyklady={key: dict(notes[key]) for key in sorted(assumptions)})
 
 
 def receipt(data, evidence):

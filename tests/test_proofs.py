@@ -9,7 +9,7 @@ import unittest
 
 from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, ScenarioCase
-from model_cli import MODEL_BIN, MODEL, run_model
+from model_cli import MODEL_BIN, MODEL, build_receipt, run_model, with_quotes
 import proofs
 import snapshots
 
@@ -119,6 +119,24 @@ class ProofTests(ScenarioCase):
         for key in ("vety", "vetyKPravidlum", "rozsahDukazu"):
             del old["vysledek"]["doklady"][0][key]
         self.assertTrue(snapshots.compare(old, new)["vety"])
+
+    def test_receipts_are_independent(self):
+        """Citace a vyklady se v jednom behu ctou jednou. Zmena dokladu nesmi pronikout do dalsiho, zmenene uryvky se
+        musi dohledat znovu."""
+        computed, evidence = with_quotes(dict(rok=2026, varianty=[dict(zamestnani=600000)]))
+        first = build_receipt(computed, evidence)
+        expected = deepcopy(first)
+        for citation in (c for group in first["pravidla"].values() for c in group):
+            citation.clear()
+        for note in first["vyklady"].values():
+            note.clear()
+        self.assertEqual(build_receipt(computed, evidence), expected)
+        changed = deepcopy(evidence)
+        for quote in changed["quotes"]:
+            quote["text"] += " (změna)"
+        rules = build_receipt(computed, changed)["pravidla"]
+        self.assertEqual(rules.keys(), expected["pravidla"].keys())
+        self.assertTrue(all(c["text"].endswith(" (změna)") for group in rules.values() for c in group))
 
 
 if __name__ == "__main__":

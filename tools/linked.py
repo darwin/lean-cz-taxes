@@ -324,7 +324,7 @@ def special_work(wages):
 
 def attach_receipts(result, evidence):
     import proofs
-    from receipt import annual_rules, model_notes, witnesses, manifest
+    from receipt import annual_rules, citations, model_notes
     quotes = evidence["quotes"]
     options = {k: result[k] for k in ("rok", "odhad") if k in result}
     docs = annual_rules(dict(options, varianty=[dict(row) for row in result["doklady"]]), quotes)
@@ -386,15 +386,15 @@ def attach_receipts(result, evidence):
                 rules.update(("dividendWithholding", "dividendRate"))
     requested.update("CzLaw.Zdp.Dppo." + rule for rule in rules)
     if requested:
-        for names, cite in witnesses(quotes, manifest(), result.get("odhad", {}).get("pravidlaRoku", result["rok"])):
+        for names, cite in citations(quotes, result.get("odhad", {}).get("pravidlaRoku", result["rok"])):
             for name in requested.intersection(names):
                 group = result["pravidla"].setdefault(name, [])
                 if cite not in group:
-                    group.append(cite)
+                    group.append(dict(cite))
         if requested - result["pravidla"].keys():
             raise ValueError(f"Chybí časově příslušné citace pro {sorted(requested - result['pravidla'].keys())}.")
         result["pravidla"] = dict(sorted(result["pravidla"].items()))
-        result["vyklady"].update({key: model_notes()[key] for key in sorted(notes)})
+        result["vyklady"].update({key: dict(model_notes()[key]) for key in sorted(notes)})
     proofs.attach(result, evidence["vety"])
 
 
