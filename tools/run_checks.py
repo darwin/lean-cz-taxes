@@ -24,7 +24,8 @@ DOCUMENTATION = ("test_docs", "test_grammar", "test_links")
 SUITES = ("test_cli", "test_views", "test_e2e", "test_vat", "test_scenarios", "test_broker", "test_linked", "test_names", "test_terminal",
           "test_presentation", "test_planning", "test_epo", "test_external_cases", "test_aliases", "test_proofs", "test_check_quotes",
           "test_property", "test_environment", "test_accident_insurance", "test_hazardous_work", "test_remittances", "test_settlement",
-          "test_premium_discounts", "test_business", "test_check_references", "test_esel_extract", "test_run_checks")
+          "test_premium_discounts", "test_business", "test_check_references", "test_esel_extract", "test_run_checks",
+          "test_related_projects")
 # Prohlizec spousti samostatny recept, protoze potrebuje dalsi zavislosti.
 SEPARATE = {"test_report": "just check-report"}
 # Pocet casti nejdelsich sad. Ostatni bezi vcelku.

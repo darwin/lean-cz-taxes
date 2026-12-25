@@ -1,0 +1,885 @@
+{
+  "mapa": {
+    "repo": "lszoszk/lean-law-map",
+    "revize": "5fa1648c1954013ed9ae8382cb6d32594ad971b8",
+    "posouzeno": "2026-12-25"
+  },
+  "projekty": {
+    "argentina-tax": {
+      "repo": "augusto-rehfeldt/ar-law-proofs",
+      "rozhodnuti": "sledovat",
+      "duvod": "Argentinské daně. Zajímá nás odvození úředních tabulek z pravidla o valorizaci.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "ref-resolve"
+      ],
+      "revize": "e300eb0c4be05620f8fac23f3974120aa8692855",
+      "posouzeno": "2026-12-25"
+    },
+    "australia-liubosdzl33": {
+      "repo": "liubosdzl33/lean4-au-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Pravdivostní tabulky vybraných ustanovení, daň nepočítá.",
+      "techniky": [
+        "llm-extraction",
+        "proved-vs-read",
+        "source-fidelity"
+      ]
+    },
+    "bangladesh-statemachinebd": {
+      "repo": "Faustus-Faber/StateMachineBD",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "multilingual",
+        "source-fidelity",
+        "versions"
+      ]
+    },
+    "belgium-guustgoossens": {
+      "repo": "guustgoossens/belgian-law-formal",
+      "rozhodnuti": "sledovat",
+      "duvod": "Belgické daně a podvojné účetnictví. Zajímají nás skoky na zákonných hranicích.",
+      "techniky": [
+        "calc-properties",
+        "llm-extraction",
+        "multilingual",
+        "proved-vs-read",
+        "ref-resolve"
+      ],
+      "revize": "b3760de997494b3ac2eed41b6358e64b9b008e86",
+      "posouzeno": "2026-12-25"
+    },
+    "brazil-cendar-lab-cf88": {
+      "repo": "Cendar-Lab/constituicao-1988-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "deontic-types",
+        "procedure",
+        "source-fidelity",
+        "versions"
+      ]
+    },
+    "brazil-direito-em-lean": {
+      "repo": "gdavidss/direito-em-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "ref-resolve"
+      ]
+    },
+    "brazil-lean-br-law-leolca": {
+      "repo": "leolca/lean-br-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "numbering",
+        "procedure"
+      ]
+    },
+    "brazil-licitei-leis": {
+      "repo": "Licitei/leis",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "proved-vs-read",
+        "source-fidelity",
+        "versions"
+      ]
+    },
+    "brazil-tax-reform-kalbornoz": {
+      "repo": "kalbornoz-vibe/br-tax-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Brazilská reforma spotřebních daní. Zajímají nás odpočty a zaokrouhlení DPH pro všechny částky.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "llm-extraction"
+      ],
+      "revize": "8f06b2a9aeccb47f2c89b6e8fd08ff4b670d0bd1",
+      "posouzeno": "2026-12-25"
+    },
+    "cameroon-payroll": {
+      "repo": "slj1618/lean_law",
+      "rozhodnuti": "sledovat",
+      "duvod": "Kamerunské mzdy. Zajímá nás důkaz odchylky úřední tabulky od zákona pro každou mzdu.",
+      "techniky": [
+        "calc-properties",
+        "multilingual",
+        "source-fidelity"
+      ],
+      "revize": "ab073f04e674b64143c0bfdb4e4e19de1a5a3bcf",
+      "posouzeno": "2026-12-25"
+    },
+    "canada-evengrey-tax": {
+      "repo": "evengrey/canadian-tax-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Kanadská daň z příjmů. Zajímají nás řádky přiznání T1 a zkoušky odolnosti proti chybám.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "in-force",
+        "ref-resolve"
+      ],
+      "revize": "73228c952d322f3442df084aacd4e41f8906f0fa",
+      "posouzeno": "2026-12-25"
+    },
+    "catala": {
+      "repo": "CatalaLang/catala",
+      "rozhodnuti": "mimo",
+      "duvod": "Programovací jazyk pro právo, ne výpočet konkrétní daně.",
+      "techniky": []
+    },
+    "chile-transmigrado": {
+      "repo": "Transmigrado/leyes-chile-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "defeasibility",
+        "in-force",
+        "open-texture"
+      ]
+    },
+    "china-law-lean-atlas": {
+      "repo": "ai-yang/china-law-lean-atlas",
+      "rozhodnuti": "mimo",
+      "duvod": "Slučitelnost podmínek článků, daň nepočítá.",
+      "techniky": [
+        "conflicts",
+        "source-fidelity"
+      ]
+    },
+    "china-lean-cn-law": {
+      "repo": "lean-cn-law/lean-cn-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "numbering",
+        "open-texture",
+        "ref-resolve",
+        "source-fidelity"
+      ]
+    },
+    "china-mammut-law": {
+      "repo": "mammut001/lean-law-cn",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "in-force",
+        "numbering",
+        "ref-resolve",
+        "source-fidelity",
+        "versions"
+      ]
+    },
+    "china-tax": {
+      "repo": "hrf666666/china-tax-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Čínské daně jako parametrizované modely. Zajímá nás registr daní a stavový popis správy daně.",
+      "techniky": [
+        "procedure"
+      ],
+      "revize": "13aba8995e93d1754c6eb0e5986193abe21e2fbe",
+      "posouzeno": "2026-12-25"
+    },
+    "croatia-bylaws": {
+      "repo": "DorianSternVukotic/hr-tax-formal",
+      "rozhodnuti": "mimo",
+      "duvod": "Hlavní částí je srovnání podzákonných předpisů se zákony, výpočet daně v repozitáři není.",
+      "techniky": [
+        "calc-properties",
+        "llm-extraction",
+        "source-fidelity"
+      ]
+    },
+    "croatia-nn-ingest-nibzard": {
+      "repo": "nibzard/nn-ingest",
+      "rozhodnuti": "sledovat",
+      "duvod": "Chorvatská daň z vozidel v Leanu, Catale a L4. Zajímá nás přesné vymezení vstupů, kde se výklady liší.",
+      "techniky": [
+        "calc-properties",
+        "open-texture",
+        "source-fidelity",
+        "versions"
+      ],
+      "revize": "03aa33864bf44c760ed0edd43f58cb654523bf27",
+      "posouzeno": "2026-12-25"
+    },
+    "deontic-deodeflog-emberian": {
+      "repo": "emberian/deodeflog",
+      "rozhodnuti": "mimo",
+      "duvod": "Logika povinností, daň je jen ukázkový příklad.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "defeasibility",
+        "deontic-types"
+      ]
+    },
+    "egypt-essamgouda97": {
+      "repo": "essamgouda97/lean-egyptian-law",
+      "rozhodnuti": "sledovat",
+      "duvod": "Egyptská daň, mzda a pojistné. Zajímá nás druhé čtení pravidel jiným modelem bez znalosti prvního.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "llm-extraction",
+        "source-fidelity"
+      ],
+      "revize": "56e7c4b957b8af41d8dcef3d5ff8a42399b2dc48",
+      "posouzeno": "2026-12-25"
+    },
+    "el-salvador-tax-jnmarti": {
+      "repo": "jnmarti/lean-tax-sv",
+      "rozhodnuti": "sledovat",
+      "duvod": "Daňové zákony Salvadoru. Zajímá nás výběr tabulky podle data a neurčené výsledky.",
+      "techniky": [
+        "conflicts",
+        "ref-resolve",
+        "source-fidelity",
+        "three-valued",
+        "versions"
+      ],
+      "revize": "4833db3114e5f78d3db56b508e830f87f5a91437",
+      "posouzeno": "2026-12-25"
+    },
+    "finland-alakuijala": {
+      "repo": "jyrkialakuijala/finnish-law-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "procedure",
+        "source-fidelity"
+      ]
+    },
+    "france-cotisations": {
+      "repo": "s5gw2wc849-lang/cotisations-sociales-et-patronales",
+      "rozhodnuti": "sledovat",
+      "duvod": "Francouzské odvody z mezd. Zajímají nás zákony zachování mezi mzdou, odvody a jejich příjemci.",
+      "techniky": [
+        "calc-properties",
+        "differential"
+      ],
+      "revize": "8bdf027b6105ff4d433e1a66c759b71e3bf4ad97",
+      "posouzeno": "2026-12-25"
+    },
+    "france-impots": {
+      "repo": "benfavre/impots-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Francouzské daně. Zajímají nás náhodné srovnávací testy kalkulaček a věty o mezních sazbách.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "in-force",
+        "ref-resolve"
+      ],
+      "revize": "e3d9a054309dbe26e45e4223112d73fe6ba81854",
+      "posouzeno": "2026-12-25"
+    },
+    "france-legi-milei-v3": {
+      "repo": "anonyme2704/legi-milei-V3",
+      "rozhodnuti": "mimo",
+      "duvod": "Třídění předpisů jazykovým modelem, daň nepočítá.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "llm-extraction"
+      ]
+    },
+    "germany-leanrecht-graeber": {
+      "repo": "FelixGraeber/leanrecht",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "ref-resolve",
+        "source-fidelity",
+        "three-valued",
+        "versions"
+      ]
+    },
+    "germany-normvm": {
+      "repo": "KhalilouKarl/normvm",
+      "rozhodnuti": "sledovat",
+      "duvod": "Německé daňové a dávkové výpočty. Zajímají nás dvojice výpočtu v Rustu a důkazu v Leanu.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "open-texture",
+        "ref-resolve"
+      ],
+      "revize": "43a1f6b7655cc3651fc286d0f8e1d06c64afef33",
+      "posouzeno": "2026-12-25"
+    },
+    "germany-sy-d-arithmetic": {
+      "repo": "Sy-D/lean-german-law",
+      "rozhodnuti": "sledovat",
+      "duvod": "Německé daňové a poplatkové vzorce. Zajímá nás shoda vzorce s úřední tabulkou pro každý cent.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "in-force",
+        "versions"
+      ],
+      "revize": "6c7212ce2852ee532f9b8ea44a1acbccd8e6ab03",
+      "posouzeno": "2026-12-25"
+    },
+    "india-dhaal": {
+      "repo": "sayyadirfanali/dhaal",
+      "rozhodnuti": "sledovat",
+      "duvod": "Indická sleva na dani. Zajímá nás obecný důkaz, kdy zmírnění skoku skutečně odstraní pokles čistého příjmu.",
+      "techniky": [
+        "calc-properties"
+      ],
+      "revize": "ba613691a9bbe69db8dd8df93514dfceb76b01f9",
+      "posouzeno": "2026-12-25"
+    },
+    "india-evidence-explorer": {
+      "repo": "prajwalsouza/indian-laws-in-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Srovnání zápisů téhož předpisu, daně jsou okrajové.",
+      "techniky": [
+        "procedure",
+        "source-fidelity",
+        "three-valued"
+      ]
+    },
+    "india-leangst": {
+      "repo": "allthingssecurity/leangst",
+      "rozhodnuti": "sledovat",
+      "duvod": "Indická DPH. Zajímá nás přehrání datovaných novel a zkoušky navržených změn.",
+      "techniky": [
+        "calc-properties",
+        "in-force",
+        "ref-resolve",
+        "source-fidelity",
+        "versions"
+      ],
+      "revize": "1f82f4111e21d29cc3d9bb3112674da15e952c5a",
+      "posouzeno": "2026-12-25"
+    },
+    "india-leanita": {
+      "repo": "allthingssecurity/leanita",
+      "rozhodnuti": "sledovat",
+      "duvod": "Srovnání indického zákona z roku 2025 s předchozím. Zajímají nás citace ověřené přímo v Leanu a odmítnutá chybná tvrzení.",
+      "techniky": [
+        "calc-properties",
+        "open-texture",
+        "source-fidelity"
+      ],
+      "revize": "7d7b713370cf1d0370bbb8944fdd90be24fa3830",
+      "posouzeno": "2026-12-25"
+    },
+    "india-taxlean-akhil": {
+      "repo": "akhil-619/taxlean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Indická daň z příjmů. Zajímají nás body zvratu mezi dvěma režimy a monotonie pro všechny příjmy.",
+      "techniky": [
+        "calc-properties",
+        "open-texture",
+        "ref-resolve"
+      ],
+      "revize": "9dceeeac84a749614a62a04132cf0c33152d5782",
+      "posouzeno": "2026-12-25"
+    },
+    "indonesia": {
+      "repo": "thoriqakbar0/hukum-id-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Indonéská daň z příjmů a DPH. Zajímá nás výběr znění podle data a výslovně neznámý výsledek.",
+      "techniky": [
+        "calc-properties",
+        "procedure",
+        "source-fidelity",
+        "three-valued",
+        "versions"
+      ],
+      "revize": "0c26e0601189889c8214d7c52ae755205d2bf8c5",
+      "posouzeno": "2026-12-25"
+    },
+    "ireland-kirwan": {
+      "repo": "miopiodio/irish-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "conflicts",
+        "llm-extraction",
+        "proved-vs-read",
+        "ref-resolve"
+      ]
+    },
+    "ireland-seanc818": {
+      "repo": "SeanC818/lean-irish-law",
+      "rozhodnuti": "sledovat",
+      "duvod": "Irská daň, USC a PRSI. Zajímají nás úplné seznamy příjmů, u nichž zvýšení mzdy sníží čistý příjem.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "in-force",
+        "multilingual",
+        "ref-resolve"
+      ],
+      "revize": "69b86a2d40cbb993ec78dd704110204f81b6b618",
+      "posouzeno": "2026-12-25"
+    },
+    "israel-matanpaul": {
+      "repo": "matanpaul/lean-israel-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "differential",
+        "in-force",
+        "numbering",
+        "ref-resolve"
+      ]
+    },
+    "israel-pension-assafch": {
+      "repo": "assafch/lean-israel-pension",
+      "rozhodnuti": "sledovat",
+      "duvod": "Izraelské zdanění důchodů. Zajímá nás hledání nejlepší kombinace kroků a přepínače výkladu.",
+      "techniky": [
+        "calc-properties",
+        "open-texture",
+        "ref-resolve"
+      ],
+      "revize": "2a3a3d32c9c69cbeb41f62abaaad83bbf5abf667",
+      "posouzeno": "2026-12-25"
+    },
+    "japan-conao3-lean-ritsuryo": {
+      "repo": "conao3/lean-ritsuryo",
+      "rozhodnuti": "sledovat",
+      "duvod": "Japonské daně, lhůty a svátky s příkazovou řádkou. Zajímá nás dvojice specifikace podle zákona a rychlý výpočet s důkazem shody.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "procedure",
+        "source-fidelity"
+      ],
+      "revize": "aae70afdb144a1eb4e50950b5e2809d4c8d2e8f6",
+      "posouzeno": "2026-12-25"
+    },
+    "japan-lawascode-muratataturo": {
+      "repo": "muratataturo/japan-law-as-code",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "open-texture",
+        "three-valued"
+      ]
+    },
+    "japan-tax": {
+      "repo": "Unjuno/japan-tax-law-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Japonské daňové předpisy. Zajímá nás čtyřhodnotový výsledek a soupis nepokrytých ustanovení.",
+      "techniky": [
+        "differential",
+        "three-valued"
+      ],
+      "revize": "e13a89c3b9a076ac0582cfb770f38ab001f565b8",
+      "posouzeno": "2026-12-25"
+    },
+    "korea-formalizelaw-kr": {
+      "repo": "hermesheekon-ctrl/FormalizeLaw-KR",
+      "rozhodnuti": "sledovat",
+      "duvod": "Korejské daňové vzorce. Zajímá nás srovnání Pythonu s Leanem a evidence končících ustanovení.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "in-force",
+        "proved-vs-read",
+        "ref-resolve"
+      ],
+      "revize": "b1fb1391553d2f0fc7bf2ee37d26bcb3b23a04d9",
+      "posouzeno": "2026-12-25"
+    },
+    "korea-kds5601": {
+      "repo": "KDS5601/Korean_Law_Lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "conflicts",
+        "defeasibility",
+        "deontic-types",
+        "source-fidelity"
+      ]
+    },
+    "korea-ntfa-krlaw-verify": {
+      "repo": "hediwg13/krlaw-verify",
+      "rozhodnuti": "mimo",
+      "duvod": "Repozitář dnes formalizuje ústavní a jinou judikaturu, daňový výpočet v něm už není.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "differential",
+        "source-fidelity"
+      ]
+    },
+    "latam-santiberis": {
+      "repo": "santiberis/lean-latam-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "ref-resolve",
+        "versions"
+      ]
+    },
+    "lawdiff-hhr2449": {
+      "repo": "hhr2449/LawDiff",
+      "rozhodnuti": "sledovat",
+      "duvod": "Srovnání dvou verzí spočitatelných pravidel. Zajímá nás důkaz, že výpis změn pokrývá všechny dotčené vstupy.",
+      "techniky": [
+        "calc-properties",
+        "defeasibility",
+        "versions"
+      ],
+      "revize": "3cbf5af80f3e3ff55642ab511a5b22e5061baba8",
+      "posouzeno": "2026-12-25"
+    },
+    "lexifina-tax-models": {
+      "repo": "lexifina/lean-tax-models",
+      "rozhodnuti": "sledovat",
+      "duvod": "Daně 202 zemí včetně Česka se společným jádrem. Zajímá nás skládání zemí a let a hledání chyb v úředních kalkulačkách.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "ref-resolve"
+      ],
+      "revize": "4771f36b001581fd91cce1a6bb836fdf4b467364",
+      "posouzeno": "2026-12-25"
+    },
+    "mexico-fiscalisto": {
+      "repo": "fiscalisto/leyes-mexico-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Mexické daně a mzdy. Zajímají nás věty o hluchých místech tarifu a zaokrouhlení dokladů.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "source-fidelity"
+      ],
+      "revize": "c0597198b0386df78742c21c8b3d20c8400e84d5",
+      "posouzeno": "2026-12-25"
+    },
+    "mexico-rmf-sat-santiberis": {
+      "repo": "santiberis/lean-rmf-sat-mx",
+      "rozhodnuti": "sledovat",
+      "duvod": "Mexické prováděcí předpisy. Zajímá nás důkaz, že prováděcí pravidlo zatěžuje víc než zákon.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "procedure"
+      ],
+      "revize": "b1520316c809c9228cda943af748c85561de5267",
+      "posouzeno": "2026-12-25"
+    },
+    "netherlands-nl-tax-evgastap": {
+      "repo": "Evgastap/nl-tax-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Nizozemská daň z příjmů a příspěvky. Zajímají nás věty o mezní sazbě a kontrola označených výkladových voleb.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "open-texture",
+        "source-fidelity"
+      ],
+      "revize": "b922206e4595490bd486c2556312b0fe7dab7e1e",
+      "posouzeno": "2026-12-25"
+    },
+    "peru-lexverify-pinedo": {
+      "repo": "AlejandroPinedo/lexverify-pe",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "differential",
+        "procedure",
+        "versions"
+      ]
+    },
+    "philippines-nirc-certificate-aaronher": {
+      "repo": "aaronher1030-glitch/Lean-Formalization-Tax-code-of-the-Philippines",
+      "rozhodnuti": "sledovat",
+      "duvod": "Filipínská daň z příjmů. Zajímá nás dokázaná kontrola rozpisu cizího výpočtu po řádcích.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "proved-vs-read"
+      ],
+      "revize": "6956c3c8f067eb7776320db7e5603f06728edaeb",
+      "posouzeno": "2026-12-25"
+    },
+    "philippines-ph-compliance-raphaelmans": {
+      "repo": "raphaelmans/ph-compliance-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Povinnosti digitálních firem, daň nepočítá.",
+      "techniky": [
+        "source-fidelity",
+        "three-valued"
+      ]
+    },
+    "poland-polishlawlean": {
+      "repo": "marekkowalczyk/polish-law-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Občanské řízení, daně jsou jen v plánu.",
+      "techniky": [
+        "defeasibility",
+        "open-texture",
+        "procedure"
+      ]
+    },
+    "portugal-pt-lean-todobom": {
+      "repo": "luistodobom/pt_lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "procedure",
+        "proved-vs-read",
+        "ref-resolve"
+      ]
+    },
+    "romania-coerent-coerent-ro": {
+      "repo": "coerent-ro/coerent-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Rumunský daňový zákoník. Zajímají nás dvě nezávislé specifikace s důkazem shody, certifikát výpočtu a otisky citovaných odstavců.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "ref-resolve",
+        "source-fidelity",
+        "versions"
+      ],
+      "revize": "109780b4fcfa83e2ca64f7c50ce06aef116f4d16",
+      "posouzeno": "2026-12-25"
+    },
+    "russia-rflaw": {
+      "repo": "MicaelZaretsky/rflaw",
+      "rozhodnuti": "sledovat",
+      "duvod": "Ruské daně a dávky. Zajímají nás skoky na hranicích DPH a typy pro časovou působnost.",
+      "techniky": [
+        "calc-properties",
+        "conflicts",
+        "differential",
+        "versions"
+      ],
+      "revize": "43b866644068d5210755b7eda743faaab71d82d3",
+      "posouzeno": "2026-12-25"
+    },
+    "singapore-pinchen": {
+      "repo": "pinchen147/singapore-law-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "conflicts",
+        "proved-vs-read",
+        "ref-resolve",
+        "source-fidelity"
+      ]
+    },
+    "slovenia-kokelj": {
+      "repo": "zkokelj/lean-slovenian-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "in-force",
+        "proved-vs-read",
+        "ref-resolve",
+        "source-fidelity"
+      ]
+    },
+    "spain-leyprobada": {
+      "repo": "mejiasd3v/spanish-law-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Španělská kalkulačka IRPF. Zajímají nás věty o tarifu a kontrola pozměňovacích pokynů.",
+      "techniky": [
+        "calc-properties",
+        "deontic-types",
+        "in-force",
+        "numbering",
+        "proved-vs-read",
+        "ref-resolve"
+      ],
+      "revize": "76461f89d6e0d42f7a2602cfa0757401b0256877",
+      "posouzeno": "2026-12-25"
+    },
+    "switzerland-swiss-law-audit-mancap": {
+      "repo": "mancap314/swiss-law-audit",
+      "rozhodnuti": "sledovat",
+      "duvod": "Švýcarská přímá daň. Zajímá nás srovnání s úřední kalkulačkou ESTV.",
+      "techniky": [
+        "calc-properties",
+        "defeasibility",
+        "deontic-types",
+        "differential",
+        "in-force",
+        "multilingual",
+        "numbering",
+        "proved-vs-read",
+        "ref-resolve",
+        "three-valued"
+      ],
+      "revize": "21e28bd831f49250e9b995f4af116445b2d59c3c",
+      "posouzeno": "2026-12-25"
+    },
+    "turkey-lean-turkish-law": {
+      "repo": "mfurkanakinci/lean-turkish-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "in-force",
+        "open-texture",
+        "procedure",
+        "proved-vs-read",
+        "ref-resolve",
+        "versions"
+      ]
+    },
+    "turkey-pcworm": {
+      "repo": "pCwOrM/lean-tr-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Široký výběr předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "deontic-types",
+        "differential",
+        "open-texture",
+        "source-fidelity",
+        "three-valued",
+        "versions"
+      ]
+    },
+    "uk-calcutatator": {
+      "repo": "Calcutatator/uk-law-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "in-force",
+        "ref-resolve",
+        "source-fidelity",
+        "three-valued"
+      ]
+    },
+    "uk-tax-household": {
+      "repo": "devitltduk/uk-tax-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Britské daně a dávky domácnosti. Zajímají nás věty pro libovolné sazby a srovnání s PolicyEngine.",
+      "techniky": [
+        "calc-properties",
+        "differential"
+      ],
+      "revize": "e44981ef1f03e63095376158e8e6b7a6da1e56e3",
+      "posouzeno": "2026-12-25"
+    },
+    "uk-tax-rules-checker": {
+      "repo": "williamsinitiativesltd/uk-tax-rules-checker",
+      "rozhodnuti": "sledovat",
+      "duvod": "Tři britská pravidla jako data. Zajímají nás testovací sady pro cizí daňové programy.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "versions"
+      ],
+      "revize": "62cb8eca7235d891bb7678fbdac3c636ceefe413",
+      "posouzeno": "2026-12-25"
+    },
+    "ukraine-vladknysh": {
+      "repo": "vladknysh/ua-law",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "in-force",
+        "proved-vs-read",
+        "ref-resolve",
+        "source-fidelity"
+      ]
+    },
+    "us-ca-tax-trinkle": {
+      "repo": "Trinkle23897/lean-us-ca-tax",
+      "rozhodnuti": "sledovat",
+      "duvod": "Federální a kalifornská daň. Zajímají nás doklady výpočtu ověřené Leanem a dohledání neshod s jinými programy.",
+      "techniky": [
+        "differential",
+        "proved-vs-read",
+        "versions"
+      ],
+      "revize": "2deaa69c15e443dd40f293a7344936e882698dd0",
+      "posouzeno": "2026-12-25"
+    },
+    "us-irc-platonicsocrates": {
+      "repo": "platonicsocrates/lean-us-tax-code",
+      "rozhodnuti": "mimo",
+      "duvod": "Převažuje kontrola odkazů a textu předpisů, daně jsou jen malou částí.",
+      "techniky": [
+        "calc-properties",
+        "numbering",
+        "proved-vs-read",
+        "ref-resolve",
+        "source-fidelity"
+      ]
+    },
+    "us-retirement-cliffs": {
+      "repo": "peyton-thalman/retirement-tax-proofs",
+      "rozhodnuti": "sledovat",
+      "duvod": "Federální daň důchodců v USA. Zajímají nás skoky dokázané pro celé oblasti vstupů a dopad návrhů změn.",
+      "techniky": [
+        "calc-properties",
+        "differential"
+      ],
+      "revize": "246e0f3f88ad73d1dac69327e175108ad3364429",
+      "posouzeno": "2026-12-25"
+    },
+    "us-tax-351": {
+      "repo": "nlaanait/us-tax-lean",
+      "rozhodnuti": "mimo",
+      "duvod": "Licence od 23. 12. 2026 vylučuje Claude, se kterým projekty procházíme.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "source-fidelity"
+      ]
+    },
+    "us-tax-craneq": {
+      "repo": "craneq-io/engine",
+      "rozhodnuti": "sledovat",
+      "duvod": "Vybraná ustanovení federální daně USA. Zajímá nás oddělený manifest zdrojů a zacházení s chybějícími podklady.",
+      "techniky": [
+        "source-fidelity",
+        "three-valued"
+      ],
+      "revize": "303e053e7b2fee62483b9217237be221ee427a32",
+      "posouzeno": "2026-12-25"
+    },
+    "ustax-2024": {
+      "repo": "arniber21/ustax",
+      "rozhodnuti": "sledovat",
+      "duvod": "Americké přiznání 1040. Zajímá nás spojení Cataly s Leanem a oddělení dokázaného od testovaného.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "proved-vs-read"
+      ],
+      "revize": "5cf276d182fbbc1c73a2d2dc5ef3151a7288894c",
+      "posouzeno": "2026-12-25"
+    }
+  }
+}

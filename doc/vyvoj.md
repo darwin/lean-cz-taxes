@@ -125,6 +125,8 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 - `just check-report` ověří [ovládání a tisk HTML zpráv v Chromu](overeni.md#kontrola-html-zprávy).
   Příkaz `just update-previews` po stejné kontrole obnoví náhledy zprávy a terminálu.
 - `just fetch` a `just sources` stáhnou exporty e-Sbírky a obnoví [přiložená znění](../sources/README.md).
+- `just related` projde [změny v příbuzných projektech](sledovani/README.md) a nechá agenta napsat zprávu o technikách,
+  které se nám hodí.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů, sestavení výstupu a jeho velikost v bajtech.

@@ -7,7 +7,8 @@ nebo počítají české daně a pojistné. U každého si můžete prohlédnout
 
 Zajímá vás právo v Leanu i v dalších zemích? Začněte na **[Lean Law Map](https://lszoszk.github.io/lean-law-map/)**.
 Projekty můžete vybírat podle země i podle toho, zda kontrolují strukturu předpisů, počítají podle nich
-nebo modelují právní argumentaci.
+nebo modelují právní argumentaci. Projekty, které počítají daně, [průběžně sledujeme](sledovani/README.md)
+a vedeme si [přehled technik](sledovani/techniky.md), které jsme v nich našli.
 
 ## Co změnila novela?
 

@@ -61,7 +61,7 @@
 - [Vývoj a zdroje předpisů](vyvoj.md) · [Model v Leanu](../model/README.md) · [CzLaw](../model/CzLaw/README.md) · [CzViews](../model/CzViews/README.md) ·
   [CzFixes](../model/CzFixes/README.md) · [CzTax](../model/CzTax/README.md)
 - [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
-- [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md)
+- [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md) a [jejich sledování](sledovani/README.md)
 - [Rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) vysvětlují, proč
   [oddělujeme korekce podle formulářů](rozhodnuti/0011-2026-12-12-korekce-formularu.md), jak
   [uchováváme výsledek](rozhodnuti/0014-2026-12-12-snimky-vypoctu.md) a jak

@@ -73,6 +73,14 @@ bench: build
 check *args: rumdl build
     python3 -BEs tools/run_checks.py vse "$@"
 
+# obnovi pribuzne projekty, necha agenta napsat zpravu o zmenach a posune posouzene revize
+related *args:
+    python3 -BEs tools/related_projects.py run "$@"
+
+# pripravi jen podklady o zmenach v pribuznych projektech, bez volani agenta
+related-sync:
+    python3 -BEs tools/related_projects.py sync
+
 # stahne a overi vsechny exporty vydani v manifestu
 fetch:
     python3 -BEs tools/source_manifest.py fetch --bulk "{{bulk}}"

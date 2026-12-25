@@ -50,6 +50,8 @@ Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardn
 3. [external_cases.py](external_cases.py) porovná model se [záznamy](../doc/overeni.md).
    K dalším srovnáním slouží [české kalkulačky a OpenFisca](compare_calculators.py),
    [Lexifina](compare_lexifina.py) a [OECD Taxing Wages](compare_oecd.py).
+4. [related_projects.py](related_projects.py) sleduje [příbuzné projekty](../doc/sledovani/README.md), připraví podklady
+   o jejich změnách a zkontroluje zprávu.
 
 ## Jak změnu ověřit
 
