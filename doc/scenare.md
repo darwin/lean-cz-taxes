@@ -158,8 +158,8 @@ proto ho překladač odmítne. Desetinnou částku s třemi místy doplňte nulo
 
 Jednotku `Kč` pište jen u částek v korunách. U dokladu, platby nebo zůstatku v jiné měně (`mena`) ji překladač odmítne.
 
-Datum bez uvozovek musí existovat v kalendáři. Do JSON se převede na `RRRR-MM-DD`. Překladač uchová
-desetinné hodnoty přesně. Zda konkrétní pole přijímá haléře, zkontroluje model.
+Datum bez uvozovek musí existovat v kalendáři. Do JSON se převede na `RRRR-MM-DD`. Rok před 1900 model odmítne jako
+překlep. Překladač uchová desetinné hodnoty přesně. Zda konkrétní pole přijímá haléře, zkontroluje model.
 
 Bez uvozovek lze napsat `vydaje = pausal`, `puvod = Objednávka A` i `firma atelier Ateliér`.
 Text hodnoty začněte písmenem. Uvnitř slov můžete použít i číslice, tečku, podtržítko a spojovník.

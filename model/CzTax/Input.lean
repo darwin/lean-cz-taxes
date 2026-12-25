@@ -154,10 +154,11 @@ def checkConversion (path : String) (value : Rat) (confirmed : Int) : Except Str
 private def unexpected (o : InputObj) (key expected : String) : String :=
   s!"{o.path}.{key}" ++ (if (o.fields.get? key).isNone then ": chybí " else " musí být ") ++ expected
 
+/-- Drivejsi rok je preklep. Datum 0207-01-02 by jinak dolozilo dobu drzby a prijem by zustal osvobozeny. -/
 def requiredDate (a : InputObj) (key : String) : Except String Std.Time.PlainDate := do
   let .str text := a.field key .null | throw (unexpected a key "datum RRRR-MM-DD")
-  let d ← Std.Time.PlainDate.fromLeanDateString text |>.mapError fun _ => s!"{a.path}.{key}: neplatné datum"
-  if toString d != text then throw s!"{a.path}.{key} musí být datum RRRR-MM-DD"
+  let d ← Std.Time.PlainDate.fromLeanDateString text |>.mapError fun _ => s!"{a.path}.{key}: neplatné datum, očekávám RRRR-MM-DD"
+  if d.year.toInt < 1900 then throw s!"{a.path}.{key}: očekávám rok od 1900"
   return d
 
 /-- § 4 odst. 1 pism. a) a b): datovane prodeje nemovitych veci z `ostatni.nemovitosti`. -/

@@ -118,6 +118,7 @@ class RejectionTests(unittest.TestCase):
             "nabyti: chybí datum RRRR-MM-DD": annual(estate(nabyti=...)),
             "nabyti musí být datum RRRR-MM-DD": annual(estate(nabyti=2020)),
             "nabyti: neplatné datum": annual(*(estate(nabyti=x) for x in ("2020-02-30", "2020-1-1", "20200-01-01"))),
+            "nabyti: očekávám rok od 1900": annual(*(estate(nabyti=x) for x in ("1899-12-31", "0202-01-01", "-2020-01-01"))),
             "nemovitosti musí být seznam": annual(other(nemovitosti={})),
             "neplatné období prodeje": annual(estate(prodej="2027-01-01"), estate(prodej="2025-12-31"), estate(nabyti="2026-02-02")),
             "nabyvaciCena je povinné": annual(estate(nabyvaciCena=...), interests(nabyvaciCena=...)),

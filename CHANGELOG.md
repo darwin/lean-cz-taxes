@@ -13,6 +13,11 @@
 - U variant s dětmi přibyla hranice `minimalniBonus`. Rezervy i průběh příjmu ukážou, kdy bonus klesne pod 100 Kč
   a zanikne. [Všechny poklesy čistého příjmu s jedním dítětem](doc/vysledky.md#věty-o-změně-příjmu)
 
+### Kontrola dat
+
+- Program odmítne datum před rokem 1900. Překlep v roce nabytí, například 0207 místo 2007, dřív prošel a příjem
+  z prodeje vyšel jako osvobozený.
+
 ## 24. prosince 2026
 
 ### Daň z nemovitých věcí
