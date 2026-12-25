@@ -351,6 +351,16 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual((secondary["pred"], secondary["po"], secondary["rozdil"]["duchodove"]), (217520, 217521, 18877))
         bonus = reserves(example, 9)["prijemProBonus"]
         self.assertEqual((bonus["mez"], bonus["rezerva"], bonus["rozdil"]["odvody"]), (134400, -1, -37524))
+        # Bonus pod 100 Kc zanikne. Stejny skok dokazuje one_kid_drops, bez srazene zalohy pribude jeste dan nad 200 Kc.
+        self.input.write_text(json.dumps({"korekce": "zadne", "varianty": [
+            {"zamestnani": 300000, "osobni": {"deti": [False]}, "tok": {"prijato": 300000, "zaplaceno": 0}}]}))
+        bonus = reserves(self.input, 1)["minimalniBonus"]
+        self.assertEqual((bonus["druh"], bonus["hodnota"], bonus["mez"], bonus["splneno"]), ("mez", 14160, 15104, True))
+        self.assertEqual((bonus["pred"], bonus["po"], bonus["rozdil"]["tokPoOdvodech"]), (306299, 306300, -113))
+        drops = json.loads(self.tool("income_profile.py", self.input, "--pole", "zamestnani", "--od", "300000", "--do", "310000",
+                                     "--krok", "5000"))["varianty"][0]["poklesyToku"]
+        self.assertEqual([(d["po"], d["tokPoOdvodech"], [h["id"] for h in d["hranice"]]) for d in drops], [
+            (306300, -113, ["minimalniBonus"]), (308300, -200, ["nepredepsanaDan"])])
         self.input.write_text(json.dumps({"varianty": [
             {"osvc": {"zivnost": 1500000}, "pausalniRezim": {"pasmo": 2, "oznamenePasmo": 1},
              "tok": {"prijato": 1500000, "zaplaceno": 0}},

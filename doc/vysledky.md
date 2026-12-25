@@ -69,6 +69,26 @@ Modul [`model/CzLaw/Zdp/Dpfo/Theorems.lean`](../model/CzLaw/Zdp/Dpfo/Theorems.le
 - U zaměstnance bez dětí se sraženou zálohou připadne uvnitř jedné stovky celý přírůstek mzdy do modelovaného toku po
   dani. Přechodem přes stovku může tok klesnout nejvýše o 22 Kč. Této meze dosáhne zvýšení mzdy z 2 000 099 na 2 000 100
   Kč.
+- S dětmi přibývá zánik bonusu pod 100 Kč. Ani tak vyšší mzda v roce 2026 nesníží tok zaměstnance se sraženou zálohou
+  o víc než 121 Kč. Dokud mzda nepřesáhne hranici vyšší sazby, je to nejvýše 113 Kč (`parent_more_pays`). Platí to
+  pro jakékoli děti a slevy podle § 35ba. Obě meze opravdu nastanou.
+
+U zaměstnance s jedním dítětem, základní slevou a sraženou zálohou známe pro rok 2026
+[všechny poklesy](../model/CzLaw/Zdp/Dpfo/Cliffs.lean) až po hranici vyšší sazby (`one_kid_drops`). Tok může klesnout
+jen korunou, která doplní celou stovku.
+
+| Roční mzda po zvýšení o korunu | Pokles toku |
+| --- | ---: |
+| Do 205 600 Kč | žádný |
+| Každá stovka od 205 700 do 306 200 Kč | 14 Kč |
+| 306 300 Kč, bonus klesne pod 100 Kč a zanikne | 113 Kč |
+| Každá stovka od 306 400 do 306 900 Kč | žádný |
+| 307 000 Kč | 5 Kč |
+| Každá další stovka do hranice vyšší sazby | 14 Kč |
+
+Bez sražené zálohy přibude skok v místě, kde daň přesáhne [200 Kč podle § 38b](nastroje.md#rezervy-do-zákonných-hranic).
+Vlastní variantu projde [průběh přes rozsah příjmu](nastroje.md#průběh-odvodů-přes-rozsah-příjmu), nejbližší zánik bonusu
+ukážou [rezervy](nastroje.md#rezervy-do-zákonných-hranic).
 
 ## Zápočet zahraniční daně a volba základu
 

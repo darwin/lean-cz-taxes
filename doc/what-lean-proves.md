@@ -22,7 +22,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 471 | Public theorems, 281 with parameters and 190 about concrete cases |
+| Theorems | 476 | Public theorems, 285 with parameters and 191 about concrete cases |
 | Rules | 802 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2962 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 597 | Synthetic inputs with a published result, including explained differences |
@@ -43,6 +43,10 @@ Theorems cover selected properties, not the whole calculation. These examples sh
 - **Cliffs.** In [`securities_break_even`](../model/CzLaw/Zdp/Dpfo/Cliffs.lean), an employee who earns CZK 600,000 in 2026 sells shares bought for CZK
   50,000. Selling them for any amount from CZK 100,001 to CZK 108,819 leaves less money after income tax than selling
   them for CZK 100,000.
+- **Complete lists.** For an employee with one child, the basic credit and tax withheld from wages in 2026,
+  [`one_kid_drops`](../model/CzLaw/Zdp/Dpfo/Cliffs.lean) gives the change in money after income tax for every extra
+  crown up to the higher rate. The largest loss is CZK 113, at CZK 306,300, where the child bonus falls below CZK 100
+  and disappears.
 - **Bounds.** Total depreciation of an asset that is not improved never exceeds its purchase price ([`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean)).
   The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
 - **Deadlines.** For every day from 2020 to 2028, moving a deadline off a weekend or public holiday ends on a working
@@ -52,7 +56,8 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   `opposite_signs` gives the difference.
 
 This one says that an employee without children who earns more in 2026 never ends up more than CZK 22 worse off
-after income tax. Insurance contributions are not part of the statement.
+after income tax. Insurance contributions are not part of the statement. With any number of children the bound is CZK
+121 ([`parent_more_pays`](../model/CzLaw/Zdp/Dpfo/Theorems.lean)).
 
 <!-- overit -->
 ```lean

@@ -143,6 +143,34 @@ theorem bonus_min_cliff :
     (compute p2026 (oneKid 306300)).annualBonus = 0 ∧
     cash p2026 (oneKid 306300) ⟨306300, 0⟩ + 14 = cash p2026 (oneKid 306200) ⟨306200, 0⟩ := by decide +kernel
 
+/-- Obe meze z `parent_more_pays` nastanou: 121 Kc u deseti deti ve vyssi sazbe, 113 Kc u jednoho ditete. -/
+theorem parent_loss_reached :
+    employeeCash 1878299 { children := kids (List.replicate 10 false) } - 121 =
+      employeeCash 1878300 { children := kids (List.replicate 10 false) } ∧
+    employeeCash 306299 { children := kids [false] } - 113 = employeeCash 306300 { children := kids [false] } := by
+  decide +kernel
+
+/-- **Uplny seznam poklesu pro zamestnance s jednim ditetem** az po hranici vyssi sazby. O kolik klesne cisty prijem,
+kdyz mzda dosahne `e` Kc misto `e - 1` Kc (zaporne cislo je zvyseni). Klesnout muze jen s celou stovkou od 205 700 Kc:
+o 113 Kc na 306 300 Kc, o 5 Kc na 307 000 Kc a jinak o 14 Kc. Mezi obema castkami uz bonus zanikl a dan jeste nevznikla,
+tam mzda pridava celou korunu. -/
+theorem one_kid_drops {e : Int} (h0 : 0 < e) (low : e ≤ rateThreshold p2026) :
+    employeeCash (e - 1) { children := kids [false] } - employeeCash e { children := kids [false] } =
+      if e % 100 = 0 ∧ 205700 ≤ e then
+        if e = 306300 then 113 else if 306300 < e ∧ e < 307000 then -1 else if e = 307000 then 5 else 14
+      else if e = bonusIncomeThreshold p2026 then -15205 else -1 := by
+  rw [parent_cash (by omega : 0 ≤ e - 1), parent_cash (by omega : 0 ≤ e),
+    show credits35ba { children := kids [false] } = 30840 by decide +kernel,
+    show childBenefit { children := kids [false] } = 15204 by decide +kernel]
+  have n : roundDown100 e = 100 * (e / 100) := by simp only [roundDown100]; omega
+  have n' : roundDown100 (e - 1) = 100 * ((e - 1) / 100) := by simp only [roundDown100]; omega
+  rw [rateThreshold2026] at low
+  simp only [employeeNet, bonusMin, bonusIncomeThreshold2026, n, n']
+  rw [tax16_exact_hundreds p2026 (e / 100) (by rw [rateThreshold2026]; omega),
+    tax16_exact_hundreds p2026 ((e - 1) / 100) (by rw [rateThreshold2026]; omega)]
+  simp only [pos]
+  omega
+
 /-! ## Zaokrouhleni zakladu na stovky (§ 16 odst. 2) -/
 
 /-- **Koruna, ktera prekroci stovku:** 300 099 Kc → zaklad 300 000 Kc, 300 100 Kc →

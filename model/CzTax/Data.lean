@@ -212,6 +212,10 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
       let income := { t with employment := v.annualEmployment p }
       result := result ++ [⟨"prijemProBonus", ``bonusIncomeThreshold, "§ 35c odst. 4", "prah",
         bonusIncome income, bonusIncomeThreshold p, wage ++ business⟩]
+      -- Bonus aspon 100 Kc zbyde, dokud dan po slevach nepresahne zvyhodneni snizene o tuto castku.
+      if tax.childBenefit ≥ bonusMin then
+        result := result ++ [⟨"minimalniBonus", ``bonusMin, "§ 35c odst. 3", "mez",
+          tax.taxAfterCredits, tax.childBenefit - bonusMin, wage ++ business ++ present "najem" ["prijmy"]⟩]
   let other := (v.input.getObjVal? "ostatni").toOption.getD .null
   let has (key : String) := (other.getObjVal? key).isOk
   let transfers (s : Transfers) := s.annualTotal.getD s.proceeds

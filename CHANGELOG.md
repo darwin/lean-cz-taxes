@@ -8,6 +8,11 @@
   režim a roční pojistné OSVČ. S `--vystup` uloží soubor, který lze ověřit znovu.
   [Co důkaz potvrzuje](doc/vystup.md#důkaz-výpočtu)
 
+### Hranice daňového bonusu
+
+- U variant s dětmi přibyla hranice `minimalniBonus`. Rezervy i průběh příjmu ukážou, kdy bonus klesne pod 100 Kč
+  a zanikne. [Všechny poklesy čistého příjmu s jedním dítětem](doc/vysledky.md#věty-o-změně-příjmu)
+
 ## 24. prosince 2026
 
 ### Daň z nemovitých věcí

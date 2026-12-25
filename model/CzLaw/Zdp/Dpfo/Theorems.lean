@@ -99,18 +99,34 @@ theorem employee_reducedBase (e : Int) (x : Personal) :
   simp only [reducedBase, employee_after_loss, employee_taxBase, employee_deductions]
   rw [show (pos e : Rat) - 0 = (pos e : Rat) by grind, Rat.floor_intCast]
 
-/-- Rocni dan po slevach u zamestnance bez deti (zjednodusena forma pro dalsi vety). -/
-theorem employee_net (e : Int) (x : Personal) (hx : x.children = []) :
-    (compute p2026 (employee e x)).annualNet =
-      pos (tax16 p2026 (roundDown100 (pos e)) - credits35ba x) := by
-  have hb : childBenefit (employee e x).personal = 0 := by
-    simp [employee, childBenefit, hx, childrenBenefit]
+/-- Rocni dan po bonusu ze mzdy `e` pri slevach `credits` a danovem zvyhodneni `benefit`. -/
+def employeeNet (e credits benefit : Int) : Int :=
+  let after := pos (tax16 p2026 (roundDown100 e) - credits)
+  let raw := benefit - min benefit after
+  after - min benefit after - (if bonusIncomeThreshold p2026 ≤ e ∧ bonusMin ≤ raw then raw else 0)
+
+/-- Rocni vypocet zamestnance zavisi jen na mzde, slevach § 35ba a zvyhodneni na deti (zjednodusena forma pro dalsi vety). -/
+theorem employee_annualNet (e : Int) (x : Personal) :
+    (compute p2026 (employee e x)).annualNet = employeeNet (pos e) (credits35ba x) (childBenefit x) := by
+  have income : bonusIncome (employee e x) = (pos e : Rat) := by
+    simp only [bonusIncome, employee, empty_business_income]; grind
+  have threshold : ((bonusIncomeThreshold p2026 : Int) : Rat) ≤ (pos e : Rat) ↔ bonusIncomeThreshold p2026 ≤ pos e :=
+    Rat.intCast_le_intCast
   simp only [compute, show p2026.superGross = false by rfl, cappedBonus, incomeTax,
-    show solidarity p2026 (employee e x) = 0 by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero, hb, employee_reducedBase]
+    show solidarity p2026 (employee e x) = 0 by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero,
+    employee_reducedBase, income, threshold, employeeNet]
   have hp : (employee e x).personal = x := rfl
   rw [hp]
   simp only [show (employee e x).withheld = true from rfl, assessedTax, ite_true]
-  split <;> simp only [pos, bonusMin] at * <;> omega
+  rfl
+
+/-- Rocni dan po slevach u zamestnance bez deti. -/
+theorem employee_net (e : Int) (x : Personal) (hx : x.children = []) :
+    (compute p2026 (employee e x)).annualNet =
+      pos (tax16 p2026 (roundDown100 (pos e)) - credits35ba x) := by
+  rw [employee_annualNet, show childBenefit x = 0 by simp [childBenefit, hx, childrenBenefit]]
+  simp only [employeeNet, bonusMin, pos]
+  omega
 
 /-- Penize zamestnance bez deti: hruby prijem minus saldo. -/
 theorem employee_cash (e : Int) (x : Personal) (hx : x.children = []) :
@@ -168,6 +184,48 @@ theorem employee_more_pays_hundreds (x : Personal) (hx : x.children = []) {n n' 
   generalize tax16 p2026 (100 * n') = a' at *
   simp only [pos]
   omega
+
+/-! ## Zamestnanec s detmi -/
+
+/-- Penize zamestnance s libovolnymi slevami a detmi: hruby prijem minus dan po bonusu. -/
+theorem parent_cash {e : Int} (h : 0 ≤ e) (x : Personal) :
+    employeeCash e x = e - employeeNet e (credits35ba x) (childBenefit x) := by
+  have he : pos e = e := by simp only [pos]; omega
+  simp only [employeeCash, cash, CashFlow.afterTax, employee_annualNet, he, Int.sub_zero]
+
+/-- **Vydelat vic se az na 121 Kc vyplati kazdemu zamestnanci.** Plati pro jakekoli slevy § 35ba a jakekoli deti.
+Krome zaokrouhleni zakladu tu ztratu zpusobi zanik bonusu pod 100 Kc (§ 35c odst. 3). Dokud prijem nepresahne hranici
+vyssi sazby, je ztrata nejvys 113 Kc. Obe meze nastanou, viz `parent_loss_reached`. -/
+theorem parent_more_pays (x : Personal) {e e' : Int} (h0 : 0 ≤ e) (h : e ≤ e') :
+    employeeCash e x - 121 ≤ employeeCash e' x ∧
+    (e' ≤ rateThreshold p2026 → employeeCash e x - 113 ≤ employeeCash e' x) := by
+  rcases (show e = e' ∨ e < e' by omega) with rfl | hlt
+  · omega
+  rw [parent_cash h0, parent_cash (by omega : 0 ≤ e')]
+  have m := tax16_marginal p2026 (roundDown100_mono h)
+  have mono := tax16_mono p2026 (roundDown100_mono h)
+  have low := fun hr : roundDown100 e ≤ rateThreshold p2026 => tax16_below p2026 hr
+  have low' := fun hr : roundDown100 e' ≤ rateThreshold p2026 => tax16_below p2026 hr
+  have r1 := roundDown100_gt e
+  have r2 := roundDown100_le e'
+  have r3 := roundDown100_mono h
+  have hb := childBenefit_nonneg x
+  have n : roundDown100 e = 100 * (e / 100) := by simp only [roundDown100]; omega
+  have n' : roundDown100 e' = 100 * (e' / 100) := by simp only [roundDown100]; omega
+  simp only [employeeNet, bonusMin, bonusIncomeThreshold2026, rateThreshold2026] at *
+  generalize childBenefit x = b at *
+  generalize credits35ba x = c at *
+  generalize tax16 p2026 (roundDown100 e) = a at *
+  generalize tax16 p2026 (roundDown100 e') = a' at *
+  generalize roundDown100 e = d at *
+  generalize roundDown100 e' = d' at *
+  simp only [pos]
+  constructor
+  · omega
+  · intro basic
+    have := low (by omega)
+    have := low' (by omega)
+    omega
 
 /-- Zamestnanec bez deti a dalsich slev neplati dan do rocniho prijmu 205 699 Kc
 (15 % z 205 600 Kc je presne zakladni sleva 30 840 Kc). -/
