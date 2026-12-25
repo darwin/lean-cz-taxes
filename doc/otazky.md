@@ -535,8 +535,9 @@ Finanční správy přitom vede odvod těchto záloh jako samostatnou událost v
    zálohy v hlášení jedním úhrnem za všechny poplatníky.
 2. Nebo jen běžné zálohy, protože se samostatná záloha odvádí zvlášť? Bonus by se pak déle převáděl do dalších měsíců.
 
-Model používá první čtení. Rozdíl vznikne jen v měsíci, kdy běžné zálohy na bonusy nestačí a firma zároveň sráží
-zálohu z malých příjmů. Roční daň zaměstnanců ani náklad firmy se nemění. Zbývá doložit postup pokynem Finanční správy.
+Model používá první čtení. Rozdíl vznikne v měsíci, kdy běžné zálohy na bonusy nestačí a firma zároveň sráží
+zálohu z malých příjmů. Podle druhého čtení se převede větší část bonusu, takže se odvod liší i v některém z dalších
+měsíců. Roční daň zaměstnanců ani náklad firmy se nemění. Zbývá doložit postup pokynem Finanční správy.
 
 ## 22. Splatnost úrazového pojištění o víkendu
 
@@ -561,8 +562,10 @@ rizikové práce. Zákon neříká, jak postupovat, má-li u téhož zaměstnava
 2. Nebo se každý vztah posuzuje samostatně? Zákon č. 589/1992 Sb., ze kterého pojem základu pochází, přitom u vyšší
    sazby dělí základ „v témže zaměstnání“ (§ 5a odst. 2).
 
-Model používá první čtení. Rozdíl nastane, když jsou tři směny splněné až v součtu nebo když rizikovou práci zahrnuje
-jen jeden ze vztahů. [Metodika MPSV](https://mpsv.gov.cz/povinne-sporeni-pro-vybrane-rizikove-profese) tento případ neřeší (ověřeno 24. 12. 2026). Zbývá doložit postup úřadu.
+Model používá první čtení. Rozdíl nastane, když jsou tři směny splněné až v součtu nebo když je samostatně splní jen
+jeden ze vztahů. Splní-li je oba, liší se příspěvek nejvýš o korunu kvůli zaokrouhlení.
+[Metodika MPSV](https://mpsv.gov.cz/povinne-sporeni-pro-vybrane-rizikove-profese) tento případ neřeší (ověřeno
+24. 12. 2026). Zbývá doložit postup úřadu.
 
 ## 24. Lhůta pro zaplacení u nákupů před rokem 2027 (§ 74b)
 

@@ -364,6 +364,7 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
   U rekreace a zájezdů sledujeme v letech 2024 až 2026 polovinu průměrné mzdy, v ostatních letech samostatných
   20 000 Kč. Podporujeme jen uvedené druhy benefitů. Zlomek z limitu ponecháme v rozpisu a pro celočíselnou mzdu
   zaokrouhlíme měsíční základ nahoru. Ocenění je současně nákladem plátce.
+  Osvobození spropitného ve stravovacích službách od roku 2027 (písm. g) model nepočítá.
   Dodatečná odměna v témže roce se pro test účasti z dohody nebo malého rozsahu přiřadí měsíci skončení. Výplata zůstane
   v měsíci zúčtování.
 - Zdravotní minimum vychází ze sjednocení pojištěných dnů po odečtení výjimek. Zohlední i
