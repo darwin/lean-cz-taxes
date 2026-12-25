@@ -33,7 +33,7 @@ SEPARATE = {"test_report": "just check-report"}
 PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2, "test_certificate": 2}
 TOOLS = (("external_cases.py",), ("check_references.py",), ("check_provisions.py",), ("check_quotes.py",),
          ("source_manifest.py", "verify"), ("findings.py",), ("second_reading.py",))
-LEAN = ("Views.lean", "Proofs.lean")
+LEAN = ("Views.lean", "Proofs.lean", "Hypotheses.lean")
 # Pomocne programy bezne sestaveni vynechava. Kdyby je linkovalo vic soubeznych kroku zaroven, nektery by nahodne selhal.
 PROGRAMS = ("lawQuotes", "lawReferences", "RuleChanges")
 
