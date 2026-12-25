@@ -23,7 +23,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 764 | Public theorems, 371 with parameters and 393 about concrete cases |
+| Theorems | 825 | Public theorems, 372 with parameters and 453 about concrete cases |
 | Rules | 801 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2962 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 597 | Synthetic inputs with a published result, including explained differences |

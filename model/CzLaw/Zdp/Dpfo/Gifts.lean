@@ -30,6 +30,21 @@ def taxableGifts (gifts : List ReceivedGift) (p : Params := p2026) : Int :=
     if sum ≤ occasionalGiftLimit p.period then 0 else sum
   ((ordinary.filter (!·.occasional)).map (·.amount)).sum + taxable.sum
 
+/-- § 10 odst. 3 pism. c): prilezitostne dary od jednoho darce se scitaji a do 50 000 Kc vcetne jsou osvobozene.
+Vyssi uhrn se zdani cely. Dar od pribuzneho nebo clena domacnosti osvobozuje vztah, opakovany dar od nikoho jineho
+osvobozeny neni. -/
+theorem gift_examples :
+    let gift (donor : Nat) (amount : Int) (occasional := true) (exemption := GiftExemption.none) : ReceivedGift :=
+      ⟨donor, amount, occasional, exemption⟩
+    taxableGifts [gift 1 30000, gift 1 20000, gift 2 50001] = 50001 ∧
+    taxableGifts [gift 1 50000, gift 1 1000 false] = 1000 ∧
+    taxableGifts [gift 1 700000 true .relative, gift 2 700000 false .household] = 0 := by decide +kernel
+
+/-- § 10 odst. 3 pism. c): do konce roku 2023 byla mez pro jednoho darce 15 000 Kc. -/
+theorem gift_limit_change :
+    [p2023, p2024].map (fun p => [15000, 15001, 50000, 50001].map fun amount => taxableGifts [⟨1, amount, true, .none⟩] p) =
+      [[0, 15001, 50000, 50001], [0, 0, 0, 50001]] := by decide +kernel
+
 attribute [law_rule] occasionalGiftLimit taxableGifts
 
 end CzLaw.Zdp.Dpfo

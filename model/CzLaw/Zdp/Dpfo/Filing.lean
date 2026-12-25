@@ -50,6 +50,36 @@ def filingReason (t : Taxpayer) (concurrent signed : Option Bool)
     if concurrent.isNone then .needEmployers else
     if signed.isNone then .needDeclarations else .employeeExemption
 
+/-- § 38g odst. 1 a 2: meze pro povinnost podat priznani v letech 2020 az 2027. -/
+theorem filing_limits :
+    Params.all.map Params.filingLimit = [15000, 15000, 15000, 50000, 50000, 50000, 50000, 100000] ∧
+    Params.all.map Params.employeeLimit = [6000, 6000, 6000, 20000, 20000, 20000, 20000, 40000] := by decide +kernel
+
+/-- § 38g odst. 1: priznani zaklada az prijem nad mezi, nebo i mensi ztrata. -/
+theorem filing_income_examples :
+    [({ rent := { income := 50000 } } : Taxpayer), { rent := { income := 50001 } },
+      { selfEmployed := { trade := 10000, mode := .actual, actualExpenses := 10001 } }].map
+      (fun t => filingReason t none none) = [.lowIncome, .grossIncome, .loss] := by decide +kernel
+
+/-- § 38g odst. 2: zamestnanec s podepsanym prohlasenim u vsech postupnych platcu a s dalsimi prijmy do 20 000 Kc
+priznani nepodava. Soubeh platcu, nepodepsane prohlaseni nebo vyssi dalsi prijem povinnost zakladaji. -/
+theorem filing_employee_examples :
+    let worker (rent : Int) : Taxpayer := { employment := 600000, rent := { income := rent } }
+    [20000, 20001].map (fun rent => filingReason (worker rent) (some false) (some true)) = [.employeeExemption, .otherIncome] ∧
+    [(some true, some true), (some false, some false), (none, some true), (some false, none), (none, some false)].map
+      (fun (concurrent, signed) => filingReason (worker 0) concurrent signed) =
+      [.concurrent, .unsigned, .needEmployers, .needDeclarations, .unsigned] := by decide +kernel
+
+/-- § 38g odst. 7: od roku 2026 podava priznani kazdy, kdo byl v pausalnim rezimu a jeho dan neni pausalni. Dan rovna
+pausalni dani povinnost nezaklada. V roce 2020 zakladalo povinnost i solidarni zvyseni dane. -/
+theorem filing_special_examples :
+    let t : Taxpayer := { employment := 2100000 }
+    [(some true, p2026), (some false, p2026), (some false, p2025), (none, p2020), (none, p2021)].map
+      (fun (flat, p) => filingReason t (some false) (some true) flat p) =
+      [.flatTax, .failedFlat, .employeeExemption, .solidarityTax, .employeeExemption] ∧
+    [1672080, 1672081].map (fun wage => filingReason { employment := wage } (some false) (some true) none p2020) =
+      [.employeeExemption, .solidarityTax] := by decide +kernel
+
 attribute [law_rule] filingIncomeLimit employeeOtherLimit earlierEmployeeLimit filingIncomeLimitFrom2027 employeeOtherLimitFrom2027
   Params.filingLimit Params.employeeLimit filingReason
 

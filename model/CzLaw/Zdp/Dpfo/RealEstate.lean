@@ -1,4 +1,5 @@
 import Std.Time.Date
+import CzLaw.DanovyRad.Deadlines.Model
 import CzLaw.Zdp.Dpfo.Model
 
 /-!
@@ -10,7 +11,7 @@ a prodejem a zdanitelne prodeje preda dilcimu zakladu § 10.
 
 namespace CzLaw.Zdp.Dpfo
 
-open Std.Time
+open Std.Time DanovyRad.Deadlines
 
 /-- § 4 odst. 1 pism. a) a b), § 10 odst. 5: prodej nemovite veci a prirazena nabyvaci cena a vydaje. -/
 -- MODEL: [property.private] nemovita vec koupena do soukromeho majetku jednim poplatnikem. Obchodni majetek, dedictvi,
@@ -72,33 +73,38 @@ def PropertySale.firstExemptDay (s : PropertySale) : PlainDate :=
     if resident.toEpochDay.val < owned.toEpochDay.val then resident else owned
   | none => owned
 
-private def day (y : Int) (m : Month.Ordinal) (d : Day.Ordinal) : PlainDate := PlainDate.ofYearMonthDayClip y m d
-
-private def ymd (d : PlainDate) : Int × Int × Int := (d.year.toInt, d.month.val, d.day.val)
-
 /-- § 4 odst. 1 pism. b): byt nabyty 1. 6. 2021 bez bydliste prodavajiciho je osvobozen od 2. 6. 2031.
 Pri prodeji v roce 2026 za 6 000 000 Kc s nabyvaci cenou 4 000 000 Kc vstoupi do § 10 zaklad 2 000 000 Kc. -/
 theorem ten_years_example :
-    let s : PropertySale := ⟨day 2021 6 1, day 2026 9 1, 6000000, 4000000, 0, none, false⟩
+    let s : PropertySale := ⟨dayOf 2021 6 1, dayOf 2026 9 1, 6000000, 4000000, 0, none, false⟩
     (ymd s.firstExemptDay, s.exempt, (propertySales [s]).gain) = ((2031, 6, 2), false, 2000000) ∧
-    ({ s with sold := day 2031 6 1 }.exempt, { s with sold := day 2031 6 2 }.exempt) = (false, true) := by
+    ({ s with sold := dayOf 2031 6 1 }.exempt, { s with sold := dayOf 2031 6 2 }.exempt) = (false, true) := by
   decide +kernel
 
 /-- § 4 odst. 1 pism. a): s bydlistem trvajicim dva roky pred prodejem je prijem osvobozen. Kratsi bydliste
 staci jen s pouzitim prostredku na vlastni bytovou potrebu. -/
 theorem residence_example :
-    let s : PropertySale := ⟨day 2021 6 1, day 2026 9 1, 6000000, 4000000, 0, some (day 2024 9 1), false⟩
-    (s.exempt, { s with residenceSince := some (day 2024 9 2) }.exempt,
-     { s with residenceSince := some (day 2024 9 2), housingNeed := true }.exempt) = (true, false, true) := by
+    let s : PropertySale := ⟨dayOf 2021 6 1, dayOf 2026 9 1, 6000000, 4000000, 0, some (dayOf 2024 9 1), false⟩
+    (s.exempt, { s with residenceSince := some (dayOf 2024 9 2) }.exempt,
+     { s with residenceSince := some (dayOf 2024 9 2), housingNeed := true }.exempt) = (true, false, true) := by
   decide +kernel
 
 /-- Cl. IV bod 2 zakona c. 386/2020 Sb.: byt nabyty v roce 2020 se ridi dobou 5 let a pouziti prostredku
 na bytovou potrebu mu bez bydliste osvobozeni neprinese. -/
 theorem legacy_example :
-    let s : PropertySale := ⟨day 2020 12 31, day 2025 12 31, 6000000, 4000000, 0, none, true⟩
-    (ymd s.firstExemptDay, s.exempt, { s with sold := day 2026 1 1 }.exempt,
-     { s with acquired := day 2021 1 1 }.exempt) = ((2026, 1, 1), false, true, true) := by
+    let s : PropertySale := ⟨dayOf 2020 12 31, dayOf 2025 12 31, 6000000, 4000000, 0, none, true⟩
+    (ymd s.firstExemptDay, s.exempt, { s with sold := dayOf 2026 1 1 }.exempt,
+     { s with acquired := dayOf 2021 1 1 }.exempt) = ((2026, 1, 1), false, true, true) := by
   decide +kernel
+
+/-- § 10 odst. 1 pism. b) bod 1, odst. 4 a 5: vydaje obou zdanitelnych prodeju se odectou spolecne, osvobozeny prodej do
+prijmu nepatri. Ztrata ze samotneho druheho prodeje zaklad nesnizi. -/
+theorem property_sales_example :
+    let sale (acquired : Int) (proceeds purchase expenses : Rat) : PropertySale :=
+      ⟨dayOf acquired 6 1, dayOf 2026 9 1, proceeds, purchase, expenses, none, false⟩
+    let year := propertySales [sale 2022 3000000 2000000 100000, sale 2023 1000000 1400000 100000, sale 2010 5000000 1000000 0]
+    (year.proceeds, year.cost, year.gain) = (4000000, 3600000, 400000) ∧
+    (propertySales [sale 2023 1000000 1400000 100000]).gain = 0 := by decide +kernel
 
 attribute [law_rule] PropertySale PropertySale.legacy PropertySale.ownershipAnniversary PropertySale.longOwned
   PropertySale.longResident PropertySale.exempt propertySales

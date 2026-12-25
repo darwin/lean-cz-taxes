@@ -46,9 +46,7 @@ ze samostatneho zakladu podle § 16a. -/
 -- Predpokladame radne priznani za cele zdanovaci obdobi, ktere je poslednim znamym.
 def taxForAdvances (p : Params) (t : Taxpayer) (general : List GeneralSource := [])
     (ratio : Rat → Rat := id) : Result :=
-  let base := { t with other := {} }
-  if general.isEmpty then compute p base
-  else (computeCredited p base none (general.map GeneralSource.forAdvances) [] ratio).result
+  (computeCredited p { t with other := {} } none (general.map GeneralSource.forAdvances) [] ratio).result
 
 /-- § 38a odst. 1 a § 38f odst. 2: dan po zapoctu a slevach pred posouzenim § 38b. -/
 def lastKnownLiability (p : Params) (t : Taxpayer) (general : List GeneralSource := [])
@@ -58,10 +56,12 @@ def lastKnownLiability (p : Params) (t : Taxpayer) (general : List GeneralSource
 /-- Vylouceni § 10 se tyka zakladu, zahranicnich prijmu i zaplacene dane. -/
 theorem liability_without_other (p : Params) [p.Enacted] (t : Taxpayer) (general : List GeneralSource) :
     lastKnownLiability p t general =
-      (computeCredited p { t with other := {} } none (general.map GeneralSource.forAdvances) []).result.taxComputed := by
-  cases general with
-  | nil => simp [lastKnownLiability, taxForAdvances, computeCredited_nil]
-  | cons => rfl
+      (computeCredited p { t with other := {} } none (general.map GeneralSource.forAdvances) []).result.taxComputed := rfl
+
+/-- Bez zahranicnich prijmu je posledni znamou povinnosti bezna rocni dan vypoctena bez § 10. -/
+theorem liability_without_foreign (p : Params) [p.Enacted] (t : Taxpayer) :
+    lastKnownLiability p t = (compute p { t with other := {} }).taxComputed := by
+  simp [lastKnownLiability, taxForAdvances, computeCredited_nil]
 
 theorem credit_advance_example :
     let t : Taxpayer := {
@@ -71,6 +71,13 @@ theorem credit_advance_example :
       income := 500000, taxPaid := 100000, treatyRatePct := 20
       income10 := 100000, tax10 := 20000 }
     lastKnownLiability p2025 t [source] = 59160 := by decide +kernel
+
+/-- § 38a odst. 1: z prijmu 500 000 Kc a zahranicni dane 100 000 Kc se pro zalohy vynecha cast podle § 10. -/
+theorem credit_advance_source :
+    let source := GeneralSource.forAdvances {
+      income := 500000, taxPaid := 100000, treatyRatePct := 20
+      income10 := 100000, tax10 := 20000 }
+    (source.income, source.taxPaid, source.treatyRatePct) = (400000, 80000, 20) := by decide +kernel
 
 /-- § 38a odst. 5 a § 36 odst. 6 do konce roku 2026: z prijmu podle § 6 odst. 4 zahrnutych do priznani
 srazel platce dan zvlastni sazbou, zalohy podle § 38h z nich srazet nemel. Od roku 2027 jsou tyto prijmy
@@ -129,6 +136,20 @@ theorem advance_share_included_withholding :
     advanceShare t (withoutAdvanceDuty p2027 100000) = 1 / 2 ∧
     advanceShare { employment := 100000 } (withoutAdvanceDuty p2026 100000) = 0 := by decide +kernel
 
+/-- § 38a odst. 5: podil mzdy 50 % zalohy zrusi, od 15 % je snizi na polovinu, pod 15 % nebo bez mzdy se plati cele. -/
+theorem advance_share_boundaries :
+    [((500000 : Int), (500000 : Int)), (499999, 500001), (150000, 850000), (149999, 850001), (1, 1), (0, 0)].map
+      (fun (wage, other) => advanceShare { employment := wage, capital := { other } }) = [0, 1 / 2, 1 / 2, 1, 0, 1] ∧
+    [p2026, p2027].map (withoutAdvanceDuty · 100000) = [100000, 0] := by decide +kernel
+
+/-- § 38a odst. 1 az 5: mzda 200 000 Kc je necela tretina zakladu 700 000 Kc, dve zalohy se proto plati v polovicni
+vysi. Prijem 100 000 Kc podle § 10 do posledni zname povinnosti nepatri, do podilu mzdy ano. Pri mzde za polovinu zakladu
+se zalohy neplati. -/
+theorem next_advances_example :
+    let t : Taxpayer := { employment := 200000, selfEmployed := { trade := 1000000 }, other := { occasional := 100000 } }
+    lastKnownLiability p2025 t = 59160 ∧ nextAdvances p2025 t = [⟨6, 11900⟩, ⟨12, 11900⟩] ∧
+    nextAdvances p2026 { employment := 500000, capital := { other := 500000 } } = [] := by decide +kernel
+
 attribute [law_rule] incomeTaxAdvancesExact advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
   advanceHalfSharePct Advance GeneralSource.forAdvances taxForAdvances lastKnownLiability withoutAdvanceDuty advanceShare incomeTaxAdvances
   nextAdvances
@@ -152,6 +173,15 @@ def advanceDates (year : Int) (months nextMonths : Nat) : List (Nat × DanovyRad
       let due := advanceDueDay y m
       let day := due.last.toEpochDay.val
       if first < day && day ≤ last then some (m, due) else none
+
+/-- § 38a odst. 1: zalohove obdobi zacina dnem po lhute pro priznani a konci posledni den pristi lhuty. Kdo pristi rok
+podava pozdeji, plati v nem zalohu i v cervnu nasledujiciho roku. Kdo podava driv, cervnovou zalohu vynecha. -/
+theorem advance_period_examples :
+    let days (months next : Nat) :=
+      (advanceDates 2025 months next).map fun (month, due) => (month, DanovyRad.Deadlines.ymd due.last)
+    days 3 3 = [(3, 2027, 3, 15), (6, 2026, 6, 15), (9, 2026, 9, 15), (12, 2026, 12, 15)] ∧
+    days 3 6 = [(3, 2027, 3, 15), (6, 2026, 6, 15), (6, 2027, 6, 15), (9, 2026, 9, 15), (12, 2026, 12, 15)] ∧
+    days 6 3 = [(3, 2027, 3, 15), (9, 2026, 9, 15), (12, 2026, 12, 15)] := by decide +kernel
 
 attribute [law_rule] advanceDueDay advanceDates
 

@@ -115,6 +115,51 @@ theorem agreement_limits_2024 :
 theorem wage_thresholds : [p2020, p2021, p2022, p2023, p2024, p2025, p2026, p2027].map wageThreshold = [3000, 3500, 3500, 4000, 4000, 4500, 4500, 5000] := by
   decide +kernel
 
+/-- § 7a zakona c. 187/2006 Sb.: do roku 2024 zaklada ucast az castka nad 10 000 Kc, od roku 2025 uz rozhodna castka. -/
+theorem agreement_limits_later :
+    [(p2025, 11499), (p2025, 11500), (p2026, 11999), (p2026, 12000), (p2027, 12499), (p2027, 12500)].map
+      (fun (p, income) => agreementInsured p income) = [false, true, false, true, false, true] := by decide +kernel
+
+/-- § 6 odst. 4 pism. b): mzda pod rozhodnou castkou bez prohlaseni je samostatnym zakladem, uz od jedne koruny. Do rocniho
+prijmu patri jen podle spolecne volby poplatnika. -/
+theorem separate_wage_examples :
+    [(4499, false), (4500, false), (0, false), (1, false), (4499, true)].map
+      (fun (gross, signed) => separateWage p2026 gross signed) = [true, false, false, true, false] ∧
+    [(4499, false, false), (4499, false, true), (4500, false, false), (4499, true, false)].map
+      (fun (gross, signed, chosen) => wageForReturn p2026 gross signed chosen) = [0, 4499, 4500, 4499] := by decide +kernel
+
+/-- § 36 odst. 2 a 3 do konce roku 2026, § 38h odst. 2 od roku 2027: 15 % z 11 999 Kc je 1 799,85 Kc. Srazka se
+zaokrouhli dolu, zaloha nahoru. -/
+theorem separate_wage_rounding :
+    [p2026, p2027].map (fun p => separateWageTax p 11999) = [1799, 1800] := by decide +kernel
+
+/-- § 6 odst. 4 pism. a) a § 36 odst. 6: odmeny ze vsech dohod u jednoho platce se scitaji. Pod rozhodnou castkou je dan
+konecna a do rocniho prijmu patri jen s volbou, s prohlasenim nebo od 12 000 Kc jde o bezny prijem se zalohou. -/
+theorem agreement_month_examples :
+    let month (earnings : List Int) (signed : Bool) : AgreementMonth := { payer := 1, month := 1, earnings, signed }
+    let below := month [5000, 6999] false
+    let above := month [5000, 7000] false
+    let signed := month [5000, 6999] true
+    [below, above, signed].map (·.withheld) = [1799, 0, 0] ∧
+    [below, above, signed].map (fun a => (a.slip.gross, a.slip.advance, a.slip.bonus)) =
+      [(0, 0, 0), (1800, 1800, 0), (1800, 0, 0)] ∧
+    [false, true].map (fun chosen => agreementWages [below, above, signed] chosen) = [23999, 35998] := by decide +kernel
+
+/-- § 38h odst. 1: vedle bezne mzdy u tehoz platce se do mesicniho zakladu pricte jen odmena, ktera neni v samostatnem
+zakladu. Prohlaseni a slevy se uplatni jednou. -/
+theorem agreement_with_wage :
+    let slip (signed : Bool) (earnings : List Int) :=
+      let s := ({ payer := 1, month := 1, earnings, signed } : AgreementMonth).slipWithWage 30000 {}
+      (s.gross, s.advance)
+    [slip false [11999], slip false [12000], slip true [10000]] = [(4500, 4500), (6300, 6300), (6000, 3430)] := by decide +kernel
+
+/-- § 6 odst. 12 v roce 2020: pojistne zamestnavatele z dohody vstupuje do zakladu jen spolu s odmenou. -/
+theorem agreement_premium_2020 :
+    let month (earnings : Int) : AgreementMonth :=
+      { payer := 1, month := 1, earnings := [earnings], signed := false, employerPremium := 3400 }
+    [10000, 10001].map (fun earnings => ((month earnings).slipWithWage 30000 {} p2020 10200).gross) = [6030, 8055] := by
+  decide +kernel
+
 attribute [law_rule] wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax
 attribute [law_rule] agreementThreshold AgreementYear.threshold agreementThreshold2026
   agreementWithholdingRate agreementInsured AgreementMonth.insured

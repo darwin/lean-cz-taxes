@@ -1,7 +1,10 @@
 import Std.Time.Date
+import CzLaw.DanovyRad.Deadlines.Model
 import CzLaw.Zdp.Dpfo.Model
 
 namespace CzLaw.Zdp.Dpfo
+
+open Std.Time DanovyRad.Deadlines
 
 /-- § 4 odst. 3: rocni strop kvalifikovanych prevodu. V roce 2025 zahrnuje i prevody CP a podilu. -/
 def cryptoHoldingCap : Int := 40000000
@@ -92,6 +95,68 @@ theorem shared_cap_example :
     let group (n : Rat) : HoldingGroup := { heldProceeds := n, ordinary := { annualTotal := some n } }
     let (a, b, c) := holdingTransfers p2025 (group 30000000) (group 10000000) (group 60000000)
     a.heldTaxable = 18000000 ∧ b.heldTaxable = 6000000 ∧ c.heldTaxable = 36000000 := by decide +kernel
+
+/-- § 4 odst. 3: do 40 000 000 Kc se nezdani nic, z uhrnu 50 000 000 Kc petina. -/
+theorem crypto_share_examples :
+    [10000000, 40000000, 50000000, 80000000].map cryptoTaxableShare = [0, 0, 1 / 5, 1 / 2] := by decide +kernel
+
+/-- Cl. XXII zakona c. 32/2025 Sb.: prevod do 14. unora 2025 osvobodit nelze, od 15. unora se pocita do hodnotoveho
+testu a dele drzena kryptoaktiva i do stropu 40 000 000 Kc. -/
+theorem crypto_dates_example :
+    let group (date : PlainDate) (held : Bool) :=
+      let g := HoldingGroup.addCrypto { ordinary := { proceeds := 1000, cost := 100 } } date held 200 50
+      ([g.ordinary.excludedProceeds, g.ordinary.excludedCost],
+        [g.ordinary.annualTotal.getD 0, g.ordinary.proceeds, g.ordinary.cost], [g.heldProceeds, g.heldCost])
+    [group (dayOf 2025 2 14) true, group (dayOf 2025 2 15) true, group (dayOf 2025 2 15) false] =
+      [([200, 50], [0, 1000, 100], [0, 0]), ([0, 0], [1200, 1000, 100], [200, 50]), ([0, 0], [1200, 1200, 150], [0, 0])] := by
+  decide +kernel
+
+/-- Nekolik prevodu za sebou: prijmy, vydaje i uhrn pro hodnotovy test se scitaji. -/
+theorem crypto_dates_sum :
+    let add (g : HoldingGroup) (x : PlainDate × Bool) := g.addCrypto x.1 x.2 200 50
+    let g := [(dayOf 2025 1 5, false), (dayOf 2025 2 1, true), (dayOf 2025 3 1, true), (dayOf 2025 4 1, true),
+      (dayOf 2025 5 1, false), (dayOf 2025 6 1, false)].foldl add {}
+    [g.ordinary.excludedProceeds, g.ordinary.excludedCost] = [400, 100] ∧
+    [g.ordinary.annualTotal.getD 0, g.ordinary.proceeds, g.ordinary.cost] = [800, 400, 100] ∧
+    [g.heldProceeds, g.heldCost] = [400, 100] := by decide +kernel
+
+/-- § 4 odst. 3 a § 10 odst. 4: zdanitelna petina prijmu 60 000 000 Kc i vydaju 10 000 000 Kc se pripocte k prevodum
+bez osvobozeni. -/
+theorem holding_taxable_example :
+    let g : HoldingGroup :=
+      { ordinary := { excludedProceeds := 7, excludedCost := 3 }, heldProceeds := 60000000, heldCost := 10000000 }
+    let s := g.taxable (1 / 5)
+    [s.excludedProceeds, s.excludedCost, s.heldTaxable, s.heldExpense] = [12000007, 2000003, 12000000, 2000000] := by decide +kernel
+
+/-- § 4 odst. 3: v roce 2025 patri do stropu dlouhodobe drzene cenne papiry, kryptoaktiva i podily, jen kdyz je cely
+neosvobodi uhrn do 100 000 Kc. Od roku 2026 strop plati jen pro kryptoaktiva, do roku 2024 neplatil zadny. -/
+theorem holding_cap_scope :
+    let group (n : Rat) : HoldingGroup := { heldProceeds := n, ordinary := { annualTotal := some n } }
+    let taxed (p : Params) (shares crypto interests : Rat) :=
+      let (a, b, c) := holdingTransfers p (group shares) (group crypto) (group interests)
+      [a.heldTaxable, b.heldTaxable, c.heldTaxable]
+    [taxed p2025 80000000 100000 0, taxed p2025 100000 50000000 0, taxed p2025 0 0 50000000] =
+      [[40000000, 0, 0], [0, 10000000, 0], [0, 0, 10000000]] ∧
+    [taxed p2024 80000000 0 90000000, taxed p2026 80000000 50000000 90000000] = [[0, 0, 0], [0, 10000000, 0]] := by decide +kernel
+
+/-- § 4 odst. 3 a § 10 odst. 4: vedle kratkodobeho zisku 80 000 Kc se zdani petina z dlouhodobych prijmu 50 000 000 Kc
+a z vydaju 15 000 000 Kc. -/
+theorem crypto_transfers_example :
+    let crypto := cryptoGroup { proceeds := 100000, cost := 20000 } [⟨30000000, 10000000⟩, ⟨20000000, 5000000⟩]
+    (holdingTransfers p2026 {} crypto {}).2.1.gain cryptoExemptLimit = 7080000 := by decide +kernel
+
+/-- § 10 odst. 4: osvobozena cast, prijem a vydaj z prodeju po casovem testu a prijem a vydaj z ostatnich prodeju.
+Uznane vydaje nikdy neprevysi zdanitelny prijem. -/
+theorem breakdown_examples :
+    let group (short shortCost held heldCost : Rat) : Transfers :=
+      { proceeds := short, cost := shortCost, annualTotal := some 200000, excludedProceeds := held, excludedCost := heldCost,
+        heldTaxable := held, heldExpense := heldCost }
+    [group 120000 50000 20000 5000, group 10000 50000 1000 100, group 10000 2000 1000 5000, group 10000 20000 1000 5000].map
+      (·.breakdown cryptoExemptLimit) =
+      [[60000, 20000, 5000, 120000, 50000], [189000, 1000, 100, 10000, 10900], [189000, 1000, 5000, 10000, 2000],
+       [189000, 1000, 1000, 10000, 10000]] ∧
+    ({ proceeds := 100000, cost := 70000, excludedProceeds := 5000, excludedCost := 3000 } : Transfers).breakdown
+      cryptoExemptLimit = [100000, 0, 0, 5000, 3000] := by decide +kernel
 
 attribute [law_rule] Transfers.breakdown cryptoExemptionStart cryptoHoldingCap cryptoTaxableShare HoldingGroup.addCrypto HoldingGroup.taxable holdingTransfers
 

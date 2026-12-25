@@ -246,6 +246,74 @@
         "duvod": "Sazba z tabulky v § 31 odst. 1. Třicetinu ceny zákon zaokrouhluje, přesnou hodnotu ověří jen kontrola citací."
       }
     ],
+    "CzLaw.Zdp.Dpfo": [
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.advanceDates",
+        "pred": "first < day",
+        "po": "first ≤ day",
+        "duvod": "Lhůta pro přiznání končí na začátku měsíce, záloha je splatná nejdřív patnáctého. Stejný den nastat nemůže."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.advanceDates",
+        "pred": "day ≤ last",
+        "po": "day < last",
+        "duvod": "Lhůta pro přiznání končí na začátku měsíce, záloha je splatná nejdřív patnáctého. Stejný den nastat nemůže."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.bonusIncome",
+        "pred": "CzLaw.pos t.employment",
+        "po": "t.employment",
+        "duvod": "Vstup zápornou mzdu nepřijme."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.cooperate",
+        "pred": "CzLaw.Zdp.Dpfo.spouseCredit owner.personal > 0",
+        "po": "CzLaw.Zdp.Dpfo.spouseCredit owner.personal > 1",
+        "duvod": "Sleva na manžela je nula, nebo násobek měsíční částky 2 070 Kč."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.cryptoTaxableShare",
+        "pred": "total ≤ ↑CzLaw.Zdp.Dpfo.cryptoHoldingCap",
+        "po": "total < ↑CzLaw.Zdp.Dpfo.cryptoHoldingCap",
+        "duvod": "Při úhrnu právě 40 000 000 Kč dají obě větve nulu."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.deductions",
+        "pred": "CzLaw.pos t.deductions.gifts",
+        "po": "t.deductions.gifts",
+        "duvod": "Záporný dar by nesplnil ani jednu z podmínek odpočtu, takže by vyšla nula i bez ořezu."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.grossAdvance",
+        "pred": "increased ≤ CzLaw.Zdp.Dpfo.monthlyRoundingUnit",
+        "po": "increased < CzLaw.Zdp.Dpfo.monthlyRoundingUnit",
+        "duvod": "Sto korun je celá stokoruna, zaokrouhlení nahoru ji proto nezmění."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.preschoolCredit",
+        "pred": "CzLaw.pos fee",
+        "po": "fee",
+        "duvod": "Vstup záporný výdaj za umístění dítěte nepřijme."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.taxableIncome",
+        "pred": "CzLaw.pos t.employment",
+        "po": "t.employment",
+        "duvod": "Vstup zápornou mzdu nepřijme."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.wageThreshold",
+        "pred": "(↑p.assessmentBase * p.conversionCoefficient).floor",
+        "po": "(↑p.assessmentBase * p.conversionCoefficient).ceil",
+        "duvod": "Rozhodný příjem se zaokrouhluje na celé pětisetkoruny dolů. Zlomek koruny v součinu ho v letech 2020 až 2027 nezmění."
+      },
+      {
+        "deklarace": "CzLaw.Zdp.Dpfo.wageThreshold",
+        "pred": "(Option.map (fun x => x.averageWage) p.assumed).getD 0",
+        "po": "(Option.map (fun x => x.averageWage) p.assumed).getD 1",
+        "duvod": "Bez předpokladu o mzdě rozhoduje součin v desetitisících korun, náhradní hodnota se neuplatní."
+      }
+    ],
     "CzLaw.Zdp.Dppo": [
       {
         "deklarace": "CzLaw.Zdp.Dppo.forward",

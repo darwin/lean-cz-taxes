@@ -197,6 +197,33 @@ theorem general_credit_example :
     (r.result.tax16, r.generalCredit, r.unclaimed, r.result.taxAfterCredits) = (105000, 15000, 5000, 59160) := by
   decide +kernel
 
+/-- § 38f odst. 2, 3 a 8: z prvniho statu omezi zapocet podil prijmu na zakladu (6 000 Kc), z druheho zaplacena dan.
+Soucet neprevysi celou danovou povinnost 10 000 Kc. Bez kladneho zakladu neni k cemu zapocitat. -/
+theorem foreign_credit_examples :
+    let a : ForeignIncome := ⟨60000, 12000, 15⟩
+    let b : ForeignIncome := ⟨50000, 5000, 15⟩
+    [a.eligibleTax, b.eligibleTax] = [9000, 5000] ∧
+    [foreignCredit 10000 100000 [a], foreignCredit 10000 100000 [b], foreignCredit 10000 100000 [a, b]] = [6000, 5000, 10000] ∧
+    [simpleCredit 10000 0 a, simpleCredit 10000 (-1) a, simpleCredit 10000 1 ⟨1, 5, 100⟩, foreignCredit 10000 100000 []] =
+      [0, 0, 1, 0] := by decide +kernel
+
+/-- § 16ab odst. 1 az 3 a § 38f: bonus 15 204 Kc na dite se odecte od dane ze samostatneho zakladu po zapoctu. Kdyz je
+bonus vyssi, zbytek se vyplati. -/
+theorem separate_bonus_examples :
+    let result (dividend paid : Int) :=
+      let r := computeCredited p2026 { employment := 134400, personal := { children := kids [false] } } (some dividend) []
+        [⟨dividend, paid, 15⟩]
+      [r.result.taxComputed, r.result.annualBonus, r.result.annualNet]
+    [result 200000 10000, result 50000 0] = [[4796, 0, 4796], [0, 7704, -7704]] := by decide +kernel
+
+/-- § 16a v roce 2020 a § 146 odst. 1 danoveho radu: halere solidarniho zvyseni i zapoctu se scitaji presne, na cele Kc
+se zaokrouhli az vysledna dan. -/
+theorem credit_2020_example :
+    let t : Taxpayer := { employment := 2100000, employerPremium := 603676, capital := { other := 100003 } }
+    let r := computeCredited p2020 t none [⟨100003, 20000, 15⟩] []
+    (beforeCredit p2020 t, r.generalCredit) = (4504944 / 10, 1500045 / 100) ∧
+    (r.result.tax16, r.result.taxAfterCredits) = (450495, 410654) := by decide +kernel
+
 attribute [law_rule] beforeCredit ForeignIncome ForeignIncome.eligibleTax simpleCredit foreignCredit computeCredited
 
 end CzLaw.Zdp.Dpfo
