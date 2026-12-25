@@ -72,6 +72,14 @@
         "po": "paid.toEpochDay.val < last.toEpochDay.val",
         "duvod": "Rozdíl by nastal jen při shodě obou dnů, a tehdy dávají obě větve stejný den."
       }
+    ],
+    "CzLaw.Zdp.PausalniRezim": [
+      {
+        "deklarace": "CzLaw.Zdp.PausalniRezim.failedConditions",
+        "pred": "CzLaw.pos t.employment",
+        "po": "t.employment",
+        "duvod": "Podmínka se ptá, zda je mzda kladná. To platí právě tehdy, když je kladná její nezáporná část."
+      }
     ]
   }
 }

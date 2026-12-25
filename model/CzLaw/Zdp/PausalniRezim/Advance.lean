@@ -86,4 +86,22 @@ def settlementDeadline (year : Int) : DanovyRad.Deadlines.Deadline :=
 
 attribute [law_rule] advanceDueDay notificationDeadline otherAmountDeadline settlementDeadline
 
+/-- § 38lk odst. 7 a 8: prirazku lze pricist jen v prvnim pasmu od roku 2027 pri predchozich prijmech do 1 000 000 Kc.
+Rezim zacal v roce 2021 a do konce roku 2022 mel jedinou zalohu. -/
+theorem monthly_availability :
+    let available (y : WageYear) (b : Band) (previous : Option Int) := (monthlyByYear y b previous).toOption.isSome
+    [WageYear.y2020, .y2021, .y2022, .y2023, .y2026, .y2027].map (available · .first none) = [false, true, true, true, true, true] ∧
+    [WageYear.y2020, .y2021, .y2022, .y2023, .y2026, .y2027].map (available · .second none) = [false, false, false, true, true, true] ∧
+    [WageYear.y2020, .y2021, .y2022, .y2023, .y2026, .y2027].map (available · .third none) = [false, false, false, true, true, true] ∧
+    [-1, 0, 1000000, 1000001].map (available .y2027 .first <| some ·) = [false, true, true, false] ∧
+    [available .y2026 .first (some 0), available .y2027 .second (some 0), available .y2027 .third (some 0)] =
+      [false, false, false] := by decide +kernel
+
+/-- Terminy, ktere pripadnou na pracovni den: zaloha za leden 2026, oznameni pro rok 2025 a vyporadani let 2025 a 2026
+k 1. dubnu. Oznameni o jine vysi dane za rok 2025 a 2026 konci v lednu dalsiho roku. -/
+theorem flat_deadlines :
+    DanovyRad.Deadlines.ymd (advanceDueDay 2026 1).last = (2026, 1, 20) ∧ DanovyRad.Deadlines.ymd (notificationDeadline 2025).last = (2025, 1, 10) ∧
+    [2024, 2025, 2026].map (DanovyRad.Deadlines.ymd <| otherAmountDeadline · |>.last) = [(2025, 1, 10), (2026, 1, 12), (2027, 1, 11)] ∧
+    [2025, 2026].map (DanovyRad.Deadlines.ymd <| settlementDeadline · |>.last) = [(2026, 4, 1), (2027, 4, 1)] := by decide +kernel
+
 end CzLaw.Zdp.PausalniRezim

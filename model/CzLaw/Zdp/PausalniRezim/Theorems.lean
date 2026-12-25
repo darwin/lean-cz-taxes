@@ -11,7 +11,7 @@ Cast o roce 2026 overuje pausalni zalohy zverejnene Financni spravou, jejich sni
 
 namespace CzLaw.Zdp.PausalniRezim
 
-open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed ExpenseMode p2026 cashAfterPremiums)
+open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed ExpenseMode p2020 p2021 p2022 p2023 p2026 p2027 cashAfterPremiums otherTaxableIncome)
 open CzLaw.ZdravotniPojistne.Osvc (tradeFlat tradeActual)
 
 /-! ## Rozhodne prijmy a pasma -/
@@ -225,5 +225,82 @@ nezmeni zdravotni pojistne v prehledu po nesplneni § 7a. -/
 theorem ordinaryAfterFlat_health (p : Params) [p.Enacted] (t : Taxpayer) (a : SocialniPojistne.Osvc.Activity)
     (m d : Nat) (paid : Option PaidAdvances) :
     (ordinaryAfterFlat p t a m d paid).health = ZdravotniPojistne.Osvc.compute p 12 t := rfl
+
+/-! ## Rozhodne prijmy po letech -/
+
+/-- § 2a odst. 5: v letech 2021 a 2022 plati pro kazdou cinnost jedina hranice 1 000 000 Kc. Od roku 2023 ma prvni pasmo
+hranici podle cinnosti (jina, ostatni zivnost, remeslo) a pribylo druhe a treti. V roce 2020 rezim nebyl.
+Hranice sama do pasma jeste patri, koruna navic uz ne. -/
+theorem band_limits_by_year :
+    let activities : List SelfEmployed := [{ other := 1 }, { trade := 1 }, { craft := 1 }]
+    let limits (p : Params) (b : Band) := activities.map fun s =>
+      let limit := incomeLimit s b p
+      let income (amount : Int) : SelfEmployed := { other := s.other * amount, trade := s.trade * amount, craft := s.craft * amount }
+      if withinBand (income limit) b p && !withinBand (income (limit + 1)) b p then limit else 0
+    [p2020, p2021, p2022, p2023, p2026].map (limits · .first) =
+      [[0, 0, 0], [1000000, 1000000, 1000000], [1000000, 1000000, 1000000],
+       [1000000, 1500000, 2000000], [1000000, 1500000, 2000000]] ∧
+    [p2020, p2021, p2022, p2023, p2026].map (limits · .second) =
+      [[0, 0, 0], [0, 0, 0], [0, 0, 0], [1500000, 2000000, 2000000], [1500000, 2000000, 2000000]] ∧
+    [p2020, p2021, p2022, p2023, p2026].map (limits · .third) =
+      [[0, 0, 0], [0, 0, 0], [0, 0, 0], [2000000, 2000000, 2000000], [2000000, 2000000, 2000000]] := by decide +kernel
+
+/-! ## Podminky pausalni dane -/
+
+/-- § 7a odst. 1: duvod chybi prave tehdy, kdyz je dan rovna pausalni dani nektereho pasma. -/
+theorem failed_conditions_empty (t : Taxpayer) (chosen : Band) (notified : Option Band) (p : Params) :
+    failedConditions t chosen notified p = [] ↔ (flatTaxBand t chosen notified p).isSome = true := by
+  unfold failedConditions flatTaxBand onlyMinorOtherIncome
+  have e : (0 < pos t.employment) ↔ ¬ pos t.employment = 0 := by unfold pos; omega
+  have o : ((minorLimit p : Rat) < otherTaxableIncome t p - t.capital.businessInterest) ↔
+      ¬ (otherTaxableIncome t p - t.capital.businessInterest ≤ (minorLimit p : Rat)) := Rat.not_le.symm
+  cases h : incomeBand t chosen notified p <;> by_cases h1 : pos t.employment = 0 <;>
+    by_cases h2 : otherTaxableIncome t p - t.capital.businessInterest ≤ (minorLimit p : Rat) <;>
+    simp [e, o, h1, h2]
+
+/-- Duvody se uvadeji vsechny najednou. Drobne prijmy smeji dosahnout presne 50 000 Kc, v letech 2021 a 2022 jen 15 000 Kc,
+a urok z podnikatelskeho uctu se do nich nepocita. Stacila by jedina koruna mzdy. -/
+theorem failed_conditions_examples :
+    let reasons (p : Params) (trade employment rent interest : Int) :=
+      failedConditions { selfEmployed := { trade }, employment, rent := { income := rent }, capital := { businessInterest := interest } }
+        .first none p
+    [reasons p2026 1000000 0 50000 0, reasons p2026 1000000 0 50000 60000, reasons p2026 1500000 0 50000 1,
+     reasons p2026 1000000 1 0 0, reasons p2026 1000000 (-1) 0 0, reasons p2026 1000000 0 50001 0, reasons p2026 1500001 1 50001 0,
+     reasons p2022 1000000 0 15000 0, reasons p2022 1000000 0 15001 0] =
+      [[], [], [.bandIncome], [.employment], [], [.otherIncome], [.bandIncome, .employment, .otherIncome], [], [.otherIncome]] := by
+  decide +kernel
+
+/-! ## Prirazka -/
+
+/-- § 16ab odst. 4 az 6: prirazka nejdriv snizi danovy bonus a teprve zbytkem zvysi dan. Celkem se projevi prave jednou. -/
+theorem surcharge_applied_once (r : Dpfo.Result) (surcharge : Int) (hs : 0 ≤ surcharge) (hb : 0 ≤ r.annualBonus) :
+    let q := withSurcharge r surcharge
+    q.annualNet = q.taxDue - q.annualBonus ∧ q.taxDue - q.annualBonus = r.taxDue - r.annualBonus + surcharge ∧
+    0 ≤ q.annualBonus ∧ q.annualBonus ≤ r.annualBonus ∧ r.taxDue ≤ q.taxDue ∧ q.taxComputed - r.taxComputed = q.taxDue - r.taxDue ∧
+    (q.annualBonus = 0 ∨ q.taxDue = r.taxDue) := by
+  simp only [withSurcharge, true_and]; omega
+
+/-- § 38lk odst. 8: 1 400 Kc za kazdy mesic prihlaseni, nejvyse za dvanact. -/
+theorem surcharge_by_months : [0, 1, 6, 12, 13].map surchargeTotal = [0, 1400, 8400, 16800, 16800] := by decide +kernel
+
+/-! ## Vyporadani -/
+
+/-- Doplatek kazdeho prijemce spolu s tim, co uz dostal, da presne rocni povinnost. -/
+theorem balances_settle (a : PaidAdvances) (netTax pension health : Int) :
+    let b := a.balances netTax pension health
+    b.tax + (a.withheldTax - a.refundedTax) + a.otherTax + a.flatTax = netTax + a.paidBonuses ∧
+    b.pension + a.otherPension + a.flatPension = pension ∧ b.health + a.otherHealth + a.flatHealth = health := by
+  simp only [PaidAdvances.balances, Dpfo.TaxPayments.balance]; omega
+
+/-- Neuspesny pausalni rezim: srazena dan rusi vyjimku pro dan do 200 Kc (§ 38b), prirazka se k dani jen pricte
+a zaplacene castky se odectou od vsech tri povinnosti. -/
+theorem settle_after_flat_example :
+    let t : Taxpayer := { selfEmployed := { trade := 516500 } }
+    let paid (withheldTax : Int) : PaidAdvances := { flatTax := 1200, flatPension := 69072, flatHealth := 39672, withheldTax }
+    let outcome (r : OrdinaryReturn) := (r.tax.taxDue, r.balances.map fun b => (b.tax, b.pension, b.health))
+    outcome (ordinaryAfterFlat p2026 t .main 12 12 (some (paid 0))) = (0, some (-1200, 60056 - 69072, 39664 - 39672)) ∧
+    outcome (ordinaryAfterFlat p2026 t .main 12 12 (some (paid 1))) = (150, some (150 - 1201, 60056 - 69072, 39664 - 39672)) ∧
+    outcome (ordinaryAfterFlat p2026 t .main 12 12) = (0, none) ∧
+    liabilityWithSurcharge p2027 t 16800 = (Dpfo.taxForAdvances p2027 t).taxComputed + 16800 := by decide +kernel
 
 end CzLaw.Zdp.PausalniRezim
