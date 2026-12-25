@@ -36,6 +36,9 @@ Výnos nebo náklad už je zaúčtován. Kladná úprava zvýší základ.
 | `reprezentace`, `pokuta` | Přičte se nedaňová reprezentace či veřejnoprávní pokuta. |
 | `smluvniPokuta`, `pojistneFirmy`, `pojistneSrazene` | Smluvní sankce má být zaplacena do konce období, pojistné firmy a sražené zaměstnanci do konce následujícího měsíce. |
 
+Důvod `smluvniPokuta` použijte i pro úroky ze zápůjčky od člověka, který nevede účetnictví, třeba od společníka. Také ty
+jsou nákladem, jen když jsou zaplacené (§ 24 odst. 2 písm. zi)).
+
 U posledního řádku uveďte den `zaplaceno` nebo `neuhrazeno: true`. Pro pozdější vypořádání uveďte
 stejné ID, částku, důvod, den platby a `puvodniKonec` období přičtení. Odpočet se projeví jen v období
 pozdní platby. Vyúčtované části placené v různé dny veďte odděleně.

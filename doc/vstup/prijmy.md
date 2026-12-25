@@ -155,6 +155,8 @@ Pobíral-li důchodce důchod až do smrti, zadejte do `do` poslední den toho m
   pojistného, obvykle do 20. dne dalšího měsíce. Oznámit ji lze nejdřív měsíc předem a ne dřív,
   než podáte oznámení o nástupu zaměstnance. To model nekontroluje.
 - `zadost` je den, kdy důchodce požádal zaměstnavatele a doložil důchod. Sleva náleží nejdřív za měsíc žádosti.
+  Po přestávce mezi zaměstnáními u téhož zaměstnavatele je potřeba nová žádost (§ 23g odst. 1), zadejte ji jako další
+  nárok.
 
 Pro slevu zaměstnavatele doplňte u všech pracovních poměrů u téhož plátce `hodiny`, například
 `{"tydne":20,"odpracovano":84,"vykonPrace":92}`. `odpracovano` zahrnuje i dovolenou a další hodiny s náhradou mzdy, od
@@ -273,6 +275,7 @@ mají při vynechání hodnotu 0 Kč. Přepínač `vydaje` platí pro celou skup
 
 `skutecneVydaje` určuje daňové výdaje při volbě `skutecne`. Bez něj CLI tuto volbu odmítne, aby opomenutá
 částka neznamenala nulové výdaje. Při volbě `pausal` se pole nepoužije a může zůstat pro porovnání variant.
+Způsob, který uplatníte v přiznání, už zpětně změnit nejde (§ 7 odst. 7, § 9 odst. 4).
 
 Například `"osvc":{"zivnost":1500000,"vydaje":"skutecne","skutecneVydaje":1000000}` zadává skutečné výdaje.
 Příjmy z nájmu podle § 9 mají vlastní skupinu `najem` s poli `prijmy`, `vydaje` a `skutecneVydaje`. U obou
@@ -297,7 +300,8 @@ výdajích procentem z příjmů ho zvýší jen pohledávky (§ 23 odst. 8 pís
 
 Dopad ukáže varianta odvozená [ze základu](../vstup.md#varianta-ze-základu): živnost s příjmy 1 000 000 Kč a
 výdaji 600 000 Kč za rok 2025 zaplatí při pohledávkách 200 000 Kč a dluzích 50 000 Kč o 46 590 Kč více.
-Úhradu těchto pohledávek už do příjmů dalšího roku nezahrnujte.
+Úhradu těchto pohledávek už do příjmů dalšího roku nezahrnujte. Z prodeje zásob, které základ zvýšily, zahrňte jen
+částku nad jejich tehdejší cenu (§ 23 odst. 8 písm. b) bod 2).
 [Předpoklady](../hranice-modelu.md#poplatník-a-příjmy)
 
 ### Spolupráce manželů

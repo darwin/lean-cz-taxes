@@ -78,7 +78,8 @@ Pole `osobni.deti` obsahuje seznam dětí. Při zápisu `[false, true]` se pořa
 v tomto příkladu průkaz ZTP/P. Objekt `{"poradi": n, "ztpp": b}` určí pořadí dítěte v domácnosti, které rozhoduje o
 částce i tehdy, když si rodiče děti rozdělí (§ 35c odst. 1). Pořadí musí být kladné a v každém měsíci jedinečné. Samotné
 druhé či třetí dítě lze zadat objektem. Druhé a další pořadí uveďte jen v měsících, kdy v domácnosti vyživujete aspoň
-tolik dětí. Model to nekontroluje.
+tolik dětí. Model to nekontroluje. Které dítě je první a které další, zákon neurčuje, nemusí jít o pořadí podle věku.
+Zvýhodnění na dítě s průkazem ZTP/P se zdvojnásobí, vyplatí se proto dát mu nejvyšší pořadí.
 
 ### Měsíce nároku
 

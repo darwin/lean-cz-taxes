@@ -30,7 +30,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [17. Deriváty v § 10](#17-deriváty-v--10) | Otevřeno | Které obchody lze spojit, kdy uplatnit výdaj a kam patří prémie při vypořádání akciemi? |
 | [18. Kurzové rozdíly v § 10](#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5) | Otevřeno | Odkazy v odst. 4 a 5 po přeznačení písmen míří na zaměstnanecké opce. Platí zbytkové písm. r)? |
 | [19. Identifikovaná osoba a plátce](#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem) | Otevřeno | Jedno, nebo dvě přiznání za měsíc přechodu? Mění platbu, ne výši daně a odpočtu. |
-| [20. Dvě slevy zaměstnance](#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o) | Otevřeno | Důchodce se sezónní dohodou i jinou prací u téhož plátce může mít slevu vyšší, než ukáže model. |
+| [20. Dvě slevy zaměstnance](#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o) | Otevřeno | Kdo má u téhož plátce vedle sezónní dohody i jinou práci, může mít slevu vyšší, než ukáže model. |
 | [21. Bonus a samostatná záloha](#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5) | Otevřeno | Model bonusem snižuje úhrn všech záloh ze mzdy. Ověřit, zda FÚ přijme snížení i u zálohy podle § 6 odst. 4. |
 | [22. Úrazové pojištění o víkendu](#22-splatnost-úrazového-pojištění-o-víkendu) | Otevřeno | Model splatnost neposouvá. Posun by termín odložil o jeden nebo dva dny, výši pojistného nemění. |
 | [23. Příspěvek při více vztazích](#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele) | Otevřeno | Model směny i základy u zaměstnavatele sčítá. Samostatné posouzení může příspěvek snížit nebo zrušit. |
@@ -45,6 +45,8 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [32. Stavební pozemek na orné půdě](#32-osvobození-zemědělského-pozemku-u-stavebního-pozemku--4) | Otevřeno | Model osvobození vyhláškou u stavebního pozemku nepřijme. Podle textu zákona by daň z něj mohla odpadnout. |
 | [33. Přihláška do OSS o víkendu](#33-konec-lhůty-pro-přihlášku-do-oss-o-víkendu--110p) | Otevřeno | Model poslední den lhůty neposouvá. Po něm registrace začne až dalším čtvrtletím a prodeje do té doby se daní přímo ve státech zákazníků. |
 | [34. Ztráta a solidární zvýšení](#34-ztráta-z-minulých-let-a-solidární-zvýšení-v-roce-2020--16a) | Částečně vyřešeno | Rok 2020: ztrátu z minulých let model odečte podle rozsudku NSS, pokyny k přiznání ji pomíjejí. Zbývá určit, jak ji rozdělit mezi § 7 a § 8 až 10. |
+| [35. Pojistné zaplacené po víkendu](#35-pojistné-zaměstnavatele-a-konec-lhůty-o-víkendu--24-odst-2-písm-f) | Otevřeno | Model den neposouvá. Pojistné zaplacené v pondělí po víkendovém konci lhůty uzná až v dalším období. |
+| [36. Zápočet a daňový bonus](#36-zápočet-zahraniční-daně-a-daňový-bonus--35c-odst-3) | Otevřeno | Model odečte zápočet před slevami podle formuláře. Doslovné čtení by dalo nižší nebo žádný bonus. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -530,6 +532,12 @@ zaměstnavatele vedle sezónní dohody ještě jinou práci. [Stránka ČSSZ](ht
 Model používá první čtení, sleva tak nevyjde vyšší, než kolik zákon jistě dovoluje. Kdo se sezónní slevy písemně vzdá
 (§ 23n), nezadá ji a slevu důchodce model spočítá ze všech příjmů u plátce. Zbývá doložit postup metodikou ČSSZ.
 
+**Z čeho se sezónní sleva počítá.** Podle [§ 7g odst. 1](../sources/esbirka/sb-1992-589/2026-11-01.md#-7g) činí 7,1 % „z vyměřovacího základu zaměstnance“, a tím je
+úhrn příjmů u zaměstnavatele (§ 5 odst. 1). Doslova by tak snížila pojistné i z jiné práce u téhož plátce. Model ji
+počítá jen z odměny ze sezónní dohody, protože nárok zakládá právě ona a jen její odměna se porovnává s limitem
+(§ 7g odst. 3). Doslovné čtení použil Gemini 4 Neon při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) a označil ho za sporné.
+Stránka ČSSZ to neřeší (ověřeno 25. 12. 2026).
+
 ## 21. Bonus a samostatná záloha od roku 2027 (§ 35d odst. 5)
 
 O vyplacený měsíční bonus plátce [podle § 35d odst. 5](../sources/esbirka/sb-1992-586/2027-01-01.md#-35d) sníží odvod záloh na daň za příslušný měsíc. Od roku
@@ -723,3 +731,29 @@ pokynů by činilo 1 970 925 Kč.
 Soud řešil poplatníka jen s příjmy § 7. Ztráta se ale odečítá od úhrnu § 7 až 10 a proti mzdě ji použít nelze
 (§ 5 odst. 3). Model proto součet sníží nejvýše o kladný výsledek § 7. Zbytek ztráty, který pokryl příjmy
 § 8 až 10, zvýšení neovlivní. Rozhodnutí o takovém souběhu jsme nenašli.
+
+## 35. Pojistné zaměstnavatele a konec lhůty o víkendu (§ 24 odst. 2 písm. f))
+
+Pojistné za zaměstnance je nákladem firmy jen tehdy, zaplatí-li ho do konce měsíce po skončení období
+([§ 24 odst. 2 písm. f)](../sources/esbirka/sb-1992-586/2026-08-01.md#-24)). Za rok 2026 tento den připadá na neděli 31. ledna 2027. Stačí zaplatit v pondělí?
+
+1. Nestačí. Zákon neukládá lhůtu k úkonu vůči správci daně, jen podmínku, kdy je pojistné nákladem.
+2. Stačí. Poslední den se podle [§ 33 odst. 4 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-33) posune na pracovní den.
+
+Model používá první čtení. Pojistné zaplacené v pondělí uzná až v období, ve kterém ho firma zaplatila. Kdo zaplatí
+do pátku, vyhoví oběma. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona), Gemini 4 Neon považoval druhé čtení za
+jisté. Úřední výklad jsme nenašli.
+
+## 36. Zápočet zahraniční daně a daňový bonus (§ 35c odst. 3)
+
+Daňový bonus je rozdíl mezi zvýhodněním na děti a daní „vypočtenou podle § 16 sníženou o slevy na dani podle § 35
+a 35ba“ ([§ 35c odst. 3](../sources/esbirka/sb-1992-586/2026-08-01.md#-35c)). Sníží tu daň nejdřív i započtená zahraniční daň (§ 38f)?
+
+1. Sníží. [Přiznání](../validation/formulare/dpfdp7-prilohy.json) odečte zápočet na řádku 330 a výsledek přenese na řádek 58, teprve od něj odečítá slevy
+   a zvýhodnění na děti. Daň po slevách je nižší a bonus vyšší.
+2. Nesníží. Zákon v tomto odstavci zápočet nejmenuje. Bonus by se počítal z daně před zápočtem, byl by nižší nebo by
+   nevznikl.
+
+Model používá první čtení, protože tak postupuje úřední formulář. Rozdíl nastane, jen když daň po zápočtu a slevách
+klesne pod zvýhodnění na děti. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl stejně
+jako model a odpověď označil za spornou. Úřední výklad jsme nenašli.

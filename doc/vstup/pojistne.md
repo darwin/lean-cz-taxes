@@ -137,7 +137,8 @@ Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` u
 `danovyZaklad` předchozího roku a `mesicuVykonu`. Do roku 2023 se použije 50 %, při snížení už v měsíci podání. Od roku
 2024 platí od následujícího měsíce záloha z 55 % průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň
 ve výši minimální zálohy daného měsíce. Podáte-li přehled pozdě, zadejte měsíc, ve kterém měl být podán
-(§ 14 odst. 6 zákona č. 589/1992 Sb.).
+(§ 14 odst. 6 zákona č. 589/1992 Sb.). Do roku 2023 pak rozpis ukáže nižší zálohu už za měsíc lhůty, zákon ji ale
+dovolil až za měsíc, ve kterém jste přehled opravdu podali.
 
 Při základu 600 000 Kč za dvanáct měsíců vychází 8 030 Kč. Seznam `mesice` omezí rozpis na měsíce, za které
 se záloha platí (výchozí celý rok). Volitelné `zaplaceno` doplní řádek doplatku nebo přeplatku proti ročnímu

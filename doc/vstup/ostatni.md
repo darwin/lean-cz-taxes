@@ -37,7 +37,9 @@ tržby za rok a poté vyloučí prodeje po třetím výročí nabytí. U zakniho
 den obchodu ([pokyn D-59 k § 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=3)).
 
 V den výročí ještě doba tří let překročena není. Seznam nahrazuje souhrnná pole `cp…`. Pokrývá běžné akcie
-držené výhradně v soukromém majetku, bez dědictví, přeměn a zaměstnaneckých opcí. Vymění-li vám firma akcie za jiné
+držené výhradně v soukromém majetku, bez dědictví, přeměn, zaměstnaneckých opcí a smluv o budoucím převodu
+(§ 4 odst. 1 písm. u)). Převod musí proběhnout v roce přiznání. Akcie převedené před 31. prosincem 2024 a zaplacené
+v roce 2025 proto zadejte souhrnně přes `cpUhrn` a `cpNakladyCasovyTest`. Vymění-li vám firma akcie za jiné
 o stejné celkové jmenovité hodnotě, zadejte původní den nabytí. Při vyšší hodnotě začíná tříletá doba znovu
 ([3 Afs 249/2024-45](https://www.zakonyprolidi.cz/judikat/nsscr/3-afs-249-2024-45)).
 Seznam umí sestavit také [výpis se spárovanými prodeji](prijmy.md#spárované-prodeje-akcií).
@@ -47,10 +49,12 @@ Seznam umí sestavit také [výpis se spárovanými prodeji](prijmy.md#spárovan
 Prodej nemovité věci ze soukromého majetku patří do seznamu `ostatni.nemovitosti`. Každý prodej obsahuje
 `nabyti` a `prodej` ve tvaru RRRR-MM-DD, `cena`, `nabyvaciCena` a volitelně další `vydaje` na technické
 zhodnocení, opravy a prodej. Pole `bydlisteOd` uvádí den, od kterého měl prodávající v rodinném domě nebo
-jednotce bydliště bez přerušení až do prodeje.
+jednotce bydliště bez přerušení až do prodeje. U jednotky ho zadejte, jen když k ní z nebytových prostorů patří nejvýš
+garáž, sklep nebo komora (§ 4 odst. 1 písm. a)).
 
 Pole `bytovaPotreba` potvrzuje, že získané prostředky použije na vlastní bytovou potřebu za podmínek § 4b
-odst. 2. Model posoudí osvobození podle § 4 odst. 1 písm. a) a b) a zdanitelný rozdíl zahrne do § 10.
+odst. 2, a to všechny. Částečné použití nepočítáme.
+Model posoudí osvobození podle § 4 odst. 1 písm. a) a b) a zdanitelný rozdíl zahrne do § 10.
 Tabulka přidá příjem z prodeje, jeho osvobozenou část, základ a u každé nemovitosti první den, od kterého je
 prodej osvobozen i bez použití prostředků na bytovou potřebu.
 

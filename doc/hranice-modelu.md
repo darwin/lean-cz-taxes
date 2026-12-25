@@ -168,7 +168,9 @@ roku 2026 zakládá povinnost přímo odstavec 7.
   bez něj z příjmu po výdajích, což zápočet spíš sníží. Zda jednotlivé částky skutečně patří do
   zadaných příjmů, potvrzuje uživatel. Daňovou povinností pro strop je daň podle § 16 před slevami, v samostatném
   základu daň podle § 16a, čistý model počítá podíl přesně a daň po zápočtu zaokrouhlí na celé koruny nahoru. Odlišný
-  postup formuláře popisují [korekce](#korekce-podle-formulářů).
+  postup formuláře popisují [korekce](#korekce-podle-formulářů). Zápočet snižuje daň ještě před slevami podle § 35ba
+  a zvýhodněním na děti, stejně jako řádky 330 a 58 přiznání, a může tak zvýšit daňový bonus
+  ([otázka 36](otazky.md#36-zápočet-zahraniční-daně-a-daňový-bonus--35c-odst-3)).
   Metodu vynětí, státy bez smlouvy, zahraniční příjmy ze zaměstnání (§ 38f odst. 4), úplný
   zápočet a pozdější uplatnění nezapočtené daně jako výdaje (§ 24 odst. 2 písm. ch)) model nepočítá. Zálohy počítají oba
   režimy po zápočtu. U každého státu uživatel oddělí příjmy a daň podle § 10, jinak model předpokládá, že vše patří do §
@@ -280,6 +282,8 @@ Vstupy · [Odpočty](vstup/rodina.md#odpočty)
   uplatnit 150 000 Kč, pokud se měsíce kryjí (`"urokyDomacnostMesicu": 6`), a 225 000 Kč, pokud na sebe navazují
   (`"urokyDomacnostMesicu": 12`). Souběh zákon výslovně neřeší a krácení společného stropu je čtení modelu, viz
   [otázka 8](otazky.md#8-souběh-starých-a-nových-úvěrů-na-bydlení--15-odst-4).
+- Zánik odpočtu úroků a zdanění dřívějších odpočtů nepočítáme. Nastanou, nezačne-li výstavba do 4 let od nabytí pozemku,
+  u bytových potřeb obstaraných před rokem 2021 od uzavření úvěrové smlouvy (§ 15 odst. 4).
 - Zda je spoření na stáří nebo pojištění dlouhodobé péče daňově podporované (§ 15a až § 15c), přebíráme ze vstupu.
   Navrácení dřívější podpory podle § 15b výpočet nepokrývá. Stejně tak nepočítáme zánik nároku a zdanění dřívějších
   odpočtů při předčasném ukončení penzijního spoření nebo životního pojištění podle § 15 odst. 5 a 6 ve znění do konce
@@ -339,8 +343,9 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
   čitateli podílu nejsou. Ve jmenovateli zůstávají. Od roku 2027 z nich plátce sráží samostatnou zálohu podle § 38h a v
   čitateli jsou ([otázka 12](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)). Podíl se měří na celém základu daně včetně § 10, i když poslední známá daň příjmy podle
   § 10 vynechává. Poplatník, jehož základ tvoří jen dílčí základ § 6, zálohy neplatí (odst. 9). Změny poslední známé
-  daňové povinnosti během období, ukončení činnosti (§ 38a odst. 7 a 8), stanovení záloh jinak rozhodnutím správce daně
-  a závislou činnost ze zahraničí (odst. 9) nepočítá. Rok s daní rovnou paušální dani zálohy podle § 38a nezakládá.
+  daňové povinnosti během období, ukončení činnosti (§ 38a odst. 7 a 8), konec záloh při úmrtí poplatníka
+  (§ 38a odst. 2 písm. c)), stanovení záloh jinak rozhodnutím správce daně a závislou činnost ze zahraničí (odst. 9)
+  nepočítá. Rok s daní rovnou paušální dani zálohy podle § 38a nezakládá.
   [Otázka k řádku přiznání](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)
 - Výpočet přes více let (`tools/years.py`) sleduje jednu variantu v po sobě jdoucích letech, které model obsahuje.
   Přenáší ztrátu, zálohy na daň podle § 38a a základy pro zálohy obou pojistných. Předpokládá, že zálohy byly zaplaceny
@@ -404,9 +409,13 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
   pojištěných zaměstnání a státu z rozpisu blokují souběžný předpis.
 - Sociální maximum sledujeme po plátcích. Ze součtu sražených základů určujeme prostor pro OSVČ
   a přeplatek zaměstnance, který vyžaduje žádost s potvrzeními
-  ([postup ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad)).
+  ([postup ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad)). Podat ji lze do pěti let po konci roku, ve
+  kterém přeplatek vznikl (§ 17 odst. 3). Splatný dluh u správy sociálního zabezpečení, na který se přeplatek použije
+  přednostně (§ 17 odst. 1), model nezná.
   Roční částku `zamestnani` nerozepisujeme.
   Zkrácený zápis `dpp` počítá pojistné ze skutečného základu, bez samostatného předpisu minima.
+- Právního nástupce zaměstnavatele model nepozná. Pro účast z dohod a zaměstnání malého rozsahu se jeho příjmy sčítají
+  s předchůdcem (§ 7 odst. 4 a § 7a odst. 3 zákona č. 187/2006 Sb.).
 - [Slevy na sociálním pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném) podle § 7a až § 7g zákona č. 589/1992 Sb. počítáme jen z podrobného rozpisu `prace` a
   z mezd v propojeném plánu. `mzdyPoMesicich`, `dpp`, příkaz `sro` ani `dppo` slevy nenesou.
 - Podmínky slev, které závisí na osobě zaměstnance nebo druhu zaměstnavatele, potvrzuje uživatel obdobím nároku. Patří k
@@ -419,7 +428,9 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 - Uplatňuje-li slevu na téhož zaměstnance více zaměstnavatelů, dostane ji ten s dřívějším `oznameno`, i když v daném
   měsíci jiné podmínky nesplní. Hodinu oznámení nesledujeme. Při stejném dni má přednost nárok zadaný dřív.
 - V měsíci se slevou u sezónní dohody nepočítáme u téhož plátce slevu starobního důchodce ani z jeho ostatních příjmů
-  ([otázka 20](otazky.md#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o)). Po dosažení ročního maxima slevu počítáme nejvýš z částky, z níž se pojistné ještě platí.
+  ([otázka 20](otazky.md#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o)). Sezónní slevu
+  počítáme jen z odměny z této dohody. Po dosažení ročního maxima slevu počítáme nejvýš z částky, z níž se pojistné
+  ještě platí.
 - Slevu, kterou důchodce neuplatnil včas, vrací ČSSZ na žádost (§ 23j). Tento přeplatek nepočítáme. Přeplatek nad ročním
   maximem u více plátců odmítneme, pokud některý z nich odečetl slevu zaměstnance, protože zákon neurčuje, ze kterého
   základu se vrací.
@@ -456,9 +467,10 @@ toku po pojistném. Při paušálním režimu po část roku se pojistné OBZP z
 úhradě paušálních záloh. Platí se do osmého dne následujícího měsíce (§ 10 zákona č. 592/1992 Sb.), platební kalendář
 tyto platby neuvádí. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp) Bez trvalého pobytu vyjde nula.
 Děti cizinců s dlouhodobým pobytem, které pojistné platí samy (§ 5 písm. d) zákona č. 48/1997 Sb.), nepočítáme. Pracovní
-poměr, ze kterého plynou jen osvobozené příjmy, zaměstnání pro zdravotní pojištění nezakládá (§ 5 písm. a) bod 1). Do
-`prace` ho nezadávejte. Některé důvody platby státem musíte pojišťovně do osmi dnů oznámit, do konce roku 2025 to
-platilo pro všechny (§ 10 odst. 5 zákona č. 48/1997 Sb.). Bez oznámení může pojistné chtít po vás
+poměr, ze kterého plynou jen osvobozené příjmy, zaměstnání pro zdravotní pojištění nezakládá (§ 5 písm. a) bod 1). Totéž
+platí pro žáka nebo studenta, který má jen odměnu za praktický výcvik (bod 2). Do `prace` ho nezadávejte.
+Některé důvody platby státem musíte pojišťovně do osmi dnů oznámit, do konce roku 2025 to platilo pro všechny
+(§ 10 odst. 5 zákona č. 48/1997 Sb.). Bez oznámení může pojistné chtít po vás
 ([5 Ad 4/2026-113](https://vyhledavac.nssoud.cz/DokumentOriginal/Html/784710)). Splnění této povinnosti model neposuzuje.
 
 ## Zdravotní pojistné OSVČ
@@ -576,8 +588,9 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
 - Vypořádání (§ 14 odst. 11 a 12) odečte od ročního pojistného zaplacené zálohy bez částky vrácené na žádost podle čl.
   II bodu 2 zákona č. 90/2026 Sb. Vratku za měsíce do června počítá model jen pro OSVČ, která by i podle nového znění
   platila minimální zálohu, tedy 715 Kč za měsíc. Při hlavní činnosti po celý rok s minimálními zálohami vznikne
-  přeplatek 4 294 Kč. Po vratce 4 290 Kč zbývají 4 Kč, o které dvanáct zaokrouhlených záloh 5 005 Kč převýší roční
-  pojistné (věta `minimum_advances_settlement_2026`). Novela tak OSVČ s minimem po celý rok ušetří 8 577 Kč, stejně jak
+  přeplatek 4 294 Kč. O vratku je nutné písemně požádat do 31. prosince 2026. Po vratce 4 290 Kč zbývají 4 Kč,
+  o které dvanáct zaokrouhlených záloh 5 005 Kč převýší roční pojistné
+  (věta `minimum_advances_settlement_2026`). Novela tak OSVČ s minimem po celý rok ušetří 8 577 Kč, stejně jak
   uvádí ČSSZ (věta `amendment_saving_2026`). Při celoroční hlavní činnosti něco ušetří každý s dílčím
   základem do 427 347 Kč, od 427 348 Kč se pojistné nemění (věta `amendment_impact_2026`).
 - U celoroční vedlejší činnosti může zaokrouhlení rozhodnout o účasti. V roce 2026 při příjmech 293 801 Kč a paušálu 60
@@ -1156,15 +1169,16 @@ identifikátory jsou u příslušných komentářů v Leanu. [Formát dokladu](v
 Začíná celým měsícem v letech 2020–2027, končí po nejvýše dvanácti měsících. Kratší období předpokládá změnu roku podle
 § 38ma odst. 1 písm. c). Bez přeměn, likvidace, nestandardních sazeb, zápočtu zahraniční daně a dalších odpočtů včetně
 darů (§ 20 odst. 8) či slev. Firma odpovídá za klasifikaci výnosů a nákladů, jejich částky, časové rozlišení, podmínky
-osvobození a nárok na zápočet srážky. Sama do nich promítne i omezení výpůjčních výdajů (§ 23e a 23f), vyloučené kurzové
-rozdíly (§ 23i) a příjmy ovládané zahraniční společnosti (§ 38fa). Při dalším podání předpokládáme celý rok, nezměněný
-režim a stejný způsob podání, pokud není zadaný jiný. Prodloužení lhůty pro přiznání na žádost (§ 36 daňového řádu)
+osvobození a nárok na zápočet srážky. Sama do nich promítne i omezení výpůjčních výdajů (§ 23e a 23f), úroky od
+spojených osob nad limitem § 25 odst. 1 písm. w), vyloučené kurzové rozdíly (§ 23i) a příjmy ovládané zahraniční
+společnosti (§ 38fa). Při dalším podání předpokládáme celý rok, nezměněný režim a stejný způsob podání, pokud není
+zadaný jiný. Prodloužení lhůty pro přiznání na žádost (§ 36 daňového řádu)
 nepočítáme. Zálohy vycházejí z řádného přiznání, jejich změnu po dodatečném přiznání (§ 38a odst. 1) nepočítáme.
 Nepočítáme ani podíl na základu nebo ztrátě v. o. s. a k. s. (§ 34 odst. 1).
 
 Pojistné za zaměstnance uznáme jen při zaplacení do konce měsíce po skončení období (§ 24 odst. 2 písm. f)). Den
-neposouváme, i když připadne na víkend, zákon to výslovně neřeší. Delší dobu až do termínu přiznání podávaného v průběhu
-období nepočítáme.
+neposouváme, i když připadne na víkend ([otázka 35](otazky.md#35-pojistné-zaměstnavatele-a-konec-lhůty-o-víkendu--24-odst-2-písm-f)). Delší dobu až do termínu přiznání podávaného v
+průběhu období nepočítáme.
 
 U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. I v něm ztrátu
 odečteme, ale do pěti období ho nepočítáme. Zákon (§ 34 odst. 1) mluví jen o zdaňovacích obdobích, obojí dovozuje
@@ -1246,7 +1260,8 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   - **accident.due** · Splatnost připadající na víkend nebo svátek neposouváme ([otázka 22](otazky.md#22-splatnost-úrazového-pojištění-o-víkendu)).
   - Pojištění se řídí měsíci. Čtvrtletí, ve kterém firma zaměstnávala jen část doby, se počítá celé.
   - Zvýšení o 10 % za každý započatý měsíc prodlení nepočítáme. Odměna za samotný výkon funkce do základu nepatří
-    a plán ji nepočítá. Organizační složky státu pojištěné nejsou.
+    a plán ji nepočítá. Organizační složky státu pojištěné nejsou. Zaplacení a správnost výpočtu musí na žádost
+    pojišťovny prokázat zaměstnavatel (§ 12 odst. 7 vyhlášky), to model neřeší.
 - Firma je běžná česká s.r.o. s přímými účastmi bez cenného papíru. Přípustnost rozdělení zisku
   a způsob vypořádání zlomků dokládá uživatel. U neuvedených příjemců známe jen společnou hrubou částku.
   Účetní konsolidaci a kruhové účasti nepokrýváme.
