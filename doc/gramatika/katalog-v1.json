@@ -713,7 +713,7 @@
       "zdroj": "model/CzTax/Employment.lean",
       "pole": {
         "tydne": {"typ": "hodiny", "povinne": true, "popis": "Sjednaná týdenní pracovní doba. Při změně v měsíci zadejte nepříznivější hodnotu."},
-        "odpracovano": {"typ": "hodiny", "povinne": true, "popis": "Odpracované hodiny včetně hodin s náhradou mzdy, z nichž se počítá hodinový výdělek."},
+        "odpracovano": {"typ": "hodiny", "povinne": true, "popis": "Odpracované hodiny včetně hodin s náhradou mzdy a od roku 2024 volna proplaceného ve výši mzdy, z nichž se počítá hodinový výdělek."},
         "vykonPrace": {"typ": "hodiny", "priVynechani": "Hodnota odpracovano.", "popis": "Doba pro limit 138 hodin včetně dovolené, svátků, nemoci a dalších dob považovaných za výkon práce."}
       }
     },
