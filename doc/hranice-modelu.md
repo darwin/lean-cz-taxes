@@ -1065,7 +1065,7 @@ darů (§ 20 odst. 8) či slev. Firma odpovídá za klasifikaci výnosů a nákl
 osvobození a nárok na zápočet srážky. Sama do nich promítne i omezení výpůjčních výdajů (§ 23e a 23f), vyloučené kurzové
 rozdíly (§ 23i) a příjmy ovládané zahraniční společnosti (§ 38fa). Při dalším podání předpokládáme celý rok, nezměněný
 režim a stejný způsob podání, pokud není zadaný jiný. Prodloužení lhůty pro přiznání na žádost (§ 36 daňového řádu)
-nepočítáme.
+nepočítáme. Zálohy vycházejí z řádného přiznání, jejich změnu po dodatečném přiznání (§ 38a odst. 1) nepočítáme.
 
 U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. I v něm ztrátu
 odečteme, ale do pěti období ho nepočítáme. Zákon (§ 34 odst. 1) mluví jen o zdaňovacích obdobích, obojí dovozuje
@@ -1175,6 +1175,7 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
 
 Srážka se týká jedné výplaty podílu, který není představován cenným papírem. Podle § 36 odst. 2 písm. b) a odst. 3 model
 zaokrouhlí základ a poté daň na celé koruny dolů. Výjimku pro cenné papíry ani souběh více podílů neřeší.
+Zálohu na podíl a doplatek zákon zdaňuje každý zvlášť (§ 38d odst. 1), zálohy na podíl model nepočítá.
 [Příklad portálu POHODA](../validation/priklady/pohoda-srazka-podil.json) pro společníka A ponechává základ v haléřích, srážka přesto vyjde shodně.
 
 Srovnává se stejný zisk před mzdou společníka. V dividendové variantě firma zdaní zisk po zaokrouhlení na tisíce a
