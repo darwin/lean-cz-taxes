@@ -16,6 +16,7 @@ def Gen.nat (low high : Nat) : Gen Nat := fun g => randNat g low high
 def Gen.pick (fallback : Gen α) (options : List (Gen α)) : Gen α := do
   (options[← Gen.nat 0 (options.length - 1)]?).getD fallback
 def Gen.ap (f : Gen (α → β)) (x : Gen α) : Gen β := do return (← f) (← x)
+def Gen.whole : Gen (Nat → Int) := return Int.ofNat
 
 /-- Soused hranice, nebo hodnota v sirsim okoli. Po zmene sazby se hranice posune i o tisice korun. -/
 def Gen.near (x : Int) : Gen Int := do
@@ -41,6 +42,8 @@ def Gen.natural (pool : List Nat) : Gen Nat := do
   | 2 | 3 | 4 => return pool[← Gen.nat 0 (pool.length - 1)]?.getD 1 + (← Gen.nat 0 2) - 1
   | 5 | 6 => Gen.nat 0 40
   | _ => Gen.nat 0 400
+/-- Roky kolem obdobi modelu. Nahodne cislo by se do ucinnosti zakona netrefilo. -/
+def Gen.year : Gen Nat := Gen.nat 2019 2028
 def Gen.rat (pool near : List Int) : Gen Rat := do
   let n ← Gen.int pool near
   let d ← Gen.nat 1 12
@@ -60,6 +63,20 @@ def Gen.member (xs : List α) (x : Gen α) : Gen α := do
   match xs[← Gen.nat 0 (xs.length - 1)]? with
   | some known => if (← Gen.nat 0 19) == 0 then x else return known
   | none => x
+
+/-- Funkci na vstupu vety zastoupi konstanta. -/
+def Gen.constant (α : Type) (x : Gen β) : Gen (α → β) := do
+  let y ← x
+  return fun _ => y
+/-- Stav, ktery od nahodneho dne trva. -/
+def Gen.since : Gen (Std.Time.PlainDate → Bool) := do
+  let start ← Gen.date
+  return fun d => decide (start.toEpochDay.val ≤ d.toEpochDay.val)
+
+/-- Zkouska pro vsechny prvky seznamu. Predpoklad `x ∈ seznam` by nahodna hodnota nesplnila. -/
+def each (xs : List α) (test : α → Option Bool) : Option Bool :=
+  let results := xs.filterMap test
+  if results.isEmpty then none else some (results.all id)
 
 /-- Kolik vzorku splnilo predpoklady a zda nektery z nich tvrzeni porusil. Vzorky bez splnenych predpokladu
 jsou levne, proto jich smi byt mnohem vic. -/
@@ -108,6 +125,12 @@ partial def genFor (ctx : Context) (type : Expr) : MetaM Expr := do
     if type.isAppOfArity ``Fin 1 then
       let some (n + 1) ← getNatValue? (← whnf type.appArg!) | throwError "neumim vzorek typu {type}"
       return ← mkExpectedTypeHint (mkApp (mkConst ``Gen.fin) (mkNatLit n)) (← mkAppM ``Gen #[type])
+    if let .forallE _ d b _ := type then
+      if b.hasLooseBVars then throwError "neumim vzorek typu {type}"
+      let constant ← mkAppM ``Gen.constant #[d, ← genFor ctx b]
+      if d.isConstOf ``Std.Time.PlainDate && b.isConstOf ``Bool then
+        return ← mkAppM ``Gen.pick #[constant, ← mkListLit (← inferType constant) [constant, mkConst ``Gen.since]]
+      return constant
     if type.isAppOfArity ``List 1 then mkAppM ``Gen.list #[← genFor ctx type.appArg!]
     else
       let .const n us := type.getAppFn | throwError "neumim vzorek typu {type}"
@@ -129,14 +152,20 @@ partial def genFor (ctx : Context) (type : Expr) : MetaM Expr := do
     if t == type then return ← mkAppM ``Gen.member #[mkConst n, base]
   return base
 
-/-- Implicitni argumenty vety jsou pro vzorky obycejne. -/
+/-- Implicitni argumenty vety jsou pro vzorky obycejne. Vychozi hodnota argumentu do jeho typu nepatri. -/
 def explicit : Expr → Expr
-  | .lam n d b _ => .lam n d (explicit b) .default
+  | .lam n d b _ => .lam n d.consumeTypeAnnotations (explicit b) .default
   | e => e
 
 def sampled (ctx : Context) (test : Expr) (xs : Array Expr) : MetaM (Nat → Expr) := do
   let mut e ← mkAppOptM ``Pure.pure #[mkConst ``Gen, none, none, explicit (← mkLambdaFVars xs test)]
-  for x in xs do e ← mkAppM ``Gen.ap #[e, ← genFor ctx (← inferType x)]
+  for x in xs do
+    let type ← whnfR (← inferType x)
+    let mut value ← genFor ctx type
+    if (← x.fvarId!.getUserName) == `year && (type.isConstOf ``Nat || type.isConstOf ``Int) then
+      let years ← if type.isConstOf ``Nat then pure (mkConst ``Gen.year) else mkAppM ``Gen.ap #[mkConst ``Gen.whole, mkConst ``Gen.year]
+      value ← mkAppM ``Gen.pick #[years, ← mkListLit (← inferType value) [years, years, years, value]]
+    e ← mkAppM ``Gen.ap #[e, value]
   let search := (← mkAppM ``search #[toExpr 1, e]).appFn!.appFn!
   return fun samples => mkApp2 search (toExpr (if xs.isEmpty then 1 else samples)) e
 
@@ -188,16 +217,44 @@ partial def verdict (p : Expr) : MetaM Expr := do
   let p ← zetaReduce p.consumeMData
   if let some inst ← synthInstance? (mkApp (mkConst ``Decidable) p) then
     return mkApp2 (mkConst ``Decidable.decide) p inst
+  if let .forallE _ d b _ := p then
+    if !b.hasLooseBVars && (← isProp d) then return ← mkAppM ``or #[← mkAppM ``not #[← verdict d], ← verdict b]
+  if let some m ← matchMatcherApp? p then
+    let motive ← lambdaTelescope m.motive fun xs _ => mkLambdaFVars xs (mkConst ``Bool)
+    let alts ← m.alts.mapM fun alt => lambdaTelescope alt fun xs body => do mkLambdaFVars xs (← verdict body)
+    return { m with motive, alts }.toExpr
   match p.getAppFnArgs with
   | (``And, #[a, b]) => mkAppM ``and #[← verdict a, ← verdict b]
   | (``Eq, #[type, a, b]) => same type a b
+  | (``Membership.mem, #[type, .app (.const ``List _) _, _, xs, x]) =>
+    mkAppM ``List.any #[xs, ← withLocalDeclD `y type fun y => do mkLambdaFVars #[y] (← same type x y)]
   | _ =>
     let some inner ← expose p | throwError "neumim rozhodnout {p}"
     verdict inner
 
+/-- Typovy parametr na zacatku vety zastoupi prirozena cisla. -/
+partial def concrete (type : Expr) : MetaM Expr := do
+  let .forallE _ d b info := type | return type
+  if d matches .sort (.succ _) then return ← concrete (b.instantiate1 (mkConst ``Nat))
+  if info.isInstImplicit && !(← isProp d) then return ← concrete (b.instantiate1 (← synthInstance d))
+  return type
+
+/-- Hodnoty, pro ktere ma platit cast zaveru, budou vzorky jako parametry vety: `∀ x, P x ∧ Q` misto `(∀ x, P x) ∧ Q`. -/
+partial def pull (p : Expr) (k : Array Expr → Expr → MetaM α) : MetaM α := do
+  let p ← zetaReduce p.consumeMData
+  if (← synthInstance? (mkApp (mkConst ``Decidable) p)).isSome then return ← k #[] p
+  if let .forallE n d b _ := p then
+    unless ← isProp d do return ← withLocalDeclD n d fun x => pull (b.instantiate1 x) fun xs q => k (#[x] ++ xs) q
+    if b.hasLooseBVars then return ← k #[] p
+    return ← pull b fun xs q => k xs (.forallE n d q .default)
+  match p.getAppFnArgs with
+  | (``And, #[a, b]) => pull a fun xs a => pull b fun ys b => k (xs ++ ys) (mkAnd a b)
+  | _ => k #[] p
+
 /-- Zkouska vyroku vety na vzorcich. Predpoklady vyradi vzorek, zaver rozhoduje. -/
 def checker (ctx : Context) (type : Expr) : MetaM (Nat → Expr) := do
-  forallTelescope (← zetaReduce type) fun xs goal => do
+  forallTelescope (← zetaReduce (← concrete type)) fun xs goal => pull goal fun ys goal => do
+    let xs := xs ++ ys
     let mut data := #[]
     let mut hyps := #[]
     for x in xs do
@@ -206,8 +263,16 @@ def checker (ctx : Context) (type : Expr) : MetaM (Nat → Expr) := do
         hyps := hyps.push ((← expose h).getD h)
       else data := data.push x
     let mut body ← mkAppM ``Option.some #[← verdict goal]
+    let mut members := []
     for h in hyps.reverse do
+      if let (``Membership.mem, #[_, .app (.const ``List _) _, _, list, x]) := h.getAppFnArgs then
+        if data.contains x && !list.containsFVar x.fvarId! then
+          members := (x, list) :: members
+          continue
       body ← mkAppM ``cond #[← verdict h, body, ← mkAppOptM ``Option.none #[mkConst ``Bool]]
+    for (x, list) in members.reverse do
+      body ← mkAppM ``each #[list, ← mkLambdaFVars #[x] body]
+      data := data.erase x
     for h in hyps do body ← solve body data h
     sampled ctx body data
 
@@ -466,7 +531,8 @@ def statements (changed : Name → Bool) : MetaM (Array Theorem) := do
     let .thmInfo t := ci | continue
     unless (CzTax.Proofs.selection? env name).isSome && (← findDeclarationRanges? name).isSome do continue
     let ((), reach) ← ((t.type.getUsedConstants.forM (reach ·) : StateRefT NameSet CoreM Unit).run {})
-    if reach.toList.any changed then result := result.push { name, type := t.type, reach }
+    let type := t.type.instantiateLevelParams t.levelParams (t.levelParams.map fun _ => .zero)
+    if reach.toList.any changed then result := result.push { name, type, reach }
   return result
 
 /-- Hodnoty pro vzorky ze vsech pravidel, ktera vyhovi vyberu. -/

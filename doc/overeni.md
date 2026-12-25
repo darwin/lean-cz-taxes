@@ -579,8 +579,8 @@ nástroj vynechává, jejich hodnotu ověří kontrola citací.
 
 Přeživší změna není chyba modelu, jen místo, které zatím hlídají testy a vnější případy, ne důkaz. U hotových témat
 smějí přežít jen změny s důvodem v [evidenci](../validation/pokazene-definice.json). Ověří to `just check-theorems`, do
-`just check` tato kontrola nepatří. Volba `--deklarace <jméno>` omezí běh na vybraná pravidla a `--json` vypíše všechny
-změny. Důvody postupu uvádí [rozhodnutí 0062](rozhodnuti/0062-2026-12-25-sila-vet.md).
+`just check` tato kontrola nepatří. Volba `--deklarace <jméno>` omezí běh na vybraná pravidla, `--veta <jméno>` na
+vybrané věty a `--json` vypíše všechny změny. Důvody postupu uvádí [rozhodnutí 0062](rozhodnuti/0062-2026-12-25-sila-vet.md).
 
 S volbou `--pripady` nástroj každou změnu, kterou věty neodmítly, pustí ještě přes vnější případy:
 

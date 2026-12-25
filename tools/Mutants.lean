@@ -11,7 +11,11 @@ def emit (fields : List (String × Json)) : IO Unit := do
   IO.println (Json.mkObj fields).compress
   (← IO.getStdout).flush
 
-unsafe def run (modules : List Name) (selected : List String) (part parts samples : Nat) : MetaM Unit := do
+/-- Vyber podle celeho jmena nebo jeho konce. Prazdny vyber znamena vse. -/
+def chosen (names : List String) (n : Name) : Bool :=
+  names.isEmpty || names.any fun s => n.toString == s || n.toString.endsWith ("." ++ s)
+
+unsafe def run (modules : List Name) (selected proofs : List String) (part parts samples : Nat) : MetaM Unit := do
   let env ← getEnv
   let inside (n : Name) : Bool := match env.getModuleIdxFor? n with
     | some i => modules.any (·.isPrefixOf env.header.moduleNames[i.toNat]!)
@@ -21,11 +25,10 @@ unsafe def run (modules : List Name) (selected : List String) (part parts sample
     let .defnInfo d := ci | continue
     unless inside n && CzLaw.lawRule.hasTag env n do continue
     -- Hodnotu ciselne konstanty hlida kontrola citaci.
-    let wanted := selected.isEmpty || selected.any fun s => n.toString == s || n.toString.endsWith ("." ++ s)
-    if wanted && !(← constant d.type) then targets := targets.push (n, d)
+    if chosen selected n && !(← constant d.type) then targets := targets.push (n, d)
   targets := targets.qsort fun a b => a.1.toString < b.1.toString
   let ctx ← context inside
-  let theorems ← (← statements fun n => targets.any (·.1 == n)).mapM fun t => do
+  let theorems ← ((← statements fun n => targets.any (·.1 == n)).filter (chosen proofs ·.name)).mapM fun t => do
     let (t, used) ← prepare ctx samples t
     if part == 0 then
       match t.test with
@@ -75,8 +78,8 @@ unsafe def main : MetaM Unit := do
   let some text ← IO.getEnv "CZLAW_MUTANTS" | throwError "chybi CZLAW_MUTANTS"
   let config ← ofExcept (Json.parse text)
   let get (α : Type) [FromJson α] (key : String) : MetaM α := ofExcept (config.getObjValAs? α key)
-  run ((← get (List String) "moduly").map String.toName) (← get (List String) "deklarace") (← get Nat "cast")
-    (← get Nat "casti") (← get Nat "vzorku")
+  run ((← get (List String) "moduly").map String.toName) (← get (List String) "deklarace") (← get (List String) "vety")
+    (← get Nat "cast") (← get Nat "casti") (← get Nat "vzorku")
 
 -- Soubezna kontrola by chybu jadra ohlasila az po skonceni, misto aby zmenu oznacila za nesestavenou.
 set_option Elab.async false in

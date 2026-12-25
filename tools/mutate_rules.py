@@ -41,8 +41,8 @@ def accepted_changes():
     return record["moduly"]
 
 
-def run_part(modules, declarations, part, parts, samples):
-    config = {"moduly": modules, "deklarace": declarations, "cast": part, "casti": parts, "vzorku": samples}
+def run_part(modules, declarations, theorems, part, parts, samples):
+    config = {"moduly": modules, "deklarace": declarations, "vety": theorems, "cast": part, "casti": parts, "vzorku": samples}
     env = dict(os.environ, CZLAW_MUTANTS=json.dumps(config))
     return [json.loads(line) for line in run_changed_model("Mutants.lean", env).splitlines()]
 
@@ -57,12 +57,12 @@ def state(entry):
     return "nerozhodnuta" if entry["nejasna"] else "nehlidana"
 
 
-def measure(modules, declarations=(), parallel=None, samples=40):
+def measure(modules, declarations=(), parallel=None, samples=40, theorems=()):
     """Vrati zmeny se stavem a vety, ktere nebylo cim zkouset."""
     parts = max(1, parallel or min(6, os.cpu_count() or 2))
     build_changed_model()
     with ThreadPoolExecutor(max_workers=parts) as pool:
-        rows = [row for part in pool.map(lambda i: run_part(modules, list(declarations), i, parts, samples), range(parts)) for row in part]
+        rows = [row for part in pool.map(lambda i: run_part(modules, list(declarations), list(theorems), i, parts, samples), range(parts)) for row in part]
     untested = [{"veta": r["veta"], "duvod": r["duvod"]} for r in rows if "duvod" in r]
     changes = sorted((r for r in rows if "deklarace" in r), key=lambda r: r["poradi"])
     if not changes:
@@ -118,12 +118,13 @@ def main():
     parser.add_argument("moduly", nargs="*", help="modul nebo jeho začátek, například CzLaw.Zdp.Odpisy")
     parser.add_argument("--over", action="store_true", help="porovná hotové moduly s validation/pokazene-definice.json")
     parser.add_argument("--deklarace", action="append", default=[], help="jen toto pravidlo (celé jméno nebo jeho konec), lze opakovat")
+    parser.add_argument("--veta", action="append", default=[], help="jen tato věta (celé jméno nebo jeho konec), lze opakovat")
     parser.add_argument("--vzorku", type=int, default=40, help="počet vzorků v prvním kole, druhé kolo jich má dvacetkrát víc")
     parser.add_argument("--soubezne", type=int, help="počet souběžných běhů Leanu")
     parser.add_argument("--pripady", action="store_true", help="u změn, které věty neodmítly, přepočítá i vnější případy")
     parser.add_argument("--json", action="store_true", help="vypíše výsledek jako JSON")
     args = parser.parse_args()
-    if args.over == bool(args.moduly) or (args.over and args.deklarace):
+    if args.over == bool(args.moduly) or (args.over and (args.deklarace or args.veta)):
         parser.error("zadejte modul, nebo samotné --over")
     if args.over and args.pripady:
         parser.error("--pripady patří k výběru modulu")
@@ -135,7 +136,7 @@ def main():
             print(f"{module}: změn {len(changes)}, přijatých {len(entries)}")
         print("\n".join(errors) if errors else "Věty odmítnou všechny ostatní změny.")
         return 1 if errors else 0
-    changes, untested = measure(args.moduly, args.deklarace, args.soubezne, args.vzorku)
+    changes, untested = measure(args.moduly, args.deklarace, args.soubezne, args.vzorku, args.veta)
     if args.pripady:
         add_cases(changes, args.soubezne)
     if args.json:

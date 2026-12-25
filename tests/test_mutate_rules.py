@@ -27,8 +27,9 @@ class MutateRulesTests(unittest.TestCase):
         self.assertEqual((strict["po"], strict["odmitla"]), (f"c.price + c.costs ≥ {MODULE}.threshold", f"{MODULE}.depreciates_iff"))
 
     def test_shared_proofs(self):
-        """Dukazy vice vet nad touz zmenou. Spolecne pomocne vety se smeji zalozit jen jednou."""
-        changes, _ = tool.measure(["CzLaw.ZdravotniPojistne.Obzp"], ["liable"], parallel=1)
+        """Dukazy vybranych vet nad touz zmenou. Spolecne pomocne vety se smeji zalozit jen jednou."""
+        changes, _ = tool.measure(["CzLaw.ZdravotniPojistne.Obzp"], ["liable"], parallel=1, theorems=[
+            "legal_form_edges", "companyLevy_eq", "companyLevy_mono", "legal_form_2026"])
         change = next(c for c in changes if (c["pred"], c["po"]) == ("resident && !employee", "resident || !employee"))
         self.assertEqual((change["stav"], change["nejasna"]), ("nehlidana", None))
         self.assertGreater(len(change["prosly"]), 2)
@@ -39,12 +40,21 @@ class MutateRulesTests(unittest.TestCase):
         self.assertGreater(len(changes), 10)
         self.assertEqual({c["stav"] for c in changes}, {"odmitnuta"})
 
+    def test_statement_forms(self):
+        """Vychozi hodnota argumentu, castka omezena az uvnitr zaveru, prvek seznamu, typovy parametr a rozbor pripadu."""
+        changes, untested = tool.measure(
+            ["CzLaw.SocialniPojistne.Osvc", "CzLaw.ZdravotniPojistne.Zamestnanec", "CzLaw.Zdp.Mzdy", "CzLaw.Dph.Pohledavky"],
+            ["premiumBase", "remittances", "advancePayments", "after"], parallel=4)
+        self.assertEqual(untested, [])
+        self.assertGreater(len(changes), 20)
+
     def test_external_cases(self):
-        """Lhutu bez povinnosti podat priznani hlida priklad pojistovny, vyjimku pro rok 2021 zadny pripad."""
+        """Lhutu bez povinnosti podat priznani hlida priklad pojistovny, vyjimku pro rok 2021 jen veta."""
         changes, _ = tool.measure(["CzLaw.ZdravotniPojistne.Osvc"], ["reportDeadline"], parallel=2)
         ends = lambda text: text.rsplit(".", 1)[-1]
         guarded, exception = (next(c for c in changes if (ends(c["pred"]), ends(c["po"])) == pair) for pair in (
             ("toInt 4 8", "toInt 4 9"), ("monthDay 2021 8 2", "monthDay 2021 8 3")))
+        guarded, exception = dict(guarded, stav="nehlidana"), dict(exception, stav="nehlidana")
         equal = dict(exception, stav="beze zmeny")
         tool.add_cases([guarded, exception, equal], parallel=1)
         self.assertTrue(guarded["pripady"][0].startswith("zp-prehled-a-zalohy.json: "))
