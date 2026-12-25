@@ -476,12 +476,23 @@ Vstupy · [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-os
   výsledku se výsledná hodnota nahrazuje nulou.“ [VZP – vzorce pro výpočet pojistného](https://www.vzp.cz/platci/informace/osvc/vymerovaci-zaklad-a-vypocet-pojistneho/vypocet-vyse-pojistneho/vzorce-pro-vypocet-pojistneho)
 - CLI vypočte roční pojistné. Při zadání skutečných plateb v běžném rozpisu záloh nebo v přehledu po nesplnění § 7a
   ukáže i doplatek či přeplatek. [Pojistné ze souběžného zaměstnání](#pojistné-zaměstnance) počítá z měsíčních mezd zvlášť. Změnu pojišťovny
-  během roku, při které přehled dělí pojistné podle měsíců pojištění (řádek 5), model nepočítá.
+  během roku, při které přehled dělí pojistné podle měsíců pojištění (řádek 5), scénář nepopíše. Oba přehledy pak dají
+  dohromady nejvýš o korunu víc (`two_insurers`).
 - Řádky tabulky odpovídají [přehledu ČPZP](../validation/formulare/cpzp-osvc.json). Odchylky o korunu u zlomků koruny popisuje
   [porovnání se skripty tří pojišťoven](overeni.md#haléře-v-přehledu-za-rok-2025). Dílčí základ § 7 je řádek 3 přehledu (řádek 37 přiznání a řádek 113 přílohy č.
   1), počet měsíců s minimem řádek 6, minimální základ řádek 9, vyměřovací základ řádek 14 a pojistné řádek 16. Výpočet
   přebírá dílčí základ ze zvoleného režimu. Při zlomku koruny může být pojistné v přehledu o korunu jiné ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
   [Přehled OSVČ za rok 2025](https://www.vzp.cz/formulare/prehled-osvc-2025.pdf) · [Poučení k přehledu](https://www.vzp.cz/formulare/prehled-osvc-2025-pouceni.pdf)
+- [Přehled pro zdravotní pojišťovnu](vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu) počítáme podle tiskopisu, který
+  se od zákona na třech místech liší. Roční výpočet se vždy drží zákona.
+  - Přehledy za roky 2020 až 2024 počítaly novou zálohu bez minima z daňového základu, § 8 odst. 2 vychází
+    z vyměřovacího základu, který mohl být minimální. Kdo měl za rok 2024 zisk 50 000 Kč a celoroční minimum, platil by
+    podle tiskopisu 282 Kč měsíčně a podle zákona 2 968 Kč (věta `newAdvance_gap_2025`). Příkaz ukáže obě částky.
+    Od záloh na rok 2026 je bez minima nulová záloha podle obou.
+  - Po nesplnění podmínek paušálního režimu počítá poučení VZP minimum jen za měsíce činnosti, § 3a odst. 7 krácení
+    vylučuje. U režimu jen po část roku proto přehled nesestavíme.
+  - Za rok 2020 oceňuje řádek 41a měsíce bez minima zálohou ze zisku roku 2020, zákon zálohou, kterou by OSVČ platila
+    (§ 28c odst. 6). Přehled za rok 2020 proto sestavíme jen s minimem po celý rok.
 - Pojistné OSVČ není daňovým výdajem (§ 25 odst. 1 písm. g) zákona o daních z příjmů), do `skutecneVydaje` proto
   nepatří. Řádek s peněžním tokem po dani a pojistném odečte roční pojistné od toku po DPFO. Platby pojistného a záloh
   do `tok.zaplaceno` nezahrnujte.

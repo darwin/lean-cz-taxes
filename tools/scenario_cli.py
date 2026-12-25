@@ -253,6 +253,12 @@ def execute(args, document, term, notify):
             if model_path_error(error):
                 raise document.model_error(error) from None
             raise
+    if args.command == "prehled" and not document.series:
+        import health_report
+        try:
+            return health_report.execute(args, document, term)
+        except ValueError as error:
+            raise document.model_error(error) from None
     if document.linked:
         if args.command == "nemovitosti":
             raise document.site.error("Propojený plán nemovitosti nepočítá, evidence patří do vlastního scénáře.")
@@ -260,7 +266,7 @@ def execute(args, document, term, notify):
         return execute_linked(args, document, notify, term)
     if getattr(args, "subjekt", []) or getattr(args, "ucel", "") in review.LINKED_PURPOSES:
         raise document.site.error("Výběr subjektu a tento účel vyžadují propojený plán.")
-    if document.series and args.command in ("run", "diff", "report", "dph", "nemovitosti"):
+    if document.series and args.command in ("run", "diff", "report", "dph", "nemovitosti", "prehled"):
         raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
     if not document.series and args.command == "years":
         command = ledger or "spocitej"
@@ -375,6 +381,14 @@ def command_parser():
     add_option(homes, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     homes.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     selection(homes)
+    health = add_cli_command(commands, "prehled", help="Vypsat řádky přehledu pro zdravotní pojišťovnu",
+                             description="Řádky přehledu OSVČ pro zdravotní pojišťovnu z roční varianty. Nic neodesílá.",
+                             epilog="Příklad: ./berne prehled examples/scenare/osvc.md")
+    health.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
+    add_option(health, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+    add_option(health, "subjekt", action="append", default=[], metavar="ID", help="jen osoba v propojeném plánu, lze opakovat")
+    health.add_argument("--json", action="store_true", help="strojový výstup a chyby")
+    selection(health)
     scenario_init.add_command(commands)
     scenario_catalog.add_command(commands)
     epo.add_command(commands)

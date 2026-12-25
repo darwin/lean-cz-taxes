@@ -65,7 +65,7 @@ def example_command(line):
         return line.split()
     if line == "python3 -B tools/payment_calendar.py examples/dppo.json --dppo":
         return [sys.executable, *line.split()[1:]]
-    if re.fullmatch(r"\./berne (dph|nemovitosti) examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
+    if re.fullmatch(r"\./berne (dph|nemovitosti|prehled) examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
         return [ROOT / "berne", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./berne katalog(?: [A-Za-z][A-Za-z0-9_]*(?: [A-Za-z][A-Za-z0-9_.]*)?)?( --json)?", line):
         return [ROOT / "berne", *shlex.split(line)[1:]]

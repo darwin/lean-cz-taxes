@@ -657,6 +657,19 @@ class RejectionTests(unittest.TestCase):
             "….zpet: nepodporované období pro přepočet daně",
         })
 
+    def test_health_report(self):
+        """Radky prehledu pro zdravotni pojistovnu."""
+        rows = lambda year=2025, **fields: [("prehled", {"rok": year, "radky": edit({"3": 1, "4": 12, "5": 12, "6": 12}, **fields)})]
+        relief = lambda **fields: [("prehled", {"rok": 2020, "radky": {"12": 1, "4": 12, "5": 4, "6": 12, **fields}})]
+        check(self, "CzTax/HealthReport.lean", {
+            "počítáme za roky 2020 až 2026": rows(year=2027) + rows(year=2019),
+            "4: řádek chybí": rows(**{"4": ...}),
+            "4: přehled potřebuje aspoň jeden měsíc činnosti": rows(**{"4": 0}),
+            "5 nesmí být vyšší než řádek 4": rows(**{"4": 7, "6": 7}),
+            "6 nesmí být vyšší než řádek 4": rows(**{"4": 7, "5": 7}),
+            "řádky 6a a 6b mají dohromady nejvýš šest měsíců": relief(**{"6a": 5}) + relief(**{"5": 12, "6a": 4, "6b": 3}),
+        }, rejected)
+
     def test_property(self):
         """Pozemky, stavby a jednotky, jejich osvobozeni a zmeny proti minulemu roku."""
         town = dict(id="obec", koeficientObce=1.6, cenaPudy=8.37)

@@ -33,6 +33,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Kolik DPH odečtu, když část domu pronajímám bez daně? | [Oprava střechy](scenare/dph-najem.md) | [Krácený a poměrný odpočet](../doc/dph.md#krácený-a-poměrný-odpočet) u kanceláří, ordinací a vlastního bytu s prosincovým vypořádáním |
 | Kdo odvede DPH ze stavebních prací? | [Oprava domu u obou firem](scenare/dph-stavba.md) | [Přenesení daňové povinnosti](../doc/dph.md#přenesení-daňové-povinnosti), odběratel s odpočtem, bez něj a neplátce |
 | Co patří do kontrolního hlášení? | [Čtvrtletní plátce](scenare/dph-kontrolni-hlaseni.md) | [Měsíční hlášení firmy a čtvrtletní u živnostníka](../doc/dph.md#kontrolní-hlášení), záloha na hranici 10 000 Kč a následné hlášení po chybné sazbě |
+| Co opsat do přehledu pro zdravotní pojišťovnu? | [Programátorka po podání přiznání](scenare/prehled.md) | [Řádky přehledu](../doc/vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu), doplatek a nová záloha, celý rok s minimem nebo důchod od července |
 | Kolik zaplatím za byt, garáž a zahradu? | [Vyšší místní koeficient](scenare/nemovitosti.md) | [Daň z nemovitých věcí](../doc/nemovitosti.md), listy s řádky přiznání, podíl a osvobozená část pozemku |
 | Musím podat přiznání, když jsem koupil garáž a prodal chatu? | [Dva kraje a pozdější zápis](scenare/nemovitosti-zmeny.md) | [Přiznání a platby](../doc/nemovitosti.md#přiznání-a-platby), oznámení, lhůty a splátky u každého úřadu |
 | Co změní prémie v ceně akcií? | [Přiřazení opce](scenare/prirazeni.md) | Nákup a prodej stejné dávky |

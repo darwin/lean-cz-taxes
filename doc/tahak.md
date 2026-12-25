@@ -75,6 +75,7 @@ Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 | Nechat roční výsledek [potvrdit jádrem Leanu](vystup.md#důkaz-výpočtu) | `dukaz` | `--vystup ~/dukaz.lean` |
 | Porovnat [ceny a platby s DPH](dph.md) | `dph` | `--formy --json` |
 | Spočítat [daň z nemovitých věcí](nemovitosti.md) | `nemovitosti` | `--json` |
+| Opsat [přehled pro zdravotní pojišťovnu](vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu) | `prehled` | `--varianta "Celý rok s minimem"` |
 | Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `porovnej` | `--subjekt rodina --ucel dan --striktni` |
 | Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `zprava` | `--pruzkum "Výplaty" --html --vystup ~/vyplaty.html` |
 | Spočítat navazující roky | `roky` | `--ucel odvody` |

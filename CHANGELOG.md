@@ -2,6 +2,11 @@
 
 ## 25. prosince 2026
 
+### Přehled pro zdravotní pojišťovnu
+
+- Nový příkaz `prehled` vypíše řádky přehledu OSVČ za roky 2020 až 2026 včetně přeplatku nebo doplatku a nové zálohy.
+  [Jak přehled sestavit](doc/vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu)
+
 ### Zrušený název `cz-tax`
 
 - Odkaz `./cz-tax` jsme zrušili, ve skriptech ho nahraďte `./berne`. České i anglické příkazy zůstávají a starší

@@ -7,7 +7,8 @@ tabulka příkazu [`berne-model`](../Main.lean) i data pro [doklad s citacemi](.
 
 Knihovna také načítá samostatné vstupy pro [DPPO](../../doc/dppo.md), [výplatu zisku](../../doc/plany.md#výplata-ze-sro),
 [DPH](../../doc/dph.md) a [daň z nemovitých věcí](../../doc/nemovitosti.md). Evidence v Markdownu spočítají `berne dph`
-a `berne nemovitosti`.
+a `berne nemovitosti`. [HealthReport.lean](HealthReport.lean) předává vyplněné řádky přehledu pro zdravotní pojišťovnu
+knihovně [`CzForms`](../CzForms/README.md) a k nové záloze přidá částku podle zákona.
 
 ## Propojené subjekty
 

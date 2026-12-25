@@ -1,0 +1,216 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "ČPZP, přehledy OSVČ za roky 2020 až 2025, výpočet jednotlivých řádků",
+    "struktura": "Webové přehledy 2020 až 2025 (starší roky na stejné adrese s jiným rokem), výpočetní skripty 2020.js až 2025.js?v=1v2.173.0",
+    "url": "https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2025/"
+  },
+  "prikaz": "prehled",
+  "radky": {
+    "12": {"nazev": "Daňový základ za rok 2020", "model": "radky.12"},
+    "3": {"nazev": "Daňový základ", "model": "radky.3"},
+    "4": {"nazev": "Měsíce činnosti", "model": "radky.4"},
+    "5": {"nazev": "Měsíce pojištění u ČPZP", "model": "radky.5"},
+    "6": {"nazev": "Měsíce s minimem", "model": "radky.6"},
+    "9": {"nazev": "Minimální vyměřovací základ", "model": "radky.9"},
+    "14": {"nazev": "Vyměřovací základ", "model": "radky.14"},
+    "16": {"nazev": "Pojistné", "model": "radky.16"},
+    "40": {"nazev": "Průměrná záloha za rok 2020", "model": "radky.40"},
+    "41": {"nazev": "Zaplacené zálohy", "model": "radky.41"},
+    "41a": {"nazev": "Zálohy za březen až srpen 2020 považované za zaplacené", "model": "radky.41a"},
+    "43": {"nazev": "Přeplatek nebo záporný doplatek", "model": "radky.43"},
+    "51": {"nazev": "Doporučená záloha před volbou typu", "model": "radky.51"}
+  },
+  "priklady": [
+    {
+      "nazev": "Změna pojišťovny za rok 2020",
+      "popis": "Pojištění u ČPZP od ledna do května, tři z těch měsíců spadají do úlevy od března do srpna. Měsíce úlevy se v přehledu sčítají bez vlastního řádku.",
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "vstup": {"rok": 2020, "radky": {"12": 800012, "4": 12, "5": 5, "6": 12, "41": 9000, "6a": 3, "6b": 0}},
+      "zadano": {"12": 800012, "4": 12, "5": 5, "6": 12, "41": 9000},
+      "hodnoty": {"12": 800012, "4": 12, "5": 5, "6": 12, "9": 209010, "14": 400006, "16": 22501, "40": 2352, "41": 9000, "41a": 7056, "43": -6445, "51": 4501}
+    },
+    {
+      "nazev": "Pět měsíců bez minima za rok 2020",
+      "popis": "Výjimka z minima od srpna do prosince. V úlevě je pět měsíců s minimem a jeden bez něj. Měsíce úlevy se v přehledu sčítají bez vlastního řádku.",
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "vstup": {"rok": 2020, "radky": {"12": 300001, "4": 12, "5": 12, "6": 7, "41": 9000, "6a": 5, "6b": 1}},
+      "zadano": {"12": 300001, "4": 12, "5": 12, "6": 7, "41": 9000},
+      "hodnoty": {"12": 300001, "4": 12, "5": 12, "6": 7, "9": 121922.5, "14": 150000.5, "16": 20251, "40": 1688, "41": 9000, "41a": 13448, "43": 2197, "51": 1688}
+    },
+    {
+      "nazev": "Rok 2020 bez minima",
+      "popis": "Výjimka z minima po celý rok, všech šest měsíců úlevy je bez minima. Měsíce úlevy se v přehledu sčítají bez vlastního řádku.",
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "vstup": {"rok": 2020, "radky": {"12": 300001, "4": 12, "5": 12, "6": 0, "41": 9000, "6a": 0, "6b": 6}},
+      "zadano": {"12": 300001, "4": 12, "5": 12, "6": 0, "41": 9000},
+      "hodnoty": {"12": 300001, "4": 12, "5": 12, "6": 0, "9": 0, "14": 150000.5, "16": 20251, "40": 1688, "41": 9000, "41a": 10128, "43": -1123, "51": 1688}
+    },
+    {
+      "nazev": "Vyšší základ za rok 2020",
+      "popis": "Výjimka z minima od srpna do prosince. Průměrná záloha narazí na nejvyšší započtenou částku. Měsíce úlevy se v přehledu sčítají bez vlastního řádku.",
+      "obdobi": 2020,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2020,
+      "vstup": {"rok": 2020, "radky": {"12": 800012, "4": 12, "5": 12, "6": 7, "41": 9000, "6a": 5, "6b": 1}},
+      "zadano": {"12": 800012, "4": 12, "5": 12, "6": 7, "41": 9000},
+      "hodnoty": {"12": 800012, "4": 12, "5": 12, "6": 7, "9": 121922.5, "14": 400006, "16": 54001, "40": 2352, "41": 9000, "41a": 14112, "43": -30889, "51": 4501}
+    },
+    {
+      "nazev": "Změna pojišťovny za rok 2021",
+      "popis": "Pojištění u ČPZP od ledna do května.",
+      "obdobi": 2021,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2021,
+      "vstup": {"rok": 2021, "radky": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000}},
+      "zadano": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000},
+      "hodnoty": {"3": 800012, "4": 12, "5": 5, "6": 12, "9": 212646, "14": 400006, "16": 22501, "41": 9000, "43": -13501, "51": 4501}
+    },
+    {
+      "nazev": "Změna pojišťovny za rok 2022",
+      "popis": "Pojištění u ČPZP od ledna do května.",
+      "obdobi": 2022,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2022,
+      "vstup": {"rok": 2022, "radky": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000}},
+      "zadano": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000},
+      "hodnoty": {"3": 800012, "4": 12, "5": 5, "6": 12, "9": 233466, "14": 400006, "16": 22501, "41": 9000, "43": -13501, "51": 4501}
+    },
+    {
+      "nazev": "Změna pojišťovny za rok 2023",
+      "popis": "Pět měsíců pojištění u ČPZP z dvanácti měsíců činnosti.",
+      "obdobi": 2023,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2023,
+      "vstup": {"rok": 2023, "radky": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000}},
+      "zadano": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000},
+      "hodnoty": {"3": 800012, "4": 12, "5": 5, "6": 12, "9": 241944, "14": 400006, "16": 22501, "41": 9000, "43": -13501, "51": 4501}
+    },
+    {
+      "nazev": "Změna pojišťovny za rok 2024, první část",
+      "popis": "Pět měsíců pojištění u ČPZP z dvanácti měsíců činnosti.",
+      "obdobi": 2024,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "radky": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000}},
+      "zadano": {"3": 800012, "4": 12, "5": 5, "6": 12, "41": 9000},
+      "hodnoty": {"3": 800012, "4": 12, "5": 5, "6": 12, "9": 263802, "14": 400006, "16": 22501, "41": 9000, "43": -13501, "51": 4501}
+    },
+    {
+      "nazev": "Změna pojišťovny za rok 2024, druhá část",
+      "popis": "Zbylých sedm měsíců stejného roku. Obě části jsou dohromady o korunu dražší než celý rok u jedné pojišťovny.",
+      "obdobi": 2024,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "radky": {"3": 800012, "4": 12, "5": 7, "6": 12, "41": 9000}},
+      "zadano": {"3": 800012, "4": 12, "5": 7, "6": 12, "41": 9000},
+      "hodnoty": {"3": 800012, "4": 12, "5": 7, "6": 12, "9": 263802, "14": 400006, "16": 31501, "41": 9000, "43": -22501, "51": 4501}
+    },
+    {
+      "nazev": "Rok 2024 u jedné pojišťovny",
+      "popis": "Stejný základ jako u předchozích dvou případů, dvanáct měsíců pojištění u ČPZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "radky": {"3": 800012, "4": 12, "5": 12, "6": 12, "41": 9000}},
+      "zadano": {"3": 800012, "4": 12, "5": 12, "6": 12, "41": 9000},
+      "hodnoty": {"3": 800012, "4": 12, "5": 12, "6": 12, "9": 263802, "14": 400006, "16": 54001, "41": 9000, "43": -45001, "51": 4501}
+    },
+    {
+      "nazev": "Změna pojišťovny za rok 2025, první část",
+      "popis": "Pět měsíců pojištění u ČPZP z dvanácti měsíců činnosti.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 800000, "4": 12, "5": 5, "6": 12, "41": 20000}},
+      "zadano": {"3": 800000, "4": 12, "5": 5, "6": 12, "41": 20000},
+      "hodnoty": {"3": 800000, "4": 12, "5": 5, "6": 12, "9": 279342, "14": 400000, "16": 22500, "41": 20000, "43": -2500, "51": 4500}
+    },
+    {
+      "nazev": "Změna pojišťovny za rok 2025, druhá část",
+      "popis": "Zbylých sedm měsíců stejného roku.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 800000, "4": 12, "5": 7, "6": 12, "41": 30000}},
+      "zadano": {"3": 800000, "4": 12, "5": 7, "6": 12, "41": 30000},
+      "hodnoty": {"3": 800000, "4": 12, "5": 7, "6": 12, "9": 279342, "14": 400000, "16": 31500, "41": 30000, "43": -1500, "51": 4500}
+    },
+    {
+      "nazev": "Změna pojišťovny s minimem, první část",
+      "popis": "Tři měsíce pojištění u ČPZP. Rozhoduje minimální základ.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 200000, "4": 12, "5": 3, "6": 12, "41": 9000}},
+      "zadano": {"3": 200000, "4": 12, "5": 3, "6": 12, "41": 9000},
+      "hodnoty": {"3": 200000, "4": 12, "5": 3, "6": 12, "9": 279342, "14": 279342, "16": 9428, "41": 9000, "43": -428, "51": 1125}
+    },
+    {
+      "nazev": "Změna pojišťovny s minimem, druhá část",
+      "popis": "Zbylých devět měsíců stejného roku. Obě části dají dohromady stejné pojistné jako celý rok u jedné pojišťovny.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 200000, "4": 12, "5": 9, "6": 12, "41": 29000}},
+      "zadano": {"3": 200000, "4": 12, "5": 9, "6": 12, "41": 29000},
+      "hodnoty": {"3": 200000, "4": 12, "5": 9, "6": 12, "9": 279342, "14": 279342, "16": 28284, "41": 29000, "43": 716, "51": 1125}
+    },
+    {
+      "nazev": "Změna pojišťovny a pět měsíců bez minima",
+      "popis": "Výjimka z minima od srpna do prosince. Pět měsíců pojištění u ČPZP.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 200000, "4": 12, "5": 5, "6": 7, "41": 9000}},
+      "zadano": {"3": 200000, "4": 12, "5": 5, "6": 7, "41": 9000},
+      "hodnoty": {"3": 200000, "4": 12, "5": 5, "6": 7, "9": 162949.5, "14": 162949.5, "16": 9166, "41": 9000, "43": -166, "51": 1125}
+    },
+    {
+      "nazev": "Činnost sedm měsíců",
+      "popis": "Sedm měsíců činnosti i pojištění u ČPZP.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 300001, "4": 7, "5": 7, "6": 7, "41": 10000}},
+      "zadano": {"3": 300001, "4": 7, "5": 7, "6": 7, "41": 10000},
+      "hodnoty": {"3": 300001, "4": 7, "5": 7, "6": 7, "9": 162949.5, "14": 162949.5, "16": 21999, "41": 10000, "43": -11999, "51": 2893}
+    },
+    {
+      "nazev": "Záloha těsně nad celou korunou",
+      "popis": "Přesná záloha na řádku 51 je 3 308,000625 Kč. ČPZP ji zaokrouhlí nahoru.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 588089, "4": 12, "5": 12, "6": 12, "41": 40000}},
+      "zadano": {"3": 588089, "4": 12, "5": 12, "6": 12, "41": 40000},
+      "hodnoty": {"3": 588089, "4": 12, "5": 12, "6": 12, "9": 279342, "14": 294044.5, "16": 39697, "41": 40000, "43": 303, "51": 3309}
+    },
+    {
+      "nazev": "Pojistné těsně nad celou korunou",
+      "popis": "Přesné pojistné na řádku 16 je 31 505,000625 Kč. ČPZP ho zaokrouhlí nahoru.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": 800127, "4": 12, "5": 7, "6": 12, "41": 30000}},
+      "zadano": {"3": 800127, "4": 12, "5": 7, "6": 12, "41": 30000},
+      "hodnoty": {"3": 800127, "4": 12, "5": 7, "6": 12, "9": 279342, "14": 400063.5, "16": 31506, "41": 30000, "43": -1506, "51": 4501}
+    },
+    {
+      "nazev": "Ztráta bez minima a změna pojišťovny",
+      "popis": "Výjimka z minima po celý rok, pět měsíců pojištění u ČPZP. Záporné výsledky nahrazuje nula.",
+      "obdobi": 2025,
+      "overeno": "2026-12-25",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "radky": {"3": -20000, "4": 12, "5": 5, "6": 0, "41": 9000}},
+      "zadano": {"3": -20000, "4": 12, "5": 5, "6": 0, "41": 9000},
+      "hodnoty": {"3": -20000, "4": 12, "5": 5, "6": 0, "9": 0, "14": 0, "16": 0, "41": 9000, "43": 9000, "51": 0}
+    }
+  ]
+}

@@ -27,7 +27,7 @@ DOC_START, DOC_END = "<!-- vnejsi-pripady:zacatek -->", "<!-- vnejsi-pripady:kon
 KINDS = {"formular": ("formulář", "formulare"), "uredni-priklad": ("úřední příklad", "priklady"),
          "zkouska": ("zkouška", "priklady"), "vyuka": ("výuka", "priklady"),
          "nezavisly-model": ("nezávislý model", "priklady")}
-COMMANDS = ("dpfo", "propojene", "sro", "dph", "nemovitosti", "terminy", "pausalni-zaloha")
+COMMANDS = ("dpfo", "propojene", "sro", "dph", "nemovitosti", "terminy", "prehled", "pausalni-zaloha")
 RECORD_KEYS = {"zdroj", "prikaz", "radky", "priklady", "mimoModel"}
 SOURCE_KEYS = {"druh", "nazev", "url", "struktura", "popisStruktury"}
 CASE_KEYS = {"nazev", "popis", "url", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "odhad",
@@ -56,6 +56,8 @@ COMMAND_RULES = {
             ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month")],
     "dph": [("CzLaw.Dph.Registrace.", "Registration.starts crossings immediateLimit turnoverLimit")],
     "nemovitosti": [(PROPERTY, "gross settle localFactor inflation officeTax"), (PROPERTY_FILING, "filing payments singleLimit collectedFrom")],
+    # Radky formulare opisuje CzForms z tiskopisu, o pravidla CzLaw se neopiraji.
+    "prehled": [],
     "terminy": [(DEADLINES, "Deadline.of holidays isWorkingDay lastDay monthsAfter")],
     "pausalni-zaloha": [(FLAT, "monthlyByYear flatAdvance taxAdvance"), (HEALTH, "flatAdvance flatBase ratePct advanceParts"),
                         (PENSION, "flatAdvance flatMonthlyBase advanceFor ratePct")],

@@ -1,6 +1,6 @@
 name = "lean-cz-taxes"
 version = "0.1.0"
-defaultTargets = ["CzLaw", "CzFixes", "CzViews", "berne-model"]
+defaultTargets = ["CzLaw", "CzFixes", "CzViews", "CzForms", "berne-model"]
 
 [[lean_lib]]
 name = "CzLaw"
@@ -10,6 +10,9 @@ name = "CzFixes"
 
 [[lean_lib]]
 name = "CzViews"
+
+[[lean_lib]]
+name = "CzForms"
 
 [[input_file]]
 name = "scenarioCatalog"

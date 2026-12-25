@@ -74,7 +74,7 @@ partial def reach (n : Name) : StateRefT NameSet CoreM Unit := do
   let env ← getEnv
   let some info := env.find? n | return
   if let some i := env.getModuleIdxFor? n then
-    unless [`CzLaw, `CzFixes, `CzViews, `CzTax].contains env.header.moduleNames[i.toNat]!.getRoot do return
+    unless [`CzLaw, `CzFixes, `CzViews, `CzForms, `CzTax].contains env.header.moduleNames[i.toNat]!.getRoot do return
   modify (·.insert n)
   for dep in info.type.getUsedConstants ++ (info.value?.map (·.getUsedConstants)).getD #[] do reach dep
 

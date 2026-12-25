@@ -1,10 +1,12 @@
 import CzTax.Certificate
 import CzTax.Commands
+import CzTax.HealthReport
 import CzTax.Property
 import CzTax.Views
 import CzLaw
 import CzFixes
 import CzViews
+import CzForms
 
 /-! Vazby z typu verejnych vet v nactenem prostredi. Telo dukazu ani seznam jmen v Pythonu
 nerozhoduji o tom, zda veta obsahuje danou deklaraci. -/
@@ -12,7 +14,7 @@ nerozhoduji o tom, zda veta obsahuje danou deklaraci. -/
 namespace CzTax.Proofs
 open Lean
 
-def libraries := [`CzLaw, `CzFixes, `CzViews, `CzTax]
+def libraries := [`CzLaw, `CzFixes, `CzViews, `CzForms, `CzTax]
 
 def selection? (env : Environment) (name : Name) : Option (Name × Name) := do
   let idx ← env.getModuleIdxFor? name

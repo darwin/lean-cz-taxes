@@ -36,6 +36,9 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   patří do `model/CzFixes/Formulare/`. Každá má stálé ID, důvod, přesné hodnoty před úpravou a po ní
   a záznam v `validation/formulare/`, který ji pro dané období dokládá.
   Čistý výpočet a jeho věty nezávisí na chování formuláře.
+- **Řádky úředních formulářů** patří do knihovny [`model/CzForms/`](model/CzForms/README.md). Opisují se z tiskopisu a
+  poučení, definice nesmí použít nic z `CzLaw` a nemají `law_rule` ani citaci. Shodu se zákonem dokazují věty, viz
+  [rozhodnutí 0065](doc/rozhodnuti/0065-2026-12-25-radky-formularu.md).
 - **Každé ustanovení v modelu nese citaci.** Definice má v doc-komentáři odkaz na paragraf (`§ 16 odst. 1`)
   a v `Quotes.lean` svého tématu doslovný úryvek; `tools/check_quotes.py` ho ověří proti textu
   znění v `sources/esbirka/`. Úryvek, který v textu není, je chyba buildu (`just check`).
@@ -125,7 +128,7 @@ Scope je oblast repa, ne typ změny.
   | `urazove` | úrazové pojištění zaměstnavatele v `model/CzLaw/UrazovePojisteni/` |
   | `sporeni` | povinný příspěvek zaměstnavatele v `model/CzLaw/SporeniNaStari/` |
   | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Comparison.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` a zdaňovací období doplněná napříč předpisy |
-  | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, jejich doklady a ověření |
+  | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, řádky formulářů v `model/CzForms/`, jejich doklady a ověření |
   | `cli` | uživatelské rozhraní příkazů `berne` a `berne-model`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
   | `tests` | společné vybavení testů a zkoušky s agenty v `tests/` |
@@ -165,6 +168,7 @@ aby `elan` použil správnou verzi Leanu.
 - `./berne over examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `./berne dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
 - `./berne nemovitosti examples/scenare/nemovitosti.md` — spočítá daň z nemovitých věcí podle listů přiznání.
+- `./berne prehled examples/scenare/prehled.md` — vypíše řádky přehledu pro zdravotní pojišťovnu.
 - `model/.lake/build/bin/berne-model dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
 - `just check-fast` po malé změně, `just check-docs` po úpravě dokumentace nebo ukázek, `just check` před
   dokončením úkolu.

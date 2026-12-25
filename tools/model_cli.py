@@ -11,7 +11,7 @@ from private_files import OutsideError
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "model"
-MODEL_LIBS = ("CzLaw", "CzFixes", "CzViews", "CzTax")
+MODEL_LIBS = ("CzLaw", "CzFixes", "CzViews", "CzForms", "CzTax")
 MODEL_BIN = MODEL / ".lake/build/bin/berne-model"
 EMPLOYMENT_INPUTS = ("zamestnani", "mzdyPoMesicich", "dpp", "prace")
 

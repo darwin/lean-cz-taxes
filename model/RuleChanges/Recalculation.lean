@@ -13,7 +13,8 @@ def evaluateProfiles (data : Json) : Except String Json := do
     return Json.mkObj [("nazev", toJson v.name), ("castky", r.amounts), ("platby", r.paymentAmounts p)]
   return toJson profiles
 
-/-- Vystup jednoho vnejsiho pripadu: radky rocni tabulky, nebo vystup prikazu sro, terminy, dph, nemovitosti a pausalni-zaloha. -/
+/-- Vystup jednoho vnejsiho pripadu: radky rocni tabulky, nebo vystup prikazu sro, terminy, dph, nemovitosti, prehled a
+pausalni-zaloha. -/
 def evaluateCase (case : Json) : Except String Json := do
   let command ← case.getObjValAs? String "prikaz"
   let input ← case.getObjVal? "vstup"
@@ -29,6 +30,7 @@ def evaluateCase (case : Json) : Except String Json := do
   | "terminy" => return toJson (← deadlinesCommand input)
   | "dph" => return toJson (← vatCommand input)
   | "nemovitosti" => return toJson (← Property.command input)
+  | "prehled" => return toJson (← HealthReport.command input)
   | "pausalni-zaloha" =>
     match ← fromJson? (α := List String) input with
     | year :: band :: rest => return toJson (← advanceCommand year band rest)

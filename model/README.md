@@ -8,7 +8,8 @@ Tady je kořen projektu Lake. Jména modulů začínají názvem knihovny. Soubo
 | [CzLaw](CzLaw/README.md) | Pravidla podle předpisu a tématu, citace a důkazy | Žádné |
 | [CzViews](CzViews/README.md) | Výpočty podle různých výkladů téhož ustanovení | `CzLaw` |
 | [CzFixes](CzFixes/README.md) | Korekce doložené chováním úředních formulářů | `CzLaw` |
-| [CzTax](CzTax/README.md) | Vstupní JSON, volba výkladu, výpočet, korekce a výstup | `CzLaw`, `CzViews`, `CzFixes` |
+| [CzForms](CzForms/README.md) | Řádky úředních formulářů opsané z tiskopisů a důkazy o jejich shodě se zákonem | `CzLaw`, jen ve větách |
+| [CzTax](CzTax/README.md) | Vstupní JSON, volba výkladu, výpočet, korekce a výstup | `CzLaw`, `CzViews`, `CzFixes`, `CzForms` |
 
 ## Sestavení a spuštění
 

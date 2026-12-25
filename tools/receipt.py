@@ -282,7 +282,9 @@ def annual_rules(data, quotes):
     used, assumptions = set(), set()
     for variant in data["varianty"]:
         groups = set(variant.pop("skupiny"))
+        # Podklady dalsich vypoctu do dokladu nepatri.
         variant.pop("meze")
+        variant.pop("mesicuCinnosti")
         ids = {DPFO + "p" + str(year)}
         for group in groups & RULES.keys():
             ns, names = RULES[group]

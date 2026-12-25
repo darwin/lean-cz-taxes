@@ -70,6 +70,33 @@ pracovní neschopnosti nebo karantény pro zproštění zálohy podle § 7 odst.
 Nárok na dávku rozhodný pro krácení ročního minima se zadává v `jinaVyjimka`. Od roku 2026 se zálohy neplatí ani v
 dalších měsících bez minima podle § 3a.
 
+### Přehled pro zdravotní pojišťovnu
+
+Příkaz `prehled` vypíše řádky tiskopisu, které stačí opsat, a novou zálohu.
+
+<!-- overit -->
+```bash
+./berne prehled examples/scenare/prehled.md
+```
+
+[Ukázka](../../examples/scenare/prehled.md) porovnává celý rok s minimem a rok, ve kterém od července začal důchod.
+
+| Řádek | Celý rok s minimem | Od července v důchodu |
+| --- | ---: | ---: |
+| 6 – měsíce s minimem | 12 | 6 |
+| 14 – vyměřovací základ | 300 000 | 139 671 |
+| 16 – pojistné | 40 500 | 18 856 |
+| 41 – zaplacené zálohy | 37 716 | 37 716 |
+| 43 – přeplatek, minus je doplatek | −2 784 | 18 860 |
+
+Řádky 41 a 43 se objeví, když scénář obsahuje `zaplaceno`. Měsíce činnosti pro řádek 4 bere příkaz z `cinnost`, případně
+z měsíců důchodového pojištění. Novou zálohu ukáže pro obě situace, vyberte tu podle stavu při podání. Nulu platí i ten,
+kdo už nepodniká nebo má hlavní příjem ze zaměstnání.
+
+Přehled lze sestavit za roky 2020 až 2026. Za rok 2026 tiskopis ještě nevyšel, řádky odpovídají poslednímu vydanému.
+Když se tiskopis od zákona liší, výstup na to upozorní. Které případy příkaz nepokrývá, uvádějí
+[hranice modelu](../hranice-modelu.md#zdravotní-pojistné-osvč).
+
 ## Důchodové pojistné OSVČ
 
 Pro šest měsíců hlavní a šest měsíců vedlejší činnosti bez vyloučení stačí zadat

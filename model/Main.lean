@@ -69,6 +69,7 @@ Další výpočty
   dph SOUBOR.json          DPH, doklady, registrace a přiznání
   nemovitosti SOUBOR.json  Daň z nemovitých věcí podle listů přiznání
   terminy SOUBOR.json      Lhůty přiznání, přehledů a plateb
+  prehled SOUBOR.json      Řádky přehledu pro zdravotní pojišťovnu
   pausalni-zaloha ROK PÁSMO [--eet-off PŘÍJMY]
                            Měsíční záloha ve zvoleném pásmu
   hranice-zivnost ROK      Bod zvratu pro živnost a první pásmo
@@ -81,7 +82,7 @@ V adresáři model/: lake exe berne-model ../examples/varianty.json
 Pro Markdown použijte ../berne --help. Popis polí najdete v ../doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
-  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "nemovitosti", "rozbal", "kontrakty", "dukaz", "hranice-zivnost",
+  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "prehled", "dph", "nemovitosti", "rozbal", "kontrakty", "dukaz", "hranice-zivnost",
     "pausalni-zaloha", "radky", "korekce", "vety"]
   match args with
   | ["--help"] | ["-h"] =>
@@ -111,7 +112,7 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson allRowLabels).compress
     return 0
-  | ["dppo", path] | ["sro", path] | ["dph", path] | ["nemovitosti", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path] | ["dukaz", path]
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["nemovitosti", path] | ["terminy", path] | ["prehled", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path] | ["dukaz", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
     let parsed ← readJsonFile path
     match parsed >>= (match args.head? with
@@ -130,6 +131,7 @@ def main (args : List String) : IO UInt32 := do
       | some "nemovitosti" => Property.command
       | some "sro" => companyBatch
       | some "terminy" => deadlinesCommand
+      | some "prehled" => HealthReport.command
       | _ => vatCommand) with
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {InputNames.diagnostic (parsed.toOption.getD .null) e}"; return 1

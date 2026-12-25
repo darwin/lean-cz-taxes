@@ -40,6 +40,7 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 | `dph` | — | ano | — | — | ano | — |
 | `dph --formy` | — | — | — | — | ano | — |
 | `nemovitosti` | — | — | — | — | — | ano |
+| `prehled` | ano | — | — | — | — | — |
 | `dukaz` | ano | — | — | — | — | — |
 | `snimek vytvor` | ano | ano | ano | ano | ano | ano |
 
@@ -51,6 +52,8 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 - V [propojeném plánu](scenare.md#propojený-plán) vybírá `--subjekt ID` osobu či firmu pro přehled
   a kontrolu. Doklad může stále obsahovat údaje ostatních. U obou propojených příkladů tabulka
   zkouší výběr firmy, v jednom roce `atelier`, v řadě let `most`.
+- `prehled` přijme i propojený plán, když v něm někdo platí zdravotní pojistné OSVČ, například
+  [společník se živností](../examples/scenare/spolecnik.md). V ukázce propojeného roku takový člověk není.
 - Propojený rok obsahuje [evidenci DPH](dph.md#evidence-v-propojeném-plánu) firmy Ateliér.
   U samostatné evidence s dalšími údaji pro [srovnání právních forem](dph.md#porovnání-s-podnikáním)
   použijte pouze `otazky` a `dph --formy`.
@@ -107,6 +110,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `vyklady SCÉNÁŘ.md` | `interpretations` | Porovnání výkladů | `--koren ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--obe-korekce`, `--json` |
 | `dph SCÉNÁŘ.md` | `vat` | Evidence a výpočet DPH | `--koren ADRESÁŘ`, `--formy`, `--json`, `--subjekt ID`, `--varianta NÁZEV`, `--pripravene` |
 | `nemovitosti SCÉNÁŘ.md` | `property` | Daň z nemovitých věcí podle listů přiznání | `--koren ADRESÁŘ`, `--json`, `--varianta NÁZEV`, `--pripravene` |
+| `prehled SCÉNÁŘ.md` | `health-report` | Řádky přehledu pro zdravotní pojišťovnu | `--koren ADRESÁŘ`, `--subjekt ID`, `--json`, `--varianta NÁZEV`, `--pripravene` |
 | `dukaz SCÉNÁŘ.md` | `proof` | Potvrzené výsledky a části bez důkazu, s `--vystup` i soubor Leanu | `--koren ADRESÁŘ`, `--vystup SOUBOR.lean`, `--json`, `--varianta NÁZEV`, `--pripravene` |
 | `epo navod SCÉNÁŘ` | `epo guide` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--vystup SOUBOR`, `--json`, `--html` |
 | `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |

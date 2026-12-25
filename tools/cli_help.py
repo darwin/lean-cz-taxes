@@ -39,7 +39,7 @@ def suggestion(word, choices, cutoff=0.65, *, preferred=None):
 COMMAND_GROUPS = {
     "Začínáme": ("zaloz", "katalog"),
     "Práce se scénářem": ("otazky", "ukaz", "preloz"),
-    "Výpočty": ("spocitej", "porovnej", "roky", "dph", "nemovitosti", "vyklady"),
+    "Výpočty": ("spocitej", "porovnej", "roky", "dph", "nemovitosti", "prehled", "vyklady"),
     "Ověření": ("over", "dukaz", "kontrakty"),
     "Zprávy a exporty": ("zprava", "epo", "snimek"),
     "Instalace": ("sestav", "diagnostika", "doplnovani"),

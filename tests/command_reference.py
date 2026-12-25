@@ -24,12 +24,12 @@ SAMPLES = (
     ("Nemovitosti", "nemovitosti", "jan"),
 )
 TRIALS = ("otazky", "over", "over --pripravene", "over --subjekt", "preloz", "ukaz",
-          "spocitej", "porovnej", "zprava", "roky", "dph", "dph --formy", "nemovitosti",
+          "spocitej", "porovnej", "zprava", "roky", "dph", "dph --formy", "nemovitosti", "prehled",
           "dukaz", "snimek vytvor")
 # Chyba prikladu nebo sestaveni nesmi vygenerovat dalsi pomlcku.
 UNSUPPORTED = ("použijte příkaz roky.", "použijte příkaz spocitej.", "Pro roční plán použijte spocitej.",
                "použijte příkaz dph.", "použijte příkaz nemovitosti.", "vyžaduje evidenci v poli", "vyžaduje roční scénář",
-               "vyžadují propojený plán", "evidence patří do vlastního scénáře",
+               "vyžadují propojený plán", "Plán nemá osobu se zdravotním pojistným OSVČ.", "evidence patří do vlastního scénáře",
                "Pro --formy vyberte samostatnou evidenci DPH.", "Důkaz umí jen roční varianty")
 
 # Vychozi vystup nelze vycist ze syntaxe. U noveho prikazu musi autor doplnit jeho vyznam.
@@ -41,6 +41,7 @@ OUTPUTS = {
     "roky": "Roční výsledky a přenosy", "kontrakty": "Pozice, platby před daní a zůstatky účtů",
     "vyklady": "Porovnání výkladů", "dph": "Evidence a výpočet DPH",
     "nemovitosti": "Daň z nemovitých věcí podle listů přiznání",
+    "prehled": "Řádky přehledu pro zdravotní pojišťovnu",
     "dukaz": "Potvrzené výsledky a části bez důkazu, s `--vystup` i soubor Leanu",
     "epo navod": "Návod pro EPO", "epo export": "Soubor XML a potvrzení", "epo over": "Kontrola XML",
     "snimek vytvor": "Snímek v JSON, s `--vystup` potvrzení", "snimek porovnej": "Rozdíly snímků",

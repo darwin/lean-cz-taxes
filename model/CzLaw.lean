@@ -79,7 +79,7 @@ def claimsProvision (name : Lean.Name) : Lean.CoreM Bool := do
 vyhlasenych parametru pravidlem neni: nesmi nest `law_rule` ani citaci. -/
 def checkLawRules : Lean.CoreM Unit := do
   let env ← Lean.getEnv
-  for lib in [`CzFixes, `CzViews, `CzTax] do
+  for lib in [`CzFixes, `CzViews, `CzForms, `CzTax] do
     if env.header.moduleNames.any lib.isPrefixOf then throwError "CzLaw nesmi zaviset na {lib}"
   let mut covered : Lean.NameSet := {}
   let mut supported : Lean.NameSet := {}

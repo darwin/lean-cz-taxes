@@ -31,6 +31,7 @@ urcuji mesice, ve kterych pro ni platil minimalni vymerovaci zaklad (§ 3a odst.
 c. 592/1992 Sb.). Duchodove pojistne urcuji mesice hlavni, nebo vedlejsi cinnosti (§ 5b odst. 2
 zakona c. 589/1992 Sb.). -/
 structure HealthSchedule where
+  active : Nat
   minimumMonths : Nat
   credited : Int
   advances : List Int
@@ -73,7 +74,7 @@ def parseHealthSchedule (p : Params) (o : InputObj) (jobMonths : List (Fin 12) :
   let credited := (advances.zipIdx 1 |>.map fun (amount, month) =>
     if postponed month then CzLaw.ZdravotniPojistne.Osvc.creditedAdvance p amount else 0).sum
   let advances := advances.zipIdx 1 |>.map fun (amount, month) => if postponed month then 0 else amount
-  return some { minimumMonths := required.length, advances, credited, paid := ← optionalAmount a "zaplaceno" }
+  return some { active := active.length, minimumMonths := required.length, advances, credited, paid := ← optionalAmount a "zaplaceno" }
 
 /-- § 14 zakona c. 589/1992 Sb.: povinne mesicni zalohy na duchodove pojistne a skutecne zaplaceny uhrn. -/
 structure PensionSchedule where

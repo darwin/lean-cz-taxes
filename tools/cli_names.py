@@ -12,6 +12,7 @@ COMMANDS = {
     "years": ("roky", "years"),
     "dph": ("dph", "vat"),
     "nemovitosti": ("nemovitosti", "property"),
+    "prehled": ("prehled", "health-report"),
     "vyklady": ("vyklady", "interpretations"),
     "check": ("over", "check"),
     "dukaz": ("dukaz", "proof"),

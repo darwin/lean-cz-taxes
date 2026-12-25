@@ -45,6 +45,7 @@ flowchart TD
     cli -->|režim formulare| fixes["CzFixes"]
     fixes -->|korekce výdajů a koeficientu| engine
     engine --> rows["Částky, řádky a provedené změny"]
+    rows -->|prehled| lines["Řádky v CzForms"]
     rows -->|výsledek roku| years
     rows --> table["CzTax.Rows a CzTax.Data"]
     table --> views["presentation.py"]
@@ -67,7 +68,8 @@ flowchart TD
 
 Šipky ukazují tok dat. Knihovny mají jediný povolený směr závislosti.
 [`CzFixes`](../model/CzFixes/README.md) i [`CzViews`](../model/CzViews/README.md) smějí importovat
-[`CzLaw`](../model/CzLaw/README.md). Roční výpočet knihovny skládá v [`CzTax`](../model/CzTax/README.md).
+[`CzLaw`](../model/CzLaw/README.md). V [`CzForms`](../model/CzForms/README.md) ho používají jen věty, řádky formulářů se
+opisují z tiskopisů. Roční výpočet knihovny skládá v [`CzTax`](../model/CzTax/README.md).
 Korekce mohou změnit už základ,
 ze kterého se vypočítá pojistné. [Příklad s důkazem](halere.md)
 
@@ -106,6 +108,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | Mzdy, dohody, zahraniční příjmy | [Payroll](../model/CzLaw/Zdp/Dpfo/Payroll.lean), [Agreements](../model/CzLaw/Zdp/Dpfo/Agreements.lean), [ForeignCredit](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean) |
 | Firma, termíny, DPH | [DPPO](../model/CzLaw/Zdp/Dppo/), [lhůty](../model/CzLaw/DanovyRad/Deadlines/), [registrace](../model/CzLaw/Dph/Registrace/) |
 | Formulářová korekce | [Jak přidat korekci](../model/CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../validation/formulare/) |
+| Řádky formuláře | [Jak přidat formulář](../model/CzForms/README.md#jak-přidat-formulář) a [příkaz modelu](../model/CzTax/HealthReport.lean) |
 | [Spustitelný výklad](../model/CzViews/README.md) | [Zápočet](../model/CzViews/Zdp/Dpfo/ForeignCredit.lean), [skupiny derivátů](../model/CzViews/Zdp/Dpfo/Derivatives.lean) a [kontrakty](../model/CzViews/Zdp/Dpfo/Contracts.lean) |
 | Nezávislé ověření | [Vnější případy](../validation/README.md), [formát záznamu](overeni.md#formát-záznamu) a [porovnání s modelem](../tools/external_cases.py) |
 | Přenosy, doklad, zpráva | [years.py](../tools/years.py), [receipt.py](../tools/receipt.py), [report.py](../tools/report.py) |

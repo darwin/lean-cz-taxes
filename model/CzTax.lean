@@ -6,4 +6,5 @@ import CzTax.Variants
 import CzTax.Views
 import CzTax.Linked
 import CzTax.Property
+import CzTax.HealthReport
 import CzTax.Proofs

@@ -23,10 +23,10 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 835 | Public theorems, 374 with parameters and 461 about concrete cases |
+| Theorems | 847 | Public theorems, 385 with parameters and 462 about concrete cases |
 | Rules | 818 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 2996 | Verbatim excerpts, including conditions and provisions left out of the model |
-| Outside cases | 597 | Synthetic inputs with a published result, including explained differences |
+| Outside cases | 616 | Synthetic inputs with a published result, including explained differences |
 
 <!-- rozsah:konec -->
 
@@ -62,6 +62,9 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   companies is exempt exactly when the conditions listed in `exempt_iff` hold. When withholding was missed,
   `restored_base_exact` gives the base that leaves exactly the amount paid out.
 - **Bounds.** The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
+- **Lines of an official form.** The premium on the health insurance return of a self-employed person, copied from the
+  form and its instructions, equals the premium under the law for every income and loss ([`row16_law`](../model/CzForms/ZdravotniPojistne/PrehledOsvc/Theorems.lean)),
+  as long as the person stayed with one insurer.
 - **Deadlines.** For every day from 2020 to 2028, a deadline that falls on a weekend or public holiday moves to the
   nearest following working day and never skips an earlier one ([`last_day_is_nearest`](../model/CzLaw/DanovyRad/Deadlines/Theorems.lean)).
 - **Open legal questions.** Where the law allows several readings, [CzViews](../model/CzViews/README.md) computes them side by side. For two groups

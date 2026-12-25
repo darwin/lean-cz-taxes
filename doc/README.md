@@ -34,6 +34,7 @@
 - [Rozbor variant a termíny](nastroje.md) pokrývají citlivost, hranice, hledání cíle, zprávu a platební kalendář.
 - [Samostatné vstupy](plany.md) použijte pro domácnost, [daň firmy](dppo.md), výplatu zisku, výběr akcií a [DPH](dph.md) včetně služeb přes
   hranice.
+- [Přehled pro zdravotní pojišťovnu](vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu) vypíše řádky k opsání i novou zálohu.
 - [Daň z nemovitých věcí](nemovitosti.md) spočítá byt, dům, garáž i pozemek a připraví řádky přiznání.
 - [Hranice modelu](hranice-modelu.md) upřesňují, jaké údaje předpokládáme a které situace výpočet vynechává.
 
@@ -59,7 +60,7 @@
 ## Jak je projekt postavený
 
 - [Vývoj a zdroje předpisů](vyvoj.md) · [Model v Leanu](../model/README.md) · [CzLaw](../model/CzLaw/README.md) · [CzViews](../model/CzViews/README.md) ·
-  [CzFixes](../model/CzFixes/README.md) · [CzTax](../model/CzTax/README.md)
+  [CzFixes](../model/CzFixes/README.md) · [CzForms](../model/CzForms/README.md) · [CzTax](../model/CzTax/README.md)
 - [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
 - [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md) a [jejich sledování](sledovani/README.md)
 - [Rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) vysvětlují, proč

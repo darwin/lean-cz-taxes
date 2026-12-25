@@ -99,6 +99,21 @@ def crossing_supply := Dph.JednoSpravniMisto.crossing_supply none { year := 2026
 def below_limit := Dph.JednoSpravniMisto.below_limit 2026 [(dayOf 2026 3 10, 1500)] (by decide +kernel) (by decide +kernel)
   false (by decide +kernel)
 
+/-! ## Radky formularu -/
+
+private def report : CzForms.ZdravotniPojistne.PrehledOsvc.Entries :=
+  { base := 50000, active := 12, insured := 12, minimum := 12, paid := 0 }
+
+def printed_advance := CzForms.ZdravotniPojistne.PrehledOsvc.printed_advance p2024 p2025 rfl rfl rfl
+def row16_law := CzForms.ZdravotniPojistne.PrehledOsvc.row16_law p2024 rfl report (by decide) (by decide) rfl
+def row43_law := CzForms.ZdravotniPojistne.PrehledOsvc.row43_law p2024 rfl report (by decide) (by decide) rfl
+def two_insurers := CzForms.ZdravotniPojistne.PrehledOsvc.two_insurers p2024 rfl report (by decide) (by decide)
+  (first := 5) (second := 7) rfl
+def newAdvance_law := CzForms.ZdravotniPojistne.PrehledOsvc.newAdvance_law p2024 p2025 rfl rfl rfl report
+  (by decide) (by decide) (by decide)
+def newAdvance_without_minimum := CzForms.ZdravotniPojistne.PrehledOsvc.newAdvance_without_minimum p2024 p2025 rfl rfl
+  (by decide) report (by decide) (by decide +kernel)
+
 /-! ## Vyklady -/
 
 def simpleCredit_gap := CzViews.Zdp.Dpfo.ForeignCredit.simpleCredit_gap ⟨.up, false⟩ ⟨.down, false⟩ ⟨100.5, 20, 15.5⟩ 15

@@ -57,11 +57,11 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 27 | 187 | 1473 | 1222 | 37 | 4 |
+| formulář | 28 | 206 | 1671 | 1325 | 37 | 4 |
 | úřední příklad | 39 | 287 | 767 | 700 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 38 | 106 | 486 | 471 | 25 | 10 |
-| **celkem** | **109** | **597** | **2792** | **2457** | **69** | **50** |
+| **celkem** | **110** | **616** | **2990** | **2560** | **69** | **50** |
 
 Z 818 deklarací s oporou pravidla se varianty vnějších případů dotknou 581.
 Z 193 druhů řádků tabulky porovnávají případy 114.
@@ -77,6 +77,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [ČPZP, přehled OSVČ za rok 2023 pro neregistrované uživatele](https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2023/) | formulář | `dpfo` | 2 | 12 | 0 | [cpzp-osvc-2023.json](../validation/formulare/cpzp-osvc-2023.json) |
 | [ČPZP, přehled OSVČ za rok 2024 pro neregistrované uživatele](https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2024/) | formulář | `dpfo` | 2 | 12 | 0 | [cpzp-osvc-2024.json](../validation/formulare/cpzp-osvc-2024.json) |
 | [ČPZP, přehled OSVČ za rok 2025 pro neregistrované uživatele](https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2025/) | formulář | `dpfo` | 8 | 33 | 0 | [cpzp-osvc.json](../validation/formulare/cpzp-osvc.json) |
+| [ČPZP, přehledy OSVČ za roky 2020 až 2025, výpočet jednotlivých řádků](https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2025/) | formulář | `prehled` | 19 | 198 | 0 | [cpzp-prehled.json](../validation/formulare/cpzp-prehled.json) |
 | [Přehled o příjmech a výdajích OSVČ za rok 2020, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2020) | formulář | `dpfo` | 3 | 18 | 0 | [cssz-osvc-2020.json](../validation/formulare/cssz-osvc-2020.json) |
 | [Přehled o příjmech a výdajích OSVČ za rok 2021, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2021) | formulář | `dpfo` | 3 | 12 | 0 | [cssz-osvc-2021.json](../validation/formulare/cssz-osvc-2021.json) |
 | [Přehled o příjmech a výdajích OSVČ za rok 2022, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2022) | formulář | `dpfo` | 3 | 12 | 0 | [cssz-osvc-2022.json](../validation/formulare/cssz-osvc-2022.json) |
@@ -506,7 +507,7 @@ Jeden soubor JSON popisuje jeden zdroj a jeho případy.
 | Pole | Význam |
 | --- | --- |
 | `zdroj` | Druh zdroje (`druh`), název (`nazev`) a adresa včetně strany (`url`). Formulář uvádí navíc označení a verzi struktury (`struktura`). |
-| `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `propojene`, `sro`, `dph`, `nemovitosti`, `terminy` nebo `pausalni-zaloha`. |
+| `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `propojene`, `sro`, `dph`, `nemovitosti`, `prehled`, `terminy` nebo `pausalni-zaloha`. |
 | `radky` | Řádky zdroje podle čísla nebo krátkého klíče. `model` říká, s čím se hodnota porovnává. Řádky bez něj se jen uchovávají. |
 | `priklady[].varianta` | Syntetický vstup ročního výpočtu ve [formátu variant](vstup.md). Volitelný `odhad` doplní předpoklad pro rok bez vyhlášených parametrů. |
 | `priklady[].korekce`, `duvodKorekci` | U ročního výpočtu výchozí `formulare`. Volba `zadne` vyžaduje neprázdný důvod. |
@@ -526,7 +527,7 @@ Selektor `model` závisí na výstupu příkazu.
   nebo oběma pro součet a rozdíl řádků.
 - U `propojene` zadejte cestu v jediné variantě, například `firmy.matka.souvisejici`. Pro převod
   použijte `prevod.<plátce>.<platba>.<příjemce>.<pole>`. Všechna tři ID musí určit jediný převod.
-- U `sro`, `terminy`, `nemovitosti` a JSON z `dph` zadejte cestu ve výstupu, například `priznani.den`,
+- U `sro`, `terminy`, `nemovitosti`, `prehled` a JSON z `dph` zadejte cestu ve výstupu, například `priznani.den`,
   `zdravotniZalohy[0].den`, `priznani[0].radky.64` nebo `nakupy[0].lhuta`.
 - Pro `pausalni-zaloha` a krátký výpočet registrace `dph` se seznamem `plneni` použijte název
   řádku textového výstupu před dvojtečkou.

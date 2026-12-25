@@ -104,7 +104,7 @@
   "mimoModel": [
     {
       "nazev": "Změna pojišťovny během roku",
-      "duvod": "Model nekrátí pojistné poměrem řádku 5 k řádku 4. Všechny běhy mají oba údaje shodné."
+      "duvod": "Roční výpočet nekrátí pojistné poměrem řádku 5 k řádku 4. Všechny běhy mají oba údaje shodné. Změnu porovnává záznam cpzp-prehled.json."
     }
   ]
 }

@@ -1,6 +1,7 @@
 import CzLaw
 import CzFixes
 import CzViews
+import CzForms
 
 open Lean in
 /-- Kontrola podle modulu zachyti i deklaraci mimo ocekavany jmenny prostor. -/
@@ -9,7 +10,7 @@ def checkLibraries : CoreM Unit := do
   for (name, info) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     let mod := env.header.moduleNames[idx.toNat]!
-    unless (`CzFixes).isPrefixOf mod || (`CzViews).isPrefixOf mod do continue
+    unless [`CzFixes, `CzViews, `CzForms].any (·.isPrefixOf mod) do continue
     let refs := info.type.getUsedConstants ++ (info.value?.map (·.getUsedConstants)).getD #[]
     if CzLaw.lawRule.hasTag env name || refs.any (``CzLaw.Quote).isPrefixOf ||
         CzLaw.allQuotes.any (fun q => q.ids.contains name) then

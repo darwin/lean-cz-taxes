@@ -377,6 +377,14 @@ def baseDifference (vs : List Assessment) (r : Assessment) : Option (String × I
   let (baseTotal, baseCash) := b.totals
   return (b.variant.name, total - baseTotal, do return (← cash) - (← baseCash))
 
+/-- Mesice cinnosti pro radek 4 prehledu. Po nesplnenem pausalnim rezimu je zname jen pri celem roce v rezimu. -/
+def Assessment.healthActivity (r : Assessment) : Option Nat :=
+  let whole (months : Nat) := if months == 12 then some 12 else none
+  r.health.bind fun (minimum, _) => match r.variant.flat with
+    | some f => whole f.months
+    | none => (r.variant.premiums.healthSchedule.map (·.active)).orElse fun _ =>
+      (r.pension.map (·.1.worked)).orElse fun _ => whole minimum
+
 /-- Platby vykazane v prubehu roku a zuctovani po jeho skonceni. -/
 def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
   let v := r.variant

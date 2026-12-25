@@ -286,7 +286,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       | none => []
     Json.mkObj ([("nazev", toJson r.variant.name), ("korekce", toJson (r.variant.changes.map (changeJson p))),
       ("omezeniKorekci", Json.arr #[]), ("castky", r.amounts), ("platby", r.paymentAmounts p),
-      ("skupiny", toJson (r.groups p)), ("meze", r.limits p),
+      ("skupiny", toJson (r.groups p)), ("meze", r.limits p), ("mesicuCinnosti", toJson r.healthActivity),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++
       r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [r.viewJson p v])) ++

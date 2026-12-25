@@ -9,6 +9,8 @@ SCOPE = {
     "CzLaw": ("cistyModel", "jen čistý model"),
     "CzViews": ("vyklad", "vlastnost výkladu před korekcemi"),
     "CzFixes": ("korekce", "vlastnost formulářové korekce"),
+    # Prehled pro pojistovnu doklad nema, vety o nem proto rocni doklad nevypisuje.
+    "CzForms": ("formular", "shoda řádků formuláře se zákonem"),
     "CzTax": ("vyber", "výběr z vypočtených nabídek"),
 }
 KIND = {"obecna": "obecná věta", "priklad": "konkrétní příklad"}
