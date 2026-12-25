@@ -437,9 +437,11 @@ class CreditTests(ScenarioCase):
             view, = receipt(result, b)["pouziteVyklady"]
             state, = view["staty"]
             for policy in [b, *b["shodneVyklady"]]:
-                policies[policy["id"].removeprefix("foreignCredit.rounding.")] = (state["prijem"], state["dan"])
-        self.assertEqual(policies, {"down": (4950, 100), "up": (4951, 101), "half": (4950, 100),
-                                    "totals.down": (4950, 100), "totals.up": (4950, 101), "totals.half": (4951, 100)})
+                policies[policy["id"].removeprefix("foreignCredit.rounding.")] = (state["prijem"], state["dan"], state["hrubyPrijem"])
+        # Smluvni strop se pocita z prijmu pred vydaji, proto se dolu a matematicky lisi i pri stejnem rozdilu.
+        self.assertEqual(policies, {"down": (4950, 100, 5000), "up": (4951, 101, 5001), "half": (4950, 100, 5001),
+                                    "totals.down": (4950, 100, 5000), "totals.up": (4950, 101, 5001),
+                                    "totals.half": (4951, 100, 5001)})
         self.assertEqual(len(result["doklady"]), len(set(policies.values())))
 
     def test_combine_only_if_all_variants_match(self):

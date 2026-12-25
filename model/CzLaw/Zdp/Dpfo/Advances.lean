@@ -31,11 +31,13 @@ structure Advance where
 structure GeneralSource extends ForeignIncome where
   income10 : Int := 0
   tax10 : Int := 0
+  gross10 : Int := 0
   deriving Repr
 
 /-- § 38a odst. 1: ze zapoctu odstranime i dan pripadajici na vyloucene prijmy. -/
 def GeneralSource.forAdvances (f : GeneralSource) : ForeignIncome :=
-  { f.toForeignIncome with income := f.income - f.income10, taxPaid := f.taxPaid - f.tax10 }
+  { f.toForeignIncome with
+    income := f.income - f.income10, taxPaid := f.taxPaid - f.tax10, gross := f.gross.map (· - f.gross10) }
 
 /-- § 38a odst. 1: posledni znama danova povinnost bez prijmu a vydaju podle § 10 a bez dane
 ze samostatneho zakladu podle § 16a. -/
@@ -77,7 +79,9 @@ theorem credit_advance_source :
     let source := GeneralSource.forAdvances {
       income := 500000, taxPaid := 100000, treatyRatePct := 20
       income10 := 100000, tax10 := 20000 }
-    (source.income, source.taxPaid, source.treatyRatePct) = (400000, 80000, 20) := by decide +kernel
+    (source.income, source.taxPaid, source.treatyRatePct) = (400000, 80000, 20) ∧
+    (GeneralSource.forAdvances { income := 90, taxPaid := 9, treatyRatePct := 10, gross := some 100, income10 := 30, gross10 := 35 }).gross =
+      some 65 := by decide +kernel
 
 /-- § 38a odst. 5 a § 36 odst. 6 do konce roku 2026: z prijmu podle § 6 odst. 4 zahrnutych do priznani
 srazel platce dan zvlastni sazbou, zalohy podle § 38h z nich srazet nemel. Od roku 2027 jsou tyto prijmy

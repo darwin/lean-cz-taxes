@@ -66,8 +66,11 @@ def Policy.amounts (p : Policy) (f : Facts) : Int × Int :=
     else p.direction.round (f.income - f.expenses)
   (net, p.direction.round f.paid)
 
+/-- Prijem pred vydaji, ze ktereho se pocita smluvni strop. -/
+def Policy.gross (p : Policy) (f : Facts) : Int := p.direction.round f.income
+
 def Policy.source (p : Policy) (f : Facts) (rate : Rat) : ForeignIncome :=
-  ⟨(p.amounts f).1, (p.amounts f).2, rate⟩
+  ⟨(p.amounts f).1, (p.amounts f).2, rate, some (p.gross f)⟩
 
 structure Branch where
   policy : Policy
@@ -79,10 +82,10 @@ def branches (rows : List Facts) : List Branch := Id.run do
   let mut seen := []
   let mut result := []
   for p in candidates do
-    let amounts := rows.map p.amounts
+    let amounts := rows.map fun f => (p.amounts f, p.gross f)
     if seen.contains amounts then continue
     seen := amounts :: seen
-    let same := candidates.filter fun q => p != q && rows.map q.amounts == amounts
+    let same := candidates.filter fun q => p != q && (rows.map fun f => (q.amounts f, q.gross f)) == amounts
     result := (⟨p, same⟩ : Branch) :: result
   return result.reverse
 
@@ -160,15 +163,15 @@ private theorem gap {x : Rat} {a b : Int}
 /-- Smluvni strop i zaplacena dan se pri stejne sazbe meni nejvyse o korunu. -/
 theorem eligible_gap (p q : Policy) (f : Facts) (rate : Rat) (h0 : 0 ≤ rate) (h1 : rate ≤ 100) :
     (p.source f rate).eligibleTax - (q.source f rate).eligibleTax ≤ 1 := by
-  have hi := gap (neighbors p f).1 (neighbors q f).1
+  have hi := gap (close_neighbor (rounded p.direction f.income)) (close_neighbor (rounded q.direction f.income))
   have ht := gap (neighbors p f).2 (neighbors q f).2
   have hm := Rat.mul_le_mul_of_nonneg_right hi h0
   rw [Rat.add_mul, Rat.one_mul] at hm
-  have cap : percent rate (p.amounts f).1 ≤ percent rate (q.amounts f).1 + 1 := by
+  have cap : percent rate (p.gross f) ≤ percent rate (q.gross f) + 1 := by
     apply Rat.le_of_mul_le_mul_right (c := 100) _ (by decide)
-    simp only [percent, Rat.add_mul, Rat.div_mul_cancel (by decide : (100 : Rat) ≠ 0), Rat.one_mul]
+    simp only [Policy.gross, percent, Rat.add_mul, Rat.div_mul_cancel (by decide : (100 : Rat) ≠ 0), Rat.one_mul]
     grind
-  simp only [ForeignIncome.eligibleTax, Policy.source]
+  simp only [ForeignIncome.eligibleTax, ForeignIncome.treatyBase, Policy.source, Option.getD_some]
   grind
 
 /-- Cesky strop pred souctem za vsechny staty. Pri nekladnem zakladu se nezapocte nic. -/
@@ -176,10 +179,10 @@ def cap (liability : Rat) (base : Rat) (income : Int) (ratio : Rat → Rat) : Ra
   if base ≤ 0 then 0 else (liability : Rat) * ratio ((income : Rat) / base)
 
 private theorem capped (l : Int) (b : Rat) (r : Rat → Rat) (f : ForeignIncome)
-    (hi : 0 ≤ f.income) (ht : 0 ≤ f.taxPaid) (hr : 0 ≤ f.treatyRatePct) :
+    (hi : 0 ≤ f.treatyBase) (ht : 0 ≤ f.taxPaid) (hr : 0 ≤ f.treatyRatePct) :
     simpleCredit l b f r = min f.eligibleTax (cap l b f.income r) := by
   have := Rat.intCast_nonneg.mpr ht
-  have hp : 0 ≤ percent f.treatyRatePct f.income := by
+  have hp : 0 ≤ percent f.treatyRatePct f.treatyBase := by
     rw [percent, Rat.div_def]
     exact Rat.mul_nonneg (Rat.mul_nonneg (Rat.intCast_nonneg.mpr hi) hr) (by decide +kernel)
   unfold simpleCredit cap ForeignIncome.eligibleTax
@@ -188,20 +191,20 @@ private theorem capped (l : Int) (b : Rat) (r : Rat → Rat) (f : ForeignIncome)
 /-- Jednostranna mez za stat pred souhrnnym omezenim. Pro opacny smer staci vymenit vetve.
 Zaklad, dan pred zapoctem i zpusob urceni koeficientu se mohou mezi vetvemi menit. -/
 theorem simpleCredit_gap (p q : Policy) (f : Facts) (rate : Rat) (h0 : 0 ≤ rate) (h1 : rate ≤ 100)
-    (hi : f.expenses ≤ f.income) (ht : 0 ≤ f.paid)
+    (he : 0 ≤ f.expenses) (hi : f.expenses ≤ f.income) (ht : 0 ≤ f.paid)
     (l k : Int) (b c : Rat) (r s : Rat → Rat) :
     simpleCredit l b (p.source f rate) r - simpleCredit k c (q.source f rate) s ≤
       max 1 (cap l b (p.source f rate).income r - cap k c (q.source f rate).income s) := by
-  have nonneg (d : Policy) : 0 ≤ (d.source f rate).income ∧ 0 ≤ (d.source f rate).taxPaid := by
-    have a : 0 ≤ (f.income - f.expenses).floor := Rat.le_floor_iff.mpr (by simp; grind)
+  have nonneg (d : Policy) : 0 ≤ (d.source f rate).treatyBase ∧ 0 ≤ (d.source f rate).taxPaid := by
+    have a : 0 ≤ f.income.floor := Rat.le_floor_iff.mpr (by simp; grind)
     have b : 0 ≤ f.paid.floor := Rat.le_floor_iff.mpr (by simpa)
     have hc (x : Rat) : x.floor ≤ x.ceil :=
       Rat.intCast_le_intCast.mp (Rat.le_trans (Rat.floor_le x) Rat.le_ceil)
-    have := hc (f.income - f.expenses)
+    have := hc f.income
     have := hc f.paid
-    have h := neighbors d f
-    simp only [Policy.source]
-    dsimp only at h
+    have h := (neighbors d f).2
+    have g : d.gross f = _ ∨ d.gross f = _ := close_neighbor (rounded d.direction f.income)
+    simp only [Policy.source, ForeignIncome.treatyBase, Option.getD_some]
     omega
   rw [capped l b r _ (nonneg p).1 (nonneg p).2 h0, capped k c s _ (nonneg q).1 (nonneg q).2 h0]
   have := eligible_gap p q f rate h0 h1

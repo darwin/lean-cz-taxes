@@ -66,7 +66,7 @@ def international (p : Plan) (adults : List String) : Except String (List Transf
         else "Doplňte smluvní podklady (" ++ String.intercalate ", " missing ++ ") a znovu ověřte převod."
       let extra := if complete then [] else [("postup", .str message)]
       let credit := if mode == "zahranicniPodil" then
-        some (source, (⟨gross, tax.getD 0, pct⟩ : CzLaw.Zdp.Dpfo.ForeignIncome)) else none
+        some (source, (⟨gross, tax.getD 0, pct, none⟩ : CzLaw.Zdp.Dpfo.ForeignIncome)) else none
       result := ({ payer := src, recipient := dst, event := key, gross, withheld := tax, mode,
                    details := detail ++ extra, unresolved := !complete, foreign := credit } : Transfer) :: result
   return result.reverse

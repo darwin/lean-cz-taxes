@@ -22,7 +22,8 @@ private def Row.json (r : Row) (p : Policy) : Json :=
   Json.mkObj [("stat", toJson r.state), ("zaklad", toJson r.base),
     ("prijemPresne", amountJson r.income), ("vydajePresne", amountJson r.expenses),
     ("danPresne", amountJson r.tax), ("pevnyPrijem", toJson r.fixedIncome), ("pevnaDan", toJson r.fixedTax),
-    ("prijem", toJson net), ("dan", toJson paid)]
+    ("prijem", toJson net), ("dan", toJson paid),
+    ("hrubyPrijem", if r.expenses > 0 then toJson (p.gross r.facts) else .null)]
 
 def record (b : Branch) (rows : List Row) (broker : Bool) : ViewInput.Record :=
   let field := if broker then "broker.potvrzeni" else "zapocetZahranicniDane"
@@ -58,6 +59,8 @@ def manual (j : InputObj) : Except String (List (Nat × Row)) := do
     if fields.contains "vydajePresne" && (fixedIncome.isSome || base != "obecny") then
       throw s!"{a.path}.vydajePresne: vyžaduje prijemPresne v obecném základu"
     let expenses ← centAmount a "vydajePresne"
+    if fields.contains "vydajePresne" && fields.contains "hrubyPrijem" then
+      throw s!"{a.path}.vydajePresne: nelze spojit s hrubyPrijem"
     if expenses > income then throw s!"{a.path}.vydajePresne: výdaje převyšují příjem"
     rows := (i, ⟨state, base, income, expenses, paid, fixedIncome, fixedTax⟩) :: rows
   return rows.reverse
@@ -84,7 +87,8 @@ def project (j : InputObj) (mode : ViewInput.Mode) : Except String (InputObj × 
     let .obj fields := items[i]! | throw s!"{j.path}.{key}[{i}] musí být objekt"
     let (income, tax) := b.policy.amounts row.facts
     let obj := exactKeys.foldl (·.erase ·) fields
-    result := result.set! i (.obj ((obj.insert "prijem" (toJson income)).insert "dan" (toJson tax)))
+    let obj := (obj.insert "prijem" (toJson income)).insert "dan" (toJson tax)
+    result := result.set! i (.obj (if row.expenses > 0 then obj.insert "hrubyPrijem" (toJson (b.policy.gross row.facts)) else obj))
   return ({j with fields := j.fields.insert key (.arr result)}, rows.map (·.2))
 
 end CzTax.CreditInput

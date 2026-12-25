@@ -399,7 +399,7 @@ theorem linked_ordinary (period : Dpfo.Period) (profit : Int) (policy : Policy) 
 kterou snizi dan zaplacena v zahranici, nejvyse do smluvni sazby. Nedoplatek se zaokrouhli na korunu nahoru. -/
 theorem linked_foreign :
     let result (income paid : Int) (rate : Rat) :=
-      let x := linkedAssessment .tax2026 500000 { separate := 20000 } 200000 10000 [⟨income, paid, rate⟩]
+      let x := linkedAssessment .tax2026 500000 { separate := 20000 } 200000 10000 [⟨income, paid, rate, none⟩]
       (x.1.adjusted, x.1.ordinary, x.1.separate, x.1.tax, x.2)
     result 100000 5000 5 = (310000, 65100, 13000, 78100, 5000) ∧
     result 100000 9000 5 = (310000, 65100, 13000, 78100, 5000) ∧

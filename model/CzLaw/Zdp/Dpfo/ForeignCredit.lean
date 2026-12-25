@@ -10,16 +10,21 @@ statu zdroje potvrzuje vstup, text smluv model nenese.
 namespace CzLaw.Zdp.Dpfo
 
 /-- § 38f odst. 3, 5 a 8: prijmy ze zdroju v jednom state po souvisejicich vydajich, dan tam zaplacena
-a nejvyssi sazba, kterou smlouva statu zdroje dovoluje. -/
+a nejvyssi sazba, kterou smlouva statu zdroje dovoluje. Smlouvy omezuji dan procentem z hrube castky, proto lze
+k prijmu po vydajich doplnit i prijem pred jejich odectenim. -/
 structure ForeignIncome where
   income : Int
   taxPaid : Int
   treatyRatePct : Rat
+  gross : Option Int := none
   deriving Repr
+
+/-- Prijem, ze ktereho smlouva pocita nejvyssi dan statu zdroje. Bez vydaju je to primo prijem. -/
+def ForeignIncome.treatyBase (f : ForeignIncome) : Int := f.gross.getD f.income
 
 /-- § 38f odst. 3: zapocitatelna je jen dan, ktere prijem podleha v zahranici v souladu se smlouvou. -/
 def ForeignIncome.eligibleTax (f : ForeignIncome) : Rat :=
-  min (f.taxPaid : Rat) (percent f.treatyRatePct (f.income : Rat))
+  min (f.taxPaid : Rat) (percent f.treatyRatePct (f.treatyBase : Rat))
 
 /-- § 38f odst. 2: prosty zapocet za jeden stat. Strop je soucin danove povinnosti a podilu prijmu ze zdroju
 v zahranici na zakladu dane. -/
@@ -111,16 +116,16 @@ theorem simpleCredit_le_paid (liability : Rat) (base : Rat) (f : ForeignIncome) 
 /-- § 38f odst. 2 a 3: zapocet za stat je nezaporny a neprevysi zaplacenou dan ani cesky strop.
 Pri nekladnem zakladu je cesky strop nulovy. Podil muze byt i zaokrouhleny, zachova-li nezapornost. -/
 theorem simpleCredit_bounds (liability : Rat) (base : Rat) (f : ForeignIncome)
-    (hl : 0 ≤ liability) (hi : 0 ≤ f.income) (ht : 0 ≤ f.taxPaid) (hr : 0 ≤ f.treatyRatePct)
+    (hl : 0 ≤ liability) (hi : 0 ≤ f.income) (hg : 0 ≤ f.treatyBase) (ht : 0 ≤ f.taxPaid) (hr : 0 ≤ f.treatyRatePct)
     (ratio : Rat → Rat := id) (h : ∀ x, 0 ≤ x → 0 ≤ ratio x := by intro x hx; exact hx) :
     let cap := if base ≤ 0 then 0 else (liability : Rat) * ratio ((f.income : Rat) / base)
     0 ≤ simpleCredit liability base f ratio ∧
       simpleCredit liability base f ratio ≤ min (f.taxPaid : Rat) cap := by
   have paid := Rat.intCast_nonneg.mpr ht
   have income := Rat.intCast_nonneg.mpr hi
-  have treaty : 0 ≤ percent f.treatyRatePct (f.income : Rat) := by
+  have treaty : 0 ≤ percent f.treatyRatePct (f.treatyBase : Rat) := by
     rw [percent, Rat.div_def]
-    exact Rat.mul_nonneg (Rat.mul_nonneg income hr) (by decide +kernel)
+    exact Rat.mul_nonneg (Rat.mul_nonneg (Rat.intCast_nonneg.mpr hg) hr) (by decide +kernel)
   unfold simpleCredit ForeignIncome.eligibleTax
   split
   · grind
@@ -170,7 +175,7 @@ theorem computeCredited_unclaimed_nonneg (p : Params) (t : Taxpayer) (s : Option
 
 /-- § 16a a § 38f: presun teze dividendy muze rocni dan snizit i zvysit. -/
 theorem dividend_choice_2026 :
-    let f : ForeignIncome := ⟨200000, 30000, 15⟩
+    let f : ForeignIncome := { income := 200000, taxPaid := 30000, treatyRatePct := 15 }
     let withWage : Taxpayer := { employment := 2400000 }
     let dividend : Capital := { other := 200000 }
     let a := computeCredited p2026 { withWage with capital := dividend } none [f] []
@@ -183,8 +188,8 @@ theorem dividend_choice_2026 :
 /-- § 38f odst. 2: dividenda 100 000 Kc v samostatnem zakladu se srazenou dani 15 000 Kc ma ceskou dan po
 zapoctu nulovou. Ze srazenych 30 000 Kc se pri smluvni sazbe 15 % zapocte 15 000 Kc a zbytek zustane. -/
 theorem separate_credit_example :
-    let a := computeCredited p2026 {} (some 100000) [] [⟨100000, 15000, 15⟩]
-    let b := computeCredited p2026 {} (some 100000) [] [⟨100000, 30000, 15⟩]
+    let a := computeCredited p2026 {} (some 100000) [] [⟨100000, 15000, 15, none⟩]
+    let b := computeCredited p2026 {} (some 100000) [] [⟨100000, 30000, 15, none⟩]
     (a.separateCredit, a.result.taxComputed, a.unclaimed) = (15000, 0, 0) ∧
     (b.separateCredit, b.result.taxComputed, b.unclaimed) = (15000, 0, 15000) := by decide +kernel
 
@@ -192,26 +197,33 @@ theorem separate_credit_example :
 a zahranicni dividenda 100 000 Kc davaji dan 105 000 Kc, na dividendu z ni pripada 15 000 Kc. -/
 theorem general_credit_example :
     let t : Taxpayer := { employment := 600000, capital := { other := 100000 } }
-    let r := computeCredited p2026 t none [⟨100000, 20000, 25⟩] []
+    let r := computeCredited p2026 t none [⟨100000, 20000, 25, none⟩] []
     (r.result.tax16, r.generalCredit, r.unclaimed, r.result.taxAfterCredits) = (105000, 15000, 5000, 59160) := by
   decide +kernel
 
 /-- § 38f odst. 2, 3 a 8: z prvniho statu omezi zapocet podil prijmu na zakladu (6 000 Kc), z druheho zaplacena dan.
 Soucet neprevysi celou danovou povinnost 10 000 Kc. Bez kladneho zakladu neni k cemu zapocitat. -/
 theorem foreign_credit_examples :
-    let a : ForeignIncome := ⟨60000, 12000, 15⟩
-    let b : ForeignIncome := ⟨50000, 5000, 15⟩
+    let a : ForeignIncome := ⟨60000, 12000, 15, none⟩
+    let b : ForeignIncome := ⟨50000, 5000, 15, none⟩
     [a.eligibleTax, b.eligibleTax] = [9000, 5000] ∧
     [foreignCredit 10000 100000 [a], foreignCredit 10000 100000 [b], foreignCredit 10000 100000 [a, b]] = [6000, 5000, 10000] ∧
-    [simpleCredit 10000 0 a, simpleCredit 10000 (-1) a, simpleCredit 10000 1 ⟨1, 5, 100⟩, foreignCredit 10000 100000 []] =
+    [simpleCredit 10000 0 a, simpleCredit 10000 (-1) a, simpleCredit 10000 1 ⟨1, 5, 100, none⟩, foreignCredit 10000 100000 []] =
       [0, 0, 1, 0] := by decide +kernel
+
+/-- § 38f odst. 3: urok 100 000 Kc snizily vydaje 60 000 Kc a stat zdroje z nej srazil 10 000 Kc. Smlouva s limitem 10 %
+z hrube castky celou srazku dovoluje, takze ji omezi az cesky strop 15 % ze 40 000 Kc. Pri nizsi srazce 5 000 Kc se
+zapocte cela, z prijmu po vydajich by smluvni strop byl jen 4 000 Kc. -/
+theorem treaty_gross_examples :
+    let credit (paid : Int) (gross : Option Int) := simpleCredit 15000 100000 ⟨40000, paid, 10, gross⟩
+    [credit 10000 (some 100000), credit 5000 (some 100000), credit 5000 none] = [6000, 5000, 4000] := by decide +kernel
 
 /-- § 16ab odst. 1 az 3 a § 38f: bonus 15 204 Kc na dite se odecte od dane ze samostatneho zakladu po zapoctu. Kdyz je
 bonus vyssi, zbytek se vyplati. -/
 theorem separate_bonus_examples :
     let result (dividend paid : Int) :=
       let r := computeCredited p2026 { employment := 134400, personal := { children := kids [false] } } (some dividend) []
-        [⟨dividend, paid, 15⟩]
+        [⟨dividend, paid, 15, none⟩]
       [r.result.taxComputed, r.result.annualBonus, r.result.annualNet]
     [result 200000 10000, result 50000 0] = [[4796, 0, 4796], [0, 7704, -7704]] := by decide +kernel
 
@@ -219,7 +231,7 @@ theorem separate_bonus_examples :
 se zaokrouhli az vysledna dan. -/
 theorem credit_2020_example :
     let t : Taxpayer := { employment := 2100000, employerPremium := 603676, capital := { other := 100003 } }
-    let r := computeCredited p2020 t none [⟨100003, 20000, 15⟩] []
+    let r := computeCredited p2020 t none [⟨100003, 20000, 15, none⟩] []
     (beforeCredit p2020 t, r.generalCredit) = (4504944 / 10, 1500045 / 100) ∧
     (r.result.tax16, r.result.taxAfterCredits) = (450495, 410654) := by decide +kernel
 

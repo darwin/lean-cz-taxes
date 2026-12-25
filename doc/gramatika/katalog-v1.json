@@ -431,8 +431,10 @@
         "vydajePresne": {"typ": "halere", "vychozi": 0, "vyzaduje": ["prijemPresne"], "vylucuje": ["prijem"], "popis": "Jen pro vyklady v obecném základu. Související výdaje do výše prijemPresne."},
         "danPresne": {"typ": "halere", "priVynechani": "Vyžaduje dan.", "vylucuje": ["dan"], "popis": "Jen pro vyklady. Úhrn zaplacené daně před smluvním omezením."},
         "sazbaSmlouvy": {"typ": "procenta", "povinne": true},
+        "hrubyPrijem": {"typ": "kc", "priVynechani": "Smluvní strop se počítá z prijem.", "vylucuje": ["vydajePresne"], "popis": "Jen pro obecný základ. Příjem před souvisejícími výdaji, ze kterého smlouva počítá nejvyšší daň."},
         "prijem10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["dan10"], "popis": "Jen pro obecný základ."},
-        "dan10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["prijem10"], "popis": "Jen pro obecný základ."}
+        "dan10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["prijem10"], "popis": "Jen pro obecný základ."},
+        "hrubyPrijem10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["hrubyPrijem", "prijem10"], "popis": "Část hrubyPrijem podle § 10. Povinná, jsou-li zadané hrubyPrijem i prijem10."}
       }
     },
     "ztrataOsoby": {

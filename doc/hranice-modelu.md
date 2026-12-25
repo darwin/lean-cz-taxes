@@ -160,7 +160,8 @@ roku 2026 zakládá povinnost přímo odstavec 7.
   derivátů, ani když mají uloženou volbu. EPO vyžaduje samostatně potvrzené částky.
 - Zápočet zahraniční daně (§ 38f) počítá model jen jako prostý zápočet ze zadaných položek `zapocetZahranicniDane`.
   Příjem po souvisejících výdajích, zaplacenou daň a smluvní sazbu přebírá ze vstupu. CLI odmítne součet zahraničních
-  příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Zda jednotlivé částky skutečně patří do
+  příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Smluvní strop počítáme z `hrubyPrijem`,
+  bez něj z příjmu po výdajích, což zápočet spíš sníží. Zda jednotlivé částky skutečně patří do
   zadaných příjmů, potvrzuje uživatel. Daňovou povinností pro strop je daň podle § 16 před slevami, v samostatném
   základu daň podle § 16a, čistý model počítá podíl přesně a daň po zápočtu zaokrouhlí na celé koruny nahoru. Odlišný
   postup formuláře popisují [korekce](#korekce-podle-formulářů).

@@ -27,7 +27,8 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
   let mut separate := []
   let mut seen : List (String × String) := []
   for (value, i) in entries.toList.zipIdx do
-    let a ← inputObj s!"{j.path}.zapocetZahranicniDane[{i}]" value ["stat", "zaklad", "prijem", "dan", "sazbaSmlouvy", "prijem10", "dan10"]
+    let a ← inputObj s!"{j.path}.zapocetZahranicniDane[{i}]" value ["stat", "zaklad", "prijem", "dan", "sazbaSmlouvy", "prijem10", "dan10",
+      "hrubyPrijem", "hrubyPrijem10"]
     let .str state := a.field "stat" .null | throw s!"{a.path}.stat musí být text"
     let .str base := a.field "zaklad" (.str "obecny") | throw s!"{a.path}.zaklad musí být obecny nebo samostatny"
     let state := state.trimAscii.toString
@@ -36,15 +37,22 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
     seen := (state, base) :: seen
     let rate ← percentage a "sazbaSmlouvy"
     if (a.fields.get? "sazbaSmlouvy").isNone then throw s!"{a.path}.sazbaSmlouvy: chybí procento"
+    let gross ← if a.fields.contains "hrubyPrijem" then some <$> creditAmount a "hrubyPrijem" else pure none
     let f : CreditSource := {
-      state, index := i, income := ← creditAmount a "prijem",
+      gross, state, index := i, income := ← creditAmount a "prijem",
       taxPaid := ← creditAmount a "dan", treatyRatePct := rate
-      income10 := ← creditAmount a "prijem10" false, tax10 := ← creditAmount a "dan10" false }
+      income10 := ← creditAmount a "prijem10" false, tax10 := ← creditAmount a "dan10" false
+      gross10 := ← creditAmount a "hrubyPrijem10" false }
     if (a.fields.get? "prijem10").isSome || (a.fields.get? "dan10").isSome then
       if base != "obecny" || (a.fields.get? "prijem10").isNone || (a.fields.get? "dan10").isNone ||
           f.income10 > f.income || f.tax10 > f.taxPaid || (f.income10 == 0 && f.tax10 > 0) ||
           (f.income10 == f.income && f.tax10 != f.taxPaid) then
         throw s!"{a.path}: prijem10 a dan10 musí společně vymezit část obecného základu a daně"
+    if gross.isSome && (base != "obecny" || f.treatyBase < f.income) then
+      throw s!"{a.path}.hrubyPrijem: v obecném základu zadejte příjem před výdaji, který není nižší než prijem"
+    if a.fields.contains "hrubyPrijem10" != (gross.isSome && a.fields.contains "prijem10") ||
+        f.gross10 < (if gross.isSome then f.income10 else 0) || f.treatyBase - f.gross10 < f.income - f.income10 then
+      throw s!"{a.path}: prijem10 a hrubyPrijem10 musí společně vymezit část hrubyPrijem podle § 10"
     match base with
     | "obecny" => general := general ++ [f]
     | "samostatny" => separate := separate ++ [f]
@@ -293,8 +301,8 @@ def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) 
   for (v, k) in columns.zipIdx do
     let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer p
     let excluded := otherTaxableIncome { other := v.taxpayer.other } p
-    let assigned := (v.foreignGeneral.map (·.income10)).sum
-    if assigned > excluded || (v.foreignGeneral.map (·.income)).sum - assigned > available - excluded then
+    let assigned := (v.foreignGeneral.map fun f => if f.gross.isSome then f.gross10 else f.income10).sum
+    if assigned > excluded || (v.foreignGeneral.map (·.treatyBase)).sum - assigned > available - excluded then
       let source := if k == 0 then j.path else j.path ++ ".spoluprace.manzel"
       throw s!"{source}.zapocetZahranicniDane: příjmy v obecném základu přesahují zdanitelné příjmy § 7 až 10 (ověřte prijem10 a dan10)"
   return columns

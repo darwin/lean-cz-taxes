@@ -2160,6 +2160,14 @@ class CommandLineTests(unittest.TestCase):
                 general, separate, year=2026, mode=mode)
             self.assertEqual(rows["rocni dan minus narok na bonus"], ["396 136", "380 136", "0", "30 000"])
 
+    def test_treaty_limit_from_gross_income(self):
+        """§ 38f odst. 3: smluvni strop se pocita z hrube castky, cesky strop z prijmu po vydajich."""
+        loan = {"zamestnani": 600000, "kapital": {"zapujcky": [{"uroky": 100000, "zaplaceneUroky": 60000}]}}
+        source = {"stat": "A", "prijem": 40000, "dan": 5000, "sazbaSmlouvy": 10}
+        rows = self.table(*(dict(loan, zapocetZahranicniDane=[dict(source, **extra)]) for extra in (
+            {}, {"hrubyPrijem": 100000}, {"hrubyPrijem": 100000, "dan": 10000})))
+        self.assertEqual(rows["zapocet § 38f: obecny zaklad"], ["4 000", "5 000", "6 000"])
+
     def test_foreign_credit_amounts(self):
         source = {"stat": "A", "prijem": 10000.0, "dan": 1000.0, "sazbaSmlouvy": 12.25}
         for field in ("prijem", "dan", "prijem10", "dan10"):

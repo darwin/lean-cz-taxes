@@ -298,6 +298,12 @@ class RejectionTests(unittest.TestCase):
             part: annual(*(foreign(x) for x in (
                 dict(prijem10=1), dict(dan10=1), dict(prijem10=11, dan10=1), dict(prijem10=1, dan10=2), dict(prijem10=0, dan10=1),
                 dict(prijem10=10, dan10=0))), dividends | foreign(dict(zaklad="samostatny", prijem10=1, dan10=1))),
+            "hrubyPrijem: v obecném základu zadejte příjem před výdaji, který není nižší než prijem": annual(
+                foreign(dict(hrubyPrijem=9)), dividends | foreign(dict(zaklad="samostatny", hrubyPrijem=10))),
+            "prijem10 a hrubyPrijem10 musí společně vymezit část hrubyPrijem podle § 10": annual(*(foreign(x) for x in (
+                dict(hrubyPrijem10=1), dict(hrubyPrijem=20, hrubyPrijem10=1), dict(hrubyPrijem=20, prijem10=5, dan10=0),
+                dict(hrubyPrijem=20, prijem10=5, dan10=0, hrubyPrijem10=4),
+                dict(hrubyPrijem=20, prijem10=5, dan10=0, hrubyPrijem10=16)))),
             "nazev musí být text": annual({"nazev": 1}),
             "nazev musí být neprázdný jednořádkový text": annual(
                 *({"nazev": x} for x in (" ", "a\nb", "a\x85", "a\u2028", "a\u2029"))),
@@ -540,6 +546,7 @@ class RejectionTests(unittest.TestCase):
             "vydajePresne: vyžaduje prijemPresne v obecném základu": annual(
                 foreign(prijemPresne=..., prijem=1, vydajePresne=1), foreign(zaklad="samostatny", vydajePresne=1)),
             "vydajePresne: výdaje převyšují příjem": annual(foreign(vydajePresne=11)),
+            "vydajePresne: nelze spojit s hrubyPrijem": annual(foreign(vydajePresne=1, hrubyPrijem=20)),
             "přesné úhrny porovnejte příkazem vyklady nebo potvrďte celé Kč v prijem a dan": annual(foreign()),
         }, rejected, unreachable={
             # Presne uhrny uz predtim nasel jen v seznamu objektu.

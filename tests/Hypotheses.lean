@@ -38,14 +38,14 @@ def linear_total := Odpisy.linear_total ⟨5, 11, 22.25, 20⟩ (by decide +kerne
 
 /-! ## Dan z prijmu osob -/
 
-private def dividend (wage : Int) : DividendChoice.Case := { wage, dividend := ⟨1000, 150, 15⟩ }
+private def dividend (wage : Int) : DividendChoice.Case := { wage, dividend := ⟨1000, 150, 15, none⟩ }
 
 def high := DividendChoice.high p2026 (dividend 2000000) ⟨by decide +kernel, by decide +kernel⟩ rfl (n := 10)
   (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 def low := DividendChoice.low p2026 (dividend 1000000) ⟨by decide +kernel, by decide +kernel⟩ rfl (n := 10)
   (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-def simpleCredit_bounds := Dpfo.simpleCredit_bounds 15000 100000 ⟨10000, 1500, 15⟩
-  (by decide +kernel) (by decide) (by decide) (by decide +kernel)
+def simpleCredit_bounds := Dpfo.simpleCredit_bounds 15000 100000 ⟨10000, 1500, 15, some 20000⟩
+  (by decide +kernel) (by decide) (by decide) (by decide) (by decide +kernel)
 def employee_more_pays := Dpfo.employee_more_pays {} rfl (e := 500010) (e' := 500150) (by decide) (by decide)
 def employee_more_pays_hundreds := Dpfo.employee_more_pays_hundreds {} rfl (n := 5000) (n' := 5001) (by decide) (by decide)
 def employee_cash_same_hundred := Dpfo.employee_cash_same_hundred {} rfl (e := 500010) (e' := 500020)
@@ -101,8 +101,8 @@ def below_limit := Dph.JednoSpravniMisto.below_limit 2026 [(dayOf 2026 3 10, 150
 
 /-! ## Vyklady -/
 
-def simpleCredit_gap := CzViews.Zdp.Dpfo.ForeignCredit.simpleCredit_gap ⟨.up, false⟩ ⟨.down, false⟩ ⟨100.5, 0, 15.5⟩ 15
-  (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) 15000 15000 100000 100000 id id
+def simpleCredit_gap := CzViews.Zdp.Dpfo.ForeignCredit.simpleCredit_gap ⟨.up, false⟩ ⟨.down, false⟩ ⟨100.5, 20, 15.5⟩ 15
+  (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) 15000 15000 100000 100000 id id
 def both_enough := CzViews.SporeniNaStari.PovinnyPrispevek.both_enough ⟨[⟨8, 8, 3⟩], 10010⟩ ⟨[⟨8, 8, 3⟩], 10010⟩
   (by decide) (by decide) (by decide +kernel) (by decide +kernel)
 

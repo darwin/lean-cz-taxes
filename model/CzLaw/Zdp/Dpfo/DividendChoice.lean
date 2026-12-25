@@ -153,12 +153,12 @@ theorem low [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) {n : 
 
 /-- Pri dostatecne mzde v nizsim pasmu se sazbami i zapocty vyrovnaji obe volby. -/
 theorem equal_example :
-    let x : Case := { wage := 600000, dividend := ⟨100000, 15000, 15⟩ }
+    let x : Case := { wage := 600000, dividend := ⟨100000, 15000, 15, none⟩ }
     (general p2026 x).result.annualNet = 59160 ∧ difference p2026 x = 0 := by decide +kernel
 
 /-- § 38b muze zrusit malou dan ze samostatneho zakladu. -/
 theorem unassessed_example :
-    let x : Case := { wage := 0, dividend := ⟨100, 0, 15⟩ }
+    let x : Case := { wage := 0, dividend := ⟨100, 0, 15, none⟩ }
     (separate p2026 x).result.taxComputed = 15 ∧ (separate p2026 x).result.annualNet = 0 := by decide +kernel
 
 end CzLaw.Zdp.Dpfo.DividendChoice

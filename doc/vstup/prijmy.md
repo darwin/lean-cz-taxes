@@ -335,6 +335,10 @@ Daň sraženou v zahraničí započte seznam `zapocetZahranicniDane`. Každá po
 `sazbaSmlouvy`, tedy nejvyšší sazbu v procentech, kterou smlouva o zamezení dvojímu zdanění státu zdroje
 dovoluje. Sazbu potvrzuje uživatel, texty smluv model nenese.
 
+Smlouvy obvykle omezují daň procentem z hrubé částky. Odečítáte-li od zahraničního příjmu výdaje, doplňte proto
+v obecném základu `hrubyPrijem`, tedy příjem před nimi. Bez něj se strop počítá z `prijem`. U příjmů podle § 10 k tomu
+patří `hrubyPrijem10`.
+
 Součet příjmů za všechny státy v obecném základu smí dosáhnout nejvýše zdanitelných příjmů podle § 7 až 10
 před výdaji po rozdělení spolupráce. U samostatného základu platí mez zadaných zahraničních dividend. Příjem
 musí být zároveň zahrnut v příslušném základu, například v `kapital.ostatni` nebo v
@@ -461,7 +465,7 @@ desetinná místa. Můžete tedy kombinovat `prijem` s `danPresne`. Potvrzené h
 | Pole pro porovnání | Co zapsat |
 | --- | --- |
 | `prijemPresne` místo `prijem` | Roční příjem po výdajích. Uvádíte-li i `vydajePresne`, zadejte příjem **před** jejich odečtením. |
-| `vydajePresne` | Související výdaje k `prijemPresne` v obecném základu, nejvýše do výše tohoto příjmu. |
+| `vydajePresne` | Související výdaje k `prijemPresne` v obecném základu, nejvýše do výše tohoto příjmu. Smluvní strop se pak počítá z příjmu před nimi, `hrubyPrijem` vynechte. |
 | `danPresne` místo `dan` | Skutečně zaplacenou zahraniční daň před smluvním omezením. |
 
 U ručního seznamu zůstává příjem v dílčím základu samostatným vstupem. Zkontrolujte jeho výši pro všechny
