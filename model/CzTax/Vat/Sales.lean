@@ -139,6 +139,7 @@ private def saleExempt (a : InputObj) (id : String) (delivery : PlainDate) (issu
   let vatId ← if given a "dic" then some <$> vatId a (goods := true) else pure none
   let item ← untaxedItem a
   let point := Zbozi.suppliedOn scope delivery (← optionalDate a "vyvezeno")
+  if point.year.toInt < 2020 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
   let declared := if scope == .shipped then Zbozi.declaredOn delivery issued else point
   let terms ← goodsTerms a declared item.total false
   return { id, item, kind := .exemptCredit, category := if scope == .shipped then "dodaniDoEu" else "vyvoz"

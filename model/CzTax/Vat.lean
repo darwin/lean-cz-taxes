@@ -175,7 +175,10 @@ def compute (data : Json) : Except String Json := do
   let booked ← dates.fields.toList.mapM fun (id, _) => do return (id, ← requiredDate dates id)
   let turns := prior ++ bills.filterMap (·.turn) ++ changes.filterMap (·.turn)
   let ending ← register a first year turns (outside := outside)
-  if ending.start != initial.start then throw "Evidence neodpovídá doloženému vzniku plátcovství"
+  -- Opravit lze i dodani zbozi do ciziny, ktere neplatce nedani, ale do obratu pocita.
+  if ending.start != initial.start then
+    throw (s!"{a.path}.opravy: oprava ceny mění den, od kterého jde o plátce. Slevu zapište přímo do původního prodeje, " ++
+      "zvýšení ceny jako samostatný prodej")
   -- MODEL: [vat.closing-return] navrat do platcovstvi v temze roce po zruseni registrace nepocitame (§ 6 odst. 1, 2 a 4).
   if schedule.ended.any fun last => ending.turnover.lowerCrossing.isSome && turns.any fun t => day last < day t.date && included t then
     throw s!"{a.path}.platceDo: obrat roku přesáhl limit a po zrušení registrace přibyla další plnění. Nové plátcovství evidence nespočítá"
