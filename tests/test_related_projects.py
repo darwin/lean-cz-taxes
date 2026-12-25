@@ -55,7 +55,7 @@ class RunTests(unittest.TestCase):
             patcher = patch.object(tool, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        tool.TECHNIQUES.write_text("| Číslo |\n| --- |\n| T01 |\n", encoding="utf-8")
+        self.write_techniques("| T01 | Věta | alfa | navrženo | Poznámka. |")
         self.report = self.root / "zprava.md"
         self.map = {}
         self.publish(entry("alfa", "a/alfa"), entry("beta", "b/beta"))
@@ -95,6 +95,9 @@ class RunTests(unittest.TestCase):
         self.call(tool.decide, "beta", tool.WATCH, "Pocita dan.")
         self.write_report()
         self.call(tool.close, self.report)
+
+    def write_techniques(self, *rows):
+        tool.TECHNIQUES.write_text("\n".join(("| Číslo |", "| --- |", *rows, "")), encoding="utf-8")
 
     def write_report(self, extra=""):
         items = tool.load_run()["projekty"].values()
@@ -198,6 +201,17 @@ class RunTests(unittest.TestCase):
                 errors = tool.report_errors(self.report)
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn(message, errors[0])
+        first, second = ("| T01 | Věta | alfa | navrženo | Poznámka. |", "| T02 | Test | alfa | převzato | Poznámka. |")
+        self.write_report("Technika T01")
+        for rows, message in (([second, first], "patří na konec"), ([first, second.replace("02", "03")], "patří na konec"),
+                              ([first, second.replace("převzato", "hotovo")], "T02 potřebuje"), ([first, "| T02 | Test |"], "T02 potřebuje")):
+            with self.subTest(rows=rows):
+                self.write_techniques(*rows)
+                errors = tool.report_errors(self.report)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(message, errors[0])
+        self.write_techniques(first, second)
+        self.assertEqual(tool.report_errors(self.report), [])
         self.report.write_text("Bez odkazů.\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "alfa: zpráva neodkazuje"):
             self.call(tool.close, self.report)
@@ -240,13 +254,9 @@ class RegisterTests(unittest.TestCase):
                     self.assertEqual(project["rozhodnuti"], tool.SKIP)
 
     def test_techniques(self):
-        rows = [[cell.strip() for cell in line.strip("|").split(" | ")]
-                for line in tool.TECHNIQUES.read_text(encoding="utf-8").splitlines() if line.startswith("| T")]
-        self.assertEqual([row[0] for row in rows], [f"T{number:02}" for number in range(1, len(rows) + 1)])
-        for row in rows:
-            with self.subTest(technique=row[0]):
-                self.assertEqual(len(row), 5)
-                self.assertIn(row[3], ("navrženo", "v backlogu", "převzato", "nepřebíráme"))
+        known, errors = tool.techniques()
+        self.assertTrue(known)
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":

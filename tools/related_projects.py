@@ -26,6 +26,7 @@ from model_cli import ROOT
 
 REGISTER = ROOT / "doc/sledovani/projekty.json"
 TECHNIQUES = ROOT / "doc/sledovani/techniky.md"
+STATES = ("navrženo", "v backlogu", "převzato", "nepřebíráme")
 PROCEDURE = ROOT / "doc/sledovani/README.md"
 WORK = ROOT / ".tmp/pribuzne-projekty"
 MAP = "lean-law-map"
@@ -486,6 +487,17 @@ def snippet_errors(text, repos):
     return errors
 
 
+def techniques():
+    """Cisla technik z prehledu a chyby jeho tabulky. Zprava prochazi jen tehdy, kdyz projde i prehled."""
+    rows = [[cell.strip() for cell in line.strip("|").split(" | ")]
+            for line in TECHNIQUES.read_text(encoding="utf-8").splitlines() if line.startswith("| T")]
+    errors = [f"{TECHNIQUES.name}: na místě {row[0]} má být T{number:02}, nové techniky patří na konec tabulky"
+              for number, row in enumerate(rows, 1) if row[0] != f"T{number:02}"][:1]
+    errors += [f"{TECHNIQUES.name}: {row[0]} potřebuje pět sloupců a stav {', '.join(STATES)}"
+               for row in rows if len(row) != 5 or row[3] not in STATES]
+    return {row[0] for row in rows}, errors
+
+
 def report_errors(path):
     run, projects, text = load_run(), load_register()["projekty"], path.read_text(encoding="utf-8")
     repos = {item["repo"].lower(): key for key, item in run["projekty"].items()} | {MAP_REPO: MAP}
@@ -502,7 +514,8 @@ def report_errors(path):
         local = unquote(target.partition("#")[0])
         if local and "://" not in target and not (path.parent / local).exists():
             errors.append(f"{target}: místní cíl neexistuje")
-    known = set(re.findall(r"^\| (T\d+) \|", TECHNIQUES.read_text(encoding="utf-8"), re.M))
+    known, table = techniques()
+    errors += table
     errors += [f"{key}: technika chybí v {TECHNIQUES.name}" for key in sorted(set(re.findall(r"\bT\d{2,}\b", text)) - known)]
     return list(dict.fromkeys(errors))
 

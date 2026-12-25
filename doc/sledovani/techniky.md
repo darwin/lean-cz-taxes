@@ -17,7 +17,7 @@
 | T11 | Posunutá lhůta je nejbližší pracovní den | [japan-conao3-lean-ritsuryo](https://github.com/conao3/lean-ritsuryo) | navrženo | Zesílí `last_day_is_working`. |
 | T12 | Příklad, který splní předpoklady věty | [ustax-2024](https://github.com/arniber21/ustax) | navrženo | Jen u vět s mnoha předpoklady. |
 | T13 | Koho novela zasáhne | [lawdiff-hhr2449](https://github.com/hhr2449/LawDiff) | navrženo | Zesílí `amendment_saving_2026`. |
-| T14 | Vyhlášená hodnota odvozená z pravidla o valorizaci | [argentina-tax](https://github.com/augusto-rehfeldt/ar-law-proofs) | navrženo | Minimální mzda a koeficient podle § 11f zákona č. 338/1992 Sb. |
+| T14 | Vyhlášená hodnota odvozená z pravidla o valorizaci | [argentina-tax](https://github.com/augusto-rehfeldt/ar-law-proofs) | navrženo | Koeficient podle § 11f zákona č. 338/1992 Sb., zaokrouhlení minimální mzdy už odhad dodržuje. |
 | T15 | Každá definice má citaci nebo důvod | [netherlands-nl-tax-evgastap](https://github.com/Evgastap/nl-tax-lean) | navrženo | Hlídat definice, které v komentáři odkazují na paragraf. |
 | T16 | Celý náklad firmy na mzdy se rovná součtu plateb | [france-cotisations](https://github.com/s5gw2wc849-lang/cotisations-sociales-et-patronales) | navrženo | Dnes věty po institucích a test. |
 | T17 | Dvojice příkladů, které se liší jedinou podmínkou | [germany-normvm](https://github.com/KhalilouKarl/normvm) | navrženo | Začít obdobím podle § 99a zákona o DPH. |
@@ -32,3 +32,5 @@
 | T26 | Přehrávání novel a text zákona v jádře | [india-leangst](https://github.com/allthingssecurity/leangst), [india-leanita](https://github.com/allthingssecurity/leanita) | nepřebíráme | Úplná znění bereme z e-Sbírky, citace hlídá `check_quotes.py`. |
 | T27 | Hledání odkazů na zrušená ustanovení | [korea-formalizelaw-kr](https://github.com/hermesheekon-ctrl/FormalizeLaw-KR), [spain-leyprobada](https://github.com/mejiasd3v/spanish-law-lean) | nepřebíráme | Málo potvrzených nálezů, odkazy bez cíle už hlídáme. |
 | T28 | Obecná knihovna progresivních škál | [india-dhaal](https://github.com/sayyadirfanali/dhaal), [argentina-tax](https://github.com/augusto-rehfeldt/ar-law-proofs) | nepřebíráme | Se dvěma sazbami by nic nového nedokázala. |
+| T29 | Kontrola, že audit důkazů vidí každý modul | [netherlands-nl-tax-evgastap](https://github.com/Evgastap/nl-tax-lean) | převzato | Dosah kontroly axiomů hlídá `tests/test_proofs.py`. |
+| T30 | Soudní rozhodnutí s částkami jako vnější případ | [netherlands-nl-tax-evgastap](https://github.com/Evgastap/nl-tax-lean) | navrženo | Začít rozsudky, na které už odkazuje dokumentace. |
