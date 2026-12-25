@@ -27,20 +27,44 @@ def literal(text, start):
     return tuple(parts), i + 1
 
 
-def messages(module):
-    """Texty za `throw` a `mapError` do konce radku, v zavorce do jejiho konce vcetne obou vetvi podminky."""
-    text = (ROOT / "model" / module).read_text(encoding="utf-8")
-    found = set()
-    for match in re.finditer(r"\b(?:throw|mapError)\b", text):
+def statements(code):
+    """Prikazy `throw`, `mapError` a `forbid` az po posledni odsazeny radek, tedy s obema vetvemi podminky."""
+    indent = lambda i: len(code[i:]) - len(code[i:].lstrip(" "))
+    for match in re.finditer(r"\b(?:throw|mapError|forbid)\b", code):
         i, depth = match.end(), 0
-        while depth >= 0 and (depth or text[i] != "\n"):
-            if text[i] == '"':
-                parts, i = literal(text, i)
-                if any(len(part.strip()) > 1 for part in parts):
-                    found.add(parts)
+        outer = indent(code.rfind("\n", 0, i) + 1)
+        while depth >= 0 and (depth or code[i] != "\n" or indent(i + 1) > outer):
+            if code[i] == '"':
+                _, i = literal(code, i)
                 continue
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
             i += 1
+        yield code[match.end():i]
+
+
+def texts(code):
+    """Retezce v kodu bez nazvu poli v seznamech a bez samotne interpunkce."""
+    i, listed, found = 0, 0, set()
+    while i < len(code):
+        if code[i] == '"':
+            parts, i = literal(code, i)
+            if not listed and not code.startswith(" ::", i) and any(len(part.strip()) > 1 for part in parts):
+                found.add(parts)
+            continue
+        listed += {"[": 1, "]": -1}.get(code[i], 0)
+        i += 1
+    return found
+
+
+def messages(module):
+    """Hlaseni modulu vcetne tech, ktera sklada pomocna funkce z tehoz souboru."""
+    code = (ROOT / "model" / module).read_text(encoding="utf-8")
+    helpers = dict(re.findall(r"^(?:private )?def (?:\w+\.)*(\w+)\b(.*?)(?=\n\n|\Z)", code, re.M | re.S))
+    found = set()
+    for statement in statements(code):
+        found |= texts(statement)
+        for name in helpers.keys() & set(re.findall(r"\w+", statement)):
+            found |= {parts for parts in texts(helpers[name]) if any(" " in part.strip() for part in parts)}
     return found
 
 

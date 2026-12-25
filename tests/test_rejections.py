@@ -60,18 +60,53 @@ def job(**fields):
     return work(fields)
 
 
+SALE = dict(id="p", druh="sluzba", datum="2026-03-10", cena=1000, sDani=False, sazba=21, zarazeni="služba", puvod="smlouva")
+BUY = dict(id="n", datum="2026-03-10", doruceno="2026-03-10", zaklad=1000, dan=210, sazba=21, ucel="plny")
+ABROAD = dict(id="n", dodavatel="registrovanyVEu", datum="2026-03-10", zaklad=1000, sazba=21, ucel="plny")
+SERVICE = ABROAD | dict(plneni="sluzbaPodleOdberatele")
+GOODS = ABROAD | dict(plneni="zbozi", odkud="jinyStatEU")
+EXPORT = dict(id="p", druh="sluzba", odberatel="registrovanyVEu", dic="DE123456789", plneni="sluzbaPodleOdberatele",
+              datum="2026-03-10", cena=1000)
+SHIPPED = dict(id="p", druh="zbozi", odberatel="registrovanyVEu", dic="DE123456789", kam="jinyStatEU", prepravaDolozena=True,
+               datum="2026-03-10", cena=1000)
+EURO = dict(mena="EUR", kurz=25, denKurzu="2026-03-10")
+DISTANT = SALE | EURO | dict(druh="zbozi", odberatel="spotrebitel", kam="jinyStatEU", stat="DE", zahranicniSazba=19)
+
+
+def vat(year=2026, **fields):
+    """Evidence platce, u nehoz obrat minulych let neni potreba dokladat."""
+    return [("dph", edit(dict(rok=year, platceOd="2020-01-01"), **fields))]
+
+
+def sold(base, *changes, **fields):
+    """Pro kazdou zmenu samostatna evidence s jedinym prodejem."""
+    return [job for change in changes or [{}] for job in vat(prodeje=[edit(base, **change)], **fields)]
+
+
+def bought(base, *changes, **fields):
+    return [job for change in changes or [{}] for job in vat(nakupy=[edit(base, **change)], **fields)]
+
+
+def fix(original, day="2026-05-10", **fields):
+    """Oprava dokladu, jejiz vsechny dny pripadaji na stejny den. Bez duvodu jde o storno."""
+    return edit(dict(id="o", puvodni=original, duvod="storno") | dict.fromkeys(
+        ("datum", "vystaveno", "usili", "zjisteno", "doruceno"), day), **fields)
+
+
+def claimed(day="2026-03-31", value=210, **fields):
+    """Uplatneny odpocet z nakupu."""
+    return dict(uplatneni=[dict(obdobi=day, castka=value) | fields])
+
+
+
 class RejectionTests(unittest.TestCase):
     def test_modules(self):
         """Modul s novym hlasenim potrebuje tabulku. Seznam vyjmenovava ty, ktere na ni jeste cekaji."""
         covered = set(re.findall(r'check\(self, "(.+?)"', Path(__file__).read_text(encoding="utf-8")))
         source = ROOT / "model"
         modules = {str(path.relative_to(source)) for folder in ("CzTax", "CzViews") for path in (source / folder).rglob("*.lean")}
-        waiting = {"CzTax/Views.lean", "CzTax/Linked.lean", "CzTax/Vat.lean"} | {
-            f"CzTax/Linked/{name}.lean" for name in (
-                "Accident", "Households", "Inputs", "International", "Payments", "People", "Remittances", "Survey", "Trusts", "Vat")} | {
-            f"CzTax/Vat/{name}.lean" for name in (
-                "BadDebt", "Corrections", "CrossBorder", "Distance", "Goods", "Input", "OneStop", "Overdue", "Purchases", "Returns",
-                "Reverse", "Sales", "Statement")}
+        waiting = {"CzTax/Views.lean", "CzTax/Linked.lean"} | {f"CzTax/Linked/{name}.lean" for name in (
+            "Accident", "Households", "Inputs", "International", "Payments", "People", "Remittances", "Survey", "Trusts", "Vat")}
         # Uplnost registru vykladu overuje tests/Views.lean.
         waiting.add("CzViews/Basic.lean")
         self.assertEqual({name for name in modules - covered if messages(name)}, waiting)
@@ -227,6 +262,7 @@ class RejectionTests(unittest.TestCase):
             a=fill | day("2026-01-05") | dict(plneni="otevreni", castka=5, smer="prijem"),
             b=fill | day("2026-01-06") | dict(plneni="uzavreni", castka=3, smer="vydaj")))
         check(self, "CzTax/Variants.lean", {
+            "$.varianty[0].mzda: neznámý klíč": annual({"mzda": 1}),
             "zapocetZahranicniDane musí být seznam": annual({"zapocetZahranicniDane": 1}),
             "stat musí být text": annual(foreign(dict(stat=...)), foreign(dict(stat=1))),
             "stat musí být neprázdný": annual(foreign(dict(stat=" "))),
@@ -922,6 +958,544 @@ class RejectionTests(unittest.TestCase):
                 named | {"investicniVypis": STATEMENT}),
             'investicniVypis: základ používá broker. Pro odebrání zadejte "broker": null, pro zachování údaj vynechte.': [
                 ("--data", {"rok": 2026, "varianty": [named, {"nazev": "B", "zaklad": "A", "investicniVypis": None}]})],
+        }, rejected)
+
+    def test_vat_register(self):
+        """Registrace, zdanovaci obdobi, vyporadani s uradem a zruseni registrace."""
+        bare = lambda year=2026, **fields: vat(year, platceOd=..., **fields)
+        month = dict(mesic=2, obrat=1)
+        paid = dict(obdobi="2026-01-31", datum="2026-02-25", odvod=1)
+        check(self, "CzTax/Vat/Returns.lean", {
+            "obrat2022: obrat zadejte jen za rok před začátkem evidence v letech 2020 až 2024": bare(obrat2022=[]),
+            "obrat2023: doložte obrat od února do prosince 2023, nulový potvrďte seznamem []": bare(2024),
+            "mesic: očekávám měsíc 2 až 12 právě jednou": bare(2024, obrat2023=[dict(month, mesic=1)])
+                + bare(2024, obrat2023=[dict(month, mesic=13)]) + bare(2024, obrat2023=[month, month]),
+            "obrat: uveďte jen měsíce s kladným obratem": bare(2024, obrat2023=[dict(month, obrat=0)]),
+            "obrat2023: limit překročen už před rokem 2024, doložte platceOd": bare(2024, obrat2023=[dict(month, obrat=2000001)]),
+            "zadejte jen platceOd nebo rozhodnuti": vat(rozhodnuti="2026-01-02"),
+            "volbu dřívějšího plátcovství podle § 6 lze použít až od roku 2025": bare(volba="2024-12-31"),
+            "zruseniBezSnizeni: pole doplňuje platceDo": vat(zruseniBezSnizeni=True),
+            "platceDo: evidence končí rokem zrušení registrace, zadejte den z roku 2026": vat(platceDo="2025-06-30"),
+            "platceDo: v tento den ještě nejde o plátce": bare(platceDo="2026-06-30"),
+            "ctvrtletne: ověřte rok registrace, obrat, skupinu, spolehlivost a včasné oznámení": vat(
+                ctvrtletne=True, minulyObrat=15000001),
+            "vyporadani[0]: uveďte právě jeden kladný odvod či vratku": vat(vyporadani=[dict(paid, vratka=1)])
+                + vat(vyporadani=[dict(paid, odvod=0)]),
+            "vyporadani[0].obdobi: k 2026-01-31 žádné přiznání nepatří. Uveďte den uvnitř období": bare(vyporadani=[paid]),
+            "zalohovyKoeficient: chybí. Zadejte vypořádací koeficient z minulého roku": bought(BUY, claimed() | dict(ucel="kraceny")),
+        }, rejected)
+
+    def test_vat_documents(self):
+        """Doklady v evidenci DPH a sluzby pres hranice."""
+        paid = lambda day="2026-02-10", **fields: dict(platby=[dict(datum=day, castka=1) | fields])
+        yearly = lambda *rows, since="2024-02-01": dict(zahajeni=since, rocniCasti=[dict(zaklad=1) | row for row in rows])
+        abroad = SERVICE | dict(plneni="nemovitost", misto="jinyStatEU", sazba=...)
+        check(self, "CzTax/Vat/Input.lean", {
+            "prodeje[0].cena je povinné": sold(SALE, dict(cena=...)),
+            "nakupy[0].celniHodnota je povinné": bought(GOODS, dict(dodavatel="ostatniNeusazeny", odkud="tretiZeme")),
+            "prodeje[0].sazba: očekávám 21 nebo 12 podle data 2026-03-10": sold(SALE, dict(sazba=15)),
+            "odberatel: očekávám tuzemsky, registrovanyVEu": sold(SALE, dict(odberatel="zahranicni")),
+            "dodavatel: očekávám tuzemsky, registrovanyVEu": bought(SERVICE, dict(dodavatel="irsky")),
+            "sleva převyšuje cenu včetně vedlejších výdajů": sold(SALE, dict(vedlejsi=1, sleva=1002)),
+            "prodeje[0]: osvobozené plnění je bez sazby": sold(SALE, dict(rezim="osvobozenoOstatni")),
+            "doklad.polozky: prázdný doklad": [("dph", {"rok": 2026, "doklad": {"polozky": []}})],
+            "cisloDokladu: uveďte nejvýš 60 znaků": sold(SALE, dict(cisloDokladu="1" * 61)),
+            "dic: u dokladu s českou daní uveďte české DIČ": sold(
+                SALE, *(dict(dic=x) for x in ("DE123456789", "CZ1234567", "CZ12345678901", "CZ1234567x"))),
+        }, rejected)
+        check(self, "CzTax/Vat/CrossBorder.lean", {
+            "nakupy[0].plneni: chybí text": bought(SERVICE, dict(plneni=...)),
+            "nakupy[0].misto: chybí text": bought(SERVICE, dict(plneni="nemovitost")),
+            "nakupy[0].urcite je povinné": bought(SERVICE, dict(zaplaceno="2026-03-09")),
+            "prodeje[0].dic: chybí text": sold(EXPORT, dict(dic=...)),
+            "prodeje[0].misto: místo plnění zde plyne ze sídla zákazníka": sold(EXPORT, dict(misto="tuzemsko")),
+            "dic: DIČ Severního Irska (XI) patří jen ke zboží": sold(EXPORT, dict(dic="XI123456789")),
+            "dic: začněte kódem jiného členského státu": sold(EXPORT, dict(dic="CZ12345678"), dict(dic="GR123456789")),
+            "dic: číslo DIČ pro DE má 9 znaků bez mezer": sold(EXPORT, dict(dic="DE12345678"), dict(dic="DE12345678a")),
+            "kurz: pole patří jen k dokladu s polem mena": sold(EXPORT, dict(kurz=25)),
+            "denKurzu: doplňte i kurz": sold(EXPORT, dict(mena="EUR", denKurzu="2026-03-10")),
+            "jednotek: pole patří jen k dokladu s polem mena": sold(EXPORT, dict(jednotek=100)),
+            "mena: uveďte třípísmenný kód cizí měny": sold(EXPORT, *(EURO | dict(mena=x) for x in ("CZK", "euro", "eur"))),
+            "nakupy[0].sazba: plnění bez české daně sazbu nemá": bought(abroad, dict(sazba=21)),
+            "nakupy[0].sazba je povinné": bought(SERVICE, dict(sazba=...)),
+            "kurz: doplňte kurz ke dni povinnosti přiznat daň": bought(SERVICE, dict(mena="EUR", zaplaceno="2026-04-01")),
+            "platby[0].castka: uveďte kladnou částku": bought(SERVICE, paid(castka=0)),
+            "platby[0].castkaKc: u dokladu v Kč stačí castka": bought(SERVICE, paid(urcite=True, castkaKc=1)),
+            "platby[0].kurz: doplňte kurz ke dni úplaty předem": bought(SERVICE, EURO | paid(urcite=True)),
+            "platby[0].sazba: sazba je jen pro určitou zálohu": bought(SERVICE, paid(urcite=False, sazba=21)),
+            "platby[0].castkaKc: uveďte platbu v Kč nebo její kurz": bought(SERVICE, EURO | paid("2026-04-01")),
+            "platby převyšují cenu. Uveďte původně sjednanou cenu": bought(SERVICE, paid("2026-04-01", castka=1001)),
+            "zahajeni: služba začíná až po dokončení": bought(SERVICE, dict(zahajeni="2026-03-11")),
+            "rocniCasti[1].rok: rok uveďte jen jednou": bought(SERVICE, yearly(dict(rok=2025), dict(rok=2025))),
+            "rocniCasti[0].kurz: doplňte kurz ke konci roku": bought(SERVICE, EURO | yearly(dict(rok=2025))),
+            "zahajeni: u ročních částí doplňte den zahájení služby": bought(SERVICE, yearly(dict(rok=2025), since=...)),
+            "rocniCasti: služba delší než 12 měsíců potřebuje část základu k 2024-12-31": bought(SERVICE, yearly()),
+            "rocniCasti: k 2025-12-31 se služba za částečně uskutečněnou nepovažuje": bought(
+                SERVICE, yearly(dict(rok=2025), since="2025-02-01")),
+            "zálohy a roční části převyšují cenu": bought(SERVICE, yearly(dict(rok=2024, zaklad=1001), dict(rok=2025))),
+            "nakupy[0].sazba: očekávám 21 nebo 12 podle data 2026-03-10": bought(SERVICE, dict(sazba=15)),
+            "nakupy[0].kurz: doplňte kurz ke dni 2026-03-10": bought(SERVICE, dict(mena="EUR")),
+            "denKurzu: pro 2026-03-10 použijte poslední kurz vyhlášený do tohoto dne": bought(
+                SERVICE, EURO | dict(denKurzu="2026-03-11")),
+            "rocniCasti: plnění s českou daní delší než 12 měsíců rozepište na samostatné doklady": bought(
+                SERVICE, dict(plneni="nemovitost", misto="tuzemsko", rocniCasti=[])),
+            "zahajeni: plnění s českou daní delší než 12 měsíců rozepište na samostatné doklady": sold(SALE, dict(zahajeni="2025-01-01")),
+            "identifikovanaOd: v tento den už jde o plátce": vat(identifikovanaOd="2026-01-01"),
+            "identifikovanaOd: podle přeshraničních plnění jde o identifikovanou osobu už od 2026-03-10": bought(
+                SERVICE, platceOd=..., identifikovanaOd="2026-04-01"),
+        }, rejected, unreachable={
+            # Prodej i nakup zbozi maji vlastni cteni a misto podle vyjimek pro sluzby neurcuji.
+            "….plneni: zboží nemá místo podle sídla zákazníka ani podle výjimek pro služby",
+        })
+        reverse = dict(preneseni="stavebniPrace", odberatelPlatce=True, ekonomickaCinnost=True)
+        check(self, "CzTax/Vat/Reverse.lean", {
+            "preneseni: očekávám zlato, zprostredkovaniZlata": sold(SALE, dict(preneseni="nabytek")),
+            "odberatelPlatce je povinné": sold(SALE, reverse | dict(odberatelPlatce=...)),
+            "ekonomickaCinnost je povinné": sold(SALE, reverse | dict(ekonomickaCinnost=...)),
+            "odberatelPlatce: pole patří jen k dokladu s polem preneseni": sold(SALE, dict(odberatelPlatce=True)),
+            "zdanenyZaklad: hranice 100 000 Kč se týká jen vybraného zboží": sold(SALE, reverse | dict(zdanenyZaklad=1)),
+            "dohodaPreneseni: hranice 100 000 Kč se týká jen vybraného zboží": sold(SALE, reverse | dict(dohodaPreneseni=True)),
+        }, rejected, unreachable={"….preneseni: neznámý druh plnění"})
+
+    def test_vat_goods(self):
+        """Zbozi pres hranice a prodeje spotrebitelum do jinych statu EU."""
+        paid = lambda day="2026-02-10", **fields: dict(platby=[dict(datum=day, castka=1) | fields])
+        imported = GOODS | dict(dodavatel="ostatniNeusazeny", odkud="tretiZeme", celniHodnota=1)
+        here = GOODS | dict(odkud="tuzemsko")
+        limit = dict(zdaneniVEuOd="2025-01-01")
+        joined = limit | dict(ossOd="2025-01-01")
+        rate = dict(obdobi="2026-01-01", kurz=25, denKurzu="2026-03-31")
+        check(self, "CzTax/Vat/Goods.lean", {
+            "misto: pole patří jen ke službě": bought(GOODS, dict(misto="tuzemsko")),
+            "urcite: ze zálohy na toto zboží se daň ani plnění nepřiznává": bought(GOODS, dict(urcite=True), paid(urcite=False)),
+            "prepravaDolozena je povinné": sold(SHIPPED, dict(prepravaDolozena=...)),
+            "prodeje[0].kurz: doplňte kurz ke dni 2026-04-15": sold(SHIPPED, dict(mena="EUR")),
+            "plneni: u zboží rozhoduje, kam putovalo, zadejte kam": sold(SHIPPED, dict(plneni="nemovitost")),
+            "kam: uveďte, kam zboží putovalo": sold(SHIPPED, dict(kam=...)),
+            "prepravaDolozena: pole patří jen k dodání odběrateli registrovanému v jiném státě EU": sold(SHIPPED, dict(kam="tretiZeme")),
+            "vyvezeno: den výstupu z EU patří jen ke zboží do třetí země": sold(SHIPPED, dict(vyvezeno="2026-03-12")),
+            "nakupy[0].kurz: doplňte kurz ke dni pořízení": bought(GOODS, dict(mena="EUR")),
+            "porizeniZboziOd: překročený limit i vlastní volba platí do konce dalšího roku": vat(porizeniZboziOd="2024-12-31"),
+            "platby: zadejte jen zaplaceno, nebo seznam plateb": bought(GOODS, dict(zaplaceno="2026-04-01") | paid("2026-04-01")),
+            "dan: plátce přiznává daň z dovozu sám a spočítáme ji z celní hodnoty": bought(imported, dict(dan=1)),
+            "odkud: uveďte, kde zboží bylo, když jeho přeprava začala": bought(GOODS, dict(odkud=...)),
+            "clo: pole patří jen k dovozu ze třetí země": bought(GOODS, dict(clo=1)),
+            "dan: daň z tohoto zboží přiznává příjemce": bought(GOODS, dict(dan=1)),
+            "odkud: ze zboží, které už v Česku bylo, přiznává daň jen plátce": bought(here, platceOd=...),
+        }, rejected)
+        check(self, "CzTax/Vat/Distance.lean", {
+            "prodeje[0].kurz: doplňte kurz ke dni plnění": sold(DISTANT, dict(kurz=..., denKurzu=...)),
+            "sazba: u ceny s daní doplňte sazbu, která je v ní obsažená": sold(
+                DISTANT, dict(sDani=True, sazba=..., zahranicniSazba=...)),
+            "zdaneniVEuOd: zadejte den od 2021-10-01 do konce roku 2026": vat(zdaneniVEuOd="2021-09-30")
+                + vat(zdaneniVEuOd="2027-01-01"),
+            "platby[0].kurz: doplňte kurz ke dni úplaty předem": sold(DISTANT, paid(urcite=True)),
+            "platby[0].castkaKc: u určité zálohy rozhoduje kurz": sold(
+                DISTANT, paid(urcite=True, kurz=25, denKurzu="2026-02-10", castkaKc=25)),
+            "platby[0].denKurzu: pro 2026-02-10 použijte poslední kurz": sold(
+                DISTANT, paid(urcite=True, kurz=25, denKurzu="2026-02-11")),
+            "platby[0].castkaKc: uveďte platbu v Kč nebo její kurz": sold(DISTANT, paid("2026-04-01")),
+            "datum: digitální služby do jiného státu EU evidence počítá až od 2021-10-01": sold(
+                DISTANT, dict(druh="sluzba", plneni="digitalniSluzba", misto="jinyStatEU", kam=..., datum="2021-09-30",
+                              denKurzu="2021-09-30"), year=2021),
+            "stat: pole patří jen k prodeji spotřebiteli do jiného státu EU": sold(EXPORT, dict(stat="DE")),
+            "stat: doplňte. Prodeje do EU přesáhly 10 000 EUR za rok nebo platí vlastní volba": sold(DISTANT, dict(stat=...), **limit),
+            "zahranicniSazba: doplňte. Prodeje do EU přesáhly 10 000 EUR": sold(DISTANT, dict(zahranicniSazba=...), **limit),
+            "zahranicniSazba: doplňte. Pole stat a zahranicniSazba patří k sobě": sold(
+                DISTANT, dict(druh="sluzba", plneni="nemovitost", misto="jinyStatEU", kam=..., sazba=..., zahranicniSazba=...)),
+            "stat: uveďte kód jiného členského státu": sold(DISTANT, dict(stat="CZ"), **limit),
+        }, rejected, unreachable={"….kurz: doplňte kurz ke dni povinnosti přiznat daň"})
+        check(self, "CzTax/Vat/OneStop.lean", {
+            "kurzyOss[0].mena: uveďte třípísmenný kód měny": [
+                job for x in ("EUR", "zlote", "pln") for job in vat(kurzyOss=[rate | dict(mena=x)], **joined)],
+            "kurzyOss[0].denKurzu: použijte kurz Evropské centrální banky z 2026-03-31": vat(
+                kurzyOss=[rate | dict(denKurzu="2026-03-30")], **joined),
+            "kurzyOss[1]: kurz pro toto čtvrtletí a měnu uveďte jen jednou": vat(kurzyOss=[rate, rate], **joined),
+            "ossPrihlaska: zadejte jen ossPrihlaska, nebo ossOd": vat(ossPrihlaska="2025-01-01", **joined),
+            "ossOd: režim OSS evidence počítá od 2021-10-01": vat(ossOd="2021-07-01"),
+            "identifikovanaOd: do OSS může vstoupit jen plátce nebo identifikovaná osoba": vat(platceOd=..., **joined),
+            "vyporadaniOss[0].obdobi: k 2026-01-01 žádné přiznání OSS nepatří": vat(
+                vyporadaniOss=[dict(obdobi="2026-01-01", datum="2026-04-30", odvod=1)]),
+            "kurzyOss: kurzy patří jen k registraci v OSS": vat(kurzyOss=[rate]),
+            "opravy: prodej z 2022-11-10 už nejde v OSS opravit": sold(
+                DISTANT, dict(datum="2022-11-10", denKurzu="2022-11-10"), zdaneniVEuOd="2022-01-01", ossOd="2022-01-01",
+                opravy=[fix("p", "2026-02-01", puvodneCtvrtletne=False)]),
+        }, rejected)
+
+    def test_vat_sales(self):
+        """Prodeje v evidenci DPH a jejich opravy."""
+        paid = lambda day="2026-02-10", **fields: dict(platby=[dict(datum=day, castka=1) | fields])
+        exempt = dict(rezim="osvobozenoObrat", sazba=...)
+        abroad = EXPORT | dict(plneni="nemovitost", misto="jinyStatEU", dic=...)
+        reverse = dict(preneseni="stavebniPrace", odberatelPlatce=True, ekonomickaCinnost=True, dic="CZ12345678")
+        check(self, "CzTax/Vat/Sales.lean", {
+            "prodeje[0].rezim: neznámé zařazení do obratu": sold(SALE, dict(rezim="jine")),
+            "prodeje[0].sleva převyšuje cenu včetně vedlejších výdajů": sold(EXPORT, dict(sleva=1001)),
+            "druh: mimo tuzemsko výpočet posuzuje jen služby, zadejte sluzba": sold(EXPORT, dict(druh="dilo")),
+            "bezDic: pole patří jen k prodeji s českou daní": sold(EXPORT, dict(bezDic=True)),
+            "preneseni: přenesení daňové povinnosti se týká jen plnění v tuzemsku": sold(EXPORT, dict(preneseni="stavebniPrace"))
+                + sold(SHIPPED, dict(preneseni="mobilniTelefony")),
+            "sazba: u plnění s místem mimo tuzemsko se česká daň neurčuje": sold(EXPORT, dict(sazba=21)),
+            "rezim: služba je podle pole plneni osvobozená": sold(
+                EXPORT, dict(plneni="osvobozenaSluzba", dic=..., rezim="zdanitelne")),
+            "dic: DIČ patří jen ke službě v souhrnném hlášení": sold(EXPORT, dict(odberatel="mimoEu")),
+            "sazba: vývoz a dodání zboží do jiného státu EU jsou bez české daně": sold(SHIPPED, dict(sazba=21)),
+            "splatnost: pole patří jen k prodeji s českou daní": sold(SHIPPED, dict(splatnost="2026-04-10")),
+            "dic: u vývozu DIČ odběratele nepotřebujeme": sold(
+                SHIPPED, dict(odberatel="mimoEu", kam="tretiZeme", prepravaDolozena=..., vyvezeno="2026-03-12")),
+            "kam: pole patří jen ke zboží, které putuje přes hranice": sold(SALE, dict(kam="tuzemsko")),
+            "stat: pole patří jen k prodeji spotřebiteli do jiného státu EU": sold(SHIPPED, dict(stat="DE")) + sold(SALE, dict(stat="DE")),
+            "plneni: prodej zboží zapište jako druh = zbozi": sold(EXPORT, dict(plneni="zbozi")),
+            "plneni: osvobození v tuzemsku zapište do pole rezim": sold(SALE, dict(plneni="osvobozenaSluzba")),
+            "splatnost: nezaplacený doklad v cizí měně evidence nepočítá": sold(DISTANT, dict(splatnost="2026-04-10")),
+            "mena: pole patří jen k plnění bez české daně. Doklad s českou daní zadejte v Kč": sold(SALE, dict(mena="EUR")),
+            "bezDic: pole patří jen k tuzemskému odběrateli, u kterého dic neznáte": sold(
+                SALE, dict(bezDic=True, dic="CZ12345678"), dict(bezDic=True, odberatel="spotrebitel")),
+            "druh: čekám sluzba, zbozi, dilci nebo dilo": sold(SALE, dict(druh="jine")),
+            "smluvniDen je pro dílčí část díla": sold(SALE, dict(smluvniDen="2026-03-01")),
+            "prodeje[0]: nepodporované období plnění": sold(SALE, dict(datum="2019-12-31"), dict(datum="2028-01-01"))
+                + sold(EXPORT, dict(datum="2019-12-31"), dict(datum="2028-01-01"))
+                + sold(SHIPPED, dict(datum="2019-11-30"), dict(datum="2027-12-31")),
+            "denKurzu: pro 2026-03-10 použijte poslední kurz vyhlášený do tohoto dne": sold(DISTANT, dict(denKurzu="2026-03-11")),
+            "preneseni: přenesení se týká jen zdanitelného plnění": sold(SALE, reverse | exempt),
+            "platby[0].ocekavanoPreneseni: pole patří jen k prodeji s polem preneseni": sold(SALE, paid(ocekavanoPreneseni=True)),
+            "platby[0].sazba: osvobozené plnění je bez sazby": sold(SALE, exempt | paid(urcite=True, sazba=21)),
+            "platby[0]: sazba je jen pro určitou zálohu": sold(SALE, paid(urcite=False, sazba=21)),
+            "platby[0].sazba: doložte sazbu platnou ke dni zálohy od roku 2020": sold(
+                SALE, paid("2019-12-30", urcite=True)) + sold(SALE, dict(sazba=12) | paid("2023-12-30", urcite=True)),
+            "dic: osvobození vyžaduje DIČ odběratele z jiného státu EU": sold(SHIPPED, dict(dic=...)),
+            "zálohu přijatou před zrušením registrace a plnění po něm evidence neumí vyúčtovat": sold(
+                SALE, paid("2026-02-10", urcite=True), platceDo="2026-02-28"),
+            "sDani: dodavatel daň neúčtuje, zadejte cenu bez daně": sold(SALE, reverse | dict(sDani=True)),
+            "bezDic: odběratel, který přiznává daň, je plátce": sold(SALE, reverse | dict(dic=..., bezDic=True)),
+            "rezim: u osvobozené služby plátce zadejte osvobozenoSNarokem": sold(EXPORT, dict(plneni="osvobozenaSluzba", dic=...)),
+        }, rejected)
+        change = lambda base, *fixes, **fields: sold(base, fields, opravy=list(fixes))
+        cost = lambda base, *fixes, **fields: bought(base, fields, opravy=list(fixes))
+        less = dict(duvod="sleva", zaklad=1)
+        service = SERVICE | claimed()
+        shared = dict(ucel="kraceny")
+        euro = SERVICE | EURO | dict(platby=[dict(datum="2026-02-10", castka=1, urcite=True, kurz=24, denKurzu="2026-02-10")])
+        check(self, "CzTax/Vat/Corrections.lean", {
+            "opravy[0].puvodni: odpočet z nákupu n se krátil už v roce 2025": bought(
+                BUY, shared | claimed("2025-03-31", ctvrtletne=False) | dict(datum="2025-03-10", doruceno="2025-03-10"),
+                zalohovyKoeficient=100,
+                opravy=[fix("n")]),
+            "opravy[1]: opravy seřaďte podle dne, chybu opravte samostatně": change(
+                SALE, fix("p", **less), fix("p", "2026-04-10", id="o2", **less))
+                + change(SALE, fix("p", **less), fix("p", id="o2", duvod="chyba", spravnaSazba=12))
+                + change(SALE, fix("p", duvod="chyba", spravnaSazba=12), fix("p", id="o2", **less)),
+            "datum: 2026-03-09 předchází dni plnění 2026-03-10": change(SALE, fix("p", "2026-03-09"))
+                + change(EXPORT, fix("p", "2026-03-09")),
+            "opravy[0]: nesouhlasí pořadí dnů. Po datum následuje vystaveno": [
+                job for base in (SALE, EXPORT) for bad in (
+                    dict(vystaveno="2026-05-09"), dict(usili="2026-05-09"), dict(zjisteno="2026-05-09"), dict(doruceno="2026-05-09"))
+                for job in change(base, fix("p", **bad))] + change(SALE, fix("p", "2028-01-10")) + change(EXPORT, fix("p", "2028-01-10")),
+            "opravy[1]: doklad už byl zcela stornován": change(SALE, fix("p"), fix("p", id="o2"))
+                + change(EXPORT, fix("p"), fix("p", id="o2")),
+            "opravy[0]: oprava se týká celého zbývajícího základu": change(SALE, fix("p", zaklad=1)) + change(EXPORT, fix("p", zaklad=1)),
+            "opravy[0]: neplatná výše opravy": [job for base in (SALE, EXPORT) for value in (0, 1001)
+                for job in change(base, fix("p", duvod="sleva", zaklad=value))],
+            "zaklad: zvýšením přesáhne vybrané zboží 100 000 Kč bez daně": change(
+                SALE, fix("p", duvod="zvyseni", zaklad=1), druh="zbozi", cena=100000, **reverse | dict(preneseni="mobilniTelefony")),
+            "opravy[0]: zachovejte původní sazbu": change(SALE, fix("p", spravnaSazba=12)),
+            "opravy[0]: správná sazba se neliší": change(SALE, fix("p", duvod="chyba", spravnaSazba=21)),
+            "puvodneCtvrtletne: ověřte původní režim prodeje": change(SALE, fix("p", puvodneCtvrtletne=True)),
+            "datum: skutečnost nastala po lhůtě pro opravu základu daně": change(
+                SALE, fix("p", puvodneCtvrtletne=False), datum="2022-05-10")
+                + change(EXPORT, fix("p", puvodneCtvrtletne=False), datum="2022-05-10"),
+            "opravy[0]: doklad doručen po lhůtě pro snížení daně": change(
+                SALE, fix("p", duvod="chyba", spravnaSazba=15, puvodneCtvrtletne=False), datum="2022-05-10"),
+            "duvod: chybu opravte přímo u původního dokladu p": change(EXPORT, fix("p", duvod="chyba")),
+            "spravnaSazba: pole nepatří k opravě plnění přes hranice": change(EXPORT, fix("p", spravnaSazba=12)),
+            "puvodni: základ daně při dovozu mění celní úřad": cost(
+                GOODS, fix("n"), dodavatel="ostatniNeusazeny", odkud="tretiZeme", celniHodnota=1),
+            "datum: do dne povinnosti přiznat plnění 2026-04-15 zapište změnu ceny přímo": change(SHIPPED, fix("p", "2026-04-14")),
+            "puvodni: před opravou doplňte u nákupu n celý uplatněný odpočet": cost(SERVICE, fix("n")),
+            "puvodni: u nákupu n náležel odpočet jen z části daně": bought(
+                SERVICE, dict(platby=[dict(datum="2026-02-10", castka=1, urcite=True)]) | claimed(value=209.79),
+                platceOd="2026-03-01", opravy=[fix("n")]),
+            "puvodni: části dokladu n mají různé sazby nebo kurzy": cost(euro, fix("n", **less), ucel="bezNaroku"),
+            "puvodneCtvrtletne: ověřte původní režim přiznání": change(EXPORT, fix("p", puvodneCtvrtletne=True)),
+            "puvodni: doklad x mezi prodeji ani nákupy není": change(SALE, fix("x")),
+            "puvodni: prodej p nebyl zdaněný. Změnu ceny zapište přímo do něj": change(SALE, fix("p"), **exempt),
+            "puvodni: část ceny dokladu p byla zdaněná už zálohou": change(
+                SALE, fix("p"), **reverse | paid(urcite=True, ocekavanoPreneseni=False)),
+            "puvodni: u dokladu p má záloha jinou sazbu než zbytek ceny": change(
+                SALE, fix("p"), datum="2024-01-10", sazba=12, **paid("2023-12-10", urcite=True, sazba=15)),
+            "puvodni: opravu odpočtu uplatněného při registraci z nákupu n evidence neumí": bought(
+                BUY, dict(zbyvaKRegistraci=1000), platceOd="2026-04-01", opravy=[fix("n")]),
+            "puvodni: opravu ceny nákupu n, u kterého se odpočet vyrovnal podle vyuziti, evidence neumí": cost(
+                BUY, fix("n"), vyuziti=[dict(od="2026-04-01", ucel="bezNaroku")], **claimed()),
+            "puvodni: opravu poměrného odpočtu z nákupu n evidence neumí": cost(BUY, fix("n"), pomer=50, **claimed(value=105)),
+            "puvodni: u nákupu n nejdřív uplatněte celý odpočet v jediném období": cost(BUY, fix("n")),
+        }, rejected)
+
+    def test_vat_purchases(self):
+        """Nakupy v evidenci DPH: placeni, odpocet, pomerne pouziti, majetek, registrace a jeji zruseni."""
+        paid = lambda day="2026-04-01", **fields: dict(platby=[dict(datum=day, castka=1) | fields])
+        usage = lambda *rows: dict(vyuziti=[dict(od="2026-04-01", ucel="bezNaroku") | row for row in rows])
+        told = lambda *rows: dict(nedobytnost=[dict(datum="2026-04-20") | row for row in rows])
+        last = lambda day="2025-03-10": dict(datum=day, doruceno=day)
+        before = claimed("2025-03-31", ctvrtletne=False)
+        asset = dict(majetek=True) | claimed()
+        shared = dict(ucel="kraceny")
+        repair = dict(hodnotaOpravy=300000)
+        gone = dict(vyrazeno="2026-06-10", duvodVyrazeni="prodejBezNaroku")
+        abroad = SERVICE | dict(plneni="nemovitost", misto="jinyStatEU", sazba=...)
+        reverse = dict(preneseni="stavebniPrace", dodavatelPlatce=True, ekonomickaCinnost=True)
+        ending = dict(platceDo="2026-08-31")
+        rest = dict(zbyvaKeZruseni=1)
+        check(self, "CzTax/Vat/Purchases.lean", {
+            "dodavatelPlatce: přenesení daňové povinnosti se týká jen tuzemského dodavatele": bought(SERVICE, dict(dodavatelPlatce=True)),
+            "platby: zadejte jen zaplaceno, nebo seznam plateb": [
+                job for base in (BUY, SERVICE) for job in bought(base, dict(zaplaceno="2026-04-01") | paid())],
+            "platby[0].castka: uveďte kladnou částku": bought(BUY, paid(castka=0)),
+            "splatky[0].castka: uveďte kladnou částku": bought(BUY, dict(splatky=paid(castka=0)["platby"])),
+            "platby: platby převyšují cenu": bought(BUY, paid(castka=1211)),
+            "splatky: zadejte jen splatnost, nebo seznam splátek": bought(BUY, dict(splatnost="2026-04-10", splatky=paid()["platby"])),
+            "splatky: součet splátek se liší od ceny včetně daně": bought(BUY, dict(splatky=paid(castka=1209)["platby"])),
+            "dan: daň přiznává odběratel a dodavatel ji účtovat neměl": bought(BUY, reverse),
+            "misto: pole patří jen k dodavateli neusazenému v tuzemsku": bought(BUY, dict(misto="tuzemsko")),
+            "plneni: pole patří jen k dodavateli neusazenému v tuzemsku": bought(BUY, dict(plneni="sluzbaPodleOdberatele")),
+            "urcite: pole patří jen k dodavateli neusazenému v tuzemsku": bought(BUY, dict(dodavatel="tuzemsky", urcite=True)),
+            "odkud: pole patří jen k dodavateli neusazenému v tuzemsku": bought(BUY, dict(odkud="tuzemsko")),
+            "plneni: výjimka platí jen pro službu spotřebiteli": bought(SERVICE, dict(plneni="digitalniSluzba")),
+            "dic: pole patří jen k dodavateli registrovanému v tuzemsku nebo v jiném státě EU": [
+                job for base in (SERVICE, GOODS) for job in bought(base, dict(dodavatel="ostatniNeusazeny", dic="DE123456789"))],
+            "odkud: pole patří jen ke zboží, doplňte plneni = zbozi": bought(SERVICE, dict(odkud="tuzemsko")),
+            "dan: daň z této služby přiznává příjemce": bought(SERVICE, dict(dan=1)),
+            "dan: cizí daň zahrňte do základu, česká daň z tohoto nákupu není": bought(abroad, dict(dan=1)),
+            "uplatneni[0]: čtvrtletí neodpovídá původnímu režimu": bought(
+                BUY, last("2024-03-10") | dict(puvodneCtvrtletne=False) | claimed("2024-03-31", ctvrtletne=True)),
+            "uplatneni[0]: nesouhlasí délka zdaňovacího období": bought(BUY, claimed(ctvrtletne=True)),
+            "uplatneni[0]: čerpání musí patřit do historie nebo zvoleného roku": bought(
+                BUY, claimed("2025-12-31", ctvrtletne=False), claimed("2027-01-31", ctvrtletne=False)),
+            "uplatneni[0]: odpočet uplatněte nejpozději v přiznání, do kterého patří 2026-08-31": bought(
+                BUY, claimed("2026-09-30"), **ending),
+            "uplatneni[1]: dvojí uplatnění v témže období": bought(
+                BUY, dict(uplatneni=[dict(obdobi=day, castka=1) for day in ("2026-03-15", "2026-03-31")])),
+            "uplatneni[0]: odpočet převyšuje zbývající nárok nebo je nulový": [
+                job for base in (BUY, SERVICE) for job in bought(base, claimed(value=211), claimed(value=0))],
+            "ucel: smíšené použití zapište podle důvodu": bought(BUY, dict(ucel="smiseny")),
+            "pomer: pole patří jen k nákupu s nárokem na odpočet": bought(BUY, dict(ucel="bezNaroku", pomer=50)),
+            "koeficientUplatneni: pole patří jen k účelu kraceny": bought(BUY, dict(majetek=True, koeficientUplatneni=50, rokPouziti=2025)),
+            "koeficientUplatneni: pole patří jen k dlouhodobému majetku": bought(
+                BUY, shared | dict(koeficientUplatneni=50, rokPouziti=2025)),
+            "rokPouziti: pole doplňuje skutecnyPomer nebo koeficientUplatneni": bought(BUY, dict(rokPouziti=2026)),
+            "rokPouziti: chybí rok, ve kterém jste majetek pořídili": bought(BUY, shared | dict(majetek=True, koeficientUplatneni=50)),
+            "pomer: nákup bez použití pro podnikání zapište s účelem bezNaroku": bought(BUY, dict(pomer=0)),
+            "pomer: očekávám 0 až 100 %": bought(BUY, dict(pomer=101)),
+            "rokPouziti: očekávám rok 2020 až 2027": bought(BUY, *(dict(skutecnyPomer=50, rokPouziti=y) for y in (2019, 2028))),
+            "uplatneni[0]: částečný odpočet lze uplatnit nejpozději za poslední období roku 2025": bought(
+                BUY, last() | shared | claimed("2026-01-31")),
+            "rokPouziti: rok nesmí předcházet uplatnění odpočtu": bought(BUY, claimed() | dict(skutecnyPomer=50, rokPouziti=2025)),
+            "koeficientUplatneni: chybí vypořádací koeficient roku 2025, kterým jste odpočet krátili": bought(
+                BUY, last() | shared | before | dict(majetek=True, skutecnyPomer=80, rokPouziti=2026)),
+            "koeficientUplatneni: pole patří jen k odpočtu uplatněnému v některém z minulých let": bought(
+                BUY, shared | asset | dict(koeficientUplatneni=50, rokPouziti=2026)),
+            "uplatneni: opravu podle skutečného použití spočítáme až z celého uplatněného odpočtu": bought(
+                BUY, claimed(value=1) | dict(skutecnyPomer=50)),
+            "uvedenoDoUzivani: den předchází nákupu": bought(BUY, dict(majetek=True, uvedenoDoUzivani="2026-03-09")),
+            "vyuziti: vyrovnání u zboží s odpočtem při registraci nepočítáme": bought(BUY, usage({}) | dict(zbyvaKRegistraci=1)),
+            "uplatneni: odpočet při registraci patří celý do prvního přiznání": bought(BUY, claimed() | dict(zbyvaKRegistraci=1)),
+            "skutecnyPomer: odpočet při registraci patří celý do prvního přiznání": bought(BUY, dict(zbyvaKRegistraci=1, skutecnyPomer=50)),
+            "zbyvaKRegistraci: zbytek převyšuje základ dokladu": bought(BUY, dict(zbyvaKRegistraci=1001)),
+            "zbyvaKRegistraci: nákup následuje po registraci 2020-01-01": bought(BUY, dict(zbyvaKRegistraci=1)),
+            "vyuziti[0].od: změna použití musí následovat po nákupu": bought(
+                BUY, claimed() | usage(dict(od="2026-03-09")), asset | usage(dict(od="2026-03-10"))),
+            "vyuziti[0].pomer: pole patří jen k použití s nárokem na odpočet": bought(BUY, asset | usage(dict(pomer=50))),
+            "vyuziti[0].zaklad: majetek mění použití jako celek": bought(BUY, asset | usage(dict(zaklad=1))),
+            "vyuziti[0].pomer: pole patří jen k dlouhodobému majetku. U zboží uveďte zaklad": bought(
+                BUY, claimed() | usage(dict(ucel="kraceny", pomer=50))),
+            "vyuziti: změny seřaďte podle dne": bought(BUY, claimed() | usage(dict(od="2026-05-01"), {})),
+            "vyuziti: změny seřaďte podle dne a každý den uveďte jen jednou": bought(BUY, asset | usage({}, {})),
+            "vyuziti: vyrovnání spočítáme až z celého uplatněného odpočtu": bought(BUY, usage({}), claimed(value=1) | usage({})),
+            "vyuziti: součet základů částí převyšuje základ dokladu": bought(
+                BUY, claimed() | usage(dict(zaklad=600), dict(zaklad=401)), claimed() | usage(dict(zaklad=0))),
+            "vyuziti: účel od 2026-04-01 je stejný jako při nákupu": bought(BUY, claimed() | usage(dict(ucel="plny"))),
+            "vyuziti: změnu po zrušení registrace nezapisujte": bought(BUY, claimed() | usage(dict(od="2026-09-01")), **ending),
+            "vyuziti: odpočet uplatněný až po změně použití zapište rovnou podle skutečného účelu": bought(
+                BUY, last() | claimed("2026-01-31") | usage(dict(od="2025-06-01"))),
+            "koeficientUplatneni: zadejte vypořádací koeficient roku 2025, kterým jste odpočet krátili": bought(
+                BUY, last() | shared | before | usage({})),
+            "koeficientUplatneni: zadejte vypořádací koeficient roku 2024, se kterým porovnáme letošní": bought(
+                BUY, last("2024-03-10") | shared | claimed("2024-03-31", ctvrtletne=False) | dict(majetek=True, puvodneCtvrtletne=False)),
+            "zbyvaKeZruseni: pole patří jen ke zrušení registrace, doplňte platceDo": bought(BUY, rest),
+            "zbyvaKeZruseni: nákup následuje po zrušení registrace 2026-02-28": bought(BUY, rest, platceDo="2026-02-28"),
+            "zbyvaKeZruseni: u dlouhodobého majetku spočítáme zbývající roky sami": bought(BUY, asset | rest, **ending),
+            "vUzivani: pole doplňuje zbyvaKeZruseni": bought(BUY, dict(vUzivani=True), **ending),
+            "zbyvaKeZruseni: zbytek je nulový nebo převyšuje základ": bought(
+                BUY, *(claimed() | dict(zbyvaKeZruseni=x) for x in (0, 1001)), **ending),
+            "dluhKeZruseni: dluh spočítáme ze splatnosti a plateb": bought(BUY, dict(splatnost="2026-04-10", dluhKeZruseni=1), **ending),
+            "dluhKeZruseni: neuhrazený nákup počítáme jen tam, kde daň účtoval dodavatel": bought(SERVICE, dict(dluhKeZruseni=1), **ending),
+            "dluhKeZruseni: snížení odpočtu z neuhrazených nákupů počítáme od roku 2022": bought(
+                BUY, last("2021-03-10") | dict(dluhKeZruseni=1), year=2021, platceDo="2021-08-31"),
+            "dluhKeZruseni: dluh je nulový nebo převyšuje cenu včetně daně": bought(
+                BUY, *(dict(dluhKeZruseni=x) for x in (0, 1211)), **ending),
+            "hodnotaOpravy: oprava není dlouhodobý majetek, vynechte majetek": bought(BUY, asset | repair),
+            "vyrazeno: pole patří jen k dlouhodobému majetku, doplňte majetek = ano": bought(BUY, claimed() | gone),
+            "nemovitost: oprava nemovité věci se upravuje jen při jejím prodeji": bought(BUY, claimed() | repair | dict(nemovitost=True)),
+            "duvodVyrazeni: doplňte také den vyrazeno": bought(BUY, asset | dict(duvodVyrazeni="prodejBezNaroku")),
+            "duvodVyrazeni: chybí text": bought(BUY, asset | dict(vyrazeno="2026-06-10")),
+            "vyrazeno: den předchází nákupu": bought(BUY, asset | gone | dict(vyrazeno="2026-03-09")),
+            "duvodVyrazeni: oprava se upravuje jen při prodeji nemovité věci": bought(
+                BUY, claimed() | repair | gone | dict(duvodVyrazeni="nedolozenaZtrata")),
+            "vyuziti: změna použití musí předcházet dni vyrazeno": bought(BUY, asset | gone | usage(dict(od="2026-06-10"))),
+            "nakupy[0]: změnu použití ani vyřazení po zrušení registrace nezapisujte": bought(
+                BUY, asset | usage(dict(od="2026-09-01")), asset | gone | dict(vyrazeno="2026-09-01"), **ending),
+            "nakupy[0]: změnu použití i prodej počítáme jen u majetku pořízeného plátcem": bought(
+                BUY, dict(majetek=True) | gone, platceOd="2026-04-01"),
+            "uplatneni: změnu použití i prodej spočítáme až z uplatněného odpočtu": bought(BUY, dict(majetek=True) | gone),
+            "nedobytnost[0].doruceno: s polem bezDokladu opravný doklad nevzniká": bought(
+                BUY, told(dict(doruceno="2026-04-20", bezDokladu=True))),
+            "nedobytnost[0].bezDokladu: opravu bez dokladu dovoluje zákon až u odpočtu, na který vznikl nárok od roku 2025": bought(
+                BUY, last("2024-12-10") | told(dict(bezDokladu=True))),
+            "nedobytnost[0]: nesouhlasí pořadí dnů. Po dni nákupu následuje datum": bought(BUY, *(told(row) for row in (
+                dict(datum="2026-03-09"), dict(zjisteno="2026-04-19"), dict(doruceno="2026-04-19"), dict(datum="2028-01-10")))),
+            "nedobytnost: řádky seřaďte podle dne": bought(BUY, told({}, dict(datum="2026-04-19"))),
+            "dluhKeZruseni: dluh u nákupu s polem nedobytnost spočítáme": bought(BUY, told({}) | dict(dluhKeZruseni=1), **ending),
+            "dan: daň měl účtovat dodavatel. Vybrané zboží nepřesahuje 100 000 Kč": bought(
+                BUY, reverse | dict(preneseni="mobilniTelefony", dan=0)),
+            "dodavatelPlatce: neplátce daň účtovat nemůže": bought(BUY, reverse | dict(dodavatelPlatce=False)),
+            "ucel: odpočet vyžaduje použití pro ekonomickou činnost": bought(BUY, reverse | dict(ekonomickaCinnost=False)),
+            "nakupy[0].datum: podporujeme nároky od roku 2020 do 2027": [
+                job for base in (BUY, SERVICE) for day in ("2019-12-31", "2028-01-01") for job in bought(base, last(day))],
+            "nakupy[0]: doklad doručen před vystavením": [
+                job for base in (BUY, SERVICE) for job in bought(base, dict(vystaveno="2026-03-12", doruceno="2026-03-11"))],
+            "vybranyAutomobil: limit platí jen pro dlouhodobý majetek": bought(BUY, dict(vybranyAutomobil=True)),
+            "drivejsiDanAutomobilu: pole doplňuje vybranyAutomobil": bought(BUY, dict(majetek=True, drivejsiDanAutomobilu=1)),
+            "puvodneCtvrtletne: nesouhlasí s režimem evidence": [
+                job for base in (BUY, SERVICE) for job in bought(base, dict(puvodneCtvrtletne=True))],
+            "uplatneni[0]: chybí doklad nebo období či podání leží mimo lhůtu": bought(
+                BUY, claimed() | dict(doruceno=...), claimed() | dict(doruceno="2026-04-01"), claimed(podano="2026-03-30")),
+            "zbyvaKRegistraci: odpočet při registraci počítáme jen z nákupu": bought(SERVICE, dict(zbyvaKRegistraci=1)),
+            "vyuziti: vyrovnání u zboží počítáme jen z nákupu": bought(SERVICE, usage({})),
+            "vybranyAutomobil: limit u automobilu počítáme jen z nákupu": bought(SERVICE, dict(majetek=True, vybranyAutomobil=True)),
+            "nedobytnost: daň z tohoto nákupu přiznáváte sami": bought(SERVICE, told({})),
+            "uplatneni: z nákupu bez české daně není co odečíst": bought(abroad, claimed(value=1)),
+            "uplatneni: daň přiznává identifikovaná osoba, a ta nárok na odpočet nemá": bought(SERVICE, claimed(), platceOd=...),
+            "uplatneni[0]: období končí před vznikem daně nebo podání předchází konci období": bought(
+                SERVICE, claimed("2026-02-28"), claimed(podano="2026-03-30")),
+        }, rejected)
+        debt = BUY | claimed() | dict(splatnost="2026-03-31")
+        check(self, "CzTax/Vat/Overdue.lean", {
+            "nedobytnost[0]: slevu nebo vrácené zboží po opravě daně u dodavatele evidence nepočítá": bought(
+                debt, told({}), opravy=[fix("n", duvod="sleva", zaklad=1)]),
+            "neobdrzeno: nezaplacený zbytek ceny je 1 210 Kč": bought(debt, told(dict(neobdrzeno=1211))),
+            "nedobytnost[0]: částka, kterou dodavatel nedostane, se nemění": bought(debt, told(dict(neobdrzeno=0))),
+            "nedobytnost[0].postoupeno: pole patří jen k opravě, kterou dodavatel daň zase zvýšil": bought(
+                debt, told(dict(postoupeno=True))),
+            "nedobytnost[1].doruceno: chybí den, kdy vám přišel opravný doklad": bought(
+                debt, told({}, dict(datum="2026-05-20", neobdrzeno=1))),
+            "nedobytnost[1].doruceno: odpočet šlo zvýšit do": bought(
+                debt, last("2023-03-10") | claimed("2023-03-31", ctvrtletne=False) | dict(splatnost="2023-03-31", puvodneCtvrtletne=False)
+                | told(dict(datum="2023-06-10"), dict(datum="2023-07-10", doruceno="2026-11-10", neobdrzeno=1))),
+            "nedobytnost[1]: předchozí oprava patří k pozdějšímu dni 2026-06-01": bought(
+                debt, told(dict(zjisteno="2026-06-01"), dict(datum="2026-05-01", doruceno="2026-05-03", neobdrzeno=1))),
+        }, rejected)
+
+    def test_vat_bad_debts(self):
+        """Dan z nezaplaceneho prodeje a pravidla, ktera plati pro celou evidenci DPH."""
+        owing = SALE | dict(datum="2025-06-10", splatnost="2025-06-24", dic="CZ12345678")
+        old = dict(datum="2024-06-10", splatnost="2024-06-24", puvodneCtvrtletne=False)
+        step = lambda reason, day="2027-02-10", **fields: edit(dict(duvod=reason, datum=day, doruceno=day), **fields)
+        owed = lambda *steps, year=2027, root={}, **fields: sold(owing, dict(nedobytnost=list(steps)) | fields, year=year, **root)
+        order = dict(exekucniPrikaz="2025-09-01")
+        lost = step("insolvence")
+        check(self, "CzTax/Vat/BadDebt.lean", {
+            "$.prodeje.p: opravu daně z nezaplaceného prodeje po zrušení registrace evidence neumí": owed(
+                lost, root=dict(platceDo="2027-01-31")),
+            "nedobytnost[0].doruceno: s polem bezDokladu opravný doklad nevzniká": owed(step("insolvence", bezDokladu=True)),
+            "nedobytnost[0].bezDokladu: opravu bez dokladu dovoluje zákon až u plnění od roku 2025": owed(
+                step("insolvence", doruceno=..., bezDokladu=True), **old),
+            "nedobytnost[0]: nesouhlasí pořadí dnů. Po dni plnění následuje datum": owed(step("insolvence", "2025-06-09"))
+                + owed(step("insolvence", doruceno="2027-02-09")) + owed(step("insolvence", "2028-01-10")),
+            "nedobytnost[1].datum: řádky nedobytnosti seřaďte podle dne": owed(lost, step("zastavenaExekuce", "2027-02-09")),
+            "nedobytnost[0].exekucniPrikaz: pole patří k důvodům exekuce a jinaExekuce": owed(step("insolvence", **order)),
+            "nedobytnost[0].konecExekuce: pole patří k důvodu zastavenaJinaExekuce": owed(step("insolvence", konecExekuce="2026-01-01")),
+            "nedobytnost[0].duvod: dodatecna navazuje na předchozí opravu": owed(step("dodatecna", neobdrzeno=1)),
+            "nedobytnost[1].duvod: předchozí oprava nevznikla kvůli insolvenci": owed(
+                step("zastavenaExekuce"), step("zruseniKonkursu", "2027-03-10")),
+            "nedobytnost[1].neobdrzeno: zrušený konkurs vrací celou opravu": owed(
+                lost, step("zruseniKonkursu", "2027-03-10", neobdrzeno=1)),
+            "nedobytnost[0].neobdrzeno: nezaplacený zbytek ceny je 1 210 Kč": owed(step("insolvence", neobdrzeno=1211)),
+            "nedobytnost[0].neobdrzeno: chybí kvalifikovaný odhad částky": owed(step("odhad")) + owed(step("neprihlaseno")),
+            "nedobytnost[1].neobdrzeno: dodatečná oprava zvyšuje neobdrženou částku": owed(
+                lost, step("dodatecna", "2027-03-10", neobdrzeno=1)),
+            "nedobytnost[0].doruceno: chybí den, kdy odběratel dostal opravný doklad": owed(step("insolvence", doruceno=...)),
+            "nedobytnost[0].duvod: vyzvy lze použít až u plnění od roku 2025": owed(step("vyzvy"), **old),
+            "nedobytnost[0]: u plnění do konce roku 2024 musel být odběratel plátce": owed(lost, dic=..., bezDic=True, **old),
+            "prodeje[0].splatnost: chybí den splatnosti, od kterého běží čekací doba": owed(step("vyzvy"), splatnost=...),
+            "nedobytnost[0].exekucniPrikaz: chybí den vydání prvního exekučního příkazu": owed(step("exekuce"))
+                + owed(step("jinaExekuce")),
+            "puvodneCtvrtletne: délku období letošního prodeje určuje pole ctvrtletne": owed(
+                step("insolvence", "2025-09-10"), year=2025, puvodneCtvrtletne=False),
+            "nedobytnost[0].datum: z tohoto důvodu lze daň opravit nejdřív 2025-10-01": owed(
+                step("zastavenaJinaExekuce", "2025-09-30", konecExekuce="2025-01-02"), year=2025),
+            "nedobytnost[0].konecExekuce: exekuce musela skončit do dne opravy": [
+                job for day in ("2027-02-11", "2023-12-31") for job in owed(step("zastavenaJinaExekuce", konecExekuce=day))],
+            "nedobytnost[0]: lhůta pro opravu skončila 2025-07-01": owed(
+                step("insolvence", "2025-07-10"), year=2025, **old | dict(datum="2022-06-10", splatnost="2022-06-24")),
+            "nedobytnost[0].duvod: po dvou výzvách lze opravit pohledávku nejvýš 20 000 Kč": owed(step("vyzvy"), cena=20000),
+            "nedobytnost[0].duvod: po dvou výzvách lze opravit pohledávku nejvýš 10 000 Kč": owed(
+                step("vyzvy", "2026-12-10"), year=2026, cena=10000),
+            "nedobytnost[0].doruceno: do konce roku 2026 patří oprava po dvou výzvách do posledního období roku": owed(
+                step("vyzvy", "2026-02-10", doruceno="2026-11-30"), year=2026),
+            "nahrady[0].castka: uveďte kladnou částku": owed(lost, nahrady=[dict(datum="2027-03-10", castka=0)]),
+            "rizeni[0].do: řízení skončilo dřív, než začalo": owed(lost, rizeni=[{"od": "2026-02-01", "do": "2026-01-31"}]),
+            "dluznik: odběratele určuje dic, pole vynechte": owed(lost, dluznik="Odběratel"),
+            "splatnost: uveďte den od roku 2020": owed(lost, splatnost="2019-12-31"),
+            "dluznik: pole doplňuje nedobytnost": owed(dic=..., dluznik="Odběratel"),
+            "rizeni: pole doplňuje nedobytnost": owed(rizeni=[{"od": "2026-01-01"}]),
+            "nedobytnost: opravit lze jen prodej, ze kterého jste přiznali daň v jediné sazbě": owed(
+                lost, rezim="osvobozenoObrat", sazba=...),
+            "nedobytnost: opravu daně z nezaplaceného prodeje s opravou chyby nebo zvýšením ceny nepočítáme": owed(
+                lost, root=dict(opravy=[fix("p", "2026-02-10", duvod="zvyseni", zaklad=1)])),
+            "dluznik: doplňte dic nebo označení odběratele": owed(step("vyzvy"), dic=...),
+            "nedobytnost: opravené pohledávky za jedním odběratelem dávají za rok 2027 101 640 Kč": vat(2027, prodeje=[
+                edit(owing, id=f"p{i}", cena=14000, nedobytnost=[step("vyzvy")]) for i in range(6)]),
+        }, rejected)
+        debt = BUY | claimed() | dict(splatnost="2026-03-31")
+        asset = BUY | claimed() | dict(majetek=True)
+        half = claimed(value=100)
+        gone = dict(vyrazeno="2026-06-10", duvodVyrazeni="prodejBezNaroku")
+        ending = dict(platceDo="2026-08-31")
+        check(self, "CzTax/Vat.lean", {
+            "nepodporované období 2019 pro DPH": vat(2019),
+            "nepodporované období 2028 pro DPH": vat(2028),
+            "$.keDni: očekávám datum ze zvoleného roku": vat(keDni="2025-12-31"),
+            "$.volba: volbu lze použít až od roku 2025": vat(2024, volba="2024-12-31"),
+            "platceDo: obrat roku přesáhl limit a po zrušení registrace přibyla další plnění": vat(
+                prodeje=[SALE | dict(cena=2000000), SALE | dict(id="p2", datum="2026-09-10")], **ending),
+            "$.opravy.o: opravu po zrušení registrace 2026-04-30 evidence neumí": sold(SALE, opravy=[fix("p")], platceDo="2026-04-30"),
+            "$.prodeje.p: přeshraniční plnění po zrušení registrace 2026-02-28 evidence neumí": sold(EXPORT, platceDo="2026-02-28"),
+            "$.nakupy.n: přeshraniční plnění po zrušení registrace 2026-02-28 evidence neumí": bought(SERVICE, platceDo="2026-02-28"),
+            "$.nakupy.n: opravu odpočtu z neuhrazeného nákupu s opravou chyby nebo zvýšením ceny nepočítáme": bought(
+                debt, opravy=[fix("n", duvod="zvyseni", zaklad=1)]),
+            "$.nakupy.n: opravu odpočtu z neuhrazeného nákupu spolu se změnou jeho použití nepočítáme": bought(
+                debt, dict(vyuziti=[dict(od="2026-04-01", ucel="bezNaroku")])),
+            "$.nakupy.n.uplatneni: úpravu odpočtu spočítáme až z celého uplatněného odpočtu": bought(asset, half | gone),
+            "$.nakupy.n: úpravu odpočtu z majetku s opravou ceny nepočítáme": bought(
+                asset, gone, opravy=[fix("n", duvod="sleva", zaklad=1)]),
+            "$.nakupy.n.uplatneni: snížení odpočtu při zrušení registrace spočítáme až z celého uplatněného odpočtu": bought(
+                asset, half | dict(zaklad=100000, dan=21000), **ending),
+            "$.nakupy.n: snížení odpočtu při zrušení registrace u nákupu s opravou ceny nepočítáme": bought(
+                asset, dict(zaklad=100000, dan=21000) | claimed(value=21000), opravy=[fix("n", duvod="sleva", zaklad=1)], **ending),
+            "$.opravy: oprava ceny mění den, od kterého jde o plátce": vat(platceOd=..., opravy=[
+                fix("p", "2026-04-20", duvod="sleva", zaklad=1000000)], prodeje=[
+                SHIPPED | dict(cena=1500000), SHIPPED | dict(id="p2", datum="2026-05-10", cena=1000000)]),
+            "prodeje[0].stat: s registrací v OSS doplňte stat a zahranicniSazba": sold(
+                EXPORT, dict(odberatel="spotrebitel", dic=..., plneni="nemovitost", misto="jinyStatEU"), ossOd="2025-01-01"),
+        }, rejected, unreachable={
+            # Prodeje spotrebitelum do jineho statu ma neplatce az do vzniku platcovstvi v plne cene, druhy pruchod ho nezmeni.
+            "Evidence neodpovídá doloženému vzniku plátcovství",
+            # Oprava sazby nemeni zaklad, ze ktereho se koeficient pocita.
+            "….opravy: oprava chyby mění koeficient roku, ve kterém registrace skončila, a takové přiznání nepočítáme",
+        })
+        check(self, "CzTax/Vat/Statement.lean", {
+            "$.prodeje: doklad číslo F1 má u různých položek jiné dic": vat(prodeje=[
+                SALE | dict(id=dic, cisloDokladu="F1", dic=dic) for dic in ("CZ12345678", "CZ87654321")]),
         }, rejected)
 
 
