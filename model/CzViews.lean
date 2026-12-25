@@ -1,6 +1,8 @@
 import CzViews.Zdp.Dpfo.Theorems
 import CzViews.Zdp.Dpfo.Contracts
 import CzViews.Zdp.Dpfo.ForeignCredit
+import CzViews.Zdp.Mzdy.BonusRemittance
+import CzViews.SporeniNaStari.PovinnyPrispevek
 
 namespace CzViews
 open Zdp.Dpfo.Derivatives

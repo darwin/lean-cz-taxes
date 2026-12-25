@@ -69,5 +69,15 @@ nebo nule vyjdou shodně. Z toho neplyne závěr o přípustnosti postupu ani o 
 V [ukázce](../../examples/scenare/vyklady.md) spustí [roční porovnání](../CzTax/Views.lean) obě větve.
 Vstupy a příslušnou volbu zkontroluje [čtečka](../CzTax/ViewInput.lean) po dědění variant.
 
+## Kdy se čtení liší
+
+U dvou otevřených otázek nejde výklad ve scénáři zvolit. Lean u nich dokazuje, kdy na volbě záleží.
+
+- **[Bonus a samostatná záloha](Zdp/Mzdy/BonusRemittance.lean)** ([otázka 21](../../doc/otazky.md#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5)).
+  Věta `equal_iff` dává pro libovolnou řadu měsíců přesnou podmínku shody, `total_difference` rozdíl úhrnů.
+- **[Příspěvek při dvou vztazích](SporeniNaStari/PovinnyPrispevek.lean)** ([otázka 23](../../doc/otazky.md#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele)).
+  Podle `each_le` nepřidá samostatné posouzení víc než korunu. Věty `both_enough`, `one_enough`
+  a `only_together` popisují jednotlivé případy.
+
 V adresáři `model/` sestavíte knihovnu příkazem `lake build CzViews`. [Zkoušky registru a příkladu](../../tests/Views.lean)
 spouští `just check`.
