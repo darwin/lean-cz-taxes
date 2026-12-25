@@ -1069,6 +1069,10 @@ nehmotný majetek (§ 32a) a pacht závodu (§ 32b), ani ta nepočítáme. U M1 
 odpisování po minimální dobu. U mimořádných odpisů se zhodnocení zadává zvlášť. Podporujeme jediné zhodnocení takového
 vozidla. Po dalším se poměr pro vozidlo i zhodnocení počítá znovu (§ 30e odst. 5 věta druhá), což model neumí.
 
+Neodpisovanou věc do 80 000 Kč, kterou technické zhodnocení posune nad tuto hranici, model odmítne. Odpisuje se
+z ocenění věci zvýšeného o zhodnocení, nejvýš do této částky snížené o dřívější účetní odpisy
+([§ 29 odst. 1 písm. f)](../sources/esbirka/sb-1992-586/2026-08-01.md#-29)). Takový strop karta neumí.
+
 Zda majetek jde odpisovat a kdo ho odpisuje (§ 27 a 28), určuje uživatel. Vyřadíte-li věc kvůli škodě,
 zákon uzná zůstatkovou cenu jen do výše náhrad (§ 24 odst. 2 písm. c)). Karta škodu nerozlišuje
 a uplatnila by celou zůstatkovou cenu, takové vyřazení proto nepočítáme.

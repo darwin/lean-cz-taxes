@@ -63,6 +63,9 @@ class CompanyTests(unittest.TestCase):
         sold = asset(vyrazeni="2026-04-04")
         self.assertEqual((sold["odpis"], sold["uznanyZustatek"], sold["dalsi"]), (24000, 24000, None))
         self.assertFalse(asset(cena=80000, odepsano=0)["zpusobile"])
+        self.assertFalse(asset(cena=50000, odepsano=0, zhodnoceni=30000)["zpusobile"])
+        with self.assertRaisesRegex(ValueError, "majetek.*zhodnoceni: věc do 80 000 Kč"):
+            asset(cena=50000, odepsano=0, zhodnoceni=30001)
         car = dict(druh="m1", skupina=2, zatrideni="CZ-CPA 29.10.2", zarazeno="2026-03-01",
                    cena=3000000, odepsano=0, let=0)
         self.assertEqual(asset(**car)["uznanyOdpis"], 220000)

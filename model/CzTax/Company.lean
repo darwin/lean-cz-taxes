@@ -83,6 +83,9 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
     allowedBefore := prior, sale := sold.isSome, opening, short := t.months < 12,
     monthsBefore := (monthIndex t.start - monthIndex date - 1).toNat
     months := (monthIndex last - max (monthIndex t.start - 1) (monthIndex date)).toNat }
+  -- MODEL: [asset.improved-small] odpis z ceny po § 29 odst. 1 pism. f) snizeny o drivejsi ucetni odpisy nepocitame.
+  if !eligible c && eligible { c with price := c.price + improvement } then
+    throw s!"{a.path}.zhodnoceni: věc do 80 000 Kč se zhodnocením začne odpisovat (§ 29 odst. 1 písm. f)), to model nepočítá"
   let r := charge c
   let book ← requiredAmount a "ucetniOdpis"
   let bookRest ← num a "ucetniZustatek"
