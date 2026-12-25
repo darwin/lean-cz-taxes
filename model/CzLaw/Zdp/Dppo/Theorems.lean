@@ -192,6 +192,38 @@ theorem loss_expires :
       waived := false, allowed := true }]).map fun u => (u.used, u.nextYear)
     [rest 1, rest 4, rest 5, rest 6] = [[(1000, 3500)], [(1000, 3500)], [(1000, 0)], [(0, 0)]] := by decide +kernel
 
+/-- Kolik ztraty lze zpetne odecist v jednom ze dvou predchozich obdobi: nejvyse zaklad a zadost. -/
+def usableBack (x : Previous) : Int :=
+  if x.allowed && (x.distance == 1 || x.distance == 2) then max 0 (min x.capacity x.request) else 0
+
+/-- Zpetne se ztrata odecita v zadanem poradi: prvnich `n` obdobi dohromady vycerpa vse, co unesou, nejvyse stanovenou ztratu. -/
+theorem backward_order (available : Int) (xs : List Previous) (n : Nat) :
+    ((backward available xs).take n).sum = min (max available 0) ((xs.take n).map usableBack).sum := by
+  have nonneg (ys : List Previous) : 0 ≤ (ys.map usableBack).sum := by
+    induction ys with
+    | nil => simp
+    | cons y ys ih => simp only [List.map_cons, List.sum_cons, usableBack]; split <;> omega
+  induction xs generalizing available n with
+  | nil => simp [backward]; omega
+  | cons x xs ih =>
+    cases n with
+    | zero => simp; omega
+    | succ n =>
+      have rest := nonneg (xs.take n)
+      have used : (if x.allowed && 1 ≤ x.distance && x.distance ≤ 2 then
+          min (pos available) (pos (min x.capacity x.request)) else 0) = min (max available 0) (usableBack x) := by
+        have same : (x.allowed && decide (1 ≤ x.distance) && decide (x.distance ≤ 2)) =
+            (x.allowed && (x.distance == 1 || x.distance == 2)) := by
+          cases x.allowed <;> simp <;> grind
+        simp only [usableBack, same]
+        split
+        · simp only [pos]; omega
+        · omega
+      have own : 0 ≤ usableBack x := by simp only [usableBack]; split <;> omega
+      simp only [backward, used, List.take_succ_cons, List.sum_cons, List.map_cons]
+      rw [ih]
+      omega
+
 /-- Zmena vlastniku do 25 % zustatek ztraty neohrozi. Nad ni, nebo pri ovladnuti, rozhoduje aspon 80 % trzeb ze stejne cinnosti. -/
 theorem continuity_limits :
     [continuity ⟨25, 25, false, none⟩, continuity ⟨25.01, 0, false, none⟩, continuity ⟨0, 25.01, false, none⟩,
