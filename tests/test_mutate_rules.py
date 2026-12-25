@@ -26,6 +26,12 @@ class MutateRulesTests(unittest.TestCase):
         strict = next(c for c in changes if c["pred"] == f"c.price + c.costs > {MODULE}.threshold")
         self.assertEqual((strict["po"], strict["odmitla"]), (f"c.price + c.costs ≥ {MODULE}.threshold", f"{MODULE}.depreciates_iff"))
 
+    def test_shared_proofs(self):
+        """Dukazy vice vet nad touz zmenou. Spolecne pomocne vety se smeji zalozit jen jednou."""
+        changes, _ = tool.measure(["CzLaw.Dnv.Priznani"], ["dueAfter"], parallel=1)
+        strict = next(c for c in changes if c["pred"] == "due.last.toEpochDay.val < filed.last.toEpochDay.val")
+        self.assertEqual((strict["nejasne"], len(strict["prosly"])), ([], 3))
+
     def test_unknown_selection(self):
         with self.assertRaisesRegex(ValueError, "žádné pravidlo"):
             tool.measure([MODULE], ["nic"], parallel=1)

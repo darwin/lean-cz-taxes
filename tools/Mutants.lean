@@ -457,18 +457,19 @@ unsafe def run (modules : List Name) (selected : List String) (part parts sample
       catch e => report [("nesestaveno", toJson (← message e))]; continue
       let relevant := theorems.filter (·.reach.contains n)
       let mut rejected : Option Name := none
+      -- Kopie definic jsou pro vsechny vety stejne, staci je prelozit jednou.
+      let mut copies := ({} : Names).insert n new
       -- Druhe kolo hleda dukladneji a dostanou se do nej jen zmeny, ktere prvni prezily.
       for round in [samples, 20 * samples] do
         for t in relevant do
           let .ok test := t.test | continue
           let test := test round
           let start ← getEnv
-          let hit ← try
-              let ((), names) ← ((test.getUsedConstants.forM (runCopy (space ++ `Beh ++ t.name) ·) : StateRefT Names MetaM Unit).run
-                (({} : Names).insert n new))
-              pure (← evalSearch (space ++ t.name) (rename names test)).2
-            catch _ => pure false
-          setEnv start
+          let (hit, known) ← try
+              let ((), names) ← (test.getUsedConstants.forM (runCopy (space ++ `Beh) ·) : StateRefT Names MetaM Unit).run copies
+              pure ((← evalSearch (space ++ t.name ++ .mkSimple s!"kolo{round}") (rename names test)).2, names)
+            catch _ => setEnv start; pure (false, copies)
+          copies := known
           if hit then rejected := some t.name; break
         if rejected.isSome then break
       if let some name := rejected then report [("odmitla", toJson name)]; continue
@@ -478,8 +479,9 @@ unsafe def run (modules : List Name) (selected : List String) (part parts sample
         catch _ => pure Json.null
       let mut passed := #[]
       let mut open_ := #[]
+      let mut s : Replay := { names := ({} : Names).insert n new }
       for t in relevant do
-        let ((), s) ← (replay (space ++ `Dukaz) t.name).run { names := ({} : Names).insert n new }
+        s := (← (replay (space ++ `Dukaz) t.name).run s).2
         if s.failed.contains t.name then open_ := open_.push t.name else passed := passed.push t.name
       report [("lisiSe", differs), ("prosly", toJson passed), ("nejasne", toJson open_)]
 
