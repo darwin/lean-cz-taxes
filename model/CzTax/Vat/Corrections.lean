@@ -313,7 +313,8 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
   if given x "puvodneCtvrtletne" && (← flag x "puvodneCtvrtletne") != original then
     throw s!"{x.path}.puvodneCtvrtletne: ověřte původní režim přiznání"
   let limit := priceLimit (containing r.date original)
-  if r.scope.isSome && day fact > day limit then
+  -- Prodej zdaneny ve state zakaznika neni zdanitelne plneni (§ 2 odst. 2). Jeho opravu omezuje lhuta podle § 110zd odst. 3.
+  if r.scope.isSome && r.destination.isNone && day fact > day limit then
     throw s!"{x.path}.datum: skutečnost nastala po lhůtě pro opravu základu daně ({limit})"
   let (output, input) := if r.sold then
       ((correctionDates r.date fact (effort.getD fact) fact fact false decrease).1, fact)

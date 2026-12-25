@@ -2639,13 +2639,16 @@ class ConsumerTests(StatementCase):
         self.assertEqual((cash["odvedenoOss"], cash["odvedeno"], cash["tok"], cash["vynosy"]), (1127, 0, -1127, 4900))
 
     def test_late_correction(self):
-        """§ 110zd odst. 3: tri roky od lhuty pro puvodni priznani, tedy od 31. 1. 2023 do soboty 31. 1. 2026."""
-        def corrected(day):
-            fix = dict(correction("s", "storno", day, puvodni="zasilka", usili=day, vystaveno=day), doruceno=day)
-            return vat(prodeje=[distant(day="2022-11-10")], opravy=[fix], identifikovanaOd="2022-01-01", ossOd="2022-01-01", zdaneniVEuOd="2022-01-01")
-        self.assertEqual(corrected("2026-01-31")["oss"]["priznani"][0]["kVraceni"], 190)
-        with self.assertRaisesRegex(ValueError, "vyřiďte přímo ve státě DE"):
-            corrected("2026-02-01")
+        """§ 110zd odst. 3: tri roky od lhuty pro puvodni priznani, tedy od 31. 1. 2023 do soboty 31. 1. 2026.
+        Lhuta podle § 42 odst. 8, ktera by platci skoncila uz 30. 11. 2025, se tyka jen dane v Cesku."""
+        def corrected(day, **who):
+            fix = dict(correction("s", "storno", day, puvodni="zasilka", usili=day, vystaveno=day, puvodneCtvrtletne=False), doruceno=day)
+            return vat(prodeje=[distant(day="2022-11-10")], opravy=[fix], ossOd="2022-01-01", zdaneniVEuOd="2022-01-01", **who)
+        for who in (dict(identifikovanaOd="2022-01-01"), dict(platceOd="2020-01-01")):
+            with self.subTest(who=who):
+                self.assertEqual(corrected("2026-01-31", **who)["oss"]["priznani"][0]["kVraceni"], 190)
+                with self.assertRaisesRegex(ValueError, "vyřiďte přímo ve státě DE"):
+                    corrected("2026-02-01", **who)
 
 
 class DebtCase(AssetCase):

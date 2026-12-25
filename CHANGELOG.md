@@ -18,6 +18,11 @@
 - Program odmítne datum před rokem 1900. Překlep v roce nabytí, například 0207 místo 2007, dřív prošel a příjem
   z prodeje vyšel jako osvobozený.
 
+### DPH
+
+- Opravu prodeje v OSS přijme evidence i u plátce celé tři roky od lhůty pro původní přiznání. Dřív ji odmítla už po
+  lhůtě pro opravu české daně. [Přiznání OSS](doc/dph.md#přiznání-oss)
+
 ## 24. prosince 2026
 
 ### Daň z nemovitých věcí
