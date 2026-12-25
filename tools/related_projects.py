@@ -13,6 +13,7 @@ import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from itertools import chain, count
 import json
 import os
 from pathlib import Path
@@ -370,9 +371,9 @@ def sync():
             run["chyby" if isinstance(item, str) else "projekty"][key] = item
     save(WORK / "beh.json", run)
     (WORK / "prehled.md").write_text(overview(run, entries, map_news(old_map, revision)), encoding="utf-8")
-    count = sum(map(changed, run["projekty"].values()))
+    changes = sum(map(changed, run["projekty"].values()))
     print(f"Mapa má {len(entries)} záznamů. Kandidáti k rozhodnutí: {len(run['novi']) + len(run['znovu'])}, "
-          f"změněné projekty: {count} z {len(run['projekty'])}, nedostupné: {len(run['chyby'])}.")
+          f"změněné projekty: {changes} z {len(run['projekty'])}, nedostupné: {len(run['chyby'])}.")
     print(f"Podklady: {(WORK / 'prehled.md').relative_to(ROOT) if WORK.is_relative_to(ROOT) else WORK / 'prehled.md'}")
     return run
 
@@ -558,15 +559,19 @@ def agent_command(report, model=None):
             "--tools", "Read,Grep,Glob,Bash,Write,Edit", "--allowedTools", *allowed]
 
 
+def free_report(folder, day):
+    """Dalsi beh tehoz dne dostane poradove cislo, drivejsi zpravu nikdy neprepise."""
+    names = (folder / f"{day}-pribuzne-projekty{suffix}.md" for suffix in chain([""], (f"-{n}" for n in count(2))))
+    return next(path for path in names if not path.exists())
+
+
 def run_agent(model=None):
     run = sync()
     if not (run["novi"] or run["znovu"] or any(map(changed, run["projekty"].values()))):
         print("Od posledního posouzení se nic nezměnilo, agenta nespouštím.")
         return
-    report = ROOT / "report" / f"{run['datum']}-pribuzne-projekty.md"
+    report = free_report(ROOT / "report", run["datum"])
     report.parent.mkdir(exist_ok=True)
-    if report.exists():
-        raise ValueError(f"Zpráva {report.relative_to(ROOT)} už existuje. Přejmenujte ji, nebo běh uzavřete přes `close`.")
     prompt = (f"Projdi změny v příbuzných projektech podle {PROCEDURE.relative_to(ROOT)}, oddílu Postup pro agenta. "
               f"Podklady už jsou připravené v {WORK.relative_to(ROOT)}/prehled.md. "
               f"Zprávu ulož do {report.relative_to(ROOT)}. Příkazy sync, close a run nespouštěj, "

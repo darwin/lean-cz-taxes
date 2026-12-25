@@ -34,3 +34,7 @@
 | T28 | Obecná knihovna progresivních škál | [india-dhaal](https://github.com/sayyadirfanali/dhaal), [argentina-tax](https://github.com/augusto-rehfeldt/ar-law-proofs) | nepřebíráme | Se dvěma sazbami by nic nového nedokázala. |
 | T29 | Kontrola, že audit důkazů vidí každý modul | [netherlands-nl-tax-evgastap](https://github.com/Evgastap/nl-tax-lean) | převzato | Dosah kontroly axiomů hlídá `tests/test_proofs.py`. |
 | T30 | Soudní rozhodnutí s částkami jako vnější případ | [netherlands-nl-tax-evgastap](https://github.com/Evgastap/nl-tax-lean) | navrženo | Začít rozsudky, na které už odkazuje dokumentace. |
+| T31 | Odmítnou věty pokaženou definici? | [japan-conao3-lean-ritsuryo](https://github.com/conao3/lean-ritsuryo), [us-tax-351](https://github.com/nlaanait/us-tax-lean) | navrženo | Doplňuje T08, který měří vnější případy. Začít odpisy. |
+| T32 | Přehrání případů s přeházeným pořadím vstupu | [us-tax-351](https://github.com/nlaanait/us-tax-lean) | navrženo | Seznam míst, kde na pořadí záleží, a důvod u každého. |
+| T33 | Které odmítnutí vstupu vyvolá aspoň jeden test | [us-tax-351](https://github.com/nlaanait/us-tax-lean) | navrženo | Začít `model/CzTax/Company.lean`. |
+| T34 | Automatické hledání nejvýhodnějšího sledu kroků | [us-tax-351](https://github.com/nlaanait/us-tax-lean) | nepřebíráme | Výsledek stojí na úplnosti pravidel, varianty u nás volí uživatel. |

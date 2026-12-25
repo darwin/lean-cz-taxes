@@ -240,6 +240,15 @@ class AgentTests(unittest.TestCase):
         self.assertEqual([rule for rule in allowed if rule.startswith("Edit")],
                          [f"Edit(/{ROOT}/report/zprava.md)", f"Edit(/{ROOT}/doc/sledovani/techniky.md)"])
 
+    def test_report_name(self):
+        with TemporaryDirectory() as folder:
+            names = []
+            for _ in range(3):
+                path = tool.free_report(Path(folder), "2026-12-25")
+                path.write_text("", encoding="utf-8")
+                names.append(path.name)
+        self.assertEqual(names, [f"2026-12-25-pribuzne-projekty{suffix}.md" for suffix in ("", "-2", "-3")])
+
 
 class RegisterTests(unittest.TestCase):
     def test_register(self):

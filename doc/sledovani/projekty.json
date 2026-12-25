@@ -468,7 +468,7 @@
         "procedure",
         "source-fidelity"
       ],
-      "revize": "aae70afdb144a1eb4e50950b5e2809d4c8d2e8f6",
+      "revize": "d4a84a673429071ed0142ef3591284b8376cf794",
       "posouzeno": "2026-12-25"
     },
     "japan-lawascode-muratataturo": {
@@ -850,13 +850,15 @@
     },
     "us-tax-351": {
       "repo": "nlaanait/us-tax-lean",
-      "rozhodnuti": "mimo",
-      "duvod": "Licence od 23. 12. 2026 vylučuje Claude, se kterým projekty procházíme.",
+      "rozhodnuti": "sledovat",
+      "duvod": "Vklady do obchodní korporace podle § 351 amerického daňového zákona. Zajímá nás přepis klauzuli po klauzuli a mutační testy. Přebíráme jen myšlenky, licence přenáší omezení i na odvozený kód.",
       "techniky": [
         "calc-properties",
         "differential",
         "source-fidelity"
-      ]
+      ],
+      "revize": "d5dd33654dec7152282eb76936e44eb395dcda53",
+      "posouzeno": "2026-12-25"
     },
     "us-tax-craneq": {
       "repo": "craneq-io/engine",

@@ -12,8 +12,9 @@ u každého kandidáta rozhodnutí, zda ho sledujeme, důvod a naposledy posouze
 ## Jak pustit další běh
 
 Příkaz `just related` udělá všechno najednou. Obnoví mapu a klony, a pokud se něco změnilo, nechá agenta napsat zprávu
-do `report/<datum>-pribuzne-projekty.md`. Po kontrole zprávy posune posouzené revize. Složka `report/` se nezveřejňuje.
-Potřebuje `git`, přihlášený `claude` a síť. Model lze zvolit přes `just related --model opus`.
+do `report/<datum>-pribuzne-projekty.md`. Po kontrole zprávy posune posouzené revize. Další běh téhož dne dostane
+pořadové číslo. Složka `report/` se nezveřejňuje. Potřebuje `git`, přihlášený `claude` a síť. Model lze zvolit přes
+`just related --model opus`.
 
 Práci si můžete i rozdělit a zprávu napsat ve vlastní relaci s agentem.
 
