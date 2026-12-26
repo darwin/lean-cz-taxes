@@ -312,8 +312,10 @@ class Document:
         """Az po overeni zmenime zapis. Puvod ani rozbalene hodnoty do prekladu nepatri."""
         return money_json(input_names(self.data, czech=True) if czech else self.data)
 
-    def sites(self, part):
-        return detailed({**self.options.sources({}), **part.options.sources({}), **part.sources})
+    def sites(self, part, survey=None):
+        """Volba pruzkumu nahradi puvodni pole vcetne radku a odhadu. Zmena proti odhadu zustava odhadem."""
+        sites = {**self.options.sources({}), **part.options.sources({}), **part.sources}
+        return detailed(survey.inputs.sources(sites) if survey and survey.base == part.name else sites)
 
     def broker_field(self, key, prefix="broker."):
         return (key.partition(".")[2] if self.linked else key).startswith(prefix)
@@ -325,13 +327,8 @@ class Document:
         def locate(key):
             path = key.partition(".")[2] if self.linked else key
             return path.startswith(("broker.", "ostatni.skupinyDerivatu.", "volbaVykladu.", "zapocetZahranicniDane"))
-
-        def sites(part):
-            # Volba pruzkumu nahradi puvodni pole vcetne odhadu. Zmena proti odhadu zustava odhadem.
-            inherited = self.sites(part)
-            return survey.inputs.sources(inherited) if survey and survey.base == part.name else inherited
         return [{key: site.position() if locate(key) else site.annotation()
-                 for key, site in sites(part).items()
+                 for key, site in self.sites(part, survey).items()
                  if locate(key) or site.status == "odhad" or site.origin or site.confirmed or site.shift}
                 for part in self.sections]
 

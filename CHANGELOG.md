@@ -8,6 +8,10 @@
   celé a rozdíl jste museli hledat. Doklady DPH uvádí pod jménem ze scénáře.
   [Jak porovnání číst](doc/scenare.md#sdílené-podklady-a-odvozené-varianty)
 
+### Odhady v průzkumu
+
+- Průzkum už mezi předpoklady neuvádí odhad mzdy po měsících, kterou nahradila pevná částka z jeho voleb.
+
 ## 25. prosince 2026
 
 ### Opravy výpočtu za rok 2020

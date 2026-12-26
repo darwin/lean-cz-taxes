@@ -181,13 +181,16 @@ rok 2021 z 2020
         self.assertIn("-[0, 1 000] od 45 000 z plán.md:22:5, +5 000 k 40 000 z plán.md:11:5)", shown)
 
     def test_survey_estimate(self):
-        """Pevna volba odhad v zakladu nahradi, zmena proti nemu z nej vychazi dal."""
-        code = PLAN.replace("mzda.jan = 40 000", "mzda.jan = ~40 000") + "prozkoumej Mzdy z A\n    subjekt = jan\n    cil = nejnizsiDan\n"
-        for choice, estimated in (("= [40 000, 50 000]", False), ("+= [0, 10 000]", True)):
-            path = self.write(code + "    dilna.mzda.jan " + choice)
-            control = json.loads(self.cli("spocitej", path, "--pruzkum", "Mzdy", "--json"))["kontrola"]
-            fields = {note["pole"] for note in control["upozorneni"] if note["id"] == "vstup.odhad"}
-            self.assertEqual(fields, {"dilna.mzda.jan"} if estimated else set())
+        """Pevna volba odhad v zakladu nahradi i v radcich seznamu, zmena proti nemu z nej vychazi dal."""
+        survey = "prozkoumej Mzdy z A\n    subjekt = jan\n    cil = nejnizsiDan\n    dilna.mzda.jan "
+        halves = "mzda.jan:\n        - castka = ~40 000\n        - castka = 45 000"
+        for wage, choice, expected in (("mzda.jan = ~40 000", "= [40 000, 50 000]", set()),
+                                       ("mzda.jan = ~40 000", "+= [0, 10 000]", {"dilna.mzda.jan"}),
+                                       (halves, "= [40 000, 50 000]", set())):
+            with self.subTest(wage=wage, choice=choice):
+                path = self.write(PLAN.replace("mzda.jan = 40 000", wage) + survey + choice)
+                control = json.loads(self.cli("spocitej", path, "--pruzkum", "Mzdy", "--json"))["kontrola"]
+                self.assertEqual({note["pole"] for note in control["upozorneni"] if note["id"] == "vstup.odhad"}, expected)
 
     def test_certainty(self):
         """Odhad a otaznik plati i pro vysledek, at stoji v zakladu, nebo ve zmene. Potvrzeny je, jen kdyz jsou potvrzene obe casti."""
