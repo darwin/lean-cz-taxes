@@ -50,12 +50,12 @@ def annual(result, control, document):
 
 
 def linked(result, document):
-    from linked import active_survey, comparable_delta, subject
+    from linked import active_survey, checked, comparable_delta, subject
 
     control = result["kontrola"]
     data = overview(result, control, document)
     rows = {r["nazev"]: r for r in result["varianty"]}
-    items = {(i["nazev"], i["subjekt"]): i for i in control["polozky"]}
+    items = checked(result)
     for item in control["polozky"]:
         key, name = item["subjekt"], item["nazev"]
         row = rows[name]

@@ -22,10 +22,22 @@ def subject(result, row, key):
     return row.get(group, {}).get(key, {})
 
 
+def checked(result):
+    """Kontroly vysledku podle nazvu a subjektu. Zaklad pruzkumu poli mezi variantami neni, ma proto misto nazvu None."""
+    items = {(i["nazev"], i["subjekt"]): i for i in result["kontrola"]["polozky"]}
+    if "zakladPruzkumu" in result:
+        first = next(v for v in result["varianty"] if "chyba" not in v)
+        pair = dict(result, varianty=[first, result["zakladPruzkumu"]])
+        # Srovnatelny je, jen kdyz ma domacnost tytez cleny jako v kombinacich.
+        for key, purpose in {i["subjekt"]: i["ucel"] for i in items.values()}.items():
+            items[None, key] = check(pair, purpose, [key])["polozky"][1]
+    return items
+
+
 def comparable_delta(result, row, key, items):
     """I v rezimu auto je rozdil platny jen pro stejny ucel a srovnatelne subjekty."""
-    item = items[row["nazev"], key]
-    if not item["srovnatelne"] or not items.get((row.get("zaklad"), key), {}).get("srovnatelne"):
+    item, base = items[row["nazev"], key], None if "volby" in row else row.get("zaklad")
+    if not item["srovnatelne"] or not items.get((base, key), {}).get("srovnatelne"):
         return None
     return subject(result, row.get("rozdily", {}), key).get(PURPOSES[item["ucel"]][0])
 

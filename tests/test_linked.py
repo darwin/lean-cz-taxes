@@ -620,6 +620,12 @@ class LinkedTests(ScenarioCase):
                                      "--json", "--souhrn"))
         self.assertTrue(survey["skupiny"][0]["nejlepsi"])
         self.assertTrue(survey["vysledky"][0]["volby"])
+        # Zaklad pruzkumu mezi jeho radky neni, rozdil proti nemu ale patri i ke kombinacim hodnot poli.
+        base = json.loads(self.cli("spocitej", EXAMPLES / "uroky.md", "--subjekt", "rodina", "--json", "--souhrn"))["vysledky"][0]
+        family = [r for r in survey["vysledky"] if r["subjekt"] == "rodina"]
+        self.assertEqual({r["zaklad"] for r in family}, {base["nazev"]})
+        self.assertEqual([r["rozdil"] for r in family], [r["castky"]["danPoBonusu"] - base["castky"]["danPoBonusu"] for r in family])
+        self.assertTrue(any(r["rozdil"] for r in family))
         payout = ("spocitej", EXAMPLES / "vyplata.md", "--pruzkum", "Výplata", "--json")
         short, full = json.loads(self.cli(*payout, "--souhrn")), json.loads(self.cli(*payout))
         self.assertEqual(short["pruzkum"], dict(nazev="Výplata", subjekt="ja", cil="nejnizsiVyplata"))

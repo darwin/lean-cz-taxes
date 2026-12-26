@@ -56,10 +56,11 @@
 
 - Průzkum už mezi předpoklady neuvádí odhad mzdy po měsících, kterou nahradila pevná částka z jeho voleb.
 
-### Stručný výsledek pro nejnižší výplatu
+### Stručný výsledek průzkumu
 
 - `spocitej --json --souhrn` u průzkumu s cílem `nejnizsiVyplata` skončil chybou programu. Nově vrátí `rozhodnuti`
   i s důvody, proč ostatní možnosti nevyhověly. [Co souhrn obsahuje](doc/vystup.md#stručný-výsledek-pro-agenta)
+- U kombinací hodnot polí v propojeném plánu bylo pole `rozdil` vždy prázdné. Nově uvádí rozdíl proti základu průzkumu.
 
 ### Nezaplacené nákupy kolem novely DPH z roku 2021
 
