@@ -11,7 +11,8 @@ from fixtures.console import COLOR, TerminalCase
 from fixtures.markdown import blocks
 from fixtures.scenario import EXAMPLES
 
-from matrix_report import Outcome
+from matrix_html import losses
+from matrix_report import Outcome, findings
 from model_cli import run_model
 from scenario_reader import ScenarioError
 from scenarios import compile_document
@@ -78,6 +79,10 @@ class CombinationTests(MatrixCase):
         self.assertEqual(found["rozhodnuti"], [dict(kdyby=[], volba=[["První pásmo"]]), dict(kdyby=[order], volba=[["Druhé pásmo"]])])
         self.assertEqual(rows[order, "Druhé pásmo"]["hlavicka"],
                          'varianta "Nová zakázka + Druhé pásmo" z "Výdajový paušál" + "Nová zakázka" + "Druhé pásmo"')
+        self.assertEqual({item["zmena"]: (item["sama"], item["nejmene"]["hodnota"], item["nejvice"]["hodnota"]) for item in found["prispevky"]}, {
+            order: (171616, 98784, 200000), material: (-150000, -150000, -93285), "Skutečné výdaje": (-13260, -60496, 34166),
+            "První pásmo": (72832, 0, 72832), "Druhé pásmo": (-18176, -18176, 10208)})
+        self.assertEqual(found["prispevky"][1]["nejvice"]["spolu"], [order, "Skutečné výdaje"])
 
     def test_same_numbers(self):
         """Kombinace ma tytez castky, radky i rozdily jako vlozena hlavicka nebo stejnojmenna varianta scenare."""
@@ -174,8 +179,12 @@ class CombinationTests(MatrixCase):
         self.assertEqual(shown.count("Nelze"), 1)
         checked = self.cli("over", path, "--pruzkum", "P")
         self.assertIn("V pořádku.  P, rok 2026, počet kombinací 8, nepřípustných 2.  ·  Čistý tok\n\nNelze  Déle + Vedlejší · ", checked)
-        for command in ("porovnej", "ukaz", "preloz", "zprava"):
+        for command in ("porovnej", "ukaz", "preloz"):
             self.assertNotIn("Déle + Vedlejší", self.cli(command, path, "--pruzkum", "P"))
+        report = self.cli("zprava", path, "--pruzkum", "P")
+        self.assertIn("\n| Déle | **366 936** | nelze |\n", report)
+        self.assertIn("\n- Nelze · Déle + Vedlejší · pojistne · součet měsíců výkonu hlavní a vedlejší činnosti přesahuje 12\n", report)
+        self.assertEqual(report.count("Déle + Vedlejší"), 1)
 
         found, rows = self.matrix(self.write(scenario(BASE, variants, "kdyby Výpadek, Konec, Zakázka", "volba Vedlejší")))
         self.assertEqual({key: row["chyba"] for key, row in rows.items() if "chyba" in row}, {
@@ -212,6 +221,9 @@ class CombinationTests(MatrixCase):
         found, rows = self.matrix(mixed)
         self.assertEqual(list(rows), [(), ("D",), ("B",), ("B", "C"), ("B", "D")])
         self.assertEqual([row["hodnota"] is None for row in found["nejvyssiZtrata"]], [False, True, False])
+        # Bez varianty B se C nezkousi, proto nema prinos sama.
+        self.assertEqual([(item["zmena"], item["sama"] is None, item["nejmene"]["spolu"]) for item in found["prispevky"]],
+                         [("B", False, ["D"]), ("C", True, ["B"]), ("D", False, ["B"])])
         self.assertRegex(self.cli("spocitej", mixed, "--pruzkum", "P"), r"\nbeze změny +[\d ]+\*? +— +[\d ]+")
         _, rows = self.matrix(self.write(scenario(BASE, variants, "kdyby B nebo C", "volba D")))
         self.assertEqual(list(rows), [(), ("D",), ("B",), ("B", "D"), ("C",), ("C", "D")])
@@ -387,6 +399,12 @@ class DecisionTests(MatrixCase):
             best = {row: {column for column in (None, 0, 1) if table[row, column] == top[row]} for row in situations}
             self.assertEqual({row: {column for column, in columns} for row, columns in found.best.items()}, best)
             self.assertEqual(found.loss, {(column,): max(top[row] - table[row, column] for row in situations) for column in (None, 0, 1)})
+            names = {None: "A", 0: "F", 1: "G"}
+            for (row, (column,)), cell in found.grid.items():
+                winners = [names[other] for other in (None, 0, 1) if other in best[row] and other != column]
+                text, gap = found.verdict(cell), top[row] - table[row, column]
+                self.assertEqual(re.findall("„(.)“", text), ([] if gap else [names[column]]) + winners)
+                self.assertTrue(text.startswith(f"O {gap} Kč lépe vychází " if gap else f"„{names[column]}“ vychází "), text)
 
             def common(chosen):
                 groups = {}
@@ -400,6 +418,43 @@ class DecisionTests(MatrixCase):
             self.assertEqual(len(chosen), min(len(other) for n in range(4) for other in combinations(range(3), n) if all(common(other).values())))
             sizes.append(len(chosen))
         self.assertEqual(set(sizes), {0, 1, 2, 3})
+
+    def test_long_decision(self):
+        """Tabulka rozhodnuti delsi nez prehled situaci uz nepomuze, zbyde z ni vycet okolnosti. Pri shode neni co zvyraznit."""
+        names = "BCDEFGH"
+        variants = {f"{name} z A": [f"osvc.zivnost += {i}"] for i, name in enumerate(names + "I", 1)}
+        document = self.compiled(scenario(BASE, variants, "kdyby " + ", ".join(names), "volba I"), survey="P")
+        active = {part.name: document.matrix.chosen(cell.picks) for part, cell in zip(document.sections, document.matrix.cells)}
+        for count in (5, 6):
+            # Volba I vyjde lepe pri lichem poctu prvnich okolnosti, zadnou z nich proto nejde vynechat.
+            odd = {name: sum(other in names[:count] for other in chosen) % 2 for name, chosen in active.items()}
+            outcome = self.outcome(document, {name: 100 * (odd[name] == ("I" in chosen)) for name, chosen in active.items()})
+            first, second, *_ = findings(outcome, outcome.decision())
+            if count == 5:
+                self.assertEqual((second[0], len(second[1])), ([*names[:5], "Nejlepší volba"], 32))
+            else:
+                self.assertEqual(first, "Nejlepší volba závisí jen na těchto okolnostech – B, C, D, E, F, G.")
+                self.assertIn("nejméně riskujete", second)
+        self.assertEqual(set(losses(self.outcome(document, dict.fromkeys(active, 7))).values()), {"<td>0</td>"})
+
+    def test_contributions(self):
+        """Prinos kazde zmeny overime primo z definice. Je to rozdil proti stejne kombinaci bez ni, neuplne vynechame."""
+        generator, document = random.Random(71), self.document()
+        active = {part.name: frozenset(document.matrix.chosen(cell.picks)) for part, cell in zip(document.sections, document.matrix.cells)}
+        for _ in range(200):
+            missing = generator.choice((0, 0.2, 0.7))
+            values = {name: None if generator.random() < missing else generator.randint(-5, 5) * 100 for name in active}
+            table = {active[name]: value for name, value in values.items() if value is not None}
+            found = {item.name: item for item in self.outcome(document, values).contributions()}
+            for name in "BCDEFG":
+                changes = {rest: table[rest | {name}] - value for rest, value in table.items() if name not in rest and rest | {name} in table}
+                self.assertEqual(name in found, bool(changes))
+                if changes:
+                    self.assertEqual(found[name].alone, changes.pop(frozenset(), None))
+                for end, pick in ((found[name].least, min), (found[name].most, max)) if changes else ():
+                    value = pick(changes.values())
+                    simplest = min(len(rest) for rest, change in changes.items() if change == value)
+                    self.assertEqual((end[0], changes[frozenset(end[1])], len(end[1])), (value, value, simplest))
 
     def test_descriptions(self):
         """Popis skupiny kombinaci plati prave pro ni, at ji vybereme jakkoli."""
@@ -514,6 +569,8 @@ varianta A
                          [("P", [["Vyšší mzda"]], [["Výplata", "Větší výplata"]])])
         self.assertNotIn("matice", plain)
         self.assertIn("Dostupné průzkumy (--pruzkum) · P\n", self.cli("over", path))
+        self.assertIn("\n## P\n\nZáklad je „A“. Čistý tok v Kč. Tučně je nejlepší volba.\n\n| Situace | A | Výplata | Větší výplata |\n",
+                      self.cli("zprava", path, "--pruzkum", "P"))
         shown = self.cli("spocitej", path, "--pruzkum", "P")
         self.assertRegex(shown, r"^P  ·  2026  ·  jan  ·  Čistý tok  ·  v Kč\nZáklad  A\n")
         self.assertNotIn("Propojený plán 2026", shown)
@@ -533,6 +590,39 @@ varianta A
                 self.compiled(scenario(self.PLAN, self.PLANNED, *lines))
             self.assertIn(message, caught.exception.issues[0]["zprava"])
             self.assertEqual(caught.exception.issues[0]["pole"], field)
+
+    def test_fields(self):
+        """Hodnoty pole porovnavame s prvni uvedenou, ta sama zadny prinos nema."""
+        path = self.write(scenario(BASE, {"Skutečné z A": ["osvc.vydaje = skutecne"]}, "osvc.zivnost = [800000, 900000, 1000000]", "volba Skutečné"))
+        found, _ = self.matrix(path)
+        first, *others = (f"osvc.zivnost = {value}" for value in ("800 000", "900 000", "1 000 000"))
+        values = {(*row["kdyby"], *row["volba"]): row["hodnota"] for row in found["kombinace"]}
+        self.assertEqual([(item["zmena"], item.get("proti"), item["sama"]) for item in found["prispevky"]], [
+            ("Skutečné", None, values["Skutečné", first] - values[first,]), *((other, first, values[other,] - values[first,]) for other in others)])
+        self.assertIn("\nPřehled změn porovnává hodnoty polí s první uvedenou.\n", self.cli("spocitej", path, "--pruzkum", "P"))
+
+    def test_report(self):
+        """Zprava zacina tabulkou. Pomale hledani hranic omezi na kombinace, ktere stoji za rozbor, a skupiny popise strucne."""
+        report = self.cli("zprava", EXAMPLE, "--pruzkum", SURVEY)
+        best = "Nová zakázka + Druhé pásmo"
+        for part in ("| nic z toho | 417 240 | 403 980 | **490 072** | 399 064 |", "| Nejvyšší možná ztráta | 72 832 | 86 092 | 10 208 | 91 008 |",
+                     "| První pásmo | +72 832 | 0 až +72 832 |", f'```berne\nvarianta "{best}" z "Výdajový paušál" + "Nová zakázka" + "Druhé pásmo"\n```',
+                     "- První pásmo; Druhé pásmo · Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma."):
+            self.assertIn(f"\n{part}\n", report)
+        near = report.partition("\n## Nejbližší hranice\n\n")[2].partition("\n\n")[0].splitlines()
+        self.assertEqual(near[0], f"- Hledáme je jen u těchto kombinací – Výdajový paušál, První pásmo, {best}.")
+        self.assertEqual({line[2:].partition(":")[0] for line in near[1:]}, {"Výdajový paušál", "První pásmo", best})
+
+        variants = {'"Dražší | materiál" z A': ["osvc.skutecneVydaje, tok.zaplaceno += 150 000"], "Zakázka z A": ["osvc.zivnost, tok.prijato += 400 000"],
+                    "ZTP z A": ["osobni.ztpp = ano", "osobni.mesiceZtpp: 1..12"], "Skutečné z A": ["osvc.vydaje = skutecne"]}
+        path = self.write(scenario(BASE, variants, 'kdyby "Dražší | materiál", Zakázka, ZTP', "volba Skutečné"))
+        rows = [("ne", "ne", "„A“"), ("ne", "ano", "„A“"), ("ano", "ne", "„Skutečné“"), ("ano", "ano", "„A“")]
+        self.assertIn("\n\n".join(["Nejlepší volba závisí jen na těchto okolnostech.", "\n".join([
+            "| Dražší \\| materiál | Zakázka | Nejlepší volba |", "| --- | --- | --- |", *(f"| {' | '.join(row)} |" for row in rows)]),
+            "Když se musíte"]), self.cli("zprava", path, "--pruzkum", "P"))
+        shown = self.cli("spocitej", path, "--pruzkum", "P")
+        self.assertRegex(shown, r"okolnostech\.\nDražší \| materiál  Zakázka  Nejlepší volba\n─+\n" + "".join(
+            rf"{one} +{two} +{choice}\n" for one, two, choice in rows) + r"\nKdyž se musíte")
 
     def test_outputs(self):
         """Kombinace jsou obycejne varianty, proto s nimi umi pracovat i ostatni prikazy."""

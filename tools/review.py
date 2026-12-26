@@ -168,15 +168,22 @@ def notice_field(control, path):
     return field_path(path, czech=True)
 
 
-def warnings(review, blocking_only=False):
+def warnings(review, blocking_only=False, who=None):
+    """Upozorneni po variantach. `who` popise skupinu variant najednou, kazde upozorneni pak staci uvest jednou."""
     if not blocking_only:
         for entry in review.get("vynechane", []):
             reason = skipped_reason(entry, lambda issue: notice_field(review, issue["pole"]))
             yield f"{entry['rok']} / {entry['nazev']} – vynecháno, {reason}."
+    groups = {}
     for n in review["upozorneni"]:
         if blocking_only and n["druh"] == "predpoklad":
             continue
-        yield f"{n['rok']} / {n['nazev']} [{n['id']}, {notice_field(review, n['pole'])}] {n['zprava']}"
+        text = f"[{n['id']}, {notice_field(review, n['pole'])}] {n['zprava']}"
+        if who:
+            groups.setdefault(text, []).append(n["nazev"])
+        else:
+            yield f"{n['rok']} / {n['nazev']} {text}"
+    yield from (f"{who(names)} {text}" for text, names in groups.items())
 
 
 def with_warnings(text, review):

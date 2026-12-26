@@ -234,6 +234,11 @@ class Matrix:
             value = field_value(axis.path, value, self.subjects, czech=True)
         return self.path_text(axis) + " " + value_text(value)
 
+    def answer(self, axis, i):
+        """Moznost bez nazvu pole, ktery uz stoji vedle. Znamenko zustane jen u zmeny."""
+        text = self.option_text(axis, i)
+        return text.removeprefix(self.path_text(axis) + " ").removeprefix("= ") if axis.path else text
+
     def texts(self, picks):
         return [self.option_text(axis, i) for axis, i in zip(self.axes, picks) if i is not None]
 

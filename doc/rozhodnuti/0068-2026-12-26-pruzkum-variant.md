@@ -28,6 +28,10 @@ pouze hodnoty jednotlivých polí, a to jen v propojeném plánu.
 8. Kombinace nemá v dokumentu vlastní zápis, dokud ji uživatel nevloží. Hlavička, kterou program nabízí, jde vložit beze
    změny. Průzkum pak pozná, že je to tatáž kombinace, a převezme její jméno.
 9. Limit 1 024 kombinací zůstává společný s průzkumem hodnot polí.
+10. Přínos změny je rozdíl proti téže kombinaci bez ní. Uvádíme ho samostatně i jako rozpětí se zapnutými ostatními
+    změnami, protože jediné číslo by zamlčelo, že se změny navzájem ovlivňují.
+11. Stránka zprávy jen přepíná hotové výsledky a sama nic nepočítá. Rozbor, který potřebuje desítky dalších výpočtů,
+    dostane jen základ a nejlepší volby.
 
 ## Zamítnuté alternativy
 
@@ -36,6 +40,8 @@ pouze hodnoty jednotlivých polí, a to jen v propojeném plánu.
 - **Jediné slovo pro okolnosti i volby.** Z tabulky by se nepoznalo, co má uživatel v rukou, a rada by nešla sestavit.
 - **Odporující si varianty tiše vynechat.** Chybějící řádek tabulky by se nedal odlišit od chyby v zápisu.
 - **Očekávaná hodnota.** Pravděpodobnosti by byly jen odhad a výsledek by působil přesněji, než je.
+- **Průměrný přínos přes všechny kombinace.** Všechny situace by dostaly stejnou váhu, což je totéž jako odhad
+  pravděpodobností.
 - **Kombinování v modelu propojeného plánu.** Model by musel znát jména variant a jejich předky, které má překladač.
   Roční scénáře by navíc potřebovaly druhou implementaci.
 

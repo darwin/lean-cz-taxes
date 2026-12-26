@@ -20,6 +20,8 @@ nav a{text-decoration:none;color:var(--muted);padding:9px 0}
 nav a:hover,.links a:hover{text-decoration:underline;color:var(--accent)}
 main{padding:18px 0}
 section,article+article{margin-top:20px}
+#question{margin:0 0 14px}
+.hero:not([hidden])~.hero{margin-top:12px}
 section>h2,section>.split,article>.split{margin-bottom:9px}
 section,main,article,li:target,details{scroll-margin:70px}
 .hero,.panel,details{background:var(--paper);border:1px solid var(--line);border-radius:11px;min-width:0}

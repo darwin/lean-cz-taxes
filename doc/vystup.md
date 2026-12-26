@@ -333,6 +333,7 @@ objekt `matice`. Úplné výsledky kombinací najdete pod stejnými názvy mezi 
 | `kombinace[].hlavicka` | Zápis, kterým z kombinace uděláte variantu scénáře. Chybí, pokud taková varianta už existuje. |
 | `nejvyssiZtrata` | Pro každou volbu největší rozdíl proti nejlepší volbě v téže situaci. `null` znamená, že ji nejde porovnat ve všech situacích. |
 | `rozhoduje`, `rozhodnuti` | Okolnosti, na kterých nejlepší volba závisí, a volby pro každou jejich podobu. Prázdné `rozhoduje` znamená, že jedna volba vychází nejlépe vždy. Bez úplných výsledků obě pole chybějí. |
+| `prispevky` | O kolik výsledek změní každá změna. `sama` platí bez ostatních změn, `null` znamená, že samostatně vyzkoušet nejde. `nejmene` a `nejvice` jsou krajní hodnoty společně s jinými změnami, `spolu` je vyjmenuje. Hodnoty polí se porovnávají s první z nich, tu uvádí `proti`. U jediné otázky pole chybí. |
 
 ### Jak dohledat korekci
 
@@ -465,6 +466,7 @@ Nepřičítejte jednotlivé podíly k součtu, který už je obsahuje.
 U průzkumu má každá možnost vlastní `volby`, případně `chyba`. `skupiny` v `spocitej --json` vracejí
 všechny shodné nejlepší přípustné možnosti. U neúplné skupiny zůstane `nejlepsi` prázdné.
 Příkaz `zprava --html` vypíše HTML na standardní výstup. Přesměrováním do nového soukromého souboru
-získáte stránku s výběrem variant a základu srovnání.
+získáte stránku s výběrem variant a základu srovnání. Průzkum s `kdyby` a `volba` má i tady
+[přepínače a tabulku kombinací](nastroje.md#zpráva-o-průzkumu).
 Při změně základu se rozdíly vztahují k právě zvolené variantě. Další možnosti přidáte do
 [zdrojového scénáře](scenare.md#propojený-plán) a zprávu připravíte znovu.

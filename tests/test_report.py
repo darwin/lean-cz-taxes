@@ -25,6 +25,7 @@ from terminal import Terminal
 DESKTOP = {"width": 1220, "height": 930}
 MOBILE = {"width": 390, "height": 844}
 PREVIEWS = ROOT / "doc/obrazky"
+SURVEY = (ROOT / "examples/scenare/pruzkum.md", "--pruzkum", "Co mě letos čeká")
 
 
 def terminal_page(text):
@@ -51,11 +52,16 @@ LAYOUT = """() => {
   for (const el of document.querySelectorAll("body,header,.hero,.panel,details,table")) {
     if (el.scrollWidth > el.clientWidth + 1) issues.push(el.tagName + "." + el.className);
   }
-  for (const cell of document.querySelectorAll(".panel td")) {
+  for (const cell of document.querySelectorAll(".panel td, .matrix td")) {
     if (!cell.getClientRects().length || cell.firstChild?.nodeType !== Node.TEXT_NODE) continue;
     const range = new Range();
     range.selectNodeContents(cell.firstChild);
     if (range.getClientRects().length > 1) issues.push(cell.firstChild.data);
+  }
+  // Prvni sloupec pruzkumu zustava pri posunu na miste a castky nesmi zakryt.
+  for (const grid of document.querySelectorAll(".grid")) {
+    const name = grid.querySelector("tbody th");
+    if (grid.scrollWidth > grid.clientWidth + 1 && name.offsetWidth > grid.clientWidth / 2) issues.push(name.textContent);
   }
   return issues;
 }"""
@@ -202,6 +208,122 @@ class ReportTests(TerminalCase):
         family = self.visit("family", ROOT / "examples/scenare/dite.md")
         expect(family.locator("#cards")).to_contain_text("+15 204")
         expect(family.locator("#cards")).to_contain_text("600 000")
+
+    def test_survey(self):
+        """Prepinace i klik do tabulky vyberou kombinaci. Karta, verdikt, rozpis i hlavicka pak ukazuji tutez."""
+        page = self.visit("pruzkum", *SURVEY)
+        chosen, verdict, lead = page.locator("td.chosen"), page.locator("#verdict"), page.locator(".hero:visible")
+        option = lambda name: page.get_by_label(name, exact=True)
+        expect(chosen).to_have_text("490 072")
+        expect(option("První pásmo")).to_be_checked()
+        expect(verdict).to_have_text("„První pásmo“ vychází v této situaci nejlépe.")
+        option("Nová zakázka").check()
+        expect(chosen).to_have_text("588 856")
+        expect(lead).to_contain_text("Nová zakázka + První pásmo")
+        expect(lead).to_contain_text("+171 616 Kč vůči variantě „Výdajový paušál“")
+        expect(verdict).to_have_text("O 10 208 Kč lépe vychází v této situaci „Druhé pásmo“.")
+        option("První pásmo").press("ArrowRight")
+        expect(chosen).to_have_text("599 064")
+        expect(page.locator("thead .chosen")).to_have_text("Druhé pásmo")
+        expect(page.locator("article:visible h2")).to_have_text("Jak vyšel výsledek · Nová zakázka + Druhé pásmo")
+        page.locator("#paste summary").click()
+        expect(page.locator("#paste pre")).to_have_text(
+            'varianta "Nová zakázka + Druhé pásmo" z "Výdajový paušál" + "Nová zakázka" + "Druhé pásmo"')
+        page.get_by_role("cell", name="301 406").click()
+        for name, on in (("Nová zakázka", False), ("Dražší materiál", True), ("Skutečné výdaje", True), ("Druhé pásmo", False)):
+            expect(option(name)).to_be_checked(checked=on)
+        page.get_by_role("link", name="Ukázat podklady").click()
+        expect(page.locator("#inputs details[open] summary")).to_contain_text("Dražší materiál + Skutečné výdaje")
+        # Zaklad uz ve scenari je, neni co vkladat.
+        page.get_by_role("cell", name="417 240").click()
+        expect(page.locator("#paste")).to_be_hidden()
+        printed = PdfReader(BytesIO(page.pdf(prefer_css_page_size=True)))
+        text = " ".join(" ".join(sheet.extract_text().split()) for sheet in printed.pages)
+        for part in ("Co mě letos čeká", "O 72 832 Kč lépe", "Nejvyšší možná ztráta", "Kolik která změna přidá"):
+            self.assertIn(part.replace(" ", ""), text.replace(" ", ""))
+        self.assertNotIn("Co nastane", text)
+
+        # Na telefonu se tabulka posune sama, vybrana castka nezustane za okrajem ani pod nazvem radku.
+        page.set_viewport_size({"width": 320, "height": 844})
+        for name in ("Druhé pásmo", "Výdajový paušál"):
+            option(name).check()
+            self.assertTrue(chosen.evaluate("""cell => {
+                const box = cell.getBoundingClientRect(), grid = cell.closest(".grid").getBoundingClientRect();
+                return box.left >= cell.parentElement.cells[0].getBoundingClientRect().right - 1 && box.right <= grid.right + 1;
+            }"""), name)
+        plain = self.visit("pruzkum", *SURVEY, script=False)
+        expect(plain.locator("#switches")).to_be_hidden()
+        plain.get_by_role("link", name="599 064").click()
+        expect(plain.locator("article").filter(has_text="Nová zakázka + Druhé pásmo").first).to_be_in_viewport()
+
+    def test_survey_limits(self):
+        """Kombinaci, ktera neexistuje, vybrat nejde. Nepripustna ukaze duvod a dve spolupracujici osoby stoji vedle sebe."""
+        base = ("rok 2026\nvarianta A\n    osvc.zivnost = 1 000 000\n    osvc.vydaje = pausal\n    pojistne.zdravotniMinimumMesicu = 12\n"
+                "    pojistne.duchodoveHlavniMesicu = 6\n    tok.prijato = 1 000 000\n    tok.zaplaceno = 500 000\n")
+        plan = self.write(base + "varianta Déle z A\n    pojistne.duchodoveHlavniMesicu += 6\nvarianta Zakázka z A\n    osvc.zivnost += 100 000\n"
+                          "varianta Větší z Zakázka\n    osvc.zivnost += 50 000\nvarianta Vedlejší z A\n    pojistne.duchodoveVedlejsiMesicu = 6\n"
+                          "prozkoumej P z A\n    kdyby Déle, Zakázka, Větší\n    volba Vedlejší\n", "meze.md")
+        page = self.visit("meze", plan, "--pruzkum", "P")
+        option = lambda name: page.get_by_label(name, exact=True)
+        expect(option("Větší")).to_be_disabled()
+        option("Zakázka").check()
+        option("Větší").check()
+        expect(option("Zakázka")).to_be_disabled()
+        expect(page.locator(".hero:visible h2").first).to_contain_text("Větší")
+        option("Vedlejší").check()
+        option("Déle").check()
+        expect(page.locator("td.chosen")).to_have_text("nelze")
+        expect(page.locator("#verdict")).to_have_text("Tuto kombinaci nejde spočítat.")
+        expect(page.locator(".hero:visible")).to_contain_text("součet měsíců výkonu hlavní a vedlejší činnosti přesahuje 12")
+        for part in ("#pair", "#inputs", "#paste", "article:visible"):
+            expect(page.locator(part).locator("visible=true")).to_have_count(0)
+        option("Déle").uncheck()
+        expect(page.locator("article:visible")).to_have_count(1)
+        expect(page.locator("#pair")).to_be_visible()
+
+        plan = self.write(base + "".join(f"    spoluprace.{line}\n" for line in (
+            "podilProcent = 30", "mesicu = 12", "manzel.pojistne.zdravotniMinimumMesicu = 12", "manzel.pojistne.duchodoveVedlejsiMesicu = 12",
+            "manzel.tok.prijato = 0", "manzel.tok.zaplaceno = 0")) +
+            "varianta Víc z A\n    spoluprace.podilProcent = 45\nprozkoumej P z A\n    volba Víc\n", "osoby.md")
+        page = self.visit("osoby", plan, "--pruzkum", "P")
+        for name in ("A", "Víc"):
+            page.get_by_label(name, exact=True).check()
+            expect(page.locator(".hero:visible h2").filter(has_text=re.compile(rf"^{name}( \(manzel\))? "))).to_have_count(2)
+            expect(page.locator("article:visible")).to_have_count(2)
+            total = page.locator("td.chosen").inner_text()
+            expect(page.locator(".hero:visible").first).to_contain_text(f"Obě osoby dohromady {total} Kč")
+
+    def test_linked_survey(self):
+        """V propojenem planu prepinace nahradi dlouhy seznam variant. Tabulka patri vybranemu subjektu."""
+        source = (ROOT / "examples/scenare/spolecnik.md").read_text(encoding="utf-8").partition("prozkoumej ")[0]
+        source += ('varianta Víc z "Současný stav"\n    atelier.vyplataZisku += 600 000\n'
+                   'varianta Ještě z "Současný stav"\n    atelier.vyplataZisku += 700 000\nprozkoumej Firmy z "Současný stav"\n'
+                   '    kdyby "Vyplácí Dílna"\n    volba Víc\n    volba Ještě\n    subjekt = jan\n    cil = nejvyssiCistyPrijem\n```\n')
+        plan = self.root / "firmy.md"
+        plan.write_text(source, encoding="utf-8")
+        page = self.visit("firmy", plan, "--pruzkum", "Firmy")
+        expect(page.locator("#title")).to_have_text("Firmy · 2026")
+        expect(page.locator("#subtitle")).to_have_text("Počet kombinací 8")
+        expect(page.locator("#variant")).to_be_hidden()
+        current, chosen = page.locator("#current"), page.locator("td.chosen")
+        amount = page.locator("#cards article").filter(has_text="Jan [jan]").locator("tbody tr").first
+        expect(current).to_have_text("Ještě")
+        page.get_by_label("Vyplácí Dílna", exact=True).check()
+        expect(current).to_have_text("Vyplácí Dílna + Ještě")
+        expect(amount).to_contain_text(chosen.inner_text())
+        page.get_by_label("Víc", exact=True).check()
+        expect(chosen).to_have_text("nelze")
+        expect(page.locator("#messages")).to_contain_text("atelier.vyplataZisku: přesahuje starsiZisk")
+        expect(page.locator("#cards")).to_be_empty()
+        expect(page.locator("#pin")).to_be_disabled()
+        page.get_by_role("cell", name="823 560", exact=True).first.click()
+        expect(current).to_have_text("Současný stav")
+        expect(amount).to_contain_text("823 560")
+        page.locator("#reset").click()
+        expect(current).to_have_text("Ještě")
+        for width in (320, 390, 950, 1220):
+            page.set_viewport_size({"width": width, "height": 780})
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
     def test_epo(self):
         path = self.folder / "epo.html"
@@ -378,7 +500,7 @@ varianta Změna z Dnes
         expect(page.locator("#pair-output")).to_be_empty()
 
     def test_shared_controls(self):
-        for name, args in [("osvc", ()), ("propojeny", (ROOT / "examples/scenare/dite.md",)),
+        for name, args in [("osvc", ()), ("pruzkum", SURVEY), ("propojeny", (ROOT / "examples/scenare/dite.md",)),
                            ("vyplaty", (ROOT / "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty")),
                            ("vyklady", (ROOT / "examples/scenare/vyklady.md", "--vyklady", "--ucel", "dan"))]:
             page = self.visit(name, *args, dark=True)
@@ -404,14 +526,22 @@ varianta Změna z Dnes
                 .map(e => e.id)"""), [])
 
     def test_sizes(self):
-        long_names = self.write('rok 2026\nvarianta "Plán s rezervou na listopad a několik dalších měsíců"\n'
-                                'zamestnani = 55000000\nvarianta "VelmiDlouhýNázevBezJedinéMezery" '
-                                'z "Plán s rezervou na listopad a několik dalších měsíců"\nzamestnani = 119000000')
+        code = ('rok 2026\nvarianta "Plán s rezervou na listopad a několik dalších měsíců"\n'
+                'zamestnani = 55000000\nvarianta "VelmiDlouhýNázevBezJedinéMezery" '
+                'z "Plán s rezervou na listopad a několik dalších měsíců"\nzamestnani = 119000000')
+        long_names = self.write(code)
+        long_survey = self.write(code + '\nvarianta "Volba s dlouhým názvem, který popisuje celé rozhodnutí" '
+                                 'z "Plán s rezervou na listopad a několik dalších měsíců"\nosobni.ztpp = ano\nosobni.mesiceZtpp: 1..12\n'
+                                 'prozkoumej "Co se změní" z "Plán s rezervou na listopad a několik dalších měsíců"\n'
+                                 'kdyby "VelmiDlouhýNázevBezJedinéMezery"\nvolba "Volba s dlouhým názvem, který popisuje celé rozhodnutí"',
+                                 "průzkum.md")
         for name, args in [
                 ("osvc", (OSVC,)),
                 ("dlouhe", (long_names, "--ucel", "dan")),
                 ("doplatek", (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")),
                 ("odhady", (PLAN, "--pripravene", "--ucel", "odvody")),
+                ("pruzkum", SURVEY),
+                ("pruzkum-dlouhe", (long_survey, "--pruzkum", "Co se změní", "--ucel", "dan")),
                 ("varianty", (OSVC.with_name("varianty.md"),))]:
             page = self.visit(name, *args)
             page.evaluate("document.querySelectorAll('details').forEach(el => el.open = true)")
@@ -508,6 +638,7 @@ varianta Změna z Dnes
     def test_previews(self):
         page = self.visit()
         self.previews["zprava.png"] = page.screenshot()
+        self.previews["pruzkum.png"] = self.visit("pruzkum", *SURVEY).screenshot()
         for name, scenario, options in [
                 ("rodina", "dite", ("--subjekt", "rodina", "--ucel", "dan")),
                 ("spolecnik", "spolecnik", ("--pruzkum", "Výplaty")),

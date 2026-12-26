@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 
+import matrix_report
 import proofs
 import review
 from cli_help import CliParser
@@ -20,8 +21,10 @@ def citation(quote):
     return f"{quote['ustanoveni']} ({quote['zneni']}): „{quote['text']}“"
 
 
-def sections(receipt, limits):
-    """Zprava jako seznam oddilu. Kazdy oddil ma nadpis a odstavce nebo odrazky slozene jen z udaju dokladu."""
+def sections(receipt, limits, outcome=None):
+    """Zprava jako seznam oddilu. Kazdy oddil ma nadpis a odstavce nebo odrazky slozene jen z udaju dokladu. U pruzkumu misto
+    dlouheho vyctu kombinaci popiseme, co maji spolecneho."""
+    who = outcome.who if outcome else ", ".join
     variants = receipt["varianty"]
     control = receipt["kontrola"]
     purpose = control["ucel"]
@@ -43,12 +46,15 @@ def sections(receipt, limits):
         order.append((item["hodnota"], line))
     if skipped:
         result.append(("Mimo pořadí", skipped, False))
-    if control["upozorneni"] or control.get("vynechane"):
-        result.append(("Rozsah a předpoklady", list(review.warnings(control)), False))
+    if scope := list(review.warnings(outcome.notices(control), who=who) if outcome else review.warnings(control)):
+        result.append(("Rozsah a předpoklady", scope, False))
     ranked = [line for _, line in sorted(order, key=lambda x: x[0], reverse=purpose == "tok")]
     result.append((title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked)))
-    notes = [f"{v['nazev']} · {note}" for v, item in zip(variants, control["polozky"])
+    notes = [(v["nazev"], note) for v, item in zip(variants, control["polozky"])
              for note in [*conditions(v), paid_cash(v) if purpose == "tok" and item["uplne"] else ""] if note]
+    if outcome:
+        notes = [(who([name for name, other in notes if other == note]), note) for note in dict.fromkeys(note for _, note in notes)]
+    notes = [f"{name} · {note}" for name, note in notes]
     if notes:
         result.append(("Podmínky a skutečné platby", notes, False))
     for variant in variants:
@@ -93,7 +99,7 @@ def sections(receipt, limits):
     shared = set.intersection(*(set(v["deklarace"]) for v in variants))
     differing = []
     for name in sorted({name for v in variants for name in v["deklarace"]} - shared):
-        users = ", ".join(v["nazev"] for v in variants if name in v["deklarace"])
+        users = who([v["nazev"] for v in variants if name in v["deklarace"]])
         rules = [q for q in receipt["pravidla"][name] if q["druh"] == "rule"]
         if rules:
             differing.append(f"`{name}` ({users}): {citation(rules[0])}")
@@ -101,12 +107,12 @@ def sections(receipt, limits):
         result.append(("Pravidla, která nepoužily všechny varianty", differing or ["Všechny varianty použily stejná pravidla."], False))
     assumptions = []
     for name in sorted({name for v in variants for name in v["deklarace"]}):
-        users = ", ".join(v["nazev"] for v in variants if name in v["deklarace"])
+        users = who([v["nazev"] for v in variants if name in v["deklarace"]])
         assumptions += [f"`{name}` ({users}): {citation(q)}" for q in receipt["pravidla"][name] if q["druh"] == "input"]
     result.append(("Podmínky převzaté ze vstupu", assumptions or ["Doklad neuvádí žádnou podmínku převzatou ze vstupu."], False))
     notes = []
     for key in sorted(receipt["vyklady"]):
-        users = ", ".join(v["nazev"] for v in variants if key in v["vyklady"])
+        users = who([v["nazev"] for v in variants if key in v["vyklady"]])
         notes.append(f"`{key}` ({users}): {receipt['vyklady'][key]['text']}")
     result.append(("Použité výklady", notes or ["Doklad neuvádí žádný výklad."], False))
     near, restrictions = [], []
@@ -123,15 +129,20 @@ def sections(receipt, limits):
                 if b["rozdil"]["tokPoOdvodech"] is not None:
                     text += f" a čistý tok o {money(b['rozdil']['tokPoOdvodech'])}"
             near.append(text + f" (`{b['deklarace']}`)")
-    result.append(("Nejbližší hranice", near or ["Model u variant neměří žádnou hranici."], False))
+    near = near or ["Model u variant neměří žádnou hranici."]
+    if outcome:
+        near.insert(0, f"Hledáme je jen u těchto kombinací – {', '.join(outcome.focus())}.")
+    result.append(("Nejbližší hranice", near, False))
     if restrictions:
         result.append(("Omezení hledání hranic", restrictions, False))
     result.append((proofs.TITLE, list(proofs.lines(receipt)), False))
     return result
 
 
-def markdown(year, parts):
+def markdown(year, parts, outcome=None):
     lines = [f"# Srovnání variant za rok {year}", ""]
+    for block in matrix_report.markdown(outcome) if outcome else ():
+        lines += [block, ""]
     for title, items, numbered in parts:
         lines += [f"## {title}", ""]
         lines += [(f"{i}. " if numbered else "- ") + item for i, item in enumerate(items, 1)]
@@ -139,8 +150,8 @@ def markdown(year, parts):
     return "\n".join(lines)
 
 
-def render(receipt, parts, as_html):
-    return html(receipt, parts) if as_html else markdown(receipt["rok"], parts)
+def render(receipt, parts, as_html, outcome=None):
+    return html(receipt, parts, outcome) if as_html else markdown(receipt["rok"], parts, outcome)
 
 
 def build(source, purpose="auto", strict=False):
@@ -156,7 +167,7 @@ def build(source, purpose="auto", strict=False):
     return build_data(computed, quotes, control, notes=document.notes() if document else None)
 
 
-def build_data(computed, quotes, control, notify=silent, notes=None):
+def build_data(computed, quotes, control, notify=silent, notes=None, outcome=None):
     options, scenarios = expand_scenarios(computed["vstup"], computed)
     notify("Připravuji doklad")
     receipt = build_receipt(computed, quotes, notes)
@@ -166,10 +177,13 @@ def build_data(computed, quotes, control, notify=silent, notes=None):
     for item, record in zip(control["polozky"], computed["varianty"]):
         people[item["oddil"]].append(record)
     limits = []
-    for i, scenario in enumerate(track(scenarios, "Hledám hranice", notify)):
-        limits.extend(reserves(options, scenario, assessed=people[i]))
+    # Hledani za hranici vyzaduje desitky vypoctu na variantu, u vsech kombinaci pruzkumu by trvalo i minuty.
+    focus = outcome.focus() if outcome else ()
+    chosen = [i for i, scenario in enumerate(scenarios) if not outcome or scenario["nazev"] in focus]
+    for i in track(chosen, "Hledám hranice", notify):
+        limits.extend(reserves(options, scenarios[i], assessed=people[i]))
     notify("Sestavuji zprávu")
-    return receipt, limits, sections(receipt, limits)
+    return receipt, limits, sections(receipt, limits, outcome)
 
 
 def main():

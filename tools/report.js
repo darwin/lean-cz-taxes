@@ -125,12 +125,18 @@ document.querySelector("#brief-print").onclick = () => {
 };
 window.addEventListener("afterprint", () => document.body.classList.remove("brief-only"));
 
+// Zprava s pruzkumem ma misto radku tabulky prepinace. Kombinace, kterou nejde spocitat, nema rozpis ani podklady.
+const survey = window.surveyPanel?.(choose);
+
 function choose(index) {
-  comparePair(Number(index), true);
+  const chosen = survey?.(index) ?? [index];
   const result = document.getElementById("result-" + index);
-  for (const card of cards) card.hidden = card.dataset.index !== index;
-  for (const article of results) article.hidden = article !== result;
-  for (const source of sources) source.hidden = source.id !== "source-" + result.dataset.source;
+  if (result) comparePair(Number(index), true);
+  else pair.hidden = true;
+  for (const card of cards) card.hidden = !chosen.includes(card.dataset.index);
+  for (const article of results) article.hidden = !chosen.includes(article.id.slice(7));
+  for (const source of sources) source.hidden = source.id !== "source-" + result?.dataset.source;
+  document.querySelector("#inputs").hidden = !result;
   for (const row of rows) {
     const active = row.dataset.index === index;
     row.classList.toggle("chosen", active);

@@ -5,11 +5,12 @@ from html import escape
 from pathlib import Path
 import re
 
+import matrix_html
 import proofs
 import review
 from model_cli import form_notes, money_json
 from presentation import (HEADERS, LABELS, calculation, change_text, component_changes, conditions, correction_status,
-                          correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change)
+                          correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change, unbroken)
 from scenario_changes import nearest
 from scenario_names import field_path, field_value
 from scenarios import input_changes, leaves, row_changes
@@ -91,8 +92,8 @@ def composition(amounts, coverage, index, purpose):
             f'{bar}<dl>{"".join(legend)}</dl>{notes}</div>')
 
 
-def warnings(control):
-    """Duvody vynechani jsou viditelne i pri sbalenem seznamu odhadu."""
+def warnings(control, outcome=None):
+    """Duvody vynechani jsou viditelne i pri sbalenem seznamu odhadu. U pruzkumu popiseme skupinu kombinaci najednou."""
     lines = []
     skipped = control.get("vynechane", [])
     for entry in skipped:
@@ -106,18 +107,23 @@ def warnings(control):
         else:
             grouped[n["zprava"], n["id"], field_path(n["pole"], czech=True)].append(n["nazev"])
     for (message, code, field), names in grouped.items():
-        who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(', '.join(names))}</b> · "
+        who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(outcome.who(names) if outcome else ', '.join(names))}</b> · "
         lines.append(f"<li>{who}{escape(message)} <code>{escape(code)} · {escape(field)}</code></li>")
     if estimates:
-        fields = "".join(f'<li>{escape(control["polozky"][i]["nazev"])} · {escape(", ".join(keys))}</li>'
-                         for i, keys in estimates.items())
+        entries = [(control["polozky"][i]["nazev"], ", ".join(keys)) for i, keys in estimates.items()]
+        if outcome:
+            groups = defaultdict(list)
+            for name, keys in entries:
+                groups[keys].append(name)
+            entries = [(outcome.who(names), keys) for keys, names in groups.items()]
+        fields = "".join(f"<li>{escape(name)} · {escape(keys)}</li>" for name, keys in entries)
         count = len(estimates)
         unit = "varianta" if count == 1 else "varianty" if count < 5 else "variant"
         lines.append(f'<li><details><summary>Odhadované vstupy ({count} {unit})'
                      f'</summary><ul>{fields}</ul></details></li>')
     if not lines:
         return ""
-    limited = not control["srovnatelne"] or skipped
+    limited = not (outcome.complete() if outcome else control["srovnatelne"]) or skipped
     title = "Omezené srovnání" if limited else "Předpoklady výpočtu"
     return f'<aside class="notice"><b>{title}</b><ul>{"".join(lines)}</ul></aside>'
 
@@ -178,7 +184,7 @@ def comparison(receipt, order, bases, estimates):
     return "".join(body)
 
 
-def consultation(receipt, bases):
+def consultation(receipt, bases, hint="<small>Tabulka výše zachová původní rozdíly.</small>"):
     """Pro dvojici a tisk preneseme presna cisla jako retezce, vcetne zapornych sald."""
     def exact(value):
         return str(value) if isinstance(value, int) else format(value, "f")
@@ -206,16 +212,38 @@ def consultation(receipt, bases):
             '<div class="split"><h2>Vlastní porovnání</h2>'
             '<button type="button" id="brief-print">Tisk pro konzultaci</button></div>'
             '<div class="pair-controls"><label for="reference">Porovnat výběr s variantou</label>'
-            '<select id="reference"></select><small>Tabulka výše zachová původní rozdíly.</small></div>'
+            f'<select id="reference"></select>{hint}</div>'
             '<div id="pair-output" aria-live="polite" aria-atomic="true"></div></section>')
 
 
-def overview(receipt, order, bases, mode):
+def refused_cards(outcome):
+    """Kombinace, kterou nejde spocitat, nema zaznam ani rozpis, jen duvod."""
+    for i, cell in enumerate(outcome.matrix.cells):
+        if cell.issues:
+            yield (f'<div class="hero" data-index="n{i}" hidden><div class="lead"><h2>{escape(cell.section.name)}</h2><strong>Nelze</strong></div>'
+                   f'<div class="composition"><h2>Proč</h2><p>{escape(outcome.reasons(cell))}</p></div></div>')
+
+
+def survey_switches(outcome):
+    """Nazev pruzkumu a prepinace nad vysledkem, ktery meni."""
+    refused = {cell.picks: f"n{i}" for i, cell in enumerate(outcome.matrix.cells) if cell.issues}
+
+    def plans(cell):
+        return [refused[cell.picks]] if cell.issues else [str(i) for i in outcome.records[outcome.name(cell)]]
+
+    return (f'<section id="question"><div class="split"><h2>{escape(outcome.matrix.name)}</h2>'
+            f'<small>Základ „{escape(outcome.matrix.base.name)}“</small></div>{matrix_html.switches(outcome, plans)}</section>')
+
+
+def overview(receipt, order, bases, mode, outcome=None):
     control, records = receipt["kontrola"], receipt["varianty"]
     items, purpose = control["polozky"], control["ucel"]
     estimates = {n["index"]: f' <small class="flag" title="{escape(n["zprava"])}">odhad</small>'
                  for n in control["upozorneni"] if n["id"] in ("vstup.odhad", "rok.odhad")}
-    body = [warnings(control), '<div aria-live="polite" aria-atomic="true">']
+    # Dve spolupracujici osoby patri k jedine kombinaci, proto je ukazeme spolecne.
+    shown = [i for i in order if items[i]["oddil"] == items[order[0]]["oddil"]] if outcome else order[:1]
+    body = [warnings(outcome.notices(control), outcome) + survey_switches(outcome) if outcome else warnings(control),
+            '<div aria-live="polite" aria-atomic="true">']
     for i in order:
         item = items[i]
         value, label = item["hodnota"], purpose_label(control)
@@ -232,16 +260,23 @@ def overview(receipt, order, bases, mode):
                 note = "Změna salda " + note
             if bases[i] in estimates and i not in estimates:
                 note += " (rozdíl je odhad)"
+        elif outcome and outcome.joint and (both := outcome.values.get(outcome.section(i))) is not None:
+            note = f"Obě osoby dohromady <b>{display(both)} Kč</b>"
         tag = estimates.get(i, "")
-        hidden = "" if i == order[0] else " hidden"
+        hidden = "" if i in shown else " hidden"
         body.append(f'<div class="hero" data-index="{i}"{hidden}><div class="lead">'
                     f'<h2>{escape(item["nazev"])}{tag} <span>· {label}</span></h2>'
                     f'<strong>{total}</strong><p>{note}</p></div>'
                     f'{composition(records[i]["castky"], receipt["pokryti"], i, purpose)}</div>')
+    if outcome:
+        body.extend(refused_cards(outcome))
     body.append("</div>")
-    if len(items) > 1:
+    if outcome:
+        body.append(matrix_html.results(outcome, lambda cell: "" if cell.issues else f"#result-{outcome.records[outcome.name(cell)][0]}"))
+        body.append(matrix_html.effects(outcome))
+    elif len(items) > 1:
         body.append(comparison(receipt, order, bases, estimates))
-    body.append(consultation(receipt, bases))
+    body.append(consultation(receipt, bases, "") if outcome else consultation(receipt, bases))
     return "".join(body)
 
 
@@ -284,11 +319,6 @@ def evidence_value(path, value):
     if isinstance(value, dict) and path.endswith("]"):
         return ", ".join(f"{key} = {display(child)}" for key, child in leaves(value))
     return display(field_value(path, value, czech=True))
-
-
-def unbroken(text):
-    """Dlouhy podklad se zalomi, ale cislo s mezerami zustane na jednom radku."""
-    return re.sub(r"(?<=\d) (?=\d{3}(?!\d)|Kč)", "\u00a0", text)
 
 
 def evidence_rows(variant, base, notes, inherited):
@@ -407,7 +437,7 @@ def search_box(key, label, hint):
             f'<output for="{key}" aria-live="polite"></output></div>')
 
 
-def laws(receipt):
+def laws(receipt, who=", ".join):
     """Jedno zneni zobrazime jednou se vsemi pravidly, ktera se o nej opiraji."""
     sources = {}
     for name, quotes in sorted(receipt["pravidla"].items()):
@@ -420,7 +450,7 @@ def laws(receipt):
     for i, ((version, section, text), names) in enumerate(sorted(sources.items())):
         for name in names:
             links[name].append(f'<a href="#rule-{i}">{escape(section)}</a>')
-        people = ", ".join(v["nazev"] for v in receipt["varianty"] if set(names).intersection(v["deklarace"]))
+        people = who([v["nazev"] for v in receipt["varianty"] if set(names).intersection(v["deklarace"])])
         lines.append(f'<li id="rule-{i}"><b>{escape(section)}</b> · {escape(version)} · {escape(people)}<br>'
                      f'„{escape(text)}“<br><code>{escape(", ".join(names))}</code></li>')
     search = search_box("find", "Hledat v citacích", "Paragraf, text nebo varianta")
@@ -438,22 +468,26 @@ def appendix(title, items, numbered):
     return details(title, f'<{tag}>{"".join(lines)}</{tag}>', str(len(items)), anchor)
 
 
-def html(receipt, parts):
+def html(receipt, parts, outcome=None):
     year = int(receipt["rok"])
-    css = styles()
-    script = asset("report_theme.js") + asset("report.js")
-    citations, links = laws(receipt)
+    css = styles() + (asset("matrix_report.css") if outcome else "")
+    script = asset("report_theme.js") + (asset("matrix_report.js") if outcome else "") + asset("report.js")
+    citations, links = laws(receipt, outcome.who) if outcome else laws(receipt)
     control = receipt["kontrola"]
     items = control["polozky"]
     ranked = sorted((i for i, p in enumerate(items) if p["srovnatelne"]),
                     key=lambda i: items[i]["hodnota"], reverse=control["ucel"] == "tok")
     order = ranked + [i for i, p in enumerate(items) if not p["srovnatelne"]]
+    if outcome:
+        # Poradi urcuje tabulka. Nahore je kombinace, od ktere je nejprirozenejsi zacit.
+        first = outcome.records.get(outcome.name(cell), []) if (cell := outcome.start()) else []
+        order = [*first, *(i for i in range(len(items)) if i not in first)]
     names = {items[i]["nazev"]: i for i in ranked}
     bases = {i: names[v["zaklad"]] for i, v in enumerate(receipt["varianty"])
              if items[i]["srovnatelne"] and v.get("zaklad") in names}
     mode = correction_status(receipt)
     mode_link = f'<a href="#corrections">{mode}</a>'
-    body = [HEADER.format(year=year, toolbar=TOOLBAR), '<main id="overview">', overview(receipt, order, bases, mode_link),
+    body = [HEADER.format(year=year, toolbar=TOOLBAR), '<main id="overview">', overview(receipt, order, bases, mode_link, outcome),
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
             '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]

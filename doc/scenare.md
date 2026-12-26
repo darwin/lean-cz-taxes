@@ -545,10 +545,22 @@ Nejlepší volba závisí jen na tom, jestli nastane „Nová zakázka“. Pokud
 pásmo“. Pokud ne, „První pásmo“.
 Když se musíte rozhodnout předem, nejméně riskujete s volbou „První pásmo“. Proti nejlepší volbě v
 dané situaci můžete ztratit nejvýš 10 208 Kč.
+
+Kolik změna přidá      Sama          S ostatními
+────────────────────────────────────────────────
+Nová zakázka       +171 616  +98 784 až +200 000
+Dražší materiál    −150 000  −150 000 až −93 285
+Skutečné výdaje     −13 260   −60 496 až +34 166
+První pásmo         +72 832         0 až +72 832
+Druhé pásmo         −18 176   −18 176 až +10 208
 ```
 
 „Nejvyšší možná ztráta“ říká, o kolik nejvýš přijdete, když volbu uděláte předem a nastane pro ni ta nejhorší situace.
 Srovnává se vždy s volbou, která by v téže situaci vyšla nejlépe. Pravděpodobnost okolností program nezná a neodhaduje.
+
+Druhá tabulka ukazuje, o kolik výsledek změní jednotlivá změna. Sloupec „Sama“ platí, když všechno ostatní zůstane podle
+základu. „S ostatními“ je rozpětí přes kombinace, ve kterých se změnilo ještě něco dalšího. Nová zakázka tu v prvním
+pásmu přidá méně než sama, protože s ní tržby přerostou jeho hranici.
 
 - Za `kdyby` a `volba` patří dřívější varianty odvozené ze stejného základu. Jediná zapnutá varianta vyjde stejně jako
   bez průzkumu, několik naráz stejně jako [složená varianta](#skládání-variant).
@@ -558,16 +570,17 @@ Srovnává se vždy s volbou, která by v téže situaci vyšla nejlépe. Pravd�
   daly víc než dvanáct měsíců činnosti. Ostatní se spočítají a při výběru nejlepší volby se tato kombinace přeskočí.
 - Vychází-li jedna možnost z jiné, zkouší se jen společně s ní. Jinde má tabulka pomlčku.
 - Vedle variant můžete nabídnout i hodnoty polí, například `osvc.zivnost = [1200000, 1400000]`. Pole musí v základu
-  existovat a má vždy jednu z uvedených hodnot. Tvoří sloupce, s `seskupitPodle = ["osvc.zivnost"]` řádky. Mění-li ho
-  i některá z variant, použijte na obou místech pevné posuny.
+  existovat a má vždy jednu z uvedených hodnot. Tvoří sloupce, s `seskupitPodle = ["osvc.zivnost"]` řádky. Přehled změn
+  porovná hodnoty s první z nich. Mění-li pole i některá z variant, použijte na obou místech pevné posuny.
 - Porovnává se [účel výpočtu](#stačí-údaje-pro-moji-otázku). Místo volby v příkazu ho můžete zapsat přímo do průzkumu
   jako `cil = nejvyssiCistyPrijem` nebo `cil = nejnizsiDan`.
 - Na jeden průzkum připadá nejvýše 1 024 kombinací. Od 41 situací vypíše terminál jen závěr, celou tabulku přidá
   `--detail`.
 
 Kombinaci, se kterou chcete dál pracovat, vložte do scénáře jako další variantu. Hotovou hlavičku najdete pod tabulkou,
-[v JSON](vystup.md#průzkum-celých-variant) ji má každá kombinace. Volbu `--pruzkum` přijme i `over`, `porovnej`, `ukaz`,
-`preloz`, `zprava` a `snimek vytvor`. V [propojeném plánu](#propojený-plán) doplňte do průzkumu `subjekt` a `cil`.
+[v JSON](vystup.md#průzkum-celých-variant) ji má každá kombinace. Příkaz `zprava --html` připraví
+[stránku s přepínači](nastroje.md#zpráva-o-průzkumu). Volbu `--pruzkum` přijme i `over`, `porovnej`, `ukaz`, `preloz`
+a `snimek vytvor`. V [propojeném plánu](#propojený-plán) doplňte do průzkumu `subjekt` a `cil`.
 
 ## Porovnání výkladů
 

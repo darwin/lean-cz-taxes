@@ -325,8 +325,8 @@ def execute(args, document, term, notify):
         return output
     if args.command == "report":
         import report
-        receipt, _, parts = report.build_data(result, quotes, control, notify, document.notes())
-        return report.render(receipt, parts, args.html).rstrip("\n")
+        receipt, _, parts = report.build_data(result, quotes, control, notify, document.notes(), outcome)
+        return report.render(receipt, parts, args.html, outcome).rstrip("\n")
     if args.command == "years":
         if term:
             return views.series(term, result, args.detail)

@@ -44,8 +44,10 @@ footer{width:min(90%,1200px);margin:2rem auto;font-size:.87rem;color:var(--muted
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr);gap:16px}article,aside{padding:13px}
 th,td{font-size:clamp(.65rem,2.9vw,.91rem);padding:.5rem .1rem}th:first-child,td:first-child{width:29%}}
 @media print{body,header{background:white;color:black}header small,header b,header p{color:black}header{padding:0}
-main,footer{width:100%;display:block}aside,details:not([open]){display:none}article{break-inside:avoid}
+main,footer,#output{width:100%;display:block}aside,details:not([open]){display:none}article{break-inside:avoid}
+#output>*{margin-top:12px}#current,#output>:has(#current){break-after:avoid}
 article,details{margin:.5rem 0}#comparison{color:black}}
+__SURVEY_STYLE__
 </style>
 <header>
   <small><b>Berně</b><span>Soukromá zpráva</span>__TOOLS__</small>
@@ -58,15 +60,18 @@ article,details{margin:.5rem 0}#comparison{color:black}}
     <h2>Volba varianty</h2>
     <label>Zobrazená varianta<select id="variant"></select></label>
     <div id="options"></div>
+    __SWITCHES__
     <label>Základ srovnání<select id="base"></select></label>
     <button id="pin" class="primary">Použít jako základ</button>
     <button id="reset">Obnovit výchozí volbu</button>
   </aside>
   <section id="output">
+    __SURVEY__
     <div aria-live="polite"><h2 id="current"></h2><p id="comparison"></p></div>
     <div id="messages"></div>
     <div id="cards"></div>
     <div id="more"></div>
+    __EFFECTS__
   </section>
 </main>
 <footer>Částky jsou v Kč. Pomlčka označuje nedostupný údaj. Výběr používá uložené výsledky z Leanu.
@@ -74,6 +79,7 @@ Soubor obsahuje i podklady a výpočty ostatních subjektů. Uchovávejte ho jak
 <script id="data" type="application/json">__DATA__</script>
 <script>
 __CONTROLS__
+__SURVEY_SCRIPT__
 "use strict";
 const $ = id => document.getElementById(id);
 const data = JSON.parse($("data").textContent);
@@ -100,7 +106,8 @@ function display(value) {
   return String(value);
 }
 $("title").textContent = (survey || "Propojený plán") + " · " + data.year;
-$("subtitle").textContent = survey ? (plans.length-1) + " možností a výchozí stav" : "Porovnání ročních variant";
+$("subtitle").textContent = !survey ? "Porovnání ročních variant" : (data.matrix ? "Počet kombinací " + plans.length :
+  (plans.length-1) + " možností a výchozí stav");
 plans.forEach((v,i) => {
   option(current, v.name + (v.error ? " · nepřípustná" : ""), i);
   if (!v.error) option(base, v.name, i);
@@ -120,6 +127,9 @@ if (choices.length) for (const key of Object.keys(choices[0].choices)) {
   label.append(input);
   $("options").append(label);
 }
+// Kombinace pruzkumu vybiraji prepinace, dlouhy seznam vsech by k nim nic nepridal.
+const mark = window.surveyPanel?.(plan => { current.value = plan; render(); });
+current.parentElement.hidden = !!mark;
 function cents(value) {
   if (value == null) return null;
   const [whole, fraction = ""] = value.split(".");
@@ -167,6 +177,7 @@ function card(item, reference) {
 }
 function render() {
   const chosen = plans[current.value], ref = plans[base.value];
+  mark?.(current.value);
   $("pin").disabled = !!chosen.error;
   $("current").textContent = chosen.name;
   $("comparison").textContent = "Proti variantě „" + ref.name + "“";
@@ -193,7 +204,7 @@ function render() {
 }
 function reset() {
   base.value = data.goal ? plans.findIndex(v => v.name === data.goal.zaklad) : 0;
-  current.value = plans.length > 1 ? 1 : 0;
+  current.value = data.start ?? (plans.length > 1 ? 1 : 0);
   if (data.goal) {
     current.value = data.goal.vitezove.length === 1 ? plans.findIndex(v => v.name === data.goal.vitezove[0]) : base.value;
   }

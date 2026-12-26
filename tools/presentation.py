@@ -69,6 +69,11 @@ def signed(value):
     return ("+" if value > 0 else "") + display(value).replace("-", "−")
 
 
+def unbroken(text):
+    """Dlouhy text se na strance zalomi, ale cislo s mezerami zustane na jednom radku."""
+    return re.sub(r"(?<=\d) (?=\d{3}(?!\d)|Kč)", "\u00a0", text)
+
+
 def correction_value(value):
     """Desetinne zobrazeni bez zaokrouhleni. Delka zapisu koeficientu muze vyzadovat zlomek."""
     if not isinstance(value, dict):

@@ -522,7 +522,7 @@ def execute(args, document, notify, term=None):
     result["oddeleno"] = document.detached
     if args.command == "report":
         from linked_report import render
-        return render(result, args.html)
+        return render(result, args.html, outcome)
     if args.json:
         if args.command == "check":
             return money_json(dict(ok=True, verzeScenare=document.version, rok=result["rok"],

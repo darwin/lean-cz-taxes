@@ -7,7 +7,7 @@ nástroje níže pracují s variantami po rozbalení základů. Číslování va
 soubory i výsledky ukládejte mimo projekt.
 
 [Citlivost varianty](#citlivost-varianty) · [Rezervy do zákonných hranic](#rezervy-do-zákonných-hranic) · [Zpětný výpočet](#zpětný-výpočet) · [Průběh odvodů přes rozsah příjmu](#průběh-odvodů-přes-rozsah-příjmu) ·
-[Zpráva o variantách](#zpráva-o-variantách) · [Platební kalendář](#platební-kalendář) · [Další příkazy](#další-příkazy)
+[Zpráva o variantách](#zpráva-o-variantách) · [Zpráva o průzkumu](#zpráva-o-průzkumu) · [Platební kalendář](#platební-kalendář) · [Další příkazy](#další-příkazy)
 
 ## Citlivost varianty
 
@@ -183,6 +183,27 @@ V obou formátech najdete
 Zpráva vychází ze vstupu, dokladu a přepočtu hranic z `tools/reserves.py`. Dva běhy stejné verze
 nad stejným vstupem dají stejný soubor. **HTML obsahuje i rozbalené vstupy a názvy podkladů**,
 včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo repozitář.
+
+### Zpráva o průzkumu
+
+U [průzkumu celých variant](scenare.md#průzkum-celých-variant) nahradí seznam variant přepínače.
+
+```bash
+./berne zprava examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká" --html --vystup ~/pruzkum.html
+```
+
+![Přepínače okolností a voleb nad výsledkem a tabulkou všech kombinací](obrazky/pruzkum.png)
+
+- Zaškrtněte, co nastane, a vyberte, co zvolíte. Souhrn, výpočet i podklady se přepnou společně a zpráva hned řekne,
+  jestli jde v dané situaci o nejlepší volbu. Stejně funguje kliknutí na částku v tabulce.
+- Čárkovaný přepínač teď vybrat nejde, protože by taková kombinace neexistovala. Kombinace, kterou nejde spočítat,
+  ukáže místo částky důvod.
+- Oddíl **Kolik která změna přidá** uvádí i to, se kterými dalšími změnami je přínos nejmenší a největší.
+- **Vložit vybranou kombinaci do scénáře** nabídne hotovou hlavičku. Chybí u kombinací, které už ve scénáři jsou.
+- Nejbližší hranice zpráva hledá jen u základu a u nejlepších voleb. Projít všechny kombinace by trvalo i minuty.
+
+V Markdownu zpráva začíná stejnou tabulkou i závěry. V [propojeném plánu](scenare.md#propojený-plán) najdete přepínače
+v postranním panelu a tabulka patří subjektu průzkumu.
 
 ## Platební kalendář
 

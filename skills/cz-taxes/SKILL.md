@@ -160,7 +160,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij
    [stručný výsledek](../../doc/vystup.md#stručný-výsledek-pro-agenta) `./berne spocitej CESTA.md --json --souhrn`.
    U průzkumu variant přidej `--pruzkum NÁZEV` a čti [`matice`](../../doc/vystup.md#průzkum-celých-variant). Řekni, na
-   čem volba závisí a kolik může špatné rozhodnutí stát. Pravděpodobnosti si nevymýšlej.
+   čem volba závisí a kolik může špatné rozhodnutí stát. Přínos jednotlivých změn čti z `prispevky` a nesčítej je, změny
+   se navzájem ovlivňují. Pravděpodobnosti si nevymýšlej.
    Pro změny hodnot použij `./berne porovnej CESTA.md --json`. Pro řádky, citace, ověření mezí a výkladů
    spusť `./berne spocitej CESTA.md --json` bez `--souhrn`. Zachovej vybraný účel, subjekty a varianty.
    Pro [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů) použij místo jednotlivého výpočtu

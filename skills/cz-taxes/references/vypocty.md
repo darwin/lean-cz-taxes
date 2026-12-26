@@ -116,7 +116,8 @@ předešlého roku, kontroluj celou řadu.
 ## Zpráva pro uživatele
 
 Samostatnou zprávu vytvoří `./berne zprava CESTA.md --html --vystup NOVÁ.html` se stejným účelem a výběrem variant. HTML
-obsahuje i rozbalené vstupy a názvy podkladů, proto patří mimo repozitář. Uživateli, který chce vidět změněná pole,
+obsahuje i rozbalené vstupy a názvy podkladů, proto patří mimo repozitář. S `--pruzkum NÁZEV` má stránka
+[přepínače okolností a voleb](../../../doc/nastroje.md#zpráva-o-průzkumu). Uživateli, který chce vidět změněná pole,
 nabídni `./berne porovnej CESTA.md --detail`. V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu,
 [další volby](../../../doc/scenare.md#výstup-v-terminálu) mění její podobu.
 

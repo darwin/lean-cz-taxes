@@ -18,8 +18,11 @@
 
 - `prozkoumej` umí kombinovat celé varianty a funguje i v běžném ročním scénáři. Za `kdyby` napíšete, co může nastat,
   za `volba`, z čeho vybíráte. [Jak průzkum zapsat](doc/scenare.md#průzkum-celých-variant)
-- `spocitej --pruzkum` vypíše tabulku všech kombinací. Pod ní najdete, na které okolnosti volba závisí a o kolik nejvýš
-  přijdete, když se rozhodnete předem. [Příklad](examples/scenare/pruzkum.md)
+- `spocitej --pruzkum` vypíše tabulku všech kombinací. Pod ní najdete, na které okolnosti volba závisí, o kolik nejvýš
+  přijdete, když se rozhodnete předem, a kolik přidá každá změna sama i s ostatními.
+  [Příklad](examples/scenare/pruzkum.md)
+- `zprava --html` má pro průzkum přepínače. Zaškrtnete, co nastane, vyberete, co zvolíte, a hned vidíte výsledek i to,
+  jestli jde o nejlepší volbu. [Zpráva o průzkumu](doc/nastroje.md#zpráva-o-průzkumu)
 - Kombinaci, kterou nejde spočítat, tabulka označí i s důvodem a ostatní spočítá. Vybranou kombinaci vložíte do scénáře
   hotovou hlavičkou.
 

@@ -375,12 +375,28 @@ def rule_lines(result):
             yield f"{name} · {item['zneni']} · {item['eli']} · {item['text']}"
 
 
-def render(result, html):
+def survey_parts(outcome, plans, name):
+    """Prepinace, tabulka a poradi vychozi kombinace. Nepripustne kombinace dostanou vlastni polozku s duvodem."""
+    import matrix_html
+    from report_html import asset
+    for cell in outcome.matrix.cells:
+        if cell.issues:
+            plans.append({"name": cell.section.name, "choices": {}, "error": outcome.reasons(cell)})
+    places = {plan["name"]: str(i) for i, plan in enumerate(plans)}
+    start = outcome.start()
+    return dict(SURVEY_STYLE=asset("matrix_report.css"), SURVEY_SCRIPT=asset("matrix_report.js"),
+                SWITCHES=matrix_html.switches(outcome, lambda cell: [places[outcome.name(cell)]]),
+                SURVEY=matrix_html.results(outcome, lambda cell: "", name),
+                EFFECTS=matrix_html.effects(outcome)), start and places[outcome.name(start)]
+
+
+def render(result, html, outcome=None):
     if not html:
+        from matrix_report import markdown
         report = text(result, "report", True)
         block = "`" * max(3, max((len(t) + 1 for t in re.findall("`+", report)), default=0))
-        data = ["# Soukromá zpráva o propojeném plánu", "", block + "text", report, block, "",
-                "## Podklady a pravidla", ""]
+        data = ["# Soukromá zpráva o propojeném plánu", "", *(line for part in (markdown(outcome) if outcome else ()) for line in (part, "")),
+                block + "text", report, block, "", "## Podklady a pravidla", ""]
         for row in result["varianty"]:
             if "chyba" not in row:
                 data.extend("    " + safe(s) for s in [row["nazev"], *origins(result, row)])
@@ -409,10 +425,13 @@ def render(result, html):
     for entry in result["kontrola"]["upozorneni"]:
         field = field_path(entry["pole"], result["subjekty"], czech=True)
         warnings.setdefault(entry["nazev"], []).append(field + " · " + entry["zprava"])
-    data = dict(plans=plans, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
+    parts, start = survey_parts(outcome, plans, result["subjekty"][outcome.subject]["nazev"]) if outcome else ({}, None)
+    data = dict(plans=plans, matrix=bool(outcome), start=start, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
                 best=list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL, warnings=warnings, docs=result["doklady"],
                 rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()],
                 proofs=list(proofs.lines(result)), proofTitle=proofs.TITLE)
     from report_html import themed
     template = themed(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
-    return template.replace("__DATA__", money_json(data).replace("<", "\\u003c"))
+    parts["DATA"] = money_json(data).replace("<", "\\u003c")
+    # Vsechny nahrady najednou, aby se nic nenahradilo uvnitr nazvu a jinych uzivatelskych dat.
+    return re.sub(r"__(DATA|SWITCHES|EFFECTS|SURVEY(?:_STYLE|_SCRIPT)?)__", lambda match: parts.get(match[1], ""), template)

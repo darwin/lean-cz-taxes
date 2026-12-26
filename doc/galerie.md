@@ -1,4 +1,4 @@
-# Pět otázek nad vlastními čísly
+# Šest otázek nad vlastními čísly
 
 Každý příklad otevřete bez účtu a bez odesílání dat. Po [sestavení](rychly-start.md#instalace)
 spusťte příkaz z kořene projektu a otevřete vzniklý soubor v prohlížeči. Soubor obsahuje i podklady.
@@ -15,6 +15,17 @@ Tlačítko **Tisk pro konzultaci** připraví stručný přehled pro vybranou dv
 ```
 
 ![Výchozí pohled na tři varianty OSVČ a rozklad rozdílu](obrazky/zprava.png)
+
+## Truhlář · Co zvolit, když nevím, jestli přijde zakázka?
+
+V [průzkumu režimů](../examples/scenare/pruzkum.md) zaškrtněte **Nová zakázka** a sledujte, která volba teď vychází
+nejlépe. V tabulce porovnejte, kolik nejvýš ztratíte, když se rozhodnete předem.
+
+```bash
+./berne zprava examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká" --html --vystup ~/pruzkum.html
+```
+
+![Přepínače okolností a voleb nad tabulkou všech kombinací](obrazky/pruzkum.png)
 
 ## Rodina · Kdo má uplatnit dítě?
 
