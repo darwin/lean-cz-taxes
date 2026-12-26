@@ -18,7 +18,12 @@ TEMPLATES = {
     "roky": "Podnikání ve dvou navazujících letech",
     "manzele": "Dva rodiče a volba, kdo uplatní dítě",
     "spolecnik": "Mzdy a podíly na zisku ve dvou firmách",
+    "najem": "Nájem se dvěma způsoby výdajů",
+    "investor": "Prodej cenných papírů při zaměstnání",
+    "dph": "Tuzemská služba s DPH u plátce",
+    "nemovitosti": "Daň z bytu a koeficienty obce",
 }
+LEDGER_ACTS = {"dph": "sb/2004/235", "nemovitosti": "sb/1992/338"}
 
 
 def add_command(commands):
@@ -36,12 +41,14 @@ def add_command(commands):
     sub.add_argument("--json", action="store_true", help="bez dotazů, výsledek a chyby v JSON")
 
 
-def start_years(years, name):
-    return [year for year in years if name != "roky" or year + 1 in years]
+def start_years(periods, name):
+    act = LEDGER_ACTS.get(name)
+    return sorted(year for year, period in periods.items() if (not act or act in period["acts"])
+                  and (name != "roky" or year + 1 in periods))
 
 
-def catalogue(years, as_json, term):
-    items = [{"sablona": name, "popis": label, "roky": start_years(years, name)} for name, label in TEMPLATES.items()]
+def catalogue(periods, as_json, term):
+    items = [{"sablona": name, "popis": label, "roky": start_years(periods, name)} for name, label in TEMPLATES.items()]
     if as_json:
         return money_json({"sablony": items})
     rows = [(i["sablona"], i["popis"], year_list(i["roky"], compact=bool(term))) for i in items]
@@ -88,14 +95,14 @@ def choose(prompt, options, term):
 
 def create(args, term):
     from source_batch import manifest
-    years = sorted(map(int, manifest()["periods"]))
+    periods = {int(year): period for year, period in manifest()["periods"].items()}
     target = args.file or args.out
     name = args.sablona
     year = args.rok
     if args.list:
         if target or name or year:
             raise ValueError("Pro samotný přehled použijte zaloz --seznam bez výběru a cesty.")
-        return catalogue(years, args.json, term)
+        return catalogue(periods, args.json, term)
     interactive = name is None or year is None
     if interactive and (args.json or not sys.stdin.isatty() or not sys.stdout.isatty()):
         raise ValueError("Zadejte --sablona a --rok. Možnosti ukáže berne zaloz --seznam.")
@@ -105,7 +112,7 @@ def create(args, term):
             label = f"{TEMPLATES[key]} ({key})"
             print(term.pair(number + ".", label, "accent") if term else f"{number}. {label}")
         name = choose("Která situace vám odpovídá?", {**choices, **{k: k for k in TEMPLATES}}, term)
-    starts = start_years(years, name)
+    starts = start_years(periods, name)
     available = {str(y): y for y in starts}
     options = year_list(starts, compact=bool(term))
     if year is None:

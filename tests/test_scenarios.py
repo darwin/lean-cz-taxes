@@ -450,6 +450,13 @@ varianta Nabídka z Plán
                    "tok.prijato": 300000, "tok.zaplaceno": 100000, "osobni.deti": [False, False],
                    "pojistne.zdravotniMinimumMesicu": 12, "pojistne.duchodoveHlavniMesicu": 12,
                    "pojistne.duchodoveVedlejsiMesicu": 12, "odpocty.uroky": 48000,
+                   "najem.prijmy": 300000, "najem.skutecneVydaje": 130000,
+                   "ostatni.cpPrijmy": 150000, "ostatni.cpNaklady": 80000,
+                   "nemovitosti.uzemi.obec.koeficientObce": 2.5, "nemovitosti.uzemi.obec.mistniKoeficient": 1,
+                   "nemovitosti.jednotky.byt.podlahovaPlocha": 80, "nemovitosti.jednotky.byt.podilNaPozemku": True,
+                   "dph.prodeje.sluzba.cena": 12000, "dph.prodeje.sluzba.sDani": True,
+                   "dph.prodeje.sluzba.sazba": 21, "dph.prodeje.sluzba.zarazeni": "Servis počítače",
+                   "dph.prodeje.sluzba.puvod": "Faktura A",
                    "odpocty.urokyMesicu": 12, "platbyDane.srazeneZalohy": 60000,
                    "rodina.deti.dite.rodice": ["a", "b"], "rodina.deti.dite.poradi": 1,
                    "a.zamestnani": 600000, "b.zamestnani": 144000, "ja.prohlaseniU": "prvni"}
@@ -463,6 +470,12 @@ varianta Nabídka z Plán
         self.assertEqual(set(choices), {p.stem for p in paths})
         self.assertEqual(choices["roky"], [2020, 2021, 2022, 2023, 2024, 2025, 2026])
         self.assertEqual(choices["zamestnani"], [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027])
+        self.assertEqual(choices["nemovitosti"], [2025, 2026, 2027])
+        for name in ("najem", "investor", "dph"):
+            self.assertEqual(choices[name], choices["zamestnani"])
+        self.assertIn("2025", self.cli("zaloz", "--sablona", "nemovitosti", "--rok", "2024", error=True))
+        commands = {"najem": ("porovnej", "--ucel", "dan"), "investor": ("spocitej", "--ucel", "doplatek"),
+                    "dph": ("dph",), "nemovitosti": ("nemovitosti",)}
         for path, year in ((p, y) for p in paths for y in choices[p.stem]):
             with self.subTest(template=path.name, year=year):
                 args = ["zaloz", "--sablona", path.stem, "--rok", str(year)]
@@ -484,13 +497,18 @@ varianta Nabídka z Plán
                 self.assertTrue(all(entry["chybi"] for entry in pending))
                 issues = json.loads(self.cli("over", filled, "--json", error=True))["chyby"]
                 self.assertEqual(len(issues), sum("= ?" in line for line in lines))
+                dates = {"dph.platceOd": f"01.01.{year}", "dph.prodeje.sluzba.datum": f"10.06.{year}"}
                 for issue in issues:
                     self.assertEqual(issue["druh"], "chybi")
                     i = issue["radek"] - 1
-                    lines[i] = lines[i].replace("?", json.dumps(samples[issue["pole"]]), 1)
+                    field = issue["pole"]
+                    value = dates[field] if field in dates else json.dumps(samples[field], ensure_ascii=False)
+                    lines[i] = lines[i].replace("?", value, 1)
                 filled.write_text("\n".join(lines), encoding="utf-8")
                 outcome = json.loads(self.cli("over", filled, "--json"))
                 self.assertTrue(outcome["ok"])
+                if path.stem in commands:
+                    self.assertTrue(json.loads(self.cli(*commands[path.stem], filled, "--json")))
                 if path.stem == "roky":
                     self.assertEqual(outcome["roky"], [year, year + 1])
                 else:

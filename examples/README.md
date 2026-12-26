@@ -88,7 +88,8 @@ Pro výpočet hotové části rozpracovaného plánu použijte [`--pripravene`](
 Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestnani.md),
 [vedlejší činnost](sablony/vedlejsi.md),
 [děti a úroky](sablony/domacnost.md), [manžele](sablony/manzele.md),
-[společníka dvou firem](sablony/spolecnik.md) nebo [dva navazující roky](sablony/roky.md).
+[společníka dvou firem](sablony/spolecnik.md), [nájem](sablony/najem.md), [prodej cenných papírů](sablony/investor.md),
+[službu s DPH](sablony/dph.md), [byt](sablony/nemovitosti.md) nebo [dva navazující roky](sablony/roky.md).
 
 ## Jak agent naváže na předchozí rozhovor
 

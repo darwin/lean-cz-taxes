@@ -16,6 +16,9 @@ from scenario_cli import command_parser
 class AliasTests(ScenarioCase):
     def test_start(self):
         self.assertEqual(self.cli("zaloz", "--seznam", "--json"), self.cli("init", "--list", "--json"))
+        for name in ("najem", "investor", "dph", "nemovitosti"):
+            self.assertEqual(self.cli("zaloz", "--sablona", name, "--rok", "2026", "--json"),
+                             self.cli("init", "--template", name, "--year", "2026", "--json"))
 
     def test_commands(self):
         parser, commands = command_parser()

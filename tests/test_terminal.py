@@ -64,8 +64,8 @@ class TerminalTests(TerminalCase):
             self.assertEqual(row.split()[0], item["sablona"])
             self.assertTrue(row.endswith(f"{years[0]}–{years[-1]}"), row)
         self.assertIn(", ".join(map(str, templates[0]["roky"])), self.cli("zaloz", "--seznam"))
-        years = [2020, 2021, 2024]
-        sparse = catalogue(years, False, Terminal(80, False))
+        periods = {year: {"acts": []} for year in [2020, 2021, 2024]}
+        sparse = catalogue(periods, False, Terminal(80, False))
         self.assertIn("2020, 2021, 2024", sparse)
         self.assertNotIn("2020–2024", sparse)
         self.assertRegex(sparse, r"roky .* 2020\n")

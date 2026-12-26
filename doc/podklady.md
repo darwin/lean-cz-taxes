@@ -23,6 +23,13 @@ jen pro vás. Existující soubor ani symbolický odkaz nepřepíše. K založen
 | [`manzele` · dva poplatníci](../examples/sablony/manzele.md) | Příjmy obou rodičů, pořadí dítěte a oprávnění rodiče | [Kdo uplatní dítě](../examples/scenare/dite.md) |
 | [`spolecnik` · dvě firmy](../examples/sablony/spolecnik.md) | Mzdy, prohlášení, podíly, výsledky firem a výplaty | [Dvě s.r.o.](../examples/scenare/spolecnik.md) |
 | [`roky` · dva navazující roky](../examples/sablony/roky.md) | Uzavřený rok a změny pro další období | [Přenos ztráty](pribehy.md#3-ztráta-z-vedlejší-činnosti-ve-třech-letech) |
+| [`najem` · příjmy z nájmu](../examples/sablony/najem.md) | Nájemné a doložené výdaje za rok | [Volba výdajů](vstup/prijmy.md#výdaje) |
+| [`investor` · jeden prodej při zaměstnání](../examples/sablony/investor.md) | Potvrzení zaměstnavatele, prodejní cena a náklady na cenné papíry | [Dvě ceny prodeje](../examples/scenare/domacnost.md) |
+| [`dph` · služba v tuzemsku](../examples/sablony/dph.md) | Začátek plátcovství, den plnění, cena, sazba a podklad | [Prodej a nákup](../examples/scenare/dph.md) |
+| [`nemovitosti` · jeden byt](../examples/sablony/nemovitosti.md) | Koeficienty obce, podlahová plocha a podíl na pozemku | [Byt, garáž a zahrada](../examples/scenare/nemovitosti.md) |
+
+U [DPH](dph.md) a [nemovitostí](nemovitosti.md) si založte samostatnou evidenci. Po doplnění otazníků ji
+zkontrolujte přes `over` a pro výpočet použijte příkaz stejného názvu jako šablona.
 
 ### Nejdřív si prohlédněte šablonu
 
