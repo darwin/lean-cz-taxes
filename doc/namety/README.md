@@ -11,6 +11,7 @@ Zápis neslibuje realizaci ani neurčuje pořadí práce.
 | 20. 12. 2026 | [Studijní materiály z daňového modelu](studijni-materialy.md) | Student potřebuje poznat, kdy se při změně zadání změní i postup, a ověřit si vlastní zdůvodnění. | U registrace k DPH jsme ověřili shodu stromu s výpočtem a vyzkoušeli samostatné hodnocení výsledku a důvodu. |
 | 20. 12. 2026 | [Daňové scénáře v prohlížeči (WASM Explorer)](wasm-explorer.md) | Chceme si bez instalace vyzkoušet různé varianty a probrat je s kolegy nebo daňovým poradcem nad stejným příkladem. | Prototyp v místní větvi `wasm`, která není na GitHubu, přepočítá tři varianty živnosti i bez sítě. Kolem hranice prvního pásma vyšly stejné částky jako v `dpfo`. |
 | 26. 12. 2026 | [Oponentura publikací a jejich převod mezi roky](oponentura-publikaci.md) | Autor i čtenář potřebují vědět, která místa v knize nebo metodice neodpovídají zákonu pro daný rok. | U učebnice z roku 2026 dva modely posoudily 78 tvrzení, 16 z nich odporuje zákonu. Odborník nálezy zatím neposoudil. |
+| 26. 12. 2026 | [Proč to účetní vyšlo jinak](pricina-rozdilu.md) | Kdo má dva různé výsledky, potřebuje vědět, který údaj nebo pravidlo je rozdělilo a na co se zeptat. | V pokusu s dvanácti chybami v zadání určila samotná daň příčinu jen někdy. S jedním mezisoučtem navíc ji určila vždy. |
 
 ## Jak přidat námět
 
