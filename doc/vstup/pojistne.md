@@ -53,9 +53,10 @@ výkonu (výchozí celý rok). Do `stat`, `zamestnaniSMinimem` a `jinaVyjimka` p
 odpovídající výjimku podle § 3a. Z nich model odvodí také počet měsíců s ročním minimem. Při `zahajeni:true`
 činí povinná měsíční záloha s minimem 3 143 Kč za rok 2025 a 3 306 Kč za rok 2026.
 
-U pokračující činnosti platí `dosavadniZaloha` alespoň v nové minimální výši do měsíce, za který již platí
-nový `prehled` s poli `mesic`, `vymerovaciZaklad` a `mesicuVykonu`. Do `mesic` patří měsíc podání nebo
-zákonné lhůty podle § 8 odst. 2. Případná individuálně povolená snížení záloh se neposuzují.
+U pokračující činnosti platí `dosavadniZaloha` alespoň v nové minimální výši do měsíce, za který již platí nový
+`prehled` s poli `mesic`, `vymerovaciZaklad` a `mesicuVykonu`. Do `mesic` patří měsíc podání nebo zákonné lhůty podle §
+8 odst. 2, do `mesicuVykonu` i měsíc, ve kterém činnost trvala jen část. Případná individuálně povolená snížení záloh se
+neposuzují.
 
 Volitelné `zaplaceno` je skutečně započtená platba za rok.
 [VZP k výjimkám od roku 2026](https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/ktere-osvc-nemusi-hradit-zalohy-v-roce-2026)

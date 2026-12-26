@@ -678,7 +678,7 @@ K prodeji i nákupu doplňte druh plnění a podklady. O použití režimu rozho
 | `preneseni` | Druh plnění z další tabulky |
 | `odberatelPlatce` u prodeje, `dodavatelPlatce` u nákupu | `ano`, když je druhá strana ke dni plnění v registru plátců |
 | `ekonomickaCinnost` | `ano`, když odběratel plnění použije pro podnikání. Obec při výkonu veřejné správy zadá `ne`. |
-| `dohodaPreneseni` | `ano` při písemné dohodě o přenesení u vybraného zboží pod hranicí |
+| `dohodaPreneseni` | `ano` při písemné dohodě o přenesení u vybraného zboží nejvýš za 100 000 Kč bez daně |
 | `zdanenyZaklad` | Základ téhož vybraného zboží, který už byl zdaněný běžně na jiném dokladu |
 | `nucenyProdej` | `ano` při nuceném prodeji obchodního majetku. Od roku 2025 se u něj přenesení nepoužije. |
 

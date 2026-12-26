@@ -1383,7 +1383,7 @@
         "odberatelPlatce": {"typ": "priznak", "priVynechani": "Povinné s polem preneseni.", "vyzaduje": ["preneseni"], "popis": "Odběratel je ke dni plnění zveřejněný jako plátce DPH."},
         "ekonomickaCinnost": {"typ": "priznak", "priVynechani": "Povinné, když je odberatelPlatce ano.", "vyzaduje": ["preneseni"], "popis": "Odběratel plnění použije pro svou ekonomickou činnost."},
         "nucenyProdej": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Nucený prodej obchodního majetku. Od roku 2025 přenesení vylučuje."},
-        "dohodaPreneseni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Písemná dohoda o přenesení u vybraného zboží pod hranicí."},
+        "dohodaPreneseni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Písemná dohoda o přenesení u vybraného zboží nejvýš za 100 000 Kč bez daně."},
         "zdanenyZaklad": {"typ": "halere", "vychozi": 0, "vyzaduje": ["preneseni"], "popis": "Základ téhož vybraného zboží z jiných dokladů, který už byl zdaněný běžně. Počítá se do hranice."},
         "splatnost": {"typ": "datum", "priVynechani": "Možnost opravy daně z nezaplaceného prodeje neposoudíme.", "popis": "Den splatnosti ceny. Od něj běží čekací doba před opravou daně z malé nebo jinak vymáhané pohledávky."},
         "nedobytnost": {"typ": [{"seznam": "nedobytnost"}, {"mapa": "nedobytnost", "klic": "řádek"}], "vychozi": [], "popis": "Opravy daně z prodeje, který odběratel nezaplatil, seřazené podle dne. V CSV je nelze zapsat."},
@@ -1523,7 +1523,7 @@
         "dodavatelPlatce": {"typ": "priznak", "priVynechani": "Povinné s polem preneseni.", "vyzaduje": ["preneseni"], "popis": "Dodavatel je ke dni plnění zveřejněný jako plátce DPH."},
         "ekonomickaCinnost": {"typ": "priznak", "priVynechani": "Povinné, když je dodavatelPlatce ano.", "vyzaduje": ["preneseni"], "popis": "Plnění použijete pro svou ekonomickou činnost."},
         "nucenyProdej": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Nucený prodej obchodního majetku. Od roku 2025 přenesení vylučuje."},
-        "dohodaPreneseni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Písemná dohoda o přenesení u vybraného zboží pod hranicí."},
+        "dohodaPreneseni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Písemná dohoda o přenesení u vybraného zboží nejvýš za 100 000 Kč bez daně."},
         "zdanenyZaklad": {"typ": "halere", "vychozi": 0, "vyzaduje": ["preneseni"], "popis": "Základ téhož vybraného zboží z jiných dokladů, který už byl zdaněný běžně. Počítá se do hranice."}
       }
     },

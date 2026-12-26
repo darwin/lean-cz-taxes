@@ -30,7 +30,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [17. Deriváty v § 10](#17-deriváty-v--10) | Otevřeno | Které obchody lze spojit, kdy uplatnit výdaj a kam patří prémie při vypořádání akciemi? |
 | [18. Kurzové rozdíly v § 10](#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5) | Otevřeno | Odkazy v odst. 4 a 5 po přeznačení písmen míří na zaměstnanecké opce. Platí zbytkové písm. r)? |
 | [19. Identifikovaná osoba a plátce](#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem) | Otevřeno | Jedno, nebo dvě přiznání za měsíc přechodu? Mění platbu, ne výši daně a odpočtu. |
-| [20. Dvě slevy zaměstnance](#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o) | Otevřeno | Kdo má u téhož plátce vedle sezónní dohody i jinou práci, může mít slevu vyšší, než ukáže model. |
+| [20. Dvě slevy zaměstnance](#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o) | Otevřeno | Kdo má u téhož plátce vedle sezónní dohody i jinou práci, může mít slevu vyšší, než ukáže model. Při odměně nad limitem naopak i nižší. |
 | [21. Bonus a samostatná záloha](#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5) | Otevřeno | Model bonusem snižuje úhrn všech záloh ze mzdy. Ověřit, zda FÚ přijme snížení i u zálohy podle § 6 odst. 4. |
 | [22. Úrazové pojištění o víkendu](#22-splatnost-úrazového-pojištění-o-víkendu) | Otevřeno | Model splatnost neposouvá. Posun by termín odložil o jeden nebo dva dny, výši pojistného nemění. |
 | [23. Příspěvek při více vztazích](#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele) | Otevřeno | Model směny i základy u zaměstnavatele sčítá. Samostatné posouzení může příspěvek snížit nebo zrušit. |
@@ -47,6 +47,11 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [34. Ztráta a solidární zvýšení](#34-ztráta-z-minulých-let-a-solidární-zvýšení-v-roce-2020--16a) | Částečně vyřešeno | Rok 2020: ztrátu z minulých let model odečte podle rozsudku NSS, pokyny k přiznání ji pomíjejí. Zbývá určit, jak ji rozdělit mezi § 7 a § 8 až 10. |
 | [35. Pojistné zaplacené po víkendu](#35-pojistné-zaměstnavatele-a-konec-lhůty-o-víkendu--24-odst-2-písm-f) | Otevřeno | Model den neposouvá. Pojistné zaplacené v pondělí po víkendovém konci lhůty uzná až v dalším období. |
 | [36. Zápočet a daňový bonus](#36-zápočet-zahraniční-daně-a-daňový-bonus--35c-odst-3) | Otevřeno | Model odečte zápočet před slevami podle formuláře. Doslovné čtení by dalo nižší nebo žádný bonus. |
+| [37. Souhrnné hlášení a den dodání](#37-období-souhrnného-hlášení-a-den-dodání-zboží--102) | Otevřeno | Model přejde na měsíční hlášení podle dne, ke kterému se dodání přiznává. Jiné čtení by přešlo podle dne dodání, tedy i o čtvrtletí dřív. Daň se nemění. |
+| [38. Příspěvek oznámený v roce 2025](#38-příspěvek-na-spoření-oznámený-už-v-roce-2025--4) | Otevřeno | Model k oznámení z roku 2025 nepřihlíží. Jiné čtení by příspěvek přiznalo už za leden 2026. |
+| [39. Pojistné při přechodu na hospodářský rok](#39-pojistné-zaměstnavatele-při-přechodu-na-hospodářský-rok--24-odst-2-písm-f) | Otevřeno | Model uzná jen pojistné zaplacené do konce měsíce po skončení období. Jiné čtení dává čas až do termínu přiznání. |
+| [40. Odpočet DPH a víkend na konci lhůty](#40-konec-lhůty-pro-odpočet-dph-o-víkendu--73-a--74b) | Otevřeno | U nároků z roku 2026 model nabízí odpočet naposledy za listopad 2028. Jiné čtení by přidalo prosinec. |
+| [41. První splátka za podíl](#41-výdaje-u-první-splátky-za-podíl--10-odst-5) | Otevřeno | Model od splátky odečte jen poměrnou část výdajů. Jiné čtení by v roce první splátky odečetlo víc a daň by mohla odpadnout. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -86,6 +91,8 @@ převodů. Elektronický peněžní token vyjímá písm. zj) přímo z kryptoak
 - **Čtení B:** vyloučené převody se do úhrnu počítají.
 - **Dopad:** běžný prodej cenných papírů za 80 000 Kč (pořízeno za 50 000 Kč) a vyloučený prodej za 30 000 Kč
   (pořízeno za 20 000 Kč). Čtení A zdaní 10 000 Kč, čtení B při úhrnu 110 000 Kč celých 40 000 Kč.
+
+Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon i GPT-6.3 Astra podle čtení B a označili ho za sporné.
 
 ## 3. Slevy podle § 35ba snižují daň nejvýš na nulu
 
@@ -538,6 +545,15 @@ počítá jen z odměny ze sezónní dohody, protože nárok zakládá právě o
 (§ 7g odst. 3). Doslovné čtení použil Gemini 4 Neon při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) a označil ho za sporné.
 Stránka ČSSZ to neřeší (ověřeno 25. 12. 2026).
 
+**Odměna nad limitem.** Překročí-li odměna ze sezónních dohod měsíční limit, sezónní sleva nenáleží (§ 7g odst. 3).
+Model pak počítá slevu důchodce ze všech příjmů u plátce, i z odměny ze sezónní dohody. Zákon ale zaměstnancem v
+ovocnářství rozumí každého, kdo má takovou dohodu ([§ 7f odst. 1](../sources/esbirka/sb-1992-589/2026-11-01.md#-7f)), ne jen toho, komu sezónní sleva náleží. Podle
+přísnějšího čtení by tak slevu důchodce dostal jen z ostatních příjmů, nebo vůbec. Model tu tedy používá čtení s
+nejvyšší slevou, u souběhu pod limitem naopak s nejnižší.
+
+GPT-6.3 Astra počítal pod limitem každou slevu z jejího příjmu a nad limitem slevu důchodce jen z pracovního poměru.
+Gemini 4 Neon odpověděl nad limitem stejně jako model. Všechny odpovědi označili za sporné.
+
 ## 21. Bonus a samostatná záloha od roku 2027 (§ 35d odst. 5)
 
 O vyplacený měsíční bonus plátce [podle § 35d odst. 5](../sources/esbirka/sb-1992-586/2027-01-01.md#-35d) sníží odvod záloh na daň za příslušný měsíc. Od roku
@@ -620,6 +636,10 @@ Model používá první čtení. Stejně odpověděli účetní v [diskusi z rok
 nenašli. Plátci s plným odpočtem se výsledná daň nemění, jen období. U neplátce vzniká daň v obou čteních nejdřív dnem
 pořízení.
 
+Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon i GPT-6.3 Astra u neplátce, který se pořízením stal identifikovanou
+osobou, jinak. K dřívější faktuře nepřihlédli a daň přiznali až k 15. dni dalšího měsíce. Obě odpovědi označili za
+sporné.
+
 ## 27. Limit malé pohledávky po částečné úhradě (§ 46)
 
 Po dvou výzvách lze daň opravit jen u pohledávky, která nepřesahuje limit včetně daně
@@ -666,10 +686,10 @@ tedy i o něm.
 2. Srážka se posune na pracovní den podle [§ 33 odst. 4 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-33). Svědčí pro to samotný zákon, který mluví
    o „lhůtě pro sražení daně“.
 
-Model používá první čtení, které dává dřívější termín. Po rozhodnutí v listopadu 2025 vychází srážka na sobotu
-28. února 2026 a odvod do konce března. Podle druhého čtení by se srazilo až 2. března a odvedlo do konce dubna.
-Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Čtenáři se v ní rozcházejí a Gemini 4 Neon odpověděl jednou
-tak a podruhé opačně. Všechny odpovědi označili za sporné. Zdroj k posunu jsme nenašli.
+Model používá první čtení, které dává dřívější termín. Po rozhodnutí v listopadu 2025 vychází srážka na sobotu 28. února
+2026 a odvod do konce března. Podle druhého čtení by se srazilo až 2. března a odvedlo do konce dubna. Otázku našlo
+[druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl jednou podle prvního a podruhé podle druhého čtení, Gemini 4 Carbon podle
+prvního a GPT-6.3 Astra podle druhého. Všechny odpovědi označili za sporné. Zdroj k posunu jsme nenašli.
 
 Dřívější termín jsme potvrdili 25. 12. 2026, protože při něm odvod není opožděný ani podle druhého čtení. Změníme ho,
 až se najde úřední výklad nebo příklad.
@@ -683,8 +703,9 @@ Jednotka slouží převážně zemědělské prvovýrobě a menší část je pr
 2. Zvyšuje. [§ 11a odst. 2](../sources/esbirka/sb-1992-338/2027-01-01.md#-11a) mluví o každé zdanitelné jednotce a vylučuje jen prostor, který sám slouží
    zemědělské prvovýrobě. Zvýšením je rozdíl sazby pro podnikání a sazby jednotky.
 
-Model používá první čtení a plochu k podnikání u takové jednotky nepřijme. Rozdíl našlo
-[měření síly vět](overeni.md#které-chyby-odmítnou-věty). Výklad, který by pokyny odůvodnil, jsme nenašli.
+Model používá první čtení a plochu k podnikání u takové jednotky nepřijme. Rozdíl našlo [měření síly vět](overeni.md#které-chyby-odmítnou-věty). Výklad, který
+by pokyny odůvodnil, jsme nenašli. Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon i GPT-6.3 Astra podle druhého
+čtení a označili ho za sporné.
 
 Postup podle pokynů jsme potvrdili 25. 12. 2026. Změníme ho, až se najde výklad, který jim odporuje.
 
@@ -699,9 +720,8 @@ dům, je to tedy stavební pozemek. Platí osvobození i pro tuto část?
    stavební pozemek nevylučuje a obci dovoluje vyjmout pozemky v zastavitelném území.
 
 Model používá první čtení, které dává vyšší daň, a osvobození podle písm. v) u stavebního pozemku odmítne.
-[Pokyny k přiznání na rok 2026](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2026.pdf) tento případ neřeší.
-Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona), Gemini 4 Neon
-odpověděl podle druhého čtení a označil ho za sporné.
+[Pokyny k přiznání na rok 2026](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2026.pdf) tento případ neřeší. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra
+odpověděli podle druhého čtení a označili ho za sporné.
 
 ## 33. Konec lhůty pro přihlášku do OSS o víkendu (§ 110p)
 
@@ -713,7 +733,8 @@ dnů po konci měsíce ([§ 110p odst. 2 písm. b)](../sources/esbirka/sb-2004-2
    přiznání OSS a jeho oprav (§ 110zc odst. 2 a § 110zd odst. 4).
 
 Model používá první čtení. Kdo přihlášku podá do dřívějšího dne, vyhoví oběma. Pokyny Komise nejsou závazné a víkend v
-příkladu nezmiňují. Otázku našlo druhé čtení zákona, Gemini 4 Neon považoval druhé čtení za jisté.
+příkladu nezmiňují. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra považovali druhou možnost za
+jistou.
 
 ## 34. Ztráta z minulých let a solidární zvýšení v roce 2020 (§ 16a)
 
@@ -740,9 +761,9 @@ Pojistné za zaměstnance je nákladem firmy jen tehdy, zaplatí-li ho do konce 
 1. Nestačí. Zákon neukládá lhůtu k úkonu vůči správci daně, jen podmínku, kdy je pojistné nákladem.
 2. Stačí. Poslední den se podle [§ 33 odst. 4 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-33) posune na pracovní den.
 
-Model používá první čtení. Pojistné zaplacené v pondělí uzná až v období, ve kterém ho firma zaplatila. Kdo zaplatí
-do pátku, vyhoví oběma. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona), Gemini 4 Neon považoval druhé čtení za
-jisté. Úřední výklad jsme nenašli.
+Model používá první čtení. Pojistné zaplacené v pondělí uzná až v období, ve kterém ho firma zaplatila. Kdo zaplatí do
+pátku, vyhoví oběma. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon považoval druhou možnost za jistou. GPT-6.3 Astra
+ji zvolil také, ale označil ji za spornou. Úřední výklad jsme nenašli.
 
 ## 36. Zápočet zahraniční daně a daňový bonus (§ 35c odst. 3)
 
@@ -755,5 +776,93 @@ a 35ba“ ([§ 35c odst. 3](../sources/esbirka/sb-1992-586/2026-08-01.md#-35c)).
    nevznikl.
 
 Model používá první čtení, protože tak postupuje úřední formulář. Rozdíl nastane, jen když daň po zápočtu a slevách
-klesne pod zvýhodnění na děti. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl stejně
-jako model a odpověď označil za spornou. Úřední výklad jsme nenašli.
+klesne pod zvýhodnění na děti. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra odpověděli stejně jako
+model a odpověď označili za spornou. Úřední výklad jsme nenašli.
+
+## 37. Období souhrnného hlášení a den dodání zboží (§ 102)
+
+Čtvrtletní plátce hlásí služby do EU po čtvrtletích. Jakmile „uskuteční“ dodání zboží do jiného státu EU, hlásí po
+měsících už od začátku téhož čtvrtletí ([§ 102 odst. 7](../sources/esbirka/sb-2004-235/2026-01-01.md#-102)). Zboží dodal 28. března 2026, fakturu vystavil 2. dubna, a
+proto ho podle § 22 přizná až za duben. Od kterého čtvrtletí hlásí po měsících?
+
+1. Od druhého. Do hlášení patří plnění, které je plátce povinen přiznat (odst. 1), a v prvním čtvrtletí žádné zboží
+   nepřiznává.
+2. Od prvního. Odstavec 7 mluví o uskutečnění dodání, ne o povinnosti ho přiznat.
+
+Model používá první čtení. Daň je stejná podle obou, liší se počet hlášení a jejich lhůta. U dodání z 20. února s
+fakturou z 5. března by hlášení za leden a únor mělo podle druhého čtení lhůtu už 25. března, podle modelu 27. dubna.
+[Finanční správa](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/informace-stanoviska-a-sdeleni/souhrnna-hlaseni/podavani-souhrnneho-hlaseni-od-roku-2010-a-dale) mluví o měsíci, ve kterém plátce zboží dodal, pozdější fakturu neřeší (ověřeno 26. 12. 2026).
+
+Stejně model postupuje u zálohy, kterou identifikovaná osoba přijme před poskytnutím služby. Hlásí ji za měsíc přijetí
+(odst. 3), i když odstavec 5 váže lhůtu na měsíc, „ve kterém bylo plnění uskutečněno“.
+
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního čtení, GPT-6.3 Astra podle druhého, oba odpověď
+označili za spornou.
+
+## 38. Příspěvek na spoření oznámený už v roce 2025 (§ 4)
+
+Povinný příspěvek zavedl zákon účinný od 1. ledna 2026. Zaměstnavatel ho platí poprvé za měsíc, který následuje po dni,
+kdy mu zaměstnanec oznámí, že právo uplatňuje ([§ 4 odst. 1 zákona č. 324/2025 Sb.](../sources/esbirka/sb-2025-324/2026-01-01.md#-4)). Zaměstnanec to písemně oznámil už
+15. prosince 2025. Náleží mu příspěvek za leden?
+
+1. Nenáleží. Před účinností zákona právo na příspěvek neexistovalo a nešlo ho uplatnit. Oznámení je potřeba podat znovu.
+2. Náleží. Povinnost za leden vzniká až za účinnosti zákona a dřívější oznámení zákon nevylučuje.
+
+Model používá první čtení a k oznámení z roku 2025 nepřihlíží v žádném měsíci. Kdyby oznámení začalo platit 1. ledna,
+náležel by první příspěvek za únor. Kdo právo oznámí znovu v roce 2026, má od dalšího měsíce příspěvek podle všech
+těchto možností.
+
+[MPSV](https://mpsv.gov.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf) i [Ministerstvo financí](https://mf.gov.cz/cs/financni-trh/soukrome-penzijni-systemy/iii-pilir-doplnkove-penzijni-sporeni-a-p/povinny-prispevek-zamestnavatele-na-produkty-spore) uvádějí příklad s oznámením v březnu a prvním příspěvkem za duben, oznámení z doby před
+účinností zákona neřeší (ověřeno 26. 12. 2026). Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního
+čtení, GPT-6.3 Astra podle druhého, oba odpověď označili za spornou.
+
+## 39. Pojistné zaměstnavatele při přechodu na hospodářský rok (§ 24 odst. 2 písm. f))
+
+Firma přešla od 1. dubna 2026 z kalendářního na hospodářský rok. Za leden až březen podá samostatné přiznání do 30.
+června ([§ 38ma](../sources/esbirka/sb-1992-586/2026-08-01.md#-38ma)). Pojistné za březen zaplatila 20. května. Patří do nákladů těchto tří měsíců?
+
+1. Nepatří. Pojistné je nákladem, jen když ho firma zaplatí do konce měsíce po skončení období „nebo jeho části“
+   ([§ 24 odst. 2 písm. f)](../sources/esbirka/sb-1992-586/2026-08-01.md#-24)), tady do 30. dubna.
+2. Patří. Podává-li firma přiznání „v průběhu zdaňovacího období“, stačí podle další věty zaplatit do termínu pro jeho
+   podání.
+
+Model používá první čtení a pojistné uzná až v období, ve kterém ho firma zaplatila. Náklad se neztratí, jen patří do
+jiného přiznání. Kdo zaplatí do konce dubna, vyhoví oběma.
+
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního čtení, GPT-6.3 Astra podle druhého, oba odpověď
+označili za spornou. Úřední výklad jsme nenašli.
+
+## 40. Konec lhůty pro odpočet DPH o víkendu (§ 73 a § 74b)
+
+Odpočet vzniklý od roku 2025 lze uplatnit do konce druhého následujícího kalendářního roku ([§ 73 odst. 3](../sources/esbirka/sb-2004-235/2026-01-01.md#-73)). Stejně
+dlouho lze zvýšit odpočet po opravě dodavatele nebo po zaplacení dluhu ([§ 74b odst. 8 a 9](../sources/esbirka/sb-2004-235/2026-01-01.md#-74b)). U nároků z roku 2026 lhůta
+končí v neděli 31. prosince 2028. Posune se na pracovní den?
+
+1. Neposune. Konec kalendářního roku je pevný den.
+2. Posune. Zákon sám mluví o „uplynutí této lhůty“ a poslední den lhůty se podle [§ 33 odst. 4 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-33) posune na
+   pracovní den, tady na 2. ledna 2029.
+
+Model používá první čtení, které dává dřívější termín. Podle druhého by šlo odpočet uplatnit ještě v přiznání za
+prosinec 2028 podaném do 2. ledna. Kdo ho uplatní nejpozději za listopad, čtvrtletní plátce za třetí čtvrtletí, vyhoví
+oběma. Tříletou lhůtu u nároků do konce roku 2024 na pracovní den posouváme.
+
+Příklady GFŘ [k nároku na odpočet, str. 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3) a [k nezaplaceným nákupům, str. 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=3) končí 31. prosince 2027, tedy v pátek, a
+víkend neřeší (ověřeno 26. 12. 2026). Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra odpověděli podle
+druhého čtení, Gemini ho označil za sporné a Astra za jisté.
+
+## 41. Výdaje u první splátky za podíl (§ 10 odst. 5)
+
+Podíl v s.r.o. prodáte v roce 2025 po deseti letech za 100 milionů Kč. Polovinu dostanete hned, druhou v květnu 2026.
+Tržní hodnota podílu ke konci roku 2024 byla 60 milionů Kč. Osvobození má v roce 2025 strop 40 milionů Kč, z první
+splátky je proto zdanitelná pětina, tedy 10 milionů Kč. Kolik od ní odečtete?
+
+1. 6 milionů Kč. Zdanitelná částka tvoří desetinu ceny a odečte se od ní desetina tržní hodnoty.
+2. 10 milionů Kč. Výdaje vyšší než příjem lze v roce první splátky uplatnit „až do výše tohoto příjmu“ ([§ 10 odst. 5](../sources/esbirka/sb-1992-586/2025-02-15.md#-10)).
+   Od splátky 50 milionů Kč se tak odečte celých 50 milionů Kč a po krácení na pětinu nezbude nic ke zdanění.
+
+Model používá první čtení podle [klíče zkoušky Komory daňových poradců](../validation/priklady/kdp-zkousky-2025-jaro.json). Ten ale počítá druhou splátku a první, v roce
+2024 celou osvobozenou, nerozebírá. Rozdíl v našem příkladu nesrovná ani druhá splátka. V roce 2026 už strop pro podíly
+neplatí, takže je osvobozená celá.
+
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra odpověděli podle druhého čtení, označili ho za sporné a
+výsledek modelu uvedli jako druhou možnost. Úřední výklad jsme nenašli.

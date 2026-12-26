@@ -46,11 +46,11 @@ Seznam umí sestavit také [výpis se spárovanými prodeji](prijmy.md#spárovan
 
 ### Nemovitosti
 
-Prodej nemovité věci ze soukromého majetku patří do seznamu `ostatni.nemovitosti`. Každý prodej obsahuje
-`nabyti` a `prodej` ve tvaru RRRR-MM-DD, `cena`, `nabyvaciCena` a volitelně další `vydaje` na technické
-zhodnocení, opravy a prodej. Pole `bydlisteOd` uvádí den, od kterého měl prodávající v rodinném domě nebo
-jednotce bydliště bez přerušení až do prodeje. U jednotky ho zadejte, jen když k ní z nebytových prostorů patří nejvýš
-garáž, sklep nebo komora (§ 4 odst. 1 písm. a)).
+Prodej nemovité věci ze soukromého majetku patří do seznamu `ostatni.nemovitosti`. Každý prodej obsahuje `nabyti` a
+`prodej` ve tvaru RRRR-MM-DD, `cena`, `nabyvaciCena` a volitelně další `vydaje` na technické zhodnocení, opravy a
+prodej. Hodnotu vlastní práce do nich nepočítejte (§ 10 odst. 5). Pole `bydlisteOd` uvádí den, od kterého měl
+prodávající v rodinném domě nebo jednotce bydliště bez přerušení až do prodeje. U jednotky ho zadejte, jen když k ní z
+nebytových prostorů patří nejvýš garáž, sklep nebo komora (§ 4 odst. 1 písm. a)).
 
 Pole `bytovaPotreba` potvrzuje, že získané prostředky použije na vlastní bytovou potřebu za podmínek § 4b
 odst. 2, a to všechny. Částečné použití nepočítáme.

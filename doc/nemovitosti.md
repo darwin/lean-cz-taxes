@@ -69,6 +69,10 @@ varianta Dům se zahradou
 
 - **Pozemek pod domem.** Celou stavební parcelu zadejte jako `zastavenaPlocha` a do `zastaveno` napište plochu domu.
   Za ni platíte jen daň ze stavby. Pozemek u bytového domu, který patří k jednotkám, nezadávejte vůbec.
+- **Stavební pozemek.** Jako `stavebniPozemek` zadejte jen část, kterou smíte podle platného povolení zastavět, a to v
+  rozsahu plochy nadzemní části stavby. Zbytek pozemku zadejte zvlášť s jeho druhem z katastru. Pozemek pro stavbu
+  rozvodů energií a vody, kanalizace nebo dopravy, která bude aspoň zčásti osvobozená podle § 9 odst. 1 písm. g), i)
+  nebo j), stavebním pozemkem není (§ 1a odst. 2).
 - **Příslušenství domu.** U kolny nebo dílny zadejte celou zastavěnou plochu. Prvních 16 m² každé budovy model odečte.
 - **Další podlaží.** Počítejte nadzemní podlaží nad prvním, která přesahují dvě třetiny zastavěné plochy. U staveb
   pro podnikání stačí třetina. Patří k nim i ustoupené podlaží a účelově určené podkroví. První nadzemní podlaží

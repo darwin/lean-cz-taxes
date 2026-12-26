@@ -97,10 +97,11 @@ Spustíte ho třeba příkazem `model/.lake/build/bin/berne-model ~/moje-dane/pr
 - U každého vztahu je `prohlaseni` povinné. U stejného plátce musí mít za daný měsíc stejnou hodnotu.
   U navazujících zaměstnání mohou být prohlášení dvě. Měsíční slevy se ve výchozím stavu neuplatní.
   Pro jejich uplatnění zadejte `slevy = true` a případné `osobni` u jediného vztahu s prohlášením za měsíc.
-- Místo hrubé `castka` můžete vypsat `slozky` se členy `druh` a `castka` v celých Kč.
-  Kromě `mzda` a `odmena` vyžadují text `doklad` o nároku a ocenění. Vybírejte ze zákonného
-  `odstupne`, náhrady `nemoc` (doplňte zákonný `narok` v Kč), zdanitelného `nepenezni`,
-  osvobozených benefitů `zdravi` a `rekreace` a příspěvku `sporeni`. Zadejte celý rok od ledna.
+- Místo hrubé `castka` můžete vypsat `slozky` se členy `druh` a `castka` v celých Kč. Kromě `mzda` a `odmena` vyžadují
+  text `doklad` o nároku a ocenění. Vybírejte ze zákonného `odstupne`, náhrady `nemoc` (doplňte zákonný `narok` v Kč),
+  zdanitelného `nepenezni`, osvobozených benefitů `zdravi` a `rekreace` a příspěvku `sporeni`. Zadejte celý rok od
+  ledna. Do `sporeni` patří od roku 2024 i příspěvek na pojištění dlouhodobé péče, limit 50 000 Kč je společný (§ 6
+  odst. 9 písm. m)).
 - V `prace.zdravotni` uveďte `mesic` a při doplatku u více plátců vyberte jednoho přes `presPlatce`.
   Pro překážku na jeho straně slouží `prekazkaZamestnavatele`, pro souběh s minimálními zálohami OSVČ celý měsíc
   `osvcMinimum`. Do `doby` patří `nemoc`, `osobniPrekazka`, `stat`, `vyjimka` podle § 3 odst. 8
@@ -302,6 +303,9 @@ Dopad ukáže varianta odvozená [ze základu](../vstup.md#varianta-ze-základu)
 výdaji 600 000 Kč za rok 2025 zaplatí při pohledávkách 200 000 Kč a dluzích 50 000 Kč o 46 590 Kč více.
 Úhradu těchto pohledávek už do příjmů dalšího roku nezahrnujte. Z prodeje zásob, které základ zvýšily, zahrňte jen
 částku nad jejich tehdejší cenu (§ 23 odst. 8 písm. b) bod 2).
+
+Přiznání za rok před změnou už bývá podané, úprava pak patří do dodatečného. Podáte-li ho a daň doplatíte nejpozději v
+den, kdy máte podat přiznání za rok změny, v prodlení nejste (§ 23 odst. 8). Tuto lhůtu model nehlídá.
 [Předpoklady](../hranice-modelu.md#poplatník-a-příjmy)
 
 ### Spolupráce manželů
@@ -335,10 +339,11 @@ Od roku 2021 má volba samostatného základu v roční variantě podobu `"samos
 Stejné příjmy se do `kapital` znovu nezadávají. Tuzemskou dividendu s konečnou srážkou vypočítá příkaz
 `sro`.
 
-Daň sraženou v zahraničí započte seznam `zapocetZahranicniDane`. Každá položka má `stat`, `zaklad`
-(`obecny`, výchozí, nebo `samostatny`), `prijem` po souvisejících výdajích, zaplacenou `dan` a
-`sazbaSmlouvy`, tedy nejvyšší sazbu v procentech, kterou smlouva o zamezení dvojímu zdanění státu zdroje
-dovoluje. Sazbu potvrzuje uživatel, texty smluv model nenese.
+Daň sraženou v zahraničí započte seznam `zapocetZahranicniDane`. Každá položka má `stat`, `zaklad` (`obecny`, výchozí,
+nebo `samostatny`), `prijem` po souvisejících výdajích, zaplacenou `dan` a `sazbaSmlouvy`, tedy nejvyšší sazbu v
+procentech, kterou smlouva o zamezení dvojímu zdanění státu zdroje dovoluje. Sazbu potvrzuje uživatel, texty smluv model
+nenese. Nejde-li u některých výdajů prokázat, zda souvisejí se zahraničním příjmem, odečtěte od něj jejich poměrnou
+část. Určí ji podíl zahraničních příjmů na celosvětových, oba údaje před odečtením výdajů (§ 38f odst. 3).
 
 Smlouvy obvykle omezují daň procentem z hrubé částky. Odečítáte-li od zahraničního příjmu výdaje, doplňte proto
 v obecném základu `hrubyPrijem`, tedy příjem před nimi. Bez něj se strop počítá z `prijem`. U příjmů podle § 10 k tomu
