@@ -50,9 +50,7 @@ private theorem noChildren (valid : p.superGross = false) (t : Taxpayer) (s : Op
   change (computeCredited p t s g z).result.taxDue - (computeCredited p t s g z).result.annualBonus = _
   rw [assessed]
   have zero : childBenefit {} p.superGross = 0 := rfl
-  have basic : credits35ba {} p = (taxpayerCredit p) := by
-    obtain ⟨y, a⟩ := p; cases y <;> rfl
-  cases s <;> simp only [computeCredited, beforeCredit_later p t valid, h, zero, basic, offsetSeparate] <;>
+  cases s <;> simp only [computeCredited, beforeCredit_later p t valid, h, zero, credits35ba_empty, offsetSeparate] <;>
     split <;> simp only [pos, bonusMin, cappedBonus, annualBonusMaximum] at * <;> omega
 
 /-- Rozdil v rocni dani, kladne znamena drazsi samostatny zaklad. -/
@@ -86,31 +84,14 @@ private theorem base (d : Int) (hd : 0 ≤ d) :
   have hb : taxBase t p = ((pos c.wage + d : Int) : Rat) := by
     have h7 : partial7 t = 0 := by change partial7 {} = 0; decide +kernel
     have h9 : partial9 t = 0 := by change partial9 {} = 0; decide +kernel
-    have h10 : partial10 t p = 0 := by
-      change partial10 {} p = 0
-      obtain ⟨y, a⟩ := p
-      change partial10 {} { period := y } = 0
-      cases y <;> decide +kernel
+    have h10 : partial10 t p = 0 := partial10_empty p
     rw [taxBase, h7, h9, h10, show partial8 t = d by
       simp [t, Case.taxpayer, partial8, Capital.income, Capital.redemptionIncome], Rat.intCast_add]
     rw [show partial6 t = pos c.wage by simp [t, Case.taxpayer, partial6]]
     change (pos c.wage : Rat) + max (0 + (d : Rat) + 0 + 0) 0 = _
     have := Rat.intCast_nonneg.mpr hd
     grind
-  have nz := Rat.intCast_nonneg.mpr (Int.add_nonneg (pos_nonneg c.wage) hd)
-  have noDed : deductions t p = 0 := by
-    have ns : t.deductions.savings p = 0 := by unfold Deductions.savings; split <;> rfl
-    rw [deductions, ns]
-    change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
-    rw [hb]
-    have ded : giftDeduction ((pos c.wage + d : Int) : Rat) 0 p = 0 := by
-      unfold giftDeduction
-      split
-      · simp only [giftMinPct, giftMinAmount] at *
-        grind
-      · rfl
-    rw [ded]
-    grind
+  have noDed : deductions t p = 0 := deductions_empty t p rfl rfl
   change roundDown100 (taxBase t p - deductions t p).floor = _
   rw [noDed, show taxBase t p - 0 = taxBase t p by grind, hb, Rat.floor_intCast]
 

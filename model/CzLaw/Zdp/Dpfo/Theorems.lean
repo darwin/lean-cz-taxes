@@ -36,6 +36,53 @@ theorem tax16_exact_hundreds (p : Params) [p.Enacted] (n : Int) (h : 100 * n ≤
     tax16 p (100 * n) = 15 * n := by
   rw [tax16_below p h]; omega
 
+/-! ## Zaklad dane -/
+
+/-- § 5 odst. 3: ztrata z ostatnich cinnosti nesnizi dilci zaklad § 6. -/
+theorem employment_protected (t : Taxpayer) (p : Params := p2026) : (partial6 t : Rat) ≤ taxBase t p := by
+  unfold taxBase
+  grind
+
+theorem taxBase_nonneg (t : Taxpayer) (p : Params := p2026) : 0 ≤ taxBase t p := by
+  have := employment_protected t p
+  have h := Rat.intCast_nonneg.mpr (pos_nonneg (t.employment + t.employerPremium))
+  change 0 ≤ (partial6 t : Rat) at h
+  grind
+
+/-! ## Nevyplnene udaje -/
+
+@[simp] theorem giftDeduction_zero {b : Rat} (hb : 0 ≤ b) (p : Params := p2026) : giftDeduction b 0 p = 0 := by
+  unfold giftDeduction
+  split
+  · simp only [giftMinPct, giftMinAmount] at *
+    grind
+  · rfl
+
+/-- § 15: kdo zadnou nezdanitelnou cast ani ztratu neuvede, tomu se zaklad nesnizi. -/
+theorem deductions_empty (t : Taxpayer) (p : Params := p2026) (empty : t.deductions = {}) (losses : t.priorLosses = []) :
+    deductions t p = 0 := by
+  have savings : ({} : Deductions).savings p = 0 := by unfold Deductions.savings; split <;> rfl
+  have base := taxBase_nonneg t p
+  rw [deductions, empty, savings, show baseAfterLoss t p = taxBase t p by simp only [baseAfterLoss, losses]]
+  change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
+  rw [giftDeduction_zero base p]
+  grind
+
+theorem partial10_empty (p : Params) : partial10 {} p = 0 := by
+  obtain ⟨y, a⟩ := p
+  change partial10 {} { period := y } = 0
+  cases y <;> decide +kernel
+
+theorem otherTaxableIncome_empty (p : Params) : otherTaxableIncome {} p = 0 := by
+  obtain ⟨y, a⟩ := p
+  change otherTaxableIncome {} { period := y } = 0
+  cases y <;> decide +kernel
+
+/-- § 35ba: kdo nic dalsiho neuvede, ma jen zakladni slevu. -/
+theorem credits35ba_empty (p : Params) : credits35ba {} p = taxpayerCredit p := by
+  obtain ⟨y, a⟩ := p
+  cases y <;> rfl
+
 /-! ## Zamestnanec bez deti -/
 
 /-- Zamestnanec se skutecne srazenou zalohou (§ 38b), jen s prijmy ze zavisle cinnosti a danymi osobnimi udaji. -/
@@ -68,7 +115,7 @@ theorem childBenefit_nonneg (x : Personal) (earlier : Bool := false) : 0 ≤ chi
 @[simp] theorem empty_rent_expenses : ({} : Rent).expenses = 0 := by decide +kernel
 
 @[simp] theorem employee_partial10 (e : Int) (x : Personal) :
-    partial10 (employee e x) = 0 := by change partial10 {} = 0; decide +kernel
+    partial10 (employee e x) = 0 := partial10_empty p2026
 
 theorem employee_taxBase (e : Int) (x : Personal) : taxBase (employee e x) = (pos e : Rat) := by
   rw [taxBase, employee_partial10, show partial8 (employee e x) = 0 by rfl]
@@ -76,23 +123,11 @@ theorem employee_taxBase (e : Int) (x : Personal) : taxBase (employee e x) = (po
     SelfEmployed.transitionAdjustment]
   grind
 
-@[simp] theorem giftDeduction_zero {b : Rat} (hb : 0 ≤ b) : giftDeduction b 0 = 0 := by
-  unfold giftDeduction
-  split
-  · simp only [giftMinPct, giftMinAmount] at *
-    grind
-  · rfl
-
 @[simp] theorem employee_after_loss (e : Int) (x : Personal) :
     baseAfterLoss (employee e x) = taxBase (employee e x) := rfl
 
 @[simp] theorem employee_deductions (e : Int) (x : Personal) :
-    deductions (employee e x) = 0 := by
-  rw [deductions, employee_after_loss, employee_taxBase]
-  have h := Rat.intCast_nonneg.mpr (pos_nonneg e)
-  change min (pos e : Rat) (giftDeduction (pos e) 0 + 0 + 0) = 0
-  rw [giftDeduction_zero h]
-  grind
+    deductions (employee e x) = 0 := deductions_empty _ _ rfl rfl
 
 theorem employee_reducedBase (e : Int) (x : Personal) :
     reducedBase (employee e x) = roundDown100 (pos e) := by
@@ -264,17 +299,6 @@ theorem result_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
   simp only [compute, cappedBonus, annualBonusMaximum]
   refine ⟨?_, ?_, ?_⟩ <;> (try unfold dueTax assessedTax) <;> repeat' split
   all_goals simp only [pos, bonusMin] at * <;> omega
-
-/-- § 5 odst. 3: ztrata z ostatnich cinnosti nesnizi dilci zaklad § 6. -/
-theorem employment_protected (t : Taxpayer) (p : Params := p2026) : (partial6 t : Rat) ≤ taxBase t p := by
-  unfold taxBase
-  grind
-
-theorem taxBase_nonneg (t : Taxpayer) (p : Params := p2026) : 0 ≤ taxBase t p := by
-  have := employment_protected t p
-  have h := Rat.intCast_nonneg.mpr (pos_nonneg (t.employment + t.employerPremium))
-  change 0 ≤ (partial6 t : Rat) at h
-  grind
 
 private theorem mortgageCap_nonneg (m : Nat) (annual : Int) (h : 0 ≤ annual) :
     0 ≤ mortgageCap m annual := by

@@ -34,26 +34,20 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (valid : p.superGross = f
   have hp : partial7 t = z := trade_base lo hi
   have hb : taxBase t p = z := by
     rw [taxBase, hp, show partial8 t = 0 by rfl, show partial9 t = 0 by change partial9 {} = 0; decide +kernel,
-      show partial10 t p = 0 by change partial10 {} p = 0; enacted_cases p <;> decide +kernel]
+      show partial10 t p = 0 from partial10_empty p]
     change (0 : Rat) + max (z + 0 + 0 + 0) 0 = z
     grind
-  have nd : deductions t p = 0 := by
-    have ns : t.deductions.savings p = 0 := by unfold Deductions.savings; split <;> rfl
-    rw [deductions, ns]
-    change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
-    rw [hb]
-    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2020, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
+  have nd : deductions t p = 0 := deductions_empty t p rfl rfl
   have rb : reducedBase t p = roundDown100 z.floor := by
     rw [reducedBase, show baseAfterLoss t p = taxBase t p by rfl, nd, hb, show z - 0 = z by grind]
   have income : taxableIncome t p = (r : Rat) := by
-    rw [taxableIncome, show otherTaxableIncome t p = 0 by change otherTaxableIncome {} p = 0; enacted_cases p <;> decide +kernel]
+    rw [taxableIncome, show otherTaxableIncome t p = 0 from otherTaxableIncome_empty p]
     change (0 : Rat) + (0 + (r : Rat) + 0 + 0) + 0 = r
     grind
   change (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premiumFor p 12 (ZdravotniPojistne.Osvc.incomeBase p t) +
     SocialniPojistne.Osvc.premiumFor p .main 12 (partial7 t) = _
   rw [ZdravotniPojistne.Osvc.incomeBase_eq_partial7 p t rfl]
-  have credits : credits35ba t.personal p = (taxpayerCredit p) := by
-    change credits35ba {} p = (taxpayerCredit p); enacted_cases p <;> decide +kernel
+  have credits : credits35ba t.personal p = taxpayerCredit p := credits35ba_empty p
   have children : childBenefit t.personal = 0 := by rfl
   have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))
   simp only [Dpfo.compute, Dpfo.dueTax, incomeTax, solidarity, valid, Bool.false_eq_true, ite_false,

@@ -69,11 +69,7 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
     change (600000 : Rat) + max (0 + 0 + 0 + ((p : Rat) - 50000)) 0 = _
     simp only [Rat.intCast_add]
     grind
-  have hb : 0 ≤ taxBase t := by rw [bp]; exact Rat.intCast_nonneg.mpr (by omega)
-  have noDed : deductions t = 0 := by
-    change min (taxBase t) (giftDeduction (taxBase t) 0 + 0 + 0) = 0
-    rw [giftDeduction_zero hb]
-    grind
+  have noDed : deductions t = 0 := deductions_empty t _ rfl rfl
   have rb : reducedBase t = 100 * ((550000 + p) / 100) := by
     rw [reducedBase, show baseAfterLoss t = taxBase t by rfl, noDed, bp]
     rw [show (((550000 + p : Int) : Rat) - 0) = ((550000 + p : Int) : Rat) by grind, Rat.floor_intCast]

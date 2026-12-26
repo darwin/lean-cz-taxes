@@ -35,7 +35,7 @@ theorem ordinaryLevy_eq (r z : Int) (x : Personal) :
     grind
   have hb : taxBase t = (pos z : Rat) := by
     rw [taxBase, hp, show partial8 t = 0 by rfl, show partial9 t = 0 by change partial9 {} = 0; decide +kernel,
-      show partial10 t = 0 by change partial10 {} = 0; decide +kernel]
+      show partial10 t = 0 from partial10_empty p2026]
     change (0 : Rat) + max ((z : Rat) + 0 + 0 + 0) 0 = _
     by_cases h : 0 ≤ z
     · have := Rat.intCast_nonneg.mpr h
@@ -44,15 +44,11 @@ theorem ordinaryLevy_eq (r z : Int) (x : Personal) :
     · have := Rat.intCast_nonpos.mpr (show z ≤ 0 by omega)
       rw [show pos z = 0 by unfold pos; omega]
       grind
-  have hn := Rat.intCast_nonneg.mpr (pos_nonneg z)
-  have noDed : deductions t = 0 := by
-    change min (taxBase t) (giftDeduction (taxBase t) 0 + 0 + 0) = 0
-    rw [hb, giftDeduction_zero hn]
-    grind
+  have noDed : deductions t = 0 := deductions_empty t _ rfl rfl
   have hr : reducedBase t = roundDown100 (pos z) := by
     rw [reducedBase, show baseAfterLoss t = taxBase t by rfl, noDed, hb, show ((pos z : Rat) - 0) = (pos z : Rat) by grind, Rat.floor_intCast]
   have hi : taxableIncome t = (r : Rat) := by
-    rw [taxableIncome, show otherTaxableIncome t = 0 by change otherTaxableIncome {} = 0; decide +kernel,
+    rw [taxableIncome, show otherTaxableIncome t = 0 from otherTaxableIncome_empty p2026,
       show pos t.employment = 0 by rfl, show t.selfEmployed.income = r by change 0 + (r : Rat) + 0 + 0 = _; grind]
     grind
   have hbi : bonusIncome t = (pos r : Rat) := by
