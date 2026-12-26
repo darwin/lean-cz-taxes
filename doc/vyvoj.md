@@ -96,7 +96,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | Co chcete změnit | Kde začít |
 | --- | --- |
 | Zápis a diagnostika Markdownu | [Čtení souborů](../tools/scenario_reader.py), [hodnoty a seznamy](../tools/scenario_values.py), [překlad](../tools/scenarios.py), [příkazy](../tools/scenario_cli.py) |
-| Vstupní JSON a varianty | [Vstupní pole](../model/CzTax/Input.lean), [profil a pojistné](../model/CzTax/Profile.lean), [odvození a výběr roku](../model/CzTax/Variants.lean) |
+| Vstupní JSON a varianty | [Vstupní pole](../model/CzTax/Input.lean), [profil a pojistné](../model/CzTax/Profile.lean), [dědění](../model/CzTax/Inheritance.lean), [varianty a výběr roku](../model/CzTax/Variants.lean) |
 | Mzdy a dohody | [Načtení rozpisu](../model/CzTax/Employment.lean) a [pravidla souběhů](../model/CzLaw/Zdp/Mzdy/) |
 | DPPO a výplata zisku | [Vstup firmy](../model/CzTax/Company.lean), [daň a ztráty](../model/CzLaw/Zdp/Dppo/), [odpisy](../model/CzLaw/Zdp/Odpisy/) |
 | DPH | [Evidence dokladů](../model/CzTax/Vat.lean), [vstupy a přiznání](../model/CzTax/Vat/), [výpočet](../model/CzLaw/Dph/Tuzemsko/), [místo plnění](../model/CzLaw/Dph/MistoPlneni/), služby [ze zahraničí](../model/CzLaw/Dph/PrijateSluzby/) a [do zahraničí](../model/CzLaw/Dph/PoskytnuteSluzby/) |

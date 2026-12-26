@@ -330,14 +330,8 @@ class RejectionTests(unittest.TestCase):
             "spoluprace: § 13/3: podíl mimo rozmezí 0 až 50 %": annual(share(podilProcent=51)),
             "spoluprace: § 13/4: daň rovná paušální dani": annual(
                 share(FLAT | {"osvc": {"zivnost": 100}}), share({"osvc": {"zivnost": 100}}, manzel=FLAT)),
-            "zaklad musí být název dřívější varianty": annual({"zaklad": 1}),
-            "zaklad: dřívější varianta A neexistuje": annual({"zaklad": "A"}),
             "udaje: chybí vstup": [("broker", named({"nazev": "A"}) | {"druh": "propojeny"})],
-            "zaklad: název A má více dřívějších variant": [("--data", named({"nazev": "A"}, {"nazev": "A"}, {"zaklad": "A"}))],
-            "varianty[0].nazev musí být text": [("rozbal", {"varianty": [{}]})],
-            "nazev se opakuje, zvolte jedinečné názvy variant": [("rozbal", {"varianty": [{"nazev": "A"}] * 2})],
-            "varianty musí být seznam": [
-                ("--data", {"rok": 2026}), ("--data", {"rok": 2026, "varianty": {}}), ("rozbal", {"varianty": 1})],
+            "varianty musí být seznam": [("--data", {"rok": 2026}), ("--data", {"rok": 2026, "varianty": {}})],
             "varianty musí obsahovat alespoň jednu variantu": [("--data", named())],
             "popis musí být text": annual({}, popis=1),
             "korekce musí být formulare nebo zadne": annual({}, korekce="jine") + annual({}, korekce=1),
@@ -357,6 +351,22 @@ class RejectionTests(unittest.TestCase):
             "….nazev: porovnání vyžaduje jedinečné názvy variant", "…: nelze spojit různé otázky v jednom porovnání",
             "….broker.kontrakty: chybí podklady k porovnání",
         })
+
+    def test_inheritance(self):
+        """Dedeni mezi variantami a mezi roky."""
+        named = lambda *variants: {"varianty": list(variants)}
+        years = lambda *rows: [("rozbal", {"roky": [dict(rok=2026 + i) | row for i, row in enumerate(rows)]})]
+        check(self, "CzTax/Inheritance.lean", {
+            "varianty musí být seznam": [("rozbal", {"varianty": 1}), ("rozbal", {})],
+            "varianty[0].nazev musí být text": [("rozbal", named({}))],
+            "nazev se opakuje, zvolte jedinečné názvy variant": [("rozbal", named({"nazev": "A"}, {"nazev": "A"}))],
+            "zaklad musí být název dřívější varianty": annual({"zaklad": 1}),
+            "zaklad: dřívější varianta A neexistuje": annual({"zaklad": "A"}),
+            "zaklad: název A má více dřívějších variant": [
+                ("--data", {"rok": 2026} | named({"nazev": "A"}, {"nazev": "A"}, {"zaklad": "A"}))],
+            "roky[0]: zadejte jedno z polí varianta a zmeny, u prvního roku variantu": years({"zmeny": {}}) + years({}),
+            "roky[1]: zadejte jedno z polí varianta a zmeny": years({"varianta": {}}, {"varianta": {}, "zmeny": {}}),
+        }, rejected)
 
     def test_employment(self):
         """Mzdy, dohody, rozpis prace, slevy na pojistnem a prispevek na sporeni."""

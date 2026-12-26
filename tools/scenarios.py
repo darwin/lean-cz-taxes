@@ -7,12 +7,11 @@ import re
 
 from cli_help import suggestion
 from model_cli import money_json, run_model
-from scenario_names import dictionary, field_path, field_value, input_names, leading_name, person
+from scenario_names import dictionary, field_path, field_value, input_names, leading_name, load_catalog, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
-from years import YEARLY, carry_interest
 
 
 def displayed_fields(value, positions, names=None, subjects=None):
@@ -166,6 +165,17 @@ class Fields:
                 else:
                     sites[path] = source
         return sites
+
+
+def yearly_sources(sites, source_year):
+    """Mista poli, ktera zdedi dalsi rok. Hodnoty prenasi expandedYears v Leanu podle stejneho seznamu."""
+    yearly = load_catalog()["neprenasiSe"]
+    result = {key: site for key, site in sites.items() if not any(within(key, path) for path in yearly)}
+    if source_year == "2020":
+        for old, new in (("uroky", "urokyStare"), ("urokyMesicu", "urokyStareMesicu")):
+            if site := result.pop("odpocty." + old, None):
+                result["odpocty." + new] = site
+    return result
 
 
 def assignment_value(command, match, key):
@@ -796,10 +806,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         base = by_name.get(part.base)
         inherited = base.sources if base else {}
         if series:
-            inherited = {key: site for key, site in inherited.items()
-                         if not any(within(key, ".".join(p)) for p in YEARLY)}
-            if base:
-                carry_interest(inherited, int(base.name), "odpocty.")
+            inherited = yearly_sources(inherited, base and base.name)
             payload = "zmeny" if part.base else "varianta"
             values = part.inputs.as_object()
             if part.subjects:

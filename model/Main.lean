@@ -59,7 +59,7 @@ Roční výpočet
   kontrakty SOUBOR.json    Kontrola průběhu opcí a futures
   --bundle  Data a citace pro sestavení dokladu v berne
   dukaz SOUBOR.json        Zdroj pro Lean, kterým jádro výsledky znovu ověří (pro berne dukaz)
-  rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
+  rozbal SOUBOR.json       Jen dědění variant nebo let bez kontroly částek
 
 Další výpočty
   propojene SOUBOR.json    Propojené osoby, domácnost, firmy a svěřenské fondy

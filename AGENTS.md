@@ -74,8 +74,8 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se skutečnými
   částkami drží uživatel mimo repo a nástroji ho předává cestou (`model/.lake/build/bin/berne-model <soubor.json>`); do
   repa, commitů ani reportů se jeho obsah nepropisuje.
-- **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Rozbalení `zaklad`
-  a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
+- **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Dědění mezi variantami
+  i roky a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
   V dokumentaci, šablonách, příkladech i nástrojích označuj bloky scénářů `berne`.
   Starší značku zachovej ve čtečce, testech zpětné kompatibility a původních záznamech zkoušek.
   Ukázky v `examples/scenare/` a [příběh přes tři roky](examples/denik/README.md) jsou syntetické

@@ -1,7 +1,8 @@
 import CzTax.Profile
 import CzTax.Broker
+import CzTax.Inheritance
 
-/-! Odvozeni variant, spoluprace, korekce a volba roku. -/
+/-! Rocni varianty, spoluprace, korekce a volba roku. -/
 
 namespace CzTax
 
@@ -177,52 +178,6 @@ def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except Str
     taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
   if first.hasFlatTax p || second.hasFlatTax p then throw s!"{a.path}: § 13/4: daň rovná paušální dani"
   return [first, second]
-
-/-- RFC 7396: objekty se slucuji do hloubky, klic s hodnotou null se odstrani, jina hodnota vcetne seznamu nahradi puvodni. -/
-partial def mergePatch (base patch : Json) : Json :=
-  match patch with
-  | .obj fields =>
-    let start := match base with
-      | .obj b => b.toList
-      | _ => []
-    Json.mkObj <| fields.toList.foldl (init := start) fun acc (key, value) =>
-      let rest := acc.filter (·.1 != key)
-      if value.isNull then rest else rest ++ [(key, mergePatch ((acc.lookup key).getD .null) value)]
-  | other => other
-
-/-- Varianta s klicem `zaklad` prevezme vstup drivejsi varianty a zmeni jen uvedena pole. -/
-def expandBase (path : String) (value : Json) (earlier : List (String × Json × Nat × Nat)) :
-    Except String (Json × Option (Nat × Nat)) := do
-  let .ok fields := value.getObj? | return (value, none)
-  let some ref := fields.get? "zaklad" | return (value, none)
-  let .str name := ref | throw s!"{path}.zaklad musí být název dřívější varianty"
-  match earlier.filter (·.1 == name) with
-  | [(_, base, first, count)] =>
-    let patch := Json.mkObj (fields.toList.filter (·.1 != "zaklad"))
-    let inherited := match base with
-      | .obj b => Json.mkObj (b.toList.filter (·.1 != "nazev"))
-      | other => other
-    return (mergePatch inherited patch, some (first, count))
-  | [] => throw s!"{path}.zaklad: dřívější varianta {name} neexistuje"
-  | _ => throw s!"{path}.zaklad: název {name} má více dřívějších variant"
-
-/-- Samotne dedeni pro vyber varianty z rozepsaneho dokumentu. Teprve vybrane
-vstupy projdou kontrolou a vypoctem, podklad muze jeste obsahovat otaznik. -/
-def expandedValues (value : Json) (allowUnnamed := false) : Except String (List Json) := do
-  let root ← inputObj "$" (← InputNames.normalize value .draft) ["varianty"]
-  let .arr vs := root.field "varianty" .null | throw "$.varianty musí být seznam"
-  let mut earlier : List (String × Json × Nat × Nat) := []
-  for (v, i) in vs.toList.zipIdx do
-    let path := s!"$.varianty[{i}]"
-    let fallback := if allowUnnamed then Json.str s!"varianta {i + 1}" else Json.null
-    let .str name := (v.getObjVal? "nazev").toOption.getD fallback | throw s!"{path}.nazev musí být text"
-    if earlier.any (·.1 == name) then throw s!"{path}.nazev se opakuje, zvolte jedinečné názvy variant"
-    let (expanded, _) ← expandBase path v earlier
-    earlier := earlier ++ [(name, expanded, i, 1)]
-  return earlier.map (·.2.1)
-
-def expandNamed (value : Json) : Except String String := do
-  return (toJson (← expandedValues value)).compress
 
 /-- Vypis rozbalime az po dedeni. Do vypoctu vstupuji rocni polozky, do dokladu i puvodni radky. -/
 def expandBroker (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode) :

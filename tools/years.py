@@ -17,14 +17,6 @@ YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznan
 AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSVČ", obzp="zdravotní OBZP",
                socialniZamestnance="sociální zaměstnance", zdravotniZamestnance="zdravotní zaměstnance",
                odvody="odvody celkem", tokPoOdvodech="tok po odvodech")
-# Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
-YEARLY = (("povinnePojistne",), ("pojistne", "ulevaHlavniMesicu"), ("pojistne", "ulevaVedlejsiMesicu"),
-          ("pojistne", "ulevaZdravotniMesicu"), ("broker",), ("drivejsiZtraty",), ("platbyDane",), ("rocniZuctovani",), ("tok",),
-          ("osvc", "prechod"), ("kapital", "splaceni"), ("ostatni", "derivaty"), ("ostatni", "skupinyDerivatu"),
-          ("ostatni", "akcie"), ("ostatni", "podily"), ("ostatni", "nemovitosti"), ("ostatni", "kryptoPrevody"),
-          ("ostatni", "prijateDary"), ("volbaVykladu",), ("prace", "potvrzeni"), ("prace", "vraceno"),
-          ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
-          ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
 
 
 def amount(cell):
@@ -36,43 +28,14 @@ def amount(cell):
     return Fraction(cell.replace(" ", "").replace(",", ".") if isinstance(cell, str) else cell)
 
 
-def merge(base, patch):
-    """Zmeny proti predchozimu roku: objekty se spojuji, null pole odebere."""
-    result = copy.deepcopy(base)
-    for key, value in patch.items():
-        if value is None:
-            result.pop(key, None)
-        elif isinstance(value, dict) and isinstance(result.get(key), dict):
-            result[key] = merge(result[key], value)
-        else:
-            result[key] = copy.deepcopy(value)
-    return InputFields(result, patch.paths) if isinstance(patch, InputFields) else result
-
-
-def carry_interest(fields, source_year, prefix=""):
-    """Urokum z roku 2020 zachovame i po zmene nazvu pole puvodni limit a odkaz na podklad."""
-    if source_year == 2020 and isinstance(fields, dict):
-        for old, new in (("uroky", "urokyStare"), ("urokyMesicu", "urokyStareMesicu")):
-            if prefix + old in fields:
-                value = fields.pop(prefix + old)
-                if value or prefix + new not in fields:
-                    fields[prefix + new] = value
-
-
-def inherited(variant, source_year):
-    # Cesty k vypisu predchoziho roku nepatri k letosnimu zadani.
-    result = copy.deepcopy(dict(variant))
-    carry_interest(result.get("odpocty"), source_year)
-    for path in YEARLY:
-        parent = result
-        for key in path[:-1]:
-            parent = parent.get(key, {})
-        # Chybny typ skupiny ponechame rocni kontrole s cestou k poli.
-        if isinstance(parent, dict):
-            parent.pop(path[-1], None)
-    for claim in savings_claims(result.get("prace")):
-        claim.pop("zaProsinec", None)
-    return result
+def expand(rows):
+    """Rok se zmenami prevezme vstup predchoziho roku. Dedeni pocita Lean, puvodni nazvy poli pripojime k vysledku."""
+    written = [row["varianta"] if "varianta" in row else row["zmeny"] for row in rows]
+    if not any("zmeny" in row for row in rows):
+        return written
+    query = {"roky": [{k: row[k] for k in ("rok", "varianta", "zmeny") if k in row} for row in rows]}
+    values = run_model(query, "rozbal", parse_float=Decimal)
+    return [InputFields(own, fields.paths) if isinstance(fields, InputFields) else own for own, fields in zip(values, written)]
 
 
 def savings_claims(parent):
@@ -95,7 +58,7 @@ def read_years(data, notes=None, *, comparing=False):
     years = data.get("roky") if isinstance(data, dict) else None
     if not isinstance(years, list) or len(years) < 2 or set(data) - {"roky", "korekce"}:
         raise ValueError("vstup musí být objekt s polem roky o aspoň dvou letech")
-    result = []
+    rows = []
     for i, entry in enumerate(years):
         if not isinstance(entry, dict) or set(entry) - YEAR_KEYS:
             raise ValueError(f"roky[{i}] smí obsahovat jen: {', '.join(sorted(YEAR_KEYS))}")
@@ -116,15 +79,16 @@ def read_years(data, notes=None, *, comparing=False):
         month = entry.get("mesicPrehledu")
         if month is not None and (type(month) is not int or month not in range(1, 13)):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
-        entry = year_names(entry, i)
-        own = entry["varianta"] if "varianta" in entry else merge(
-            inherited(result[-1]["vlastni"], result[-1]["rok"]), entry["zmeny"])
+        rows.append(year_names(entry, i))
+    result = []
+    for i, (entry, own) in enumerate(zip(rows, expand(rows))):
         selected = own.get("volbaVykladu")
         if (("volbaVykladu" in own and (not isinstance(selected, dict) or set(selected) != {"kontrakty"}))
                 or (isinstance(own.get("ostatni"), dict) and "skupinyDerivatu" in own["ostatni"])):
             raise ValueError(f"roky[{i}]: skupiny derivátů a výklady vyžadují samostatný rok.")
         result.append({**annual_options(data), "rok": entry["rok"], "vlastni": copy.deepcopy(own),
-                       "mesicPrehledu": month, "lhutaPriznani": term, "odhad": entry.get("odhad")})
+                       "mesicPrehledu": entry.get("mesicPrehledu"), "lhutaPriznani": entry.get("lhutaPriznani", 3),
+                       "odhad": entry.get("odhad")})
     from contracts import reconcile
     return reconcile(result, notes, comparing=comparing)
 

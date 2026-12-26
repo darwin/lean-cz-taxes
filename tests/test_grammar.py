@@ -22,7 +22,7 @@ from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION a
 from scenario_values import FLAGS, KEY, PERCENT_FIELDS
 from scenario_csv import COLUMNS, CSV, PARENTS, YEAR_TABLES
 from scenarios import DECLARE, IMPORT, SUBJECT_KINDS, SURVEY, SURVEY_OPTIONS, VARIANT, YEAR, compile_document
-from years import YEAR_KEYS, YEARLY
+from years import YEAR_KEYS
 
 
 def quoted(text):
@@ -297,7 +297,8 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.keys("formy"), legal_form.KEYS - {"prijmy", "vydaje", "korekce", "rok"})
         self.assertEqual(self.keys("rokRady"), YEAR_KEYS - {"rok", "varianta", "zmeny"})
         self.assertEqual(self.keys("pruzkum"), SURVEY_OPTIONS)
-        self.assertEqual(self.catalog["neprenasiSe"], [".".join(key) for key in YEARLY])
+        for path in self.catalog["neprenasiSe"]:
+            self.assertTrue(lookup(self.catalog, "varianta", path)["definice"], path)
         self.assertEqual(set(self.catalog["znakProcenta"]), PERCENT_FIELDS)
         self.assertEqual(self.catalog["csv"].keys(), COLUMNS.keys())
         for table, columns in COLUMNS.items():
