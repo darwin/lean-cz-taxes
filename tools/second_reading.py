@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slepe druhe cteni zakona modely, ktere pravidla nepsaly.
+"""Slepe druhe cteni zakona. Ke kazde otazce patri aspon jedno od modelu, ktery pravidla nepsal.
 
 Druhy ctenar dostane jen text ustanoveni z prilozenych zneni a popsane pripady, ne nas vypocet ani jeho vysledky.
 Otazky, cteni a nase posouzeni lezi oddelene. Kazdy beh ma vlastni soubor, cteni do nej prida radek a nic neprepise.
@@ -40,6 +40,8 @@ OPTIONAL = {"nastroj", "trvani", "spotreba"}
 ASSESSMENT = {"rozdily": {"pripad", "odpoved", "posouzeni"}, "ustanoveni": {"ustanoveni", "posouzeni"},
               "podminky": {"vec", "posouzeni", "cteni"}}
 CERTAINTY = ("jiste", "sporne")
+# Evidence je verejna a Claude Code pripoji ctenari e-mail prihlaseneho uctu i pracovni slozku.
+PRIVATE = re.compile(r"[\w.+-]+@[\w-]+\.\w|/(?:Users|home)/\w")
 
 INSTRUCTIONS = """Jsi zkušený daňový právník. Níže je text vybraných ustanovení českých předpisů a pod ním případy.
 Rozhodni každý případ jen podle tohoto textu. Nespouštěj příkazy, nečti soubory a nehledej na internetu.
@@ -243,6 +245,8 @@ def check_answer(answer, question):
     given |= {item["ustanoveni"] for item in answer["opomenuto"] if "ustanoveni" in item}
     if given - known or any(case["jistota"] not in CERTAINTY for case in answer["pripady"]):
         raise ValueError("odpověď uvádí ustanovení mimo zadání nebo neznámou jistotu")
+    if PRIVATE.search(json.dumps(answer, ensure_ascii=False)):
+        raise ValueError("odpověď obsahuje e-mail nebo cestu do domovské složky")
 
 
 def read(name, question, model, effort, version):
@@ -455,7 +459,8 @@ def main():
     action.add_argument("--pokryti", action="store_true", help="vypíše pravidla s podmínkou, na která se žádná otázka neptá")
     action.add_argument("--prehled", action="store_true", help="srovná běhy mezi sebou a s modelem")
     parser.add_argument("--znovu", action="store_true", help="s --cti začne nový běh a přečte všechno znovu")
-    parser.add_argument("--model", default=MODEL, help=f"gemini-… přes Antigravity CLI, gpt-… přes Codex CLI, jinak {MODEL}")
+    parser.add_argument("--model", default=MODEL,
+                        help=f"gemini-… přes Antigravity CLI, gpt-… přes Codex CLI, claude-… přes Claude Code, jinak {MODEL}")
     parser.add_argument("--effort", default=EFFORT, help=f"důkladnost druhého modelu, jinak {EFFORT}")
     parser.add_argument("--soubezne", type=int, default=4, help="počet souběžných čtení")
     args = parser.parse_args()

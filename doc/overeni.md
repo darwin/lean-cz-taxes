@@ -652,8 +652,9 @@ běh téhož modelu a důkladnosti a přečte, co v něm ještě chybí. Nový b
   napoví téma s nejbližším ustanovením, sám ale podmínku nepřiřadí.
 
 Totéž bez spouštění modelů ověřuje `just check`. Ke každé otázce navíc chce platné čtení od modelu, který pravidla
-nepsal. Psaly je modely Claude i GPT, nezávislý na obou je Gemini. Čtení od GPT se ukládají také, samy ale nestačí,
-a modely Claude nástroj odmítne. Po změně zákona nebo případu dřívější čtení přestanou platit, v evidenci ale zůstanou.
+nepsal. Psaly je modely Claude i GPT, nezávislý na obou je Gemini. Čtení od Claude a GPT se ukládají také, samy ale
+nestačí a jejich shoda s modelem váží méně. Po změně zákona nebo případu dřívější čtení přestanou platit, v evidenci
+ale zůstanou.
 
 **Nové pravidlo s podmínkou** potřebuje otázku, nebo důvod ve `vynechana.json`. Chybějící ohlásí `just check`, samotné
 je vypíše `python3 -BEs tools/second_reading.py --pokryti`. Tabulky částek podle roku mezi ně nepatří, hlídají je
@@ -670,7 +671,8 @@ Běhy mezi sebou srovná `python3 -BEs tools/second_reading.py --prehled`. U ka�
 a počet sporných odpovědí, pod tabulkou vypíše případy, ve kterých se čtení rozcházejí.
 
 Modely `gemini-…` běží přes přihlášené [Antigravity CLI](https://antigravity.google/docs/cli/reference), které je
-vypíše příkazem `agy models`, modely `gpt-…` přes Codex CLI. Důkladnost určuje `--effort`.
+vypíše příkazem `agy models`, modely `gpt-…` přes Codex CLI a modely `claude-…` přes Claude Code. Důkladnost určuje
+`--effort`. Evidence je veřejná, odpověď s e-mailem nebo cestou do domovské složky proto nástroj odmítne.
 
 Shoda není důkaz. Čtenáři se mohou zmýlit stejně, odpovědi proto nepatří mezi vnější případy. Důvody postupu uvádí
 [rozhodnutí 0063](rozhodnuti/0063-2026-12-25-druhe-cteni.md).

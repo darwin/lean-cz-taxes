@@ -5,6 +5,7 @@ import contextlib
 import copy
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -50,6 +51,23 @@ def antigravity(answer, items=("user_input", "agent_response", "finish"), code=0
         events = [{"event": "init", "init": {"model": started}}, *({"event": "step_update", "step_update": step} for step in steps),
                   {"event": "result", "result": {"usage": USAGE} | ({} if answer is None else {"structured_output": answer})}]
         return subprocess.CompletedProcess(command, code, "\n".join(map(json.dumps, events)), "potíž")
+    return run
+
+
+def claude(answer, items=("StructuredOutput",), code=0, model=None, result="{}"):
+    """Nahrada za Claude Code. Pouzity nastroj je blok ve zprave modelu, odpoved prijde v posledni udalosti."""
+    def run(command, **options):
+        if command[1:] == ["--version"]:
+            return subprocess.CompletedProcess(command, 0, "2.3.4 (Claude Code)\n", "")
+        run.command, run.prompt, run.environment = command, options["input"], options["env"]
+        run.files = list(Path(options["cwd"]).iterdir())
+        run.schema = json.loads(command[command.index("--json-schema") + 1])
+        blocks = [{"type": "thinking"}, *({"type": "tool_use", "name": item} for item in items)]
+        replied = model or command[command.index("--model") + 1]
+        events = [{"type": "system"}, *({"type": "assistant", "message": {"model": replied, "content": [block]}} for block in blocks),
+                  {"type": "result", "result": result, "usage": USAGE | {"service_tier": "standard"}}
+                  | ({} if answer is None else {"structured_output": answer})]
+        return subprocess.CompletedProcess(command, code, "\n".join(map(json.dumps, events)), "")
     return run
 
 
@@ -204,29 +222,49 @@ class SecondReadingTests(unittest.TestCase):
             self.assertIn('tools: ["finish"]', run.agent)
             self.assertIn("excludeDefaultComponents: true", run.agent)
             self.assertEqual(run.command[run.command.index("--agent") + 1], "ctenar")
-            google, openai = tool.load_readings(folder)
-            self.assertEqual([google["beh"], openai["beh"]], ["2026-12-26-08-30-gemini-4-low", "2026-12-26-08-30-gpt-6-low"])
-            self.assertEqual([google["nastroj"], openai["nastroj"]], ["agy 4.5.6", "codex 1.2.3"])
-            for reading in (google, openai):
+            run = claude(self.answer)
+            with mock.patch.dict(os.environ, CLAUDE_CODE_EFFORT_LEVEL="max"):
+                self.assertEqual(read(run, "claude-5"), 0)
+            self.assertEqual(run.prompt, tool.assignment(self.question))
+            self.assertEqual(run.files, [])
+            self.assertEqual(run.schema, tool.schema(self.question))
+            self.assertEqual(run.command[run.command.index("--tools") + 1], "")
+            self.assertLess({"--safe-mode", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"}, {*run.command})
+            # Promenna z okolni session by prebila dukladnost, pod kterou se cteni ulozi.
+            self.assertEqual(run.command[run.command.index("--effort") + 1], "low")
+            self.assertNotIn("CLAUDE_CODE_EFFORT_LEVEL", run.environment)
+            self.assertIn("PATH", run.environment)
+            readings = tool.load_readings(folder)
+            self.assertEqual([reading["beh"] for reading in readings],
+                             [f"2026-12-26-08-30-{model}-low" for model in ("claude-5", "gemini-4", "gpt-6")])
+            self.assertEqual([reading["nastroj"] for reading in readings], ["claude 2.3.4", "agy 4.5.6", "codex 1.2.3"])
+            for reading in readings:
                 self.assertEqual(reading["spotreba"], USAGE)
                 # Odpoved zustava presne tak, jak prisla.
                 self.assertEqual({key: reading[key] for key in self.answer}, self.answer)
                 self.assertEqual(tool.pending({NAME: self.question}, [reading], reading["beh"]), {})
             files = sorted((folder / "cteni").iterdir())
             before = [path.read_bytes() for path in files]
-            read(antigravity(self.answer), "gemini-4")
+            read(claude(self.answer), "claude-5")
             self.assertEqual(files[0].read_bytes()[:len(before[0])], before[0])
-            self.assertEqual(len(tool.load_readings(folder)), 3)
+            self.assertEqual(len(tool.load_readings(folder)), 4)
 
             before = [path.read_bytes() for path in files]
             fewer = dict(self.answer, pripady=self.answer["pripady"][1:])
             foreign = dict(self.answer, opomenuto=[{"ustanoveni": "586/1992 par_1", "podminka": "x"}])
+            private = [dict(self.answer, opomenuto=[{"ustanoveni": REMITTANCE, "podminka": f"Podle {text}."}])
+                       for text in ("jmeno.prijmeni@example.cz", "/Users/jmeno/projekt")]
             for model, reply, message in (
                     ("gpt-6", codex(fewer), "nesedí na počet"), ("gemini-4", antigravity(foreign), "mimo zadání"),
                     ("gpt-6", codex(self.answer, items=("command_execution", "agent_message")), "nástroje (command_execution)"),
                     ("gemini-4", antigravity(self.answer, items=("search_web", "finish")), "nástroje (search_web)"),
                     ("gemini-4", antigravity(self.answer, model="gemini-3"), "odpověděl gemini-3"),
                     ("gpt-6", codex(None), "neodpověděl"), ("gemini-4", antigravity(None), "neodpověděl"),
+                    ("claude-5", claude(self.answer, items=("Read", "StructuredOutput")), "nástroje (Read)"),
+                    ("claude-5", claude(self.answer, model="claude-4"), "odpověděl claude-4"),
+                    ("claude-5", claude(None, code=1, result="Došel limit předplatného."), "neodpověděl. Došel limit předplatného."),
+                    ("claude-5", claude(self.answer, code=1), "neodpověděl"),
+                    *(("claude-5", claude(answer), "e-mail nebo cestu") for answer in private),
                     ("gpt-6", codex(self.answer, code=1), "neodpověděl"),
                     ("gemini-4", antigravity(self.answer, code=1), "neodpověděl")):
                 with self.subTest(model=model, message=message):
@@ -234,7 +272,7 @@ class SecondReadingTests(unittest.TestCase):
                     self.assertIn(message, output.getvalue().splitlines()[-1])
                     self.assertEqual([path.read_bytes() for path in files], before)
             with self.assertRaisesRegex(ValueError, "druhým čtenářem být nemůže"):
-                read(codex(self.answer), "claude-opus-5-5")
+                read(codex(self.answer), "llama-5")
             # Po nekolika neuspesich uz dalsi otazky nezkousi a prazdny soubor po sobe nenecha.
             with mock.patch.object(tool, "read", side_effect=ValueError("došla kvóta")) as reading:
                 self.assertEqual(read(codex(None), "gpt-7", [f"otazka{i}" for i in range(20)]), 20)
