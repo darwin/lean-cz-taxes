@@ -13,7 +13,11 @@ deklarace          = subjekt, klic, popisek, konecRadku ;
 subjekt            = "osoba" | "firma" | "domacnost" | "hypoteka" | "sverenskyFond" | "zahranicniSubjekt" ;
 (* Za + stoji drivejsi odvozene varianty, ke kterym uz zaklad obsahuje vse, co samy dedi. *)
 varianta           = "varianta", nazev, [ "z", nazev, { "+", nazev } ], konecRadku, { prikaz } ;
-pruzkum            = "prozkoumej", nazev, "z", nazev, konecRadku, clen, { clen } ;
+pruzkum            = "prozkoumej", nazev, "z", nazev, konecRadku, clenPruzkumu, { clenPruzkumu } ;
+(* Okolnost za kdyby muze nastat, z moznosti za volba vybirate. Carka oddeluje samostatne otazky, jejich odpovedi se
+   kombinuji. Moznosti spojene slovem nebo se vylucuji. Samostatne nebo v nazvu varianty chrante uvozovkami. *)
+clenPruzkumu       = clen | ( "kdyby" | "volba" ), otazka, { ",", otazka }, konecRadku ;
+otazka             = nazev, { "nebo", nazev } ;
 rokRady            = "rok", rok, ( "z", rok, konecRadku, { udajRoku }
                      | konecRadku, ( { udajRoku } | { lhutaNeboMesic }, prevzeti, { lhutaNeboMesic } ) ) ;
 udajRoku           = prirazeni | seznamZaznamu | vlozeni | odebrani | skupinaRoku | tabulkaVypisu ;

@@ -529,8 +529,10 @@ def explanation(diff):
 
 
 def execute_snapshot(args, data, files, document, term, notify):
+    # V propojenem planu patri cil pruzkumu jedinemu subjektu, vyber tu proto nechame na vypoctu.
+    purpose = document.purpose(args.ucel) if document and (args.vyklady or not document.linked) else args.ucel
     try:
-        result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify, args.subjekt,
+        result = create(data, files, purpose, args.strict, document.notes() if document else None, notify, args.subjekt,
                         views=args.vyklady, both=args.obe_korekce, skipped=document.skipped if document else ())
     except ValueError as error:
         if document and model_path_error(error):

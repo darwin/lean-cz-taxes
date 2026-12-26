@@ -136,8 +136,12 @@ def pending(term, entries):
     return "\n\n".join(blocks)
 
 
-def notices(term, control):
-    """Spojime opakovana upozorneni, vzdy se zachovanim dotcenych osob nebo let."""
+def owners(entries):
+    return ", ".join(name + (" / " + subject if subject else "") for name, subject in entries)
+
+
+def notices(term, control, describe=owners):
+    """Spojime opakovana upozorneni, vzdy se zachovanim dotcenych osob nebo let. Pruzkum popise skupinu kombinaci najednou."""
     lines = []
     for entry in control.get("vynechane", []):
         reason = review.skipped_reason(entry, lambda e: f"{review.notice_field(control, e['pole'])} ({location(e)})")
@@ -146,12 +150,10 @@ def notices(term, control):
     series = len({v["rok"] for v in control["polozky"]}) > 1
     for note in control["upozorneni"]:
         key = (note["id"], review.notice_field(control, note["pole"]), note["zprava"], note["druh"])
-        owner = str(note["rok"]) if series else note["nazev"]
-        if subject := control["polozky"][note["index"]].get("subjekt"):
-            owner += " / " + subject
-        grouped.setdefault(key, []).append(owner)
-    for (code, field, message, kind), owners in grouped.items():
-        who = ", ".join(owners)
+        subject = control["polozky"][note["index"]].get("subjekt")
+        grouped.setdefault(key, []).append((str(note["rok"]) if series else note["nazev"], subject))
+    for (code, field, message, kind), entries in grouped.items():
+        who = describe(entries)
         if code == "vstup.odhad":
             lines.append(term.pair("Odhad", f"{field} · {who}", "warn"))
         else:
@@ -168,7 +170,8 @@ def check(term, info, control):
         status = term.pair("✓ V pořádku.", summary, "ok")
     else:
         status = term.pair("Omezené srovnání", summary, "warn")
-    return "\n\n".join(filter(None, (status, notices(term, control))))
+    surveys = term.pair("Průzkumy (--pruzkum)", ", ".join(info["pruzkumy"])) if "pruzkumy" in info else ""
+    return "\n\n".join(filter(None, (status, notices(term, control), surveys)))
 
 
 def show(term, data, groups, document):
@@ -260,16 +263,20 @@ def amount_details(term, amounts, complete=True):
     return term.table(["Položka", "Kč"], rows, right=(1,))
 
 
-def run(term, result, control, detail):
+def estimate(term, result):
+    if not (values := result.get("odhad")):
+        return ""
+    return term.pair("Parametry odhadu", f"průměrná mzda {display(values['prumernaMzda'])} Kč, "
+                     f"minimální mzda {display(values['minimalniMzda'])} Kč, "
+                     f"rozhodný příjem dohody {display(values['rozhodnyPrijemDohody'])} Kč", "warn")
+
+
+def run(term, result, control, detail, surveys=()):
     records = result["varianty"]
     mode = correction_status(result)
     blocks = [term.line(f"Rok {result['rok']}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
-              summary_table(term, records, control), notices(term, control)]
-    if result.get("odhad"):
-        estimate = result["odhad"]
-        blocks.append(term.pair("Parametry odhadu", f"průměrná mzda {display(estimate['prumernaMzda'])} Kč, "
-                                f"minimální mzda {display(estimate['minimalniMzda'])} Kč, "
-                                f"rozhodný příjem dohody {display(estimate['rozhodnyPrijemDohody'])} Kč", "warn"))
+              term.pair("Průzkumy (--pruzkum)", ", ".join(surveys)) if surveys else "",
+              summary_table(term, records, control), notices(term, control), estimate(term, result)]
     for v, item in zip(records, control["polozky"]):
         for note in conditions(v):
             blocks.append(term.pair(v["nazev"], note, "warn"))
@@ -278,6 +285,13 @@ def run(term, result, control, detail):
         for note in form_notes(v, correction_value):
             blocks.append(term.pair(v["nazev"], note, "warn"))
     blocks.append(term.line(mode + ("" if detail else "  ·  Rozpis přes --detail"), "dim"))
+    blocks.extend(breakdown(term, result, control, detail))
+    return "\n\n".join(filter(None, blocks))
+
+
+def breakdown(term, result, control, detail):
+    """Rozpis kazde varianty. Bez --detail jen vyporadani dane, kdyz se na nej uzivatel pta."""
+    records, blocks = result["varianty"], []
     coverage = review.annual(result, "odvody")["polozky"] if detail else control["polozky"]
     for v, item, scope in zip(records, control["polozky"], coverage):
         source = result["vstup"]["varianty"][item["oddil"]]
@@ -297,7 +311,7 @@ def run(term, result, control, detail):
             for group, rows in calculation(v, scope["uplne"]):
                 lines.append(term.table([group, "Hodnota"], rows, right=(1,)))
             blocks.append("\n".join(lines))
-    return "\n\n".join(filter(None, blocks))
+    return blocks
 
 
 def diff(term, computed, comparisons, control, detail):

@@ -37,8 +37,8 @@ Při `uplne = false` jde nanejvýš o dílčí výsledek. Pořadí vyvozujte jen
 - U jednotlivce rozlišujte `castky`, `zakladDane` a `doplatky`. Při neúplných odvodech
   jsou součet odvodů i čistý tok v `castky` prázdné. Podle situace se přidají podmínky, ID korekcí,
   jejich ověření a revize výkladů. V propojeném plánu jsou tyto údaje u členů v `osoby`.
-- V průzkumu čtěte `volby`, `skupiny` včetně všech shodných výsledků a případné `chybyVoleb`.
-  U cíle nejnižší výplaty ověřte také `rozhodnuti`.
+- V průzkumu celých variant čtěte [`matice`](#průzkum-celých-variant). U nabídky hodnot polí v propojeném plánu
+  `volby`, `skupiny` včetně všech shodných výsledků a případné `chybyVoleb`, u cíle nejnižší výplaty také `rozhodnuti`.
 
 Souhrn vynechává výpočetní řádky, původ polí, texty pravidel a důkazy. Pro jejich kontrolu použijte
 plný doklad bez `--souhrn`. Oba výstupy mohou obsahovat soukromé údaje. Volba subjektu pouze vybírá,
@@ -319,6 +319,20 @@ i rozdíly, při `rozdil` je průnik prázdný, při `nesplnitelne` aspoň v jed
 Každý plán v `doklady` obsahuje vlastní `rozhodnuti` s výchozím tokem, hranicí, seznamem firem, výsledky
 a důvody vyřazení v `kandidati` i se všemi `vitezove`. U příkazu `spocitej` s tímto průzkumem najdete
 `rozhodnuti` přímo v kořeni výsledku.
+
+### Průzkum celých variant
+
+[Průzkum s řádky `kdyby` a `volba`](scenare.md#průzkum-celých-variant) přidá do `spocitej --json` a `over --json`
+objekt `matice`. Úplné výsledky kombinací najdete pod stejnými názvy mezi ostatními variantami.
+
+| Pole | Co v něm najdete |
+| --- | --- |
+| `ucel`, `subjekt` | Porovnávanou veličinu a u propojeného plánu i to, komu patří. |
+| `kombinace` | Všechny kombinace v pořadí tabulky. `kdyby` a `volba` vyjmenují zapnuté varianty, prázdný seznam znamená beze změny. `hodnota` je porovnávaná částka, `nejlepsi` označí nejlepší volby v téže situaci. |
+| `kombinace[].chyba` | Důvod, proč kombinaci nejde spočítat. `hodnota` u ní chybí. |
+| `kombinace[].hlavicka` | Zápis, kterým z kombinace uděláte variantu scénáře. Chybí, pokud taková varianta už existuje. |
+| `nejvyssiZtrata` | Pro každou volbu největší rozdíl proti nejlepší volbě v téže situaci. `null` znamená, že ji nejde porovnat ve všech situacích. |
+| `rozhoduje`, `rozhodnuti` | Okolnosti, na kterých nejlepší volba závisí, a volby pro každou jejich podobu. Prázdné `rozhoduje` znamená, že jedna volba vychází nejlépe vždy. Bez úplných výsledků obě pole chybějí. |
 
 ### Jak dohledat korekci
 

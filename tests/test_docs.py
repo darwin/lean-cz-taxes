@@ -93,6 +93,7 @@ def example_command(line):
             "./berne zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
             "./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni",
             './berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
+            './berne spocitej examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká"',
             './berne porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
             './berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni',
             "./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --striktni",
@@ -368,6 +369,17 @@ class DocumentationTests(TerminalCase):
         result, _ = self.tty("porovnej", path, "--no-color")
         self.assertEqual(result.split("\n\n")[1] + "\n", expected)
         self.assertIn("+130 294", expected)
+
+    def test_survey_sample(self):
+        """Zapis pruzkumu i jeho tabulka v navodu pochazeji z publikovaneho scenare."""
+        guide = (ROOT / "doc/scenare.md").read_text(encoding="utf-8").split("### Průzkum celých variant\n")[1].split("\n## ")[0]
+        example = ROOT / "examples/scenare/pruzkum.md"
+        snippet, = [body for _, lang, body in blocks(guide) if lang == "berne"]
+        self.assertIn(snippet, example.read_text(encoding="utf-8"))
+        sample = guide.split("<!-- vysledek: pruzkum -->\n```text\n")[1].split("```")[0]
+        output, _ = self.tty("spocitej", example, "--pruzkum", "Co mě letos čeká", "--no-color", columns=100)
+        self.assertTrue(output.startswith(sample), sample)
+        self.assertIn("10 208 Kč.", sample)
 
     def test_gift_settlement(self):
         page = (ROOT / "doc/tahak.md").read_text(encoding="utf-8")

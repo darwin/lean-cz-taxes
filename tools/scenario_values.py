@@ -191,6 +191,12 @@ def literal(token, site, key):
 class Change(dict):
     """Zmena zdedene hodnoty. Az do vypoctu v Leanu stoji v zaplate misto vysledne hodnoty."""
 
+    @property
+    def fixed(self):
+        """Posun o pevnou castku nebo pocet dnu. Jen takove Lean ruznym variantam secte, viz fixedStep v CzTax.Changes."""
+        step, = self.values()
+        return not isinstance(step, (dict, list)) or "dnu" in step
+
 
 def change(operator, token, site, key):
     """O kolik se hodnota zmeni. Podil i doba se vztahuji k hodnote v zakladu, kterou zna az Lean."""

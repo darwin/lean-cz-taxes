@@ -268,9 +268,11 @@ def reason (removed shifts : Bool) : String :=
   else if shifts then "sečíst lze jen posuny o pevnou částku"
   else "každá určuje jinou hodnotu"
 
-/-- Stret na miste, ktere meni vic skladanych variant. Prekladac podle nej ukaze na jejich zapisy. -/
-def clash (places : List Json) (why : String) : Json :=
-  Json.mkObj [("$stret", Json.mkObj [("mista", toJson places), ("duvod", toJson why)])]
+/-- Stret na miste, ktere meni vic skladanych variant. Prekladac podle nej ukaze na jejich zapisy. U `limits` si zapisy
+neodporuji, jen jejich soucet nesplni meze pole. -/
+def clash (places : List Json) (why : String) (limits := false) : Json :=
+  Json.mkObj [("$stret", Json.mkObj ([("mista", toJson places), ("duvod", toJson why)] ++
+    if limits then [("meze", toJson true)] else []))]
 
 /-- Trvajici stret, ke kteremu pribyl dalsi zapis. -/
 def widened (value place : Json) : Json := Id.run do
@@ -278,8 +280,8 @@ def widened (value place : Json) : Json := Id.run do
   let places := ((found.getObjVal? "mista" >>= (·.getArr?)).toOption.getD #[]).push place
   return Json.mkObj [("$stret", found.setObjVal! "mista" (.arr places))]
 
-/-- Rozpor mezi zapisy uvedenych poradi a jeho duvod. -/
-private abbrev Describe := List Nat → String → Json
+/-- Rozpor mezi zapisy uvedenych poradi, jeho duvod a zda jde jen o meze pole. -/
+private abbrev Describe := List Nat → String → Bool → Json
 
 mutual
 
@@ -293,11 +295,11 @@ private partial def rebuild (catalog : Json) (describe : Describe) (p : Place) (
   let targets := if !amounts then targets else
     targets.map fun t => if t.path.isEmpty then { t with path := [.field "castka"] } else t
   let (here, others) := targets.partition fun t => t.path.isEmpty && t.whole
-  let clashed (why : String) : Option Json × List Part :=
+  let clashed (why : String) (limits := false) : Option Json × List Part :=
     let statements := targets.flatMap fun t => match t.edit with
       | .contested removals => removals ++ [t.statement]
       | _ => [t.statement]
-    (some (describe statements why), [⟨"", some "", []⟩])
+    (some (describe statements why limits), [⟨"", some "", []⟩])
   let removals := here.filter (·.edit matches .remove)
   let shifts := here.filterMap fun t => match t.edit with
     | .set _ (some s) => some (t, s)
@@ -335,7 +337,7 @@ private partial def rebuild (catalog : Json) (describe : Describe) (p : Place) (
       else if shifts.any (!fixedStep ·.2.step) then clashed (reason false true)
       else match sum with
         | .ok (value, steps) => (some value, [⟨"", some "", steps⟩])
-        | .error e => clashed e
+        | .error e => clashed e true
     | _, _ => clashed (reason false false)
 
 private partial def rebuildObject (catalog : Json) (describe : Describe) (p : Place) (targets : List Target) :
@@ -373,7 +375,7 @@ private partial def rebuildList (catalog : Json) (describe : Describe) (p : Plac
   if !doubled.isEmpty then
     let statements := appended.filterMap fun (value, statement, _) =>
       if doubled.any (same value ·.1) then some statement else none
-    (some (describe statements "obě přidávají stejný řádek"), [⟨"", some "", []⟩])
+    (some (describe statements "obě přidávají stejný řádek" false), [⟨"", some "", []⟩])
   else if values.any isObject then
     -- Vedle poli ma vlastni misto i radek sam. Ukazuje na nej chyba, ktera se netyka jedineho pole.
     let inherited : List (List Part) := kept.map fun (value, origin, parts) =>
@@ -436,9 +438,9 @@ def Place.list (catalog : Json) (yearly : List String) (p : Place) (layers : Lis
         targets := targets ++ [target]
       known := known ++ [(owner, text)]
   let entries := known
-  let describe (statements : List Nat) (why : String) : Json := clash (statements.eraseDups.filterMap fun i =>
-    entries[i]?.map fun (owner, text) =>
-      Json.mkObj [("varianta", toJson owner), ("pole", toJson p.name), ("zapis", toJson text)]) why
+  let describe (statements : List Nat) (why : String) (limits : Bool) : Json :=
+    clash (limits := limits) (why := why) (statements.eraseDups.filterMap fun i => entries[i]?.map fun (owner, text) =>
+      Json.mkObj [("varianta", toJson owner), ("pole", toJson p.name), ("zapis", toJson text)])
   let (after, parts) := rebuild catalog describe p targets
   return { path := p.name, before := p.base.getD .null, after := after.getD .null
            parts := some (toJson (parts.map Part.json)) }

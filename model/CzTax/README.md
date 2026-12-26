@@ -106,7 +106,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe berne-model radky`. |
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
-| [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. |
+| [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. Příkaz `berne-model pripustnost` vrátí chybu každé varianty zvlášť, aby jediná nepřípustná kombinace [průzkumu](../../doc/scenare.md#průzkum-celých-variant) nezastavila ostatní. |
 | [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [rozhodnutí 0027](../../doc/rozhodnuti/0027-2026-12-20-vety-v-dokladu.md). |
 | [`Certificate.lean`](Certificate.lean) | Zdrojový soubor pro [důkaz výpočtu](../../doc/vystup.md#důkaz-výpočtu). Ke vstupu varianty zapíše volání pravidel a výsledek z tabulky. |
 | [`Epo.lean`](Epo.lean) | `berne-model --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |

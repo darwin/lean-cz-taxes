@@ -23,13 +23,15 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
   | _ => throw s!"{path}.zaklad: název {name} má více dřívějších variant"
 
 /-- Rozbalena varianta nebo rok a zmeny zdedenych hodnot, ktere k nim vedly. `patches` jsou vlastni radky vsech variant,
-ze kterych je varianta odvozena, `clashes` strety skladanych variant, ktere nerozhodla. -/
+ze kterych je varianta odvozena, `clashes` strety skladanych variant, ktere nerozhodla. `error` ma jen kombinace
+pruzkumu, jejiz zmenu nejde provest. -/
 structure Layer where
   name : String
   value : Json
   changes : Array Change := #[]
   patches : List Changes.Patch := []
   clashes : List Json := []
+  error : Option String := none
 
 /-- Objekt bez pole na dane ceste. Kdyz v nem pole neni, zustane beze zmeny. -/
 private def withoutField (value : Json) : List String → Json
@@ -62,12 +64,18 @@ private def variantLayers (value : Json) (allowUnnamed : Bool) : Except String (
       match (earlier part).map (·.patches) with
       | some (first :: rest) => pure (first :: rest)
       | _ => throw s!"{path}.slozky: {part} není dřívější odvozená varianta"
-    let (start, patches, joined) ← Changes.combine catalog spec base.value base.patches parts
-    let (patch, changes) ← Changes.fixed catalog spec path start (withoutField v ["slozky"])
-    let (value, _) ← expandBase path patch [(base.name, start, i, 1)]
-    let own := ["nazev", "zaklad", "slozky"].foldl (withoutField · [·]) v
-    layers := layers ++ [{ name, value, changes := joined ++ changes, patches := patches ++ [⟨name, some start, own⟩]
-                           clashes := if parts.isEmpty then [] else Changes.clashes "" value }]
+    let entered := ["slozky", "kombinace"].foldl (withoutField · [·]) v
+    let layer : Except String Layer := do
+      let (start, patches, joined) ← Changes.combine catalog spec base.value base.patches parts
+      let (patch, changes) ← Changes.fixed catalog spec path start entered
+      let (value, _) ← expandBase path patch [(base.name, start, i, 1)]
+      let own := ["nazev", "zaklad"].foldl (withoutField · [·]) entered
+      return { name, value, changes := joined ++ changes, patches := patches ++ [⟨name, some start, own⟩]
+               clashes := if parts.isEmpty then [] else Changes.clashes "" value }
+    -- Jedina kombinace pruzkumu mimo meze pole nesmi zastavit ostatni.
+    let trial := (v.getObjVal? "kombinace").isOk
+    layers := layers ++ [← layer.tryCatch fun e =>
+      if trial then pure { name, value := .null, error := some e } else throw e]
   return layers
 
 def expandedValues (value : Json) (allowUnnamed := false) : Except String (List Json) :=
@@ -132,11 +140,14 @@ private def surveyChanges (value : Json) (variants : List Layer) : Except String
     return found.filterMap id
 
 /-- Zmeny zdedenych hodnot po variantach nebo letech a po pruzkumech, ve stejnem poradi jako na vstupu. Vedle nich strety,
-ktere skladane varianty nechaly bez rozhodnuti. -/
+ktere skladane varianty nechaly bez rozhodnuti, a kombinace pruzkumu, ktere slozit nejde. -/
 def changedFields (value : Json) : Except String String := do
   let found ← layers value
   let clashes := found.zipIdx.flatMap fun (layer, i) => layer.clashes.map (·.setObjVal! "oddil" (toJson i))
+  let failed := found.zipIdx.filterMap fun (layer, i) => layer.error.map fun e =>
+    Json.mkObj [("oddil", toJson i), ("zprava", toJson e)]
   return (Json.mkObj [("oddily", toJson (found.map (·.changes.map Change.json))),
-    ("pruzkumy", toJson ((← surveyChanges value found).map (·.map Change.json))), ("strety", toJson clashes)]).compress
+    ("pruzkumy", toJson ((← surveyChanges value found).map (·.map Change.json))), ("strety", toJson clashes),
+    ("chyby", toJson failed)]).compress
 
 end CzTax

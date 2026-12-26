@@ -14,11 +14,16 @@ def model_path_error(error):
     return re.match(r"(?:chyba: )?(?:rok \d+: )?(?:\$\.(?:varianty|pruzkumy)|roky)\[", str(error))
 
 
+def plain_path(path):
+    """Cesta z chyby modelu bez obalu, ve kterem model dostava roky a varianty."""
+    return re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.?)?|roky\[\d+\]\.)", "", path)
+
+
 def pointer(issue):
     """Ukazeme jen cestu k poli, bez cisel a poznamek z radku se soukromymi udaji."""
     if issue["druh"] not in ("model", "zapis"):
         return None
-    field = issue.get("zadano") or re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.)?|roky\[\d+\]\.)", "", issue.get("pole", ""))
+    field = issue.get("zadano") or plain_path(issue.get("pole", ""))
     if not field or len(field) > 160 or not re.fullmatch(r"[a-zA-Z0-9_.\[\]]+", field):
         return None
     start = field.rfind(".") + 1

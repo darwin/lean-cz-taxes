@@ -102,8 +102,8 @@ class Terminal:
         start = self.paint(label, style) + "  "
         return start + ("\n" + " " * prefix).join(self.paint(part, value_style) for part in lines)
 
-    def table(self, headers, rows, *, right=(), focus=None, compact=(), total=False, styles=None, narrow=None):
-        """Sloupce podle obsahu, uzsi vyber nebo svisle zaznamy bez zkraceni hodnot."""
+    def table(self, headers, rows, *, right=(), focus=None, compact=(), total=False, styles=None, narrow=None, folded=False):
+        """Sloupce podle obsahu, uzsi vyber nebo svisle zaznamy bez zkraceni hodnot. Nazvy sloupcu smi mit s `folded` vic radku."""
         if not rows:
             return ""
         rows = [[safe(cell) for cell in row] for row in rows]
@@ -120,6 +120,17 @@ class Terminal:
         indices = range(len(headers))
         if length(indices) > self.columns and compact:
             indices = compact
+        titles = [[safe(header)] for header in headers]
+        if folded and length(indices) > self.columns:
+            least = [max(width(text) for text in (*title[0].split(), *(row[i] for row in rows))) for i, title in enumerate(titles)]
+            natural, limit = sizes, max(sizes)
+            while limit and length(indices) > self.columns:
+                limit -= 1
+                sizes = [min(size, max(limit, low)) for size, low in zip(natural, least)]
+            # Sloupec zuzime, dokud mu kvuli tomu nepribude radek nazvu.
+            sizes = [next(n for n in range(low, size + 1) if len(wrap(title[0], n)) <= len(wrap(title[0], size)))
+                     for title, low, size in zip(titles, least, sizes)]
+            titles = [wrap(title[0], size) for title, size in zip(titles, sizes)]
         if length(indices) > self.columns:
             if narrow is not None:
                 return narrow()
@@ -133,7 +144,10 @@ class Terminal:
 
         bar = self.paint("─" * length(indices), "dim")
         lines = []
-        for r, row in enumerate([headers, *rows], -1):
+        for i in range(depth := max(map(len, titles))):
+            heading = [([""] * (depth - len(title)) + title)[i] for title in titles]
+            lines.append("  ".join(cell(-1, i, heading[i]) for i in indices).rstrip())
+        for r, row in enumerate(rows):
             if r == 0 or (total and r == len(rows) - 1):
                 lines.append(bar)
             lines.append("  ".join(cell(r, i, row[i]) for i in indices).rstrip())

@@ -60,6 +60,7 @@ Pro výsledek po dani použij `--ucel vysledek`. U průzkumu vybírá žebříč
 z dokumentu. `--subjekt` a `--ucel` mění rozsah kontroly. Spusť například
 `./berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json`.
 V `skupiny` čti `platne`, `nepripustne` a všechny shody v `nejlepsi`. Při prázdném výběru vysvětli `duvod`.
+Průzkum [celých variant](../../../doc/scenare.md#průzkum-celých-variant) má místo `skupiny` pole `matice`.
 Konkrétní chyby hledej ve `varianty[].chyba`, nedoložené zahraniční převody v `prevody` a `kontrola.upozorneni`.
 Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
 Pro [nejnižší hrubou výplatu při zvýšení toku](spolecnik.md#když-je-otevřené-seskupení-opcí)

@@ -73,7 +73,9 @@ def linked(result, document):
             if index is not None and (info := metadata(result["doklady"][index])):
                 entry.setdefault("osoby", {})[member] = info
         data["vysledky"].append(entry)
-    if survey := active_survey(result):
+    if "matice" in result:
+        data["matice"] = result["matice"]
+    elif survey := active_survey(result):
         data.update(pruzkum={k: survey[k] for k in ("nazev", "subjekt", "cil")}, skupiny=result["skupiny"],
                     chybyVoleb=[dict(nazev=r["nazev"], chyba=r["chyba"]) for r in rows.values() if "chyba" in r])
         if "rozhodnuti" in result:

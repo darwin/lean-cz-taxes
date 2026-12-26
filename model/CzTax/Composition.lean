@@ -124,8 +124,8 @@ def combine (catalog spec base : Json) (applied : List Patch) (parts : List (Lis
     let before := (found.head?.bind (·.base)).getD .null
     let place := Place.find catalog spec value path
     if let .error why := place.checked catalog before (place.base.getD .null) then
-      let clashed := clash (found.map fun p =>
-        Json.mkObj [("varianta", toJson p.owner), ("pole", toJson path), ("zapis", "")]) why
+      let clashed := clash (limits := true) (why := why) (found.map fun p =>
+        Json.mkObj [("varianta", toJson p.owner), ("pole", toJson path), ("zapis", "")])
       value := mergePatch value (keys.foldr (fun key inner => Json.mkObj [(key, inner)]) clashed)
   return (value, applied, changes)
 

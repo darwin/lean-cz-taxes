@@ -46,8 +46,9 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 
 <!-- /scenare -->
 
-- Pro výběr roční varianty použijte jednu z voleb `--varianta NÁZEV`, `--pripravene` nebo u propojeného
-  plánu `--pruzkum NÁZEV`. Výběr pomocí `--pripravene` [ponechá odhady](scenare.md#výběr-ročních-variant).
+- Pro výběr variant použijte jednu z voleb `--varianta NÁZEV`, `--pripravene` nebo pro
+  [průzkum](scenare.md#průzkum-celých-variant) `--pruzkum NÁZEV`. Výběr pomocí `--pripravene`
+  [ponechá odhady](scenare.md#výběr-ročních-variant).
   Řada let potřebuje všechny roky kvůli přenosům.
 - V [propojeném plánu](scenare.md#propojený-plán) vybírá `--subjekt ID` osobu či firmu pro přehled
   a kontrolu. Doklad může stále obsahovat údaje ostatních. U obou propojených příkladů tabulka

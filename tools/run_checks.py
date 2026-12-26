@@ -21,7 +21,7 @@ PYTHON = (sys.executable, "-BEs")
 ISOLATED = {"test_cli": (sys.executable, "-I")}
 
 DOCUMENTATION = ("test_docs", "test_grammar", "test_links")
-SUITES = ("test_cli", "test_views", "test_e2e", "test_vat", "test_scenarios", "test_changes", "test_broker", "test_linked", "test_names", "test_terminal",
+SUITES = ("test_cli", "test_views", "test_e2e", "test_vat", "test_scenarios", "test_changes", "test_matrix", "test_broker", "test_linked", "test_names", "test_terminal",
           "test_presentation", "test_planning", "test_epo", "test_external_cases", "test_aliases", "test_proofs", "test_check_quotes",
           "test_property", "test_health_report", "test_environment", "test_accident_insurance", "test_hazardous_work", "test_remittances", "test_settlement",
           "test_premium_discounts", "test_business", "test_check_references", "test_check_provisions", "test_esel_extract", "test_run_checks",
@@ -30,7 +30,7 @@ SUITES = ("test_cli", "test_views", "test_e2e", "test_vat", "test_scenarios", "t
 # Prohlizec spousti samostatny recept, protoze potrebuje dalsi zavislosti.
 SEPARATE = {"test_report": "just check-report"}
 # Pocet casti nejdelsich sad. Ostatni bezi vcelku.
-PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2, "test_certificate": 2,
+PARTS = {"test_cli": 6, "test_views": 5, "test_e2e": 5, "test_vat": 3, "test_scenarios": 3, "test_matrix": 3, "test_docs": 2, "test_broker": 2, "test_linked": 2, "test_certificate": 2,
          "test_mutate_rules": 3}
 TOOLS = (("external_cases.py",), ("check_references.py",), ("check_provisions.py",), ("check_quotes.py",),
          ("source_manifest.py", "verify"), ("findings.py",), ("second_reading.py",), ("check_kernel.py",))

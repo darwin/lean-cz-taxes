@@ -398,13 +398,17 @@ def attach_receipts(result, evidence):
     proofs.attach(result, evidence["vety"])
 
 
-def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detailed=False):
+def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detailed=False, matrices=(), matrix=None):
     if detailed:
         bundle = run_model(data, "--linked-bundle", parse_float=Decimal)
         result = bundle["data"]
         attach_receipts(result, bundle)
     else:
         result = run_model(data, "propojene", parse_float=Decimal)
+    # Kombinace celych variant uz jsou ve vstupu rozepsane, model o jejich pruzkumu nevi.
+    result["pruzkumy"].extend(item.definition() for item in matrices)
+    if matrix:
+        result["pruzkum"] = matrix.name
     return finish(result, purpose, subjects, strict, notes, skipped)
 
 
@@ -489,13 +493,19 @@ def execute(args, document, notify, term=None):
         if args.command == "dph":
             return vat_command(document.data, args)
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,
-                           detailed=args.command == "report" or (args.command == "run" and not args.souhrn and (args.json or args.vety)))
+                           detailed=args.command == "report" or (args.command == "run" and not args.souhrn and (args.json or args.vety)),
+                           matrices=document.matrices.values(), matrix=document.matrix)
     except review.Incomplete:
         raise
     except ValueError as error:
         raise document.model_error(error) from None
     if args.command == "compile":
         return document.export(args.czech_names)
+    outcome = None
+    if document.matrix:
+        from matrix_report import Outcome
+        outcome = Outcome(document, result["kontrola"], result["vyber"][0])
+        result["matice"] = outcome.json()
     if getattr(args, "souhrn", False):
         from scenario_summary import linked
         return money_json(linked(result, document))
@@ -503,8 +513,7 @@ def execute(args, document, notify, term=None):
     result["puvod"] = {s.name: {k: v.position() for k, v in document.sites(s).items()} for s in document.sections}
     if args.command in ("show", "report", "diff") and any(s.table_names for s in document.sections):
         result["jmenaRadku"] = {s.name: s.table_names for s in document.sections if s.table_names}
-    if result["pruzkum"]:
-        survey = document.surveys[result["pruzkum"]]
+    if survey := document.surveys.get(result["pruzkum"]):
         result["puvodVoleb"] = {k: v.position() for k, v in survey.inputs.positions().items()}
     if args.command in ("show", "report") or (args.command == "run" and args.json):
         for row in chain(result["varianty"], [result.get("zakladPruzkumu")]):
@@ -517,12 +526,20 @@ def execute(args, document, notify, term=None):
     if args.json:
         if args.command == "check":
             return money_json(dict(ok=True, verzeScenare=document.version, rok=result["rok"],
-                                   varianty=[v["nazev"] for v in result["varianty"]], kontrola=result["kontrola"]))
+                                   varianty=[v["nazev"] for v in result["varianty"]], kontrola=result["kontrola"],
+                                   **({"pruzkumy": document.survey_names()} if document.survey_names() else {}),
+                                   **({"matice": result["matice"]} if outcome else {})))
         if args.command == "diff":
             return money_json([v for v in result["varianty"] if "zaklad" in v or v["nazev"] in document.detached])
         return money_json(result)
     from linked_report import compact, text
-    if term and args.command in ("diff", "run") and not args.detail and not result["pruzkum"]:
+    if outcome and args.command in ("run", "check"):
+        import matrix_report
+        output = (matrix_report.linked(term, outcome, result, args.detail) if args.command == "run" else
+                  matrix_report.check(term, outcome, result["rok"], result["kontrola"]))
+        if args.command == "run" and args.detail:
+            output += "\n\n" + (term.block if term else str)(text(result, args.command, True))
+    elif term and args.command in ("diff", "run") and not args.detail and (outcome or not result["pruzkum"]):
         output = compact(term, result, args.command)
     else:
         output = text(result, args.command, getattr(args, "detail", False))

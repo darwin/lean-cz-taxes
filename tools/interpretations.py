@@ -451,7 +451,7 @@ def render(result, style="text", detail=True):
 
 
 def execute(args, document):
-    result = calculate(document.data, args.obe_korekce, args.ucel, args.strict, document.notes(), document.skipped,
+    result = calculate(document.data, args.obe_korekce, document.purpose(args.ucel), args.strict, document.notes(), document.skipped,
                        args.subjekt)
     if args.command == "report":
         return render(result, "html" if args.html else "markdown")

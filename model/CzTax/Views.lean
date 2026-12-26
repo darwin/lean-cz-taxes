@@ -13,6 +13,16 @@ def assessAnnual (value : Json) (mode : ViewInput.Mode := .single) :
   let assessed ← vs.mapM fun v => (v.assess p).mapError fun e => s!"{v.path}.{e}"
   return (p, assessed, input)
 
+/-- Chyba vypoctu u kazde varianty, u pripustne null. Rocni vypocet skonci u prvni chyby, varianty proto zkousime po jedne. -/
+def rejections (value : Json) : Except String String := do
+  let field (key : String) := (value.getObjVal? key).toOption.getD .null
+  let found ← if field "druh" == .str "propojeny" then Linked.rejections value else do
+    let variants ← expandedValues (Json.mkObj [("varianty", field "varianty")])
+    pure <| variants.zipIdx.map fun (v, i) => match assessAnnual (value.setObjVal! "varianty" (.arr #[v])) with
+      | .ok _ => none
+      | .error e => some (e.replace "$.varianty[0]" s!"$.varianty[{i}]")
+  return (toJson found).compress
+
 /-- I mimo pokryta obdobi vyzadujeme uplne skupiny. Zadnou hypotezu pritom neaplikujeme. -/
 private def outsideNames (root : InputObj) (year : Nat) (g : Grouping) : Except String (List String) := do
   let vs ← expandedValues (Json.mkObj [("varianty", root.field "varianty" .null)]) true

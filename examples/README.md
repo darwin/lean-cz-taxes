@@ -10,6 +10,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Moje otázka | Hotový scénář | Co v něm najdu |
 | --- | --- | --- |
 | Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami, porovnání čistého toku |
+| Na čem závisí, který režim se vyplatí? | [Nová zakázka a dražší materiál](scenare/pruzkum.md) | [Všechny kombinace](../doc/scenare.md#průzkum-celých-variant) okolností a voleb s nejvyšší možnou ztrátou |
 | Co když mi od července přidají? | [Dvě mzdy](scenare/atelier.md) | Měsíční rozpis nákladů zaměstnavatele a dopad na tok rodiny |
 | Jak se liší dvě DPP u jednoho a dvou plátců? | [Mzda, dohody a živnost](scenare/prace.md) | Čistá odměna v měsíci a roční dopad srážkové daně |
 | Kolik ušetří sleva na pojistném u důchodce na částečný úvazek? | [Důchodce na částečný úvazek](scenare/slevy.md) | [Čistá mzda a náklad zaměstnavatele](../doc/vstup/prijmy.md#slevy-na-sociálním-pojistném) se slevou i bez ní, důsledek pozdního oznámení |

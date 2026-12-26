@@ -109,6 +109,8 @@ a pro den srážky `zaverkaDne`. Datum má tvar `"2026-08-11"`. U matky vyžaduj
 Volitelný seznam `pruzkumy` obsahuje objekty `nazev`, `zaklad`, `subjekt`, `cil`, případné `seskupitPodle`
 a `volby`. Každá volba má `pole` s cestou od ID a seznam `hodnoty`. Kořenové `pruzkum` vybere název
 pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `berne-model propojene`.
+[Průzkum celých variant](scenare.md#průzkum-celých-variant) vlastní zápis v JSON nemá. Hotové kombinace vypíše
+`preloz --pruzkum NÁZEV` jako běžné varianty.
 
 ## Kde hledat jednotlivá pole
 

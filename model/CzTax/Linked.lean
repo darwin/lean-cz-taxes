@@ -244,6 +244,19 @@ def compute (plan : Prepared) (forms : Bool) (view : Option Comparison := none) 
     ("varianty", .arr rows), ("doklady", .arr docs)] ++ (estimateJson params).toList.map (("odhad", ·)) ++ extra)
   return (result, decision)
 
+/-- Chyba vypoctu kazde varianty zvlast. Nepripustna kombinace pruzkumu tak nezastavi ostatni. -/
+def rejections (data : Json) : Except String (List (Option String)) := do
+  let plan ← prepareRun data
+  let mut cache : Cache := {}
+  let mut found := []
+  for v in plan.variants do
+    match evaluateInput plan.params plan.forms plan.subjects cache none v.path v.data with
+    | .ok (next, _) =>
+      cache := next
+      found := none :: found
+    | .error e => found := some e :: found
+  return found.reverse
+
 def run (data : Json) (epo : Bool := false) : Except String Json := do
   let plan ← prepareRun data
   return (← compute plan plan.forms none epo).1

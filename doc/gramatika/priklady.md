@@ -189,6 +189,47 @@ varianta Chybí výplata
     prace.vztahy = []
 ```
 
+## Průzkum celých variant
+
+Za `kdyby` stojí okolnost, která může nastat, za `volba` možnosti, ze kterých vybíráte. Vylučující se možnosti spojuje
+slovo `nebo`. [Podrobná pravidla](../scenare.md#průzkum-celých-variant)
+
+<!-- overit -->
+```berne
+verze 1
+rok 2026
+varianta Dnes
+    osvc.zivnost = 1 200 000
+    osvc.vydaje = pausal
+varianta Zakázka z Dnes
+    osvc.zivnost += 200 000
+varianta Výpadek z Dnes
+    osvc.zivnost -= 300 000
+varianta První pásmo z Dnes
+    pausalniRezim.pasmo = 1
+
+prozkoumej Výhled z Dnes
+    kdyby Zakázka, Výpadek
+    volba První pásmo
+```
+
+**Chyba v zápisu.** Obě varianty určují příjmy jinou částkou, naráz proto platit nemůžou. Spojte je `Zakázka nebo
+Výpadek`, nebo změny zapište pomocí `+=` a `-=`.
+
+<!-- chyba: zapis nelze v průzkumu spojit -->
+```berne
+verze 1
+rok 2026
+varianta Dnes
+    osvc.zivnost = 1 200 000
+varianta Zakázka z Dnes
+    osvc.zivnost = 1 400 000
+varianta Výpadek z Dnes
+    osvc.zivnost = 900 000
+prozkoumej Výhled z Dnes
+    kdyby Zakázka, Výpadek
+```
+
 ## Pojmenovaný doklad
 
 Pojmenovaný řádek DPH umožní přepsat pouze cenu. Pole `id` doplní překladač ze jména `servis`.

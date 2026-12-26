@@ -14,6 +14,15 @@
   Zvýšení téže částky se sečtou. Kde si varianty odporují, program ukáže obě místa a výsledek určíte sami.
   [Skládání variant](doc/scenare.md#skládání-variant)
 
+### Průzkum celých variant
+
+- `prozkoumej` umí kombinovat celé varianty a funguje i v běžném ročním scénáři. Za `kdyby` napíšete, co může nastat,
+  za `volba`, z čeho vybíráte. [Jak průzkum zapsat](doc/scenare.md#průzkum-celých-variant)
+- `spocitej --pruzkum` vypíše tabulku všech kombinací. Pod ní najdete, na které okolnosti volba závisí a o kolik nejvýš
+  přijdete, když se rozhodnete předem. [Příklad](examples/scenare/pruzkum.md)
+- Kombinaci, kterou nejde spočítat, tabulka označí i s důvodem a ostatní spočítá. Vybranou kombinaci vložíte do scénáře
+  hotovou hlavičkou.
+
 ### Porovnání variant
 
 - `porovnej` vypíše ze změněného seznamu jen změněná pole a řádky, které přibyly nebo zmizely. Dřív ukázal oba seznamy

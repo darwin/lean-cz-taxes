@@ -6,8 +6,8 @@ Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Př
 bloky `berne`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
-[Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Změny proti základu](#změny-proti-základu) · [Verze zápisu](#verze-zápisu) ·
-[Práce s agentem](#práce-s-agentem) · [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
+[Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Změny proti základu](#změny-proti-základu) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) · [Příkazy](#příkazy) ·
+[Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
 
 ## Práce s agentem
 
@@ -75,7 +75,7 @@ Před příkazem může být próza, prázdné řádky i komentáře. V dalším
 
 | Soubor | Co následuje po `verze 1` |
 | --- | --- |
-| [Roční scénář](../examples/scenare/osvc.md) včetně [DPH](../examples/scenare/dph.md) | `rok 2026` a zadání variant |
+| [Roční scénář](../examples/scenare/osvc.md) včetně [DPH](../examples/scenare/dph.md) | `rok 2026`, zadání variant a případné průzkumy |
 | [Řada let](../examples/denik/vyhled.md) | `roky` a jednotlivé roky |
 | [Propojený plán](propojene-scenare.md) | `rok 2026`, hlavičky subjektů, varianty a případné průzkumy |
 | [Sdílený podklad](../examples/scenare/spolecne/rodina.md) | Pole či další `pouzij`, v úvodu plánu také hlavičky subjektů |
@@ -113,11 +113,10 @@ si zvolíte sami. [Katalog](gramatika/v1.md#názvy-polí-a-voleb) ukáže i dosa
 
 Ve [výsledném JSON pro skripty](vystup.md#co-předat-dalšímu-programu) zůstávají bez této volby původní názvy.
 
-- Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `berne`.
-  Přípustné jsou také vlnovky. Na poslední řádek bloku napište jen tři stejné znaky ohrádky. Ohrádku odsaďte nejvýše
-  třemi mezerami. Blok se čte i uvnitř komentáře HTML, vyřazené řádky proto označte `#`. Překladač čte bloky shora dolů.
-  Nový blok pokračuje v poslední variantě nebo roce. Odsazení určuje [skupiny polí](#skupiny-polí) a [řádky seznamů](#seznamy-objektů).
-  Za `#` mimo uvozovky je komentář.
+- Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `berne`. Přípustné jsou také vlnovky. Na
+  poslední řádek bloku napište jen tři stejné znaky ohrádky. Ohrádku odsaďte nejvýše třemi mezerami. Blok se čte i
+  uvnitř komentáře HTML, vyřazené řádky proto označte `#`. Překladač čte bloky shora dolů. Nový blok pokračuje v
+  poslední variantě nebo roce. Odsazení určuje [skupiny polí](#skupiny-polí) a [řádky seznamů](#seznamy-objektů). Za `#` mimo uvozovky je komentář.
 - Jednu variantu otevírá `varianta Název`. Název musí být v dokumentu jedinečný.
   Rok je povinný i u jediného výpočtu. U DPFO lze za `rok 2026` před první variantou uvést
   `korekce = "zadne"` pro čistý výpočet. Výchozí režim je `"formulare"`.
@@ -389,7 +388,7 @@ varianta "Dražší provoz" z "Nová zakázka"
   vlastní. Výsledek je potvrzený, jen když jsou potvrzené obě části.
 - V [řadě let](#nezávislé-roky-a-řada-let) je základem předchozí rok. Pole, která se do dalšího roku nepřenášejí,
   zadejte znovu.
-- V [průzkumu](#propojený-plán) napište seznam změn proti jeho základu, například
+- V [průzkumu](#průzkum-celých-variant) napište seznam změn proti jeho základu, například
   `atelier.mzda.jan += [0, 10 000, 5 %]`.
 
 `ukaz` vypíše u výsledné hodnoty řádek se změnou a za ním hodnotu a místo v základu.
@@ -495,7 +494,7 @@ Pod hlavičku složené varianty můžete zapsat další změny. Vycházejí už
 - První skládaná varianta může stát rovnou za `z`, tedy `z "Nová zakázka" + "Vyšší mzda"`. `porovnej` pak ukáže rozdíl
   proti ní.
 - Skládat lze i složené varianty. Na pořadí za `+` nezáleží, řídí se jím jen pořadí přidaných řádků.
-- V řadě let má rok jediný základ, stejně tak průzkum. Pro průzkum si složenou variantu připravte předem.
+- V řadě let má rok jediný základ. Všechny kombinace najednou složí [průzkum](#průzkum-celých-variant).
 
 `ukaz` projde zápisy všech variant až k základu.
 
@@ -503,6 +502,72 @@ Pod hlavičku složené varianty můžete zapsat další změny. Vycházejí už
 osvc.zivnost = 1 450 000  (plan.md:13:5, +50 000 Kč k 1 400 000 z plan.md:10:5, Návrh smlouvy, +200 000 Kč k 1 200 000 z plan.md:5:5, Evidence)
 zamestnani = 504 000  (plan.md:16:5, +5 % k 480 000 z plan.md:7:5)
 ```
+
+### Průzkum celých variant
+
+Když dopředu nevíte, co z toho nastane, nemusíte skládat každou možnost zvlášť. `prozkoumej` spočítá všechny kombinace
+a ukáže, na čem volba závisí. Průzkum zapište za varianty, ze kterých vybírá.
+
+```berne
+prozkoumej "Co mě letos čeká" z "Výdajový paušál"
+    kdyby "Nová zakázka", "Dražší materiál"
+    volba "Skutečné výdaje" nebo "První pásmo" nebo "Druhé pásmo"
+```
+
+- **`kdyby`** uvádí okolnosti, které nastat můžou a nemusí. V tabulce tvoří řádky.
+- **`volba`** uvádí možnosti, ze kterých si vyberete. V tabulce tvoří sloupce. První sloupec patří základu průzkumu,
+  tedy tomu, když si nevyberete žádnou.
+- Čárka odděluje samostatné otázky a jejich odpovědi se kombinují. Slovo `nebo` spojuje možnosti, které se vylučují.
+  `kdyby` i `volba` můžete zapsat na víc řádků.
+
+<!-- overit -->
+```bash
+./berne spocitej examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká"
+```
+
+<!-- vysledek: pruzkum -->
+```text
+Co mě letos čeká  ·  2026  ·  Čistý tok  ·  v Kč
+Základ  Výdajový paušál
+
+Situace                Výdajový paušál  Skutečné výdaje  První pásmo  Druhé pásmo
+─────────────────────────────────────────────────────────────────────────────────
+nic z toho                     417 240          403 980    490 072 *    399 064
+Dražší materiál                267 240          301 406    340 072 *    249 064
+Nová zakázka                   588 856          528 360    588 856      599 064 *
+obojí                          438 856          435 075    438 856      449 064 *
+─────────────────────────────────────────────────────────────────────────────────
+Nejvyšší možná ztráta           72 832           86 092     10 208       91 008
+
+* nejlepší výsledek v dané situaci
+
+Nejlepší volba závisí jen na tom, jestli nastane „Nová zakázka“. Pokud ano, vychází nejlépe „Druhé
+pásmo“. Pokud ne, „První pásmo“.
+Když se musíte rozhodnout předem, nejméně riskujete s volbou „První pásmo“. Proti nejlepší volbě v
+dané situaci můžete ztratit nejvýš 10 208 Kč.
+```
+
+„Nejvyšší možná ztráta“ říká, o kolik nejvýš přijdete, když volbu uděláte předem a nastane pro ni ta nejhorší situace.
+Srovnává se vždy s volbou, která by v téže situaci vyšla nejlépe. Pravděpodobnost okolností program nezná a neodhaduje.
+
+- Za `kdyby` a `volba` patří dřívější varianty odvozené ze stejného základu. Jediná zapnutá varianta vyjde stejně jako
+  bez průzkumu, několik naráz stejně jako [složená varianta](#skládání-variant).
+- **Varianty, které si odporují, zastaví celý průzkum.** Program je ohlásí ještě před výpočtem. Pokud se vylučují,
+  spojte je slovem `nebo`. Dvě změny téže částky zapište pomocí `+=` nebo `-=`, ty se sečtou.
+- **Kombinace, kterou nejde spočítat, má v tabulce `nelze`** a pod tabulkou důvod, třeba když by obě změny dohromady
+  daly víc než dvanáct měsíců činnosti. Ostatní se spočítají a při výběru nejlepší volby se tato kombinace přeskočí.
+- Vychází-li jedna možnost z jiné, zkouší se jen společně s ní. Jinde má tabulka pomlčku.
+- Vedle variant můžete nabídnout i hodnoty polí, například `osvc.zivnost = [1200000, 1400000]`. Pole musí v základu
+  existovat a má vždy jednu z uvedených hodnot. Tvoří sloupce, s `seskupitPodle = ["osvc.zivnost"]` řádky. Mění-li ho
+  i některá z variant, použijte na obou místech pevné posuny.
+- Porovnává se [účel výpočtu](#stačí-údaje-pro-moji-otázku). Místo volby v příkazu ho můžete zapsat přímo do průzkumu
+  jako `cil = nejvyssiCistyPrijem` nebo `cil = nejnizsiDan`.
+- Na jeden průzkum připadá nejvýše 1 024 kombinací. Od 41 situací vypíše terminál jen závěr, celou tabulku přidá
+  `--detail`.
+
+Kombinaci, se kterou chcete dál pracovat, vložte do scénáře jako další variantu. Hotovou hlavičku najdete pod tabulkou,
+[v JSON](vystup.md#průzkum-celých-variant) ji má každá kombinace. Volbu `--pruzkum` přijme i `over`, `porovnej`, `ukaz`,
+`preloz`, `zprava` a `snimek vytvor`. V [propojeném plánu](#propojený-plán) doplňte do průzkumu `subjekt` a `cil`.
 
 ## Porovnání výkladů
 
@@ -577,22 +642,20 @@ varianta "Delší úvazek" z "Kratší úvazek"
    V úvodu lze vložit celý [seznam členů](../examples/scenare/spolecne/novakovi.md) s deklaracemi.
    Uvnitř subjektu či varianty vkládejte jen pole a další `pouzij`. Návrat obnoví předchozí kontext.
    Rok, `korekce`, varianty a průzkumy patří do hlavního souboru.
-3. Varianta platí pro celý plán. Například samotné `zamestnani = 144000` by bylo nejednoznačné.
-   Uveďte `eva.zamestnani = 144000`. Zděděné pole smaže `odeber eva.zamestnani`.
-   Všechny samostatné varianty přebírají společné hodnoty. U `podilNaZisku`, `podilNaKapitalu`,
-   `sazbaSmlouvy` a [koeficientů DPH](dph.md#krácený-a-poměrný-odpočet) lze celé procento psát i jako `30 %`. Ve vnořeném JSON pište jen číslo.
-4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Každé měněné pole musí v základu
-   existovat a dostane seznam jedinečných možností, případně [změn proti základu](#změny-proti-základu). Ve [dvou firmách](../examples/scenare/spolecnik.md)
-   je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí.
-   U těchto nabídek je `subjekt` ID osoby či domácnosti a `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
-   První cíl porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete.
-   Například s `--ucel vyplaty --striktni` mohou být všechny výplaty známé a přesto zůstane
-   `skupiny[].nejlepsi` prázdné kvůli [chybějícímu ročnímu toku](vystup.md#nula-chybějící-údaj-a-pomlčka).
-   V tom případě čtěte `skupiny[].duvod`. Například u [výplat ze dvou firem](../tests/e2e/zadani/0020.md)
-   Simona potvrdila, že nemá mzdu ani jiné příjmy. Zápis `simona.zamestnani = 0 Kč` umožní porovnat
-   roční tok. Pokud výši mzdy neznáte, nulu nedoplňujte.
-   Volitelné `seskupitPodle` je seznam cest z nabídky. Seskupte například různé roční mzdy, abyste
-   porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
+3. Varianta platí pro celý plán. Například samotné `zamestnani = 144000` by bylo nejednoznačné. Uveďte
+   `eva.zamestnani = 144000`. Zděděné pole smaže `odeber eva.zamestnani`. Všechny samostatné varianty přebírají společné
+   hodnoty. U `podilNaZisku`, `podilNaKapitalu`, `sazbaSmlouvy` a [koeficientů DPH](dph.md#krácený-a-poměrný-odpočet) lze celé procento psát i jako
+   `30 %`. Ve vnořeném JSON pište jen číslo.
+4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Kombinuje [celé varianty](#průzkum-celých-variant) nebo hodnoty polí.
+   Každé měněné pole musí v základu existovat a dostane seznam jedinečných možností, případně [změn proti základu](#změny-proti-základu). Ve
+   [dvou firmách](../examples/scenare/spolecnik.md) je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí. V
+   obou případech je `subjekt` ID osoby či domácnosti a `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`. První cíl
+   porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete. Například s
+   `--ucel vyplaty --striktni` mohou být všechny výplaty známé a přesto zůstane `skupiny[].nejlepsi` prázdné kvůli
+   [chybějícímu ročnímu toku](vystup.md#nula-chybějící-údaj-a-pomlčka). V tom případě čtěte `skupiny[].duvod`. Například u [výplat ze dvou firem](../tests/e2e/zadani/0020.md) Simona
+   potvrdila, že nemá mzdu ani jiné příjmy. Zápis `simona.zamestnani = 0 Kč` umožní porovnat roční tok. Pokud výši mzdy
+   neznáte, nulu nedoplňujte. Volitelné `seskupitPodle` je seznam cest z nabídky. Seskupte například různé roční mzdy,
+   abyste porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
 5. Pro [nejnižší výplatu z firem](propojene-scenare.md#změní-výklad-výběr-firmy) použijte
    `cil = nejnizsiVyplata`. Zadejte osobu, požadované zvýšení toku, firmy a kandidáty podle názvu.
    Příkaz `vyklady` přijímá i `--pruzkum NÁZEV` a volitelně `--subjekt ID` jediného investora s výkladem.
@@ -754,8 +817,8 @@ podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situa
 
 ## Příkazy
 
-[Přehled příkazů a voleb](prikazy.md) ukazuje, co který příkaz vrátí, jaké má volby a které druhy scénářů přijme. Výběr podle
-otázky usnadní [tahák](tahak.md#který-příkaz-potřebuji).
+[Přehled příkazů a voleb](prikazy.md) ukazuje, co který příkaz vrátí, jaké má volby a které druhy scénářů přijme. Výběr podle otázky
+usnadní [tahák](tahak.md#který-příkaz-potřebuji).
 
 Pro kontrolu instalace bez scénáře slouží `./berne diagnostika`. Volba `--json` vrátí výsledky kontrol a verzi modelu.
 [Doplňování pro fish, zsh a Bash](rychly-start.md#doplňování-příkazů) zapnete příkazem `doplnovani`.

@@ -7,6 +7,7 @@ import sys
 import completion
 import doctor
 import epo
+import matrix_report
 import review
 import scenario_catalog
 import scenario_init
@@ -289,13 +290,15 @@ def execute(args, document, term, notify):
                 result, quotes = with_quotes(data)
             else:
                 result = run_model(data, parse_float=Decimal)
-            control = review.annual(result, args.ucel)
+            control = review.annual(result, document.purpose(args.ucel))
             review.annotate(control, document.notes(), document.skipped)
     except ValueError as error:
         raise document.model_error(error) from None
 
     if args.strict:
         review.require(control)
+    outcome = matrix_report.Outcome(document, control) if document.matrix else None
+    matrix = {"matice": outcome.json()} if outcome else {}
     if args.command == "compile":
         return document.export(args.czech_names)
     if args.command == "show":
@@ -303,11 +306,19 @@ def execute(args, document, term, notify):
     if args.command == "run":
         if args.souhrn:
             from scenario_summary import annual
-            return money_json(annual(result, control, document))
+            return money_json(dict(annual(result, control, document), **matrix))
         if args.json:
-            return money_json(dict(build_receipt(result, quotes, document.notes()), kontrola=control))
-        output = (views.run(term, result, control, args.detail) if term
-                  else review.present(model_output(data).rstrip("\n"), control))
+            return money_json(dict(build_receipt(result, quotes, document.notes()), kontrola=control, **matrix))
+        surveys = document.survey_names()
+        if outcome:
+            output = matrix_report.annual(term, outcome, result, control, args.detail)
+            if args.detail:
+                output += "\n\n" + ("\n\n".join(views.breakdown(term, result, control, True)) if term else model_output(data).rstrip("\n"))
+        elif term:
+            output = views.run(term, result, control, args.detail, surveys)
+        else:
+            output = review.present(model_output(data).rstrip("\n"), control)
+            output += "\nDostupné průzkumy (--pruzkum) · " + ", ".join(surveys) if surveys else ""
         if args.vety:
             import proofs
             output += proofs.appendix(build_receipt(result, quotes, document.notes()), term=term)
@@ -324,13 +335,19 @@ def execute(args, document, term, notify):
         return diff(document, result, control, args, term)
     info = {"roky": [r["rok"] for r in data["roky"]]} if document.series else {
         "rok": data["rok"], "varianty": [s.name for s in document.sections]}
+    if surveys := document.survey_names():
+        info["pruzkumy"] = surveys
     if args.json:
-        return money_json({"ok": True, "verzeScenare": document.version, **info, "kontrola": control})
+        return money_json({"ok": True, "verzeScenare": document.version, **info, "kontrola": control, **matrix})
+    if outcome:
+        return matrix_report.check(term, outcome, data["rok"], control)
     if term:
         return views.check(term, info, control)
     prefix = "V pořádku. " if control["srovnatelne"] else "Vstup lze spočítat jen v omezeném rozsahu. "
     summary = "Roky " + ", ".join(map(str, info["roky"])) if document.series else (
         f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
+    if surveys:
+        summary += " Dostupné průzkumy (--pruzkum) · " + ", ".join(surveys)
     return review.with_warnings(prefix + summary, control)
 
 
@@ -344,7 +361,7 @@ def selection(parser, allow_ready=True, linked=False, parents=False):
             description += " a mimo porovnání výkladů také varianty s nepotvrzenými celými Kč pro zápočet"
         add_option(group, "ready", action="store_true", help=description)
     if linked:
-        add_option(group, "pruzkum", metavar="NÁZEV", help="propojený plán, všechny volby jednoho průzkumu")
+        add_option(group, "pruzkum", metavar="NÁZEV", help="všechny kombinace jednoho průzkumu")
         subject_option(parser)
 
 

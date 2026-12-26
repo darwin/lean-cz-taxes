@@ -55,6 +55,7 @@ s darem **2 640 Kč**. Výsledek `porovnej` je změna salda o **−1 800 Kč**. 
 | Změnit řádek zděděného seznamu | `prace.vztahy[platce = 1, mesic = 5].castka = 47 000` |
 | Přidat nebo ubrat položky | `osobni.mesiceZtpp +: 7..9` nebo `osobni.mesiceZtpp -: 1` |
 | [Spojit změny z více variant](scenare.md#skládání-variant) | `varianta Obojí z Základ + Zakázka + Vyšší mzda` |
+| [Vyzkoušet všechny kombinace](scenare.md#průzkum-celých-variant) | `prozkoumej Výhled z Základ` a pod ním `kdyby Zakázka` nebo `volba "První pásmo" nebo "Druhé pásmo"` |
 | [Zahájit řadu let](scenare.md#nezávislé-roky-a-řada-let) | `roky` a na dalším řádku `rok 2026` |
 | [Převzít hotovou variantu](scenare.md#převzetí-roční-varianty) | `prevezmi 2026/plan.md variantu Skutečnost` |
 | Navázat na předchozí rok | `rok 2027 z 2026` |
@@ -83,6 +84,7 @@ Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 | Spočítat [daň z nemovitých věcí](nemovitosti.md) | `nemovitosti` | `--json` |
 | Opsat [přehled pro zdravotní pojišťovnu](vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu) | `prehled` | `--varianta "Celý rok s minimem"` |
 | Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `porovnej` | `--subjekt rodina --ucel dan --striktni` |
+| Zjistit, [na čem volba závisí](scenare.md#průzkum-celých-variant) | `spocitej` | `--pruzkum "Co mě letos čeká"` |
 | Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `zprava` | `--pruzkum "Výplaty" --html --vystup ~/vyplaty.html` |
 | Spočítat navazující roky | `roky` | `--ucel odvody` |
 | Uložit přehled pro prohlížeč | `zprava` | `--html --vystup ~/prehled.html` |

@@ -136,6 +136,9 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    nebo `mzda.jan -= 5 %`. Součet nepočítej ručně. Řekne-li **na kolik**, použij `=`.
    Nezávislé změny piš do samostatných variant ze stejného základu a jejich souběh
    [slož](../../doc/scenare.md#skládání-variant), třeba `varianta "Obojí" z "Původní" + "Nová" + "Vyšší mzda"`.
+   Když uživatel neví, co nastane, nebo vybírá z několika možností, kombinace ručně nevypisuj a zapiš
+   [průzkum](../../doc/scenare.md#průzkum-celých-variant). Nejisté okolnosti patří za `kdyby`, jeho vlastní rozhodnutí
+   za `volba`.
    Změna společného podkladu ovlivní všechny jeho uživatele.
    Do sdíleného souboru patří oprava společného údaje, výjimka patří do odvozené varianty.
    Při porovnání odhadu s pozdějším potvrzením nech odhad v původním plánu a skutečnost zapiš
@@ -156,6 +159,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    zkontroluj `./berne ukaz CESTA.md --json` a `puvod`.
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij
    [stručný výsledek](../../doc/vystup.md#stručný-výsledek-pro-agenta) `./berne spocitej CESTA.md --json --souhrn`.
+   U průzkumu variant přidej `--pruzkum NÁZEV` a čti [`matice`](../../doc/vystup.md#průzkum-celých-variant). Řekni, na
+   čem volba závisí a kolik může špatné rozhodnutí stát. Pravděpodobnosti si nevymýšlej.
    Pro změny hodnot použij `./berne porovnej CESTA.md --json`. Pro řádky, citace, ověření mezí a výkladů
    spusť `./berne spocitej CESTA.md --json` bez `--souhrn`. Zachovej vybraný účel, subjekty a varianty.
    Pro [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů) použij místo jednotlivého výpočtu

@@ -12,12 +12,13 @@ import re
 from cli_help import suggestion
 from model_cli import money_json, run_model
 from scenario_names import dictionary, field_path, field_value, input_names, leading_name, load_catalog, person
-from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
+from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, plain_path, read_files, read_local, reference, statement_error
 from scenario_values import (CHANGES, ITEMS, KEY, LABEL, PATH, QUOTED, TITLE, Change, assigned_value, route, text_value,
                              written)
 from scenario_changes import ListChange, contested, list_site, lower_changes
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
+from scenario_matrix import OFFER_START, Matrix, read_offer
 
 
 def displayed_fields(value, positions, names=None, subjects=None):
@@ -359,6 +360,15 @@ class Section:
     # Slozena varianta ma v `inputs` celou zaplatu proti zakladu. Vlastni radky a mista, ke kterym patri, zustanou tady.
     own: Fields = None
     inherited: dict = field(default_factory=dict)
+    # Pruzkum tu ma otazky z radku kdyby a volba.
+    axes: list = field(default_factory=list)
+
+    def combination(self, name, base, added, values):
+        """Slozena varianta nad zakladem pruzkumu. Hodnoty zkousenych poli jsou jeji vlastni radky."""
+        part = Section(self.site, name, base.name, added=added, layers=(*base.layers, *added))
+        for path, (value, site) in values.items():
+            part.inputs.put(path, value, site)
+        return part
 
     def statements(self, key):
         """Mista vsech vlastnich zapisu, ktere meni jedno pole. V seznamu jich muze byt vic."""
@@ -421,16 +431,28 @@ class Document:
     options: Fields = field(default_factory=Fields)
     skipped: list = field(default_factory=list)
     declarations: dict = field(default_factory=dict)
+    # Pruzkumy hodnot poli pocita model propojeneho planu, kombinace variant z `matrices` jsou bezne oddily.
     surveys: dict = field(default_factory=dict)
+    matrices: dict = field(default_factory=dict)
+    matrix: Matrix = None
     detached: dict = field(default_factory=dict)
 
     @property
     def linked(self):
         return self.data.get("druh") == "propojeny"
 
-    def layers(self):
+    def purpose(self, requested):
+        """Cil vybraneho pruzkumu urci porovnavanou velicinu, dokud ji uzivatel nevybere sam."""
+        return self.matrix.purpose(requested) if self.matrix else requested
+
+    def survey_names(self):
+        """Vsechny pruzkumy v poradi, v jakem stoji ve scenari."""
+        found = {**self.surveys, **{name: matrix.survey for name, matrix in self.matrices.items()}}
+        return sorted(found, key=lambda name: found[name].site.line)
+
+    def layers(self, parts=None):
         """Vlastni udaje variant nebo let ve tvaru vstupniho JSON. Odvozene nesou jen zmeny proti zakladu."""
-        for part in self.sections:
+        for part in self.sections if parts is None else parts:
             values = part.inputs.as_object()
             if self.series:
                 if part.subjects:
@@ -562,7 +584,8 @@ class Document:
                 raise self.site.error("Pro jeden výsledek potvrďte celé Kč u zápočtu. Pro porovnání použijte vyklady.")
             raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz otazky.")
         if missing and not pending:
-            raise ScenarioError(*missing.values(), owners=list(owners.values()),
+            # Udaj jedne varianty chybi i ve vsech kombinacich s ni. Prvni z nich je ta nejjednodussi.
+            raise ScenarioError(*missing.values(), owners=[found[:1] if self.matrix else found for found in owners.values()],
                                 ready=complete and not self.series and not names)
         if self.series or len(kept) == len(self.sections):
             return
@@ -614,7 +637,7 @@ class Document:
             section = None
         match = re.search(r"(?:\$|roky\[\d+\])(?:\.\w+|\[\d+\])+", message)
         path = match[0] if match else None
-        key = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.?)?|roky\[\d+\]\.)", "", path or "")
+        key = plain_path(path or "")
         if self.linked:
             key = key.removeprefix("udaje.").removeprefix("subjekty.")
         if section and self.series:
@@ -668,7 +691,7 @@ def title_error(line):
         return "Název uzavřete do rovných uvozovek, například varianta \"Příjem z práce\"."
     if "+" in re.sub(QUOTED, "", line):
         if line.startswith("prozkoumej"):
-            return "Průzkum má jediný základ. Varianty nejdřív složte, například varianta Obojí z Základ + Zakázka."
+            return "Průzkum má jediný základ. Varianty, které má zkoušet, zapište pod něj za kdyby nebo volba."
         return ('Varianty složte až za základem, například varianta Obojí z Základ + "Vyšší mzda" + Zakázka. '
                 "Patří-li + do názvu, uzavřete název do uvozovek.")
     if '"' in line:
@@ -892,8 +915,10 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             continue
         explore = SURVEY.fullmatch(line)
         if explore:
-            if included or not document.linked:
-                raise site.error("Průzkum patří na konec hlavního propojeného scénáře.")
+            if series:
+                raise site.error("Průzkum patří do ročního scénáře. V řadě let převezměte vybranou variantu příkazem prevezmi.")
+            if included:
+                raise site.error("Průzkum patří na konec hlavního scénáře, ne do vloženého podkladu.")
             name, base = (text_value(token, site) for token in explore.groups())
             if base not in by_name or name in document.surveys or not name.strip():
                 raise site.error("Průzkum vyžaduje jedinečný název a existující základ.")
@@ -942,6 +967,13 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             by_name[name] = section
             continue
 
+        # Pole volba ma i evidence DPH, za nim ale vzdy stoji rovnitko.
+        if OFFER_START.match(line) and not ASSIGN.fullmatch(line):
+            if not exploring or included:
+                raise site.error('kdyby a volba patří přímo pod hlavičku průzkumu, například prozkoumej "Co mě čeká" z "Základ".')
+            read_offer(line, site, section, by_name)
+            continue
+
         take = IMPORT.fullmatch(line)
         if take:
             if included or not series or not section or section.base:
@@ -966,6 +998,9 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                     raise site.error(f"ID {words[0]!r} musí začínat písmenem. Obsahuje jen písmena bez diakritiky, "
                                      "číslice a podtržítko.")
                 raise site.error('Uveďte ID a název. Název s interpunkcí uzavřete do uvozovek, třeba firma a "A, s.r.o.".')
+            if exploring:
+                raise statement_error(site, line, "V průzkumu očekávám kdyby, volba nebo pole se seznamem možností.",
+                                      ("kdyby", "volba", "prozkoumej"))
             raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber, pole = hodnota nebo pole += změna.",
                                   ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
         key, steps = route(command.prefix + (remove or assignment)[1], site)
@@ -978,7 +1013,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                                  key + written(steps))
             option = key in SURVEY_OPTIONS
             if not option:
-                key, site = input_path(data, scoped_path(document, key, site), site)
+                key, site = input_path(data, scoped_path(document, key, site) if document.linked else key, site)
             if option and operator in CHANGES:
                 raise site.error("Volbu průzkumu zapište pomocí =.", key)
             value, site = assignment_value(replace(command, site=site), assignment, key, choices=True)
@@ -986,7 +1021,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error("V průzkumu uveďte konkrétní možnosti.", key)
             if option:
                 if key == "seskupitPodle" and isinstance(value, list):
-                    value = [field_path(path, data["subjekty"]) for path in value]
+                    value = [field_path(path, data.get("subjekty")) for path in value]
                 section.options.put(key, value, site)
             else:
                 section.inputs.put(key, value, site)
@@ -1071,10 +1106,14 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             if not part.subjects:
                 raise part.site.error("V propojené řadě převezměte pro každý rok variantu se subjekty přes prevezmi.")
         data["druh"] = "propojeny"
+    for name, part in list(document.surveys.items()):
+        if part.axes or not document.linked:
+            document.matrices[name] = Matrix(document.surveys.pop(name), by_name, data.get("subjekty"))
     if document.surveys:
         data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
     lower_changes(document, data.get("pruzkumy", []))
-    for part in document.sections:
+
+    def complete(part):
         base = by_name.get(part.base)
         inherited = base.sources if base else {}
         if series:
@@ -1092,7 +1131,18 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         else:
             for path in part.table_names:
                 part.sources.pop(path, None)
+
+    for part in document.sections:
+        complete(part)
+    for item in document.matrices.values():
+        item.check_fields()
+    matrix = document.matrix = document.matrices.get(survey)
+    if matrix:
+        document.sections = matrix.adopt(complete)
     data["roky" if series else "varianty"] = list(document.layers())
+    if document.matrices and (ledger := standalone(data)):
+        name = document.survey_names()[0]
+        raise document.matrices[name].survey.site.error(f"Průzkum porovnává daň z příjmů a odvody, samostatná {LABELS[ledger]} ho nemá.")
     if not series:
         lower_tables(document)
     for plan in document.surveys.values():
@@ -1100,16 +1150,21 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     if document.surveys:
         data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
     if survey is not None:
-        if survey not in document.surveys:
-            available = "Dostupné průzkumy – " + ", ".join(document.surveys) if document.surveys else (
+        if survey not in document.survey_names():
+            available = "Dostupné průzkumy – " + ", ".join(document.survey_names()) if document.survey_names() else (
                 "Zadání žádný průzkum neobsahuje.")
             raise start.error("Průzkum v zadání chybí. " + available)
-        plan = next(s for s in data["pruzkumy"] if s["nazev"] == survey)
-        names = [plan["zaklad"]]
-        candidates = plan.get("kandidati")
-        if isinstance(candidates, list) and all(isinstance(k, str) for k in candidates):
-            names.extend(candidates)
-        data["pruzkum"] = survey
+        if matrix:
+            names = [matrix.base.name, *(cell.section.name for cell in matrix.ready())]
+        else:
+            plan = next(s for s in data["pruzkumy"] if s["nazev"] == survey)
+            names = [plan["zaklad"]]
+            candidates = plan.get("kandidati")
+            if isinstance(candidates, list) and all(isinstance(k, str) for k in candidates):
+                names.extend(candidates)
+            data["pruzkum"] = survey
     document.credit_pending(pending, names)
-    document.select(names, ready, pending, parents, views)
+    document.select(names, ready, pending, parents and not matrix, views)
+    if matrix and not views:
+        matrix.admit(document)
     return document

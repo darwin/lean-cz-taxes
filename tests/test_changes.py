@@ -78,21 +78,12 @@ WORK = HEADER + """varianta A
 
 
 class ChangeCase(ScenarioCase):
-    def compiled(self, code, **options):
-        return compile_document(self.write(code), **options)
-
     def fields(self, code, part=-1, **options):
         """Vlastni pole posledni varianty nebo roku tak, jak pujdou do modelu."""
         return {key: value for key, (value, _) in self.compiled(code, **options).sections[part].inputs.entries.items()}
 
     def variant(self, base, *lines):
         return base + "varianta B z A\n" + "".join(f"    {line}\n" for line in lines)
-
-    def problem(self, code):
-        """Prvni chyba. Misto je radek a sloupec v bloku scenare, chyba modelu ma pred polem i poradi varianty."""
-        first = json.loads(self.cli("over", self.write(code), "--json", error=True))["chyby"][0]
-        field = re.sub(r"^\$(\.varianty\[1\])?\.", "", first.get("pole", ""))
-        return first["zprava"], code.splitlines()[first["radek"] - 4].strip(), first["sloupec"], field
 
     def evidence(self, code):
         """Podklady variant z HTML zpravy. U kazde zvlast radky zvyraznene jako zmena proti zakladu a ostatni."""
@@ -340,9 +331,9 @@ varianta C z B
                 self.assertEqual(found[1:], (line, column, field))
 
     def test_documentation(self):
-        """Ukazky v navodu odpovidaji skutecnemu vystupu prikazu ukaz."""
+        """Ukazky v navodu odpovidaji skutecnemu vystupu prikazu ukaz. Tabulku pruzkumu overuje test_docs."""
         text = (ROOT / "doc/scenare.md").read_text(encoding="utf-8").split("\n## Změny proti základu\n")[1].split("\n## ")[0]
-        for part in text.split("\n### "):
+        for part in text.split("\n### Průzkum celých variant\n")[0].split("\n### "):
             found = {kind: body for _, kind, body in blocks(part)}
             path = self.root / "plan.md"
             path.write_text("```berne\n" + found["berne"] + "\n```\n", encoding="utf-8")
@@ -951,7 +942,7 @@ varianta E z D + B
                 ("varianta X z A + B, C", "Varianty složte až za základem"), ("varianta X z A +", "Varianty složte až za základem"),
                 ("varianta X z Práce + B", "Základ 'Práce' není dřívější varianta. Patří-li + do názvu, uzavřete název do uvozovek."),
                 ("rok 2027 z 2026 + B", "Skládat lze jen varianty."),
-                ("prozkoumej X z A + B", "Průzkum má jediný základ. Varianty nejdřív složte, například varianta Obojí z Základ + Zakázka.")):
+                ("prozkoumej X z A + B", "Průzkum má jediný základ. Varianty, které má zkoušet, zapište pod něj za kdyby nebo volba.")):
             with self.subTest(line=line):
                 self.assertIn(message, self.problem(known + line + "\n")[0])
         self.assertEqual(self.expanded(known.replace("varianta B z A", 'varianta "B + 1" z A').replace("z B\n", 'z "B + 1"\n')
