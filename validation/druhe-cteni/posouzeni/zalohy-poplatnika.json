@@ -19,14 +19,17 @@
       "vec": "Poslední známá daňová povinnost",
       "posouzeni": "Příjmy podle § 10 a samostatný základ vynechá `taxForAdvances` (model/CzLaw/Zdp/Dpfo/Advances.lean). Změny povinnosti během období, tedy i pozdější přiznání, nepočítáme (doc/hranice-modelu.md, oddíl Roční daň a peněžní tok). Daň z neočekávaných zisků se týká velkých podniků (validation/ustanoveni.json).",
       "cteni": [
-        "2d29ee97"
+        "2d29ee97",
+        "ae3384d4",
+        "9b176e75"
       ]
     },
     {
       "vec": "Jen příjmy ze závislé činnosti",
       "posouzeni": "Tvoří-li základ jen § 6, vrátí `advanceShare` nulu a zálohy nevzniknou (model/CzLaw/Zdp/Dpfo/Advances.lean). Závislou činnost ze zahraničí nepočítáme (doc/hranice-modelu.md, oddíl Roční daň a peněžní tok).",
       "cteni": [
-        "896b8aa5"
+        "896b8aa5",
+        "89878388"
       ]
     },
     {
@@ -47,7 +50,15 @@
       "vec": "Úmrtí poplatníka",
       "posouzeni": "Konec záloh při úmrtí poplatníka model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "0d4c1cb1"
+        "0d4c1cb1",
+        "0a766f38"
+      ]
+    },
+    {
+      "vec": "Úhrn dohod u téhož plátce",
+      "posouzeni": "Odměny z DPP sčítá a s rozhodnou částkou porovnává AgreementMonth.finalWithholding (model/CzLaw/Zdp/Dpfo/Agreements.lean).",
+      "cteni": [
+        "20241572"
       ]
     }
   ]

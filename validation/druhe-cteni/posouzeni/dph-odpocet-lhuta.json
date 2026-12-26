@@ -15,14 +15,16 @@
       "vec": "Reprezentace",
       "posouzeni": "Účel zadává pole `ucel` s hodnotou `reprezentace`, výjimku pro dárky a vzorky popisuje doc/dph.md.",
       "cteni": [
-        "501ad3a1"
+        "501ad3a1",
+        "478089aa"
       ]
     },
     {
       "vec": "Kratší lhůta u částečného odpočtu",
       "posouzeni": "Lhůtu do konce roku použijeme na každý částečný odpočet, výjimku od 95 % popisují hranice modelu (doc/hranice-modelu.md).",
       "cteni": [
-        "c6241e45"
+        "c6241e45",
+        "28798425"
       ]
     },
     {
@@ -30,14 +32,17 @@
       "posouzeni": "Počítá ji pravidlo claimable bez obecné lhůty a s jiným důkazem místo dokladu. Zkouší ho otázka dph-odpocet-samovymereni.",
       "cteni": [
         "998a9b99",
-        "4ef91b4f"
+        "4ef91b4f",
+        "46970c67",
+        "fce58af5"
       ]
     },
     {
       "vec": "Neúplný daňový doklad",
       "posouzeni": "Náležitosti dokladu nekontrolujeme (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby).",
       "cteni": [
-        "8e5f7acb"
+        "8e5f7acb",
+        "9a6ed56a"
       ]
     }
   ]

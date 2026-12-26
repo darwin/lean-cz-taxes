@@ -11,14 +11,16 @@
       "vec": "Zvláštní hranice pro DPP",
       "posouzeni": "Model ji počítá (AgreementMonth.finalWithholding).",
       "cteni": [
-        "48ad19c0"
+        "48ad19c0",
+        "99fcbe0a"
       ]
     },
     {
       "vec": "Více příjmů u téhož plátce",
       "posouzeni": "Mzdy mimo DPP model u plátce za měsíc sčítá (groups). DPP posuzuje odděleně (doc/vstup/prijmy.md).",
       "cteni": [
-        "4d27cdea"
+        "4d27cdea",
+        "ecfa2fb7"
       ]
     },
     {
@@ -26,7 +28,9 @@
       "posouzeni": "Model pokrývá jen českého rezidenta (doc/hranice-modelu.md). Volba platí pro všechny příjmy podle § 6 odst. 4 (doc/vstup/prijmy.md). Lednovou výplatu za minulý rok zařadí uživatel (doc/hranice-modelu.md).",
       "cteni": [
         "054086cf",
-        "7c9dd98e"
+        "7c9dd98e",
+        "80971b2f",
+        "b4c6fc07"
       ]
     },
     {
@@ -34,6 +38,13 @@
       "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Zaokrouhlení do 100 Kč i nad 100 Kč počítá grossAdvance.",
       "cteni": [
         "a8964bac"
+      ]
+    },
+    {
+      "vec": "Rozhodný příjem se nesnižuje",
+      "posouzeni": "V podporovaných letech částka neklesá. U odhadu bere model nejméně hranici převzatého období (small-wage.threshold v model/CzLaw/Zdp/Dpfo/Agreements.lean).",
+      "cteni": [
+        "078bf4f6"
       ]
     }
   ]

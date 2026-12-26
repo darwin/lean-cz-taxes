@@ -11,7 +11,10 @@
       "vec": "Nový dopravní prostředek a spotřební daň",
       "posouzeni": "Nové dopravní prostředky jsou mimo model. Zboží se spotřební daní se zdaní přes porizeniZboziOd (doc/hranice-modelu.md).",
       "cteni": [
-        "9ebc565c"
+        "9ebc565c",
+        "af9eda45",
+        "01de6528",
+        "7e089b64"
       ]
     },
     {
@@ -19,7 +22,8 @@
       "posouzeni": "Model počítá všechno zboží z EU, které je v evidenci, výjimky nepozná (doc/hranice-modelu.md).",
       "cteni": [
         "460daede",
-        "7cfe3878"
+        "7cfe3878",
+        "5787a64e"
       ]
     },
     {
@@ -33,7 +37,8 @@
       "vec": "Pořízení mimo předmět daně",
       "posouzeni": "Takové zboží zadá uživatel s dodavatelem `ostatniNeusazeny` (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
-        "cf41e9a7"
+        "cf41e9a7",
+        "f1627dbf"
       ]
     }
   ]

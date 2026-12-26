@@ -14,7 +14,8 @@
       "cteni": [
         "86943294",
         "72651914",
-        "1ec6ebd4"
+        "1ec6ebd4",
+        "0e29ce9b"
       ]
     },
     {
@@ -22,7 +23,23 @@
       "posouzeni": "Měsíce bez činnosti a s nárokem na dávky uživatel do počtu měsíců s minimem nezahrne (doc/vstup/pojistne.md), roční minimum krátí minimumBase.",
       "cteni": [
         "6d03d277",
-        "a75a8fcd"
+        "a75a8fcd",
+        "1845a465",
+        "5b933871"
+      ]
+    },
+    {
+      "vec": "Nařízená karanténa a záloha",
+      "posouzeni": "Celé měsíce karantény patří do pole neschopnost, záloha se za ně neplatí (doc/vstup/pojistne.md).",
+      "cteni": [
+        "e5703b0d"
+      ]
+    },
+    {
+      "vec": "Neúplné měsíce v průměrném základu",
+      "posouzeni": "Počet měsíců výkonu přebírá model ze vstupu mesicuVykonu. Patří do něj i měsíc, ve kterém činnost trvala jen část (doc/vstup/pojistne.md).",
+      "cteni": [
+        "aee0610e"
       ]
     }
   ]

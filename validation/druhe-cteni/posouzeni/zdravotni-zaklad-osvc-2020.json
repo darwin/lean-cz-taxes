@@ -6,14 +6,18 @@
       "vec": "Účetnictví, spolupráce a daň paušální částkou",
       "posouzeni": "Model předpokládá OSVČ bez účetnictví mimo v. o. s. a k. s. a jen tuzemské příjmy (doc/hranice-modelu.md). Příjmy a výdaje při spolupráci rozdělí předem (doc/vstup/prijmy.md). Daň stanovenou paušální částkou za rok 2020 nepočítá (validation/odkazy.json).",
       "cteni": [
-        "d0908a1b"
+        "d0908a1b",
+        "e7622ea6",
+        "1c051567",
+        "d8f33b43"
       ]
     },
     {
       "vec": "Zásoby, rezervy, leasing a zálohy",
       "posouzeni": "Zásoby přičítá pravidlo transitionAdjustment, rezervy a leasing nepočítá. Zda pohledávky a dluhy podmínky splňují, určuje vstup (doc/hranice-modelu.md).",
       "cteni": [
-        "8cc0e589"
+        "8cc0e589",
+        "956cf8e7"
       ]
     },
     {
@@ -27,7 +31,8 @@
       "vec": "Ukončení a přerušení činnosti",
       "posouzeni": "Model je nepočítá. Úpravu při změně způsobu uplatňování výdajů zadává uživatel v osvc.prechod u roku před změnou (doc/hranice-modelu.md).",
       "cteni": [
-        "dc6a07fe"
+        "dc6a07fe",
+        "ef9b2a3f"
       ]
     },
     {

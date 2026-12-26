@@ -4,6 +4,11 @@
       "pripad": 2,
       "odpoved": "0",
       "posouzeni": "Čtenář posunul neděli 31. ledna 2027 na pondělí podle § 33 odst. 4 daňového řádu. Model den neposouvá, protože zákon neukládá lhůtu k úkonu vůči správci daně (doc/otazky.md, otázka 35)."
+    },
+    {
+      "pripad": 5,
+      "odpoved": "0",
+      "posouzeni": "Otevřený výklad. Čtenář uznává pojistné až do termínu přiznání, model jen do konce měsíce po skončení období (doc/otazky.md, otázka 39)."
     }
   ],
   "ustanoveni": [
@@ -25,14 +30,16 @@
       "vec": "Pozdější odvedení sraženého pojistného",
       "posouzeni": "V období platby sníží základ pravidlo adjustment. Přeměny firmy model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "e0dedf68"
+        "e0dedf68",
+        "856798bd"
       ]
     },
     {
       "vec": "Reklamní předměty do 500 Kč",
       "posouzeni": "Za zařazení nákladů odpovídá firma (doc/hranice-modelu.md). Nedaňovou reprezentaci označí důvodem reprezentace (doc/dppo.md).",
       "cteni": [
-        "4feb8bf1"
+        "4feb8bf1",
+        "89737c82"
       ]
     },
     {
@@ -46,14 +53,23 @@
       "vec": "Úroky ze zápůjčky od věřitele bez účetnictví",
       "posouzeni": "Uživatel je zadává pod důvodem smluvniPokuta (doc/dppo.md).",
       "cteni": [
-        "6a3ddb74"
+        "6a3ddb74",
+        "4efd4df7"
       ]
     },
     {
       "vec": "Úroky nad limitem podle § 25 odst. 1 písm. w)",
       "posouzeni": "Model je nepočítá, úpravu zadává firma sama (doc/hranice-modelu.md).",
       "cteni": [
-        "8dca981d"
+        "8dca981d",
+        "0b2ab67d"
+      ]
+    },
+    {
+      "vec": "Pojistné zaplacené právním nástupcem",
+      "posouzeni": "Přeměny firmy model nepočítá (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
+      "cteni": [
+        "6defae8e"
       ]
     }
   ]

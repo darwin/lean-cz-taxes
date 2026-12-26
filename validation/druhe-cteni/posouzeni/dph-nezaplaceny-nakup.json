@@ -6,21 +6,25 @@
       "vec": "Souběh s opravou u dodavatele",
       "posouzeni": "Počítá ho pravidlo Withheld.after, které odstavec cituje. Zkouší ho otázka dph-odpocet-podle-veritele.",
       "cteni": [
-        "510fe46e"
+        "510fe46e",
+        "88ff3534",
+        "0f3d2c18"
       ]
     },
     {
       "vec": "Prokázání opravy",
       "posouzeni": "Vstup, odstavec citují pravidla changes a applied jako podmínku.",
       "cteni": [
-        "5bcb32ff"
+        "5bcb32ff",
+        "62628485"
       ]
     },
     {
       "vec": "Zvýšení po zaplacení",
       "posouzeni": "Výpočet obnoví jen dřív snížený odpočet a zvýšení zařadí do nejbližšího období (doc/hranice-modelu.md).",
       "cteni": [
-        "6eb9a727"
+        "6eb9a727",
+        "0a0dd362"
       ]
     },
     {
@@ -34,7 +38,8 @@
       "vec": "Jen skutečně uplatněný odpočet",
       "posouzeni": "Výpočet vychází z uplatněného odpočtu včetně kráceného (model/CzTax/Vat/Overdue.lean), ne z daně na dokladu.",
       "cteni": [
-        "b6e7c43d"
+        "b6e7c43d",
+        "236a0ada"
       ]
     }
   ]

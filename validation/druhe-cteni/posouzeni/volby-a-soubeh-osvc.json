@@ -6,14 +6,16 @@
       "vec": "Vedlejší činnost bez účasti v roce s oběma druhy",
       "posouzeni": "Model použije jen podíl a minimum za hlavní činnost (pravidlo computeMixed, doc/hranice-modelu.md).",
       "cteni": [
-        "3fdd7962"
+        "3fdd7962",
+        "eec90d8b"
       ]
     },
     {
       "vec": "Měsíce s dávkami",
       "posouzeni": "Do minima se nezapočtou, jejich počet určuje vstup (doc/vstup/pojistne.md).",
       "cteni": [
-        "31b51f53"
+        "31b51f53",
+        "d18a4d80"
       ]
     },
     {
@@ -27,14 +29,23 @@
       "vec": "Důchodový věk a měsíc úmrtí",
       "posouzeni": "Obě podmínky splňují měsíce zadané v poli pojistne.starobniDuchodMesicu (doc/hranice-modelu.md).",
       "cteni": [
-        "5e48b640"
+        "5e48b640",
+        "8d7c536c"
       ]
     },
     {
       "vec": "Zaokrouhlení vyměřovacího základu",
       "posouzeni": "Základ se zaokrouhlí na celé koruny nahoru (pravidlo Result.withChoices, doc/hranice-modelu.md).",
       "cteni": [
-        "6b637d84"
+        "6b637d84",
+        "60cd1184"
+      ]
+    },
+    {
+      "vec": "Snížené minimum při zahájení",
+      "posouzeni": "Počítá pravidlo StartHistory.reducedMinimum podle pole pojistne.zahajeniOsvc (doc/hranice-modelu.md).",
+      "cteni": [
+        "b28d05ed"
       ]
     }
   ]

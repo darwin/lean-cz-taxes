@@ -6,35 +6,40 @@
       "vec": "Způsobilá část příspěvku a jednorázové pojistné",
       "posouzeni": "Do pole sporeni patří jen daňově způsobilá část příspěvků z potvrzení poskytovatele (doc/vstup/rodina.md). Jednorázové pojistné model na roky nerozpočítá, částku přebírá.",
       "cteni": [
-        "8e61d693"
+        "8e61d693",
+        "9f4e3d29"
       ]
     },
     {
       "vec": "Příjemce, účel, ocenění a společný dar",
       "posouzeni": "Do pole dary patří hodnota po ověření příjemce, účelu, ocenění a podílu na společném daru (doc/hranice-modelu.md).",
       "cteni": [
-        "c50ffc33"
+        "c50ffc33",
+        "6eff6e75"
       ]
     },
     {
       "vec": "Další produkty ve společném limitu",
       "posouzeni": "Od roku 2024 má spoření i pojištění dlouhodobé péče jediné pole sporeni a pravidlo Deductions.savings na něj použije jeden strop (doc/vstup/rodina.md).",
       "cteni": [
-        "bfa34290"
+        "bfa34290",
+        "b479003e"
       ]
     },
     {
       "vec": "Předčasné ukončení spoření",
       "posouzeni": "Zánik nároku a zdanění dřívějších odpočtů nepočítáme (doc/hranice-modelu.md, oddíl Nezdanitelné části základu).",
       "cteni": [
-        "383a943f"
+        "383a943f",
+        "1da55188"
       ]
     },
     {
       "vec": "Podmínky životního pojištění",
       "posouzeni": "Podmínky smlouvy dokládá vstup, zdanění dřívějších odpočtů nepočítáme (doc/hranice-modelu.md, oddíl Nezdanitelné části základu).",
       "cteni": [
-        "9763751f"
+        "9763751f",
+        "5bdb7ea5"
       ]
     }
   ]

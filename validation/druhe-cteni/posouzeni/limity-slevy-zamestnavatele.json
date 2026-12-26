@@ -12,21 +12,25 @@
       "vec": "Chráněný trh práce",
       "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
       "cteni": [
-        "db4758e9"
+        "db4758e9",
+        "3d80e485"
       ]
     },
     {
       "vec": "Příspěvek v době částečné práce",
       "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
       "cteni": [
-        "f44972ea"
+        "f44972ea",
+        "abf9aaa5"
       ]
     },
     {
       "vec": "Doby považované za výkon práce",
       "posouzeni": "Uživatel je zadává polem vykonPrace (doc/vstup/prijmy.md). U zaměstnance mladšího 21 let model limit 138 hodin neposuzuje (employerObstacles).",
       "cteni": [
-        "b036bb40"
+        "b036bb40",
+        "e70e0655",
+        "e05cc32c"
       ]
     },
     {
@@ -40,7 +44,8 @@
       "vec": "Hodiny s náhradou mzdy",
       "posouzeni": "Zahrnuje je pole `odpracovano` (doc/vstup/prijmy.md, Slevy na sociálním pojistném).",
       "cteni": [
-        "e15bba17"
+        "e15bba17",
+        "f0551986"
       ]
     }
   ]

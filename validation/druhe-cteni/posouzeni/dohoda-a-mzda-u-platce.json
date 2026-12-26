@@ -15,14 +15,16 @@
       "vec": "Vyšší sazba zálohy",
       "posouzeni": "Model ji počítá (grossAdvance).",
       "cteni": [
-        "592e1d58"
+        "592e1d58",
+        "5020f5c1"
       ]
     },
     {
       "vec": "Zahrnutí srážky do přiznání",
       "posouzeni": "Model pokrývá jen českého rezidenta (doc/hranice-modelu.md). Volba platí pro všechny příjmy podle § 6 odst. 4 (doc/vstup/prijmy.md). Lednovou výplatu za minulý rok zařadí uživatel (doc/hranice-modelu.md).",
       "cteni": [
-        "b0fea7f4"
+        "b0fea7f4",
+        "e64eaf19"
       ]
     },
     {
@@ -36,14 +38,23 @@
       "vec": "Osvobozené příjmy a zaokrouhlení základu",
       "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Zaokrouhlení do 100 Kč i nad 100 Kč počítá grossAdvance.",
       "cteni": [
-        "e7f35171"
+        "e7f35171",
+        "8bf6990c"
       ]
     },
     {
       "vec": "Zaokrouhlení samostatné zálohy od roku 2027",
       "posouzeni": "Model ho počítá (separateWageTax, doc/hranice-modelu.md).",
       "cteni": [
-        "c9696e26"
+        "c9696e26",
+        "993b08cd"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení srážkové daně",
+      "posouzeni": "Do konce roku 2026 ji separateWageTax zaokrouhluje na celé koruny dolů, od roku 2027 jde o samostatnou zálohu (doc/hranice-modelu.md).",
+      "cteni": [
+        "0c482edf"
       ]
     }
   ]

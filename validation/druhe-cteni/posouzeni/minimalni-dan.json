@@ -6,21 +6,24 @@
       "vec": "Daňová ztráta při nízkých příjmech",
       "posouzeni": "Počítá to pravidlo filingReason. Rozhoduje ztráta, která zbude po započtení proti příjmům podle § 7 až 10.",
       "cteni": [
-        "49f54dc1"
+        "49f54dc1",
+        "b7822d24"
       ]
     },
     {
       "vec": "Osvobozené a srážkou zdaněné příjmy",
       "posouzeni": "Do limitu nevstupují. Osvobozené prodeje vynechá pravidlo otherTaxableIncome. Srážkové příjmy vylučuje pravidlo filingReason ještě před jejich dobrovolným zahrnutím do přiznání.",
       "cteni": [
-        "ade7ab87"
+        "ade7ab87",
+        "72eea22e"
       ]
     },
     {
       "vec": "Jeden nebo postupní plátci a prohlášení",
       "posouzeni": "Model to počítá podle polí soubezniPlatci a prohlaseniUVsech nebo podle rozpisu zaměstnání (doc/vstup/platby.md). Příjmy podle § 6 odst. 4 mimo přiznání do limitu nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "8858cd7c"
+        "8858cd7c",
+        "e2f531fd"
       ]
     },
     {
@@ -34,7 +37,9 @@
       "vec": "Mzda za uplynulá léta, dar do zahraničí a vyňaté příjmy",
       "posouzeni": "Mzdu za uplynulá léta a dar do zahraničí jako důvod přiznání model nezná. Metodu vynětí a zahraniční příjmy ze zaměstnání nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "76f7166f"
+        "76f7166f",
+        "7753cbc1",
+        "d8fa7ff8"
       ]
     }
   ]

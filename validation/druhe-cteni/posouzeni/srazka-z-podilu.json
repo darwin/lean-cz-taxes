@@ -19,7 +19,8 @@
       "cteni": [
         "7c57938b",
         "7793a1df",
-        "39e687c4"
+        "39e687c4",
+        "86c5a6cc"
       ]
     },
     {
@@ -27,7 +28,8 @@
       "posouzeni": "Model počítá jen podíly bez cenného papíru (doc/hranice-modelu.md).",
       "cteni": [
         "daa6e930",
-        "f328054c"
+        "f328054c",
+        "c93ad6ad"
       ]
     },
     {
@@ -35,7 +37,9 @@
       "posouzeni": "Podřízený podíl ani odmítnutou výplatu model nezná (doc/hranice-modelu.md).",
       "cteni": [
         "aff1188f",
-        "0b2b9769"
+        "0b2b9769",
+        "de9f7c73",
+        "6a17bd00"
       ]
     },
     {
@@ -44,7 +48,8 @@
       "cteni": [
         "20a2328f",
         "8c2c0c96",
-        "96baece5"
+        "96baece5",
+        "5ea2367c"
       ]
     },
     {

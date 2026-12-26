@@ -3,7 +3,7 @@
     {
       "pripad": 4,
       "odpoved": "dodavatel",
-      "posouzeni": "Dohodu stran čteme podle § 92a odst. 8. Kdo přenesení u hraniční částky důvodně použil, zůstává v něm (doc/hranice-modelu.md, oddíl Přenesení daňové povinnosti)."
+      "posouzeni": "Písemnou dohodu přijímáme i u přesně 100 000 Kč. Nařízení mluví o nižší částce, informace GFŘ na str. 7 o částce, která limit nepřekročí (doc/hranice-modelu.md, oddíl Přenesení daňové povinnosti)."
     }
   ],
   "ustanoveni": [
@@ -17,35 +17,40 @@
       "vec": "Postavení příjemce v den zálohy",
       "posouzeni": "Zda příjemce jedná jako osoba povinná k dani, a to i v den zálohy, přebíráme z pole `ekonomickaCinnost` (model/CzLaw/Dph/Preneseni/Model.lean).",
       "cteni": [
-        "21ec1406"
+        "21ec1406",
+        "58ce675a"
       ]
     },
     {
       "vec": "Shoda stran na použití režimu",
       "posouzeni": "Zadává se zatříděním, na kterém se strany shodly, nebo polem `dohodaPreneseni` (doc/hranice-modelu.md).",
       "cteni": [
-        "f122aa08"
+        "f122aa08",
+        "ee3ebb02"
       ]
     },
     {
       "vec": "Nemovitá věc zdaněná z rozhodnutí",
       "posouzeni": "Hodnota `nemovitaVec` patří jen prodeji s daní, který mohl být osvobozený (doc/dph.md). Že jde o takový prodej, dokládá vstup.",
       "cteni": [
-        "8da17bc7"
+        "8da17bc7",
+        "23d8ba0a"
       ]
     },
     {
       "vec": "Pracovníci pro stavební práce",
       "posouzeni": "Mají v poli `preneseni` vlastní hodnotu `pracovnici` (doc/dph.md).",
       "cteni": [
-        "d53277dd"
+        "d53277dd",
+        "a7223cde"
       ]
     },
     {
       "vec": "Kódy celního sazebníku",
       "posouzeni": "Zatřídění zboží přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
-        "42be5110"
+        "42be5110",
+        "27635f9a"
       ]
     }
   ]

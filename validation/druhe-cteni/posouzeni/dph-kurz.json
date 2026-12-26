@@ -11,35 +11,40 @@
       "vec": "Pevný kurz a den povinnosti přiznat plnění",
       "posouzeni": "Pevný kurz se zadá s kurzPodlePredpisu (doc/hranice-modelu.md). Rozhoduje den povinnosti přiznat daň nebo hodnotu plnění (doc/dph.md).",
       "cteni": [
-        "75625a9c"
+        "75625a9c",
+        "f6558d25"
       ]
     },
     {
       "vec": "Přepočet jiné měny přes euro",
       "posouzeni": "Hodnotu kurzu ani jeho zdroj model neověřuje (doc/hranice-modelu.md). Přepočtený kurz zadává uživatel.",
       "cteni": [
-        "b773cde1"
+        "b773cde1",
+        "6c60a3dc"
       ]
     },
     {
       "vec": "Měna bez denního kurzu",
       "posouzeni": "Měsíční kurz České národní banky přijme model s kurzPodlePredpisu (doc/hranice-modelu.md).",
       "cteni": [
-        "0208fb23"
+        "0208fb23",
+        "55236186"
       ]
     },
     {
       "vec": "Dovozní režim",
       "posouzeni": "Model zná jen režim Evropské unie (doc/hranice-modelu.md).",
       "cteni": [
-        "f4454f7b"
+        "f4454f7b",
+        "b6378108"
       ]
     },
     {
       "vec": "Kurz u pozdější opravy",
       "posouzeni": "Kurz původního plnění určuje pravidlo ratePeriod.",
       "cteni": [
-        "c61538c9"
+        "c61538c9",
+        "020002f9"
       ]
     }
   ]

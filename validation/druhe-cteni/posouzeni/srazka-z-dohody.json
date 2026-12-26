@@ -22,7 +22,8 @@
       "vec": "Trvání dohody a příjem po jejím skončení",
       "posouzeni": "Příjem po skončení přiřadí model podle poSkonceni měsíci, ve kterém vztah skončil (doc/vstup/prijmy.md, doc/hranice-modelu.md).",
       "cteni": [
-        "f704e334"
+        "f704e334",
+        "aaa7dd3a"
       ]
     },
     {
@@ -43,7 +44,23 @@
       "vec": "Právní nástupce zaměstnavatele",
       "posouzeni": "Právního nástupce model nepozná, omezení uvádí doc/hranice-modelu.md. Účast posuzuje po kalendářních měsících, ve kterých zaměstnání trvá.",
       "cteni": [
-        "f5649398"
+        "f5649398",
+        "f719f087",
+        "622273d7"
+      ]
+    },
+    {
+      "vec": "Dohody u různých plátců",
+      "posouzeni": "Každého plátce a měsíc posuzuje model zvlášť (AgreementMonth, doc/vstup/prijmy.md).",
+      "cteni": [
+        "84d8fd6f"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení samostatné zálohy od roku 2027",
+      "posouzeni": "Model ho počítá (separateWageTax, doc/hranice-modelu.md).",
+      "cteni": [
+        "c9af9e35"
       ]
     }
   ]

@@ -6,7 +6,8 @@
       "vec": "Plnění s místem mimo tuzemsko",
       "posouzeni": "Do obratu nepatří (doc/dph.md). Místo plnění přebíráme ze vstupu.",
       "cteni": [
-        "78a36713"
+        "78a36713",
+        "aad3b5a4"
       ]
     },
     {
@@ -14,21 +15,31 @@
       "posouzeni": "Rozlišuje je pole `rezim` (doc/dph.md), do obratu je zařadí pravidlo included.",
       "cteni": [
         "ccdeb3b3",
-        "4a2ada90"
+        "4a2ada90",
+        "d83ac841"
       ]
     },
     {
       "vec": "Osoba bez sídla v tuzemsku",
       "posouzeni": "Evidence sleduje jen tuzemskou osobu (doc/hranice-modelu.md).",
       "cteni": [
-        "6ec3563c"
+        "6ec3563c",
+        "b4c01743"
       ]
     },
     {
       "vec": "Dřívější plátcovství z jiného důvodu",
       "posouzeni": "Zadává se dnem `platceOd` nebo `rozhodnuti` (doc/dph.md), pravidlo status použije dřívější den.",
       "cteni": [
-        "070d7d16"
+        "070d7d16",
+        "dd44aca8"
+      ]
+    },
+    {
+      "vec": "Nezaplacená plnění v obratu",
+      "posouzeni": "Do obratu vstupuje celé uskutečněné plnění bez daně, na platbách nezáleží (doc/dph.md, Uskutečnění a zálohy).",
+      "cteni": [
+        "061645be"
       ]
     }
   ]

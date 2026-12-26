@@ -6,21 +6,24 @@
       "vec": "Další nadzemní podlaží",
       "posouzeni": "Model sazbu zvyšuje podle pole dalsiPodlazi (doc/nemovitosti.md).",
       "cteni": [
-        "898f0fae"
+        "898f0fae",
+        "3b8156f1"
       ]
     },
     {
       "vec": "Rekreační budova v chráněném území",
       "posouzeni": "Model sazbu násobí dvěma podle pole chraneneUzemi.",
       "cteni": [
-        "2c82c254"
+        "2c82c254",
+        "49669c76"
       ]
     },
     {
       "vec": "Příslušenství do 16 m²",
       "posouzeni": "Prvních 16 m² každé budovy model odečte (doc/nemovitosti.md).",
       "cteni": [
-        "7b888f6a"
+        "7b888f6a",
+        "1ee08533"
       ]
     },
     {
@@ -34,7 +37,15 @@
       "vec": "Stavba v obchodním majetku",
       "posouzeni": "Uživatel ji zadá jako `podnikani` (doc/nemovitosti.md, Co zadat).",
       "cteni": [
-        "0f2eb918"
+        "0f2eb918",
+        "d85defc3"
+      ]
+    },
+    {
+      "vec": "Koeficient podle počtu obyvatel",
+      "posouzeni": "Výsledný koeficient zadává uživatel v poli koeficientObce podle vyhledávače Finanční správy (doc/nemovitosti.md). Model kontroluje jen, zda ho zákon připouští.",
+      "cteni": [
+        "ce7834bd"
       ]
     }
   ]

@@ -27,35 +27,40 @@
       "vec": "Lhůta pěti let pro dodatečnou opravu",
       "posouzeni": "Počítají ji pravidla limit a additionalYears, výpočet podle nich končí další změny (doc/dph.md).",
       "cteni": [
-        "5e82e44e"
+        "5e82e44e",
+        "87e8c8c5"
       ]
     },
     {
       "vec": "Pojistné plnění před opravou",
       "posouzeni": "Zadává se v poli `nahrady` se dnem přijetí. Neobdrženou úplatu snižuje, ať přišlo před opravou, nebo po ní.",
       "cteni": [
-        "f8a29ae0"
+        "f8a29ae0",
+        "f97e2c28"
       ]
     },
     {
       "vec": "Výsledek dědictví",
       "posouzeni": "Průběh dědictví přebíráme ze vstupu (doc/hranice-modelu.md). Kolik věřitel nedostane, říká pole `neobdrzeno`.",
       "cteni": [
-        "aa2457e9"
+        "aa2457e9",
+        "cfde12ea"
       ]
     },
     {
       "vec": "Další oprava téže pohledávky",
       "posouzeni": "Pravidla Receivable.after a movements vycházejí z posledního stavu po všech předchozích opravách.",
       "cteni": [
-        "bef368e8"
+        "bef368e8",
+        "01749036"
       ]
     },
     {
       "vec": "Snížení daně po nižší výplatě je právo",
       "posouzeni": "Výpočet ho provede, jen když uživatel přidá opravu s důvodem `dodatecna` (doc/dph.md).",
       "cteni": [
-        "dd563c66"
+        "dd563c66",
+        "bd8ba80d"
       ]
     }
   ]

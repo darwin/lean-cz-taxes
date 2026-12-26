@@ -6,21 +6,24 @@
       "vec": "Plnění místo mzdy a zdroj, ze kterého se hradí",
       "posouzeni": "Splnění podmínek benefitů podle § 6 odst. 9 přebírá model z dokladu (doc/hranice-modelu.md).",
       "cteni": [
-        "47e43faf"
+        "47e43faf",
+        "7c0d29a3"
       ]
     },
     {
       "vec": "Lékařský předpis a zdravotnické zařízení",
       "posouzeni": "Splnění podmínek benefitů podle § 6 odst. 9 přebírá model z dokladu (doc/hranice-modelu.md).",
       "cteni": [
-        "d97653bc"
+        "d97653bc",
+        "9199ce91"
       ]
     },
     {
       "vec": "Společenské, kulturní a sportovní akce a knihy",
       "posouzeni": "Dokumentace uvádí, že podporujeme jen uvedené druhy benefitů (doc/hranice-modelu.md). Akce ani knihy mezi nimi nejsou.",
       "cteni": [
-        "be3e751b"
+        "be3e751b",
+        "76430277"
       ]
     },
     {
@@ -35,6 +38,20 @@
       "posouzeni": "Druh odstupne je jen pro zákonné odstupné (doc/vstup/prijmy.md). Jeho nárok přebírá model z dokladu (doc/hranice-modelu.md).",
       "cteni": [
         "efb48835"
+      ]
+    },
+    {
+      "vec": "Příspěvek na sociální služby od roku 2027",
+      "posouzeni": "Podporujeme jen uvedené druhy benefitů (doc/hranice-modelu.md). Příspěvek na sociální služby mezi nimi není.",
+      "cteni": [
+        "542ad051"
+      ]
+    },
+    {
+      "vec": "Plnění důchodci po roce od konce zaměstnání",
+      "posouzeni": "Příjem po skončení vztahu přijme rozpis jen v témže roce (`poSkonceni`, doc/vstup/prijmy.md). Rok od skončení v něm uplynout nemůže.",
+      "cteni": [
+        "75b6c622"
       ]
     }
   ]

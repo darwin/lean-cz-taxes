@@ -16,21 +16,26 @@
       "posouzeni": "Model to počítá. Dohody jednoho druhu u plátce sčítá a odměnu po skončení přiřadí měsíci skončení (health). Měsíce s účastí pak připojí k výpočtu (doc/vstup/pojistne.md).",
       "cteni": [
         "9d291d3e",
-        "a2404ceb"
+        "a2404ceb",
+        "2e5dfe16",
+        "0b8e5a37",
+        "a825b789"
       ]
     },
     {
       "vec": "Spolupracující osoba",
       "posouzeni": "Kdo je OSVČ podle § 5 písm. b), posoudí uživatel (doc/hranice-modelu.md). Měsíce zadá do obzp.osvc.",
       "cteni": [
-        "a630da97"
+        "a630da97",
+        "79b3ae01"
       ]
     },
     {
       "vec": "Práce jen s osvobozenými příjmy",
       "posouzeni": "Takový poměr uživatel do `prace` nezadá (doc/hranice-modelu.md, oddíl Zdravotní pojistné OBZP).",
       "cteni": [
-        "63bc0ffc"
+        "63bc0ffc",
+        "5f75123c"
       ]
     },
     {

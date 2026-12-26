@@ -2,6 +2,10 @@
   "rozdily": [],
   "ustanoveni": [
     {
+      "ustanoveni": "235/2004 par_106/odst_8",
+      "posouzeni": "Trvání plátcovství do dne konce počítá pravidlo standing, které zákon cituje. Den konce zadává pole `platceDo`."
+    },
+    {
       "ustanoveni": "235/2004 par_106/odst_8/pism_a",
       "posouzeni": "Trvání plátcovství do dne konce počítá pravidlo standing, které zákon cituje. Den konce zadává pole `platceDo`."
     },
@@ -15,7 +19,8 @@
       "vec": "Plátce bez sídla a provozovny v tuzemsku",
       "posouzeni": "Evidence sleduje jen tuzemskou osobu (doc/hranice-modelu.md).",
       "cteni": [
-        "e62c64ca"
+        "e62c64ca",
+        "b4feaeac"
       ]
     },
     {
@@ -23,14 +28,18 @@
       "posouzeni": "Počítá je pravidlo admissible, zkouší ho otázka dph-ctvrtletni-obdobi. Vstupy popisuje doc/dph.md.",
       "cteni": [
         "5c9e3b05",
-        "a423fc8d"
+        "a423fc8d",
+        "3bfea620",
+        "e96ad2ac",
+        "a2f3ff96"
       ]
     },
     {
       "vec": "Odvolání proti zrušení registrace",
       "posouzeni": "Den konce plátcovství přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
-        "793252d2"
+        "793252d2",
+        "bd26f824"
       ]
     },
     {

@@ -23,14 +23,18 @@
       "vec": "Úplata za neurčité plnění",
       "posouzeni": "Zda byla služba v den platby známa, říká pole urcite (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
       "cteni": [
-        "93caefd6"
+        "93caefd6",
+        "4fd1a8e7",
+        "378623d1"
       ]
     },
     {
       "vec": "Rok dokončení služby",
       "posouzeni": "Pravidlo yearEnds rok dokončení vynechává.",
       "cteni": [
-        "f7756098"
+        "f7756098",
+        "641837c9",
+        "c0834c34"
       ]
     },
     {
@@ -44,7 +48,8 @@
       "vec": "Související nákupy s nárokem na odpočet",
       "posouzeni": "Model je nezkoumá a přiznává všechny ostatní služby plátce (doc/hranice-modelu.md).",
       "cteni": [
-        "3a603b39"
+        "3a603b39",
+        "325ac597"
       ]
     },
     {

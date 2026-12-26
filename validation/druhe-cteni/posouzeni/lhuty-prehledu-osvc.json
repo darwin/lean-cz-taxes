@@ -6,7 +6,9 @@
       "vec": "Daň rovná paušální dani",
       "posouzeni": "Oba přehledy v kalendáři odpadnou (doc/hranice-modelu.md).",
       "cteni": [
-        "ee268ead"
+        "ee268ead",
+        "6d9663cf",
+        "0549a0fa"
       ]
     },
     {
@@ -27,14 +29,17 @@
       "vec": "Přehled po neúspěšném paušálu",
       "posouzeni": "Den, ke kterému se počítá dřívější přehled, určuje `failedFlatDay` a ověřuje ho otázka doplatek-po-pausalnim-rezimu.",
       "cteni": [
-        "3dd64170"
+        "3dd64170",
+        "10da558a",
+        "54666e0a"
       ]
     },
     {
       "vec": "Podání poštou",
       "posouzeni": "Kalendář uvádí jen poslední den lhůty (doc/hranice-modelu.md, oddíl Lhůty a splatnost).",
       "cteni": [
-        "4df09e95"
+        "4df09e95",
+        "b3910b0c"
       ]
     }
   ]

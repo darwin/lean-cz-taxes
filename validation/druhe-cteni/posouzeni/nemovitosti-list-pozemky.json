@@ -6,7 +6,8 @@
       "vec": "Pozemek u bytového domu",
       "posouzeni": "Takový pozemek do evidence nepatří (doc/nemovitosti.md).",
       "cteni": [
-        "8b330600"
+        "8b330600",
+        "b5c74289"
       ]
     },
     {
@@ -14,21 +15,31 @@
       "posouzeni": "Podmínky přebírá model ze vstupu včetně zákazu podnikání a pronájmu (doc/hranice-modelu.md).",
       "cteni": [
         "b4d9bf25",
-        "82cac699"
+        "82cac699",
+        "12f12abf"
       ]
     },
     {
       "vec": "Zpevněná plocha k více druhům podnikání",
       "posouzeni": "Skupinu zpevněné plochy určuje pole podnikani.",
       "cteni": [
-        "d8ef7817"
+        "d8ef7817",
+        "0fc03a51"
       ]
     },
     {
       "vec": "Lesy mimo předmět daně",
       "posouzeni": "Lesy ochranné a zvláštního určení do evidence nepatří (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí).",
       "cteni": [
-        "3fc86cc0"
+        "3fc86cc0",
+        "3030af3d"
+      ]
+    },
+    {
+      "vec": "Vodní plochy",
+      "posouzeni": "Do evidence nepatří (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí).",
+      "cteni": [
+        "c307f99f"
       ]
     }
   ]

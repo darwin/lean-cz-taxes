@@ -38,28 +38,33 @@
       "vec": "Zpětné uplatnění ztráty",
       "posouzeni": "Počítá pravidlo backward s limitem backwardLimit 30 000 000 Kč. Otázka zkouší jen odpočet dopředu.",
       "cteni": [
-        "00731ed6"
+        "00731ed6",
+        "f963f3d6"
       ]
     },
     {
       "vec": "Vzdání se práva a podíl v. o. s. a k. s.",
       "posouzeni": "Vzdání se práva přebírá model z pole vzdani (doc/dppo.md). Podíl na základu nebo ztrátě v. o. s. a k. s. nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "4c56dd91"
+        "4c56dd91",
+        "d2030639"
       ]
     },
     {
       "vec": "Přeměny firmy",
       "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "24ad15ce"
+        "24ad15ce",
+        "59c325aa"
       ]
     },
     {
       "vec": "Poslední známá daňová povinnost",
       "posouzeni": "Samostatný základ do záloh nevstupuje (doc/dppo.md). Po opožděném podání se zálohy mění až po dni podání (pravidlo installments). Daň z neočekávaných zisků model nepočítá (validation/ustanoveni.json).",
       "cteni": [
-        "1f7c329a"
+        "1f7c329a",
+        "2f57a8a1",
+        "e23cb956"
       ]
     }
   ]

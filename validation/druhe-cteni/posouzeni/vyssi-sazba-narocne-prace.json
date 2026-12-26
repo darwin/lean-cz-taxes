@@ -19,21 +19,25 @@
       "vec": "Roční maximum u více zaměstnavatelů",
       "posouzeni": "Model maximum sleduje u každého plátce zvlášť a základ zaměstnavatele kvůli jinému plátci nesnižuje (contributions). Přesah z úhrnu řeší jen přeplatek zaměstnance (overpayment).",
       "cteni": [
-        "26ea0c14"
+        "26ea0c14",
+        "d189ee04"
       ]
     },
     {
       "vec": "Dělení podle hodin v témže zaměstnání",
       "posouzeni": "Model to počítá. Každý vztah dělí podle jeho vlastních hodin (specialWork, splitBase). Měsíc bez odpracované hodiny v roce 2024 řeší předpoklad activity.previous v doc/hranice-modelu.md.",
       "cteni": [
-        "221b731a"
+        "221b731a",
+        "ec3c27c0"
       ]
     },
     {
       "vec": "Kdo do zvýšené sazby patří",
       "posouzeni": "Do rozdělení vstupují jen vztahy s účastí na pojištění (bases). Činnost záchranáře nebo podnikového hasiče dokládá uživatel (activity.category v doc/hranice-modelu.md).",
       "cteni": [
-        "dd6fa1b5"
+        "dd6fa1b5",
+        "a7bb4388",
+        "e76f20db"
       ]
     },
     {
@@ -48,6 +52,13 @@
       "posouzeni": "Model to počítá. Maximum je 48násobek průměrné mzdy daného roku (maximumBase) a základy se načítají po měsících (contributions).",
       "cteni": [
         "cfbdf175"
+      ]
+    },
+    {
+      "vec": "Více vztahů u téhož zaměstnavatele",
+      "posouzeni": "Roční maximum sleduje model za plátce, pořadí vztahů popisuje activity.maximum (doc/hranice-modelu.md).",
+      "cteni": [
+        "a79b1181"
       ]
     }
   ]

@@ -35,14 +35,16 @@
       "vec": "Služba osvobozená ve státě odběratele",
       "posouzeni": "Zadá se jako osvobozenaSluzba (doc/hranice-modelu.md) a postavení identifikované osoby nezaloží.",
       "cteni": [
-        "9a3d60ed"
+        "9a3d60ed",
+        "bdaf54e7"
       ]
     },
     {
       "vec": "Úplata za neurčité plnění",
       "posouzeni": "Zda byly služba, sazba i místo plnění v den platby známy, říká pole urcite (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
       "cteni": [
-        "ee7bf024"
+        "ee7bf024",
+        "abd6595d"
       ]
     },
     {
@@ -63,7 +65,22 @@
       "vec": "Služba pro provozovnu zákazníka",
       "posouzeni": "Stát provozovny zákazníka zapisuje uživatel do pole `odberatel` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
       "cteni": [
-        "b637800c"
+        "b637800c",
+        "f26e429a"
+      ]
+    },
+    {
+      "vec": "Přiznání za období bez daně",
+      "posouzeni": "I prázdné období plátce má přiznání (doc/dph.md). Počítají to pravidla periods a balance, která odstavec citují.",
+      "cteni": [
+        "5167f772"
+      ]
+    },
+    {
+      "vec": "Vznik členství ve skupině",
+      "posouzeni": "Členství ve skupině ani zrušení registrace identifikované osoby model nezná (`vat.identified` v model/CzLaw/Dph/PrijateSluzby).",
+      "cteni": [
+        "97df2b68"
       ]
     }
   ]

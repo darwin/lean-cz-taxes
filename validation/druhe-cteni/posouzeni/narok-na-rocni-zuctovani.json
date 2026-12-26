@@ -15,35 +15,40 @@
       "vec": "Zánik plátce",
       "posouzeni": "Zúčtování u správce daně model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "57872451"
+        "57872451",
+        "a29207e0"
       ]
     },
     {
       "vec": "Ztráta a příjmy mimo limit",
       "posouzeni": "Ztrátu jako důvod přiznání model zná. Osvobozené a srážkou zdaněné příjmy do limitu nepočítá (filingReason).",
       "cteni": [
-        "2b69fb71"
+        "2b69fb71",
+        "c431ac78"
       ]
     },
     {
       "vec": "Nerezident, mzda za uplynulá léta a dar do zahraničí",
       "posouzeni": "Model posuzuje jen rezidenta a zbylé dva důvody nezná (doc/hranice-modelu.md).",
       "cteni": [
-        "79951180"
+        "79951180",
+        "71ded9cf"
       ]
     },
     {
       "vec": "Doplatky mezd a podmínky bonusu",
       "posouzeni": "Doplatek po skončení práce souběh nezakládá (concurrent). Podmínky § 35d odst. 6 až 9 model počítá (model/CzLaw/Zdp/Mzdy/Settlement.lean).",
       "cteni": [
-        "843f9be1"
+        "843f9be1",
+        "311271a4"
       ]
     },
     {
       "vec": "Dítě u jiného plátce nebo jiné osoby",
       "posouzeni": "Totéž dítě smí za stejný měsíc uplatnit jen jeden poplatník (doc/vstup/rodina.md). Slevy u dvou plátců v jednom měsíci vylučuje declarations.",
       "cteni": [
-        "bcc48698"
+        "bcc48698",
+        "cd559cce"
       ]
     }
   ]

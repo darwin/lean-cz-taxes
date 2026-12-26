@@ -8,7 +8,8 @@
       "cteni": [
         "e6d28817",
         "26d36163",
-        "2d30f291"
+        "2d30f291",
+        "37daa455"
       ]
     },
     {
@@ -16,7 +17,8 @@
       "posouzeni": "Zálohy splatné před změnou model nemění. Dodatečné přiznání nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "259e6769",
-        "b5239034"
+        "b5239034",
+        "2baa3b56"
       ]
     },
     {
@@ -25,7 +27,8 @@
       "cteni": [
         "8ca5157f",
         "bfaa871b",
-        "b737ccb6"
+        "b737ccb6",
+        "f872d29b"
       ]
     },
     {
@@ -34,7 +37,8 @@
       "cteni": [
         "7a7a8585",
         "758a9bc8",
-        "d7985579"
+        "d7985579",
+        "f28ebf21"
       ]
     },
     {
@@ -50,7 +54,8 @@
       "vec": "Posun splatnosti na pracovní den",
       "posouzeni": "Model to počítá, nová záloha platí jen pro splatnost po dni změny a oba dny bere už posunuté.",
       "cteni": [
-        "36909089"
+        "36909089",
+        "b8b5318d"
       ]
     }
   ]

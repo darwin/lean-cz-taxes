@@ -1,12 +1,18 @@
 {
   "rozdily": [],
-  "ustanoveni": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "324/2025 par_2/pism_d",
+      "posouzeni": "Definice povinného příspěvku. Výši a podmínky počítají pravidla contribution a obstacles podle § 3 a § 4."
+    }
+  ],
   "podminky": [
     {
       "vec": "Druh spoření",
       "posouzeni": "Vstup produkt přijme jen penzijní připojištění a doplňkové penzijní spoření (doc/vstup/prijmy.md).",
       "cteni": [
-        "eca0d5ef"
+        "eca0d5ef",
+        "969953a0"
       ]
     },
     {
@@ -21,14 +27,24 @@
       "posouzeni": "Model to počítá. Převážnou část směny posuzuje qualifies, započaté hodiny eighths. Zkouší je otázka povinny-prispevek-na-sporeni.",
       "cteni": [
         "eaa88f6e",
-        "3c016b81"
+        "3c016b81",
+        "efa55fbe",
+        "555b4984"
       ]
     },
     {
       "vec": "Zaokrouhlení příspěvku",
       "posouzeni": "Model to počítá, příspěvek zaokrouhlí na celé koruny nahoru (contribution).",
       "cteni": [
-        "3229e6f6"
+        "3229e6f6",
+        "c3e8c2f0"
+      ]
+    },
+    {
+      "vec": "Pojištění dlouhodobé péče ve společném limitu",
+      "posouzeni": "Příspěvek zaměstnavatele patří do složky sporeni, ze které model limit čerpá (doc/vstup/prijmy.md).",
+      "cteni": [
+        "bed28088"
       ]
     }
   ]

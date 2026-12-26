@@ -13,21 +13,26 @@
       "cteni": [
         "178978d4",
         "03244408",
-        "0ad3e6e4"
+        "0ad3e6e4",
+        "140e6fd0",
+        "538f7f8d"
       ]
     },
     {
       "vec": "Odměna z DPP po skončení dohody",
       "posouzeni": "Model to počítá. Pro test účasti ji přiřadí měsíci, ve kterém dohoda skončila (social).",
       "cteni": [
-        "b7429b05"
+        "b7429b05",
+        "af6ef80c"
       ]
     },
     {
       "vec": "Právní nástupce zaměstnavatele",
       "posouzeni": "Právního nástupce model nepozná, omezení uvádí doc/hranice-modelu.md. Účast posuzuje po kalendářních měsících, ve kterých zaměstnání trvá.",
       "cteni": [
-        "b87ff91f"
+        "b87ff91f",
+        "c77e885e",
+        "b225e7b7"
       ]
     }
   ]

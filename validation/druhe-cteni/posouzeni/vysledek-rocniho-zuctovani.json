@@ -6,7 +6,10 @@
       "vec": "Podmínky zvýhodnění na dítě",
       "posouzeni": "Domácnost v EU/EHP i pořadí dětí určuje vstup deti (doc/vstup/rodina.md). Slevy podle § 35a a § 35b model nepředpokládá (doc/hranice-modelu.md).",
       "cteni": [
-        "6ed97b7b"
+        "6ed97b7b",
+        "f1a120f3",
+        "bd55bbc9",
+        "747f9a84"
       ]
     },
     {
@@ -20,7 +23,8 @@
       "vec": "Příjmy pro šestinásobek minimální mzdy",
       "posouzeni": "Osvobozené, vyňaté a srážkou zdaněné příjmy vyřadí uživatel (doc/hranice-modelu.md).",
       "cteni": [
-        "03db04ee"
+        "03db04ee",
+        "6a5dd30d"
       ]
     },
     {
@@ -34,7 +38,8 @@
       "vec": "Lhůta, postupní plátci a pozdější doplatky",
       "posouzeni": "Lhůtu počítá settlementDeadline. Do zúčtování vstupuje roční mzda od všech plátců i s doplatky zadanými přes poSkonceni (doc/vstup/prijmy.md).",
       "cteni": [
-        "4441ed63"
+        "4441ed63",
+        "fcf53b9c"
       ]
     }
   ]

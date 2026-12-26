@@ -6,7 +6,8 @@
       "vec": "Výjimky pro vozidla M1",
       "posouzeni": "Výjimky M1 model neřeší (doc/hranice-modelu.md).",
       "cteni": [
-        "c29b5f47"
+        "c29b5f47",
+        "f6d85e85"
       ]
     },
     {
@@ -20,7 +21,8 @@
       "vec": "Další zhodnocení téhož vozidla",
       "posouzeni": "Nový poměr po dalším zhodnocení model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "58fd6097"
+        "58fd6097",
+        "4cbca451"
       ]
     },
     {
@@ -34,7 +36,22 @@
       "vec": "Majetek podle doby použitelnosti",
       "posouzeni": "Majetek podle § 30 odst. 4 a 5 nepočítáme (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
       "cteni": [
-        "f0ef08dc"
+        "f0ef08dc",
+        "92f514bc"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení odpisů",
+      "posouzeni": "Model to počítá, každý roční odpis zaokrouhlí na celé koruny nahoru (annual).",
+      "cteni": [
+        "45a3b3ee"
+      ]
+    },
+    {
+      "vec": "Období začaté před rokem 2024",
+      "posouzeni": "Limit pro vozidla M1 použije model až u pořízení od začátku prvního období započatého v roce 2024 (doc/dppo.md, Majetek).",
+      "cteni": [
+        "9c7937db"
       ]
     }
   ]

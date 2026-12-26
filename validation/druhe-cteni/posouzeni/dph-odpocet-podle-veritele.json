@@ -3,7 +3,7 @@
     {
       "pripad": 4,
       "odpoved": "2029-01-02",
-      "posouzeni": "Konec druhého roku z víkendu neposouváme, stejně jako u běžného odpočtu. Posun by přidal i poslední období roku (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby)."
+      "posouzeni": "Otevřený výklad. Čtenáři konec druhého roku posouvají na pracovní den, model ne (doc/otazky.md, otázka 40)."
     }
   ],
   "ustanoveni": [
@@ -25,28 +25,33 @@
       "vec": "Čtvrtletní plátce a lhůta pro zaplacení",
       "posouzeni": "Počítá ji pravidlo changes, zkouší ho otázka dph-nezaplaceny-nakup.",
       "cteni": [
-        "9019d688"
+        "9019d688",
+        "27091a2f",
+        "89814c32"
       ]
     },
     {
       "vec": "Lhůta dodavatele a vědomost odběratele",
       "posouzeni": "Den, kdy se odběratel dozvěděl, je vstup. Zda dodavatel stihl svou lhůtu, neposuzujeme (doc/hranice-modelu.md).",
       "cteni": [
-        "4f899325"
+        "4f899325",
+        "28673f6f"
       ]
     },
     {
       "vec": "Lhůta pro zvýšení po zaplacení",
       "posouzeni": "Poslední den počítá pravidlo restoreLimit a výstup ho uvádí v poli `nejpozdeji` (doc/dph.md).",
       "cteni": [
-        "26451469"
+        "26451469",
+        "15d5cced"
       ]
     },
     {
       "vec": "Prokázání opravy",
       "posouzeni": "Vstup, odstavec citují pravidla changes a applied jako podmínku.",
       "cteni": [
-        "2b009189"
+        "2b009189",
+        "e07a0c73"
       ]
     },
     {

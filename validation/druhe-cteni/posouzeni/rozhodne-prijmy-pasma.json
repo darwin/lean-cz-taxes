@@ -27,7 +27,24 @@
       "cteni": [
         "d4c511a4",
         "97a3b4b2",
-        "ba4119c6"
+        "ba4119c6",
+        "1ab1796e"
+      ]
+    },
+    {
+      "vec": "Příjmy, které se do rozhodných nepočítají",
+      "posouzeni": "Osvobozené příjmy, příjmy mimo předmět daně a příjmy zdaněné srážkou do příjmů § 7 ve vstupu nepatří (doc/hranice-modelu.md).",
+      "cteni": [
+        "1541a08f",
+        "7bfb11e1",
+        "1f616c19"
+      ]
+    },
+    {
+      "vec": "Poplatník, který je účetní jednotkou",
+      "posouzeni": "Zadá příjmy, jaké by měl, kdyby účetní jednotkou nebyl (doc/hranice-modelu.md).",
+      "cteni": [
+        "b49a29ed"
       ]
     }
   ]

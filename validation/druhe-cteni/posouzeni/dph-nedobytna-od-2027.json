@@ -26,28 +26,33 @@
       "posouzeni": "Počítají je pravidla smallEnough a withinYear, zkouší je otázka drobne-pohledavky.",
       "cteni": [
         "5524813a",
-        "c0fd1928"
+        "c0fd1928",
+        "eef62f7b",
+        "3e9439cf"
       ]
     },
     {
       "vec": "Přednost jiného důvodu před výzvami",
       "posouzeni": "Nekontrolujeme ji (doc/hranice-modelu.md).",
       "cteni": [
-        "06e27b2c"
+        "06e27b2c",
+        "d958ef78"
       ]
     },
     {
       "vec": "Doručení výzev",
       "posouzeni": "Obsah výzev přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
-        "b3067251"
+        "b3067251",
+        "58ce4c8f"
       ]
     },
     {
       "vec": "Postup věřitele v probíhajícím řízení",
       "posouzeni": "Průběh exekuce, insolvence a dědictví přebíráme ze vstupu (doc/hranice-modelu.md). Důvod `odhad` volí uživatel.",
       "cteni": [
-        "0cf425cf"
+        "0cf425cf",
+        "1be8aa73"
       ]
     }
   ]

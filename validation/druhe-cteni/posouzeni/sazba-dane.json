@@ -6,7 +6,8 @@
       "vec": "Odpočty před zaokrouhlením základu",
       "posouzeni": "Počítá `reducedBase` (model/CzLaw/Zdp/Dpfo/Model.lean): od základu po ztrátách z minulých let odečte nezdanitelné části a výsledek zaokrouhlí. Odpočet podle § 34 odst. 4 předpokládáme nulový (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
       "cteni": [
-        "a8a0c639"
+        "a8a0c639",
+        "147ee830"
       ]
     },
     {
@@ -21,7 +22,11 @@
       "posouzeni": "Bez potvrzení ho model odhadne ze mzdy, jinak ho přebírá z pole `povinnePojistne`. Tam patří i příspěvky na povinné pojištění v jiném státě EU, EHP nebo Švýcarsku. Slevy na pojistném základ nesnižují (doc/hranice-modelu.md, oddíl Rok 2020).",
       "cteni": [
         "703146c0",
-        "08bcc12b"
+        "08bcc12b",
+        "1d17b371",
+        "af15653d",
+        "ea717640",
+        "091309bd"
       ]
     },
     {

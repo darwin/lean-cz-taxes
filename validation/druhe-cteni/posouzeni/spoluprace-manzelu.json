@@ -21,14 +21,19 @@
       "posouzeni": "Model dělí příjmy jen mezi manžele. U ostatních osob, tedy i u dítěte, zadává uživatel už přidělené částky (doc/vstup/prijmy.md, Spolupráce manželů).",
       "cteni": [
         "292cb633",
-        "599d3b3c"
+        "599d3b3c",
+        "c40f9df5",
+        "41815fbf",
+        "09d3b874",
+        "39930db4"
       ]
     },
     {
       "vec": "Zpětná změna způsobu uplatnění výdajů",
       "posouzeni": "Způsob vybírá uživatel. Že ho po podání přiznání změnit nejde, uvádí doc/vstup/prijmy.md.",
       "cteni": [
-        "01b75bc9"
+        "01b75bc9",
+        "04f73abb"
       ]
     }
   ]

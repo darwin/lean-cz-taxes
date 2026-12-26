@@ -11,14 +11,16 @@
       "vec": "Domácnost v EU/EHP a slevy podle § 35a a § 35b",
       "posouzeni": "Společnou domácnost v EU/EHP potvrzuje vstup deti (doc/vstup/rodina.md). Slevy podle § 35a a § 35b model nepředpokládá (doc/hranice-modelu.md).",
       "cteni": [
-        "06056247"
+        "06056247",
+        "f1a120f3"
       ]
     },
     {
       "vec": "Podmínky měsíčního bonusu",
       "posouzeni": "Bonus od 50 Kč i polovinu minimální mzdy hlídá payslip. Osvobozené a srážkou zdaněné příjmy do zdanitelné mzdy nevstupují (component, separateWage).",
       "cteni": [
-        "da56626b"
+        "da56626b",
+        "e77e2cde"
       ]
     },
     {
@@ -26,14 +28,23 @@
       "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Příjmy zdaněné srážkou model odděluje (separateWage, AgreementMonth.finalWithholding). Nerezidenty nepokrývá (doc/hranice-modelu.md).",
       "cteni": [
         "aeb56c01",
-        "e1ed2e4f"
+        "e1ed2e4f",
+        "d0475f3c"
       ]
     },
     {
       "vec": "Slevy na pojistném a zahraniční pojištění",
       "posouzeni": "Slevy základ nesnižují a zahraniční příspěvky měsíční rozpis nepočítá (doc/hranice-modelu.md, oddíl Rok 2020).",
       "cteni": [
-        "2e2157a4"
+        "2e2157a4",
+        "c9e574b0"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení základu do 100 Kč",
+      "posouzeni": "Zaokrouhlení do 100 Kč i nad 100 Kč počítá grossAdvance.",
+      "cteni": [
+        "52f12cea"
       ]
     }
   ]

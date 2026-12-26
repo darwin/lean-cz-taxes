@@ -6,14 +6,16 @@
       "vec": "Snížené minimum při zahájení",
       "posouzeni": "Počítá pravidlo StartHistory.reducedMinimum podle pole pojistne.zahajeniOsvc (doc/hranice-modelu.md).",
       "cteni": [
-        "530e2822"
+        "530e2822",
+        "cd44cebf"
       ]
     },
     {
       "vec": "Vyšší určený základ a zahraniční příjmy",
       "posouzeni": "Určený základ přebírá model ze vstupu jen v roce s jediným druhem činnosti. Počítá jen tuzemské příjmy (doc/hranice-modelu.md). Zda se měsíc s dávkou po celou dobu výkonu započte, určuje zadaný počet měsíců (doc/vstup/pojistne.md).",
       "cteni": [
-        "e3bbf934"
+        "e3bbf934",
+        "d8a0b683"
       ]
     },
     {
@@ -21,7 +23,10 @@
       "posouzeni": "Počty měsíců pro rozhodnou částku i pro minimum přebírá model ze vstupu zvlášť, včetně rozdílu u prvních 14 dnů pracovní neschopnosti (doc/hranice-modelu.md).",
       "cteni": [
         "f37538cb",
-        "fcba73be"
+        "fcba73be",
+        "3ee54303",
+        "3bb8a28f",
+        "2d4738cc"
       ]
     },
     {

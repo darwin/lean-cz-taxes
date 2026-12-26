@@ -8,7 +8,11 @@
       "cteni": [
         "b32372e2",
         "51dbe9f8",
-        "d7b40bbd"
+        "d7b40bbd",
+        "86b41e99",
+        "908dfc55",
+        "f85a059a",
+        "aa14ae28"
       ]
     },
     {
@@ -23,6 +27,13 @@
       "posouzeni": "Osvobození platí jen při použití všech prostředků, částečné použití model nepočítá (doc/vstup/ostatni.md).",
       "cteni": [
         "caf791d3"
+      ]
+    },
+    {
+      "vec": "Výdaje na zhodnocení a opravy",
+      "posouzeni": "Uživatel je zadá v poli vydaje bez hodnoty vlastní práce (doc/vstup/ostatni.md, Nemovitosti).",
+      "cteni": [
+        "28d8a6a7"
       ]
     }
   ]

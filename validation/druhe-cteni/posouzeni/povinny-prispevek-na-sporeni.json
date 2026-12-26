@@ -1,5 +1,11 @@
 {
-  "rozdily": [],
+  "rozdily": [
+    {
+      "pripad": 8,
+      "odpoved": "1601",
+      "posouzeni": "Otevřený výklad. Čtenář počítá i oznámení podané před účinností zákona, model až oznámení z roku 2026 (doc/otazky.md, otázka 38)."
+    }
+  ],
   "ustanoveni": [
     {
       "ustanoveni": "324/2025 par_2/pism_d",
@@ -11,14 +17,16 @@
       "vec": "Druh spoření",
       "posouzeni": "Vstup produkt přijme jen penzijní připojištění a doplňkové penzijní spoření (doc/vstup/prijmy.md).",
       "cteni": [
-        "d3911f9b"
+        "d3911f9b",
+        "a54ae264"
       ]
     },
     {
       "vec": "Kategorie a faktory práce",
       "posouzeni": "Zařazení práce dokládá uživatel, jiné faktory příspěvek nezakládají (savings.category v doc/hranice-modelu.md).",
       "cteni": [
-        "dd3a7f47"
+        "dd3a7f47",
+        "91274063"
       ]
     },
     {
@@ -26,14 +34,23 @@
       "posouzeni": "Model přebírá den oznámení ze vstupu uplatneno. Katalog u něj žádá písemné oznámení (doc/gramatika/katalog-v1.json), údaje v oznámení model nekontroluje.",
       "cteni": [
         "0a431fe8",
-        "9f7ef11f"
+        "9f7ef11f",
+        "35b84673"
       ]
     },
     {
       "vec": "Příjmy ve vyměřovacím základu",
       "posouzeni": "Model to počítá. Základ tvoří neosvobozené příjmy (component) ze vztahů s účastí na nemocenském pojištění (groups).",
       "cteni": [
-        "fa4f8446"
+        "fa4f8446",
+        "5074142c"
+      ]
+    },
+    {
+      "vec": "Směny jen z jednoho měsíce",
+      "posouzeni": "Směny se zadávají u každého měsíce a pravidlo due posuzuje každý měsíc zvlášť (doc/vstup/prijmy.md).",
+      "cteni": [
+        "669b9fe6"
       ]
     }
   ]

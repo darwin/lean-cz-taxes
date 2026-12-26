@@ -15,14 +15,17 @@
       "vec": "Desetiletá lhůta u nemovitých věcí",
       "posouzeni": "Model ji počítá podle pole nemovitost (doc/dph.md).",
       "cteni": [
-        "6720e239"
+        "6720e239",
+        "b32fd88b"
       ]
     },
     {
       "vec": "Pokračování v činnosti",
       "posouzeni": "Případy podle § 79c vyjádří pole zruseniBezSnizeni (doc/dph.md). Zda nastaly, model neověřuje (doc/hranice-modelu.md).",
       "cteni": [
-        "06c3c925"
+        "06c3c925",
+        "64ff4583",
+        "d4e3c623"
       ]
     },
     {
@@ -44,6 +47,20 @@
       "posouzeni": "Dědictví ani pozůstalost model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "29dcd6a0"
+      ]
+    },
+    {
+      "vec": "Záloha na plnění, které ještě neproběhlo",
+      "posouzeni": "Vrací se celý odpočet. Počítá to pravidlo closing, zápis v poli `zbyvaKeZruseni` popisuje doc/dph.md.",
+      "cteni": [
+        "d0ea23e9"
+      ]
+    },
+    {
+      "vec": "Období, do kterého snížení patří",
+      "posouzeni": "Snížení je v posledním přiznání (doc/dph.md, oddíl Zrušení registrace).",
+      "cteni": [
+        "64fcc6ac"
       ]
     }
   ]

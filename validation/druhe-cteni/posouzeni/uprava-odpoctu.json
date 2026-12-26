@@ -25,7 +25,8 @@
       "cteni": [
         "49439c2c",
         "877b12d7",
-        "399e2444"
+        "399e2444",
+        "b2417fa7"
       ]
     },
     {
@@ -42,7 +43,8 @@
       "posouzeni": "Model počítá podíl celých měsíců (doc/hranice-modelu.md).",
       "cteni": [
         "63670a48",
-        "df9d1c55"
+        "df9d1c55",
+        "abfd6234"
       ]
     },
     {
@@ -51,7 +53,8 @@
       "cteni": [
         "03f99f85",
         "a14f92b9",
-        "38cc68fd"
+        "38cc68fd",
+        "eff3e519"
       ]
     },
     {
@@ -60,7 +63,8 @@
       "cteni": [
         "9d92f21d",
         "a24e79ff",
-        "90ee5d8b"
+        "90ee5d8b",
+        "6e602996"
       ]
     },
     {
@@ -68,6 +72,13 @@
       "posouzeni": "Model to počítá, prodejSNarokem doplní dříve neodečtenou část (doc/dph.md).",
       "cteni": [
         "9f4da670"
+      ]
+    },
+    {
+      "vec": "Poměrný a krácený nárok zároveň",
+      "posouzeni": "Model to počítá, ukazatelem je součin obou koeficientů (indicator).",
+      "cteni": [
+        "37d8cfe2"
       ]
     }
   ]

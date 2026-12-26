@@ -13,7 +13,9 @@
       "vec": "Osvobozená plnění bez nároku",
       "posouzeni": "Rozlišuje je pole `rezim` (doc/dph.md), do obratu je zařadí pravidlo included.",
       "cteni": [
-        "726763f8"
+        "726763f8",
+        "cd8a98f4",
+        "aa6ce7cb"
       ]
     },
     {
@@ -27,14 +29,17 @@
       "vec": "Osoba jen s plněními bez nároku",
       "posouzeni": "Počítá ji pravidlo status, zkouší ho otázka dph-registrace-bez-naroku.",
       "cteni": [
-        "ccd5d935"
+        "ccd5d935",
+        "9d2851e1",
+        "0c0a56c9"
       ]
     },
     {
       "vec": "Návrat po zrušené registraci",
       "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
       "cteni": [
-        "0d882ce9"
+        "0d882ce9",
+        "1583b546"
       ]
     }
   ]

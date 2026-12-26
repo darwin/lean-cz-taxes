@@ -8,7 +8,8 @@
       "cteni": [
         "272b8e4e",
         "3d7f5c83",
-        "5341a244"
+        "5341a244",
+        "68029201"
       ]
     },
     {
@@ -16,7 +17,8 @@
       "posouzeni": "Souběh s jiným důvodem nekontrolujeme (doc/hranice-modelu.md).",
       "cteni": [
         "9b1477dd",
-        "2980dacd"
+        "2980dacd",
+        "3446e714"
       ]
     },
     {
@@ -24,7 +26,8 @@
       "posouzeni": "Obsah i doručení výzev přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
         "f6d99648",
-        "86540353"
+        "86540353",
+        "e72fc58f"
       ]
     },
     {
@@ -57,6 +60,14 @@
       "posouzeni": "Pokrývá důvod odhad.",
       "cteni": [
         "6def4789"
+      ]
+    },
+    {
+      "vec": "Zastavená exekuce jiné pohledávky",
+      "posouzeni": "Pokrývá důvod `zastavenaJinaExekuce` (doc/dph.md). Třetí měsíc po měsíci splatnosti počítá pravidlo thirdMonth.",
+      "cteni": [
+        "c39ecebc",
+        "e6c27069"
       ]
     }
   ]

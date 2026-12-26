@@ -12,7 +12,8 @@
       "posouzeni": "Zda jde o vybraný osobní automobil, přebírá model ze vstupu (doc/hranice-modelu.md). Výjimky vyjmenovává návod (doc/dph.md).",
       "cteni": [
         "bfee9f3d",
-        "d92854a0"
+        "d92854a0",
+        "fd5df370"
       ]
     },
     {
@@ -20,7 +21,8 @@
       "posouzeni": "Limit platí jen u nákupu označeného jako dlouhodobý majetek. Pozdější zařazení zboží do majetku model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "77ee1577",
-        "8dc76e05"
+        "8dc76e05",
+        "1cf10bcd"
       ]
     },
     {
@@ -28,7 +30,8 @@
       "posouzeni": "O výjimce rozhoduje vstup, pole vybranyAutomobil se u takového automobilu vynechá (doc/dph.md).",
       "cteni": [
         "40630aa1",
-        "f6481aae"
+        "f6481aae",
+        "1c731bd7"
       ]
     },
     {
@@ -36,7 +39,8 @@
       "posouzeni": "Lhůtu uvádí návod (doc/dph.md). Dodatečné přiznání model nesestavuje (doc/hranice-modelu.md).",
       "cteni": [
         "704aa56b",
-        "69902d84"
+        "69902d84",
+        "65c3b723"
       ]
     },
     {
@@ -45,6 +49,13 @@
       "cteni": [
         "4fa4703d",
         "d051e3b4"
+      ]
+    },
+    {
+      "vec": "Běžná oprava automobilu",
+      "posouzeni": "Limit platí jen pro nákup s `vybranyAutomobil = ano`, tedy pro automobil a jeho technické zhodnocení (doc/dph.md). Opravu tak uživatel neoznačí.",
+      "cteni": [
+        "84102830"
       ]
     }
   ]

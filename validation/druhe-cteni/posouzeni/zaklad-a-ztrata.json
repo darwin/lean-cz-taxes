@@ -11,7 +11,9 @@
       "vec": "Zpětné uplatnění ztráty",
       "posouzeni": "Zpětný odpočet model nepokrývá (doc/vstup/prijmy.md, Dřívější ztráty).",
       "cteni": [
-        "549682b7"
+        "549682b7",
+        "6058ee2a",
+        "90e5d5a9"
       ]
     },
     {
@@ -32,7 +34,8 @@
       "vec": "Vznik ztráty a uznatelné výdaje",
       "posouzeni": "Záporné mohou být jen dílčí základy `partial7` a `partial9` (model/CzLaw/Zdp/Dpfo/Model.lean). Výdaje předpokládáme uznatelné podle § 23 až 33 (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
-        "e1f6ed75"
+        "e1f6ed75",
+        "97ef910e"
       ]
     },
     {
@@ -40,6 +43,14 @@
       "posouzeni": "Model počítá každý dílčí základ podle jeho vlastního paragrafu, od `partial6` po `partial10` (model/CzLaw/Zdp/Dpfo/Model.lean).",
       "cteni": [
         "a3127736"
+      ]
+    },
+    {
+      "vec": "Vzdání se práva na uplatnění ztráty",
+      "posouzeni": "Vzdání zadává uživatel v poli vzdani. Včasnost oznámení model neposuzuje (doc/vstup/prijmy.md, Dřívější ztráty).",
+      "cteni": [
+        "98df1fba",
+        "35585079"
       ]
     }
   ]

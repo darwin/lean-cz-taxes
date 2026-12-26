@@ -13,7 +13,8 @@
       "vec": "Přerušení činnosti a jiné důvody úpravy základu",
       "posouzeni": "Přerušení a ukončení činnosti, účetnictví ani opačný směr změny výdajů nepočítáme (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
-        "2f8972c1"
+        "2f8972c1",
+        "33b8708a"
       ]
     },
     {
@@ -27,14 +28,30 @@
       "vec": "Zpětná změna způsobu uplatnění výdajů",
       "posouzeni": "Způsob vybírá uživatel. Že ho po podání přiznání změnit nejde, uvádí doc/vstup/prijmy.md.",
       "cteni": [
-        "bc32dd70"
+        "bc32dd70",
+        "a09ca019"
       ]
     },
     {
       "vec": "Zálohy, rezervy, leasing a prodej dodaněných zásob",
       "posouzeni": "Zásoby, pohledávky a dluhy pro úpravu zadává uživatel, rezervy a leasing model nepočítá (doc/hranice-modelu.md). Pozdější prodej zásob popisuje doc/vstup/prijmy.md.",
       "cteni": [
-        "9cdb50a9"
+        "9cdb50a9",
+        "235a32ba"
+      ]
+    },
+    {
+      "vec": "Dodatečné přiznání při změně způsobu výdajů",
+      "posouzeni": "Model počítá jen úpravu základu za rok před změnou. Podání ani prodlení neposuzuje (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "050fd0d7"
+      ]
+    },
+    {
+      "vec": "Úprava základu u nájmu",
+      "posouzeni": "U nájmu podle § 9 ji nepočítáme (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "2cb470a4"
       ]
     }
   ]

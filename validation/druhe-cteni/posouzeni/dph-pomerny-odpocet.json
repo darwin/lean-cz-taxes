@@ -11,21 +11,24 @@
       "vec": "Celý odpočet a zdanění soukromé části",
       "posouzeni": "Volbu podle § 75 odst. 2 model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "39de192b"
+        "39de192b",
+        "7b82b0f0"
       ]
     },
     {
       "vec": "Celý odpočet bereme jako odhad 100 %",
       "posouzeni": "Kdo pole pomer vynechá, má odhad 100 % a skutecnyPomer opraví odpočet proti němu.",
       "cteni": [
-        "41e974ef"
+        "41e974ef",
+        "699a25ce"
       ]
     },
     {
       "vec": "Odpočet možný až rok po pořízení",
       "posouzeni": "Rok, za který se skutečnost porovnává, zadává uživatel v poli rokPouziti (doc/dph.md).",
       "cteni": [
-        "ccb127a2"
+        "ccb127a2",
+        "0f705a99"
       ]
     },
     {
@@ -39,7 +42,15 @@
       "vec": "Majetek vytvořený vlastní činností",
       "posouzeni": "Přechodná pravidla pro takový majetek model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "b9ffeebf"
+        "b9ffeebf",
+        "a6c13133"
+      ]
+    },
+    {
+      "vec": "Skutečný podíl nejde určit",
+      "posouzeni": "Do `skutecnyPomer` pak patří odhad ke dni pořízení, který neposuzujeme (doc/hranice-modelu.md, oddíl Krácený a poměrný odpočet).",
+      "cteni": [
+        "de84ad5f"
       ]
     }
   ]

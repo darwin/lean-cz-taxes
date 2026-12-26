@@ -27,14 +27,25 @@
       "vec": "Zaměstnanec mladší 21 let",
       "posouzeni": "Model to počítá. Kratší úvazek ani limit 138 hodin u něj neposuzuje (employerObstacles).",
       "cteni": [
-        "7d218c9b"
+        "7d218c9b",
+        "cf794e91"
       ]
     },
     {
       "vec": "Kdy lze záměr oznámit",
       "posouzeni": "Nejdřívější i nejpozdější den model hlídá (employerObstacles). Den oznámení o nástupu nezná (doc/vstup/prijmy.md).",
       "cteni": [
-        "a9a17a09"
+        "a9a17a09",
+        "53922a1b"
+      ]
+    },
+    {
+      "vec": "Limity základu, výdělku a odpracované doby",
+      "posouzeni": "Počítá je pravidlo employerObstacles, zkouší je otázka limity-slevy-zamestnavatele.",
+      "cteni": [
+        "50935ceb",
+        "4819a022",
+        "0051fa8b"
       ]
     }
   ]

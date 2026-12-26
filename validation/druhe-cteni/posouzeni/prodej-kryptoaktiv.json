@@ -12,7 +12,8 @@
       "vec": "Elektronický peněžní token a kapitálové příjmy",
       "posouzeni": "Krátkodobý převod tokenu patří do kryptoBezTestu (doc/vstup/ostatni.md). Druh příjmu určuje volba pole (doc/hranice-modelu.md).",
       "cteni": [
-        "29d257e9"
+        "29d257e9",
+        "49354337"
       ]
     },
     {
@@ -20,7 +21,11 @@
       "posouzeni": "Splnění podmínek držby potvrzuje vstup casovyTest, výluky u obchodního majetku posoudí uživatel (doc/vstup/ostatni.md).",
       "cteni": [
         "50a85c5b",
-        "3dcda78e"
+        "3dcda78e",
+        "49e5ef20",
+        "6e4a891f",
+        "af7920a2",
+        "680a2df2"
       ]
     },
     {

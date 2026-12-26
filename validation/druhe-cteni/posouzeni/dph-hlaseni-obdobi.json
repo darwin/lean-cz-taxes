@@ -1,5 +1,11 @@
 {
-  "rozdily": [],
+  "rozdily": [
+    {
+      "pripad": 8,
+      "odpoved": "2026-02-28",
+      "posouzeni": "Otevřený výklad. Čtenář váže přechod na měsíční hlášení na den dodání, model na den, ke kterému vznikla povinnost dodání přiznat (doc/otazky.md, otázka 37)."
+    }
+  ],
   "ustanoveni": [
     {
       "ustanoveni": "280/2009 par_33/odst_2",
@@ -11,21 +17,26 @@
       "vec": "Podmínky čtvrtletního období",
       "posouzeni": "Počítá je pravidlo admissible a zkouší je otázka dph-ctvrtletni-obdobi.",
       "cteni": [
-        "f3e3f162"
+        "f3e3f162",
+        "a8e1f2d6",
+        "f7734a91",
+        "eda99444"
       ]
     },
     {
       "vec": "Osvobozená služba a úplata předem",
       "posouzeni": "Službu osvobozenou ve státě odběratele vyřadí zápis osvobozenaSluzba (doc/hranice-modelu.md). Úplatu předem počítá pravidlo declares v otázce dph-souhrnne-hlaseni.",
       "cteni": [
-        "e4df47a0"
+        "e4df47a0",
+        "4da03c5e"
       ]
     },
     {
       "vec": "Přemístění zboží a třístranný obchod",
       "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
       "cteni": [
-        "d60d705e"
+        "d60d705e",
+        "37eeaaad"
       ]
     },
     {

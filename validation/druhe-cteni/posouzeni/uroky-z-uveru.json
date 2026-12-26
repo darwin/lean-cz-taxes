@@ -15,14 +15,16 @@
       "vec": "Více účastníků jedné smlouvy",
       "posouzeni": "Odpočet uplatní jediný účastník, nebo všichni rovným dílem přes pole `urokyPodilPoLimitu` (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
       "cteni": [
-        "61672343"
+        "61672343",
+        "1839594c"
       ]
     },
     {
       "vec": "Společný limit domácnosti",
       "posouzeni": "Limit uplatní `Deductions.interest` na úroky celé domácnosti (model/CzLaw/Zdp/Dpfo/Model.lean). Úroky za celou domácnost včetně podílu na úvěru bytového družstva zadává uživatel (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
       "cteni": [
-        "bb80a1b8"
+        "bb80a1b8",
+        "5541dcd4"
       ]
     },
     {
@@ -30,14 +32,17 @@
       "posouzeni": "Úroky se zadávají v uznatelné výši, při smíšeném užití jen poměrná část na bydlení. Bytovou potřebu podle § 15 odst. 3 až 5 ověřuje uživatel (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
       "cteni": [
         "0ade7519",
-        "7be8db87"
+        "7be8db87",
+        "c457247b",
+        "ea6ef9ce"
       ]
     },
     {
       "vec": "Výstavba nezahájená do 4 let",
       "posouzeni": "Zánik odpočtu a zdanění dřívějších odpočtů model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "5a2db369"
+        "5a2db369",
+        "52f7eaf1"
       ]
     }
   ]

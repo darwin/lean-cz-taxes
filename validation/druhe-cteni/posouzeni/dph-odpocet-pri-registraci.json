@@ -36,7 +36,8 @@
       "posouzeni": "Daň, kterou by šlo získat vrácením, model neposuzuje (doc/hranice-modelu.md).",
       "cteni": [
         "d51e6644",
-        "66d98a97"
+        "66d98a97",
+        "1373b71e"
       ]
     },
     {
@@ -44,7 +45,8 @@
       "posouzeni": "Nárok podle § 79 odst. 3 model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "0cd4bf2b",
-        "07bd63d6"
+        "07bd63d6",
+        "590e63cd"
       ]
     },
     {
@@ -52,7 +54,9 @@
       "posouzeni": "Částečný odpočet při registraci vyjádří pole ucel a pomer (doc/dph.md).",
       "cteni": [
         "d9149ffd",
-        "8b02e0f4"
+        "8b02e0f4",
+        "f8def926",
+        "270e33f6"
       ]
     },
     {
@@ -68,7 +72,8 @@
       "posouzeni": "Odpočet patří jen do přiznání za období registrace (doc/dph.md).",
       "cteni": [
         "db06106d",
-        "aeb3e074"
+        "aeb3e074",
+        "06d1a84e"
       ]
     }
   ]

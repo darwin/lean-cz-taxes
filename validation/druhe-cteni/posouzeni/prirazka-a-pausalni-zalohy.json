@@ -9,7 +9,10 @@
         "66e3f484",
         "3bb50013",
         "c5be8ccb",
-        "24073c59"
+        "24073c59",
+        "0a539a20",
+        "c2a8df0c",
+        "950a62e7"
       ]
     },
     {
@@ -25,7 +28,8 @@
       "posouzeni": "Výjimku z § 38b zapnou kladné srazeneZalohy (doc/vstup/pausalni-rezim.md).",
       "cteni": [
         "6a4ce2c9",
-        "be7489ed"
+        "be7489ed",
+        "447c8ab0"
       ]
     },
     {
@@ -33,6 +37,13 @@
       "posouzeni": "Model ho nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "f93cb68e"
+      ]
+    },
+    {
+      "vec": "Pásmo pro zdravotní pojistné",
+      "posouzeni": "Pojistné vychází z pásma, podle kterého je stanovená paušální daň (flatTaxBand, flatBase). Zálohy zůstávají podle zvoleného pásma.",
+      "cteni": [
+        "3cefbe9d"
       ]
     }
   ]

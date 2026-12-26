@@ -15,35 +15,40 @@
       "vec": "Snížení daně až po doručení dokladu",
       "posouzeni": "Den doručení zadává pole `doruceno`, výpočet podle něj hlídá tříletou lhůtu (model/CzTax/Vat/Corrections.lean).",
       "cteni": [
-        "9fd9d201"
+        "9fd9d201",
+        "9bc24bf9"
       ]
     },
     {
       "vec": "Daň už vrácená odběrateli",
       "posouzeni": "Předpokládáme, že ji správce daně nevrátil (doc/hranice-modelu.md).",
       "cteni": [
-        "6cf91a70"
+        "6cf91a70",
+        "d841101e"
       ]
     },
     {
       "vec": "Zálohy a leasing",
       "posouzeni": "Lhůtu u záloh popisují hranice modelu, zvláštní režim leasingu neřešíme (doc/hranice-modelu.md).",
       "cteni": [
-        "95bf402c"
+        "95bf402c",
+        "26552736"
       ]
     },
     {
       "vec": "Stavení lhůty a dílčí plnění",
       "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
       "cteni": [
-        "3ccc11c7"
+        "3ccc11c7",
+        "fa859417"
       ]
     },
     {
       "vec": "Běžící lhůta pro stanovení daně",
       "posouzeni": "Lhůtu pro stanovení daně u zvýšení daně nekontrolujeme (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby).",
       "cteni": [
-        "f2ac69c6"
+        "f2ac69c6",
+        "f7f311e5"
       ]
     }
   ]

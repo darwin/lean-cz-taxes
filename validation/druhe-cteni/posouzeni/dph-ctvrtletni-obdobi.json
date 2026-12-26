@@ -11,7 +11,8 @@
       "vec": "Obrat v tuzemsku",
       "posouzeni": "Obrat minulého roku zadává uživatel v poli minulyObrat (doc/dph.md).",
       "cteni": [
-        "1fce93c3"
+        "1fce93c3",
+        "52c0ec50"
       ]
     },
     {
@@ -19,7 +20,9 @@
       "posouzeni": "V roce registrace pravidlo čtvrtletí nepřipustí. Kladné rozhodnutí o výjimce dokládá vstup (doc/dph.md).",
       "cteni": [
         "19f681f5",
-        "70a225b6"
+        "70a225b6",
+        "cfbd57a4",
+        "d6dc0034"
       ]
     },
     {
@@ -33,7 +36,15 @@
       "vec": "Posun lhůty ze svátku",
       "posouzeni": "Víkendy i svátky posouvá společná funkce lastDay.",
       "cteni": [
-        "bba2b6bd"
+        "bba2b6bd",
+        "089a3bbf"
+      ]
+    },
+    {
+      "vec": "Měsíc bez volby čtvrtletí",
+      "posouzeni": "Výchozí je měsíc, čtvrtletí zapne až pole `ctvrtletne` (doc/dph.md).",
+      "cteni": [
+        "deee71e3"
       ]
     }
   ]

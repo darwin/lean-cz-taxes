@@ -34,7 +34,9 @@
       "posouzeni": "Zda vyhláška obce pozemek zahrnuje, přebírá model ze vstupu jako ostatní podmínky osvobození (doc/hranice-modelu.md).",
       "cteni": [
         "01c5a20e",
-        "eb058193"
+        "eb058193",
+        "31c81b23",
+        "c4b0d42b"
       ]
     },
     {
@@ -42,7 +44,9 @@
       "posouzeni": "Podmínky osvobození přebírá model ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
         "18be15fe",
-        "550a97ae"
+        "550a97ae",
+        "fa84ea7f",
+        "17330ca8"
       ]
     },
     {
@@ -50,6 +54,13 @@
       "posouzeni": "Osvobozenou část zadává uživatel v poli osvobozeni.vymera, u staveb a jednotek v podlahové ploše (doc/nemovitosti.md).",
       "cteni": [
         "e8e95fd7"
+      ]
+    },
+    {
+      "vec": "Délka osvobození",
+      "posouzeni": "Dobu počítá pravidlo landYears, u lesních pozemků 25 let. Zkouší ji otázka nemovitosti-doba-osvobozeni.",
+      "cteni": [
+        "239a3e9b"
       ]
     }
   ]

@@ -6,14 +6,17 @@
       "vec": "Poslední známá daňová povinnost",
       "posouzeni": "Příjmy podle § 10 a samostatný základ vynechá `taxForAdvances` (model/CzLaw/Zdp/Dpfo/Advances.lean). Změny povinnosti během období, tedy i pozdější přiznání, nepočítáme (doc/hranice-modelu.md, oddíl Roční daň a peněžní tok). Daň z neočekávaných zisků se týká velkých podniků (validation/ustanoveni.json).",
       "cteni": [
-        "3cd40718"
+        "3cd40718",
+        "11dca551",
+        "55b0302c"
       ]
     },
     {
       "vec": "Povinnost do 30 000 Kč",
       "posouzeni": "Počítá `incomeTaxAdvancesExact`, při povinnosti do 30 000 Kč včetně zálohy nevzniknou (model/CzLaw/Zdp/Dpfo/Advances.lean).",
       "cteni": [
-        "2b0b9269"
+        "2b0b9269",
+        "30aee614"
       ]
     },
     {
@@ -21,7 +24,9 @@
       "posouzeni": "Odstavce 7 a 8 nepočítáme (doc/hranice-modelu.md, oddíl Roční daň a peněžní tok).",
       "cteni": [
         "800a4daf",
-        "98a4b363"
+        "98a4b363",
+        "5e7cd320",
+        "80c7bbaa"
       ]
     },
     {

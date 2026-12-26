@@ -63,21 +63,24 @@
       "vec": "Provozovna příjemce v jiném státě",
       "posouzeni": "Podnikatel v modelu provozovnu v jiném státě nemá (doc/hranice-modelu.md). Soukromý nákup do evidence DPH nepatří.",
       "cteni": [
-        "91efa64d"
+        "91efa64d",
+        "c78ccbfd"
       ]
     },
     {
       "vec": "Splátkový kalendář a doklad na úplatu",
       "posouzeni": "Do pole vystaveno patří den vystavení běžného dokladu (doc/dph.md).",
       "cteni": [
-        "f09638e8"
+        "f09638e8",
+        "73c79dc0"
       ]
     },
     {
       "vec": "Zálohy vyšší než cena",
       "posouzeni": "Úhrn plateb vyšší než cena nepočítáme (doc/hranice-modelu.md).",
       "cteni": [
-        "32f49d63"
+        "32f49d63",
+        "e1b7c4c8"
       ]
     },
     {
@@ -92,6 +95,20 @@
       "posouzeni": "Evidence opožděnou registraci kupujícího nepozná (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
         "b880ebef"
+      ]
+    },
+    {
+      "vec": "Úplata za neurčité plnění",
+      "posouzeni": "Zda byly služba, sazba i místo plnění v den platby známy, říká pole `urcite` (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
+      "cteni": [
+        "c7dc3a2d"
+      ]
+    },
+    {
+      "vec": "Úplata od třetí osoby",
+      "posouzeni": "Základ tvoří celá cena ze vstupu. Kdo ji platí, model nerozlišuje.",
+      "cteni": [
+        "84e69338"
       ]
     }
   ]

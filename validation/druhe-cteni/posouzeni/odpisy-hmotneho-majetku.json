@@ -13,7 +13,8 @@
       "vec": "Zhodnocení do 80 000 Kč",
       "posouzeni": "Pole zhodnoceni zahrnuje i dobrovolně zařazené zhodnocení (doc/dppo.md).",
       "cteni": [
-        "45080eb1"
+        "45080eb1",
+        "0deb422d"
       ]
     },
     {
@@ -27,14 +28,30 @@
       "vec": "Pokračování v odpisování a jiné nabytí než koupě",
       "posouzeni": "Model pokrývá jen koupi a neřeší spoluvlastnictví (doc/hranice-modelu.md). Pokračování v odpisech po předchůdci je mimo model (validation/odkazy.json).",
       "cteni": [
-        "2aa7057c"
+        "2aa7057c",
+        "709e886a"
       ]
     },
     {
       "vec": "Dotace na pořízení",
       "posouzeni": "Vstupní cenu zadává uživatel už sníženou (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
       "cteni": [
-        "8b2bf106"
+        "8b2bf106",
+        "fdef896e"
+      ]
+    },
+    {
+      "vec": "Vstup do likvidace",
+      "posouzeni": "Likvidaci model nepočítá (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
+      "cteni": [
+        "65c1ad4f"
+      ]
+    },
+    {
+      "vec": "Odpisy jen zčásti v daňových výdajích",
+      "posouzeni": "Karta předpokládá majetek jen pro plně zdanitelné podnikání (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
+      "cteni": [
+        "1d296789"
       ]
     }
   ]

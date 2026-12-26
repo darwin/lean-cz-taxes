@@ -15,14 +15,16 @@
       "vec": "Přeplatek nižší než 100 Kč",
       "posouzeni": "Model ukáže přeplatek celý. Že ho správa sociálního zabezpečení pod 100 Kč vrátí jen výjimečně, uvádí doc/hranice-modelu.md u přeplatku OSVČ, § 17 odst. 5 je společný.",
       "cteni": [
-        "70c4800c"
+        "70c4800c",
+        "007455b2"
       ]
     },
     {
       "vec": "Přeplatek nejvýše ve výši sražené částky",
       "posouzeni": "Model to počítá. Vratku omezí součtem sraženého pojistného (overpayment).",
       "cteni": [
-        "6de0a655"
+        "6de0a655",
+        "305fe4f5"
       ]
     },
     {
@@ -36,14 +38,17 @@
       "vec": "Žádost o přeplatek do pěti let",
       "posouzeni": "Model přeplatek vypočte, žádost a lhůtu popisuje doc/hranice-modelu.md.",
       "cteni": [
-        "b9bad9a4"
+        "b9bad9a4",
+        "96f4bc61",
+        "803a6fc2"
       ]
     },
     {
       "vec": "Přednostní úhrada splatného dluhu",
       "posouzeni": "Dluh u správy sociálního zabezpečení model nezná (doc/hranice-modelu.md).",
       "cteni": [
-        "f6554ab2"
+        "f6554ab2",
+        "475a0b35"
       ]
     }
   ]

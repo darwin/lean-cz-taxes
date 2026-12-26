@@ -15,28 +15,39 @@
       "vec": "Lhůty v hodinách",
       "posouzeni": "Model počítá jen lhůty, které končí určitým dnem.",
       "cteni": [
-        "94b530fc"
+        "94b530fc",
+        "0a9e848a"
       ]
     },
     {
       "vec": "Významný den, který je i svátkem",
       "posouzeni": "Model 1. květen počítá mezi svátky podle § 2.",
       "cteni": [
-        "713cb177"
+        "713cb177",
+        "84ccd311"
       ]
     },
     {
       "vec": "Neděle",
       "posouzeni": "Pravidlo isWorkingDay ji mezi pracovní dny nepočítá.",
       "cteni": [
-        "fcb54b7a"
+        "fcb54b7a",
+        "6c58b2a8"
       ]
     },
     {
       "vec": "Několik nepracovních dnů za sebou",
       "posouzeni": "Pravidlo lastDay hledá první pracovní den, přeskočí proto i navazující svátky a víkend.",
       "cteni": [
-        "454e0b7e"
+        "454e0b7e",
+        "c782d060"
+      ]
+    },
+    {
+      "vec": "Nepracovní den uvnitř lhůty",
+      "posouzeni": "Pravidlo lastDay posouvá jen poslední den. Víkendy a svátky uvnitř lhůty její konec nemění.",
+      "cteni": [
+        "f9128661"
       ]
     }
   ]

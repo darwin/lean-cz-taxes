@@ -22,7 +22,8 @@
       "posouzeni": "Která osvobození se uplatňují v přiznání, počítají pravidla landClaimed a buildingClaimed. Návod na to upozorňuje (doc/nemovitosti.md).",
       "cteni": [
         "3d396615",
-        "4da8972b"
+        "4da8972b",
+        "be50731b"
       ]
     },
     {
@@ -30,14 +31,24 @@
       "posouzeni": "Podmínky osvobození přebírá model ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
         "27489eac",
-        "d371ab4e"
+        "d371ab4e",
+        "4d795e4b",
+        "feb783e5"
       ]
     },
     {
       "vec": "Osvobozená jen část",
       "posouzeni": "Osvobozenou výměru pozemku zadává uživatel v poli osvobozeni.vymera (doc/nemovitosti.md).",
       "cteni": [
-        "79be1b89"
+        "79be1b89",
+        "3aff98b1"
+      ]
+    },
+    {
+      "vec": "Změna sazby bez nového přiznání",
+      "posouzeni": "Počítá a zkouší to otázka nemovitosti-podani.",
+      "cteni": [
+        "8ecee9f4"
       ]
     }
   ]

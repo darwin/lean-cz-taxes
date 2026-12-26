@@ -12,14 +12,18 @@
       "posouzeni": "Vztah nebo společnou domácnost zadá uživatel v poli osvobozeni a potvrdí tím všechny podmínky daného bodu (doc/vstup/ostatni.md).",
       "cteni": [
         "4a47e743",
-        "cb70bc7a"
+        "cb70bc7a",
+        "a58d5fd7",
+        "b270e142",
+        "bd7f7efd"
       ]
     },
     {
       "vec": "Plnění ze svěřenského fondu",
       "posouzeni": "Je to samostatný druh příjmu podle § 10 odst. 1 písm. m). Osvobození podle původu majetku počítá evidence svěřenského fondu, pravidlo trustFree (doc/fond-a-holding.md).",
       "cteni": [
-        "44bc9936"
+        "44bc9936",
+        "b45c1b87"
       ]
     },
     {
@@ -33,7 +37,8 @@
       "vec": "Rodinná fundace",
       "posouzeni": "Plnění z ní nepočítáme (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
       "cteni": [
-        "790b73c0"
+        "790b73c0",
+        "9bae7b22"
       ]
     }
   ]

@@ -19,21 +19,38 @@
       "vec": "Konec osvobození",
       "posouzeni": "Konec lhůty model do přiznání nedává. Výjimku při dalším osvobození uvádí návod (doc/nemovitosti.md).",
       "cteni": [
-        "e4e21da8"
+        "e4e21da8",
+        "78a701b0"
       ]
     },
     {
       "vec": "Změna finančního úřadu",
       "posouzeni": "Podání zakládají jen změny, které uživatel označí (doc/hranice-modelu.md). Samotná změna místní příslušnosti podání nezakládá, § 13a odst. 2 písm. f) výpočet cituje.",
       "cteni": [
-        "0387eb7a"
+        "0387eb7a",
+        "be335ccb"
       ]
     },
     {
       "vec": "Změna ostatních údajů",
       "posouzeni": "Oznámení jiných údajů do 30 dnů model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "c31d07e3"
+        "c31d07e3",
+        "9d80e32c"
+      ]
+    },
+    {
+      "vec": "Jen jiná průměrná cena pozemku",
+      "posouzeni": "Nic se nepodává, úřad daň upraví sám (doc/nemovitosti.md, Přiznání a platby).",
+      "cteni": [
+        "83ac44b7"
+      ]
+    },
+    {
+      "vec": "Přiznání za všechny spoluvlastníky",
+      "posouzeni": "Podává-li ho společný zástupce, zadá se celá nemovitost (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí, Podíl).",
+      "cteni": [
+        "3ce667c0"
       ]
     }
   ]

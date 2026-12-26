@@ -30,7 +30,8 @@
       "vec": "Volba samostatného základu",
       "posouzeni": "Zahraniční dividendy pro samostatný základ mají pole samostatnyZaklad.zahranicniDividendy a patří tam všechny. Jiné příjmy s touto volbou model nepředpokládá (doc/hranice-modelu.md).",
       "cteni": [
-        "1adacd49"
+        "1adacd49",
+        "b93c3279"
       ]
     },
     {
@@ -44,14 +45,30 @@
       "vec": "Úrok z podnikatelského účtu při paušální dani",
       "posouzeni": "Model ho má v samostatném poli. V paušálním režimu ho pravidlo activityForBands přičte k příjmům z činnosti.",
       "cteni": [
-        "eca8faf3"
+        "eca8faf3",
+        "88ef8208"
       ]
     },
     {
       "vec": "Penze a důchod vyplácené po částech",
       "posouzeni": "U zahraničních plnění se zadává už přidělená část zákonného snížení (doc/hranice-modelu.md).",
       "cteni": [
-        "7645782f"
+        "7645782f",
+        "41b25719"
+      ]
+    },
+    {
+      "vec": "Bezúplatně nabytý dluhopis",
+      "posouzeni": "Do `nabyvaciCena` pak patří cena podle zákona o oceňování majetku ke dni nabytí (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "e6c319cf"
+      ]
+    },
+    {
+      "vec": "Směnka vystavená bankou",
+      "posouzeni": "Výnos je zdaněný srážkou a do pole `kapital` nepatří (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "1ffa2eee"
       ]
     }
   ]

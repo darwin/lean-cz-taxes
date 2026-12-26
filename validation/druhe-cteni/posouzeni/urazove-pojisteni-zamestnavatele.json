@@ -29,21 +29,24 @@
       "vec": "Roční maximum a více zaměstnavatelů",
       "posouzeni": "Základ úrazového pojištění roční maximum nesnižuje ani u jediného zaměstnavatele (accident.cap v doc/hranice-modelu.md).",
       "cteni": [
-        "2db83bcd"
+        "2db83bcd",
+        "ff971ef4"
       ]
     },
     {
       "vec": "Nezařazené rizikové činnosti",
       "posouzeni": "Sazbu 10,5 ‰ zadává uživatel přímo, z kódu ji model neodvodí (accident.hazardous v doc/hranice-modelu.md).",
       "cteni": [
-        "79cc0d65"
+        "79cc0d65",
+        "8ad251c6"
       ]
     },
     {
       "vec": "Zvýšení při prodlení",
       "posouzeni": "Zvýšení o 10 % za každý započatý měsíc model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "6545f06e"
+        "6545f06e",
+        "4f652caa"
       ]
     },
     {
@@ -57,7 +60,15 @@
       "vec": "Prokázání zaplaceného pojistného",
       "posouzeni": "Na výši pojistného nemá vliv, model povinnost neposuzuje (doc/hranice-modelu.md).",
       "cteni": [
-        "631853df"
+        "631853df",
+        "4e5e111b"
+      ]
+    },
+    {
+      "vec": "Splatnost jednotlivých čtvrtletí",
+      "posouzeni": "Model ji počítá jako konec prvního měsíce čtvrtletí (dueDay).",
+      "cteni": [
+        "67347828"
       ]
     }
   ]

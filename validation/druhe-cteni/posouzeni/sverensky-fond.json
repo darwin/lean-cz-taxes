@@ -26,14 +26,16 @@
       "vec": "Společně hospodařící domácnost",
       "posouzeni": "Splnění všech podmínek bodu 2 potvrzuje uživatel hodnotou vztahu domacnost (doc/fond-a-holding.md).",
       "cteni": [
-        "3a0b96be"
+        "3a0b96be",
+        "ed2aebfa"
       ]
     },
     {
       "vec": "Příležitostný příjem do 50 000 Kč",
       "posouzeni": "Limit model nepočítá. U jiného původu majetku nechává daň otevřenou (doc/hranice-modelu.md, trust.origin).",
       "cteni": [
-        "ecae1e41"
+        "ecae1e41",
+        "c8e706c9"
       ]
     },
     {
@@ -47,7 +49,22 @@
       "vec": "Právnická osoba jako správce",
       "posouzeni": "Vstup přijme správce jen z deklarovaných osob, tedy lidí (doc/gramatika/katalog-v1.json).",
       "cteni": [
-        "86b2d11c"
+        "86b2d11c",
+        "6c9798e0"
+      ]
+    },
+    {
+      "vec": "Majetek připojený pro případ smrti",
+      "posouzeni": "Způsob nabytí každého zdroje zadává správce v poli zpusob, osvobození pak platí i pro majetek připojený později (doc/fond-a-holding.md, Dva vkladatelé).",
+      "cteni": [
+        "442c0a30"
+      ]
+    },
+    {
+      "vec": "Další osoby se stejným osvobozením",
+      "posouzeni": "Splnění bodu 1 včetně manžela dítěte nebo dítěte manžela potvrzuje hodnota vztahu pribuzny (doc/fond-a-holding.md, Dva vkladatelé).",
+      "cteni": [
+        "add11fb3"
       ]
     }
   ]

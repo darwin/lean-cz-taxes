@@ -19,28 +19,32 @@
       "vec": "Exekuce zastavená kvůli jinému řízení",
       "posouzeni": "Průběh exekuce přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
-        "2e977924"
+        "2e977924",
+        "34fe8b82"
       ]
     },
     {
       "vec": "Doručení výzev",
       "posouzeni": "Obsah výzev přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
-        "8483861e"
+        "8483861e",
+        "4d71171b"
       ]
     },
     {
       "vec": "Roční souhrn za jednoho dlužníka",
       "posouzeni": "Počítá ho pravidlo withinYear, zkouší ho otázka drobne-pohledavky.",
       "cteni": [
-        "31b30687"
+        "31b30687",
+        "1458a1ed"
       ]
     },
     {
       "vec": "Přednost jiného důvodu před výzvami",
       "posouzeni": "Nekontrolujeme ji (doc/hranice-modelu.md).",
       "cteni": [
-        "eb45471a"
+        "eb45471a",
+        "93987121"
       ]
     },
     {
@@ -48,6 +52,13 @@
       "posouzeni": "Čekací doba není lhůta k úkonu a její konec o víkendu neposouváme (`vat.bad-debt-wait` v model/CzLaw/Dph/NedobytnePohledavky).",
       "cteni": [
         "9e82e0e9"
+      ]
+    },
+    {
+      "vec": "Zastavená exekuce vlastní pohledávky",
+      "posouzeni": "Pokrývá důvod `zastavenaExekuce`, u kterého lze daň opravit hned (doc/dph.md).",
+      "cteni": [
+        "8c49b97c"
       ]
     }
   ]

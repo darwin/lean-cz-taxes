@@ -6,14 +6,16 @@
       "vec": "Nový dopravní prostředek a zboží s montáží",
       "posouzeni": "Evidence je nepozná a jako prodej na dálku se nezapisují (doc/hranice-modelu.md).",
       "cteni": [
-        "9c2949cb"
+        "9c2949cb",
+        "7aee8e90"
       ]
     },
     {
       "vec": "Přeprava zajištěná kupujícím",
       "posouzeni": "Zboží předané v Česku se zadá s kam = tuzemsko a zůstává u něj česká daň (doc/dph.md).",
       "cteni": [
-        "65c6807b"
+        "65c6807b",
+        "b0ca25a5"
       ]
     },
     {
@@ -34,7 +36,16 @@
       "vec": "Společná volba pro zboží i digitální služby",
       "posouzeni": "Volba má jediné pole zdaneniVEuOd (doc/dph.md) a pravidlo Tally.foreign cituje § 8 odst. 5.",
       "cteni": [
-        "fe708eca"
+        "fe708eca",
+        "ca1717f2",
+        "0380ebd7"
+      ]
+    },
+    {
+      "vec": "Odběratel, který pořízení daní",
+      "posouzeni": "Zadá se jako `registrovanyVEu` a prodej je osvobozené dodání (doc/dph.md, Prodej zboží do zahraničí). Do limitu nevstupuje.",
+      "cteni": [
+        "14275d03"
       ]
     }
   ]

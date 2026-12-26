@@ -11,14 +11,16 @@
       "vec": "Přihláška k účasti",
       "posouzeni": "Přebírá ji pole pojistne.duchodovaPrihlaska (doc/vstup/pojistne.md), lhůtu model neposuzuje (doc/hranice-modelu.md).",
       "cteni": [
-        "83f7261f"
+        "83f7261f",
+        "a53ccf16"
       ]
     },
     {
       "vec": "Hlavní i vedlejší činnost v jednom roce",
       "posouzeni": "Počítají pravidla splitTaxBase a computeMixed. Zkouší je otázka hlavni-i-vedlejsi-cinnost.",
       "cteni": [
-        "e1857684"
+        "e1857684",
+        "78a0b7f9"
       ]
     },
     {
@@ -26,14 +28,17 @@
       "posouzeni": "Počet měsíců pro rozhodnou částku přebírá model ze vstupu a jejich započtení neposuzuje (doc/hranice-modelu.md). Dávky jako OSVČ popisuje doc/vstup/pojistne.md.",
       "cteni": [
         "349e9ecf",
-        "7df8c215"
+        "7df8c215",
+        "986d8828",
+        "070f1548"
       ]
     },
     {
       "vec": "Zařazení měsíce k vedlejší činnosti",
       "posouzeni": "Druh činnosti určuje vstup podle § 9 odst. 7 (doc/vstup/pojistne.md).",
       "cteni": [
-        "64ae863c"
+        "64ae863c",
+        "d332b109"
       ]
     }
   ]

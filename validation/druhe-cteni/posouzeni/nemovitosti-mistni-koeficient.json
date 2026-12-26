@@ -53,21 +53,26 @@
       "cteni": [
         "04fdfbc2",
         "a6522e5f",
-        "1b9691ee"
+        "1b9691ee",
+        "274f6c51",
+        "5748b2b6",
+        "ec32f1aa"
       ]
     },
     {
       "vec": "Zpevněná plocha k více druhům podnikání",
       "posouzeni": "Skupinu zpevněné plochy určuje pole podnikani.",
       "cteni": [
-        "7ab96548"
+        "7ab96548",
+        "2535285c"
       ]
     },
     {
       "vec": "Meze a forma koeficientu",
-      "posouzeni": "Meze 0,5 až 5 a jedno desetinné místo kontroluje vstup. Zda obec koeficient platně stanovila, model neověřuje.",
+      "posouzeni": "Meze 0,5 až 5, u zemědělské půdy, travních porostů a nevyužitelných ploch 0,5 až 1,5, a jedno desetinné místo kontroluje vstup. Zda obec koeficient platně stanovila, model neověřuje.",
       "cteni": [
-        "1d99ded1"
+        "1d99ded1",
+        "6e99acb8"
       ]
     }
   ]

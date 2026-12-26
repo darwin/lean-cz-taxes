@@ -7,7 +7,8 @@
       "posouzeni": "Koeficient obce zadává uživatel (doc/hranice-modelu.md), model hlídá nejvyšší hodnotu 5.",
       "cteni": [
         "ac400dac",
-        "2bf617b5"
+        "2bf617b5",
+        "7acafc2e"
       ]
     },
     {
@@ -16,7 +17,8 @@
       "cteni": [
         "39e49dd0",
         "1ae98159",
-        "17939167"
+        "17939167",
+        "21c81b74"
       ]
     },
     {
@@ -34,7 +36,8 @@
       "posouzeni": "Třetinu uvádí návod (doc/nemovitosti.md), sazby pro podnikání mají vlastní pravidlo.",
       "cteni": [
         "62f999ce",
-        "0effec31"
+        "0effec31",
+        "f4b4ca36"
       ]
     },
     {
@@ -44,7 +47,9 @@
         "e4b79616",
         "7a3b7f21",
         "7ffd6058",
-        "b0d5d2cb"
+        "b0d5d2cb",
+        "cf432da2",
+        "4f7873c5"
       ]
     }
   ]

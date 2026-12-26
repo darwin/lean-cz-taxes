@@ -24,7 +24,10 @@
       "posouzeni": "Výpočet zdaní celou částku z polí `cena` a `vedlejsi` (doc/dph.md). Co do ceny patří, přebíráme ze vstupu.",
       "cteni": [
         "63e062a8",
-        "38e6a97b"
+        "38e6a97b",
+        "8921ee11",
+        "57b1a22d",
+        "b0f9bc18"
       ]
     },
     {
@@ -38,7 +41,9 @@
       "vec": "Vrácená záloha na neuskutečněné plnění",
       "posouzeni": "Zapisuje se jako oprava s důvodem `storno` (doc/dph.md).",
       "cteni": [
-        "5f23744d"
+        "5f23744d",
+        "cd3b8ff0",
+        "a8837e1d"
       ]
     },
     {

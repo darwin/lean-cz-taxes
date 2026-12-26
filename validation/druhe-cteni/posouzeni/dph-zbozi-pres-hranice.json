@@ -53,21 +53,38 @@
       "vec": "Opožděná registrace kupujícího",
       "posouzeni": "Evidence opožděnou registraci kupujícího nepozná (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
-        "2e3ddf7a"
+        "2e3ddf7a",
+        "1cbeadbb"
       ]
     },
     {
       "vec": "Vývoz kupujícím",
       "posouzeni": "Podmínky vývozu kupujícím přebíráme ze vstupu (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
-        "290cac01"
+        "290cac01",
+        "f42b20f0"
       ]
     },
     {
       "vec": "Montáž, sítě a vratné obaly",
       "posouzeni": "Montáž, sítě ani vratné obaly evidence nezná (doc/hranice-modelu.md, oddíl Zboží přes hranice). Prodej na dálku má vlastní pravidlo.",
       "cteni": [
-        "86205613"
+        "86205613",
+        "45922a16"
+      ]
+    },
+    {
+      "vec": "Dodavatel, který se registrovat teprve má",
+      "posouzeni": "Postavení dodavatele zadává pole `dodavatel`. Dodavatele s povinností registrovat se zadá uživatel jako registrovaného (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
+      "cteni": [
+        "79ea5044"
+      ]
+    },
+    {
+      "vec": "Prokázání výstupu zboží z EU",
+      "posouzeni": "Den výstupu zadává pole vyvezeno. Bez něj zůstává česká daň (doc/dph.md).",
+      "cteni": [
+        "27086ffe"
       ]
     }
   ]

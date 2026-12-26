@@ -15,14 +15,16 @@
       "vec": "Nedoložená ztráta zboží",
       "posouzeni": "Model ji počítá jako použití bez nároku ke dni, kdy se o ní plátce dozvěděl (doc/dph.md).",
       "cteni": [
-        "7b73f53d"
+        "7b73f53d",
+        "28db549a"
       ]
     },
     {
       "vec": "Technické zhodnocení",
       "posouzeni": "Návod ukládá zapsat zhodnocení jako samostatný nákup s vlastní lhůtou (doc/dph.md).",
       "cteni": [
-        "80552a49"
+        "80552a49",
+        "6d8d27d9"
       ]
     },
     {
@@ -36,7 +38,8 @@
       "vec": "Majetek koupený před registrací",
       "posouzeni": "Úprava vychází z odpočtu uplatněného při registraci. Majetek, ze kterého při registraci odpočet nebyl, model neupravuje (doc/hranice-modelu.md).",
       "cteni": [
-        "82db5d9e"
+        "82db5d9e",
+        "80a29037"
       ]
     },
     {
@@ -44,6 +47,20 @@
       "posouzeni": "Kdo změnu použití zadá, tomu zvýšení započteme (doc/hranice-modelu.md, oddíl Zboží použité jinak).",
       "cteni": [
         "7e7249da"
+      ]
+    },
+    {
+      "vec": "Daň, kterou přiznal sám příjemce",
+      "posouzeni": "Takový nákup vyrovnání odmítne (doc/hranice-modelu.md, oddíl Zboží použité jinak). Lhůtu pro jeho odpočet zkouší otázka dph-odpocet-samovymereni.",
+      "cteni": [
+        "33dee797"
+      ]
+    },
+    {
+      "vec": "Původně krácený odpočet",
+      "posouzeni": "Rozdíl proti původnímu odpočtu počítá pravidlo levelling, které písmeno b) cituje. Zápis popisuje doc/dph.md, oddíl Zboží použité jinak.",
+      "cteni": [
+        "4b0cde7d"
       ]
     }
   ]

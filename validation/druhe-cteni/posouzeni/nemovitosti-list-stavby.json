@@ -3,7 +3,7 @@
     {
       "pripad": 4,
       "odpoved": "301",
-      "posouzeni": "Řádek 319 zaokrouhluje elektronický formulář, mezivýsledek dokládá validation/formulare/dnedp6.json."
+      "posouzeni": "Zvýšení na řádku 319 zaokrouhluje model na celé koruny nahoru jako elektronický formulář (validation/formulare/dnedp6.json; doc/hranice-modelu.md, property.rounding)."
     },
     {
       "pripad": 11,
@@ -12,6 +12,10 @@
     }
   ],
   "ustanoveni": [
+    {
+      "ustanoveni": "338/1992 par_11a/odst_2",
+      "posouzeni": "Odstavec 2 se týká jednotek. U garáže jako samostatné budovy se podle odst. 1 a 3 daň nezvyšuje, pravidlo buildingSheet proto zvýšení počítá jen u obytného domu."
+    },
     {
       "ustanoveni": "338/1992 par_11a/odst_3",
       "posouzeni": "Odstavec 3 se týká jen staveb a cituje ho pravidlo buildingSheet. U jednotky rozhoduje odst. 2, spornou zemědělskou jednotku popisuje otázka 31 (doc/otazky.md)."
@@ -22,28 +26,32 @@
       "vec": "Koeficient podlahové plochy",
       "posouzeni": "Mezi 1,22 a 1,20 rozhoduje pole podilNaPozemku.",
       "cteni": [
-        "b8ca3848"
+        "b8ca3848",
+        "ddc64e0c"
       ]
     },
     {
       "vec": "Převažující užívání jednotky",
       "posouzeni": "Skupinu jednotky zadává uživatel v poli druh.",
       "cteni": [
-        "c8b6d642"
+        "c8b6d642",
+        "ade3759d"
       ]
     },
     {
       "vec": "Příslušenství do 16 m²",
       "posouzeni": "Prvních 16 m² každé budovy model odečte (doc/nemovitosti.md).",
       "cteni": [
-        "4a9d109e"
+        "4a9d109e",
+        "5cb0735a"
       ]
     },
     {
       "vec": "Zaokrouhlení mezivýsledků",
       "posouzeni": "Pravidlo settle zaokrouhluje každý krok listu na celé koruny nahoru (doc/nemovitosti.md).",
       "cteni": [
-        "4f0da3a0"
+        "4f0da3a0",
+        "6e8c5762"
       ]
     },
     {
@@ -51,6 +59,13 @@
       "posouzeni": "Plochu vymezuje uživatel v poli `podnikaniPlocha` (doc/nemovitosti.md, Co zadat).",
       "cteni": [
         "a7469c43"
+      ]
+    },
+    {
+      "vec": "Stavba osvobozená celá",
+      "posouzeni": "U písmen i) a j) vstup částečnou plochu odmítne, osvobozená je celá stavba (model/CzTax/Property.lean).",
+      "cteni": [
+        "df52e7f2"
       ]
     }
   ]

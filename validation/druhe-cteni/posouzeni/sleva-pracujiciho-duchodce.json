@@ -13,28 +13,33 @@
       "vec": "Doložení důchodu zaměstnavateli",
       "posouzeni": "Pole zadost je den, kdy důchodce požádal zaměstnavatele a doložil důchod (doc/vstup/prijmy.md).",
       "cteni": [
-        "61588626"
+        "61588626",
+        "319b53c0",
+        "355a8803"
       ]
     },
     {
       "vec": "Vzdání se slevy",
       "posouzeni": "Vzdání se slevy promítne uživatel do období nároku (doc/hranice-modelu.md).",
       "cteni": [
-        "6a85c6ac"
+        "6a85c6ac",
+        "7f6050a1"
       ]
     },
     {
       "vec": "Osvobozené a nepeněžní příjmy v základu",
       "posouzeni": "Do základu vstupuje jen neosvobozená část složky, nepeněžní plnění také (component). Náhrady výdajů představitelů státní moci mezi složkami mzdy v návodu nejsou (doc/vstup/prijmy.md).",
       "cteni": [
-        "2fc1f0a4"
+        "2fc1f0a4",
+        "ac997616"
       ]
     },
     {
       "vec": "Nová žádost po přestávce mezi zaměstnáními",
       "posouzeni": "Uživatel zadá novou žádost jako další nárok (doc/vstup/prijmy.md).",
       "cteni": [
-        "883b5eee"
+        "883b5eee",
+        "369d03ac"
       ]
     }
   ]

@@ -6,21 +6,26 @@
       "vec": "Opožděný nebo nepodaný přehled",
       "posouzeni": "Den podání po konci lhůty příkaz terminy odmítne. Bez zadaného dne počítá s posledním dnem lhůty (doc/hranice-modelu.md).",
       "cteni": [
-        "fc67958b"
+        "fc67958b",
+        "9d73f003",
+        "f49e6aaa"
       ]
     },
     {
       "vec": "Daň rovná paušální dani",
       "posouzeni": "Oba přehledy v kalendáři odpadnou (doc/hranice-modelu.md).",
       "cteni": [
-        "0826e9bf"
+        "0826e9bf",
+        "1a2ae4ca",
+        "7af74500"
       ]
     },
     {
       "vec": "Přehled bez povinnosti podat přiznání",
       "posouzeni": "Počítá pravidlo reportDeadline při volbě bezPriznani (doc/hranice-modelu.md). Otázka zkouší jen případy s přiznáním.",
       "cteni": [
-        "863875b5"
+        "863875b5",
+        "2000a171"
       ]
     },
     {

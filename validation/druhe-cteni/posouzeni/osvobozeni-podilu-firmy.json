@@ -8,7 +8,10 @@
       "cteni": [
         "45631ea3",
         "0b50ceef",
-        "e547cc34"
+        "e547cc34",
+        "68d3a557",
+        "41c3dd3d",
+        "8a704ae5"
       ]
     },
     {
@@ -22,7 +25,9 @@
       "vec": "Úroky z úvěru před nabytím podílu",
       "posouzeni": "Přímé náklady včetně úroků zadává uživatel v úhrnu (doc/hranice-modelu.md, holding.domestic).",
       "cteni": [
-        "c73cbed1"
+        "c73cbed1",
+        "b886ace5",
+        "e8b8156b"
       ]
     }
   ]

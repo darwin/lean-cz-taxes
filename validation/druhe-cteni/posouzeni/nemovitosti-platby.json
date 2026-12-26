@@ -11,14 +11,17 @@
       "vec": "Nejnižší daň za podíl",
       "posouzeni": "Model ji počítá zvlášť za pozemky a zvlášť za stavby a jednotky. Neplatí, když jsou všechny podíly zcela osvobozené (doc/nemovitosti.md).",
       "cteni": [
-        "07cd24da"
+        "07cd24da",
+        "b8dc808c",
+        "66668dfa"
       ]
     },
     {
       "vec": "Posun splatnosti z jiných důvodů",
       "posouzeni": "Přiznání po dražbě se zadává jako později zapsaný vklad. Prodloužení lhůty při úmrtí model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "1e5a1472"
+        "1e5a1472",
+        "65d58a1b"
       ]
     },
     {
@@ -32,14 +35,16 @@
       "vec": "Pozemek evidovaný zjednodušeně",
       "posouzeni": "Neověřujeme to (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí, Podíl).",
       "cteni": [
-        "affb7f91"
+        "affb7f91",
+        "4c16deb4"
       ]
     },
     {
       "vec": "Přiznání podané zástupcem",
       "posouzeni": "Uživatel pak pole `zapsano` vynechá (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí).",
       "cteni": [
-        "613c1492"
+        "613c1492",
+        "7249a1e9"
       ]
     }
   ]

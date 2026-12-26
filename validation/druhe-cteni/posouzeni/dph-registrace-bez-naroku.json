@@ -17,7 +17,8 @@
       "vec": "Příležitostná doplňková činnost",
       "posouzeni": "Do obratu ji nezahrnuje pravidlo included. Uživatel ji označí v poli `rezim` hodnotou `prilezitostneDoplnkove` (doc/dph.md).",
       "cteni": [
-        "89bf35a0"
+        "89bf35a0",
+        "584f1208"
       ]
     },
     {
@@ -31,14 +32,16 @@
       "vec": "Návrat po zrušené registraci",
       "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
       "cteni": [
-        "3c78ff96"
+        "3c78ff96",
+        "d2ba4870"
       ]
     },
     {
       "vec": "Osvobozená plnění s nárokem v obratu",
       "posouzeni": "Do obratu je zahrnuje pravidlo included. Uživatel je označí v poli `rezim` hodnotou `osvobozenoSNarokem` (doc/dph.md).",
       "cteni": [
-        "8caf997d"
+        "8caf997d",
+        "f08ff029"
       ]
     },
     {
@@ -46,6 +49,20 @@
       "posouzeni": "Evidence sleduje jen tuzemskou osobu (doc/hranice-modelu.md).",
       "cteni": [
         "15e00e43"
+      ]
+    },
+    {
+      "vec": "Volba dřívějšího plátcovství",
+      "posouzeni": "Den přihlášky zadává pole `volba` (doc/dph.md). Počítá ji pravidlo status, zkouší ho otázka dph-registrace-od-2025.",
+      "cteni": [
+        "dc6c21a8"
+      ]
+    },
+    {
+      "vec": "Vyšší hranice překročená až rozhodným plněním",
+      "posouzeni": "Počítá to pravidlo status, které bod 2 cituje. Plátcovství pak začne den po tomto plnění.",
+      "cteni": [
+        "9bc30f7b"
       ]
     }
   ]

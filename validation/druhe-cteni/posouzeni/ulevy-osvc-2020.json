@@ -15,14 +15,16 @@
       "vec": "Zaplacené důchodové zálohy za březen až srpen",
       "posouzeni": "Přesun plateb na dluhy a další zálohy model nepočítá. Do pole zaplaceno patří jen zálohy započtené na tento rok (doc/vstup/pojistne.md).",
       "cteni": [
-        "ea492279"
+        "ea492279",
+        "7e6f724a"
       ]
     },
     {
       "vec": "Zdravotní záloha za březen",
       "posouzeni": "Přesun na září popisuje doc/hranice-modelu.md. Roční úhrn zaplacených záloh se jím nemění.",
       "cteni": [
-        "e7288149"
+        "e7288149",
+        "58d7cab5"
       ]
     },
     {
@@ -30,14 +32,17 @@
       "posouzeni": "Odložený rozdíl vstupuje do vypořádání (doc/vstup/pojistne.md). Penále model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "e146c1ff",
-        "6fba52cf"
+        "6fba52cf",
+        "78f7cc4f"
       ]
     },
     {
       "vec": "Nižší záloha už v měsíci podání",
       "posouzeni": "Do roku 2023 ji počítá pravidlo scheduledAdvance (doc/vstup/pojistne.md).",
       "cteni": [
-        "aef6a25c"
+        "aef6a25c",
+        "763e2bc7",
+        "d58d37c9"
       ]
     }
   ]

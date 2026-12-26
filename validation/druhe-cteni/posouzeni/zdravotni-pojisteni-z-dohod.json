@@ -15,7 +15,8 @@
       "vec": "Práce jen s osvobozenými příjmy",
       "posouzeni": "Takový poměr uživatel do `prace` nezadá (doc/hranice-modelu.md, oddíl Zdravotní pojistné OBZP).",
       "cteni": [
-        "67cb2493"
+        "67cb2493",
+        "a49f3d7e"
       ]
     },
     {
@@ -36,14 +37,30 @@
       "vec": "Příjmy po skončení zaměstnání",
       "posouzeni": "Model to počítá. Do základu vstupují stejně jako ostatní příjmy (component).",
       "cteni": [
-        "86a61d9e"
+        "86a61d9e",
+        "a07cf50a"
       ]
     },
     {
       "vec": "Odměna za praktický výcvik",
       "posouzeni": "Takový příjem uživatel do vstupu prace nezadává (doc/hranice-modelu.md).",
       "cteni": [
-        "885c7fed"
+        "885c7fed",
+        "f997986b"
+      ]
+    },
+    {
+      "vec": "Odměna po skončení dohody",
+      "posouzeni": "Pro test hranice ji model přiřadí měsíci, ve kterém dohoda skončila (health).",
+      "cteni": [
+        "fb6369bd"
+      ]
+    },
+    {
+      "vec": "Nepeněžní plnění a osvobozené příjmy v základu",
+      "posouzeni": "Do základu vstupuje jen neosvobozená část složky (component). Náhrady výdajů představitelů státní moci mezi složkami mzdy v návodu nejsou (doc/vstup/prijmy.md).",
+      "cteni": [
+        "0b82c19e"
       ]
     }
   ]

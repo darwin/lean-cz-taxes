@@ -39,14 +39,16 @@
       "vec": "Služba osvobozená ve státě odběratele",
       "posouzeni": "Zadá se jako osvobozenaSluzba a do hlášení nepatří (doc/hranice-modelu.md).",
       "cteni": [
-        "78c3d61a"
+        "78c3d61a",
+        "33fe686b"
       ]
     },
     {
       "vec": "Daň přiznává příjemce",
       "posouzeni": "U služby podle § 9 odst. 1 to platí, když dodavatel nemá v jiném státě provozovnu. Tu model nezná (doc/hranice-modelu.md).",
       "cteni": [
-        "fa1c2a40"
+        "fa1c2a40",
+        "d8df86c9"
       ]
     },
     {
@@ -60,14 +62,17 @@
       "vec": "Úplata bez známého místa plnění",
       "posouzeni": "Zda byly služba, sazba i místo plnění v den platby známy, říká pole urcite (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
       "cteni": [
-        "557a1c93"
+        "557a1c93",
+        "efa8a1fc",
+        "5c7e62c3"
       ]
     },
     {
       "vec": "Služba pro provozovnu zákazníka",
       "posouzeni": "Stát provozovny zákazníka zapisuje uživatel do pole `odberatel` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
       "cteni": [
-        "61caa673"
+        "61caa673",
+        "1fc59618"
       ]
     }
   ]

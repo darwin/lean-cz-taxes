@@ -12,7 +12,9 @@
       "posouzeni": "Splnění podmínek přebírá model ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
         "07d3d9e3",
-        "83e73d5d"
+        "83e73d5d",
+        "e13f18b6",
+        "5fcae405"
       ]
     },
     {
@@ -20,7 +22,9 @@
       "posouzeni": "Obojí přebírá model ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
         "7aae8c33",
-        "624186e4"
+        "624186e4",
+        "fafc75d1",
+        "a919fa1d"
       ]
     },
     {
@@ -28,6 +32,13 @@
       "posouzeni": "Uživatel zadá příjmy, jaké by měl bez účetnictví (doc/hranice-modelu.md, oddíl Paušální režim).",
       "cteni": [
         "3fe844e1"
+      ]
+    },
+    {
+      "vec": "Osvobozené příjmy mimo limit 50 000 Kč",
+      "posouzeni": "Limit model porovnává jen se zdanitelnými příjmy podle § 8 až 10 (onlyMinorOtherIncome, doc/hranice-modelu.md).",
+      "cteni": [
+        "3f17a287"
       ]
     }
   ]

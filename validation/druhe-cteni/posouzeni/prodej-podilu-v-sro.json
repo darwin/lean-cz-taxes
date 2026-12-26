@@ -3,7 +3,7 @@
     {
       "pripad": 7,
       "odpoved": "0",
-      "posouzeni": "Výdaj u splátky krátíme podle jarního klíče KDP (validation/priklady/kdp-zkousky-2025-jaro.json). Čtenář použil § 10 odst. 5 a uvedl i výsledek modelu jako druhé čtení."
+      "posouzeni": "Otevřený výklad. Čtenáři odečtou od první splátky výdaje až do její výše, model je dělí podle klíče KDP (doc/otazky.md, otázka 41)."
     }
   ],
   "ustanoveni": [],
@@ -13,7 +13,10 @@
       "posouzeni": "Model je nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "ee987bf5",
-        "5d0c8925"
+        "5d0c8925",
+        "e1cd4c87",
+        "4d323525",
+        "ca839b46"
       ]
     },
     {
@@ -27,14 +30,16 @@
       "vec": "Vklady a přikoupení podílu",
       "posouzeni": "Tyto případy jsou mimo model (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
       "cteni": [
-        "06dc1fd0"
+        "06dc1fd0",
+        "9f7fe992"
       ]
     },
     {
       "vec": "Dědictví, výměna podílů a přeměny",
       "posouzeni": "Tyto případy jsou mimo model (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
       "cteni": [
-        "4c9ee407"
+        "4c9ee407",
+        "1ef44850"
       ]
     }
   ]

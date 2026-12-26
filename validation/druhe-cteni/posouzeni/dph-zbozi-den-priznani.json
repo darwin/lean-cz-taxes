@@ -8,6 +8,10 @@
   ],
   "ustanoveni": [
     {
+      "ustanoveni": "235/2004 par_22/odst_1",
+      "posouzeni": "Určuje den přiznání, který počítá a cituje pravidlo declaredOn. Den uskutečnění z případu 9 počítá suppliedOn podle § 21 a § 66."
+    },
+    {
       "ustanoveni": "235/2004 par_66/odst_1",
       "posouzeni": "Vymezuje vývoz. Osvobození počítá pravidlo exemption, které odstavec cituje."
     }
@@ -17,21 +21,25 @@
       "vec": "Třístranný obchod a osoby s výsadami",
       "posouzeni": "Třístranný obchod je mimo model (doc/hranice-modelu.md). Osvobození podle § 71l míří na osoby s výsadami a imunitami, ne na podnikatele.",
       "cteni": [
-        "4ffe5a14"
+        "4ffe5a14",
+        "93368a44",
+        "ff8858dc"
       ]
     },
     {
       "vec": "Přemístění vlastního zboží a sklad",
       "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
       "cteni": [
-        "964167dd"
+        "964167dd",
+        "ff2006ed"
       ]
     },
     {
       "vec": "Osvobození a souhrnné hlášení",
       "posouzeni": "Osvobozené dodání zařadí model do souhrnného hlášení sám. Přepravu a DIČ dokládají pole prepravaDolozena a dic (doc/dph.md).",
       "cteni": [
-        "7960d461"
+        "7960d461",
+        "a905609c"
       ]
     },
     {
@@ -45,7 +53,8 @@
       "vec": "Vývoz kupujícím",
       "posouzeni": "Podmínky vývozu kupujícím přebíráme ze vstupu (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
-        "1048d991"
+        "1048d991",
+        "92770ab0"
       ]
     }
   ]

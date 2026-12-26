@@ -7,8 +7,18 @@
     },
     {
       "pripad": 9,
+      "odpoved": "3370",
+      "posouzeni": "Otevřený výklad. Čtenář přizná slevu důchodce z příjmu mimo sezónní dohodu, podle modelu ji sezónní sleva v tomto měsíci vylučuje (doc/otazky.md, otázka 20)."
+    },
+    {
+      "pripad": 9,
       "odpoved": "3550",
       "posouzeni": "Čtenář slevu počítá z celého vyměřovacího základu u zaměstnavatele, model jen z odměny ze sezónní dohody. Zákon to výslovně neřeší (doc/otazky.md, otázka 20)."
+    },
+    {
+      "pripad": 10,
+      "odpoved": "1950",
+      "posouzeni": "Otevřený výklad. Po překročení limitu počítá model slevu důchodce ze všech příjmů u plátce, čtenář jen z příjmu mimo sezónní dohodu (doc/otazky.md, otázka 20)."
     }
   ],
   "ustanoveni": [],
@@ -17,14 +27,16 @@
       "vec": "Vzdání se slevy",
       "posouzeni": "Vzdání se slevy i jeho odvolání promítne uživatel do období nároku (doc/hranice-modelu.md).",
       "cteni": [
-        "a7679bda"
+        "a7679bda",
+        "a017a820"
       ]
     },
     {
       "vec": "Uplatnění v měsíčním hlášení",
       "posouzeni": "Zadaný nárok znamená, že ho zaměstnavatel v hlášení uplatní. Způsob podání výši slevy nemění.",
       "cteni": [
-        "2cd7ad2f"
+        "2cd7ad2f",
+        "6ff96867"
       ]
     },
     {
@@ -32,14 +44,17 @@
       "posouzeni": "Pole zadost je den, kdy důchodce požádal zaměstnavatele a doložil důchod (doc/vstup/prijmy.md). Za dřívější měsíce model slevu nedá (pensionerObstacles).",
       "cteni": [
         "43388c94",
-        "bcded3c7"
+        "bcded3c7",
+        "da141dd9",
+        "bf13fe61"
       ]
     },
     {
       "vec": "Podmínky důchodce po celý měsíc",
       "posouzeni": "Model to počítá (coversMonth). Pro měsíc úmrtí zadá uživatel poslední den toho měsíce (doc/vstup/prijmy.md).",
       "cteni": [
-        "2888f38b"
+        "2888f38b",
+        "f32c1e31"
       ]
     }
   ]
