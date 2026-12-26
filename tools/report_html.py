@@ -34,8 +34,7 @@ TOOLBAR = """<div class="sheet-tools">
 <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>Tisk / PDF</button>
 </div>"""
 
-PRIVATE = ('<p class="privacy"><strong>Soukromá zpráva</strong> · Soubor může obsahovat i skryté podklady, '
-           'zdroje a údaje dalších variant. Před sdílením zkontrolujte celý obsah.</p>')
+PRIVATE = '<p class="privacy"><strong>Soukromá zpráva</strong> · Může obsahovat i skryté podklady a názvy zdrojů.</p>'
 
 
 def asset(name):
@@ -250,10 +249,11 @@ def overview(receipt, order, bases, mode, outcome=None):
     control, records = receipt["kontrola"], receipt["varianty"]
     items, purpose = control["polozky"], control["ucel"]
     statuses = review.statuses(outcome.notices(control) if outcome else control)
-    flat = defaultdict(list)
+    flat = {}
     for n in control["upozorneni"]:
-        if n["id"] in ("pausalni.pasmo", "pausalni.uhrada"):
-            flat[n["index"]].append(f'<p>{escape(n["zprava"])}</p>')
+        if n["id"] == "pausalni.uhrada":
+            cash = paid_cash(records[n["index"]], compact=True)
+            flat[n["index"]] = f'<p>{escape(cash)}</p>'
     # Dve spolupracujici osoby patri k jedine kombinaci, proto je ukazeme spolecne.
     shown = [i for i in order if items[i]["oddil"] == items[order[0]]["oddil"]] if outcome else order[:1]
     body = [warnings(outcome.notices(control), outcome) + survey_switches(outcome) if outcome else warnings(control),
@@ -280,7 +280,7 @@ def overview(receipt, order, bases, mode, outcome=None):
         hidden = "" if i in shown else " hidden"
         body.append(f'<div class="hero" data-index="{i}"{hidden}><div class="lead">'
                     f'<h2>{escape(item["nazev"])}{tag} <span>· {label}</span></h2>'
-                    f'<strong>{total}</strong><p>{note}</p>{"".join(flat[i])}</div>'
+                    f'<strong>{total}</strong><p>{note}</p>{flat.get(i, "")}</div>'
                     f'{composition(records[i]["castky"], receipt["pokryti"], i, purpose)}</div>')
     if outcome:
         body.extend(refused_cards(outcome))

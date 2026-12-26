@@ -225,7 +225,7 @@ def row_cell(record, key):
     return cell_value(value) if isinstance(value, str) else value
 
 
-def paid_cash(record, *, personal=True):
+def paid_cash(record, *, personal=True, compact=False):
     """Rozdil vysvetlime jen pri shode obou toku s rocnim vysledkem a uhrnem zaloh."""
     from fractions import Fraction
 
@@ -238,6 +238,9 @@ def paid_cash(record, *, personal=True):
     actual = Fraction(cash["citatel"], cash["jmenovatel"]) if isinstance(cash, dict) else Fraction(cash)
     if actual - Fraction(net) != delta or record["castky"]["odvody"] - paid != delta:
         return ""
+    if compact and personal:
+        change = "méně" if delta < 0 else "více"
+        return f"Po úhradě záloh zbude {correction_value(cash)} Kč (o {display(abs(delta))} Kč {change})."
     direction = "vyšší" if delta < 0 else "nižší"
     difference = f'Paušální zálohy ({display(paid)} Kč) jsou o {display(abs(delta))} Kč {direction} než roční odvody.'
     # U domacnosti nebo dalsich automatickych prijmu neni tok z osobniho dokladu vysledkem celeho planu.

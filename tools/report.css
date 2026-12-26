@@ -139,7 +139,7 @@ footer a{text-decoration:none}
   .component{display:none}
   h2{font-size:17px}
   section,article+article{margin-top:16px}
-  .panel td,.panel th{padding:10px 8px}
+  .panel td,.panel th{padding:6px 8px}
   .panel tbody tr{height:44px}
   .panel input{margin-right:6px}
   .panel .delta{max-width:29vw}
@@ -195,7 +195,8 @@ footer a{text-decoration:none}
   header{position:static}
   .bar,main,footer{width:100%}
   .bar{min-height:38px}
-  main{padding:8px 0}
+  main{padding:5px 0}
+  .privacy{font-size:8pt;margin-bottom:4px}
   footer{padding:5px 0;font-size:8pt}
   .lead,.composition{padding:10px 12px}
   .lead{background:white;color:var(--ink);border-right:1px solid var(--line)}
@@ -214,7 +215,7 @@ footer a{text-decoration:none}
   .groups details+details,#rules details+details{border-top:1px solid var(--line)}
   #rules li{max-width:none}
   .inside{padding:0 8px 6px}
-  .panel th,.panel td,summary{padding:5px 8px}
+  .panel th,.panel td,summary{padding:4px 8px}
   .inside td,.inside th{padding:2px 6px}
 }
 

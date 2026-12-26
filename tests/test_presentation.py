@@ -88,11 +88,13 @@ class PresentationTests(TerminalCase):
         first, second = json.loads(self.cli("porovnej", OSVC, "--json"))
         self.assertEqual(first["upozorneni"], [])
         self.assertEqual([n["zprava"] for n in second["upozorneni"]], [*summary["podminky"], note])
+        html = self.cli("zprava", OSVC, "--html")
         for result in (self.tty("porovnej", OSVC, NO_COLOR="1", columns=48)[0],
                        self.cli("porovnej", OSVC, "--plain"), self.cli("spocitej", OSVC, "--plain"),
-                       self.cli("zprava", OSVC), self.cli("zprava", OSVC, "--html")):
+                       self.cli("zprava", OSVC), html):
             self.assertIn(note, " ".join(result.split()))
         self.assertNotIn(note, self.cli("porovnej", OSVC, "--ucel", "dan"))
+        self.assertIn("Po úhradě záloh zbude 390 056 Kč (o 16 Kč méně).", spaced(html))
         survey = self.cli("spocitej", OSVC.with_name("pruzkum.md"), "--pruzkum", "Co mě letos čeká")
         self.assertIn("Paušální zálohy", survey)
 
