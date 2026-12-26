@@ -211,6 +211,8 @@ Obě pracují se zaměstnancem se základní slevou v roce 2026.
 | `employee_pays_from` | `obecna` | Pro každý příjem od 205 700 Kč je vypočtená daň kladná. |
 
 U obecné věty ověřte předpoklady ve výroku. Konkrétní příklad má uzavřený výrok bez vstupních parametrů.
+U [odhadu roku](vstup/roky.md#rok-bez-vyhlášených-parametrů) popisují věty výpočet podle převzatých pravidel, ne zákon
+platný v odhadovaném roce. Věty závislé na číslech vyhlášených let v jeho dokladu nejsou.
 U obou platí meze uvedené v `rozsahDukazu`. Pole `rozsah` u věty rozlišuje čtyři případy.
 
 | `rozsah` | Co můžete z věty vyvodit |

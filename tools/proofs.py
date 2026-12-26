@@ -37,6 +37,10 @@ def attach(doc, catalogue):
     index = {name: [] for name in sorted(doc["pravidla"])}
     entries = {}
     for name, info in sorted(catalogue.items()):
+        info = dict(info)
+        # Veta o cislech vyhlasenych let se na odhad nevztahuje. Priznak slouzi jen k tomuto vyberu.
+        if info.pop("jenVyhlaseneRoky") and doc.get("odhad"):
+            continue
         lib = info["knihovna"]
         rules = [key for key in info["deklarace"] if key in index]
         if lib == "CzLaw" and not rules:
@@ -57,6 +61,9 @@ def attach(doc, catalogue):
                             "CzFixes dokládá jen uvedené vlastnosti úprav a jednotlivé příklady.")
     if questions:
         scope["vyklad"] = "Věty CzViews popisují důsledky zvoleného výkladu. Jeho právní správnost z nich neplyne."
+    if doc.get("odhad"):
+        scope["odhad"] = ("U odhadu věty popisují výpočet podle převzatých pravidel a zadaných mezd. "
+                          "O zákoně platném v odhadovaném roce nic neříkají.")
     if doc.get("rozhodnuti"):
         scope["vyber"] = "Věta CzTax o výběru předpokládá už vypočtené nabídky."
     doc.update(vety=entries, vetyKPravidlum=index, rozsahDukazu=scope)

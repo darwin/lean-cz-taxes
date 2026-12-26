@@ -68,6 +68,7 @@ def collect : CoreM Json := do
       ("knihovna", toJson lib.toString), ("modul", toJson mod.toString),
       ("soubor", toJson (mod.toString.replace "." "/" ++ ".lean")), ("radek", toJson pos.line),
       ("sloupec", toJson (pos.column + 1)), ("druh", toJson kind),
+      ("jenVyhlaseneRoky", toJson (info.type.getUsedConstants.contains ``CzLaw.Zdp.Dpfo.Params.Enacted)),
       ("deklarace", toJson ((refs.map toString).mergeSort)) ]
     entries := (toString name, record) :: entries
   return Json.mkObj entries

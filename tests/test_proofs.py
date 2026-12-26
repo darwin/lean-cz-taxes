@@ -57,17 +57,21 @@ class ProofTests(ScenarioCase):
         self.assertEqual(modules.keys() - seen, {"CzTax"})
 
     def verify_receipt(self, doc):
+        # Vety o cislech vyhlasenych let do dokladu odhadu nepatri.
+        catalogue = {name: info for name, info in self.catalogue.items()
+                     if not (doc.get("odhad") and info["jenVyhlaseneRoky"])}
         index = doc["vetyKPravidlum"]
         self.assertEqual(index.keys(), doc["pravidla"].keys())
         self.assertTrue(any(not names for names in index.values()))
         for name, info in doc["vety"].items():
-            original = self.catalogue[name]
+            original = catalogue[name]
             self.assertEqual(info["deklarace"], sorted(set(original["deklarace"]) & index.keys()))
+            self.assertNotIn("jenVyhlaseneRoky", info)
             for field in ("soubor", "radek", "sloupec", "druh", "modul", "knihovna"):
                 self.assertEqual(info[field], original[field])
         for rule, names in index.items():
             self.assertEqual(names, sorted(name for name, info in doc["vety"].items() if rule in info["deklarace"]))
-            self.assertTrue(all(name in names for name, info in self.catalogue.items()
+            self.assertTrue(all(name in names for name, info in catalogue.items()
                                 if info["knihovna"] == "CzLaw" and rule in info["deklarace"]))
 
     def test_annual(self):
@@ -82,6 +86,19 @@ class ProofTests(ScenarioCase):
         self.assertIn("nemají vlastní důkaz", doc["rozsahDukazu"]["vstup"])
         self.assertEqual({v["knihovna"] for v in doc["vety"].values()}, {"CzLaw"})
         self.assertNotIn("vety", run_model(dict(rok=2026, varianty=[{}])))
+
+    def test_estimate(self):
+        """Obecna veta plati i pro odhad. Veta o cislech vyhlasenych let v jeho dokladu chybi."""
+        trade = dict(osvc=dict(zivnost=800000))
+        data = dict(rok=2027, varianty=[dict(trade, pojistne=dict(duchodoveHlavniMesicu=12)),
+                                        dict(trade, pausalniRezim=dict(pasmo=1))])
+        enacted = run_model(data, "--json")
+        estimate = run_model(dict(data, rok=2028, odhad=dict(rustPrumerneMzdy=5, rustMinimalniMzdy=10)), "--json")
+        for doc, published in [(enacted, True), (estimate, False)]:
+            self.verify_receipt(doc)
+            self.assertTrue("CzLaw.SocialniPojistne.Osvc.premiumFor_mono" in doc["vety"])
+            self.assertEqual("CzLaw.Zdp.PausalniRezim.monthly_matches_annual" in doc["vety"], published)
+            self.assertEqual("odhad" in doc["rozsahDukazu"], not published)
 
     def test_threshold(self):
         data = dict(rok=2026, varianty=[dict(osvc=dict(zivnost=293802), pojistne=dict(duchodoveVedlejsiMesicu=12))])

@@ -60,6 +60,12 @@
 - Podklady v roční zprávě `zprava --html` uvádějí každý řádek seznamu zvlášť. Dřív byl celý seznam v jediné buňce
   a zdroje, potvrzení ani odhady jeho polí v ní nebyly.
 
+### Věty u odhadu roku
+
+- Obecná tvrzení, například že vyšší zisk nesníží pojistné, jsou nově dokázaná i pro odhad roku bez vyhlášených
+  parametrů. Doklad u něj vynechá věty závislé na číslech vyhlášených let.
+  [Co z vět vyplývá](doc/vystup.md#věty-k-použitým-pravidlům)
+
 ### Odhady v průzkumu
 
 - Průzkum už mezi předpoklady neuvádí odhad mzdy po měsících, kterou nahradila pevná částka z jeho voleb.
