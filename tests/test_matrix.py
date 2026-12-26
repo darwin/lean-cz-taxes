@@ -70,7 +70,7 @@ class CombinationTests(MatrixCase):
         choices = [(), ("Skutečné výdaje",), ("První pásmo",), ("Druhé pásmo",)]
         for situation, values, best in (((), (417240, 403980, 490072, 399064), 2), ((material,), (267240, 301406, 340072, 249064), 2),
                                         ((order,), (588856, 528360, 588856, 599064), 3), ((order, material), (438856, 435075, 438856, 449064), 3)):
-            cells = [rows[*situation, *choice] for choice in choices]
+            cells = [rows[situation + choice] for choice in choices]
             self.assertEqual([cell["hodnota"] for cell in cells], list(values))
             self.assertEqual([cell["nejlepsi"] for cell in cells], [i == best for i in range(4)])
         self.assertEqual([(row["volba"], row["hodnota"]) for row in found["nejvyssiZtrata"]],
@@ -541,8 +541,9 @@ varianta A
         found, rows = self.matrix(path)
         self.assertEqual(found["ucel"], "dan")
         for situation in ((), ("Víc",)):
-            values = [rows[*situation, *choice]["hodnota"] for choice in ((), ("Skutečné",))]
-            self.assertEqual([rows[*situation, *choice]["nejlepsi"] for choice in ((), ("Skutečné",))], [value == min(values) for value in values])
+            cells = [rows[situation + choice] for choice in ((), ("Skutečné",))]
+            values = [cell["hodnota"] for cell in cells]
+            self.assertEqual([cell["nejlepsi"] for cell in cells], [value == min(values) for value in values])
         self.assertTrue(all(row["hodnota"] >= 0 for row in found["nejvyssiZtrata"]))
         self.assertEqual(self.matrix(path, "P", "--ucel", "tok")[0]["ucel"], "tok")
         tied = self.write(scenario(BASE, {"Víc z A": ["osvc.zivnost += 100 000"], "Jinak z A": ["osobni.ztpp = ne"]}, "kdyby Víc", "volba Jinak"))
