@@ -458,7 +458,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("rozdil", by_id["vyssiSazba"])
         self.assertIn("obratDph – Hranice je mimo", self.tool("reserves.py", self.input))
         for flags in ([], ["--html"]):
-            report = self.tool("report.py", self.input, *flags)
+            report = self.tool("report.py", self.input, *flags).replace("\u00a0", " ")
             self.assertIn("důchodové pojistné 67 160 Kč", report)
             self.assertIn("maximalniZaklad", report)
             self.assertIn("Hranice je mimo", report)
@@ -1329,7 +1329,7 @@ class CommandLineTests(unittest.TestCase):
         evidence = numbers(money_json([receipt, limits]))
         body = re.sub(r"(?m)^\d+\. ", "", text)
         self.assertEqual(numbers(body) - evidence, set())
-        self.assertIn("<li>OSVC pausalni dan: čistý tok 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt, parts))
+        self.assertIn("<li>OSVC pausalni dan: čistý tok 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt, parts).replace("\u00a0", " "))
         derived = {"varianty": [{"nazev": "a", "mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 600000}],
                                  "tok": {"prijato": 600000, "zaplaceno": 0}},
                                 {"nazev": "b", "zaklad": "a", "odpocty": {"sporeni": 48000}}]}
@@ -1337,7 +1337,8 @@ class CommandLineTests(unittest.TestCase):
         first = self.tool("report.py", self.input)
         self.assertIn("- b proti variantě a: odvody -7 200 Kč, čistý tok 7 200 Kč", first)
         self.assertEqual(first, self.tool("report.py", self.input))
-        self.assertIn("<li>b proti variantě a: odvody -7 200 Kč, čistý tok 7 200 Kč</li>", self.tool("report.py", self.input, "--html"))
+        page = self.tool("report.py", self.input, "--html").replace("\u00a0", " ")
+        self.assertIn("<li>b proti variantě a: odvody -7 200 Kč, čistý tok 7 200 Kč</li>", page)
 
     def test_proposal_impacts_and_unaffected_profiles(self):
         def proposal(*args):

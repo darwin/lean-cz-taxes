@@ -6,7 +6,7 @@ import re
 import proofs
 from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
 from model_cli import money_json
-from presentation import HEADLINES, display, signed, year_list
+from presentation import HEADLINES, display, signed, unbroken, year_list
 from scenario_names import field_path, field_value
 from scenario_vat import status_lines
 from scenario_views import location, notices
@@ -432,6 +432,6 @@ def render(result, html, outcome=None):
                 proofs=list(proofs.lines(result)), proofTitle=proofs.TITLE)
     from report_html import themed
     template = themed(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
-    parts["DATA"] = money_json(data).replace("<", "\\u003c")
+    parts["DATA"] = unbroken(money_json(data)).replace("<", "\\u003c")
     # Vsechny nahrady najednou, aby se nic nenahradilo uvnitr nazvu a jinych uzivatelskych dat.
     return re.sub(r"__(DATA|SWITCHES|EFFECTS|SURVEY(?:_STYLE|_SCRIPT)?)__", lambda match: parts.get(match[1], ""), template)

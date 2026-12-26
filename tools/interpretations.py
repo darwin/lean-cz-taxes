@@ -1,7 +1,6 @@
 """Porovnani uplnych rocnich dokladu. Alternativy, jejich podminky a castky dodava Lean."""
 
 from decimal import Decimal
-from html import escape
 from itertools import combinations
 import re
 
@@ -400,7 +399,7 @@ def render(result, style="text", detail=True):
     warnings = warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":
-        from report_html import TOOLBAR, asset, details, styles, table
+        from report_html import TOOLBAR, asset, details, escape, styles, table
 
         def listing(items):
             return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"

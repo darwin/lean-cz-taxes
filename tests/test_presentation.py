@@ -7,6 +7,7 @@ import subprocess
 import unittest
 
 from fixtures.console import OSVC, PLAN, TerminalCase
+from fixtures.scenario import spaced
 
 from model_cli import MODEL_BIN
 from presentation import INDEX, ROWS, calculation, settlement
@@ -53,7 +54,7 @@ class PresentationTests(TerminalCase):
 
     def test_explain_difference(self):
         tty, _ = self.tty("porovnej", OSVC, "--detail")
-        html = self.cli("zprava", OSVC, "--html")
+        html = spaced(self.cli("zprava", OSVC, "--html"))
         for text in (tty, html):
             for amount in ("−15 000", "−836", "−16 060", "−31 896"):
                 self.assertIn(amount, text)
@@ -99,7 +100,7 @@ class PresentationTests(TerminalCase):
         record = {"castky": {"odvody": 100, "tokPoOdvodech": 200}, "radky": {
             "pausalni: uhrn zaloh § 38lk": 98, "pausalni: rozdil rocniho modelu proti zaloham": 2,
             "penezni tok pri radne uhrade stejneho pasma": 202}}
-        self.assertIn("o 2 Kč nižší", cash_note(record))
+        self.assertIn("o 2 Kč nižší", spaced(cash_note(record)))
         record["castky"]["tokPoOdvodech"] = 199
         self.assertEqual(cash_note(record), "")
         record["castky"]["tokPoOdvodech"] = 200
@@ -144,7 +145,7 @@ varianta Výpis z Potvrzeno
     def test_settlement_report(self):
         args = (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")
         tty, _ = self.tty("spocitej", *args, columns=48)
-        html = self.cli("zprava", *args, "--html")
+        html = spaced(self.cli("zprava", *args, "--html"))
         for text in (tty, html):
             for word in ("Roční daň po bonusu", "33 783 Kč", "−28 200 Kč", "Zbývá doplatit", "= 5 583 Kč"):
                 self.assertIn(word, text)

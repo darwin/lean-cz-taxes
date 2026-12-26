@@ -1,7 +1,7 @@
 """Samostatna HTML zprava. Data jsou vzdy text, skript a styly pochazeji jen z repozitare."""
 
 from collections import defaultdict
-from html import escape
+from html import escape as encode
 from pathlib import Path
 import re
 
@@ -47,6 +47,11 @@ def themed(template):
     # Nahrady patri do sablony pred vlozenim jakychkoli uzivatelskych dat.
     return (template.replace("__THEME__", asset("report_theme.css")).replace("__TOOLS__", TOOLBAR)
             .replace("__CONTROLS__", asset("report_theme.js")))
+
+
+def escape(text):
+    """Text stranky. Castka s mezerami zustane i na konci radku pohromade."""
+    return encode(unbroken(text))
 
 
 COLORS = {"danPoBonusu": "tax", "zdravotni": "health", "duchodove": "pension"}
@@ -351,7 +356,7 @@ def evidence(receipt, order):
         values = {key: value for key, value in variant.items() if key != "nazev"}
         seen[name] = values, notes[i]
         changed, rest = evidence_rows(values, base, notes[i], inherited)
-        rows = [(key, *map(unbroken, cells)) for key, *cells in changed + rest]
+        rows = changed + rest
         subtitle = f'Změny proti variantě {record["zaklad"]}' if base is not None else ""
         headers = ["Pole", "Hodnota", "Podklad a potvrzení"]
         if not any(row[-1] for row in rows):

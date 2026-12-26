@@ -23,8 +23,8 @@ function units(value) {
 function money(n, signed = false) {
   const a = n < 0n ? -n : n;
   const fraction = String(a % scale).padStart(digits, "0").replace(/0+$/, "");
-  const whole = String(a / scale).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return (n < 0n ? "−" : signed && n > 0n ? "+" : "") + whole + (fraction ? "," + fraction : "") + " Kč";
+  const whole = String(a / scale).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  return (n < 0n ? "−" : signed && n > 0n ? "+" : "") + whole + (fraction ? "," + fraction : "") + "\u00a0Kč";
 }
 function node(tag, text) {
   const e = document.createElement(tag);

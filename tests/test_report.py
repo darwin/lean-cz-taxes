@@ -58,6 +58,17 @@ LAYOUT = """() => {
     range.selectNodeContents(cell.firstChild);
     if (range.getClientRects().length > 1) issues.push(cell.firstChild.data);
   }
+  // Castka s mezerami se nesmi rozdelit na dva radky ani uvnitr vety nebo citace.
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let text; text = texts.nextNode();) {
+    if (!text.parentElement.getClientRects().length || text.parentElement.closest("script,option")) continue;
+    for (const amount of text.data.matchAll(/\\d{1,3}(\\s\\d{3})+(?!\\d)(,\\d+)?(\\sKč)?|\\d\\sKč/g)) {
+      const range = new Range();
+      range.setStart(text, amount.index);
+      range.setEnd(text, amount.index + amount[0].length);
+      if (new Set([...range.getClientRects()].map(box => Math.round(box.top))).size > 1) issues.push(amount[0]);
+    }
+  }
   // Prvni sloupec pruzkumu zustava pri posunu na miste a castky nesmi zakryt.
   for (const grid of document.querySelectorAll(".grid")) {
     const name = grid.querySelector("tbody th");

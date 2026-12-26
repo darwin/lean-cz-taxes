@@ -8,7 +8,7 @@ import subprocess
 import unittest
 
 from fixtures import ROOT
-from fixtures.scenario import EXAMPLES, ScenarioCase
+from fixtures.scenario import EXAMPLES, ScenarioCase, spaced
 from epo_fields import FULL, from_scenario
 from epo_transfer import compare
 from epo_xml import read
@@ -113,7 +113,7 @@ class ViewTests(ScenarioCase):
             self.assertTrue(diff["zmenaZtrat"])
             self.assertEqual(diff["rozdil"], 0)
             self.assertIn("liší se zůstatky ztrát", render(result))
-            self.assertIn("240 000 Kč", render(result, "html"))
+            self.assertIn("240 000 Kč", spaced(render(result, "html")))
 
     def test_checks(self):
         data = annual(volbaVykladu=dict(seskupeni=JOINT))
@@ -250,7 +250,7 @@ class ViewTests(ScenarioCase):
             self.assertIn(JOINT, text)
             self.assertNotIn(SEPARATE, text)
         for command in (["vyklady"], ["zprava", "--vyklady"], ["zprava", "--vyklady", "--html"]):
-            text = self.cli(*command, path, *OPTIONS)
+            text = spaced(self.cli(*command, path, *OPTIONS))
             self.assertIn("uložená volba", text)
             self.assertIn("6 000 Kč", text)
             self.assertIn("40 000 Kč", text)
@@ -307,7 +307,7 @@ class ViewTests(ScenarioCase):
             found = {c["pole"]: (c["pred"], c["po"]) for c in variant["pouziteVyklady"]}
             self.assertEqual(found["derivatives.grouping.puvod." + field + ".zdroj"], ("První podklad", "Oprava"))
             self.assertEqual(found["derivatives.grouping.vstupy[1].vydaje"], (100000, 80000))
-        html = render(states[-1]["vysledek"], "html")
+        html = spaced(render(states[-1]["vysledek"], "html"))
         self.assertIn("Oprava", html)
         self.assertIn("80 000 Kč", html)
 
@@ -380,7 +380,7 @@ class CreditTests(ScenarioCase):
         self.assertEqual({(d["rozdil"], d["rozdilZapoctu"]) for d in diff["rozdily"] if d["osa"] == "vyklad"},
                          {(-1, 1), (0, 1)})
         for style in ("text", "markdown", "html"):
-            text = render(result, style)
+            text = spaced(render(result, style))
             for phrase in ("zápočet § 38f", "změna zápočtu 1 Kč", "foreignCredit.rounding.half", "český strop"):
                 self.assertIn(phrase, text)
 

@@ -6,7 +6,7 @@ import json
 from math import ceil
 import unittest
 
-from fixtures.scenario import ScenarioCase
+from fixtures.scenario import ScenarioCase, spaced
 
 import linked
 from model_cli import ROOT, run_model
@@ -237,7 +237,7 @@ class ToolTests(ScenarioCase):
         self.assertNotIn("do 2026-02-20", shown)
         self.assertIn("zdravotní pojistné ČPZP 3 240 Kč · za firmu 2 160 Kč, ze mzdy 1 080 Kč · do 2026-02-20",
                       self.cli("spocitej", path, "--detail"))
-        self.assertIn("bonusy 4 417 Kč", self.cli("zprava", path, "--html"))
+        self.assertIn("bonusy 4 417 Kč", spaced(self.cli("zprava", path, "--html")))
 
 
 if __name__ == "__main__":

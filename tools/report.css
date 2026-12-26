@@ -174,6 +174,7 @@ footer a{text-decoration:none}
 }
 @media screen and (max-width:359px){
   .panel table,.inside table:has(th:nth-child(4)),nav a{font-size:13px}
+  .inside table:not(:has(th:nth-child(3))) th:first-child{width:58%}
   .panel input{width:14px;height:14px}
   .panel th,.panel td{padding-inline:4px}
   .sheet-tools button{padding-inline:7px}

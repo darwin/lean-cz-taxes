@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from fixtures import ROOT
-from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase
+from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase, spaced
 
 from model_cli import model_output, read_scenarios, run_model
 from review import annual
@@ -149,7 +149,7 @@ varianta Odhad z Plán
         self.assertEqual(last["rozdily"], [])
         self.assertNotIn("136 860", self.cli("porovnej", path))
         for flags in ([], ["--html"]):
-            report = self.cli("zprava", path, *flags)
+            report = spaced(self.cli("zprava", path, *flags))
             self.assertIn("Mimo pořadí", report)
             self.assertIn("Bez měsíců", report)
             self.assertIn("První pásmo: čistý tok 390 072 Kč", report)

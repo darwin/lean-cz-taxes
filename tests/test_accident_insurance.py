@@ -6,7 +6,7 @@ import json
 from math import ceil
 import unittest
 
-from fixtures.scenario import ScenarioCase
+from fixtures.scenario import ScenarioCase, spaced
 
 import linked
 import linked_years
@@ -259,7 +259,7 @@ class ToolTests(ScenarioCase):
         self.assertNotIn("1. čtvrtletí", shown)
         detail = self.cli("spocitej", path, "--detail")
         self.assertIn("pekarna · 1. čtvrtletí · úrazové pojištění 1 624 Kč · ze základu 290 000 Kč · do 2026-01-31", detail)
-        self.assertIn("úrazové pojištění 1 624 Kč", self.cli("zprava", path, "--html"))
+        self.assertIn("úrazové pojištění 1 624 Kč", spaced(self.cli("zprava", path, "--html")))
         derived = data["varianty"][0]["odvozeno"]
         for target in ("firmy.pekarna.naklad", "firmy.pekarna.urazovePojisteni"):
             self.assertTrue({"pekarna.urazovePojisteni.okec", "pekarna.mzda.dana"} <= set(derived[target]))

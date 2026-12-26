@@ -14,6 +14,11 @@ EXAMPLES = ROOT / "examples/scenare"
 UNSIGNED_DPP = 'dpp = [{"platce":1,"mesic":1,"odmeny":[10000],"prohlaseni":false}]'
 
 
+def spaced(page):
+    """Stranka s obycejnymi mezerami. Castky v ni drzi pohromade nezlomitelne a hledani by je jinak nenaslo."""
+    return page.replace("\u00a0", " ")
+
+
 class ScenarioCase(unittest.TestCase):
     def setUp(self):
         self.root = temporary_directory(self)

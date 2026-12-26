@@ -10,7 +10,7 @@ import unittest
 
 from fixtures import ROOT
 from fixtures.markdown import blocks
-from fixtures.scenario import EXAMPLES, ScenarioCase
+from fixtures.scenario import EXAMPLES, ScenarioCase, spaced
 
 from model_cli import run_model
 from scenario_reader import ScenarioError
@@ -87,7 +87,7 @@ class ChangeCase(ScenarioCase):
 
     def evidence(self, code):
         """Podklady variant z HTML zpravy. U kazde zvlast radky zvyraznene jako zmena proti zakladu a ostatni."""
-        page = self.cli("zprava", self.write(code), "--html").replace("\u00a0", " ")
+        page = spaced(self.cli("zprava", self.write(code), "--html"))
         result = []
         while (part := page.partition(f'id="source-{len(result)}"')[2].split("</details>")[0]):
             found = {True: [], False: []}
