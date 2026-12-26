@@ -368,6 +368,50 @@ class RejectionTests(unittest.TestCase):
             "roky[1]: zadejte jedno z polí varianta a zmeny": years({"varianta": {}}, {"varianta": {}, "zmeny": {}}),
         }, rejected)
 
+    def test_changes(self):
+        """Zmeny zdedenych hodnot, pro ktere v zakladu neni co menit nebo ktere poli nepatri."""
+        def change(path, before, step, sign="$pricti"):
+            """Zaklad s jedinym polem a odvozena varianta, ktera ho meni. Hodnota ... v zakladu pole vynecha."""
+            base, patch = ({} if before is ... else before), {sign: step}
+            for key in reversed(path.split(".")):
+                base, patch = ({} if base == {} and before is ... else {key: base}), {key: patch}
+            return ("zmeny", {"varianty": [{"nazev": "A"} | base, {"nazev": "B", "zaklad": "A"} | patch]})
+
+        minus = lambda *args: change(*args, sign="$odecti")
+        income, day = "osvc.zivnost", "dph.prodeje.p.datum"
+        years = lambda base, patch: ("zmeny", {"roky": [{"rok": 2025, "varianta": base}, {"rok": 2026, "zmeny": patch}]})
+        check(self, "CzTax/Changes.lean", {
+            "$.varianty[1].osvc: změnu zapište u jednotlivých polí skupiny": [change("osvc", {"zivnost": 1}, 5)],
+            "osobni.deti: seznam nelze zvýšit ani snížit. Zapište ho celý pomocí =.": [change("osobni.deti", [False], 1)],
+            "hodnotu tohoto pole nelze zvýšit ani snížit. Novou zapište pomocí =.": [
+                change("osvc.vydaje", "pausal", 1), change("vybranoSrazkou", True, 1),
+                change("dph.prodeje.p.sazba", 12, 9), change("dph.prodeje.p.zarazeni", "Servis", 1)],
+            "základ zítra není datum": [change(day, "zítra", {"dnu": 1})],
+            "základ 5 není datum": [change(day, 5, {"dnu": 1})],
+            "u data zapište změnu ve dnech, měsících nebo letech, například += 10 dni": [
+                change(day, "2026-03-15", 10), change(day, "2026-03-15", {"procent": 5})],
+            "o dny, měsíce a roky lze posunout jen datum": [change(income, 100, {"dnu": 1}), change(income, 100, {"mesicu": 1})],
+            "základ sto není číslo": [change(income, "sto", 5), change(income, "sto", {"procent": 5})],
+            "neznámý zápis změny": [change(income, 100, "hodně"), change(income, 100, {"krat": 2})],
+            "pole je v procentech. Změnu zapište v procentních bodech bez znaku %, například += 5.": [
+                change("spoluprace.podilProcent", 30, {"procent": 5})],
+            "podíl v procentech patří k částkám a množství. Změnu zapište číslem.": [
+                change("odpocty.urokyMesicu", 6, {"procent": 50})],
+            "podíl ze záporné hodnoty -100 není jednoznačný. Změnu zapište číslem.": [
+                change("broker.zustatky.k.pocatek", -100, {"procent": 5})],
+            "z 100 vychází po změně -1. Nejmenší přípustná hodnota je 0.": [minus(income, 100, 101)],
+            "z 25,5 vychází po změně 0. Hodnota musí být větší než 0.": [
+                minus("broker.kontrakty.k.kurz", 25.5, 25.5)],
+            "z 6 vychází po změně 13. Největší přípustná hodnota je 12.": [change("odpocty.urokyMesicu", 6, 7)],
+            "rok 2026: $.tok.prijato: toto pole se do dalšího roku nepřenáší, hodnotu zapište pomocí =": [
+                years({"tok": {"prijato": 5, "zaplaceno": 0}}, {"tok": {"prijato": {"$pricti": 5}}})],
+            "v základu toto pole není, hodnotu zapište pomocí =": [
+                change(income, ..., 5), years({}, {"osvc": {"zivnost": {"$pricti": 5}}}), change("osvc.remeslo", ..., 5)],
+            "$.varianty[1].osvc.zivnosti: v základu toto pole není, hodnotu zapište pomocí =. Možná jste mysleli `zivnost`": [
+                ("zmeny", {"varianty": [{"nazev": "A", "osvc": {"zivnost": 1}},
+                                        {"nazev": "B", "zaklad": "A", "osvc": {"zivnosti": {"$pricti": 1}}}]})],
+        }, rejected)
+
     def test_employment(self):
         """Mzdy, dohody, rozpis prace, slevy na pojistnem a prispevek na sporeni."""
         wages = lambda *rows, **extra: {"mzdyPoMesicich": [dict(mesic=1, hrubaMzda=30000) | r for r in rows]} | extra

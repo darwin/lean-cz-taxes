@@ -6,7 +6,8 @@ Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Př
 bloky `berne`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
-[Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) · [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
+[Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Změny proti základu](#změny-proti-základu) · [Verze zápisu](#verze-zápisu) ·
+[Práce s agentem](#práce-s-agentem) · [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
 
 ## Práce s agentem
 
@@ -345,6 +346,59 @@ odstraní zděděný objekt a `odeber odpocty.dary` jen jedno pole. Překladač 
 pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů obstarává Lean.
 `ukaz` ukáže původ převzaté hodnoty, `porovnej` porovná každou změnu s jejím přímým základem.
 
+## Změny proti základu
+
+Zápis s `=` říká, **na kolik** se hodnota v odvozené variantě změní. Když víte **o kolik**, napište `+=` nebo `-=`.
+Po opravě základu se pak posune i odvozená varianta.
+
+<!-- overit -->
+```berne
+verze 1
+rok 2026
+varianta "Současný stav"
+    osvc.zivnost = 1 500 000 Kč zdroj Evidence
+    osvc.vydaje = pausal
+    tok.prijato = 1 500 000 Kč
+    tok.zaplaceno = ~400 000 Kč
+
+varianta "Nová zakázka" z "Současný stav"
+    osvc.zivnost, tok.prijato += 200 000 Kč zdroj Návrh smlouvy
+
+varianta "Dražší provoz" z "Nová zakázka"
+    tok.zaplaceno += 5 %
+```
+
+| Co měníte | Zápis | Jak se počítá |
+| --- | --- | --- |
+| Částku nebo jiné číslo | `osvc.zivnost -= 200 000 Kč`, `odpocty.urokyMesicu += 2` | Změna se přičte nebo odečte. |
+| Částku, kurz, hodiny nebo výměru o podíl | `osvc.zivnost += 2,5 %` | Podíl se bere ze zděděné hodnoty. Výsledek se zaokrouhlí na přesnost pole, polovina nahoru. Pole v celých korunách tedy na koruny. |
+| Sazbu nebo podíl v procentech | `dilna.ucast.jan.podilNaZisku += 10` | Číslo znamená procentní body, znak `%` k němu nepatří. |
+| Datum | `dph.prodeje.servis.datum += 2 mesice` | Posune se o dny, měsíce nebo roky. Když cílový měsíc takový den nemá, použije se jeho poslední. |
+
+- **Měnit lze jen zděděnou hodnotu**, tedy ve variantě a v roce s odkazem `z`. Když pole v základu není, program nulu
+  nedoplní a požádá o zápis s `=`. Text, volbu, `ano` a `ne` zadávejte také celé. Co pole dovolí, ukáže
+  [`katalog`](gramatika/v1.md#najděte-pole-podle-místa-v-dokumentu).
+- Velikost změny pište bez znaménka. Výsledek musí vyhovět mezím pole, například příjmy nesmějí vyjít záporné.
+- **Víc polí** oddělených čárkou dostane stejnou pravou stranu. Platí to i pro `=`, `:` a `odeber`. V jedné variantě
+  změňte každé pole jednou. Na pořadí řádků nezáleží, vždy se vychází ze základu.
+- Odhad i otazník se přenesou do výsledku, ať stojí v základu, nebo ve změně. Zdroj a potvrzení má základ i změna
+  vlastní. Výsledek je potvrzený, jen když jsou potvrzené obě části.
+- V [řadě let](#nezávislé-roky-a-řada-let) je základem předchozí rok. Pole, která se do dalšího roku nepřenášejí,
+  zadejte znovu.
+- V [průzkumu](#propojený-plán) napište seznam změn proti jeho základu, například
+  `atelier.mzda.jan += [0, 10 000, 5 %]`.
+
+`ukaz` vypíše u výsledné hodnoty řádek se změnou a za ním hodnotu a místo v základu.
+
+```text
+osvc.zivnost = 1 700 000  (plan.md:11:5, Návrh smlouvy, +200 000 Kč k 1 500 000 z plan.md:5:5, Evidence)
+tok.zaplaceno = 420 000  (plan.md:14:5, odhad, +5 % k 400 000 z plan.md:8:5, odhad)
+```
+
+V `ukaz --json` má pole v `puvod` navíc objekt `zmena`. Obsahuje `zapis`, hodnotu v základu `pred`, u zaokrouhleného
+podílu `presne`, datum `potvrzeno` samotné změny a `puvod` základu. Do výpočtu, do `preloz` i do snímku jdou výsledná
+čísla. V přeloženém JSON už tedy vazba na základ není. [Rozhodnutí 0067](rozhodnuti/0067-2026-12-26-zmeny-proti-zakladu.md)
+
 ## Porovnání výkladů
 
 U [zahraničního zápočtu](vstup/prijmy.md#porovnání-celých-korun) vynechte potvrzení ročního úhrnu z výpisu
@@ -423,7 +477,7 @@ varianta "Delší úvazek" z "Kratší úvazek"
    Všechny samostatné varianty přebírají společné hodnoty. U `podilNaZisku`, `podilNaKapitalu`,
    `sazbaSmlouvy` a [koeficientů DPH](dph.md#krácený-a-poměrný-odpočet) lze celé procento psát i jako `30 %`. Ve vnořeném JSON pište jen číslo.
 4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Každé měněné pole musí v základu
-   existovat a dostane seznam jedinečných možností. Ve [dvou firmách](../examples/scenare/spolecnik.md)
+   existovat a dostane seznam jedinečných možností, případně [změn proti základu](#změny-proti-základu). Ve [dvou firmách](../examples/scenare/spolecnik.md)
    je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí.
    U těchto nabídek je `subjekt` ID osoby či domácnosti a `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
    První cíl porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete.

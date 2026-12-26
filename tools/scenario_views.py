@@ -12,13 +12,21 @@ from scenario_reader import pointer, position
 
 
 def location(site, status=True):
+    """U zmenene hodnoty pokracuje vlastni misto zapisem zmeny, hodnotou pred ni a mistem v zakladu."""
     details = [position(site)]
+    change = site.get("zmena", {})
     if status and site.get("stav") == "odhad":
         details.append("odhad")
     if site.get("zdroj"):
         details.append(site["zdroj"])
-    if site.get("potvrzeno"):
-        details.append("potvrzeno " + site["potvrzeno"])
+    if confirmed := change.get("potvrzeno") if change else site.get("potvrzeno"):
+        details.append("potvrzeno " + confirmed)
+    if "presne" in change:
+        details.append("přesně " + display(change["presne"]))
+    if change:
+        joint = "od" if change["zapis"].startswith("-") else "k"
+        before = change["pred"] if isinstance(change["pred"], str) else display(change["pred"])
+        details.append(f"{change['zapis']} {joint} {before} z {location(change['puvod'], status)}")
     return ", ".join(details)
 
 

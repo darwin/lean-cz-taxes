@@ -11,6 +11,7 @@ from scenario_values import KEY
 
 
 SEGMENT = rf"{KEY}(?:\[[0-9]*\])*"
+CHANGES = {"cislo": "číslo", "podil": "podíl v %", "doba": "dny, měsíce a roky"}
 
 
 def lineage(catalog, group):
@@ -203,6 +204,15 @@ def describe(entry, path, names):
     return " · ".join(details)
 
 
+def changes(result):
+    """Jak lze zdedenou hodnotu pole posunout. Pole s pevnou nabidkou se jen nahrazuje."""
+    entry = result["definice"]
+    spec = result["typy"].get(entry["typ"], {}) if isinstance(entry["typ"], str) else {}
+    kinds = [CHANGES[kind] for kind in spec.get("zmena", [])]
+    return "" if "hodnoty" in entry or not kinds else (
+        f"Zděděnou hodnotu lze změnit pomocí += a -= o {' nebo '.join(kinds)}.")
+
+
 def output(args):
     catalog = load_catalog()
     result = lookup(catalog, args.context, args.path) if args.context else catalog
@@ -219,6 +229,8 @@ def output(args):
     lines = [f"{title}  {describe(result['definice'], path, names)}", *result.get("pravidla", {}).values()]
     if result.get("znakProcenta"):
         lines.append("Celé procento lze zapsat i se znakem %.")
+    if text := changes(result):
+        lines.append(text)
     if table := result.get("csv"):
         lines.append("CSV · povinná ID " + ", ".join(table["povinne"]))
         if "praveJeden" in table:

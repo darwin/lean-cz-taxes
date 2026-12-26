@@ -1,0 +1,187 @@
+import CzTax.Format
+import CzTax.Input
+import CzTax.InputNames
+
+/-! Zmeny zdedenych hodnot. Prekladac je zapisuje znackami `$pricti` a `$odecti`, do vypoctu jdou pevne hodnoty.
+Ktera zmena k poli patri, jeho meze i presnost urcuje katalog. -/
+
+namespace CzTax
+
+open Lean
+
+/-- Zmenene pole. `exact` je vysledek pred zaokrouhlenim podilu na presnost pole. -/
+structure Change where
+  path : String
+  before : Json
+  after : Json
+  exact : Option JsonNumber := none
+
+def Change.json (c : Change) : Json :=
+  Json.mkObj ([("pole", toJson c.path), ("pred", c.before), ("po", c.after)] ++
+    (c.exact.map fun x => ("presne", .num x)).toList)
+
+namespace Changes
+
+private def typed (kind : Json) : Json := Json.mkObj [("typ", kind)]
+
+/-- Popis koreni varianty. V propojenem planu urcuje druh subjektu, ktera skupina k jeho ID patri. -/
+def root (subjects : Option Json) : Json :=
+  match subjects with
+  | some (.obj ids) =>
+    let kinds := ids.toList.map fun (id, subject) => (id, typed ((subject.getObjVal? "druh").toOption.getD .null))
+    let fields (entries : List (String × Json)) := typed (Json.mkObj [("pole", Json.mkObj entries)])
+    fields [("udaje", fields kinds)]
+  | _ => typed (toJson ["varianta", "evidence", "formy", "evidenceNemovitosti"])
+
+private def options (spec : Json) : List Json :=
+  match spec.getObjVal? "typ" with
+  | .ok (.arr kinds) => kinds.toList
+  | .ok kind => [kind]
+  | .error _ => []
+
+/-- Pole skupiny nebo polozka mapy, u ktere jmeno pole nahrazuje ID. -/
+partial def child (catalog spec : Json) (key : String) : Option Json :=
+  let field (group : Json) := (group.getObjVal? "pole" >>= (·.getObjVal? key)).toOption
+  (options spec).findSome? fun
+    | .str name => do
+      let group ← (catalog.getObjVal? "skupiny" >>= (·.getObjVal? name)).toOption
+      field group <|> ((group.getObjVal? "rozsiruje").toOption >>= fun parent => child catalog (typed parent) key)
+    | .obj kind => field (.obj kind) <|> (kind.get? "mapa").map typed
+    | _ => none
+
+private def scalar (catalog spec : Json) : Option Json :=
+  (options spec).findSome? fun
+    | .str name => (catalog.getObjVal? "typy" >>= (·.getObjVal? name)).toOption
+    | _ => none
+
+private def rational (x : JsonNumber) : Rat := (x.mantissa : Rat) / (10 ^ x.exponent : Nat)
+
+/-- Nejkratsi zapis cisla, ktere ma nejvyse `places` desetinnych mist. -/
+private def decimal (x : Rat) (places : Nat) : JsonNumber := shorten (x * (10 ^ places : Nat)).floor places
+where shorten (m : Int) : Nat → JsonNumber
+  | 0 => ⟨m, 0⟩
+  | e + 1 => if m % 10 == 0 then shorten (m / 10) e else ⟨m, e + 1⟩
+
+private def shown (value : Json) : String :=
+  match value with
+  | .num x => fmtAmount (rational x)
+  | .str text => text
+  | _ => value.compress
+
+/-- Zapis zmeny ve vlastnich polich varianty. Jina hodnota je bezna zaplata. -/
+def marker (value : Json) : Option (Bool × Json) :=
+  match value with
+  | .obj fields => ((fields.get? "$pricti").map (false, ·)) <|> ((fields.get? "$odecti").map (true, ·))
+  | _ => none
+
+/-- Jedina zmena jednoho pole. Podil se pocita ze zdedene hodnoty a vysledek zaokrouhli na presnost pole, polovinu nahoru. -/
+private def shifted (catalog spec : Json) (key : String) (before : Json) (minus : Bool) (step : Json) :
+    Except String (Json × Option JsonNumber) := do
+  let kind := scalar catalog spec
+  let allowed := match kind with
+    | some type => if (spec.getObjVal? "hodnoty").isOk then [] else (type.getObjValAs? (List String) "zmena").toOption.getD []
+    -- Neznamy klic ohlasi az nacteni vstupu, vcetne navrhu spravneho nazvu.
+    | none => ["cislo"]
+  let sign : Rat := if minus then -1 else 1
+  match before with
+  | .obj _ => throw "změnu zapište u jednotlivých polí skupiny"
+  | .arr _ => throw "seznam nelze zvýšit ani snížit. Zapište ho celý pomocí =."
+  | _ => pure ()
+  if allowed.isEmpty then throw "hodnotu tohoto pole nelze zvýšit ani snížit. Novou zapište pomocí =."
+  if before == .str "?" || step == .str "?" then return (.str "?", none)
+  let days := (step.getObjValAs? Nat "dnu").toOption
+  let months := (step.getObjValAs? Nat "mesicu").toOption
+  if allowed.contains "doba" then
+    let day ← match before with
+      | .str text => (Std.Time.PlainDate.fromLeanDateString text).mapError fun _ => s!"základ {text} není datum"
+      | _ => throw s!"základ {shown before} není datum"
+    let some moved := (days.map fun n => day.addDays (.ofInt (if minus then -n else n))) <|>
+        (months.map fun n => day.addMonthsClip (.ofInt (if minus then -n else n)))
+      | throw "u data zapište změnu ve dnech, měsících nebo letech, například += 10 dni"
+    return (toJson (toString moved), none)
+  if days.isSome || months.isSome then throw "o dny, měsíce a roky lze posunout jen datum"
+  let .num base := before | throw s!"základ {shown before} není číslo"
+  let value := rational base
+  let number (field : String) := (kind.bind fun k => (k.getObjVal? field).toOption).bind fun
+    | .num x => some x
+    | _ => none
+  let (result, exact) ← match step with
+    | .num x => pure (decimal (value + sign * rational x) (max base.exponent x.exponent), none)
+    | _ => do
+      let some share := (step.getObjVal? "procent" >>= (·.getNum?)).toOption | throw "neznámý zápis změny"
+      unless allowed.contains "podil" do
+        let percents := ((catalog.getObjValAs? (List String) "znakProcenta").toOption.getD []).contains key ||
+          (kind.bind fun k => (k.getObjVal? "jednotka").toOption) == some (.str "%")
+        throw (if percents then "pole je v procentech. Změnu zapište v procentních bodech bez znaku %, například += 5."
+          else "podíl v procentech patří k částkám a množství. Změnu zapište číslem.")
+      if value < 0 then throw s!"podíl ze záporné hodnoty {shown before} není jednoznačný. Změnu zapište číslem."
+      let exact := value + sign * CzLaw.percent (rational share) value
+      let whole := kind.any fun k => (k.getObjVal? "json").toOption == some (.str "integer")
+      let places := if whole then 0 else ((number "desetinnychMist").map (·.mantissa.toNat)).getD 20
+      let rounded := decimal ((exact * (10 ^ places : Nat) + 1 / 2).floor / (10 ^ places : Nat)) places
+      let precise := decimal exact (base.exponent + share.exponent + 2)
+      pure (rounded, if precise == rounded then none else some precise)
+  let after := Json.num result
+  let outcome := s!"z {shown before} vychází po změně {shown after}."
+  if let some low := number "minimum" then
+    if result < low then throw s!"{outcome} Nejmenší přípustná hodnota je {shown (.num low)}."
+  if let some low := number "vetsiNez" then
+    if !(low < result) then throw s!"{outcome} Hodnota musí být větší než {shown (.num low)}."
+  if let some high := number "maximum" then
+    if high < result then throw s!"{outcome} Největší přípustná hodnota je {shown (.num high)}."
+  return (after, exact)
+
+/-- Misto v zakladu, ke kteremu zmena patri. `yearly` jsou pole, ktera se do dalsiho roku neprenaseji. -/
+private structure Place where
+  spec : Json
+  path : List String := []
+  base : Option Json
+  siblings : List String := []
+
+private def Place.name (p : Place) : String := String.intercalate "." p.path.reverse
+
+private def Place.enter (catalog : Json) (p : Place) (key : String) : Place :=
+  { spec := (child catalog p.spec key).getD .null, path := key :: p.path
+    base := p.base.bind fun b => (b.getObjVal? key).toOption
+    siblings := match p.base with
+      | some (.obj fields) => fields.toList.map Prod.fst
+      | _ => [] }
+
+private def Place.change (catalog : Json) (yearly : List String) (p : Place) (minus : Bool) (step : Json) :
+    Except String Change := do
+  let key := p.path.headD ""
+  let some before := p.base
+    | throw (if yearly.any fun name => p.name == name || p.name.startsWith (name ++ ".") then
+          "toto pole se do dalšího roku nepřenáší, hodnotu zapište pomocí ="
+        else s!"v základu toto pole není, hodnotu zapište pomocí ={keyHint key p.siblings []}")
+  let (after, exact) ← shifted catalog p.spec key before minus step
+  return ⟨p.name, before, after, exact⟩
+
+private partial def resolve (catalog : Json) (yearly : List String) (at' : String) (p : Place) (patch : Json) :
+    StateT (Array Change) (Except String) Json := do
+  if let some (minus, step) := marker patch then
+    let c ← (p.change catalog yearly minus step).mapError fun e => s!"{at'}.{p.name}: {e}"
+    modify (·.push c)
+    return c.after
+  let .obj fields := patch | return patch
+  let mut result := fields
+  for (key, value) in fields.toList do
+    result := result.insert key (← resolve catalog yearly at' (p.enter catalog key) value)
+  return .obj result
+
+/-- Vlastni pole vrstvy s pevnymi hodnotami a seznam provedenych zmen. -/
+def apply (spec : Json) (at' : String) (base patch : Json) (yearly : List String := []) :
+    Except String (Json × Array Change) := do
+  (resolve (← InputNames.catalog) yearly at' { spec, base := some base } patch).run #[]
+
+/-- Moznosti jedne volby pruzkumu zapsane jako zmeny proti jeho zakladu. -/
+def choice (spec : Json) (at' field : String) (base : Json) (steps : List (Bool × Json)) : Except String Change := do
+  let catalog ← InputNames.catalog
+  let place := (field.splitOn ".").foldl (·.enter catalog ·) { spec, base := some base : Place }
+  let results ← steps.mapM fun (minus, step) =>
+    (place.change catalog [] minus step).mapError fun e => s!"{at'}: {e}"
+  return ⟨field, (place.base).getD .null, .arr (results.map (·.after)).toArray, none⟩
+
+end Changes
+
+end CzTax

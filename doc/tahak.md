@@ -49,6 +49,8 @@ s darem **2 640 Kč**. Výsledek `porovnej` je změna salda o **−1 800 Kč**. 
 | Zadat zvýšení mzdy od července | `mzda.jan: 6x60000 6x90000` |
 | [Vložit podklad](scenare.md#sdílené-podklady-a-odvozené-varianty) | `pouzij spolecne/rodina.md` |
 | Odstranit zděděné pole | `odeber odpocty.dary` |
+| [Zvýšit nebo snížit zděděnou hodnotu](scenare.md#změny-proti-základu) | `osvc.zivnost += 200 000 Kč` nebo `osvc.zivnost -= 5 %` |
+| Změnit víc polí stejně | `osvc.zivnost, tok.prijato += 200 000 Kč` |
 | [Zahájit řadu let](scenare.md#nezávislé-roky-a-řada-let) | `roky` a na dalším řádku `rok 2026` |
 | [Převzít hotovou variantu](scenare.md#převzetí-roční-varianty) | `prevezmi 2026/plan.md variantu Skutečnost` |
 | Navázat na předchozí rok | `rok 2027 z 2026` |

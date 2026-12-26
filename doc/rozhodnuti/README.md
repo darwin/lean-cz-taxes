@@ -78,6 +78,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0064 | 2026-12-25 | [Ověření vět druhým jádrem](0064-2026-12-25-nezavisle-jadro.md) |
 | 0065 | 2026-12-25 | [Řádky formuláře jako samostatný výpočet](0065-2026-12-25-radky-formularu.md) |
 | 0066 | 2026-12-25 | [Soudní rozhodnutí jako vnější případy](0066-2026-12-25-soudni-rozhodnuti.md) |
+| 0067 | 2026-12-26 | [Změny proti základu](0067-2026-12-26-zmeny-proti-zakladu.md) |
 
 ## Kdy zapsat rozhodnutí
 

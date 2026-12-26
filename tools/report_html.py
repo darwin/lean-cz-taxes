@@ -258,7 +258,8 @@ def evidence(receipt, order):
         changed = {key for key in fields if base is not None and base.get(key) != values.get(key)}
         for field in sorted(changed) + sorted(fields - changed):
             site = notes[i].get(field, {}) if notes else {}
-            origin = [site.get("zdroj"), site.get("potvrzeno"), "odhad" if site.get("stav") == "odhad" else ""]
+            origin = [site.get("zmena", {}).get("zapis"), site.get("zdroj"), site.get("potvrzeno"),
+                      "odhad" if site.get("stav") == "odhad" else ""]
             value = display(field_value(field, values.get(field), czech=True))
             if field in changed:
                 value = display(field_value(field, base.get(field), czech=True)) + " → " + value

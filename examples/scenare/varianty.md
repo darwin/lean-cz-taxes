@@ -1,7 +1,7 @@
 # Jedenáct variant z ukázky projektu
 
 Názvy i pořadí odpovídají [vstupu JSON](../varianty.json). Každá dvojice kolem
-hranice mění jen příjem a odpovídající peněžní tok.
+hranice se liší [o jedinou korunu](../../doc/scenare.md#změny-proti-základu) v příjmu a v peněžním toku.
 
 ## Hlavní živnost a změna režimu
 
@@ -44,8 +44,7 @@ varianta "vedlejsi 117 520" z "OSVC vedlejsi"
     tok.zaplaceno = 100 000
 
 varianta "vedlejsi 117 521" z "vedlejsi 117 520"
-    osvc.zivnost = 217 521
-    tok.prijato = 817 521
+    osvc.zivnost, tok.prijato += 1
 ```
 
 ## Prodej cenných papírů
@@ -59,8 +58,7 @@ varianta "CP 100 000"
     tok.zaplaceno = 0
 
 varianta "CP 100 001" z "CP 100 000"
-    ostatni.cpPrijmy = 100 001
-    tok.prijato = 700 001
+    ostatni.cpPrijmy, tok.prijato += 1
 ```
 
 ## Příjem pro bonus na dvě děti
@@ -73,8 +71,7 @@ varianta "2 deti 134399"
     tok.zaplaceno = 0
 
 varianta "2 deti 134400" z "2 deti 134399"
-    zamestnani = 134 400
-    tok.prijato = 134 400
+    zamestnani, tok.prijato += 1
 ```
 
 ## Úroky v paušálním režimu

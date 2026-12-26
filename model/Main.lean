@@ -112,11 +112,12 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson allRowLabels).compress
     return 0
-  | ["dppo", path] | ["sro", path] | ["dph", path] | ["nemovitosti", path] | ["terminy", path] | ["prehled", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path] | ["dukaz", path]
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["nemovitosti", path] | ["terminy", path] | ["prehled", path] | ["rozbal", path] | ["zmeny", path] | ["broker", path] | ["kontrakty", path] | ["dukaz", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
     let parsed ← readJsonFile path
     match parsed >>= (match args.head? with
       | some "rozbal" => expandNamed
+      | some "zmeny" => changedFields
       | some "broker" => brokerPending
       | some "kontrakty" => Broker.inspectContracts
       | some "dukaz" => Certificate.command

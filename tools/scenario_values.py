@@ -25,6 +25,10 @@ TEXT_FIELDS = {"cisloDokladu"}
 PERCENT_FIELDS = {"podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy", "sazba", "spravnaSazba", "podilProcent",
                   "pomer", "skutecnyPomer", "koeficientUplatneni", "zalohovyKoeficient", "zahranicniSazba"}
 FLAGS = {"ano": True, "ne": False, "true": True, "false": False}
+# Znacky, kterymi prekladac predava zmenu zdedene hodnoty do Leanu.
+CHANGES = {"+=": "$pricti", "-=": "$odecti"}
+SHARE = re.compile(r"([0-9]+(?:[.,][0-9]+)?)\s*%")
+DURATION = re.compile(r"([0-9]+)\s*(?:(den|dny|dn[ií]|dn[uů])|(m[eě]s[ií]c(?:e|[uů])?)|(rok(?:y|[uů])?|let))")
 CZECH_DATE = re.compile(r"([0-9]{1,2})\.[ \t]*([0-9]{1,2})\.[ \t]*([0-9]{4})")
 ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 MAX_EXPANDED = 10_000
@@ -173,9 +177,35 @@ def literal(token, site, key):
         if key.rpartition(".")[2] not in PERCENT_FIELDS:
             raise site.error("Znak % patří k sazbě nebo procentnímu podílu.", key)
         return json_value(percent[1].lstrip("0") or "0", site, key)
+    if token.startswith("+"):
+        raise site.error("Kladné číslo pište bez znaménka. Zvýšení zděděné hodnoty zapište pomocí +=.", key)
     if token not in ("null", "NaN", "Infinity") and token[:1].isalpha() and re.fullmatch(LABEL, token):
         return token
     return json_value(token, site, key)
+
+
+class Change(dict):
+    """Zmena zdedene hodnoty. Az do vypoctu v Leanu stoji v zaplate misto vysledne hodnoty."""
+
+
+def change(operator, token, site, key):
+    """O kolik se hodnota zmeni. Podil i doba se vztahuji k hodnote v zakladu, kterou zna az Lean."""
+    if amount := AMOUNT.fullmatch(token):
+        check_thousands(token, site, key)
+        if token.startswith("-"):
+            raise site.error("Směr změny určuje += nebo -=, za ním pište číslo bez znaménka.", key)
+        step = json_value(amount_text(amount), site, key)
+    elif share := SHARE.fullmatch(token):
+        check_thousands(share[1], site, key)
+        step = {"procent": json_value(share[1].replace(",", "."), site, key)}
+    elif duration := DURATION.fullmatch(token):
+        number, days, _, years = duration.groups()
+        step = {"dnu": int(number)} if days else {"mesicu": int(number) * (12 if years else 1)}
+    elif token == "?":
+        step = token
+    else:
+        raise site.error(f"Za {operator} pište částku, podíl nebo dobu, například 200 000 Kč, 5 % nebo 2 mesice.", key)
+    return Change({CHANGES[operator]: step})
 
 
 def items(text, site, key):
@@ -233,17 +263,27 @@ def sequence(text, site, key):
     return result
 
 
-def assigned_value(match, site, key):
-    """Udaje za hodnotou patri k mistu zapisu. Do vstupu modelu jde jen hodnota."""
+def assigned_value(match, site, key, choices=False):
+    """Udaje za hodnotou patri k mistu zapisu. Do vstupu modelu jde jen hodnota. V pruzkumu je zmen seznam."""
     at = replace(site, column=site.column + match.start(3))
     token, annotated_site = annotated(match[3], at, key)
     site = replace(annotated_site, column=site.column)
+    operator = match[2]
+    if operator in CHANGES:
+        site = site.changed(operator[0] + " ".join(token.split()))
     if site.status == "chybi":
-        return "?", site
+        return change(operator, token, at, key) if site.shift else "?", site
     value = token[1:].lstrip() if site.status == "odhad" else token
     at = replace(at, column=at.column + len(token) - len(value))
     if not value:
         raise at.error("Doplňte hodnotu nebo ? pro chybějící údaj.", key)
-    if match[2] == ":":
+    if operator == ":":
         return sequence(value, at, key), site
+    if site.shift and choices:
+        if not re.fullmatch(r"\[.*\S.*\]", value, re.S):
+            raise at.error(f"V průzkumu uveďte seznam změn, například {operator} [0, 10 000].", key)
+        steps = items(value[1:-1], replace(at, column=at.column + 1), key)
+        return [change(operator, item, place, key) for item, place in steps], site
+    if site.shift:
+        return change(operator, value, at, key), replace(site, crowns=in_crowns(value))
     return literal(value, at, key), replace(site, crowns=in_crowns(value))

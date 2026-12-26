@@ -16,7 +16,7 @@ structure InputObj where
   fields : Std.TreeMap.Raw String Json compare
 
 /-- Navrh vybirame jen mezi klici konkretniho objektu. Pri shode vzdalenosti nehadame. -/
-private def keyHint (key : String) (keys : List String) (aliases : List (String × String)) : String := Id.run do
+def keyHint (key : String) (keys : List String) (aliases : List (String × String)) : String := Id.run do
   let cutoff := if key.length < 5 then 1 else 2
   let mut best := cutoff + 1
   let mut found : Option String := none

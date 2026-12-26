@@ -22,7 +22,7 @@ Mám nabídku další zakázky za 150 tisíc. Celou částku bych dostal letos.
 
 ```berne
 varianta "Se zakázkou" z "Leden"
-    osvc.zivnost = ~1 350 000 Kč zdroj "Rozpočet včetně nabídky"
+    osvc.zivnost += ~150 000 Kč zdroj "Nabídka zakázky"
 ```
 
 ## Červenec

@@ -18,8 +18,8 @@ import legal_form
 from model_cli import MODEL, run_lake
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
 from scenario_names import field_path
-from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
-from scenario_values import FLAGS, KEY, PERCENT_FIELDS
+from scenario_reader import ASSIGN, GROUP, REMOVE, SEVERAL, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
+from scenario_values import CHANGES, DURATION, FLAGS, KEY, PERCENT_FIELDS
 from scenario_csv import COLUMNS, CSV, PARENTS, YEAR_TABLES
 from scenarios import DECLARE, IMPORT, SUBJECT_KINDS, SURVEY, SURVEY_OPTIONS, VARIANT, YEAR, compile_document
 from years import YEAR_KEYS
@@ -99,11 +99,14 @@ class GrammarTests(ScenarioCase):
     def test_rule_names(self):
         """Prevodni tabulka pro puvodni gramatiku se nesmi rozchazet se skutecnymi jmeny."""
         doc = (DIRECTORY / "v1.md").read_text(encoding="utf-8").split("## Převod názvů pravidel EBNF")[1]
-        pairs = re.findall(r"`([a-zA-Z]+)` → `([a-zA-Z]+)`", doc)
+        table, later = doc.split("Později přidaná pravidla")
+        pairs = re.findall(r"`([a-zA-Z]+)` → `([a-zA-Z]+)`", table)
         rules = productions((DIRECTORY / "v1.ebnf").read_text(encoding="utf-8"))
         self.assertEqual(len(pairs), 73)
         self.assertEqual(len(dict(pairs)), len(pairs))
-        self.assertEqual({name for _, name in pairs}, set(rules))
+        renamed = {name for _, name in pairs}
+        self.assertEqual(set(re.findall(r"`([a-zA-Z]+)`", later)), rules.keys() - renamed)
+        self.assertLessEqual(renamed, set(rules))
         self.assertEqual({name for name in rules if name.startswith("json")},
                          {"jsonObjekt", "jsonPole", "jsonHodnota", "jsonPriznak", "jsonCislo"})
 
@@ -111,7 +114,7 @@ class GrammarTests(ScenarioCase):
         """Doslovne casti prikazu z gramatiky musi rozpoznat i prekladac."""
         rules = productions((DIRECTORY / f"v{VERSION}.ebnf").read_text(encoding="utf-8"))
         examples = {"rok": "2026", "nazev": "Plan", "popisek": "Nazev", "cesta": "plan.md", "klic": "id",
-                    "pole": "osvc.zivnost", "subjekt": SUBJECT_KINDS[0]}
+                    "pole": "osvc.zivnost", "vycetPoli": "osvc.zivnost", "subjekt": SUBJECT_KINDS[0]}
         for rule, pattern in [("verze", VERSION_COMMAND), ("deklarace", DECLARE), ("prevzeti", IMPORT),
                               ("pruzkum", SURVEY), ("odebrani", REMOVE), ("csv", CSV), ("rocniScenar", YEAR),
                               ("varianta", VARIANT), ("skupina", GROUP), ("jednaHodnota", ASSIGN)]:
@@ -125,6 +128,19 @@ class GrammarTests(ScenarioCase):
                     atoms = atoms[2:]
                 command = " ".join(examples.get(t, t.strip('"')) for t in atoms)
                 self.assertIsNotNone(pattern.fullmatch(command), command)
+
+    def test_changes(self):
+        """Znamenka, jednotky a vycet poli v gramatice jsou prave ty, ktere cte prekladac."""
+        rules = productions((DIRECTORY / f"v{VERSION}.ebnf").read_text(encoding="utf-8"))
+        self.assertEqual(quoted(" ".join(rules["zmena"])) - {"~"}, set(CHANGES))
+        for sign in CHANGES:
+            self.assertEqual(ASSIGN.fullmatch(f"osvc.zivnost {sign} 100").groups(), ("osvc.zivnost", sign, "100"))
+        for unit in quoted(" ".join(rules["jednotkaDoby"])):
+            self.assertTrue(DURATION.fullmatch("2 " + unit), unit)
+        for line in ("osvc.zivnost, tok.prijato += 100", "osvc.zivnost , tok.prijato = 100", "odeber osvc, tok"):
+            self.assertTrue(SEVERAL.match(line), line)
+        for line in ("osvc.zivnost = 100", "odeber osvc", "clenove: jan, eva"):
+            self.assertFalse(SEVERAL.match(line), line)
 
     def test_examples(self):
         """Spravne bloky spousti test_docs. Zde musi kazdy chybny blok selhat ze spravneho duvodu."""
@@ -226,6 +242,21 @@ class CatalogTests(unittest.TestCase):
                 elif key == "plneni":
                     allowed -= {"zprostredkovani", "prepravaZbozi", "praceNaMoviteVeci", "poradenstvi", "digitalniSluzba"}
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
+
+    def test_change_kinds(self):
+        """Typ urcuje, o co lze zdedenou hodnotu posunout. Text, volba ani pole s nabidkou se neposouvaji."""
+        for name, spec in self.catalog["typy"].items():
+            expected = {"integer": {"cislo"}, "number": {"cislo"}}.get(spec["json"], {"doba"} if "format" in spec else set())
+            self.assertEqual(set(spec.get("zmena", [])) - {"podil"}, expected, name)
+        for path, kinds in (("osvc.zivnost", "číslo nebo podíl v %"), ("odpocty.urokyMesicu", "číslo"),
+                            ("dph.prodeje.a.datum", "dny, měsíce a roky"), ("osvc.vydaje", None), ("dph.prodeje.a.sazba", None),
+                            ("osobni.ztpp", None), ("osobni", None)):
+            context = "evidence" if path.startswith("dph") else "varianta"
+            shown = subprocess.run([ROOT / "berne", "katalog", context, path], capture_output=True, text=True, check=True).stdout
+            sentence = f"Zděděnou hodnotu lze změnit pomocí += a -= o {kinds}."
+            with self.subTest(path=path):
+                self.assertEqual(sentence in shown.splitlines(), kinds is not None)
+                self.assertEqual("Zděděnou hodnotu" in shown, kinds is not None)
 
     def test_vocabulary(self):
         names = self.catalog["nazvoslovi"]

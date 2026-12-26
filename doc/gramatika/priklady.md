@@ -222,6 +222,53 @@ varianta Nákup
     dph.nakupy.dily.datum = 29.2.2026
 ```
 
+## Změna proti základu
+
+Varianta uvádí, o kolik se zděděná hodnota změní. Podíl se počítá z hodnoty v základu, datum se posouvá v kalendáři.
+Pole oddělená čárkou dostanou stejnou změnu. [Podrobná pravidla](../scenare.md#změny-proti-základu)
+
+<!-- overit -->
+```berne
+verze 1
+rok 2026
+varianta Dnes
+    osvc.zivnost = 1 200 000 zdroj Evidence
+    osvc.vydaje = pausal
+    tok.prijato = 1 200 000
+    tok.zaplaceno = 300 000
+
+varianta Zakázka z Dnes
+    osvc.zivnost, tok.prijato += 150 000 Kč zdroj Nabídka
+    tok.zaplaceno += ~2,5 %
+
+varianta Kratší zakázka z Zakázka
+    osvc.zivnost, tok.prijato -= 40 000 Kč
+```
+
+**Chyba v modelu.** V základu pole chybí. Program nulu nedoplní, první hodnotu zadejte pomocí `=`.
+
+<!-- chyba: model v základu toto pole není -->
+```berne
+verze 1
+rok 2026
+varianta Dnes
+    osvc.zivnost = 1 200 000
+varianta Pronájem z Dnes
+    najem.prijmy += 120 000
+```
+
+**Chyba v zápisu.** Směr změny určuje operátor. Snížení zapište `osvc.zivnost -= 150 000`.
+
+<!-- chyba: zapis Směr změny určuje -->
+```berne
+verze 1
+rok 2026
+varianta Dnes
+    osvc.zivnost = 1 200 000
+varianta Slabší rok z Dnes
+    osvc.zivnost += -150 000
+```
+
 ## Navazující roky
 
 Základ druhého roku je předchozí rok. [Vlastní vstup a přenosy](../scenare.md#nezávislé-roky-a-řada-let)

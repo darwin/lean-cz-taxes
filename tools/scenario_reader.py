@@ -1,6 +1,6 @@
 """Cteni bloku scenare, vlozenych podkladu a hodnot bez provadeni uzivatelskeho kodu."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import hashlib
 from itertools import chain
 from pathlib import Path
@@ -49,6 +49,25 @@ class ScenarioError(ValueError):
 
 
 @dataclass(frozen=True)
+class Shift:
+    """Zapis += nebo -=. Stav a potvrzeni patri samotne zmene, u jejiho mista stoji spolecne se zakladem."""
+    text: str
+    status: str
+    confirmed: str
+    base: "Source" = None
+    before: object = None
+    exact: object = None
+
+    def note(self, describe):
+        note = {"zapis": self.text, "pred": self.before}
+        if self.exact is not None:
+            note["presne"] = self.exact
+        if self.confirmed:
+            note["potvrzeno"] = self.confirmed
+        return dict(note, puvod=describe(self.base))
+
+
+@dataclass(frozen=True)
 class Source:
     file: str
     line: int = 1
@@ -60,6 +79,22 @@ class Source:
     spelling: str = ""
     aliases: tuple = ()
     crowns: bool = False
+    # Hodnota pred zmenou muze byt seznam. Mista proto porovnavame bez ni.
+    shift: Shift = field(default=None, compare=False)
+
+    def changed(self, text):
+        return replace(self, shift=Shift(text, self.status, self.confirmed))
+
+    def onto(self, base):
+        """Zmenena hodnota je jista a potvrzena, jen kdyz to plati o zmene i o jejim zakladu."""
+        return replace(self, status=max(self.status, base.status, key=("", "znamy", "odhad", "chybi").index),
+                       confirmed=min(self.confirmed, base.confirmed), crowns=self.crowns or base.crowns,
+                       shift=replace(self.shift, base=base))
+
+    def unresolved(self):
+        """Otaznik nebo odhad muze byt az v zakladu, ze ktereho zmena vychazi."""
+        inherited = self.shift and self.shift.base and self.shift.status != self.status
+        return self.shift.base.unresolved() if inherited else self
 
     def annotation(self):
         result = {}
@@ -69,16 +104,21 @@ class Source:
             result["zdroj"] = self.origin
         if self.confirmed:
             result["potvrzeno"] = self.confirmed
+        if self.shift and self.shift.base:
+            result["zmena"] = self.shift.note(Source.annotation)
         return result
 
     def position(self):
-        return {"soubor": self.file, "radek": self.line, "sloupec": self.column, **self.annotation()}
+        result = {"soubor": self.file, "radek": self.line, "sloupec": self.column, **self.annotation()}
+        if "zmena" in result:
+            result["zmena"] = self.shift.note(Source.position)
+        return result
 
     def issue(self, message, field=None, kind="zapis"):
         where = self.position()
         if kind in ("zapis", "model"):
-            where.pop("zdroj", None)
-            where.pop("potvrzeno", None)
+            for key in ("zdroj", "potvrzeno", "zmena"):
+                where.pop(key, None)
             if self.spelling:
                 where["zadano"] = self.spelling
                 message += f" (cesta {self.spelling})"
@@ -88,9 +128,10 @@ class Source:
         return ScenarioError(self.issue(message, field))
 
 
-ASSIGN = re.compile(rf"({FIELD})\s*(=|:)\s*(.*)", re.S)
+ASSIGN = re.compile(rf"({FIELD})\s*([+-]?=|:)\s*(.*)", re.S)
 GROUP = re.compile(rf"({FIELD})\s*:")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
+SEVERAL = re.compile(rf"(odeber\s+)?({FIELD}(?:\s*,\s*{FIELD})+)(?(1)$|(?=\s*(?:[+-]?=|:)))")
 ITEM = re.compile(r"-[ \t]+(.+)", re.S)
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 INDENTED = re.compile(r"\s+(`{3,}|~{3,})\s*(\S+).*")
@@ -192,6 +233,19 @@ def object_rows(lines, index, parent):
     return tuple(rows), index
 
 
+def separate(site, line):
+    """Vyctena pole jsou zkratka za samostatne prikazy. Ostatni jmena nahradime mezerami, hodnota zustane ve svem sloupci."""
+    several = SEVERAL.match(line)
+    if not several:
+        yield site, line
+        return
+    start, end = several.span(2)
+    for name in re.finditer(FIELD, several[2]):
+        blank = " " * name.start(), " " * (end - start - name.end())
+        own = line[:start] + blank[0] + name[0] + blank[1] + line[end:]
+        yield replace(site, column=site.column + len(own) - len(own.lstrip())), own.strip()
+
+
 def grouped(lines, row_indent=None):
     """Odsazeni ma vyznam jen pod hlavickou skupiny v tomtez bloku scenare."""
     stack = []
@@ -221,8 +275,11 @@ def grouped(lines, row_indent=None):
                 stack.append((site, prefix + group[1] + ".", None))
         elif line.startswith("-"):
             raise site.error("Pomlčka s polem patří pod název seznamu zakončený dvojtečkou.")
+        elif line.endswith(":") and SEVERAL.match(line):
+            raise site.error("Skupinu nebo seznam řádků otevřete vždy pro jedno pole.")
         else:
-            yield Command(site, line, prefix)
+            for place, command in separate(site, line):
+                yield Command(place, command, prefix)
     if stack and stack[-1][2] is None:
         raise stack[-1][0].error("Pod skupinu odsaďte alespoň jedno pole.", stack[-1][1][:-1])
 

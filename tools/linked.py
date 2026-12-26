@@ -168,9 +168,9 @@ def check(result, purpose, keys, notes=None, skipped=()):
     control = dict(ucel=purpose, polozky=items, upozorneni=notices, uplne=all(i["uplne"] for i in items),
                    srovnatelne=all(i["srovnatelne"] for i in items))
     if notes and "volby" in valid[0]:
-        # Kazda volba nahradi puvodni pole, tedy i priznak odhadu v zakladu.
+        # Kazda volba nahradi puvodni pole, tedy i priznak odhadu v zakladu. Zmena proti zakladu ho prevezme.
         options = valid[0]["volby"]
-        notes = [{k: v for k, v in notes[0].items() if not any(within(k, path) for path in options)}]
+        notes = [{k: v for k, v in notes[0].items() if "zmena" in v or not any(within(k, path) for path in options)}]
     review.annotate(control, notes, skipped)
     return control
 

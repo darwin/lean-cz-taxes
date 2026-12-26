@@ -47,8 +47,9 @@ záloh vychází **doplatek DPFO 5 160 Kč**. Pojistná mají vlastní vypořád
 
 > Plánuji tržby 1,2 milionu. Mám nabídku další zakázky za 150 tisíc. Jak se změní odvody?
 
-Agent si nechá potvrdit, že zakázka bude celá uhrazena letos. Do varianty „Se zakázkou“
-zapíše nový odhad celkových tržeb. Lednový odhad úroků 36 000 Kč se stále přebírá z podkladu.
+Agent si nechá potvrdit, že zakázka bude celá uhrazena letos. Ve variantě „Se zakázkou“
+[zvýší lednový odhad tržeb](../../doc/scenare.md#změny-proti-základu) o 150 000 Kč. Odhad úroků 36 000 Kč
+se dál přebírá z podkladu.
 Roční odvody rostou o **18 636 Kč**. O kolik víc peněz zůstane po zaplacení nákladů,
 z těchto vstupů určit nelze. Chybí skutečný pohyb peněz.
 

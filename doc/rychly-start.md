@@ -76,14 +76,14 @@ Zákazník mi letos zaplatí dalších 200 tisíc. Výdaje se nezmění.
 
 ```berne
 varianta "Další zakázka" z "Skutečné výdaje"
-    osvc.zivnost = 1 700 000 Kč
-    tok.prijato = 1 700 000 Kč
+    osvc.zivnost, tok.prijato += 200 000 Kč
 ```
 ````
 
-Zadáváte **nové roční součty**. Pole `osvc.zivnost` určuje příjmy pro výpočet daně,
-`tok.prijato` peníze, které skutečně přišly. Ostatní údaje se převezmou z varianty
-„Skutečné výdaje“. Původní tři varianty zůstanou beze změny.
+`+=` zvýší obě pole **o 200 000 Kč** proti variantě „Skutečné výdaje“. Pole `osvc.zivnost` určuje příjmy
+pro výpočet daně, `tok.prijato` peníze, které skutečně přišly. Ostatní údaje se převezmou beze změny.
+Kdybyste znali rovnou nový roční součet, napíšete `osvc.zivnost = 1 700 000 Kč`.
+[Další změny proti základu](scenare.md#změny-proti-základu)
 
 ## 3. Ověřte změnu
 

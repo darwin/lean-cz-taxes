@@ -130,7 +130,10 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    U nepokryté okolnosti omez závěr na část, kterou model umí spočítat.
 3. Zápis a příklady jsou v `doc/scenare.md` a `examples/scenare/`. Zachovej vlastní prózu uživatele,
    názvy, zdroje údajů a historii. U oprav změň jen dotčená pole. Pro „co kdyby“ přidej variantu
-   `varianta "Nová" z "Původní"`. Změna společného podkladu ovlivní všechny jeho uživatele.
+   `varianta "Nová" z "Původní"`. Řekne-li uživatel, **o kolik** se něco změní, zapiš
+   [změnu proti základu](../../doc/scenare.md#změny-proti-základu), třeba `osvc.zivnost, tok.prijato += 200 000 Kč`
+   nebo `mzda.jan -= 5 %`. Součet nepočítej ručně. Řekne-li **na kolik**, použij `=`.
+   Změna společného podkladu ovlivní všechny jeho uživatele.
    Do sdíleného souboru patří oprava společného údaje, výjimka patří do odvozené varianty.
    Při porovnání odhadu s pozdějším potvrzením nech odhad v původním plánu a skutečnost zapiš
    do nové varianty se zdrojem. Datum potvrzení doplň, jen když ho znáš.

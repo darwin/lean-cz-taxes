@@ -9,7 +9,8 @@ from cli_help import suggestion
 from model_cli import money_json, run_model
 from scenario_names import dictionary, field_path, field_value, input_names, leading_name, load_catalog, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
-from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
+from scenario_values import CHANGES, KEY, LABEL, PATH, TITLE, Change, assigned_value, text_value
+from scenario_changes import lower_changes
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
 
@@ -146,6 +147,12 @@ class Fields:
     def positions(self):
         return {key: site for key, (_, site) in self.entries.items()}
 
+    def attach(self, base):
+        """Zmena zdedene hodnoty ma dve mista, vlastni radek a zapis v zakladu."""
+        for key, (value, site) in self.entries.items():
+            if site.shift and key in base:
+                self.entries[key] = value, site.onto(base[key])
+
     def sources(self, base):
         """Sledujeme jen puvod poli. Rozbalene hodnoty ziskame od skutecneho konzumenta JSON."""
         sites = dict(base)
@@ -178,9 +185,9 @@ def yearly_sources(sites, source_year):
     return result
 
 
-def assignment_value(command, match, key):
+def assignment_value(command, match, key, choices=False):
     if not command.rows:
-        return assigned_value(match, command.site, key)
+        return assigned_value(match, command.site, key, choices)
     values, children = [], []
     for i, row in enumerate(command.rows):
         fields = Fields()
@@ -191,6 +198,8 @@ def assignment_value(command, match, key):
             if not entry:
                 raise item.site.error("Do objektu v seznamu patří jen pole a skupiny polí.", f"{key}[{i}]")
             name = item.prefix + entry[1]
+            if entry[2] in CHANGES:
+                raise item.site.error("Řádek seznamu nahrazuje celý původní řádek. Hodnotu zapište pomocí =.", scope + name)
             value, source = assignment_value(item, entry, scope + name)
             fields.put(name, value, source, scope)
         values.append(fields.as_object())
@@ -229,6 +238,18 @@ class Document:
     def linked(self):
         return self.data.get("druh") == "propojeny"
 
+    def layers(self):
+        """Vlastni udaje variant nebo let ve tvaru vstupniho JSON. Odvozene nesou jen zmeny proti zakladu."""
+        for part in self.sections:
+            values = part.inputs.as_object()
+            if self.series:
+                if part.subjects:
+                    values = dict(subjekty=part.subjects, nazev=part.imported["varianta"], udaje=values)
+                yield {"rok": int(part.name), **part.options.as_object(), "zmeny" if part.base else "varianta": values}
+            else:
+                reference = {"zaklad": part.base} if part.base else {}
+                yield {"nazev": part.name, **reference, **({"udaje": values} if self.linked else values)}
+
     def export(self, czech):
         """Az po overeni zmenime zapis. Puvod ani rozbalene hodnoty do prekladu nepatri."""
         return money_json(input_names(self.data, czech=True) if czech else self.data)
@@ -241,12 +262,19 @@ class Document:
 
     def notes(self):
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
+        survey = self.surveys.get(self.data.get("pruzkum"))
+
         def locate(key):
             path = key.partition(".")[2] if self.linked else key
             return path.startswith(("broker.", "ostatni.skupinyDerivatu.", "volbaVykladu.", "zapocetZahranicniDane"))
+
+        def sites(part):
+            # Volba pruzkumu nahradi puvodni pole vcetne odhadu. Zmena proti odhadu zustava odhadem.
+            inherited = self.sites(part)
+            return survey.inputs.sources(inherited) if survey and survey.base == part.name else inherited
         return [{key: site.position() if locate(key) else site.annotation()
-                 for key, site in self.sites(part).items()
-                 if locate(key) or site.status == "odhad" or site.origin or site.confirmed}
+                 for key, site in sites(part).items()
+                 if locate(key) or site.status == "odhad" or site.origin or site.confirmed or site.shift}
                 for part in self.sections]
 
     def pending(self, handover=False):
@@ -276,7 +304,7 @@ class Document:
             for key, site in sites.items():
                 if site.status in ("odhad", "chybi"):
                     group = "odhady" if site.status == "odhad" else "chybi"
-                    entry[group].append({"pole": key, **site.position()})
+                    entry[group].append({"pole": key, **site.unresolved().position()})
             for item in part.confirmations:
                 # Vyslovny otaznik zustava chybejicim udajem i u dopocitatelneho pole.
                 if missing := next((x for x in entry["chybi"] if x["pole"] == item["pole"]), None):
@@ -716,7 +744,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                     raise site.error(f"ID {words[0]!r} musí začínat písmenem. Obsahuje jen písmena bez diakritiky, "
                                      "číslice a podtržítko.")
                 raise site.error('Uveďte ID a název. Název s interpunkcí uzavřete do uvozovek, třeba firma a "A, s.r.o.".')
-            raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.",
+            raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber, pole = hodnota nebo pole += změna.",
                                   ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
         key = command.prefix + (remove or assignment)[1]
         if exploring:
@@ -725,7 +753,9 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             option = key in SURVEY_OPTIONS
             if not option:
                 key, site = input_path(data, scoped_path(document, key, site), site)
-            value, site = assignment_value(replace(command, site=site), assignment, key)
+            if option and assignment[2] in CHANGES:
+                raise site.error("Volbu průzkumu zapište pomocí =.", key)
+            value, site = assignment_value(replace(command, site=site), assignment, key, choices=True)
             if site.status != "znamy" or any(child.status in ("odhad", "chybi") for _, child in site.children):
                 raise site.error("V průzkumu uveďte konkrétní možnosti.", key)
             if option:
@@ -770,6 +800,9 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
             import_csv(fields, key, site, csv[1], root, fingerprints, data.get("subjekty"))
             continue
+        if assignment and assignment[2] in CHANGES and (not section or not section.base or fields is section.options):
+            raise site.error("+= a -= mění zděděnou hodnotu, patří do varianty nebo roku s odkazem z. "
+                             "Tady zapište hodnotu pomocí =.", key)
         if remove:
             if not section or not section.base:
                 raise site.error("odeber lze použít jen ve změnách proti základu.", key)
@@ -777,11 +810,11 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         else:
             value, site = assignment_value(replace(command, site=site), assignment, key)
             try:
-                converted = field_value(key, value, data.get("subjekty"))
+                converted = value if isinstance(value, Change) else field_value(key, value, data.get("subjekty"))
             except ValueError as error:
                 raise site.error(str(error), key) from None
             # Pri zadani cele osoby jednim objektem se muze prejmenovat i vic skupin na jednom radku.
-            if document.linked and "." not in key and isinstance(value, dict):
+            if document.linked and "." not in key and isinstance(value, dict) and not site.shift:
                 site = replace(site, aliases=tuple(key + "." + name for name in value.keys() - converted.keys()))
             value = converted
         if document.broker_field(key, ("broker.udalosti.", "broker.kontrakty.", "broker.zustatky.", "broker.pohyby.",
@@ -802,21 +835,16 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             if not part.subjects:
                 raise part.site.error("V propojené řadě převezměte pro každý rok variantu se subjekty přes prevezmi.")
         data["druh"] = "propojeny"
+    if document.surveys:
+        data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
+    lower_changes(document, data.get("pruzkumy", []))
+    data["roky" if series else "varianty"] = list(document.layers())
     for part in document.sections:
         base = by_name.get(part.base)
         inherited = base.sources if base else {}
         if series:
             inherited = yearly_sources(inherited, base and base.name)
-            payload = "zmeny" if part.base else "varianta"
-            values = part.inputs.as_object()
-            if part.subjects:
-                values = dict(subjekty=part.subjects, nazev=part.imported["varianta"], udaje=values)
-            data["roky"].append({"rok": int(part.name), **part.options.as_object(), payload: values})
-        else:
-            reference = {"zaklad": part.base} if part.base else {}
-            values = part.inputs.as_object()
-            data["varianty"].append({"nazev": part.name, **reference,
-                                     **({"udaje": values} if document.linked else values)})
+        part.inputs.attach(inherited)
         part.sources = {**part.inputs.sources(inherited), **part.sources}
         check_currency(part, by_name)
         check_links(part)
@@ -832,6 +860,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 part.sources.pop(path, None)
     if not series:
         lower_tables(document)
+    for plan in document.surveys.values():
+        plan.inputs.attach(by_name[plan.base].sources)
     if document.surveys:
         data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
     if survey is not None:

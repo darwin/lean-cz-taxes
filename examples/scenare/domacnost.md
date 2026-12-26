@@ -20,5 +20,5 @@ varianta "Prodej za 100 000"
 
 ```berne
 varianta "O korunu víc" z "Prodej za 100 000"
-    ostatni.cpPrijmy = 100 001
+    ostatni.cpPrijmy += 1
 ```
