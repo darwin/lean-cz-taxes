@@ -26,26 +26,28 @@ ustanovení, dopad v korunách a návrh opravy. Pomůže mu to, když většinu 
 
 ## Co jsme vyzkoušeli
 
-Vzali jsme volně dostupnou vysokoškolskou učebnici daňového práva ve vydáních 2020 a 2026. Jeden model posoudil
-78 tvrzení z vydání 2026 a u nesouhlasících dohledal, zda stejná pasáž byla už v roce 2020.
+Vzali jsme volně dostupnou vysokoškolskou učebnici daňového práva ve vydáních 2020 a 2026. První model posoudil
+78 tvrzení z vydání 2026. Druhý je posoudil znovu a první verdikt neznal.
 
-| Výsledek | Počet |
+| Výsledek po obou posudcích | Počet |
 | --- | ---: |
-| Souhlasí se zákonem | 57 |
+| Souhlasí se zákonem | 50 |
 | Odporuje zákonu | 16 |
-| Chybí podstatný údaj | 5 |
+| Chybí podstatná podmínka | 12 |
 
-Ze 16 chyb čtyři vznikly tím, že text z roku 2020 zastaral, sedm pasáží bylo už ve starším vydání a pět chyb přibylo
-až v novém. Zkouška ukázala tři věci.
+Zkouška ukázala čtyři věci.
 
 - **Nestačí hlídat částky.** Většina samotných sazeb a limitů souhlasila. Chyby byly hlavně v podmínkách kolem nich,
   například v obráceném porovnání nebo ve vynechané výjimce.
-- **Rozhodl text zákona v dobových zněních.** Model vyčíslil dopady a zachytil změnu se zpětnou účinností, o které kniha
-  nevěděla. Samotné nálezy ale vzešly z porovnání se zákonem, ne z důkazů v Leanu.
+- **Druhý posudek je nutný.** Rozpory, které našel první model, druhý většinou potvrdil. U tvrzení, která první model
+  označil za správná, ale vznesl 21 výhrad a osm z nich změnilo verdikt. V návrzích oprav navíc našel pravidlo zrušené
+  během roku 2026.
+- **Rozhodl text zákona v dobových zněních.** Náš výpočet vyčíslil dopady a zachytil změnu se zpětnou účinností, o které
+  kniha nevěděla. Samotné nálezy ale vzešly z porovnání se zákonem, ne z důkazů v Leanu.
 - **Starší vydání je dobrá zkouška převodu.** Autorova aktualizace ukazuje, co se mělo změnit. Zároveň je vidět,
   co při ní uniklo.
 
-Druhé nezávislé posouzení zatím chybí. Nevíme tedy, kolik chyb uniklo a kolik nálezů by autor odmítl.
+Autor se k nálezům zatím nevyjádřil. Nevíme tedy, kolik by jich odmítl a kolik chyb oběma modelům uniklo.
 
 ## Kde by se postup dal použít dál
 
@@ -61,7 +63,7 @@ chyby ve výpočtu. Každý nesoulad proto nejdřív ověříme na své straně.
 
 ## Otevřené otázky
 
-- Kolik nálezů potvrdí druhý model, který uvidí jen tvrzení a zákon?
+- Kolik nálezů uzná autor nebo jiný odborník?
 - Jak poznat zjednodušení, které je v úvodním textu v pořádku, od chyby?
 - Kam ukládat posudky? Nálezy ke konkrétní publikaci by měl nejdřív dostat její autor.
 - Mají se částky z posouzených příkladů stát [vnějšími případy](../../validation/README.md)?
