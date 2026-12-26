@@ -8,6 +8,7 @@ import unittest
 
 from fixtures.console import OSVC, PLAN, TerminalCase
 from fixtures.scenario import spaced
+from build_model import sources
 
 from model_cli import MODEL_BIN
 from presentation import INDEX, ROWS, calculation, settlement
@@ -143,8 +144,12 @@ varianta Čekám
         for flags in ([], ["--html"]):
             output = self.cli("zprava", source, "--ke-sdileni", "--varianta", "Výběr", "--ucel", "dan", *flags)
             for secret in ("NEPOSILAT", "SOUKROMY-SOUBOR", "JINÁ VARIANTA", "Čekám", "614321", "912345",
-                           "zamestnani", "odpocty.dary", str(self.root), "data-plans", "<script", "hidden"):
+                           "zamestnani", "odpocty.dary", str(self.root), "data-plans", "<script"):
                 self.assertNotIn(secret, "".join(output.split()) if secret.isdigit() else output)
+            # Dekorativni znacka ma aria-hidden. Skryta pole ani oddily sem nepatri.
+            self.assertNotIn("hidden", output.replace('aria-hidden="true"', ""))
+            if flags:
+                self.assertIn(sources(), output)
             self.assertIn("Výběr", output)
             self.assertIn("Odhad", output)
             self.assertIn("berne-model SHA-256", output)

@@ -35,8 +35,8 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
 Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění si `elan`
 stáhne verzi Leanu určenou v [model/lean-toolchain](../model/lean-toolchain), pokud ji ještě nemáte.
 Lean při překladu ověří i důkazy. [Diagnostika](#kontrola-instalace) ověří sestavení a zkušební výpočet.
-Příkaz `./berne --version` ukáže verzi projektu, revizi zdrojů a začátek otisku programu `berne-model`.
-Funguje i před sestavením.
+Příkaz `./berne --version` funguje i před sestavením. Ukáže verzi projektu, dostupnou revizi Gitu
+a začátky [otisků zdrojů modelu a programu](nastroje.md#jak-poznat-verzi-modelu).
 
 U ukázky OSVČ má `over` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).

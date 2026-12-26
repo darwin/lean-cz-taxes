@@ -124,20 +124,23 @@ def build_program():
 
 
 def status(binary):
+    return check_record(record(sources(), binary))
+
+
+def check_record(current):
     try:
         saved = json.loads(STAMP.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False, "Chybí čitelný záznam o sestavení."
     if not isinstance(saved, dict) or saved.get("schema") != "cz-tax.build/1":
         return False, "Neznámá verze záznamu o sestavení."
-    current = record(sources(), binary)
     if saved == current:
         return True, "Program odpovídá zdrojům i platformě."
     if any(saved.get(key) != current[key] for key in ("system", "architektura")):
         return False, "Sestavení je pro jiný operační systém nebo architekturu."
     if saved.get("zdroje") != current["zdroje"]:
         return False, "Od sestavení se změnily zdroje modelu nebo katalog polí."
-    if saved.get("program") != binary:
+    if saved.get("program") != current["program"]:
         return False, "Otisk programu se liší od záznamu o sestavení."
     return False, "Neplatný záznam o sestavení."
 

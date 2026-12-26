@@ -9,7 +9,7 @@ import review
 from doctor import project_version
 from model_cli import require_model, run_model
 from presentation import LABELS, display, paid_cash, signed
-from report_html import asset, escape
+from report_html import asset, brand, escape, model_identity
 from terminal import safe
 
 PRIVACY = "Obsahuje částky a názvy vybraných variant. Před předáním zkontrolujte, komu je chcete ukázat."
@@ -143,8 +143,9 @@ def generate(document, args):
         else:
             difference = "Varianty nelze pro zvolený účel porovnat."
     mode = "Bez korekcí" if result["korekce"] == "zadne" else "Korekce podle formulářů"
-    model = f"Berně {project_version()} · {mode} · berne-model SHA-256 {digest}"
-    return (html if args.html else markdown)(title, cards, difference, model)
+    if args.html:
+        return html(title, cards, difference, mode)
+    return markdown(title, cards, difference, f"Berně {project_version()} · {mode} · berne-model SHA-256 {digest}")
 
 
 def markdown(title, cards, difference, model):
@@ -161,12 +162,12 @@ def markdown(title, cards, difference, model):
     return "\n".join([*lines, SCOPE, "", model])
 
 
-def html(title, cards, difference, model):
+def html(title, cards, difference, mode):
     parts = ['<!doctype html><html lang="cs"><head><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
              """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">""",
-             f'<title>{escape(title)} · Berně</title><style>{asset("shared_report.css")}</style></head><body>',
-             '<main><header>Berně · Ke konzultaci</header>', f'<h1>{escape(title)}</h1><p>{PRIVACY}</p><div class="cards">']
+             f'<title>{escape(title)} · Berně</title><style>{asset("report_identity.css")}{asset("shared_report.css")}</style></head><body>',
+             f'<main><header>{brand()}<span>Ke konzultaci</span></header>', f'<h1>{escape(title)}</h1><p>{PRIVACY}</p><div class="cards">']
     for card in cards:
         parts.append(f'<section><h2>{escape(card.name)}</h2><strong>{escape(card.total)}</strong>')
         if card.details:
@@ -178,5 +179,5 @@ def html(title, cards, difference, model):
     parts.append("</div>")
     if difference:
         parts.append(f'<p class="difference">{escape(difference)}</p>')
-    parts.append(f'<footer>{SCOPE}<p>{escape(model)}</p></footer></main></body></html>')
+    parts.append(f'<footer>{SCOPE} {escape(mode)}.{model_identity(include_program=True)}</footer></main></body></html>')
     return "\n".join(parts)

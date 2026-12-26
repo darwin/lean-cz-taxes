@@ -519,7 +519,7 @@ varianta Změna z Dnes
         sheet = PdfReader(BytesIO(page.pdf(prefer_css_page_size=True, print_background=True)))
         self.assertEqual(len(sheet.pages), 1)
         text = " ".join(sheet.pages[0].extract_text().split())
-        for part in ("Ke konzultaci", "Skutečné výdaje", "Výdajový paušál", "otevřené otázky"):
+        for part in ("Ke konzultaci", "Skutečné výdaje", "Výdajový paušál", "otevřené otázky", "Zdroje modelu SHA-256"):
             self.assertIn(part, text)
         self.assertNotIn("První pásmo", text)
         page.evaluate("window.dispatchEvent(new Event('afterprint'))")
@@ -724,6 +724,9 @@ varianta VYNECHANO z Ukázka
             with self.subTest(page=name):
                 page.locator(f'nav a[href="{name}.html"]').click()
                 expect(page.locator("body")).to_contain_text("Vzorová data")
+                expect(page.locator(".brand svg")).to_be_visible()
+                expect(page.locator("footer .model-id")).to_be_visible()
+                self.assertNotIn("Soukromá zpráva", page.title())
                 self.previews[("zprava" if name == "osvc" else name) + ".png"] = page.screenshot()
                 page.set_viewport_size(MOBILE)
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), MOBILE["width"])

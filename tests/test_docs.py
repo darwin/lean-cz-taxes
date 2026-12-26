@@ -24,6 +24,7 @@ from fixtures.console import TerminalCase
 from fixtures.markdown import LINK, anchors, blocks, links, scenario_documents
 
 from check_markdown import documents
+from build_model import sources
 from doctor import project_version
 from model_cli import MODEL_BIN, MODEL, cell_value, run_model
 from report import money
@@ -385,10 +386,15 @@ class DocumentationTests(TerminalCase):
             expected.append(["./berne", *arguments, "--html", "--vystup", f"~/{name}.html"])
         self.assertEqual(commands, expected)
         pages = gallery.pages()
+        inputs = sources()
         with ZipFile(gallery.ARCHIVE) as archive:
             self.assertEqual(archive.namelist(), list(pages))
             for name, body in pages.items():
                 with self.subTest(page=name):
+                    if name != "index.html":
+                        self.assertIn(f"Berně {project_version()}", body)
+                        self.assertIn(f"Zdroje modelu SHA-256 <code>{inputs}</code>", body)
+                        self.assertNotIn("berne-model SHA-256", body)
                     self.assertTrue(archive.read(name) == body.encode("utf-8"),
                                     f"{name} v doc/galerie.zip je zastaralý. Spusťte just update-gallery.")
 

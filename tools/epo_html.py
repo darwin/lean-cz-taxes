@@ -2,19 +2,13 @@
 
 from html import escape
 from itertools import groupby
-from pathlib import Path
 
 from epo import formatted
 from epo_form import Form, annotation
 from epo_transfer import STATES
 from epo_xml import SHORT_FORMS, encode
 from presentation import signed
-
-HERE = Path(__file__).parent
-
-
-def asset(name):
-    return (HERE / name).read_text(encoding="utf-8")
+from report_html import asset, brand, model_identity
 
 
 def checkbox(label):
@@ -82,9 +76,9 @@ def render(data):
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{report} · {title}</title><style>{asset('epo.css')}{asset('epo_form.css')}</style></head>
+<title>{report} · {title} · Berně</title><style>{asset('report_identity.css')}{asset('epo.css')}{asset('epo_form.css')}</style></head>
 <body><div id="toolbar" hidden>
-<div class="brand">Berně<span> / EPO</span></div>
+{brand("/ EPO")}
 <div class="views" role="group" aria-label="Zobrazení">
 <button id="form-view" type="button">Formulář</button><button id="list-view" type="button">Přehled</button></div>
 <span class="variant">{warnings}{title}</span>
@@ -107,7 +101,7 @@ def render(data):
 <progress aria-label="Dokončené kroky" max="1" value="0"></progress><output id="count"></output></div>
 <p id="empty" hidden>V tomto výběru už nejsou další položky.</p>
 {''.join(groups)}</div><section id="manual"><h2>Ruční kontrola</h2>{manual}</section>
-<footer>Pracovní přehled · Nic se neodesílá. Zaškrtnutí platí jen do obnovení stránky.</footer>
+<footer>Pracovní přehled · Nic se neodesílá. Zaškrtnutí platí jen do obnovení stránky.{model_identity()}</footer>
 <dialog id="detail" aria-labelledby="detail-title">
 <div class="dialog-top"><h2 id="detail-title">Detail řádku</h2>
 <button type="button" id="close">Zavřít ×</button></div><div id="detail-row"></div>

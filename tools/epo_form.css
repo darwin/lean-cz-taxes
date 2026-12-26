@@ -11,8 +11,9 @@
   font: 600 13px/1 Roboto, Arial, sans-serif; text-transform: uppercase; border: 1px solid #e8ab8a;
 }
 #toolbar button:hover, .dialog-top button:hover { background: #fff1ea }
-#toolbar .brand { white-space: nowrap; color: var(--raspberry); font: 800 24px/1 system-ui; letter-spacing: -.05em }
-.brand span { color: #737373; font-size: 19px }
+#toolbar .brand { color: #192f31; font-family: system-ui, sans-serif }
+.brand span { color: #52666b; font-size: 17px }
+footer .model-id { justify-content: center }
 .views { display: flex }
 #toolbar .views button:first-child { border-radius: 6px 0 0 6px }
 #toolbar .views button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px }

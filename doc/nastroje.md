@@ -187,6 +187,17 @@ Zpráva vychází ze vstupu, dokladu a přepočtu hranic z `tools/reserves.py`. 
 nad stejným vstupem dají stejný soubor. **HTML obsahuje i rozbalené vstupy a názvy podkladů**,
 včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo repozitář.
 
+### Jak poznat verzi modelu
+
+V zápatí HTML zpráv, včetně návodu a kontroly EPO, najdete verzi Berně a **otisk zdrojů modelu**.
+Porovnejte jeho začátek s údajem `zdroje modelu SHA-256` ve výstupu `./berne --version`.
+Otisk zahrnuje kód v Leanu, nastavení sestavení, verzi Leanu a katalog polí. Při shodných zdrojích
+je stejný i na jiném počítači. [Výběr ke sdílení](#výběr-ke-sdílení) uvádí také otisk spustitelného
+programu `berne-model`, který se může mezi počítači lišit.
+
+Shoda zdrojů modelu sama o sobě neověří vstupní částky, použité volby ani nástroje v Pythonu.
+Pro opakování konkrétního výpočtu uložte [snímek](vystup.md#co-obsahuje-snímek).
+
 ### Výběr ke sdílení
 
 Před konzultací použijte `zprava --ke-sdileni`. Vznikne samostatný Markdown nebo s volbou `--html`

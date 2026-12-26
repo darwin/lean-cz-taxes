@@ -1,0 +1,11 @@
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:710;font-size:20px;letter-spacing:-.05em;white-space:nowrap}
+.brand svg{height:26px;width:26px;flex-shrink:0}
+.model-id{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 14px;flex-basis:100%;min-width:0;
+  color:var(--muted,var(--dim,#52666b));font:13px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;break-inside:avoid}
+.model-id b{color:var(--ink,#192f31);white-space:nowrap}
+.model-id code{font:12px/1.5 ui-monospace,monospace;letter-spacing:0}
+footer>.model-id{margin-top:6px}
+@media print{
+  .model-id,.model-id code{font-size:8pt}
+  footer{break-inside:avoid}
+}

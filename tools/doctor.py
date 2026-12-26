@@ -6,8 +6,8 @@ import platform
 import re
 import sys
 
-from build_model import toolchain_status
-from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, require_model, verified_binary, with_quotes
+from build_model import sources, toolchain_status
+from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, verified_binary, verified_model, with_quotes
 from private_files import OutsideError
 
 
@@ -20,7 +20,7 @@ def project_version():
     return number[1] if number else "?"
 
 
-def version(digest=None):
+def version(digest=None, inputs=None):
     from snapshots import file_digest, model_paths, repository
     revision, dirty = repository([p.relative_to(ROOT).as_posix() for p in model_paths()])
     source = revision[:12] if revision else "bez revize Git"
@@ -30,7 +30,11 @@ def version(digest=None):
         binary = "SHA-256 " + (digest or file_digest(MODEL_BIN))[:12]
     except OSError:
         binary = "nedostupné"
-    return f"berne {project_version()} · zdroje {source} · {MODEL_BIN.name} {binary}"
+    try:
+        model = "SHA-256 " + (inputs or sources())[:12]
+    except OSError:
+        model = "nedostupné"
+    return f"berne {project_version()} · revize {source} · zdroje modelu {model} · {MODEL_BIN.name} {binary}"
 
 
 class Version(argparse.Action):
@@ -42,7 +46,7 @@ class Version(argparse.Action):
 def inspect():
     verified_binary.cache_clear()
     checks = []
-    digest = None
+    digest = inputs = None
 
     def check(name, ok, text, **details):
         checks.append({"nazev": name, "ok": ok, "zprava": text, **details})
@@ -60,7 +64,7 @@ def inspect():
         check("berne-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./berne sestav.")
     else:
         try:
-            digest = require_model()
+            digest, inputs = verified_model()
             check("Sestavení", True, "Program odpovídá zdrojům i platformě.")
             # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
             data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
@@ -70,7 +74,7 @@ def inspect():
             check("Sestavení", False, str(exc))
         except (ValueError, KeyError, TypeError, OSError) as exc:
             check("berne-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./berne sestav.")
-    return {"ok": all(c["ok"] for c in checks), "verze": version(digest), "kontroly": checks}
+    return {"ok": all(c["ok"] for c in checks), "verze": version(digest, inputs), "kontroly": checks}
 
 
 def run(as_json, term):

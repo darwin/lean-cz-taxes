@@ -18,6 +18,9 @@ Vývojář může při shodě použít [místní sestavení](../vyvoj.md#místn�
 ze stejné platformy. Archiv obsahuje pouze program a záznam. Přípravu spouští vývojář, nic se nepublikuje.
 [První vydání](0072-2026-12-26-instalace.md) počítá s překladem u uživatele.
 
+Pro [identifikaci modelu ve zprávách](../nastroje.md#jak-poznat-verzi-modelu) používáme otisk vstupů
+z téže kontroly. Díky tomu může [galerie](../galerie.md) obsahovat stejné stránky na všech platformách.
+
 ## Zamítnuté alternativy
 
 - Datum souboru se může změnit i při kopírování. Otisk obsahu zůstane stejný.

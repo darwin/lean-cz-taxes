@@ -87,15 +87,17 @@ def money_json(value):
 @lru_cache(maxsize=1)
 def verified_binary(path, identity):
     """Otisky pocitame jednou pro prikaz. Vymena programu behem davky zneplatni klic."""
-    from build_model import file_digest, status
+    from build_model import check_record, file_digest, record, sources
     digest = file_digest(path)
-    current, message = status(digest)
+    inputs = sources()
+    current, message = check_record(record(inputs, digest))
     if not current:
         raise OutsideError(message + " Spusťte ./berne sestav.", "sestaveni")
-    return digest
+    return digest, inputs
 
 
-def require_model():
+def verified_model():
+    """Otisky programu a vstupu sestaveni ze stejne kontroly, kterou vyzaduje vypocet."""
     if not MODEL_BIN.is_file() or not os.access(MODEL_BIN, os.X_OK):
         raise OutsideError("Chybí spustitelný model. V kořeni repozitáře spusťte ./berne sestav.", "sestaveni")
     try:
@@ -106,6 +108,10 @@ def require_model():
     except OSError:
         raise OutsideError("Nelze načíst program nebo zdroje modelu. Zkontrolujte instalaci a spusťte ./berne sestav.",
                            "sestaveni") from None
+
+
+def require_model():
+    return verified_model()[0]
 
 
 def model_output(data, command=None):

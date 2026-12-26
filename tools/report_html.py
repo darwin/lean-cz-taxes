@@ -39,18 +39,34 @@ def asset(name):
     return Path(__file__).with_name(name).read_text(encoding="utf-8")
 
 
-def brand():
-    return f'<div class="brand">{asset("berne.svg")}Berně</div>'
+def brand(suffix=""):
+    extra = f'<span>{encode(suffix)}</span>' if suffix else ""
+    return f'<div class="brand">{asset("berne.svg")}Berně{extra}</div>'
+
+
+def model_identity(*, include_program=False):
+    """Prenositelny otisk vstupu Lake. Vyber ke sdileni uvadi navic program konkretniho uzivatele."""
+    from doctor import project_version
+    from model_cli import verified_model
+    program, inputs = verified_model()
+    parts = [f'<b>Berně {encode(project_version())}</b>', f'<span>Zdroje modelu SHA-256 <code>{inputs}</code></span>']
+    if include_program:
+        parts.append(f'<span>berne-model SHA-256 <code>{program}</code></span>')
+    return '<div class="model-id">' + "".join(parts) + '</div>'
+
+
+def theme():
+    return asset("report_theme.css") + asset("report_identity.css")
 
 
 def styles():
-    return asset("report_theme.css") + asset("report.css")
+    return theme() + asset("report.css")
 
 
 def themed(template):
     # Nahrady patri do sablony pred vlozenim jakychkoli uzivatelskych dat.
-    return (template.replace("__THEME__", asset("report_theme.css")).replace("__TOOLS__", TOOLBAR)
-            .replace("__CONTROLS__", asset("report_theme.js")))
+    return (template.replace("__THEME__", theme()).replace("__TOOLS__", TOOLBAR).replace("__BRAND__", brand())
+            .replace("__MODEL__", model_identity()).replace("__CONTROLS__", asset("report_theme.js")))
 
 
 def escape(text):
@@ -518,7 +534,7 @@ def html(receipt, parts, outcome=None):
         elif part[0] != "Rozsah a předpoklady":
             body.append(appendix(*part))
     body.append(f'</section></main><footer><span>Výpočet podle zadaných podkladů · {mode_link}</span>'
-                '<a href="#top">Nahoru ↑</a></footer>')
+                f'<a href="#top">Nahoru ↑</a>{model_identity()}</footer>')
     return (f'<!DOCTYPE html>\n<html lang="cs"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<title>Daňový přehled za rok {year} · Berně</title>\n<style>{css}</style></head>\n<body id="top">\n'

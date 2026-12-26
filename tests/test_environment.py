@@ -44,6 +44,7 @@ class EnvironmentTests(ScenarioCase):
         version = self.cli("--version").strip()
         self.assertIn("berne ", version)
         self.assertIn("berne-model SHA-256", version)
+        self.assertIn("zdroje modelu SHA-256 " + build_model.sources()[:12], version)
         result = json.loads(self.cli("diagnostika", "--json"))
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["verze"], version)
@@ -156,6 +157,9 @@ class EnvironmentTests(ScenarioCase):
                 with patch("sys.argv", ["berne", command, str(ROOT / "examples/scenare/osvc.md"), "--plain"]):
                     main()
             self.assertEqual(sources.call_count, 2)
+            with patch("sys.argv", ["berne", "zprava", str(ROOT / "examples/scenare/osvc.md"), "--html"]):
+                main()
+            self.assertEqual(sources.call_count, 3)
 
     def test_transfer(self):
         model = self.root / "model/.lake/build/bin/berne-model"

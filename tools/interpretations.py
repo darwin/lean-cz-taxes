@@ -399,7 +399,7 @@ def render(result, style="text", detail=True):
     warnings = warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":
-        from report_html import PRIVATE, TOOLBAR, asset, brand, details, escape, styles, table
+        from report_html import PRIVATE, TOOLBAR, asset, brand, details, escape, model_identity, styles, table
 
         def listing(items):
             return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
@@ -407,7 +407,7 @@ def render(result, style="text", detail=True):
         css = styles()
         lines = ['<!doctype html><html lang="cs"><meta charset="utf-8">',
                  '<meta name="viewport" content="width=device-width, initial-scale=1">',
-                 f'<title>{title}</title><style>{css}</style><body><header><div class="bar">',
+                 f'<title>{title} · Berně</title><style>{css}</style><body><header><div class="bar">',
                  f'{brand()}<h1><span>{title}</span></h1>{TOOLBAR}</div></header><main>', PRIVATE]
         for heading, items in surveys:
             lines.append(f"<section><h2>{escape(heading)}</h2>{listing(items)}</section>")
@@ -423,7 +423,8 @@ def render(result, style="text", detail=True):
             parts.append(details(proofs.TITLE, listing(proofs.lines(*result["doklady"])), anchor="proofs"))
         if parts:
             lines.extend(['<section class="groups"><h2>Doklady jednotlivých větví</h2>', *parts, '</section>'])
-        return "\n".join(lines + ["</main><script>", asset("report_theme.js"), "</script></html>"])
+        return "\n".join(lines + [f"</main><footer>{model_identity()}</footer><script>", asset("report_theme.js"),
+                                  "</script></body></html>"])
     md = style == "markdown"
     def safe(text):
         return re.sub(r"([\\`*_[\]<>|])", r"\\\1", text) if md else text
