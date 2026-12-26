@@ -169,6 +169,8 @@ def quotes : List Quote := [
     "c) nenastaly podmínky pro postup podle § 74b odst. 1 ani 3 a"⟩,
   ⟨.effectiveFrom "2021-10-01" .rule, [``owed], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_10/par_79e/odst_1/pism_d",
     "d) od konce zdaňovacího období, ve kterém se uskutečnilo zdanitelné plnění, uplynuly méně než 3 roky."⟩,
+  ⟨.excluded, [``owed], "sb-2021-355_2021-10-01", "novela/cast_1/cl_2/bod_1",
+    "1. Pro daňové povinnosti u daně z přidané hodnoty vzniklé před 1. červencem 2021, jakož i pro práva a povinnosti s nimi související se použije zákon č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,
   ⟨.effectiveFrom "2021-10-01" .rule, [``debtYears], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_10/par_79e/odst_1/pism_d",
     "uplynuly méně než 3 roky"⟩,
   ⟨.effectiveFrom "2021-10-01" .rule, [``unpaid], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_10/par_79e/odst_2",

@@ -625,7 +625,6 @@ private def heldOf (r : Regime) (a : InputObj) (d : PlainDate) (capital : Bool) 
   if dueKeys.any (given a) then forbid a ["dluhKeZruseni"] "dluh spočítáme ze splatnosti a plateb, pole vynechte"
   if !given a "dluhKeZruseni" then return (held, 0)
   if !charged then throw s!"{a.path}.dluhKeZruseni: neuhrazený nákup počítáme jen tam, kde daň účtoval dodavatel"
-  if r.year < 2022 then throw s!"{a.path}.dluhKeZruseni: snížení odpočtu z neuhrazených nákupů počítáme od roku 2022"
   let debt ← requiredMoney a "dluhKeZruseni"
   if debt ≤ 0 || gross < debt then throw s!"{a.path}.dluhKeZruseni: dluh je nulový nebo převyšuje cenu včetně daně"
   let supplied := containing d (periodLength r (← flag a "puvodneCtvrtletne") d)

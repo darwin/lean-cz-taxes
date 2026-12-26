@@ -56,6 +56,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [43. Sleva nad ročním maximem](#43-sleva-zaměstnavatele-nad-ročním-maximem--7b) | Otevřeno | Model počítá slevu 5 % jen z části mzdy, ze které se ještě platí pojistné. Jiné čtení dává slevu vyšší. |
 | [44. Zdravotní záloha pod minimem](#44-záloha-osvč-na-zdravotní-pojištění-pod-letošním-minimem--8) | Částečně vyřešeno | Model žádá aspoň letošní minimální zálohu jako VZP. Podle textu zákona by stačila nižší záloha z loňska. Roční pojistné se nemění. |
 | [45. Roční maximum a úrazové pojištění](#45-roční-maximum-a-úrazové-pojištění--12-vyhlášky-č-1251993-sb) | Částečně vyřešeno | Model podle obou pojišťoven roční maximum neuplatní. Doslovné čtení by pojistné u vysokých mezd snížilo. |
+| [46. Novela DPH z roku 2021](#46-novela-dph-z-roku-2021-a-starší-nákupy-čl-ii-bod-1-zákona-č-3552021-sb) | Otevřeno | Kdo zrušil registraci od října 2021, vrací v modelu odpočet i z nezaplacených nákupů z doby před červencem 2021. Podle jiného čtení by ho vracet nemusel. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -954,3 +955,26 @@ pojistné v příkladu nižší zhruba o pětinu.
 
 Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i Claude Opus 5.6 považovali druhou možnost za jistou, GPT-6.3 Astra
 odpověděl jako model a odpověď označil za spornou. Soudní rozhodnutí jsme nenašli.
+
+## 46. Novela DPH z roku 2021 a starší nákupy (čl. II bod 1 zákona č. 355/2021 Sb.)
+
+Plátce koupil v říjnu 2020 zboží za 121 000 Kč, odečetl 21 000 Kč DPH a nezaplatil. V říjnu 2021 mu skončila
+registrace. Musí odpočet vrátit?
+
+Odpočet z nezaplacených nákupů se při zrušení registrace vrací od 1. října 2021 ([§ 79e](../sources/esbirka/sb-2004-235/2021-10-01.md#-79e)). Pro daňové povinnosti vzniklé
+před 1. červencem 2021, „jakož i pro práva a povinnosti s nimi související“, se ale použije starší znění
+([čl. II bod 1](../sources/esbirka/sb-2021-355/2021-10-01.md)).
+
+1. Musí. Povinnost vzniká až zrušením registrace a to přišlo po změně zákona. Stejný případ takto řeší
+   [příklad 3 v Daňové a hospodářské kartotéce](https://www.dauc.cz/clanky/9757/dph-u-nedobytnych-pohledavek-po-novelizaci-zakona-o-dph), přechodné ustanovení ale nezmiňuje.
+2. Nemusí. Vrácení odpočtu souvisí s nákupem z doby před 1. červencem 2021. Finanční správa vykládá stejnou větu novely
+   z roku 2025 tak, že u opravy odpočtu rozhoduje původní plnění ([informace č. j. 82973/24, str. 7](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/82973_Souhrnna-informace-k-novele-DPH-2025.pdf#page=7)).
+
+Model používá první čtení, které dává vyšší daň. Rozdíl nastane jen při zrušení registrace od října 2021 do června 2024,
+potom už jsou nákupy z první poloviny roku 2021 starší než tři roky.
+
+Výklad Finanční správy model používá u lhůty, ve které dlužník po opravě věřitele odpočet zase zvýší (§ 74a odst. 5). U
+nákupů do konce června 2021 běží tři roky ode dne opravy, u pozdějších až od konce období. Kdo odpočet zvýší do
+dřívějšího dne, vyhoví oběma čtením.
+
+Úřední výklad přímo k novele z roku 2021 jsme nenašli (ověřeno 26. 12. 2026).

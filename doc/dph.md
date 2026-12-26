@@ -647,7 +647,7 @@ rozhodnutí. Když úřad registraci ruší sám, je to den před právní mocí
 | Zásoby, nedokončený majetek a zálohy na budoucí plnění | `zbyvaKeZruseni` se základem zbylé části | Celý odpočet z této části |
 | Drobný majetek, který používáte | navíc `vUzivani = ano` | Dvanáctinu odpočtu za každý celý měsíc, který do dvanácti měsíců používání chybí. Měsíc pořízení i měsíc zrušení se počítají jako používání. Odpočet pod 2 100 Kč nevracíte. |
 | Dlouhodobý majetek | nic, stačí `majetek` a případně `nemovitost` | Podíl za roky, které zbývají z pětileté lhůty, u nemovitosti z desetileté. Letošní rok se počítá. |
-| Nezaplacená faktura po splatnosti | `splatnost` a `platby`, nebo `dluhKeZruseni` s dluhem včetně daně | Daň z dluhu, nejvýš zbylý odpočet (§ 79e). Po třech letech od konce období nákupu nic. |
+| Nezaplacená faktura po splatnosti | `splatnost` a `platby`, nebo `dluhKeZruseni` s dluhem včetně daně | Daň z dluhu, nejvýš zbylý odpočet (§ 79e). Nic, když od konce období nákupu uplynuly tři roky nebo když registrace skončila do září 2021. |
 
 - **Poslední přiznání** patří za měsíc nebo čtvrtletí, ve kterém plátcovství skončilo. Lhůta je obvyklá.
 - **Snížení** je na řádku 45 se záporným znaménkem a do kontrolního hlášení se neuvádí. Zvýší náklady nebo výdaje roku.

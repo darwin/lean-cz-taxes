@@ -77,11 +77,15 @@ def documentless (arisen : PlainDate) : Bool := decide (2025 ≤ arisen.year.toI
 def increaseYears : Nat := 3
 
 /-- § 74b odst. 8, do konce roku 2024 § 74a odst. 5: do kdy lze odpocet zvysit. `fact` je den, ke kteremu veritel dan zvysil.
-Poslednim dnem trilete lhuty je podle § 33 odst. 4 danoveho radu pracovni den, konec druheho roku neposouvame.
--- MODEL: [vat.debtor-limit] zdanovaci obdobi veritele nezname. Trilete lhute proto davame za zacatek konec mesice. -/
+Zakon c. 355/2021 Sb. posunul zacatek trilete lhuty ze dne opravy na konec obdobi. Naroky z doby pred 1. cervencem 2021 se ridi
+starsim znenim (cl. II bod 1). Poslednim dnem trilete lhuty je podle § 33 odst. 4 danoveho radu pracovni den, konec druheho
+roku neposouvame.
+-- MODEL: [vat.debtor-limit] zdanovaci obdobi veritele nezname. Trilete lhute proto davame za zacatek konec mesice.
+-- MODEL: [vat.debtor-2021] o zneni rozhoduje puvodni nakup, ne den opravy. Stejnou vetu tak u novely z roku 2025 vyklada GFR
+-- (doc/otazky.md, otazka 46). -/
 def increaseLimit (arisen fact : PlainDate) : PlainDate :=
   if documentless arisen then dayOf (fact.year.toInt + 2) 12 31
-  else lastDay (monthsAfter (if day fact < day (dayOf 2021 10 1) then fact else (containing fact false).finish) (12 * increaseYears))
+  else lastDay (monthsAfter (if day arisen < day (dayOf 2021 7 1) then fact else (containing fact false).finish) (12 * increaseYears))
 
 /-- § 74b odst. 5, do konce roku 2024 § 74a odst. 4: u postoupene pohledavky odpocet zvysi jen to, co dluznik zaplatil
 postupnikovi. `before` a `after` je cast ceny, kterou veritel nedostane pred postoupenim a po nem. -/
@@ -215,7 +219,7 @@ theorem creditor_examples :
         [((2020, 8, 30), 35700), ((2023, 1, 13), -6300)] ∧
       ymd (applied (dayOf 2022 12 8) (dayOf 2022 12 8) (some (dayOf 2023 1 13)) true) = (2023, 1, 13) ∧
       [(dayOf 2020 2 1, dayOf 2021 9 30), (dayOf 2020 2 1, dayOf 2022 12 8), (dayOf 2025 2 1, dayOf 2026 12 8)].map
-        (fun (arisen, fact) => ymd (increaseLimit arisen fact)) = [(2024, 10, 1), (2026, 1, 2), (2028, 12, 31)] := by
+        (fun (arisen, fact) => ymd (increaseLimit arisen fact)) = [(2024, 10, 1), (2025, 12, 9), (2028, 12, 31)] := by
   decide +kernel
 
 /-- Soubeh u ceny 121 000 Kc. Po uplynule lhute uz konkurs nic nesnizi a platby odpocet hned vraceji. Kdyz konkurs prijde driv,
@@ -247,10 +251,10 @@ theorem applied_examples :
       [(2026, 3, 5), (2026, 1, 5), (2026, 2, 5)] ∧
     [dayOf 2024 12 31, dayOf 2025 1 1].map documentless = [false, true] := by decide +kernel
 
-/-- § 74a odst. 5: do zari 2021 bezela trileta lhuta ode dne opravy veritele, od rijna 2021 od konce zdanovaciho obdobi. -/
+/-- § 74a odst. 5: u naroku z cervna 2021 bezi trileta lhuta ode dne opravy veritele, u naroku z cervence od konce obdobi. -/
 theorem increase_limit_examples :
-    [dayOf 2021 9 15, dayOf 2021 10 1].map (fun fact => ymd (increaseLimit (dayOf 2020 2 1) fact)) =
-      [(2024, 9, 16), (2024, 11, 1)] := by decide +kernel
+    [dayOf 2021 6 30, dayOf 2021 7 1].map (fun arisen => ymd (increaseLimit arisen (dayOf 2022 3 10))) =
+      [(2025, 3, 11), (2025, 4, 1)] := by decide +kernel
 
 /-- § 74b odst. 5: veritel postoupil pohledavku 121 000 Kc za 60 500 Kc. Dluznik zvysi odpocet jen z toho, co zaplatil
 postupnikovi, a nejvys z toho, co dostal veritel. -/

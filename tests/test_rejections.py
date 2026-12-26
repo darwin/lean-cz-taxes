@@ -1369,8 +1369,6 @@ class RejectionTests(unittest.TestCase):
                 BUY, *(claimed() | dict(zbyvaKeZruseni=x) for x in (0, 1001)), **ending),
             "dluhKeZruseni: dluh spočítáme ze splatnosti a plateb": bought(BUY, dict(splatnost="2026-04-10", dluhKeZruseni=1), **ending),
             "dluhKeZruseni: neuhrazený nákup počítáme jen tam, kde daň účtoval dodavatel": bought(SERVICE, dict(dluhKeZruseni=1), **ending),
-            "dluhKeZruseni: snížení odpočtu z neuhrazených nákupů počítáme od roku 2022": bought(
-                BUY, last("2021-03-10") | dict(dluhKeZruseni=1), year=2021, platceDo="2021-08-31"),
             "dluhKeZruseni: dluh je nulový nebo převyšuje cenu včetně daně": bought(
                 BUY, *(dict(dluhKeZruseni=x) for x in (0, 1211)), **ending),
             "hodnotaOpravy: oprava není dlouhodobý majetek, vynechte majetek": bought(BUY, asset | repair),

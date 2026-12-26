@@ -143,9 +143,14 @@ def closing (claimed : Rat) (ended : PlainDate) : Holding → Rat
 /-- § 79e odst. 1 pism. d): po teto dobe od konce obdobi, ve kterem se plneni uskutecnilo, dluznik odpocet uz nesnizuje. -/
 def debtYears : Int := 3
 
-/-- § 79e odst. 1 pism. d): dluh je dost cerstvy, aby kvuli nemu dluznik odpocet snizil. -/
+/-- Den, od ktereho zakon snizeni odpoctu kvuli dluhu pri zruseni registrace zna. § 79e doplnil zakon c. 355/2021 Sb. -/
+def debtsSince : PlainDate := dayOf 2021 10 1
+
+/-- § 79e odst. 1 pism. d): dluh je dost cerstvy, aby kvuli nemu dluznik odpocet snizil.
+-- MODEL: [vat.closing-debt-2021] povinnost vznika az zrusenim registrace. Cl. II bod 1 zakona c. 355/2021 Sb. ji proto nevylucuje
+-- ani u nakupu z doby pred 1. cervencem 2021 (doc/otazky.md, otazka 46). -/
 def owed (supplied : Period) (ended : PlainDate) : Bool :=
-  day ended < day ((supplied.finish.addDays 1).addMonthsClip (.ofInt (12 * debtYears)))
+  decide (day debtsSince ≤ day ended) && day ended < day ((supplied.finish.addDays 1).addMonthsClip (.ofInt (12 * debtYears)))
 
 /-- § 79e odst. 2: snizeni odpoctu kvuli splatnemu dluhu `debt` vcetne dane. `left` je odpocet, ktery zbyl po snizeni podle § 79a.
 -- MODEL: [vat.closing-debt] splatnost, vysi dluhu a to, ze odpocet uz nesnizila oprava podle § 74b, prebirame ze vstupu. -/
@@ -228,11 +233,13 @@ theorem closing_examples :
       closing 2099 (dayOf 2022 12 20) (.small (dayOf 2022 9 20)), closing 94500 (dayOf 2030 6 1) (.capital false 2025)] =
       [157500, 1470, 2800, 56700, 21000, 0, 0, 0] := by decide +kernel
 
-/-- Neuhrazena faktura vrati nejvys odpocet, ktery platci jeste zbyl. Dluh starsi tri let uz odpocet nemeni. -/
+/-- Neuhrazena faktura vrati nejvys odpocet, ktery platci jeste zbyl. Dluh starsi tri let uz odpocet nemeni. Do zari 2021 zakon
+snizeni neznal, od rijna 2021 plati i pro starsi nakupy. -/
 theorem debt_examples :
     [unpaid 7260 21 1260, unpaid 7260 21 1000, unpaid 3630 21 1260] = [1260, 1000, 630] ∧
       [owed ⟨dayOf 2026 10 1, dayOf 2026 10 31⟩ (dayOf 2027 7 15), owed ⟨dayOf 2024 5 1, dayOf 2024 5 31⟩ (dayOf 2027 7 15)] =
-        [true, false] := by decide +kernel
+        [true, false] ∧
+      [dayOf 2021 9 30, dayOf 2021 10 1].map (owed ⟨dayOf 2020 10 1, dayOf 2020 10 31⟩) = [false, true] := by decide +kernel
 
 /-- Pet ztracenych notebooku s dani 2 520 Kc vrati cely odpocet. Zbozi se po lhute nevyrovnava, stavba na prodej ano. -/
 theorem levelling_examples :

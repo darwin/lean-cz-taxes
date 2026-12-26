@@ -1956,6 +1956,15 @@ class ClosingTests(AssetCase):
             return self.cut(self.closed(row))
         self.assertEqual((old("2023-05-10"), old("2023-04-10")), ({"faktura": (0, 21000)}, {}))
 
+    def test_debt_since(self):
+        """§ 79e plati az pri zruseni registrace od rijna 2021, i u starsich nakupu."""
+        for end, day, expected in (("2021-09-30", "2021-03-10", {}), ("2021-10-01", "2021-03-10", {"faktura": (0, 21000)}),
+                                   ("2021-10-31", "2020-10-10", {"faktura": (0, 21000)})):
+            for debt in (dict(dluhKeZruseni=121000), dict(splatnost=f"{day[:8]}25")):
+                with self.subTest(end=end, day=day, debt=debt):
+                    row = without(self.asset(day, id="faktura", **debt), "majetek")
+                    self.assertEqual(self.cut(self.closed(row, end=end)), expected)
+
     def test_money(self):
         """Vracena dan je nakladem i vydajem roku. Kontrolni hlaseni uvede jen odpocet z posledniho obdobi."""
         last = self.closed(self.stored("2026-05-10", dic=OURS, cisloDokladu="f"))
@@ -2670,6 +2679,11 @@ class SupplierTests(DebtCase):
         self.assertEqual((result["zacatekRoku"], [(x["datum"], x["odpocet"], x["nejpozdeji"]) for x in result["zmeny"]], result["konecRoku"]),
                          (16800, [("2024-01-13", 6300, "2027-01-04")], 10500))
         self.assertEqual(self.found(row, year=2026), {})
+        for day, last in (("2021-06-10", "2025-12-09"), ("2021-07-10", "2026-01-02")):
+            row = self.steps(told("2022-03-10", neobdrzeno=96800), told("2022-12-08", "2023-01-13"), paid=[("2022-12-08", 60500)],
+                             **{**older, "day": day, "due": f"{day[:8]}25"})
+            changes = self.adjusted(row, year=2023)["nakupy"][0]["neuhrazeno"]["zmeny"]
+            self.assertEqual([(x["datum"], x["nejpozdeji"]) for x in changes], [("2023-01-13", last)])
         with self.assertRaisesRegex(ValueError, "od roku 2025"):
             self.adjusted(self.steps(told("2026-03-01", bezDokladu=True), **older))
         with self.assertRaisesRegex(ValueError, "šlo zvýšit do 2027-01-04"):

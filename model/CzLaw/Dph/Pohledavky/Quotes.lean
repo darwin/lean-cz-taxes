@@ -60,6 +60,8 @@ def quotes : List Quote := [
     "(2) Opravu odpočtu daně podle odstavce 1 dlužník prokazuje opravným daňovým dokladem nebo jiným způsobem."⟩,
   ⟨.effectiveUntil "2024-12-31" .input, [``applied], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_2/dil_10/par_74a/odst_6",
     "(6) Opravu odpočtu daně podle odstavce 3 dlužník prokazuje opravným daňovým dokladem."⟩,
+  ⟨.rule, [``increaseLimit], "sb-2021-355_2021-10-01", "novela/cast_1/cl_2/bod_1",
+    "1. Pro daňové povinnosti u daně z přidané hodnoty vzniklé před 1. červencem 2021, jakož i pro práva a povinnosti s nimi související se použije zákon č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,
   ⟨.rule, [``increaseLimit, ``documentless], "sb-2024-461_2025-01-01", "novela/cast_1/cl_2/bod_1",
     "1. Pro daňové povinnosti u daně z přidané hodnoty vzniklé přede dnem nabytí účinnosti tohoto zákona, jakož i pro práva a povinnosti s nimi související se použije zákon č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,
   ⟨.rule, [``grace, ``documentless], "sb-2024-461_2025-01-01", "novela/cast_1/cl_2/bod_17",

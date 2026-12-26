@@ -959,6 +959,11 @@
       "fragments": 71
     },
     {
+      "eli": "/eli/cz/sb/2021/355/2021-10-01/dokument",
+      "effective": "2021-10-01",
+      "fragments": 702
+    },
+    {
       "eli": "/eli/cz/sb/2021/356/2022-01-01/dokument",
       "effective": "2022-01-01",
       "fragments": 39
@@ -1780,6 +1785,8 @@
     "sb-2020-609/2021-01-01.md": "bb15c1ebd3fa5a4034d9582d2c1991776f13a3022251c668c011216f4bdac2d4",
     "sb-2021-285/2021-07-28.jsonl": "0fa60ba002f0b8db75b167c002492d58821f17f17cc51cf5c9afeee1f0e91c87",
     "sb-2021-285/2021-07-28.md": "18c73567e0ad482e4166745586ce635d2e3e32245d76a7828e8ba2debb33d83f",
+    "sb-2021-355/2021-10-01.jsonl": "0ee1d9814f75c1f25a8b879698c693eb90b5de3acf8ab2055e2faf671db47bad",
+    "sb-2021-355/2021-10-01.md": "9c46c2cac8f38d11cedf1ffe5e518aa423b63a4bfafef7eec0ad4208b7d10fd7",
     "sb-2021-356/2022-01-01.jsonl": "7eaa698aefe0209e15b1346389c68d96463a2cd2d8d71566e8429773bbef6a84",
     "sb-2021-356/2022-01-01.md": "b2c88c16d41ad98e35e30067a527707806166d418b9145324a3d492b150c461b",
     "sb-2021-39/2021-02-04.jsonl": "0c8838eadfa86f0869191203ae8787edbdeec0d7aca135da07c311339cdfdcf8",

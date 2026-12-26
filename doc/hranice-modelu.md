@@ -857,7 +857,8 @@ Vstupy · [Nezaplacený nákup](dph.md#nezaplacený-nákup) · Lhůta v letech 2
 - Když odpočet snížila lhůta i oprava dodavatele, platba obnoví nejdřív část sníženou kvůli lhůtě.
   [Otázka 28](otazky.md#28-platba-po-snížení-odpočtu-z-obou-důvodů--74b)
 - U odpočtu, na který vznikl nárok do konce roku 2024, používáme dál § 74a. Tříletou lhůtu pro zvýšení počítáme od konce
-  měsíce, protože zdaňovací období dodavatele neznáme.
+  měsíce, protože zdaňovací období dodavatele neznáme. U nároků do konce června 2021 běží už ode dne opravy.
+  [Otázka 46](otazky.md#46-novela-dph-z-roku-2021-a-starší-nákupy-čl-ii-bod-1-zákona-č-3552021-sb)
 - Slevu a vrácené zboží po opravě u dodavatele výpočet odmítne.
 - Dluh spolu se změnou použití nákupu, s opravou chybné sazby nebo se zvýšením ceny výpočet odmítne.
 
@@ -885,7 +886,7 @@ Vstupy · [Nezaplacený prodej](dph.md#nezaplacený-prodej) · Roky 2020 až 202
 
 ### Zrušení registrace
 
-Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2027, neuhrazené nákupy od roku 2022
+Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2027, neuhrazené nákupy od října 2021
 
 - Den konce plátcovství přebíráme ze vstupu. Podmínky zrušení (§ 106) neposuzujeme a evidence končí rokem, ve kterém
   registrace skončila.
@@ -896,9 +897,9 @@ Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2
 - Hranici 2 100 Kč u drobného majetku porovnáváme s odpočtem z té části dokladu, která vám zůstala.
 - U dlouhodobého majetku vracíme zbývající roky i z malého odpočtu. Toleranci 10 procentních bodů z § 78a odst. 3
   nepoužijeme, protože § 79a odkazuje na úpravu jen přiměřeně.
-- Dluh zadaný v `dluhKeZruseni` přebíráme ze vstupu i s tím, že je po splatnosti. Dluhy počítáme až od roku 2022,
-  protože přechodné ustanovení k zavedení § 79e v říjnu 2021 v podkladech nemáme. Přebíráme i to, že odpočet ještě
-  nesnížila oprava podle § 74b.
+- Dluh zadaný v `dluhKeZruseni` přebíráme ze vstupu i s tím, že je po splatnosti a že odpočet ještě nesnížila oprava
+  podle § 74b. Odpočet z nezaplacených nákupů vracíme při zrušení registrace od 1. října 2021, kdy začal platit § 79e, i
+  když je nákup starší. [Otázka 46](otazky.md#46-novela-dph-z-roku-2021-a-starší-nákupy-čl-ii-bod-1-zákona-č-3552021-sb)
 - Zda jde o pokračování v činnosti podle § 79c, neověřujeme. Majetek z privatizace, závodu, přeměny a dědictví
   (§ 79a odst. 4) ani pozůstalost (§ 79b) nepočítáme. Daň, kterou na dokladu uvede neplátce (§ 101 odst. 1 písm. c)),
   také ne.
@@ -977,9 +978,9 @@ Vstupy · [Prodej spotřebitelům do EU](dph.md#prodej-spotřebitelům-do-eu) ·
   dovoz v zásilkách do 150 EUR nepočítáme.
 - Zboží s montáží, nové dopravní prostředky a použité zboží ve zvláštním režimu do limitu nepatří (§ 8 odst. 6).
   Evidence je nepozná, nezapisujte je jako prodej na dálku.
-- Evropská pravidla platila už od 1. července 2021 a šlo je použít přímo. Prodeje zboží do konce září 2021 daníme v
-  Česku, do hodnoty roku 2021 je ale počítáme. Digitální služby do EU z této doby výpočet odmítne. Předchozí limity
-  jednotlivých států nesledujeme.
+- Evropská pravidla platila už od 1. července 2021 a šlo je použít přímo ([informace GFŘ](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_novela_ZDPH_2021_primy_ucinek.pdf)). Prodeje zboží do konce září
+  2021 daníme v Česku, do hodnoty roku 2021 je ale počítáme. Digitální služby do EU z této doby výpočet odmítne.
+  Předchozí limity jednotlivých států nesledujeme.
 - Limit v korunách 256 530 Kč uvádí [Finanční správa](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/mini-one-stop-shop-moss/stanoveni-mista-plneni-pri-poskytnuti). Jiné měny přepočítáváme přes koruny kurzem dokladu.
 - Pozdější sleva ani vrácení zboží hodnotu pro limit nesníží. Neplátce počítá do limitu celou cenu. Konec vlastní volby
   podle § 8 odst. 4 nehlídáme.
