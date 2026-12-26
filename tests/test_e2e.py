@@ -51,18 +51,9 @@ REWORDED = {
 }
 
 
-def replaced_gift_limit(key, current):
-    """Sloucena veta o stropech daru musi zminovat stejny rok ve stejne vetvi dokladu."""
-    branch, name, year = key.rpartition("CzLaw.Zdp.Dpfo.giftMaxPct")
-    if not name or year not in ("2025", "2026"):
-        return False
-    replacement = current.get(branch + name + "_by_year", {})
-    return "CzLaw.Zdp.Dpfo.p" + year in replacement.get("deklarace", ())
-
-
 def expect_moved_lines(result):
-    """Povolime posun ve zdroji, doplneni citace nebo vety a dolozene slouceni vet o stropu daru.
-    Ostatni zmizele nebo zmenene citace a vety zustanou rozdilem."""
+    """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova citace i veta. Soubor i obsah dal
+    porovnavame, zmizela nebo zmenena puvodni citace ci veta proto zustane rozdilem."""
     for doc in snapshots.documents(result):
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
@@ -79,13 +70,11 @@ def expect_moved_lines(result):
         if "vety" not in doc:
             continue
         original = doc["vety"]
-        proofs.attach(doc, catalogue)
         for name, entry in original.items():
-            if name not in doc["vety"] and replaced_gift_limit(name, doc["vety"]):
-                continue
             if name in catalogue:
                 entry.update({key: catalogue[name][key] for key in ("radek", "sloupec")})
-            doc["vety"][name] = entry
+        proofs.attach(doc, catalogue)
+        doc["vety"].update(original)
 
 
 def expect_employers(result):
@@ -233,15 +222,6 @@ class E2ETests(unittest.TestCase):
         record["navstevy"].append(dict(agent, agent="Claude Code"))
         self.assertIn(" → Claude Code", description(record))
 
-    def test_replaced_gift_limit(self):
-        prefix = "2026 / vyklad / bez korekcí / CzLaw.Zdp.Dpfo.giftMaxPct"
-        merged = {prefix + "_by_year": {"deklarace": ["CzLaw.Zdp.Dpfo.p2026"]}}
-        self.assertTrue(replaced_gift_limit(prefix + "2026", merged))
-        self.assertFalse(replaced_gift_limit(prefix + "2026", {}))
-        self.assertFalse(replaced_gift_limit(prefix + "2025", merged))
-        self.assertFalse(replaced_gift_limit(prefix.replace("vyklad", "jiny") + "2026", merged))
-        self.assertFalse(replaced_gift_limit(prefix.replace("giftMaxPct", "other") + "2026", merged))
-
     def test_preserves_history(self):
         first = dict(nazev="Bez smlouvy", hodnota=None)
         added = dict(nazev="Se smlouvou", hodnota=113350)
@@ -320,10 +300,7 @@ class E2ETests(unittest.TestCase):
                     self.assertFalse(comparison["shodaVysledku"])
                     self.assertEqual(comparison["vyklady"], snapshots.changes(
                         snapshots.references(original, "vyklady"), snapshots.references(expected["vysledek"], "vyklady")))
-                    current_proofs = snapshots.proof_references(expected["vysledek"])
-                    for change in comparison["vety"]:
-                        if "po" not in change:
-                            self.assertTrue(replaced_gift_limit(change["pole"], current_proofs), change["pole"])
+                    self.assertTrue(all("po" in change for change in comparison["vety"]))
                     self.assertEqual(comparison["vysledky"], snapshots.amendments(original, expected["vysledek"]))
                     self.assertEqual(comparison["kontrola"],
                                      snapshots.changes(original["kontrola"], expected["vysledek"]["kontrola"]))
