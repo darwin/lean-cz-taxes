@@ -367,6 +367,8 @@ class ReportTests(TerminalCase):
         for width in (320, 720, 1280):
             page.set_viewport_size({"width": width, "height": 780})
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+            warning = page.locator(".privacy").bounding_box()
+            self.assertLessEqual(warning["y"] + warning["height"], page.locator(".form-title").bounding_box()["y"])
         page.set_viewport_size(DESKTOP)
         self.previews["priznani.png"] = page.screenshot()
         expect(page.locator(".paper")).to_have_css("background-color", "rgb(253, 224, 220)")
