@@ -239,6 +239,10 @@ def execute(args, document, term, notify):
     ledger = scenario_ledgers.standalone(data)
     if ledger and args.command not in (ledger, "check", "show", "compile", "years"):
         raise document.site.error(f"Pro výpočet samostatné evidence použijte příkaz {ledger}.")
+    if args.command == "report" and args.share:
+        from shared_report import generate
+        notify("Připravuji výběr ke sdílení")
+        return generate(document, args)
     if args.command == "kontrakty":
         from contracts import inspect
         return inspect(document, args)
@@ -446,6 +450,9 @@ def command_parser():
             view_options(sub, name == "vyklady")
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
+            add_option(sub, "share", action="store_true",
+                       help="jen výsledek pro jednu nebo dvě volby --varianta, v propojeném plánu pro jeden --subjekt. "
+                            "Obsahuje částky a názvy vybraných variant.")
             add_option(sub, "out", type=Path, metavar="SOUBOR", help="nová soukromá zpráva bez přepsání")
         else:
             sub.add_argument("--json", action="store_true", help="strojový výstup a chyby v JSON")
@@ -534,6 +541,11 @@ def main():
         commands["run"].error("Pro --souhrn použijte --json bez --detail a --vety.")
     if getattr(args, "obe_korekce", False) and args.command != "vyklady" and not args.vyklady:
         commands[args.command].error("Pro --obe-korekce zadejte také --vyklady.")
+    if getattr(args, "share", False):
+        if not 1 <= len(args.varianta) <= 2 or len(set(args.varianta)) != len(args.varianta):
+            commands["report"].error("Pro --ke-sdileni vyberte jednu nebo dvě různé varianty pomocí --varianta.")
+        if args.vyklady:
+            commands["report"].error("Pro --ke-sdileni uložte výklad ve scénáři a vynechte --vyklady.")
     if args.command == "build":
         try:
             from build_model import build

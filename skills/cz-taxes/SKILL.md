@@ -218,6 +218,10 @@ Zápis oznam až po ověření výsledku.
 - Začni odpovědí na původní otázku pro daný rok. U srovnání pojmenuj výchozí stav a vysvětli, komu
   se částka změní, o kolik a proč. Více variant ukaž v krátké tabulce. Technické detaily nech až za výsledkem.
   Význam částek ověř v `doc/vystup.md`. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.
+- Pro [výběr ke sdílení](../../doc/nastroje.md#výběr-ke-sdílení) použij
+  `./berne zprava CESTA.md --varianta NÁZEV --ke-sdileni --html --vystup CESTA.html`.
+  Pro porovnání přidej druhou `--varianta`, v propojeném plánu vyber jeden `--subjekt`. Upozorni, že částky
+  a názvy variant zůstávají čitelné. Běžné HTML může obsahovat i skryté údaje dalších osob.
 - Pokud více variant splní zadaný cíl stejně dobře, řekni to hned. Další kritérium můžeš nabídnout podmíněně.
   Doporuč konkrétní možnost jen podle priorit, které uživatel skutečně uvedl.
   Bez srovnatelných toků nelze z nižších odvodů usuzovat na více zbývajících peněz.

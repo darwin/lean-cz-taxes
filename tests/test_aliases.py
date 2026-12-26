@@ -55,6 +55,7 @@ class AliasTests(ScenarioCase):
         self.assertEqual(pairs, {
             ("--seznam", "--list"), ("--sablona", "--template"), ("--rok", "--year"),
             ("--vystup", "--out"), ("--koren", "--root"), ("--zaklad", "--base"),
+            ("--ke-sdileni", "--share"),
             ("--pripravene", "--ready"), ("--striktni", "--strict"), ("--varianta", "--variant"),
             ("--ceske-nazvy", "--czech-names"),
             ("--subjekt", "--subject"), ("--ucel", "--purpose"), ("--pruzkum", "--survey"),
@@ -71,6 +72,8 @@ class AliasTests(ScenarioCase):
         self.assertEqual(expected, self.cli("preloz", investor, "--czech-names"))
         self.assertIn("investicniVypis", expected)
         self.assertEqual(self.cli("preloz", investor), self.cli("compile", investor))
+        self.assertEqual(self.cli("zprava", source, "--ke-sdileni", "--varianta", "První pásmo", "--html"),
+                         self.cli("report", source, "--share", "--variant", "První pásmo", "--html"))
         expected = self.cli("spocitej", source, "--ucel", "tok", "--striktni", "--souhrn", "--json")
         self.assertEqual(expected, self.cli("run", source, "--purpose=tok", "--strict", "--summary", "--json"))
         self.assertEqual(expected, self.cli("run", source, "--ucel", "tok", "--strict", "--souhrn", "--json"))

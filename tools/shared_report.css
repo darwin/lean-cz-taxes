@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;color:#192f31;background:#f4f4ef;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(94%,940px);margin:clamp(1rem,5vw,4rem) auto;overflow-wrap:anywhere}
+header{color:#096951;font-weight:700}
+h1,h2,p,dl,dd,ul{margin:0}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.2;letter-spacing:-.03em;margin:.5rem 0}
+header+h1+p,footer{color:#52666b;font-size:.9em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;margin:1.5rem 0 1rem}
+section{min-width:0;background:white;border:1px solid #dce1dc;border-radius:.75rem;padding:clamp(.85rem,2.5vw,1.5rem)}
+h2{font-size:1.1em;font-weight:600;line-height:1.3}
+strong{font-size:1.8em;letter-spacing:-.025em;color:#103e39}
+dl,ul{font-size:.92em;margin-top:1rem}
+dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1em;border-top:1px solid #dce1dc;padding:.3em 0}
+dd{font-weight:600;margin-left:auto}
+ul{padding:.75em .75em .75em 1.8em;background:#fff2d6;color:#754411;border-radius:.5em}
+li+li{margin-top:.4em}
+.difference{padding:.85rem 1rem;background:#103e39;color:white;font-weight:650;border-radius:.6rem}
+footer{margin-top:1.5rem}
+footer p{font-size:.86em;margin-top:.4rem}
+@page{size:A4;margin:16mm}
+@media print{
+  body{background:white;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main{width:100%;margin:0}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(45%,1fr))}
+  section,li,.difference,footer{break-inside:avoid}
+}

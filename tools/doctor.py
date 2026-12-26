@@ -11,10 +11,14 @@ from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, require
 from private_files import OutsideError
 
 
-def version(digest=None):
-    from snapshots import file_digest, model_paths, repository
+def project_version():
     config = (MODEL / "lakefile.toml").read_text(encoding="utf-8")
     number = re.search(r'^version\s*=\s*"([^"]+)"', config, re.M)
+    return number[1] if number else "?"
+
+
+def version(digest=None):
+    from snapshots import file_digest, model_paths, repository
     revision, dirty = repository([p.relative_to(ROOT).as_posix() for p in model_paths()])
     source = revision[:12] if revision else "bez revize Git"
     if dirty:
@@ -23,7 +27,7 @@ def version(digest=None):
         binary = "SHA-256 " + (digest or file_digest(MODEL_BIN))[:12]
     except OSError:
         binary = "nedostupné"
-    return f"berne {number[1] if number else '?'} · zdroje {source} · {MODEL_BIN.name} {binary}"
+    return f"berne {project_version()} · zdroje {source} · {MODEL_BIN.name} {binary}"
 
 
 class Version(argparse.Action):

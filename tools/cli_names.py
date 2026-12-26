@@ -31,6 +31,7 @@ OPTIONS = {
     "sablona": ("--sablona", "--template"),
     "rok": ("--rok", "--year"),
     "out": ("--vystup", "--out"),
+    "share": ("--ke-sdileni", "--share"),
     "root": ("--koren", "--root"),
     "varianta": ("--varianta", "--variant"),
     "ready": ("--pripravene", "--ready"),

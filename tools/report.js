@@ -114,7 +114,7 @@ function comparePair(index, reset) {
   brief.append(node("h3", "Předpoklady a otevřené otázky"));
   const notes = new Set([plan, base].filter(Boolean).flatMap(p =>
     p.notes.map(text => (base ? p.name + " · " : "") + text)));
-  if (skipped.length) notes.add("Vynechané varianty · " + skipped.join(", "));
+  if (skipped) notes.add("Počet vynechaných variant · " + skipped);
   if (!notes.size) notes.add("Bez upozornění pro daný účel. Ověřte úplnost příjmů a podkladů.");
   for (const text of notes) brief.append(node("p", text));
   brief.append(node("p", "K ověření · odpovídají vstupy skutečným platbám a zvolenému období?"));

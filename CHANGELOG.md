@@ -2,6 +2,13 @@
 
 ## 26. prosince 2026
 
+### Soukromé zprávy a výběr ke sdílení
+
+- [Výběr ke sdílení](doc/nastroje.md#výběr-ke-sdílení) obsahuje jen vybrané výsledky. Tisk pro konzultaci
+  uvádí u vynechaných variant jen jejich počet. Běžná HTML zpráva upozorní na skryté údaje.
+- U výsledku rozlišíte [odhad, výklad, neověřenou korekci a neúplný rozsah](doc/scenare.md#stačí-údaje-pro-moji-otázku).
+  Při uložení do repozitáře dostanete [upozornění](doc/scenare.md#příkazy) v textovém potvrzení.
+
 ### Kontrola sestavení před výpočtem
 
 - `berne` odmítne počítat, když sestavený program neodpovídá zdrojům, katalogu polí nebo platformě.

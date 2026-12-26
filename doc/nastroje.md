@@ -152,7 +152,8 @@ kolik přidala změna toku před odvody a jak se projevily odvody. Pokles daně 
 Když se jednotlivé složky nedají srovnat, graf použije celkové odvody.
 
 **Tisk pro konzultaci** shrne vybraný výsledek, případné vlastní porovnání, předpoklady a otevřené
-otázky. U krátkého scénáře se vejde na jednu A4. Dlouhá upozornění se vytisknou celá i na další straně.
+otázky. Z vynechaných variant uvede jen počet. U krátkého scénáře se vejde na jednu A4.
+Dlouhá upozornění se vytisknou celá i na další straně.
 Přehled může obsahovat soukromé údaje obou variant. Tlačítko **Tisk / PDF** nahoře zachová běžný tisk
 včetně otevřených oddílů.
 
@@ -183,6 +184,27 @@ V obou formátech najdete
 Zpráva vychází ze vstupu, dokladu a přepočtu hranic z `tools/reserves.py`. Dva běhy stejné verze
 nad stejným vstupem dají stejný soubor. **HTML obsahuje i rozbalené vstupy a názvy podkladů**,
 včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo repozitář.
+
+### Výběr ke sdílení
+
+Před konzultací použijte `zprava --ke-sdileni`. Vznikne samostatný Markdown nebo s volbou `--html`
+statická stránka k vytištění. **Výstup obsahuje částky a názvy vybraných variant.** Před předáním
+zkontrolujte i názvy. Mohou prozradit, komu výpočet patří.
+
+```bash
+./berne zprava examples/denik/2026/plan.md --varianta Skutečnost --ke-sdileni --html --vystup ~/konzultace.html
+./berne zprava examples/scenare/osvc.md --varianta "První pásmo" --varianta "Skutečné výdaje" --ke-sdileni
+./berne zprava examples/scenare/spolecnik.md --varianta "Současný stav" --subjekt jan --ke-sdileni
+```
+
+První `--varianta` určuje hlavní výsledek. Druhá je volitelný základ porovnání. Rozdíl je první částka
+minus druhá. Pro nesrovnatelné výsledky rozdíl chybí. Volbou `--ucel` můžete rozsah zúžit třeba na roční daň.
+V propojeném plánu vyberte právě jeden `--subjekt`. U domácnosti dostanete její souhrn.
+
+Výběr obsahuje rok, výsledek pro daný účel, související částky, upozornění a označení modelu.
+Vstupy, zdroje, cesty k souborům, ostatní varianty a podrobnosti jiných subjektů v něm nejsou ani skrytě.
+Výběr je určen pro roční varianty s jedním výsledkem. U samostatné DPFO se spolupracující osobou
+jsou výsledky dva. Pro průzkum nebo porovnání výkladů nejprve zapište vybranou možnost do roční varianty.
 
 ### Zpráva o průzkumu
 

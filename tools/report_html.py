@@ -217,7 +217,7 @@ def consultation(receipt, bases, hint="<small>Tabulka výše zachová původní 
                           value=exact(value) if item["srovnatelne"] else None,
                           estimate=any(review.notice_label(n) == "Odhad" for n in alerts)))
     data = dict(plans=plans, purpose=purpose, label=purpose_label(control), labels=HEADERS,
-                mode=correction_status(receipt), skipped=[v["nazev"] for v in control.get("vynechane", [])])
+                mode=correction_status(receipt), skipped=len(control.get("vynechane", [])))
     return (f'<section id="pair" data-plans="{escape(money_json(data))}" hidden>'
             '<div class="split"><h2>Vlastní porovnání</h2>'
             '<button type="button" id="brief-print">Tisk pro konzultaci</button></div>'

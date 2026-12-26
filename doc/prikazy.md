@@ -105,7 +105,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `ukaz SCÉNÁŘ.md` | `show` | Rozbalené vstupy a původ | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
 | `spocitej SCÉNÁŘ.md` | `run` | Roční výsledek | `--koren ADRESÁŘ`, `--detail`, `--souhrn`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
 | `porovnej SCÉNÁŘ.md` | `diff` | Rozdíly | `--koren ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--vyklady`, `--obe-korekce`, `--json` |
-| `zprava SCÉNÁŘ.md` | `report` | Zpráva v Markdownu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--vyklady`, `--obe-korekce`, `--html`, `--vystup SOUBOR` |
+| `zprava SCÉNÁŘ.md` | `report` | Zpráva v Markdownu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--vyklady`, `--obe-korekce`, `--html`, `--ke-sdileni`, `--vystup SOUBOR` |
 | `roky SCÉNÁŘ.md` | `years` | Roční výsledky a přenosy | `--koren ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
 | `kontrakty SCÉNÁŘ.md` | `contracts` | Pozice, platby před daní a zůstatky účtů | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--striktni`, `--json` |
 | `vyklady SCÉNÁŘ.md` | `interpretations` | Porovnání výkladů | `--koren ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--obe-korekce`, `--json` |
@@ -144,6 +144,7 @@ Oba názvy jedné volby můžete použít na stejných místech v příkazu a se
 | `--formular` | `--form` |
 | `--formy` | `--forms` |
 | `--fu` | `--tax-office` |
+| `--ke-sdileni` | `--share` |
 | `--koren` | `--root` |
 | `--obe-korekce` | `--both-corrections` |
 | `--predani` | `--handover` |

@@ -130,6 +130,72 @@ varianta Více z Plán
         self.cli("zprava", OSVC, "--ucel", "doplatek", "--striktni", "--vystup", missing, error=True)
         self.assertFalse(missing.exists())
 
+    def test_consultation_contains_only_selected_data(self):
+        source = self.write("""rok 2026
+varianta NEPOSILAT
+    zamestnani = ~614321 zdroj "ZDROJ-NEPOSILAT"
+varianta Výběr z NEPOSILAT
+    odpocty.dary = 15000
+varianta "JINÁ VARIANTA"
+    zamestnani = 912345
+varianta Čekám
+    zamestnani = ?""", "SOUKROMY-SOUBOR.md")
+        for flags in ([], ["--html"]):
+            output = self.cli("zprava", source, "--ke-sdileni", "--varianta", "Výběr", "--ucel", "dan", *flags)
+            for secret in ("NEPOSILAT", "SOUKROMY-SOUBOR", "JINÁ VARIANTA", "Čekám", "614321", "912345",
+                           "zamestnani", "odpocty.dary", str(self.root), "data-plans", "<script", "hidden"):
+                self.assertNotIn(secret, "".join(output.split()) if secret.isdigit() else output)
+            self.assertIn("Výběr", output)
+            self.assertIn("Odhad", output)
+            self.assertIn("berne-model SHA-256", output)
+        path = self.root / "konzultace.html"
+        self.cli("zprava", source, "--ke-sdileni", "--varianta", "Výběr", "--ucel", "dan", "--html", "--vystup", path)
+        self.assertEqual(path.read_text(encoding="utf-8"), output)
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertIn("Chybí", self.tty("zprava", source, "--ke-sdileni", "--varianta", "Čekám",
+                                       stderr=True, status=1)[0])
+
+    def test_consultation_comparison(self):
+        args = ("zprava", OSVC, "--ke-sdileni", "--varianta", "První pásmo", "--varianta", "Skutečné výdaje")
+        page = spaced(self.cli(*args, "--html"))
+        self.assertLess(page.index("První pásmo"), page.index("Skutečné výdaje"))
+        self.assertIn("+54 196 Kč", page)
+        self.assertIn("390 056 Kč", page)
+        self.assertNotIn("Výdajový paušál", page)
+        parsed = Page()
+        parsed.feed(page)
+        self.assertEqual(parsed.links, [])
+        self.assertTrue(set(parsed.tags).isdisjoint({"script", "details", "input", "img", "iframe"}))
+        self.assertIn("−54 196 Kč", self.cli(*args[:3], *args[5:], *args[3:5]))
+        for options in [(), ("--varianta", "A", "--varianta", "A"), ("--varianta", "A", "--vyklady"),
+                        ("--varianta", "A", "--varianta", "B", "--varianta", "C")]:
+            error, _ = self.tty("zprava", OSVC, "--ke-sdileni", *options, stderr=True, status=2)
+            self.assertIn("--ke-sdileni", error)
+        output = self.cli(*args, "--ucel", "doplatek")
+        self.assertIn("Neúplné", output)
+        self.assertIn("nelze pro zvolený účel porovnat", output)
+        self.assertNotIn("Změna salda", output)
+        self.cli(*args, "--ucel", "doplatek", "--striktni", error=True)
+
+    def test_consultation_subject(self):
+        plan = OSVC.with_name("spolecnik.md")
+        args = ("zprava", plan, "--ke-sdileni", "--varianta", "Současný stav", "--html")
+        self.assertIn("--subjekt", self.cli(*args, error=True))
+        self.assertIn("--subjekt", self.cli(*args, "--subjekt", "jan", "--subjekt", "atelier", error=True))
+        page = spaced(self.cli(*args, "--subjekt", "jan"))
+        self.assertIn("823 560 Kč", page)
+        for secret in ("Ateliér", "Dílna", "Jan", "atelier", "Modelový stát", "2 400 000"):
+            self.assertNotIn(secret, page)
+        page = self.cli("zprava", OSVC.with_name("vyklady.md"), "--ke-sdileni", "--varianta", "Stejné obchody",
+                        "--ucel", "dan", "--html")
+        self.assertIn("derivatives.grouping.joint", page)
+        self.assertNotIn("Pro porovnání", page)
+        self.assertNotIn("Obchody s podkladem", page)
+        path = self.write('rok 2026\nvarianta "<img src=x>"\n    zamestnani = 600000')
+        for flags in ([], ["--html"]):
+            output = self.cli("zprava", path, "--ke-sdileni", "--varianta", "<img src=x>", "--ucel", "dan", *flags)
+            self.assertNotIn("<img", output)
+
     def test_errors_leave_origins_in_private_files(self):
         marker = "POZNÁMKA-K-DARU"
         path = self.write(f'rok 2026\nvarianta Práce\n    zamestnani = 600000\nvarianta Dar z Práce\n'

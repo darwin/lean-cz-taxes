@@ -502,6 +502,35 @@ varianta Změna z Dnes
         page.evaluate("window.dispatchEvent(new Event('afterprint'))")
         expect(page.locator("#brief")).to_be_hidden()
 
+    def test_consultation_privacy(self):
+        plan = self.write("""rok 2026
+varianta Ukázka
+    zamestnani = 600000 zdroj "ZDROJ-NEPOSILAT"
+varianta VYNECHANO z Ukázka
+    odpocty.dary = ?""")
+        page = self.visit("soukroma", plan, "--pripravene", "--ucel", "dan")
+        expect(page.locator("main")).to_contain_text("VYNECHANO")
+        page.evaluate("window.print = () => {}")
+        page.get_by_role("button", name="Tisk pro konzultaci").click()
+        shared = self.visit("vyber", plan, "--varianta", "Ukázka", "--ke-sdileni", "--ucel", "dan", script=False)
+        self.assertNotIn("VYNECHANO", shared.content())
+        self.assertNotIn("ZDROJ-NEPOSILAT", shared.content())
+        for report in (page, shared):
+            pdf = PdfReader(BytesIO(report.pdf(prefer_css_page_size=True, print_background=True)))
+            self.assertEqual(len(pdf.pages), 1)
+            text = " ".join(pdf.pages[0].extract_text().split())
+            self.assertIn("Ukázka", text)
+            self.assertNotIn("VYNECHANO", text)
+            self.assertNotIn("ZDROJ-NEPOSILAT", text)
+        pair = self.visit("dvojice", OSVC, "--varianta", "První pásmo", "--varianta", "Skutečné výdaje", "--ke-sdileni")
+        for size in (DESKTOP, MOBILE, {"width": 320, "height": 640}):
+            pair.set_viewport_size(size)
+            self.assertEqual(pair.evaluate(LAYOUT), [])
+        pdf = PdfReader(BytesIO(pair.pdf(prefer_css_page_size=True, print_background=True)))
+        self.assertEqual(len(pdf.pages), 1)
+        self.assertIn("+54196", "".join(pdf.pages[0].extract_text().split()))
+        self.assertNotIn("Výdajový paušál", pdf.pages[0].extract_text())
+
     def test_incomplete_pair(self):
         page = self.visit("nezname", ROOT / "doc/vystup.md", "--ucel", "doplatek")
         expect(page.locator("#reference")).to_be_hidden()
