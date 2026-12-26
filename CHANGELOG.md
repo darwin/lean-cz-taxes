@@ -12,6 +12,14 @@
 
 - Průzkum už mezi předpoklady neuvádí odhad mzdy po měsících, kterou nahradila pevná částka z jeho voleb.
 
+### Nezaplacené nákupy kolem novely DPH z roku 2021
+
+- Při zrušení registrace evidence `dph` vrací odpočet z nezaplacených nákupů až od 1. října 2021, kdy začal platit
+  zákon. Dřív ho podle `splatnost` vrátila i u dřívějšího zrušení. Pole `dluhKeZruseni` jde nově zadat i pro rok 2021.
+  [Oba výklady](doc/otazky.md#46-novela-dph-z-roku-2021-a-starší-nákupy-čl-ii-bod-1-zákona-č-3552021-sb)
+- Po opravě dodavatele jde odpočet zase zvýšit do tří let. U nákupů do konce června 2021 lhůta nově běží ode dne opravy,
+  dřív ji evidence počítala až od konce období.
+
 ## 25. prosince 2026
 
 ### Opravy výpočtu za rok 2020
