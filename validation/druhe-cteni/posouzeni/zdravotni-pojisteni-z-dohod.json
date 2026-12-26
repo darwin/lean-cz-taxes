@@ -16,7 +16,8 @@
       "posouzeni": "Takový poměr uživatel do `prace` nezadá (doc/hranice-modelu.md, oddíl Zdravotní pojistné OBZP).",
       "cteni": [
         "67cb2493",
-        "a49f3d7e"
+        "a49f3d7e",
+        "05906eaf"
       ]
     },
     {
@@ -38,7 +39,8 @@
       "posouzeni": "Model to počítá. Do základu vstupují stejně jako ostatní příjmy (component).",
       "cteni": [
         "86a61d9e",
-        "a07cf50a"
+        "a07cf50a",
+        "b0c0d8c0"
       ]
     },
     {
@@ -53,14 +55,23 @@
       "vec": "Odměna po skončení dohody",
       "posouzeni": "Pro test hranice ji model přiřadí měsíci, ve kterém dohoda skončila (health).",
       "cteni": [
-        "fb6369bd"
+        "fb6369bd",
+        "9088ab52"
       ]
     },
     {
       "vec": "Nepeněžní plnění a osvobozené příjmy v základu",
       "posouzeni": "Do základu vstupuje jen neosvobozená část složky (component). Náhrady výdajů představitelů státní moci mezi složkami mzdy v návodu nejsou (doc/vstup/prijmy.md).",
       "cteni": [
-        "0b82c19e"
+        "0b82c19e",
+        "e907368e"
+      ]
+    },
+    {
+      "vec": "Člen družstva nebo společenství vlastníků",
+      "posouzeni": "Rozpis zná jen pracovní poměr a dohody. Odměnu člena družstva, společenství vlastníků ani jednatele nepočítáme (doc/hranice-modelu.md, oddíl Pojistné zaměstnance).",
+      "cteni": [
+        "796c3dcc"
       ]
     }
   ]

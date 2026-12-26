@@ -37,7 +37,8 @@
       "cteni": [
         "d51e6644",
         "66d98a97",
-        "1373b71e"
+        "1373b71e",
+        "631aa33a"
       ]
     },
     {
@@ -46,7 +47,8 @@
       "cteni": [
         "0cd4bf2b",
         "07bd63d6",
-        "590e63cd"
+        "590e63cd",
+        "555f3e05"
       ]
     },
     {
@@ -56,7 +58,8 @@
         "d9149ffd",
         "8b02e0f4",
         "f8def926",
-        "270e33f6"
+        "270e33f6",
+        "64a4f91e"
       ]
     },
     {
@@ -73,7 +76,15 @@
       "cteni": [
         "db06106d",
         "aeb3e074",
-        "06d1a84e"
+        "06d1a84e",
+        "c16da521"
+      ]
+    },
+    {
+      "vec": "Věc v obchodním majetku ke dni registrace",
+      "posouzeni": "Přebíráme ji ze vstupu (doc/hranice-modelu.md, oddíl Nákupy před registrací).",
+      "cteni": [
+        "4e0aacba"
       ]
     }
   ]

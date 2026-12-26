@@ -16,7 +16,8 @@
       "posouzeni": "Model ji počítá jako použití bez nároku ke dni, kdy se o ní plátce dozvěděl (doc/dph.md).",
       "cteni": [
         "7b73f53d",
-        "28db549a"
+        "28db549a",
+        "1add35b4"
       ]
     },
     {
@@ -24,7 +25,8 @@
       "posouzeni": "Návod ukládá zapsat zhodnocení jako samostatný nákup s vlastní lhůtou (doc/dph.md).",
       "cteni": [
         "80552a49",
-        "6d8d27d9"
+        "6d8d27d9",
+        "b7fa1748"
       ]
     },
     {
@@ -39,7 +41,8 @@
       "posouzeni": "Úprava vychází z odpočtu uplatněného při registraci. Majetek, ze kterého při registraci odpočet nebyl, model neupravuje (doc/hranice-modelu.md).",
       "cteni": [
         "82db5d9e",
-        "80a29037"
+        "80a29037",
+        "4f7337f6"
       ]
     },
     {
@@ -61,6 +64,20 @@
       "posouzeni": "Rozdíl proti původnímu odpočtu počítá pravidlo levelling, které písmeno b) cituje. Zápis popisuje doc/dph.md, oddíl Zboží použité jinak.",
       "cteni": [
         "4b0cde7d"
+      ]
+    },
+    {
+      "vec": "Pět a deset let",
+      "posouzeni": "Lhůtu počítá pravidlo remaining podle pole nemovitost, rok pořízení do ní patří (doc/dph.md).",
+      "cteni": [
+        "059bf851"
+      ]
+    },
+    {
+      "vec": "Odpočet uplatněný až v dalším roce",
+      "posouzeni": "Úprava pak začíná až rokem po něm, hlídá to pravidlo adjustable.",
+      "cteni": [
+        "f8c84829"
       ]
     }
   ]

@@ -12,7 +12,8 @@
       "posouzeni": "Model ji počítá (AgreementMonth.finalWithholding).",
       "cteni": [
         "48ad19c0",
-        "99fcbe0a"
+        "99fcbe0a",
+        "9c60fe39"
       ]
     },
     {
@@ -20,7 +21,8 @@
       "posouzeni": "Mzdy mimo DPP model u plátce za měsíc sčítá (groups). DPP posuzuje odděleně (doc/vstup/prijmy.md).",
       "cteni": [
         "4d27cdea",
-        "ecfa2fb7"
+        "ecfa2fb7",
+        "96979e65"
       ]
     },
     {
@@ -30,14 +32,17 @@
         "054086cf",
         "7c9dd98e",
         "80971b2f",
-        "b4c6fc07"
+        "b4c6fc07",
+        "162edf1e",
+        "953af459"
       ]
     },
     {
       "vec": "Osvobozené příjmy a zaokrouhlení základu",
       "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Zaokrouhlení do 100 Kč i nad 100 Kč počítá grossAdvance.",
       "cteni": [
-        "a8964bac"
+        "a8964bac",
+        "6aa55fa5"
       ]
     },
     {

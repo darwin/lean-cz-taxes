@@ -3,7 +3,7 @@
     {
       "pripad": 6,
       "odpoved": "2026-09-15",
-      "posouzeni": "Sporný výklad. Pokyny Evropské komise uvádějí poslední den lhůty i v neděli, Gemini lhůtu posunul podle § 33 odst. 4 daňového řádu. Model ponechává dřívější den (doc/otazky.md, otázka 33)."
+      "posouzeni": "Sporný výklad. Pokyny Evropské komise uvádějí poslední den lhůty i v neděli, všichni čtenáři ho posunuli podle § 33 odst. 4 daňového řádu. Model ponechává dřívější den (doc/otazky.md, otázka 33)."
     }
   ],
   "ustanoveni": [
@@ -19,7 +19,8 @@
       "cteni": [
         "c143843b",
         "93af79ca",
-        "e546acd9"
+        "e546acd9",
+        "15407c4d"
       ]
     },
     {
@@ -27,7 +28,8 @@
       "posouzeni": "Prodávající má v modelu sídlo i sklad jen v Česku (doc/hranice-modelu.md).",
       "cteni": [
         "981c3e23",
-        "dadddeed"
+        "dadddeed",
+        "af6d4132"
       ]
     },
     {
@@ -35,7 +37,8 @@
       "posouzeni": "Určuje je pravidlo correctedIn. Tříletou lhůtu kontroluje model zvlášť.",
       "cteni": [
         "ded83246",
-        "f3906370"
+        "f3906370",
+        "1e470842"
       ]
     },
     {
@@ -50,7 +53,15 @@
       "vec": "Přiznání za čtvrtletí bez prodeje",
       "posouzeni": "Podává se také, uvádí to návod (doc/dph.md, Přiznání OSS). Povinnost cituje pravidlo returnDeadline.",
       "cteni": [
-        "db4e2cc3"
+        "db4e2cc3",
+        "fb4b9591"
+      ]
+    },
+    {
+      "vec": "První prodej až po přihlášce",
+      "posouzeni": "Registrace pak začíná dnem prodeje, počítá to pravidlo registeredFrom. Včasné oznámení dne předpokládá (doc/hranice-modelu.md, oddíl Prodej spotřebitelům do EU).",
+      "cteni": [
+        "f6f2fbd4"
       ]
     }
   ]

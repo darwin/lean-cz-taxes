@@ -15,7 +15,9 @@
         "cb70bc7a",
         "a58d5fd7",
         "b270e142",
-        "bd7f7efd"
+        "bd7f7efd",
+        "c3a68844",
+        "4c78b34c"
       ]
     },
     {
@@ -23,14 +25,16 @@
       "posouzeni": "Je to samostatný druh příjmu podle § 10 odst. 1 písm. m). Osvobození podle původu majetku počítá evidence svěřenského fondu, pravidlo trustFree (doc/fond-a-holding.md).",
       "cteni": [
         "44bc9936",
-        "b45c1b87"
+        "b45c1b87",
+        "6b465b82"
       ]
     },
     {
       "vec": "Dary osvobozené podle § 4",
       "posouzeni": "Do `ostatni.prijateDary` nepatří (doc/vstup/ostatni.md, Přijaté dary).",
       "cteni": [
-        "1ed98a81"
+        "1ed98a81",
+        "a633e089"
       ]
     },
     {
@@ -39,6 +43,13 @@
       "cteni": [
         "790b73c0",
         "9bae7b22"
+      ]
+    },
+    {
+      "vec": "Dary rozdělené do dvou let",
+      "posouzeni": "Dary se zadávají u jednotlivých let a limit se počítá za každý rok zvlášť.",
+      "cteni": [
+        "c537fc1f"
       ]
     }
   ]

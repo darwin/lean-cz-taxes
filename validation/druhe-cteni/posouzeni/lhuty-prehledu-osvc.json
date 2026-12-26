@@ -8,21 +8,24 @@
       "cteni": [
         "ee268ead",
         "6d9663cf",
-        "0549a0fa"
+        "0549a0fa",
+        "6cb27405"
       ]
     },
     {
       "vec": "Změna zdravotní pojišťovny",
       "posouzeni": "Lhůta je u všech pojišťoven stejná. Změnu pojišťovny během roku model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "409b498c"
+        "409b498c",
+        "939fa92a"
       ]
     },
     {
       "vec": "Doložení vedlejší činnosti a daňový poradce",
       "posouzeni": "Druh činnosti přebírá model ze vstupu a neposuzuje ho (doc/hranice-modelu.md). Údaj o poradci v přehledu lhůtu nemění, rozhoduje zadaná lhůta přiznání.",
       "cteni": [
-        "defc65bf"
+        "defc65bf",
+        "c8c2634a"
       ]
     },
     {
@@ -31,7 +34,8 @@
       "cteni": [
         "3dd64170",
         "10da558a",
-        "54666e0a"
+        "54666e0a",
+        "961462e3"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "posouzeni": "Kalendář uvádí jen poslední den lhůty (doc/hranice-modelu.md, oddíl Lhůty a splatnost).",
       "cteni": [
         "4df09e95",
-        "b3910b0c"
+        "b3910b0c",
+        "63b1ad81"
       ]
     }
   ]

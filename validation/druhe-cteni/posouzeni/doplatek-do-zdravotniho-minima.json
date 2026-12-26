@@ -15,7 +15,9 @@
       "posouzeni": "Dny s výjimkou podle § 3 odst. 8 zadává uživatel důvodem vyjimka (doc/vstup/prijmy.md) a model je od minima odečte (minimum).",
       "cteni": [
         "15853f0a",
-        "8aed8255"
+        "8aed8255",
+        "30360257",
+        "a354693b"
       ]
     },
     {
@@ -31,7 +33,8 @@
       "posouzeni": "Model to počítá. Dny s důvodem stat od minima odečte, za celý měsíc tedy vyjde nula (minimum).",
       "cteni": [
         "44963a3a",
-        "c1ca0498"
+        "c1ca0498",
+        "73081024"
       ]
     },
     {
@@ -39,7 +42,15 @@
       "posouzeni": "Do základu vstupuje jen neosvobozená část složky (component). Náhrady výdajů představitelů státní moci mezi složkami mzdy v návodu nejsou (doc/vstup/prijmy.md).",
       "cteni": [
         "f0efa1da",
-        "45f5fb95"
+        "45f5fb95",
+        "0267fe28"
+      ]
+    },
+    {
+      "vec": "Souběh s OSVČ bez minimálních záloh",
+      "posouzeni": "Výjimku zapne jen pole osvcMinimum pro celý měsíc s minimálními zálohami OSVČ (doc/vstup/prijmy.md). Bez něj model doplatek počítá.",
+      "cteni": [
+        "90f6913c"
       ]
     }
   ]

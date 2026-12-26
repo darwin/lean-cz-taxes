@@ -7,7 +7,8 @@
       "posouzeni": "Model sazbu zvyšuje podle pole dalsiPodlazi (doc/nemovitosti.md).",
       "cteni": [
         "898f0fae",
-        "3b8156f1"
+        "3b8156f1",
+        "dd975772"
       ]
     },
     {
@@ -23,14 +24,16 @@
       "posouzeni": "Prvních 16 m² každé budovy model odečte (doc/nemovitosti.md).",
       "cteni": [
         "7b888f6a",
-        "1ee08533"
+        "1ee08533",
+        "aaa8e965"
       ]
     },
     {
       "vec": "Způsob využití z katastru",
       "posouzeni": "Druh stavby a jednotky zadává uživatel, návod ho odkazuje na list vlastnictví (doc/nemovitosti.md).",
       "cteni": [
-        "ce8a7cb4"
+        "ce8a7cb4",
+        "2249f6dc"
       ]
     },
     {
@@ -38,7 +41,8 @@
       "posouzeni": "Uživatel ji zadá jako `podnikani` (doc/nemovitosti.md, Co zadat).",
       "cteni": [
         "0f2eb918",
-        "d85defc3"
+        "d85defc3",
+        "8fe10d65"
       ]
     },
     {
@@ -46,6 +50,13 @@
       "posouzeni": "Výsledný koeficient zadává uživatel v poli koeficientObce podle vyhledávače Finanční správy (doc/nemovitosti.md). Model kontroluje jen, zda ho zákon připouští.",
       "cteni": [
         "ce7834bd"
+      ]
+    },
+    {
+      "vec": "Rodinný dům k rekreaci",
+      "posouzeni": "Uživatel ho zadá jako `rekreace` (doc/nemovitosti.md, Co zadat).",
+      "cteni": [
+        "1970032f"
       ]
     }
   ]

@@ -16,7 +16,8 @@
       "posouzeni": "Počítá ji pravidlo priceLimit a zkouší ji otázka dph-oprava-lhuta. Leasing neřešíme (doc/hranice-modelu.md).",
       "cteni": [
         "d137c226",
-        "e77f5498"
+        "e77f5498",
+        "292d94fb"
       ]
     },
     {
@@ -29,10 +30,12 @@
     },
     {
       "vec": "Odpočet daně, kterou uplatnil jiný plátce",
-      "posouzeni": "Doklad vyžaduje pravidlo permitted v otázce dph-odpocet-lhuta.",
+      "posouzeni": "Doklad i lhůtu hlídá pravidlo permitted v otázce dph-odpocet-lhuta.",
       "cteni": [
         "1c7f5547",
-        "9d69692c"
+        "9d69692c",
+        "b84fc2ed",
+        "5237bb20"
       ]
     },
     {
@@ -40,7 +43,8 @@
       "posouzeni": "Model ji nekontroluje (doc/hranice-modelu.md).",
       "cteni": [
         "1054d894",
-        "f5c70249"
+        "f5c70249",
+        "84da4238"
       ]
     },
     {
@@ -48,7 +52,8 @@
       "posouzeni": "Zálohu na neuskutečněný nákup lze opravit jako storno, poukazy jsou mimo model (doc/hranice-modelu.md). Den, kdy se plátce o změně měl dozvědět, zadává pole zjisteno (doc/dph.md).",
       "cteni": [
         "ff52edc9",
-        "4995a02c"
+        "4995a02c",
+        "d58f6b3a"
       ]
     }
   ]

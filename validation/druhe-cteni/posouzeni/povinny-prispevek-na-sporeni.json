@@ -18,7 +18,8 @@
       "posouzeni": "Vstup produkt přijme jen penzijní připojištění a doplňkové penzijní spoření (doc/vstup/prijmy.md).",
       "cteni": [
         "d3911f9b",
-        "a54ae264"
+        "a54ae264",
+        "35b65edf"
       ]
     },
     {
@@ -26,7 +27,8 @@
       "posouzeni": "Zařazení práce dokládá uživatel, jiné faktory příspěvek nezakládají (savings.category v doc/hranice-modelu.md).",
       "cteni": [
         "dd3a7f47",
-        "91274063"
+        "91274063",
+        "6608f571"
       ]
     },
     {
@@ -35,7 +37,9 @@
       "cteni": [
         "0a431fe8",
         "9f7ef11f",
-        "35b84673"
+        "35b84673",
+        "05d27818",
+        "86d08300"
       ]
     },
     {
@@ -43,7 +47,8 @@
       "posouzeni": "Model to počítá. Základ tvoří neosvobozené příjmy (component) ze vztahů s účastí na nemocenském pojištění (groups).",
       "cteni": [
         "fa4f8446",
-        "5074142c"
+        "5074142c",
+        "75feac02"
       ]
     },
     {

@@ -12,7 +12,9 @@
         "24073c59",
         "0a539a20",
         "c2a8df0c",
-        "950a62e7"
+        "950a62e7",
+        "e1054e78",
+        "e68978ff"
       ]
     },
     {
@@ -29,7 +31,8 @@
       "cteni": [
         "6a4ce2c9",
         "be7489ed",
-        "447c8ab0"
+        "447c8ab0",
+        "9d32e9bd"
       ]
     },
     {
@@ -43,7 +46,15 @@
       "vec": "Pásmo pro zdravotní pojistné",
       "posouzeni": "Pojistné vychází z pásma, podle kterého je stanovená paušální daň (flatTaxBand, flatBase). Zálohy zůstávají podle zvoleného pásma.",
       "cteni": [
-        "3cefbe9d"
+        "3cefbe9d",
+        "3b3cc119"
+      ]
+    },
+    {
+      "vec": "Zdravotní minimum po nesplnění paušální daně",
+      "posouzeni": "Zůstává celoroční i za jediný měsíc v režimu (doc/hranice-modelu.md, oddíl Paušální režim).",
+      "cteni": [
+        "a748fe6f"
       ]
     }
   ]

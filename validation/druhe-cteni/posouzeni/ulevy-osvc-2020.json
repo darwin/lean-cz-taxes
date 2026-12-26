@@ -16,7 +16,8 @@
       "posouzeni": "Přesun plateb na dluhy a další zálohy model nepočítá. Do pole zaplaceno patří jen zálohy započtené na tento rok (doc/vstup/pojistne.md).",
       "cteni": [
         "ea492279",
-        "7e6f724a"
+        "7e6f724a",
+        "09cfa2fe"
       ]
     },
     {
@@ -24,7 +25,8 @@
       "posouzeni": "Přesun na září popisuje doc/hranice-modelu.md. Roční úhrn zaplacených záloh se jím nemění.",
       "cteni": [
         "e7288149",
-        "58d7cab5"
+        "58d7cab5",
+        "55344c51"
       ]
     },
     {
@@ -33,7 +35,9 @@
       "cteni": [
         "e146c1ff",
         "6fba52cf",
-        "78f7cc4f"
+        "78f7cc4f",
+        "e6a8dd4a",
+        "1e309ede"
       ]
     },
     {
@@ -42,7 +46,8 @@
       "cteni": [
         "aef6a25c",
         "763e2bc7",
-        "d58d37c9"
+        "d58d37c9",
+        "4f352896"
       ]
     }
   ]

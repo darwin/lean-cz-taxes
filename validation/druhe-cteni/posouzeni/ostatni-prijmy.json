@@ -14,7 +14,8 @@
       "cteni": [
         "e5aa337d",
         "db37f5be",
-        "4aa3a44c"
+        "4aa3a44c",
+        "63723eda"
       ]
     },
     {
@@ -23,7 +24,9 @@
       "cteni": [
         "bbd49a31",
         "2d00bb19",
-        "b2f63d57"
+        "b2f63d57",
+        "f3eb69ac",
+        "b5022038"
       ]
     },
     {
@@ -45,7 +48,15 @@
       "vec": "Příjmy se samostatným základem daně",
       "posouzeni": "Takové příjmy ani limit pro jednotlivý příjem model nepočítá (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
       "cteni": [
-        "c9b88e61"
+        "c9b88e61",
+        "d9242513"
+      ]
+    },
+    {
+      "vec": "Převody podle písmen b) a c)",
+      "posouzeni": "Limit příležitostných příjmů se na ně nepoužije (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
+      "cteni": [
+        "29e4dbdd"
       ]
     }
   ]

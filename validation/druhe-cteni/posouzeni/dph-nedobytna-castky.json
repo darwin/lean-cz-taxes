@@ -28,7 +28,8 @@
       "posouzeni": "Počítají ji pravidla limit a additionalYears, výpočet podle nich končí další změny (doc/dph.md).",
       "cteni": [
         "5e82e44e",
-        "87e8c8c5"
+        "87e8c8c5",
+        "ec2c7b2c"
       ]
     },
     {
@@ -36,7 +37,9 @@
       "posouzeni": "Zadává se v poli `nahrady` se dnem přijetí. Neobdrženou úplatu snižuje, ať přišlo před opravou, nebo po ní.",
       "cteni": [
         "f8a29ae0",
-        "f97e2c28"
+        "f97e2c28",
+        "73343742",
+        "b7fbefc6"
       ]
     },
     {
@@ -60,7 +63,15 @@
       "posouzeni": "Výpočet ho provede, jen když uživatel přidá opravu s důvodem `dodatecna` (doc/dph.md).",
       "cteni": [
         "dd563c66",
-        "bd8ba80d"
+        "bd8ba80d",
+        "2845a787"
+      ]
+    },
+    {
+      "vec": "Zrušení konkursu z jiného důvodu",
+      "posouzeni": "Opravu vrací jen zrušení podle § 46d odst. 1, uvádí to návod k důvodu zruseniKonkursu (doc/dph.md). Průběh insolvence přebíráme ze vstupu.",
+      "cteni": [
+        "bd5e9cae"
       ]
     }
   ]

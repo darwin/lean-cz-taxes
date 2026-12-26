@@ -7,14 +7,16 @@
       "posouzeni": "Výjimky M1 model neřeší (doc/hranice-modelu.md).",
       "cteni": [
         "c29b5f47",
-        "f6d85e85"
+        "f6d85e85",
+        "b187c7c6"
       ]
     },
     {
       "vec": "Podmínky mimořádných odpisů",
       "posouzeni": "Prvního odpisovatele a bezemisní vozidlo potvrzuje uživatel v polích prvniOdpisovatel a bezemisni (doc/dppo.md). Přerušení u mimořádných odpisů vstup odmítne. Výpočet končí rokem 2027, tedy před koncem roku 2028.",
       "cteni": [
-        "b707c146"
+        "b707c146",
+        "3cb448ec"
       ]
     },
     {
@@ -51,7 +53,22 @@
       "vec": "Období začaté před rokem 2024",
       "posouzeni": "Limit pro vozidla M1 použije model až u pořízení od začátku prvního období započatého v roce 2024 (doc/dppo.md, Majetek).",
       "cteni": [
-        "9c7937db"
+        "9c7937db",
+        "7b59b690"
+      ]
+    },
+    {
+      "vec": "První zhodnocení levnějšího vozidla",
+      "posouzeni": "Poměr ze zvýšené ceny počítá pravidlo allowedRatio.",
+      "cteni": [
+        "98775cdc"
+      ]
+    },
+    {
+      "vec": "Prodej během mimořádných odpisů",
+      "posouzeni": "Model započte jen celé měsíce do dne vyřazení (annual, model/CzTax/Company.lean).",
+      "cteni": [
+        "62ae54a9"
       ]
     }
   ]

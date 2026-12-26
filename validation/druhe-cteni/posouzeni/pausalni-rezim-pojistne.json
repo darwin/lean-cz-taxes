@@ -8,7 +8,8 @@
       "cteni": [
         "bae3eaa1",
         "7436c3f7",
-        "1d28b82c"
+        "1d28b82c",
+        "b151f094"
       ]
     },
     {
@@ -16,7 +17,8 @@
       "posouzeni": "Snížené minimum při zahájení a minimum při vedlejší činnosti počítá pravidlo monthlyMinimumBase. První pásmo vychází vždy z minima pro hlavní činnost (pravidlo flatMonthlyBase).",
       "cteni": [
         "38f94198",
-        "f53b051b"
+        "f53b051b",
+        "b161f01e"
       ]
     },
     {
@@ -24,7 +26,8 @@
       "posouzeni": "Mimo paušální režim počítá zálohy podle dřívějšího znění pravidlo advanceMinimumBase (doc/hranice-modelu.md).",
       "cteni": [
         "8369d727",
-        "51398b1d"
+        "51398b1d",
+        "66c227ab"
       ]
     },
     {
@@ -39,7 +42,15 @@
       "vec": "Vrácená část záloh za rok 2026",
       "posouzeni": "Do zaplacených záloh se vrácená částka nezahrnuje (doc/hranice-modelu.md, oddíl Důchodové pojistné OSVČ).",
       "cteni": [
-        "029f30f2"
+        "029f30f2",
+        "f623ff32"
+      ]
+    },
+    {
+      "vec": "Režim jen po část měsíce",
+      "posouzeni": "Počet měsíců zadává uživatel v poli mesicu, začátek ani konec režimu během měsíce model neposuzuje (doc/hranice-modelu.md, oddíl Paušální režim).",
+      "cteni": [
+        "5ddcc8a5"
       ]
     }
   ]

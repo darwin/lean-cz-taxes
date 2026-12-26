@@ -23,21 +23,24 @@
       "posouzeni": "Příjem po skončení přiřadí model podle poSkonceni měsíci, ve kterém vztah skončil (doc/vstup/prijmy.md, doc/hranice-modelu.md).",
       "cteni": [
         "f704e334",
-        "aaa7dd3a"
+        "aaa7dd3a",
+        "aa093871"
       ]
     },
     {
       "vec": "Dodatečné prohlášení a zahrnutí do přiznání",
       "posouzeni": "Dodatečné prohlášení určuje vstup dodatecneProhlaseni (doc/vstup/platby.md), zahrnutí do přiznání volba zahrnoutSrazkuDpp (doc/vstup/prijmy.md).",
       "cteni": [
-        "e760626d"
+        "e760626d",
+        "9799c247"
       ]
     },
     {
       "vec": "Nízká mzda mimo DPP",
       "posouzeni": "Model ji počítá zvlášť včetně změny hranice od roku 2025 (separateWage).",
       "cteni": [
-        "406a1d15"
+        "406a1d15",
+        "85feb674"
       ]
     },
     {
@@ -46,14 +49,16 @@
       "cteni": [
         "f5649398",
         "f719f087",
-        "622273d7"
+        "622273d7",
+        "39d889e3"
       ]
     },
     {
       "vec": "Dohody u různých plátců",
       "posouzeni": "Každého plátce a měsíc posuzuje model zvlášť (AgreementMonth, doc/vstup/prijmy.md).",
       "cteni": [
-        "84d8fd6f"
+        "84d8fd6f",
+        "ffd5082d"
       ]
     },
     {

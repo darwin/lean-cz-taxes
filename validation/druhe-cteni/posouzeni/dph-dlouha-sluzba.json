@@ -25,7 +25,8 @@
       "cteni": [
         "93caefd6",
         "4fd1a8e7",
-        "378623d1"
+        "378623d1",
+        "965f7df1"
       ]
     },
     {
@@ -34,7 +35,8 @@
       "cteni": [
         "f7756098",
         "641837c9",
-        "c0834c34"
+        "c0834c34",
+        "ebd82646"
       ]
     },
     {
@@ -49,7 +51,8 @@
       "posouzeni": "Model je nezkoumá a přiznává všechny ostatní služby plátce (doc/hranice-modelu.md).",
       "cteni": [
         "3a603b39",
-        "325ac597"
+        "325ac597",
+        "f71a68f5"
       ]
     },
     {
@@ -57,6 +60,20 @@
       "posouzeni": "Konce roku u ní model počítá. Vazbu na související nákupy nepočítá, omezení jsme doplnili do doc/hranice-modelu.md.",
       "cteni": [
         "536eea56"
+      ]
+    },
+    {
+      "vec": "Záloha u poskytované služby",
+      "posouzeni": "Rok se zdaněnou úplatou vynechává model i u vlastních služeb (pravidlo ownYearEnds).",
+      "cteni": [
+        "79927243"
+      ]
+    },
+    {
+      "vec": "Služba s místem plnění podle § 10",
+      "posouzeni": "Pole zahajeni a rocniCasti přijme výpočet u přijaté služby jen při místě plnění podle § 9 odst. 1, jinak žádá samostatné doklady (model/CzTax/Vat/Purchases.lean).",
+      "cteni": [
+        "4796ada0"
       ]
     }
   ]

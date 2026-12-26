@@ -17,10 +17,11 @@
   "podminky": [
     {
       "vec": "Roční maximum u více zaměstnavatelů",
-      "posouzeni": "Model maximum sleduje u každého plátce zvlášť a základ zaměstnavatele kvůli jinému plátci nesnižuje (contributions). Přesah z úhrnu řeší jen přeplatek zaměstnance (overpayment).",
+      "posouzeni": "Model maximum sleduje u každého plátce zvlášť a základ zaměstnavatele kvůli jinému plátci nesnižuje (contributions). Přesah z úhrnu řeší jen přeplatek zaměstnance (overpayment). Čtení, podle kterého při více plátcích platí každý ze všech příjmů, rozebírá otázka 42 (doc/otazky.md).",
       "cteni": [
         "26ea0c14",
-        "d189ee04"
+        "d189ee04",
+        "800d7407"
       ]
     },
     {
@@ -28,7 +29,9 @@
       "posouzeni": "Model to počítá. Každý vztah dělí podle jeho vlastních hodin (specialWork, splitBase). Měsíc bez odpracované hodiny v roce 2024 řeší předpoklad activity.previous v doc/hranice-modelu.md.",
       "cteni": [
         "221b731a",
-        "ec3c27c0"
+        "ec3c27c0",
+        "c37c4f73",
+        "ea4de158"
       ]
     },
     {
@@ -37,14 +40,16 @@
       "cteni": [
         "dd6fa1b5",
         "a7bb4388",
-        "e76f20db"
+        "e76f20db",
+        "58894438"
       ]
     },
     {
       "vec": "Příspěvek na spoření a vyšší sazba",
       "posouzeni": "Model to počítá. Při povinném příspěvku použije běžnou sazbu u všech náročných činností (bases).",
       "cteni": [
-        "e2965542"
+        "e2965542",
+        "ee075a26"
       ]
     },
     {

@@ -7,7 +7,8 @@
       "posouzeni": "Počítá pravidlo StartHistory.reducedMinimum podle pole pojistne.zahajeniOsvc (doc/hranice-modelu.md).",
       "cteni": [
         "530e2822",
-        "cd44cebf"
+        "cd44cebf",
+        "844e4bb4"
       ]
     },
     {
@@ -15,7 +16,8 @@
       "posouzeni": "Určený základ přebírá model ze vstupu jen v roce s jediným druhem činnosti. Počítá jen tuzemské příjmy (doc/hranice-modelu.md). Zda se měsíc s dávkou po celou dobu výkonu započte, určuje zadaný počet měsíců (doc/vstup/pojistne.md).",
       "cteni": [
         "e3bbf934",
-        "d8a0b683"
+        "d8a0b683",
+        "ff8a9f87"
       ]
     },
     {
@@ -26,7 +28,9 @@
         "fcba73be",
         "3ee54303",
         "3bb8a28f",
-        "2d4738cc"
+        "2d4738cc",
+        "b2eea405",
+        "0847b987"
       ]
     },
     {
@@ -34,6 +38,13 @@
       "posouzeni": "Počítá pravidlo computeMixed, každý podíl zaokrouhlí zvlášť nahoru podle pokynů ČSSZ (doc/hranice-modelu.md).",
       "cteni": [
         "e78a600d"
+      ]
+    },
+    {
+      "vec": "Vrácená část záloh za rok 2026",
+      "posouzeni": "Do zaplacených záloh se vrácená částka nezahrnuje (doc/hranice-modelu.md, oddíl Důchodové pojistné OSVČ).",
+      "cteni": [
+        "aa149dbb"
       ]
     }
   ]

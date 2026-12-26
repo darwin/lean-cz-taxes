@@ -46,7 +46,8 @@
       "vec": "Osvobození a souhrnné hlášení",
       "posouzeni": "Osvobozené dodání zařadí model do souhrnného hlášení sám (doc/dph.md).",
       "cteni": [
-        "8906c203"
+        "8906c203",
+        "c5f6ed20"
       ]
     },
     {
@@ -62,7 +63,8 @@
       "posouzeni": "Podmínky vývozu kupujícím přebíráme ze vstupu (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
         "290cac01",
-        "f42b20f0"
+        "f42b20f0",
+        "778e25d8"
       ]
     },
     {
@@ -70,14 +72,16 @@
       "posouzeni": "Montáž, sítě ani vratné obaly evidence nezná (doc/hranice-modelu.md, oddíl Zboží přes hranice). Prodej na dálku má vlastní pravidlo.",
       "cteni": [
         "86205613",
-        "45922a16"
+        "45922a16",
+        "e28fe0cb"
       ]
     },
     {
       "vec": "Dodavatel, který se registrovat teprve má",
       "posouzeni": "Postavení dodavatele zadává pole `dodavatel`. Dodavatele s povinností registrovat se zadá uživatel jako registrovaného (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
-        "79ea5044"
+        "79ea5044",
+        "8953dc4f"
       ]
     },
     {
@@ -85,6 +89,13 @@
       "posouzeni": "Den výstupu zadává pole vyvezeno. Bez něj zůstává česká daň (doc/dph.md).",
       "cteni": [
         "27086ffe"
+      ]
+    },
+    {
+      "vec": "Dovoz na účet prodávajícího",
+      "posouzeni": "Kupující pak nakupuje zboží, které už v Česku bylo, a zadá odkud = tuzemsko (doc/dph.md, Nákup zboží ze zahraničí).",
+      "cteni": [
+        "1b3f35ba"
       ]
     }
   ]

@@ -12,7 +12,8 @@
       "posouzeni": "Přebírá ji pole pojistne.duchodovaPrihlaska (doc/vstup/pojistne.md), lhůtu model neposuzuje (doc/hranice-modelu.md).",
       "cteni": [
         "83f7261f",
-        "a53ccf16"
+        "a53ccf16",
+        "8c7f458d"
       ]
     },
     {
@@ -20,7 +21,8 @@
       "posouzeni": "Počítají pravidla splitTaxBase a computeMixed. Zkouší je otázka hlavni-i-vedlejsi-cinnost.",
       "cteni": [
         "e1857684",
-        "78a0b7f9"
+        "78a0b7f9",
+        "9cb65688"
       ]
     },
     {
@@ -30,7 +32,8 @@
         "349e9ecf",
         "7df8c215",
         "986d8828",
-        "070f1548"
+        "070f1548",
+        "60c10d39"
       ]
     },
     {
@@ -38,7 +41,15 @@
       "posouzeni": "Druh činnosti určuje vstup podle § 9 odst. 7 (doc/vstup/pojistne.md).",
       "cteni": [
         "64ae863c",
-        "d332b109"
+        "d332b109",
+        "00abb3eb"
+      ]
+    },
+    {
+      "vec": "Co se s rozhodnou částkou porovnává",
+      "posouzeni": "Daňový základ podle zákona o pojistném, počítá s ním pravidlo participates.",
+      "cteni": [
+        "56a1bc3e"
       ]
     }
   ]

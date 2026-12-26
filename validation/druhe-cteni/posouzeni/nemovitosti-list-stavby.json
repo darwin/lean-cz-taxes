@@ -43,7 +43,8 @@
       "posouzeni": "Prvních 16 m² každé budovy model odečte (doc/nemovitosti.md).",
       "cteni": [
         "4a9d109e",
-        "5cb0735a"
+        "5cb0735a",
+        "339818a5"
       ]
     },
     {
@@ -58,14 +59,24 @@
       "vec": "Podnikání v ubytování a osvobozená část",
       "posouzeni": "Plochu vymezuje uživatel v poli `podnikaniPlocha` (doc/nemovitosti.md, Co zadat).",
       "cteni": [
-        "a7469c43"
+        "a7469c43",
+        "217618e0",
+        "775f3beb"
       ]
     },
     {
       "vec": "Stavba osvobozená celá",
       "posouzeni": "U písmen i) a j) vstup částečnou plochu odmítne, osvobozená je celá stavba (model/CzTax/Property.lean).",
       "cteni": [
-        "df52e7f2"
+        "df52e7f2",
+        "3a53e124"
+      ]
+    },
+    {
+      "vec": "Převažující užívání stavby",
+      "posouzeni": "Skupinu stavby zadává uživatel v poli druh.",
+      "cteni": [
+        "616488cd"
       ]
     }
   ]

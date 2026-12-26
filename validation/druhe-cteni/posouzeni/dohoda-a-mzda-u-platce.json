@@ -16,7 +16,8 @@
       "posouzeni": "Model ji počítá (grossAdvance).",
       "cteni": [
         "592e1d58",
-        "5020f5c1"
+        "5020f5c1",
+        "40de6c74"
       ]
     },
     {
@@ -24,14 +25,16 @@
       "posouzeni": "Model pokrývá jen českého rezidenta (doc/hranice-modelu.md). Volba platí pro všechny příjmy podle § 6 odst. 4 (doc/vstup/prijmy.md). Lednovou výplatu za minulý rok zařadí uživatel (doc/hranice-modelu.md).",
       "cteni": [
         "b0fea7f4",
-        "e64eaf19"
+        "e64eaf19",
+        "ff406050"
       ]
     },
     {
       "vec": "Daňové zvýhodnění na děti",
       "posouzeni": "Model ho od zálohy odečítá (payslip). Doložení nároku nekontroluje (doc/hranice-modelu.md).",
       "cteni": [
-        "501cdd57"
+        "501cdd57",
+        "978d6738"
       ]
     },
     {
@@ -54,7 +57,15 @@
       "vec": "Zaokrouhlení srážkové daně",
       "posouzeni": "Do konce roku 2026 ji separateWageTax zaokrouhluje na celé koruny dolů, od roku 2027 jde o samostatnou zálohu (doc/hranice-modelu.md).",
       "cteni": [
-        "0c482edf"
+        "0c482edf",
+        "b9375aeb"
+      ]
+    },
+    {
+      "vec": "Více dohod u téhož plátce",
+      "posouzeni": "Odměny z DPP u téhož plátce model za měsíc sčítá (doc/hranice-modelu.md, oddíl Pojistné zaměstnance).",
+      "cteni": [
+        "efbfb2fa"
       ]
     }
   ]

@@ -3,7 +3,7 @@
     {
       "pripad": 11,
       "odpoved": "13163",
-      "posouzeni": "Roční maximum podle § 15a zákona č. 589/1992 Sb. základ úrazového pojištění nesnižuje. Vyhláška přebírá jen postup, kterým se základ určuje, a stejně postupuje pojišťovna (doc/hranice-modelu.md, accident.cap)."
+      "posouzeni": "Otevřený výklad. Podle čtenářů snižuje základ i roční maximum sociálního pojistného. Model se řídí pojišťovnami, podle kterých se § 15a zákona č. 589/1992 Sb. nepoužije (doc/otazky.md, otázka 45)."
     }
   ],
   "ustanoveni": [
@@ -30,7 +30,8 @@
       "posouzeni": "Základ úrazového pojištění roční maximum nesnižuje ani u jediného zaměstnavatele (accident.cap v doc/hranice-modelu.md).",
       "cteni": [
         "2db83bcd",
-        "ff971ef4"
+        "ff971ef4",
+        "d4bddb64"
       ]
     },
     {
@@ -38,7 +39,8 @@
       "posouzeni": "Sazbu 10,5 ‰ zadává uživatel přímo, z kódu ji model neodvodí (accident.hazardous v doc/hranice-modelu.md).",
       "cteni": [
         "79cc0d65",
-        "8ad251c6"
+        "8ad251c6",
+        "9bed39dd"
       ]
     },
     {
@@ -46,14 +48,16 @@
       "posouzeni": "Zvýšení o 10 % za každý započatý měsíc model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "6545f06e",
-        "4f652caa"
+        "4f652caa",
+        "08b26c96"
       ]
     },
     {
       "vec": "Nespotřebované pojistné",
       "posouzeni": "Model nic nevrací a čtvrtletí počítá celé, i když zaměstnávání skončí dřív (payment).",
       "cteni": [
-        "67a1cd6d"
+        "67a1cd6d",
+        "8e698335"
       ]
     },
     {
@@ -69,6 +73,13 @@
       "posouzeni": "Model ji počítá jako konec prvního měsíce čtvrtletí (dueDay).",
       "cteni": [
         "67347828"
+      ]
+    },
+    {
+      "vec": "Nový nábor po pauze",
+      "posouzeni": "Zpětný výpočet použije pravidlo payment pokaždé, když v předchozím čtvrtletí nebyl zaměstnanec.",
+      "cteni": [
+        "d356eb36"
       ]
     }
   ]

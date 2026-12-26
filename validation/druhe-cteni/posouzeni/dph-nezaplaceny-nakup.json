@@ -8,7 +8,8 @@
       "cteni": [
         "510fe46e",
         "88ff3534",
-        "0f3d2c18"
+        "0f3d2c18",
+        "caa7fce2"
       ]
     },
     {
@@ -16,7 +17,8 @@
       "posouzeni": "Vstup, odstavec citují pravidla changes a applied jako podmínku.",
       "cteni": [
         "5bcb32ff",
-        "62628485"
+        "62628485",
+        "5dd26a79"
       ]
     },
     {
@@ -24,14 +26,16 @@
       "posouzeni": "Výpočet obnoví jen dřív snížený odpočet a zvýšení zařadí do nejbližšího období (doc/hranice-modelu.md).",
       "cteni": [
         "6eb9a727",
-        "0a0dd362"
+        "0a0dd362",
+        "cad740f7"
       ]
     },
     {
       "vec": "Konec plátcovství před lhůtou nebo úhradou",
       "posouzeni": "Daň z dluhu při zrušení registrace výpočet vrátí (doc/dph.md). Pozdější doplacení je mimo model (doc/hranice-modelu.md).",
       "cteni": [
-        "e1e62e0e"
+        "e1e62e0e",
+        "9b977af8"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "posouzeni": "Výpočet vychází z uplatněného odpočtu včetně kráceného (model/CzTax/Vat/Overdue.lean), ne z daně na dokladu.",
       "cteni": [
         "b6e7c43d",
-        "236a0ada"
+        "236a0ada",
+        "f0efd438"
       ]
     }
   ]

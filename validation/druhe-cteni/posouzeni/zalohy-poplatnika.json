@@ -21,7 +21,9 @@
       "cteni": [
         "2d29ee97",
         "ae3384d4",
-        "9b176e75"
+        "9b176e75",
+        "125f1ce7",
+        "dfaf840d"
       ]
     },
     {
@@ -29,7 +31,8 @@
       "posouzeni": "Tvoří-li základ jen § 6, vrátí `advanceShare` nulu a zálohy nevzniknou (model/CzLaw/Zdp/Dpfo/Advances.lean). Závislou činnost ze zahraničí nepočítáme (doc/hranice-modelu.md, oddíl Roční daň a peněžní tok).",
       "cteni": [
         "896b8aa5",
-        "89878388"
+        "89878388",
+        "a93b7d3d"
       ]
     },
     {
@@ -43,7 +46,8 @@
       "vec": "Zahrnutí všech příjmů podle § 6 odst. 4",
       "posouzeni": "Volba `zahrnoutSrazkuDpp` zahrne všechny zadané příjmy a předpokládá jejich úplný seznam (doc/vstup/prijmy.md, Zahrnutí srážky do přiznání). Model pokrývá jen rezidenta ČR (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
-        "2b9156aa"
+        "2b9156aa",
+        "35e593d0"
       ]
     },
     {
@@ -58,7 +62,8 @@
       "vec": "Úhrn dohod u téhož plátce",
       "posouzeni": "Odměny z DPP sčítá a s rozhodnou částkou porovnává AgreementMonth.finalWithholding (model/CzLaw/Zdp/Dpfo/Agreements.lean).",
       "cteni": [
-        "20241572"
+        "20241572",
+        "365c4721"
       ]
     }
   ]

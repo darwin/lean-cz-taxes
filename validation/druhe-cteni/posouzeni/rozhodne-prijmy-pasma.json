@@ -11,14 +11,16 @@
       "vec": "Oznámení vyššího pásma",
       "posouzeni": "Oznámené pásmo přebírá model ze vstupu oznamenePasmo (doc/hranice-modelu.md).",
       "cteni": [
-        "ba68dd12"
+        "ba68dd12",
+        "63501ba4"
       ]
     },
     {
       "vec": "Jiné příjmy vedle rozhodných",
       "posouzeni": "Limit 50 000 Kč, do roku 2022 15 000 Kč, i vyloučení příjmů ze zaměstnání posuzuje roční výpočet (doc/hranice-modelu.md).",
       "cteni": [
-        "6a443d42"
+        "6a443d42",
+        "1d162f86"
       ]
     },
     {
@@ -28,7 +30,9 @@
         "d4c511a4",
         "97a3b4b2",
         "ba4119c6",
-        "1ab1796e"
+        "1ab1796e",
+        "7c6066de",
+        "7c79bcf2"
       ]
     },
     {
@@ -37,7 +41,8 @@
       "cteni": [
         "1541a08f",
         "7bfb11e1",
-        "1f616c19"
+        "1f616c19",
+        "7286a5d5"
       ]
     },
     {

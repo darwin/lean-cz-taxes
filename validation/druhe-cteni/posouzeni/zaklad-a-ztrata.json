@@ -13,7 +13,8 @@
       "cteni": [
         "549682b7",
         "6058ee2a",
-        "90e5d5a9"
+        "90e5d5a9",
+        "d5dd9995"
       ]
     },
     {
@@ -27,7 +28,8 @@
       "vec": "Společník v. o. s. a komplementář k. s.",
       "posouzeni": "Jejich účast výpočet nezahrnuje (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
-        "8aed878a"
+        "8aed878a",
+        "546c01e5"
       ]
     },
     {
@@ -35,7 +37,9 @@
       "posouzeni": "Záporné mohou být jen dílčí základy `partial7` a `partial9` (model/CzLaw/Zdp/Dpfo/Model.lean). Výdaje předpokládáme uznatelné podle § 23 až 33 (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
         "e1f6ed75",
-        "97ef910e"
+        "97ef910e",
+        "77f5bd41",
+        "f6d5d3db"
       ]
     },
     {
@@ -50,7 +54,8 @@
       "posouzeni": "Vzdání zadává uživatel v poli vzdani. Včasnost oznámení model neposuzuje (doc/vstup/prijmy.md, Dřívější ztráty).",
       "cteni": [
         "98df1fba",
-        "35585079"
+        "35585079",
+        "5790064a"
       ]
     }
   ]

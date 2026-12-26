@@ -16,7 +16,9 @@
         "5d0c8925",
         "e1cd4c87",
         "4d323525",
-        "ca839b46"
+        "ca839b46",
+        "4ecc5216",
+        "c6deede3"
       ]
     },
     {
@@ -31,7 +33,8 @@
       "posouzeni": "Tyto případy jsou mimo model (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
       "cteni": [
         "06dc1fd0",
-        "9f7fe992"
+        "9f7fe992",
+        "d9c9908c"
       ]
     },
     {
@@ -39,7 +42,15 @@
       "posouzeni": "Tyto případy jsou mimo model (doc/hranice-modelu.md, oddíl Ostatní příjmy a osvobození).",
       "cteni": [
         "4c9ee407",
-        "1ef44850"
+        "1ef44850",
+        "e7419271"
+      ]
+    },
+    {
+      "vec": "Kdy lze použít tržní hodnotu",
+      "posouzeni": "Až po překročení pěti let držby (doc/vstup/ostatni.md, Podíly v obchodních korporacích). Bez zdaněné části výsledek nemění.",
+      "cteni": [
+        "5201b473"
       ]
     }
   ]

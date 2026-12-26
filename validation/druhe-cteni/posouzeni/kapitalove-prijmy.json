@@ -46,7 +46,8 @@
       "posouzeni": "Model ho má v samostatném poli. V paušálním režimu ho pravidlo activityForBands přičte k příjmům z činnosti.",
       "cteni": [
         "eca8faf3",
-        "88ef8208"
+        "88ef8208",
+        "ac63b103"
       ]
     },
     {
@@ -54,14 +55,16 @@
       "posouzeni": "U zahraničních plnění se zadává už přidělená část zákonného snížení (doc/hranice-modelu.md).",
       "cteni": [
         "7645782f",
-        "41b25719"
+        "41b25719",
+        "27f975c3"
       ]
     },
     {
       "vec": "Bezúplatně nabytý dluhopis",
       "posouzeni": "Do `nabyvaciCena` pak patří cena podle zákona o oceňování majetku ke dni nabytí (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
-        "e6c319cf"
+        "e6c319cf",
+        "1b13d416"
       ]
     },
     {
@@ -69,6 +72,20 @@
       "posouzeni": "Výnos je zdaněný srážkou a do pole `kapital` nepatří (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
         "1ffa2eee"
+      ]
+    },
+    {
+      "vec": "Plnění české pojišťovny",
+      "posouzeni": "Zdaní se srážkou a do pole `kapital` nepatří (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
+      "cteni": [
+        "aa0143cf"
+      ]
+    },
+    {
+      "vec": "Předčasně splacený dluhopis",
+      "posouzeni": "Do pole `vyplaceno` patří skutečně vyplacená částka (doc/vstup.md).",
+      "cteni": [
+        "f72d551c"
       ]
     }
   ]

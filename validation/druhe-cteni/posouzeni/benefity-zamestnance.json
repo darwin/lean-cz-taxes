@@ -7,7 +7,8 @@
       "posouzeni": "Splnění podmínek benefitů podle § 6 odst. 9 přebírá model z dokladu (doc/hranice-modelu.md).",
       "cteni": [
         "47e43faf",
-        "7c0d29a3"
+        "7c0d29a3",
+        "dbde73b8"
       ]
     },
     {
@@ -20,17 +21,20 @@
     },
     {
       "vec": "Společenské, kulturní a sportovní akce a knihy",
-      "posouzeni": "Dokumentace uvádí, že podporujeme jen uvedené druhy benefitů (doc/hranice-modelu.md). Akce ani knihy mezi nimi nejsou.",
+      "posouzeni": "V letech 2024 až 2026 čerpají stejný limit jako rekreace a zadávají se s ní (doc/vstup/prijmy.md). Jinak podporujeme jen uvedené druhy benefitů (doc/hranice-modelu.md). Akce ani knihy mezi nimi nejsou.",
       "cteni": [
         "be3e751b",
-        "76430277"
+        "76430277",
+        "53648c1f",
+        "279702b4"
       ]
     },
     {
       "vec": "Daňově podporovaný produkt zaměstnance",
-      "posouzeni": "Zda je spoření na stáří nebo pojištění dlouhodobé péče daňově podporované, přebírá model ze vstupu (doc/hranice-modelu.md).",
+      "posouzeni": "Zda je spoření na stáří nebo pojištění dlouhodobé péče daňově podporované, přebírá model ze vstupu (doc/hranice-modelu.md). Limit 50 000 Kč je společný (doc/vstup/prijmy.md).",
       "cteni": [
-        "85c0ae9e"
+        "85c0ae9e",
+        "fa85171a"
       ]
     },
     {
@@ -52,6 +56,13 @@
       "posouzeni": "Příjem po skončení vztahu přijme rozpis jen v témže roce (`poSkonceni`, doc/vstup/prijmy.md). Rok od skončení v něm uplynout nemůže.",
       "cteni": [
         "75b6c622"
+      ]
+    },
+    {
+      "vec": "Plnění rodinnému příslušníkovi",
+      "posouzeni": "Zadává se u zaměstnance a čerpá jeho limit (doc/vstup/prijmy.md).",
+      "cteni": [
+        "b71dbe69"
       ]
     }
   ]

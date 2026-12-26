@@ -7,7 +7,8 @@
       "posouzeni": "Počítá `reducedBase` (model/CzLaw/Zdp/Dpfo/Model.lean): od základu po ztrátách z minulých let odečte nezdanitelné části a výsledek zaokrouhlí. Odpočet podle § 34 odst. 4 předpokládáme nulový (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
       "cteni": [
         "a8a0c639",
-        "147ee830"
+        "147ee830",
+        "7a35d457"
       ]
     },
     {
@@ -26,14 +27,24 @@
         "1d17b371",
         "af15653d",
         "ea717640",
-        "091309bd"
+        "091309bd",
+        "7c6067d2",
+        "0d3b9af4"
       ]
     },
     {
       "vec": "Přesnost na dvě desetinná místa",
       "posouzeni": "Přesnost mezivýsledků rozebírá otázka 9 (doc/otazky.md). Daň zaokrouhlí `tax16` jednou, na celé koruny nahoru (model/CzLaw/Zdp/Dpfo/Model.lean).",
       "cteni": [
-        "be52f05b"
+        "be52f05b",
+        "35775dea"
+      ]
+    },
+    {
+      "vec": "Solidární zvýšení v roce 2020",
+      "posouzeni": "Nezdanitelné části ho nesnižují, počítá ho pravidlo solidarity z příjmů podle § 6 a dílčího základu § 7.",
+      "cteni": [
+        "6f2bf67c"
       ]
     }
   ]

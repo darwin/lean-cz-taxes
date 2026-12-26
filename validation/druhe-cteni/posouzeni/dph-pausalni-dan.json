@@ -15,7 +15,8 @@
       "posouzeni": "Do obratu ji nezahrnuje pravidlo included. Uživatel ji označí v poli `rezim` hodnotou `prilezitostneDoplnkove` (doc/dph.md).",
       "cteni": [
         "5a7c0d2b",
-        "b2ec145d"
+        "b2ec145d",
+        "f81c61b6"
       ]
     },
     {
@@ -23,7 +24,8 @@
       "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
       "cteni": [
         "32257f67",
-        "6bfeb17e"
+        "6bfeb17e",
+        "4b22537b"
       ]
     },
     {
@@ -45,7 +47,22 @@
       "vec": "Osoba jen s plněními bez nároku",
       "posouzeni": "Počítá ji pravidlo status, zkouší ho otázka dph-registrace-bez-naroku.",
       "cteni": [
-        "c67459a9"
+        "c67459a9",
+        "562a5756"
+      ]
+    },
+    {
+      "vec": "Plnění v cizině a nezaplacená plnění",
+      "posouzeni": "Plnění s místem mimo tuzemsko do obratu nepatří, nezaplacené uskutečněné ano (doc/dph.md).",
+      "cteni": [
+        "c2f7560c"
+      ]
+    },
+    {
+      "vec": "Podmínka v dalším roce",
+      "posouzeni": "Pravidlo flatAllowed posuzuje každý rok zvlášť. Kdo je plátcem od 1. ledna, pro nový rok podmínku nesplní.",
+      "cteni": [
+        "3db4912b"
       ]
     }
   ]

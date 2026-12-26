@@ -16,7 +16,8 @@
       "posouzeni": "Den doručení zadává pole `doruceno`, výpočet podle něj hlídá tříletou lhůtu (model/CzTax/Vat/Corrections.lean).",
       "cteni": [
         "9fd9d201",
-        "9bc24bf9"
+        "9bc24bf9",
+        "8142badb"
       ]
     },
     {
@@ -32,7 +33,8 @@
       "posouzeni": "Lhůtu u záloh popisují hranice modelu, zvláštní režim leasingu neřešíme (doc/hranice-modelu.md).",
       "cteni": [
         "95bf402c",
-        "26552736"
+        "26552736",
+        "49ce0066"
       ]
     },
     {
@@ -40,7 +42,9 @@
       "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
       "cteni": [
         "3ccc11c7",
-        "fa859417"
+        "fa859417",
+        "096598ee",
+        "eed0bac0"
       ]
     },
     {
@@ -48,7 +52,8 @@
       "posouzeni": "Lhůtu pro stanovení daně u zvýšení daně nekontrolujeme (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby).",
       "cteni": [
         "f2ac69c6",
-        "f7f311e5"
+        "f7f311e5",
+        "fdeb2179"
       ]
     }
   ]

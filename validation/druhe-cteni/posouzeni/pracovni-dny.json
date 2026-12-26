@@ -16,7 +16,8 @@
       "posouzeni": "Model počítá jen lhůty, které končí určitým dnem.",
       "cteni": [
         "94b530fc",
-        "0a9e848a"
+        "0a9e848a",
+        "96dc5d81"
       ]
     },
     {
@@ -24,7 +25,8 @@
       "posouzeni": "Model 1. květen počítá mezi svátky podle § 2.",
       "cteni": [
         "713cb177",
-        "84ccd311"
+        "84ccd311",
+        "48ef0169"
       ]
     },
     {
@@ -40,7 +42,8 @@
       "posouzeni": "Pravidlo lastDay hledá první pracovní den, přeskočí proto i navazující svátky a víkend.",
       "cteni": [
         "454e0b7e",
-        "c782d060"
+        "c782d060",
+        "57297544"
       ]
     },
     {
@@ -48,6 +51,20 @@
       "posouzeni": "Pravidlo lastDay posouvá jen poslední den. Víkendy a svátky uvnitř lhůty její konec nemění.",
       "cteni": [
         "f9128661"
+      ]
+    },
+    {
+      "vec": "Významný den v sobotu nebo v neděli",
+      "posouzeni": "O víkendu rozhoduje v isWorkingDay den v týdnu. Významné dny model mezi svátky nevede, posun proto nezruší.",
+      "cteni": [
+        "4d045fbc"
+      ]
+    },
+    {
+      "vec": "Velikonoce v jiných letech",
+      "posouzeni": "Velikonoční neděli počítá easterSunday pro každý rok. Věta easter_examples ověřuje roky 2020 až 2028.",
+      "cteni": [
+        "09f4d2ba"
       ]
     }
   ]

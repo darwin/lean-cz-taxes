@@ -9,7 +9,8 @@
         "9b158493",
         "95039c1c",
         "adcd8f86",
-        "33150a12"
+        "33150a12",
+        "7d2b52de"
       ]
     },
     {
@@ -28,7 +29,8 @@
       "cteni": [
         "8dc7510d",
         "fd606129",
-        "3a665173"
+        "3a665173",
+        "74903f94"
       ]
     },
     {
@@ -38,7 +40,8 @@
         "0d1bb5dc",
         "6962f954",
         "efd56fbc",
-        "c96bcd8d"
+        "c96bcd8d",
+        "427a1443"
       ]
     },
     {
@@ -56,6 +59,20 @@
       "posouzeni": "Model předpokládá firmu, která přiznání podává i při ztrátě (doc/hranice-modelu.md).",
       "cteni": [
         "231d1920"
+      ]
+    },
+    {
+      "vec": "Povinný audit",
+      "posouzeni": "Zadává ho podani = audit (doc/dppo.md, Vyúčtování a výplata). Povinnost auditu určuje uživatel.",
+      "cteni": [
+        "23930aa9"
+      ]
+    },
+    {
+      "vec": "Kdo a kdy přiznání podal",
+      "posouzeni": "Způsob určuje pole podani a den pole podano. Podání už v základní lhůtě ji neprodlouží (doc/dppo.md).",
+      "cteni": [
+        "0827cee2"
       ]
     }
   ]

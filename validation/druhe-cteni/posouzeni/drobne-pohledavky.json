@@ -9,7 +9,8 @@
         "272b8e4e",
         "3d7f5c83",
         "5341a244",
-        "68029201"
+        "68029201",
+        "f5276645"
       ]
     },
     {
@@ -18,7 +19,8 @@
       "cteni": [
         "9b1477dd",
         "2980dacd",
-        "3446e714"
+        "3446e714",
+        "7b8b166c"
       ]
     },
     {
@@ -36,7 +38,8 @@
       "cteni": [
         "1dee2b35",
         "078ffd2e",
-        "8962b74d"
+        "8962b74d",
+        "d3eaaeef"
       ]
     },
     {
@@ -45,14 +48,16 @@
       "cteni": [
         "be5bf11b",
         "a62c33d7",
-        "fbfed733"
+        "fbfed733",
+        "1be78efe"
       ]
     },
     {
       "vec": "Jiná exekuce po roce od příkazu",
       "posouzeni": "Pokrývá důvod jinaExekuce se dnem exekucniPrikaz (doc/dph.md).",
       "cteni": [
-        "2be3903f"
+        "2be3903f",
+        "7b1cb854"
       ]
     },
     {

@@ -56,7 +56,11 @@
         "1b9691ee",
         "274f6c51",
         "5748b2b6",
-        "ec32f1aa"
+        "ec32f1aa",
+        "3f66e407",
+        "957bb3eb",
+        "8362eb52",
+        "d51e629d"
       ]
     },
     {
@@ -73,6 +77,13 @@
       "cteni": [
         "1d99ded1",
         "6e99acb8"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení po koeficientu",
+      "posouzeni": "Pravidlo settle zaokrouhluje každý krok listu na celé koruny nahoru (doc/nemovitosti.md).",
+      "cteni": [
+        "b27e8354"
       ]
     }
   ]

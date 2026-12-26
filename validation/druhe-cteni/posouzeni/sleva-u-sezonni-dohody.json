@@ -17,6 +17,11 @@
     },
     {
       "pripad": 10,
+      "odpoved": "0",
+      "posouzeni": "Jak dopadne sleva, když odměna limit přesáhne, rozebírá otázka 20 v doc/otazky.md. Claude Opus odpověděl, že sleva nenáleží žádná, a odpověď označil za spornou. Gemini odpověděl jako model."
+    },
+    {
+      "pripad": 10,
       "odpoved": "1950",
       "posouzeni": "Otevřený výklad. Po překročení limitu počítá model slevu důchodce ze všech příjmů u plátce, čtenář jen z příjmu mimo sezónní dohodu (doc/otazky.md, otázka 20)."
     }
@@ -28,7 +33,8 @@
       "posouzeni": "Vzdání se slevy i jeho odvolání promítne uživatel do období nároku (doc/hranice-modelu.md).",
       "cteni": [
         "a7679bda",
-        "a017a820"
+        "a017a820",
+        "5e0bb961"
       ]
     },
     {
@@ -36,7 +42,8 @@
       "posouzeni": "Zadaný nárok znamená, že ho zaměstnavatel v hlášení uplatní. Způsob podání výši slevy nemění.",
       "cteni": [
         "2cd7ad2f",
-        "6ff96867"
+        "6ff96867",
+        "522ebb7a"
       ]
     },
     {
@@ -46,7 +53,8 @@
         "43388c94",
         "bcded3c7",
         "da141dd9",
-        "bf13fe61"
+        "bf13fe61",
+        "c244b562"
       ]
     },
     {
@@ -54,7 +62,15 @@
       "posouzeni": "Model to počítá (coversMonth). Pro měsíc úmrtí zadá uživatel poslední den toho měsíce (doc/vstup/prijmy.md).",
       "cteni": [
         "2888f38b",
-        "f32c1e31"
+        "f32c1e31",
+        "fb428465"
+      ]
+    },
+    {
+      "vec": "Dohody u dvou zaměstnavatelů",
+      "posouzeni": "Limit porovnává model s příjmem ze sezonních dohod u každého plátce zvlášť (seasonalObstacles).",
+      "cteni": [
+        "fa97a619"
       ]
     }
   ]

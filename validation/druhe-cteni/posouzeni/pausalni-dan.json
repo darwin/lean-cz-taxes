@@ -14,7 +14,8 @@
         "07d3d9e3",
         "83e73d5d",
         "e13f18b6",
-        "5fcae405"
+        "5fcae405",
+        "78343d25"
       ]
     },
     {
@@ -24,7 +25,9 @@
         "7aae8c33",
         "624186e4",
         "fafc75d1",
-        "a919fa1d"
+        "a919fa1d",
+        "0987ebc7",
+        "534edce7"
       ]
     },
     {
@@ -39,6 +42,20 @@
       "posouzeni": "Limit model porovnává jen se zdanitelnými příjmy podle § 8 až 10 (onlyMinorOtherIncome, doc/hranice-modelu.md).",
       "cteni": [
         "3f17a287"
+      ]
+    },
+    {
+      "vec": "Hranice prvního pásma podle skladby příjmů",
+      "posouzeni": "Počítá ji pravidlo incomeLimit, zkouší ji otázka rozhodne-prijmy-pasma.",
+      "cteni": [
+        "8f63ef08"
+      ]
+    },
+    {
+      "vec": "Příjmy zdaněné srážkou",
+      "posouzeni": "Mezi příjmy ze zaměstnání ani do limitu 50 000 Kč ve vstupu nepatří (onlyMinorOtherIncome).",
+      "cteni": [
+        "3cc10406"
       ]
     }
   ]

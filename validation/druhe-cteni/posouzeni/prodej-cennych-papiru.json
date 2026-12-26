@@ -7,7 +7,8 @@
       "posouzeni": "Seznam akcie platí jen pro soukromý majetek, zákonné výluky a pět let u kmenového listu posoudí uživatel (doc/vstup/ostatni.md). Druh příjmu určuje volba pole (doc/hranice-modelu.md).",
       "cteni": [
         "0f1fd3a2",
-        "0cf54157"
+        "0cf54157",
+        "5da8b1ec"
       ]
     },
     {
@@ -15,7 +16,8 @@
       "posouzeni": "Model ho v roce 2025 počítá společně pro cenné papíry, podíly a kryptoaktiva, od roku 2026 jen pro kryptoaktiva (holdingTransfers).",
       "cteni": [
         "19676222",
-        "3585afd1"
+        "3585afd1",
+        "0e8822c6"
       ]
     },
     {
@@ -32,7 +34,9 @@
         "2055623d",
         "4834b0cc",
         "c2f62b06",
-        "74bd62b4"
+        "74bd62b4",
+        "18035df9",
+        "f43359f8"
       ]
     },
     {
@@ -40,6 +44,13 @@
       "posouzeni": "Datovaný převod musí proběhnout v roce přiznání. Starší převody zadává uživatel souhrnně, tržní hodnotu ke dni převodu určí sám (doc/vstup/ostatni.md, doc/hranice-modelu.md).",
       "cteni": [
         "1edc752c"
+      ]
+    },
+    {
+      "vec": "Akcie získané darem nebo děděním",
+      "posouzeni": "Do porizovaciCena patří cena podle zákona o oceňování majetku (doc/vstup/ostatni.md, Akcie podle data nabytí).",
+      "cteni": [
+        "7c41864b"
       ]
     }
   ]

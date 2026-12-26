@@ -7,7 +7,8 @@
       "posouzeni": "Totéž dítě může za stejný měsíc uplatnit jen jeden poplatník, zajišťuje to uživatel (doc/vstup/rodina.md, Manžel a děti).",
       "cteni": [
         "1ad01cf3",
-        "0df7c679"
+        "0df7c679",
+        "c0df1159"
       ]
     },
     {
@@ -17,7 +18,9 @@
         "af10c662",
         "80077cae",
         "5449e9ef",
-        "8895b7f4"
+        "8895b7f4",
+        "0ce38443",
+        "d6d11320"
       ]
     },
     {
@@ -25,7 +28,8 @@
       "posouzeni": "Osvobozené, vyňaté a srážkou zdaněné příjmy uživatel do vstupu nezahrne (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
       "cteni": [
         "d5940e37",
-        "92fb5f71"
+        "92fb5f71",
+        "cfcbca66"
       ]
     },
     {
@@ -33,7 +37,8 @@
       "posouzeni": "Měsíce nároku zadává uživatel v poli `mesice` (doc/vstup/rodina.md, Měsíce nároku).",
       "cteni": [
         "119951b9",
-        "13c368ff"
+        "13c368ff",
+        "8f8ec1df"
       ]
     }
   ]

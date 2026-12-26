@@ -27,7 +27,8 @@
       "cteni": [
         "9019d688",
         "27091a2f",
-        "89814c32"
+        "89814c32",
+        "9af7d43f"
       ]
     },
     {
@@ -35,7 +36,8 @@
       "posouzeni": "Den, kdy se odběratel dozvěděl, je vstup. Zda dodavatel stihl svou lhůtu, neposuzujeme (doc/hranice-modelu.md).",
       "cteni": [
         "4f899325",
-        "28673f6f"
+        "28673f6f",
+        "4a8c3b7b"
       ]
     },
     {
@@ -43,7 +45,8 @@
       "posouzeni": "Poslední den počítá pravidlo restoreLimit a výstup ho uvádí v poli `nejpozdeji` (doc/dph.md).",
       "cteni": [
         "26451469",
-        "15d5cced"
+        "15d5cced",
+        "d4fdbaf0"
       ]
     },
     {
@@ -59,6 +62,20 @@
       "posouzeni": "Počítá ho monthsAfter, který chybějící den nahradí posledním dnem měsíce.",
       "cteni": [
         "5fbdf6b1"
+      ]
+    },
+    {
+      "vec": "Nároky z doby před rokem 2025",
+      "posouzeni": "Lhůtu pro zaplacení u nich model nepočítá, čl. II bod 17 zákona č. 461/2024 Sb. cituje pravidlo grace.",
+      "cteni": [
+        "9cfd87e9"
+      ]
+    },
+    {
+      "vec": "Konec plátcovství před zvýšením odpočtu",
+      "posouzeni": "Doplacení dluhu po zrušení registrace evidence neumí (doc/hranice-modelu.md, oddíl Zrušení registrace).",
+      "cteni": [
+        "54c2649b"
       ]
     }
   ]

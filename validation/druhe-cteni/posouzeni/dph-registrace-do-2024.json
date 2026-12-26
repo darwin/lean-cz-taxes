@@ -7,7 +7,8 @@
       "posouzeni": "Do obratu nepatří (doc/dph.md). Místo plnění přebíráme ze vstupu.",
       "cteni": [
         "78a36713",
-        "aad3b5a4"
+        "aad3b5a4",
+        "92f64a92"
       ]
     },
     {
@@ -16,7 +17,9 @@
       "cteni": [
         "ccdeb3b3",
         "4a2ada90",
-        "d83ac841"
+        "d83ac841",
+        "7f732778",
+        "bf51f5e7"
       ]
     },
     {
@@ -32,14 +35,16 @@
       "posouzeni": "Zadává se dnem `platceOd` nebo `rozhodnuti` (doc/dph.md), pravidlo status použije dřívější den.",
       "cteni": [
         "070d7d16",
-        "dd44aca8"
+        "dd44aca8",
+        "c5b2aa0e"
       ]
     },
     {
       "vec": "Nezaplacená plnění v obratu",
       "posouzeni": "Do obratu vstupuje celé uskutečněné plnění bez daně, na platbách nezáleží (doc/dph.md, Uskutečnění a zálohy).",
       "cteni": [
-        "061645be"
+        "061645be",
+        "9590af22"
       ]
     }
   ]

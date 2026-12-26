@@ -18,7 +18,8 @@
       "posouzeni": "Zda příjemce jedná jako osoba povinná k dani, a to i v den zálohy, přebíráme z pole `ekonomickaCinnost` (model/CzLaw/Dph/Preneseni/Model.lean).",
       "cteni": [
         "21ec1406",
-        "58ce675a"
+        "58ce675a",
+        "1ca33ecd"
       ]
     },
     {
@@ -26,7 +27,8 @@
       "posouzeni": "Zadává se zatříděním, na kterém se strany shodly, nebo polem `dohodaPreneseni` (doc/hranice-modelu.md).",
       "cteni": [
         "f122aa08",
-        "ee3ebb02"
+        "ee3ebb02",
+        "23642fbe"
       ]
     },
     {
@@ -34,7 +36,8 @@
       "posouzeni": "Hodnota `nemovitaVec` patří jen prodeji s daní, který mohl být osvobozený (doc/dph.md). Že jde o takový prodej, dokládá vstup.",
       "cteni": [
         "8da17bc7",
-        "23d8ba0a"
+        "23d8ba0a",
+        "56330ce2"
       ]
     },
     {
@@ -42,7 +45,8 @@
       "posouzeni": "Mají v poli `preneseni` vlastní hodnotu `pracovnici` (doc/dph.md).",
       "cteni": [
         "d53277dd",
-        "a7223cde"
+        "a7223cde",
+        "5a1a2fa5"
       ]
     },
     {
@@ -51,6 +55,13 @@
       "cteni": [
         "42be5110",
         "27635f9a"
+      ]
+    },
+    {
+      "vec": "Opožděná registrace do konce roku 2024",
+      "posouzeni": "Kdo žádost podal pozdě, toho zadá uživatel jako neplátce (doc/hranice-modelu.md, oddíl Přenesení daňové povinnosti).",
+      "cteni": [
+        "58ee01d2"
       ]
     }
   ]

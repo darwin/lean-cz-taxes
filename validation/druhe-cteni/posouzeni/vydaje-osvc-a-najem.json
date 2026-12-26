@@ -6,7 +6,8 @@
       "vec": "Částky zdaněné už dříve",
       "posouzeni": "Že pozdější úhrada pohledávky nevstoupí do základu podruhé, ponecháváme na vstupu (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
-        "f98026f9"
+        "f98026f9",
+        "aaeb49af"
       ]
     },
     {
@@ -14,7 +15,9 @@
       "posouzeni": "Přerušení a ukončení činnosti, účetnictví ani opačný směr změny výdajů nepočítáme (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
         "2f8972c1",
-        "33b8708a"
+        "33b8708a",
+        "dfed4888",
+        "59ce4fe4"
       ]
     },
     {
@@ -29,7 +32,8 @@
       "posouzeni": "Způsob vybírá uživatel. Že ho po podání přiznání změnit nejde, uvádí doc/vstup/prijmy.md.",
       "cteni": [
         "bc32dd70",
-        "a09ca019"
+        "a09ca019",
+        "4444aeff"
       ]
     },
     {
@@ -37,7 +41,8 @@
       "posouzeni": "Zásoby, pohledávky a dluhy pro úpravu zadává uživatel, rezervy a leasing model nepočítá (doc/hranice-modelu.md). Pozdější prodej zásob popisuje doc/vstup/prijmy.md.",
       "cteni": [
         "9cdb50a9",
-        "235a32ba"
+        "235a32ba",
+        "29b20d4b"
       ]
     },
     {

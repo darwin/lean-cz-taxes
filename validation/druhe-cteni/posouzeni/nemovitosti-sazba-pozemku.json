@@ -17,7 +17,9 @@
         "11fcf732",
         "947925b4",
         "df9b776c",
-        "50df4a27"
+        "50df4a27",
+        "28431b79",
+        "e06016e1"
       ]
     },
     {
@@ -25,14 +27,16 @@
       "posouzeni": "Návod ukládá zadat druh pozemku z katastru (doc/nemovitosti.md).",
       "cteni": [
         "a2137a44",
-        "ca231f7b"
+        "ca231f7b",
+        "6ac2e1f7"
       ]
     },
     {
       "vec": "Pozemek pro budoucí osvobozenou stavbu",
       "posouzeni": "Mezi stavební pozemky nepatří. Druh zadává uživatel, výjimku uvádí návod (doc/nemovitosti.md, Co zadat).",
       "cteni": [
-        "f815d264"
+        "f815d264",
+        "fd0252f9"
       ]
     },
     {
@@ -40,6 +44,13 @@
       "posouzeni": "Skupinu zpevněné plochy zadává uživatel v poli podnikani.",
       "cteni": [
         "62603bbb"
+      ]
+    },
+    {
+      "vec": "Zpevněná plocha jen u podnikání",
+      "posouzeni": "Soukromou zpevněnou plochu zadá uživatel jejím druhem z katastru (doc/nemovitosti.md, Co zadat).",
+      "cteni": [
+        "f8b149da"
       ]
     }
   ]

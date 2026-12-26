@@ -28,7 +28,8 @@
       "posouzeni": "Počítá je pravidlo admissible, zkouší ho otázka dph-ctvrtletni-obdobi. Vstupy popisuje doc/dph.md.",
       "cteni": [
         "d34438c8",
-        "de0b3024"
+        "de0b3024",
+        "5184c619"
       ]
     },
     {
@@ -45,7 +46,8 @@
       "cteni": [
         "2605cbf4",
         "95ebb2fa",
-        "df64df51"
+        "df64df51",
+        "97693eed"
       ]
     },
     {
@@ -61,6 +63,27 @@
       "posouzeni": "Evidence opožděnou registraci kupujícího nepozná (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
         "6d4d3db9"
+      ]
+    },
+    {
+      "vec": "Odběratel v přenesení daňové povinnosti",
+      "posouzeni": "Hlásí plnění v části B.1 při jakékoli ceně, určuje ji pravidlo part (doc/dph.md, Kontrolní hlášení).",
+      "cteni": [
+        "54da3ca9"
+      ]
+    },
+    {
+      "vec": "Období bez dokladů",
+      "posouzeni": "Hlášení se za ně nepodává (doc/dph.md, Kontrolní hlášení). Rozsudky k tomu uvádí doc/hranice-modelu.md.",
+      "cteni": [
+        "9f240189"
+      ]
+    },
+    {
+      "vec": "Lhůta pro následné hlášení",
+      "posouzeni": "Pět pracovních dnů ode dne zjištění počítá pravidlo subsequentDeadline.",
+      "cteni": [
+        "ffc83083"
       ]
     }
   ]

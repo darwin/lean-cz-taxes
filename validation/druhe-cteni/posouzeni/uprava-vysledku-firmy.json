@@ -31,7 +31,8 @@
       "posouzeni": "V období platby sníží základ pravidlo adjustment. Přeměny firmy model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "e0dedf68",
-        "856798bd"
+        "856798bd",
+        "837271b0"
       ]
     },
     {
@@ -39,7 +40,8 @@
       "posouzeni": "Za zařazení nákladů odpovídá firma (doc/hranice-modelu.md). Nedaňovou reprezentaci označí důvodem reprezentace (doc/dppo.md).",
       "cteni": [
         "4feb8bf1",
-        "89737c82"
+        "89737c82",
+        "6ec4105b"
       ]
     },
     {
@@ -54,7 +56,8 @@
       "posouzeni": "Uživatel je zadává pod důvodem smluvniPokuta (doc/dppo.md).",
       "cteni": [
         "6a3ddb74",
-        "4efd4df7"
+        "4efd4df7",
+        "e7e818cd"
       ]
     },
     {
@@ -62,7 +65,8 @@
       "posouzeni": "Model je nepočítá, úpravu zadává firma sama (doc/hranice-modelu.md).",
       "cteni": [
         "8dca981d",
-        "0b2ab67d"
+        "0b2ab67d",
+        "30c50b8a"
       ]
     },
     {
@@ -70,6 +74,13 @@
       "posouzeni": "Přeměny firmy model nepočítá (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
       "cteni": [
         "6defae8e"
+      ]
+    },
+    {
+      "vec": "Sražené pojistné při přiznání během období",
+      "posouzeni": "Delší dobu do termínu přiznání nepočítáme ani u něj, rozebírá ji otázka 39 v doc/otazky.md.",
+      "cteni": [
+        "804f30ae"
       ]
     }
   ]

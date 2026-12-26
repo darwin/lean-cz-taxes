@@ -7,7 +7,8 @@
       "posouzeni": "Do samostatného základu patří všechny způsobilé dividendy. Jiné příjmy s touto volbou podle předpokladu vstupu poplatník nemá (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
         "ae02b9ce",
-        "25db3f12"
+        "25db3f12",
+        "8f6b27e3"
       ]
     },
     {
@@ -15,7 +16,8 @@
       "posouzeni": "Počítá `tax16Halere` (model/CzLaw/Zdp/Dpfo/Model.lean). Vliv na volbu samostatného základu ukazuje věta `dividend_choice_2026` (model/CzLaw/Zdp/Dpfo/ForeignCredit.lean).",
       "cteni": [
         "69b0de3e",
-        "d65fb5f7"
+        "d65fb5f7",
+        "87fd41ef"
       ]
     },
     {
@@ -30,7 +32,8 @@
       "posouzeni": "Osvobozené, vyňaté a srážkou zdaněné příjmy uživatel do vstupu nezahrne (doc/hranice-modelu.md, oddíl Slevy a zvýhodnění na děti).",
       "cteni": [
         "42889902",
-        "41ad5a65"
+        "41ad5a65",
+        "4febf07c"
       ]
     },
     {
@@ -38,7 +41,8 @@
       "posouzeni": "Vynětí nepočítáme, jen prostý zápočet (doc/hranice-modelu.md, oddíl Poplatník a příjmy).",
       "cteni": [
         "40559d17",
-        "9f318ded"
+        "9f318ded",
+        "182f7a24"
       ]
     },
     {
@@ -46,6 +50,13 @@
       "posouzeni": "Příjem po výdajích zadává uživatel, poměrné rozdělení uvádí návod (doc/vstup/prijmy.md, Zahraniční příjmy a zápočet).",
       "cteni": [
         "9708db62"
+      ]
+    },
+    {
+      "vec": "Zaokrouhlení základu na stokoruny",
+      "posouzeni": "Základ zaokrouhluje reducedBase, samostatný základ stejně podle § 16a odst. 2.",
+      "cteni": [
+        "c8d5cd7c"
       ]
     }
   ]

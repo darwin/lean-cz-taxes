@@ -12,7 +12,8 @@
       "posouzeni": "Nový nárok patří do přiznání. Model ho v prvním roce doplní u časově omezeného osvobození, jinak ho vyjádří pole zmena (doc/nemovitosti.md).",
       "cteni": [
         "54b9637a",
-        "d97b5214"
+        "d97b5214",
+        "ce593c7e"
       ]
     },
     {
@@ -20,7 +21,8 @@
       "posouzeni": "Konec lhůty model do přiznání nedává. Výjimku při dalším osvobození uvádí návod (doc/nemovitosti.md).",
       "cteni": [
         "e4e21da8",
-        "78a701b0"
+        "78a701b0",
+        "a05fa677"
       ]
     },
     {
@@ -36,7 +38,8 @@
       "posouzeni": "Oznámení jiných údajů do 30 dnů model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "c31d07e3",
-        "9d80e32c"
+        "9d80e32c",
+        "8d6603bb"
       ]
     },
     {
@@ -50,7 +53,15 @@
       "vec": "Přiznání za všechny spoluvlastníky",
       "posouzeni": "Podává-li ho společný zástupce, zadá se celá nemovitost (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí, Podíl).",
       "cteni": [
-        "3ce667c0"
+        "3ce667c0",
+        "b34dc9b8"
+      ]
+    },
+    {
+      "vec": "Dosud nepodané přiznání",
+      "posouzeni": "Kdo přiznání ještě nepodal, označí všechny nemovitosti jako nabyti (doc/nemovitosti.md, Přiznání a platby).",
+      "cteni": [
+        "4959785f"
       ]
     }
   ]

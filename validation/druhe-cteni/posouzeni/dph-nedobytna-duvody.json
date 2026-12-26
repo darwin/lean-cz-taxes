@@ -20,7 +20,8 @@
       "posouzeni": "Průběh exekuce přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
         "2e977924",
-        "34fe8b82"
+        "34fe8b82",
+        "8c6370f2"
       ]
     },
     {
@@ -36,7 +37,8 @@
       "posouzeni": "Počítá ho pravidlo withinYear, zkouší ho otázka drobne-pohledavky.",
       "cteni": [
         "31b30687",
-        "1458a1ed"
+        "1458a1ed",
+        "16f4ff16"
       ]
     },
     {
@@ -44,14 +46,16 @@
       "posouzeni": "Nekontrolujeme ji (doc/hranice-modelu.md).",
       "cteni": [
         "eb45471a",
-        "93987121"
+        "93987121",
+        "46981023"
       ]
     },
     {
       "vec": "Posun konce čekací doby",
       "posouzeni": "Čekací doba není lhůta k úkonu a její konec o víkendu neposouváme (`vat.bad-debt-wait` v model/CzLaw/Dph/NedobytnePohledavky).",
       "cteni": [
-        "9e82e0e9"
+        "9e82e0e9",
+        "83534348"
       ]
     },
     {
@@ -59,6 +63,13 @@
       "posouzeni": "Pokrývá důvod `zastavenaExekuce`, u kterého lze daň opravit hned (doc/dph.md).",
       "cteni": [
         "8c49b97c"
+      ]
+    },
+    {
+      "vec": "Oprava podle odhadu po třech letech",
+      "posouzeni": "Počítá ji důvod odhad, dobu od konce období určuje pravidlo Ground.waiting (doc/dph.md).",
+      "cteni": [
+        "8944cdcd"
       ]
     }
   ]

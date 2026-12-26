@@ -20,7 +20,8 @@
         "7c57938b",
         "7793a1df",
         "39e687c4",
-        "86c5a6cc"
+        "86c5a6cc",
+        "061960b5"
       ]
     },
     {
@@ -29,7 +30,8 @@
       "cteni": [
         "daa6e930",
         "f328054c",
-        "c93ad6ad"
+        "c93ad6ad",
+        "6ab5dce5"
       ]
     },
     {
@@ -39,7 +41,8 @@
         "aff1188f",
         "0b2b9769",
         "de9f7c73",
-        "6a17bd00"
+        "6a17bd00",
+        "56b7252b"
       ]
     },
     {
@@ -58,7 +61,8 @@
       "cteni": [
         "8b686445",
         "bc68eb2c",
-        "58284705"
+        "58284705",
+        "3d657ea5"
       ]
     },
     {
@@ -72,7 +76,8 @@
       "vec": "Úroky a rozdíl cen považované za podíl na zisku",
       "posouzeni": "Model je nepočítá, omezení jsme doplnili do doc/hranice-modelu.md.",
       "cteni": [
-        "0c72c1ca"
+        "0c72c1ca",
+        "30d79734"
       ]
     }
   ]

@@ -16,7 +16,8 @@
       "posouzeni": "Model ji počítá podle pole nemovitost (doc/dph.md).",
       "cteni": [
         "6720e239",
-        "b32fd88b"
+        "b32fd88b",
+        "aae0cb95"
       ]
     },
     {
@@ -25,14 +26,16 @@
       "cteni": [
         "06c3c925",
         "64ff4583",
-        "d4e3c623"
+        "d4e3c623",
+        "7f6da836"
       ]
     },
     {
       "vec": "Splatnost dluhu",
       "posouzeni": "Dluh zadaný v poli dluhKeZruseni přebírá model ze vstupu i s tím, že je po splatnosti (doc/hranice-modelu.md).",
       "cteni": [
-        "3f9279e0"
+        "3f9279e0",
+        "fa65481f"
       ]
     },
     {
@@ -46,14 +49,16 @@
       "vec": "Úmrtí plátce",
       "posouzeni": "Dědictví ani pozůstalost model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "29dcd6a0"
+        "29dcd6a0",
+        "62b1fc14"
       ]
     },
     {
       "vec": "Záloha na plnění, které ještě neproběhlo",
       "posouzeni": "Vrací se celý odpočet. Počítá to pravidlo closing, zápis v poli `zbyvaKeZruseni` popisuje doc/dph.md.",
       "cteni": [
-        "d0ea23e9"
+        "d0ea23e9",
+        "8f308c54"
       ]
     },
     {

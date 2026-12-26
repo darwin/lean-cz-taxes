@@ -19,7 +19,8 @@
       "vec": "Plnění ze zisku fondu",
       "posouzeni": "Zisk čerpá model vždy první (pravidlo trustProfit) a sráží z něj daň (pravidlo trustWithholding). Osvobození posuzuje jen u ostatního majetku.",
       "cteni": [
-        "940d8b13"
+        "940d8b13",
+        "8d51460b"
       ]
     },
     {
@@ -27,7 +28,8 @@
       "posouzeni": "Splnění všech podmínek bodu 2 potvrzuje uživatel hodnotou vztahu domacnost (doc/fond-a-holding.md).",
       "cteni": [
         "3a0b96be",
-        "ed2aebfa"
+        "ed2aebfa",
+        "b29cecf1"
       ]
     },
     {
@@ -35,7 +37,8 @@
       "posouzeni": "Limit model nepočítá. U jiného původu majetku nechává daň otevřenou (doc/hranice-modelu.md, trust.origin).",
       "cteni": [
         "ecae1e41",
-        "c8e706c9"
+        "c8e706c9",
+        "637dcb1a"
       ]
     },
     {
@@ -50,14 +53,16 @@
       "posouzeni": "Vstup přijme správce jen z deklarovaných osob, tedy lidí (doc/gramatika/katalog-v1.json).",
       "cteni": [
         "86b2d11c",
-        "6c9798e0"
+        "6c9798e0",
+        "8c2b9674"
       ]
     },
     {
       "vec": "Majetek připojený pro případ smrti",
       "posouzeni": "Způsob nabytí každého zdroje zadává správce v poli zpusob, osvobození pak platí i pro majetek připojený později (doc/fond-a-holding.md, Dva vkladatelé).",
       "cteni": [
-        "442c0a30"
+        "442c0a30",
+        "8590b1ea"
       ]
     },
     {

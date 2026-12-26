@@ -64,7 +64,8 @@
       "posouzeni": "Podnikatel v modelu provozovnu v jiném státě nemá (doc/hranice-modelu.md). Soukromý nákup do evidence DPH nepatří.",
       "cteni": [
         "91efa64d",
-        "c78ccbfd"
+        "c78ccbfd",
+        "c66f6559"
       ]
     },
     {
@@ -72,7 +73,8 @@
       "posouzeni": "Do pole vystaveno patří den vystavení běžného dokladu (doc/dph.md).",
       "cteni": [
         "f09638e8",
-        "73c79dc0"
+        "73c79dc0",
+        "a9496e61"
       ]
     },
     {
@@ -80,7 +82,8 @@
       "posouzeni": "Úhrn plateb vyšší než cena nepočítáme (doc/hranice-modelu.md).",
       "cteni": [
         "32f49d63",
-        "e1b7c4c8"
+        "e1b7c4c8",
+        "9ab4d416"
       ]
     },
     {
@@ -101,7 +104,8 @@
       "vec": "Úplata za neurčité plnění",
       "posouzeni": "Zda byly služba, sazba i místo plnění v den platby známy, říká pole `urcite` (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
       "cteni": [
-        "c7dc3a2d"
+        "c7dc3a2d",
+        "80a0666e"
       ]
     },
     {
@@ -109,6 +113,13 @@
       "posouzeni": "Základ tvoří celá cena ze vstupu. Kdo ji platí, model nerozlišuje.",
       "cteni": [
         "84e69338"
+      ]
+    },
+    {
+      "vec": "Kurz a sazba u doplatku",
+      "posouzeni": "Zbytek ceny přiznává model ke dni uskutečnění s kurzem a sazbou dokladu (events, doc/dph.md).",
+      "cteni": [
+        "df2ebd4c"
       ]
     }
   ]

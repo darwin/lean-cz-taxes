@@ -20,7 +20,8 @@
       "posouzeni": "Evidence sleduje jen tuzemskou osobu (doc/hranice-modelu.md).",
       "cteni": [
         "e62c64ca",
-        "b4feaeac"
+        "b4feaeac",
+        "57bfc981"
       ]
     },
     {
@@ -31,7 +32,10 @@
         "a423fc8d",
         "3bfea620",
         "e96ad2ac",
-        "a2f3ff96"
+        "a2f3ff96",
+        "f325b0e1",
+        "848332e8",
+        "4c6451a5"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "posouzeni": "Den konce plátcovství přebíráme ze vstupu (doc/hranice-modelu.md).",
       "cteni": [
         "793252d2",
-        "bd26f824"
+        "bd26f824",
+        "876f17ee"
       ]
     },
     {

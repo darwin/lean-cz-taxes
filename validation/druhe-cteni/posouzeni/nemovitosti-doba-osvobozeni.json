@@ -23,7 +23,8 @@
       "cteni": [
         "3d396615",
         "4da8972b",
-        "be50731b"
+        "be50731b",
+        "70a5fa70"
       ]
     },
     {
@@ -33,7 +34,8 @@
         "27489eac",
         "d371ab4e",
         "4d795e4b",
-        "feb783e5"
+        "feb783e5",
+        "ef67b807"
       ]
     },
     {
@@ -41,14 +43,23 @@
       "posouzeni": "Osvobozenou výměru pozemku zadává uživatel v poli osvobozeni.vymera (doc/nemovitosti.md).",
       "cteni": [
         "79be1b89",
-        "3aff98b1"
+        "3aff98b1",
+        "01c15313"
       ]
     },
     {
       "vec": "Změna sazby bez nového přiznání",
       "posouzeni": "Počítá a zkouší to otázka nemovitosti-podani.",
       "cteni": [
-        "8ecee9f4"
+        "8ecee9f4",
+        "dbdadd0a"
+      ]
+    },
+    {
+      "vec": "Nový vlastník",
+      "posouzeni": "Přiznání podá do konce ledna, zadá zmena = nabyti (doc/nemovitosti.md). Zkouší to otázka nemovitosti-podani.",
+      "cteni": [
+        "4dfcaafa"
       ]
     }
   ]

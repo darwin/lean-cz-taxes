@@ -6,7 +6,8 @@
       "vec": "Důchodový věk a výplata důchodu v plné výši",
       "posouzeni": "Podmínky potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md, doc/vstup/prijmy.md).",
       "cteni": [
-        "561fc232"
+        "561fc232",
+        "9416aaa5"
       ]
     },
     {
@@ -15,7 +16,9 @@
       "cteni": [
         "61588626",
         "319b53c0",
-        "355a8803"
+        "355a8803",
+        "adc36c4a",
+        "fcb6e2fb"
       ]
     },
     {
@@ -23,7 +26,8 @@
       "posouzeni": "Vzdání se slevy promítne uživatel do období nároku (doc/hranice-modelu.md).",
       "cteni": [
         "6a85c6ac",
-        "7f6050a1"
+        "7f6050a1",
+        "0a2ab269"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "posouzeni": "Uživatel zadá novou žádost jako další nárok (doc/vstup/prijmy.md).",
       "cteni": [
         "883b5eee",
-        "369d03ac"
+        "369d03ac",
+        "cfc1e513"
       ]
     }
   ]

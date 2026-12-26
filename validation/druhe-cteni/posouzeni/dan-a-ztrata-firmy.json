@@ -39,7 +39,8 @@
       "posouzeni": "Počítá pravidlo backward s limitem backwardLimit 30 000 000 Kč. Otázka zkouší jen odpočet dopředu.",
       "cteni": [
         "00731ed6",
-        "f963f3d6"
+        "f963f3d6",
+        "fce36854"
       ]
     },
     {
@@ -47,7 +48,9 @@
       "posouzeni": "Vzdání se práva přebírá model z pole vzdani (doc/dppo.md). Podíl na základu nebo ztrátě v. o. s. a k. s. nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "4c56dd91",
-        "d2030639"
+        "d2030639",
+        "826b1d1f",
+        "b045edd2"
       ]
     },
     {
@@ -55,7 +58,8 @@
       "posouzeni": "Přeměny model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "24ad15ce",
-        "59c325aa"
+        "59c325aa",
+        "580811d0"
       ]
     },
     {
@@ -64,7 +68,8 @@
       "cteni": [
         "1f7c329a",
         "2f57a8a1",
-        "e23cb956"
+        "e23cb956",
+        "b74903c3"
       ]
     }
   ]

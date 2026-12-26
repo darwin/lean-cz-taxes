@@ -13,7 +13,8 @@
       "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
       "cteni": [
         "db4758e9",
-        "3d80e485"
+        "3d80e485",
+        "98054a92"
       ]
     },
     {
@@ -21,7 +22,8 @@
       "posouzeni": "Podmínku potvrzuje uživatel obdobím nároku (doc/hranice-modelu.md).",
       "cteni": [
         "f44972ea",
-        "abf9aaa5"
+        "abf9aaa5",
+        "babd4bf0"
       ]
     },
     {
@@ -30,14 +32,16 @@
       "cteni": [
         "b036bb40",
         "e70e0655",
-        "e05cc32c"
+        "e05cc32c",
+        "e6647319"
       ]
     },
     {
       "vec": "Které vztahy se sčítají",
       "posouzeni": "Model sčítá jen pracovní poměry u téhož plátce (positions). Každý překročený limit slevu vyloučí (employerObstacles).",
       "cteni": [
-        "d3779abd"
+        "d3779abd",
+        "e69a6094"
       ]
     },
     {
@@ -45,7 +49,8 @@
       "posouzeni": "Zahrnuje je pole `odpracovano` (doc/vstup/prijmy.md, Slevy na sociálním pojistném).",
       "cteni": [
         "e15bba17",
-        "f0551986"
+        "f0551986",
+        "965edda7"
       ]
     }
   ]

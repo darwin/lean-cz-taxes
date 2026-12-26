@@ -1,5 +1,11 @@
 {
-  "rozdily": [],
+  "rozdily": [
+    {
+      "pripad": 6,
+      "odpoved": "7100",
+      "posouzeni": "Zda se u zaměstnance s více zaměstnavateli přestane srážet, jakmile maximum dosáhne jeden z nich, rozebírá otázka 42 v doc/otazky.md. Model používá první čtení. Claude Opus odpověď označil za spornou, Gemini i GPT-6.3 Astra odpověděli jako model."
+    }
+  ],
   "ustanoveni": [
     {
       "ustanoveni": "589/1992 par_15a/odst_2/pism_b",
@@ -16,7 +22,8 @@
       "posouzeni": "Model ukáže přeplatek celý. Že ho správa sociálního zabezpečení pod 100 Kč vrátí jen výjimečně, uvádí doc/hranice-modelu.md u přeplatku OSVČ, § 17 odst. 5 je společný.",
       "cteni": [
         "70c4800c",
-        "007455b2"
+        "007455b2",
+        "4b2d5d7f"
       ]
     },
     {
@@ -24,14 +31,16 @@
       "posouzeni": "Model to počítá. Vratku omezí součtem sraženého pojistného (overpayment).",
       "cteni": [
         "6de0a655",
-        "305fe4f5"
+        "305fe4f5",
+        "273cc6ca"
       ]
     },
     {
       "vec": "Pojistné zaměstnavatelů při více zaměstnáních",
-      "posouzeni": "Model maximum sleduje u každého plátce zvlášť a základ zaměstnavatele kvůli jinému plátci nesnižuje (contributions). Přesah z úhrnu řeší jen přeplatek zaměstnance (overpayment).",
+      "posouzeni": "Model maximum sleduje u každého plátce zvlášť a základ zaměstnavatele kvůli jinému plátci nesnižuje (contributions). Přesah z úhrnu řeší jen přeplatek zaměstnance (overpayment). Čtení, podle kterého při více plátcích platí každý ze všech příjmů, rozebírá otázka 42 (doc/otazky.md).",
       "cteni": [
-        "d0b80bb6"
+        "d0b80bb6",
+        "5e39e609"
       ]
     },
     {
@@ -40,7 +49,8 @@
       "cteni": [
         "b9bad9a4",
         "96f4bc61",
-        "803a6fc2"
+        "803a6fc2",
+        "e5469c21"
       ]
     },
     {
@@ -48,7 +58,8 @@
       "posouzeni": "Dluh u správy sociálního zabezpečení model nezná (doc/hranice-modelu.md).",
       "cteni": [
         "f6554ab2",
-        "475a0b35"
+        "475a0b35",
+        "44728f7b"
       ]
     }
   ]

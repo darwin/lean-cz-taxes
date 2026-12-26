@@ -15,7 +15,8 @@
         "03244408",
         "0ad3e6e4",
         "140e6fd0",
-        "538f7f8d"
+        "538f7f8d",
+        "0a0b8610"
       ]
     },
     {
@@ -23,7 +24,8 @@
       "posouzeni": "Model to počítá. Pro test účasti ji přiřadí měsíci, ve kterém dohoda skončila (social).",
       "cteni": [
         "b7429b05",
-        "af6ef80c"
+        "af6ef80c",
+        "3ae3961d"
       ]
     },
     {
@@ -33,6 +35,27 @@
         "b87ff91f",
         "c77e885e",
         "b225e7b7"
+      ]
+    },
+    {
+      "vec": "Dohody u různých zaměstnavatelů",
+      "posouzeni": "Model sčítá jen vztahy u téhož plátce (social).",
+      "cteni": [
+        "5e0c8e71"
+      ]
+    },
+    {
+      "vec": "Malá dohoda vedle pracovního poměru",
+      "posouzeni": "Do úhrnu patří jen zaměstnání malého rozsahu (small, social).",
+      "cteni": [
+        "57f62a58"
+      ]
+    },
+    {
+      "vec": "Vyšší rozhodný příjem od ledna",
+      "posouzeni": "Sjednanou částku porovnává pravidlo small s hranicí zadaného roku.",
+      "cteni": [
+        "5206d5e9"
       ]
     }
   ]

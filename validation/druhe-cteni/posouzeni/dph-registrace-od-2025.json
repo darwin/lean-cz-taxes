@@ -6,7 +6,8 @@
       "vec": "Plnění s místem mimo tuzemsko",
       "posouzeni": "Do obratu nepatří (doc/dph.md). Místo plnění přebíráme ze vstupu.",
       "cteni": [
-        "2ff31304"
+        "2ff31304",
+        "26e16d86"
       ]
     },
     {
@@ -15,7 +16,8 @@
       "cteni": [
         "726763f8",
         "cd8a98f4",
-        "aa6ce7cb"
+        "aa6ce7cb",
+        "2f025086"
       ]
     },
     {
@@ -31,7 +33,8 @@
       "cteni": [
         "ccd5d935",
         "9d2851e1",
-        "0c0a56c9"
+        "0c0a56c9",
+        "dc7d168c"
       ]
     },
     {
@@ -39,7 +42,15 @@
       "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
       "cteni": [
         "0d882ce9",
-        "1583b546"
+        "1583b546",
+        "693ff376"
+      ]
+    },
+    {
+      "vec": "Překročení už v předchozím roce",
+      "posouzeni": "Evidence proto potřebuje i prodeje z předchozího roku (doc/dph.md). Začátek od ledna počítá pravidlo Registration.starts.",
+      "cteni": [
+        "d75eda12"
       ]
     }
   ]

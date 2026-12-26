@@ -13,7 +13,8 @@
       "posouzeni": "Krátkodobý převod tokenu patří do kryptoBezTestu (doc/vstup/ostatni.md). Druh příjmu určuje volba pole (doc/hranice-modelu.md).",
       "cteni": [
         "29d257e9",
-        "49354337"
+        "49354337",
+        "c0644356"
       ]
     },
     {
@@ -25,7 +26,10 @@
         "49e5ef20",
         "6e4a891f",
         "af7920a2",
-        "680a2df2"
+        "680a2df2",
+        "8893ff38",
+        "8f449133",
+        "2517903e"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "vec": "Ztráta v rámci druhu příjmu a prokázané výdaje",
       "posouzeni": "Model základ pod nulu nesníží (Transfers.gain). Prokazatelnost výdajů předpokládá u vstupu (doc/hranice-modelu.md).",
       "cteni": [
-        "0e70730e"
+        "0e70730e",
+        "c5059724"
       ]
     }
   ]

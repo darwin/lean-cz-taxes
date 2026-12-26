@@ -13,7 +13,8 @@
       "cteni": [
         "26499fca",
         "f1a120f3",
-        "5449e9ef"
+        "5449e9ef",
+        "52f36b44"
       ]
     },
     {
@@ -22,7 +23,8 @@
       "cteni": [
         "b1903b55",
         "4bf0dc5b",
-        "05ec226e"
+        "05ec226e",
+        "2b90b95c"
       ]
     },
     {
@@ -30,14 +32,16 @@
       "posouzeni": "Osvobozené benefity do zdanitelné mzdy nevstupují (component). Příjmy zdaněné srážkou model odděluje (separateWage, AgreementMonth.finalWithholding). Nerezidenty nepokrývá (doc/hranice-modelu.md). Mzdu a zálohově zdaněné dohody u téhož plátce sčítá (AgreementMonth.slipWithWage).",
       "cteni": [
         "9b755436",
-        "0fd9cfcb"
+        "0fd9cfcb",
+        "e8cff7cc"
       ]
     },
     {
       "vec": "Sleva na invaliditu a průkaz ZTP/P",
       "posouzeni": "Model je v měsíční záloze počítá (payslip). Doložení nároku nekontroluje (doc/hranice-modelu.md).",
       "cteni": [
-        "2321a9b1"
+        "2321a9b1",
+        "d14ec34b"
       ]
     },
     {
@@ -45,6 +49,13 @@
       "posouzeni": "Měsíční záloha (payslip) s nimi nepočítá, roční nároky se zadávají u varianty (doc/vstup/prijmy.md, Měsíční rozpis mzdy).",
       "cteni": [
         "509f64d2"
+      ]
+    },
+    {
+      "vec": "Zvýhodnění na děti v roce 2021",
+      "posouzeni": "Zálohy počítají do prosince s dřívějšími částkami, roční výpočet s novými (doc/hranice-modelu.md, Roky 2021 až 2024).",
+      "cteni": [
+        "4881cf55"
       ]
     }
   ]

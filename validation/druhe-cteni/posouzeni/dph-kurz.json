@@ -12,7 +12,8 @@
       "posouzeni": "Pevný kurz se zadá s kurzPodlePredpisu (doc/hranice-modelu.md). Rozhoduje den povinnosti přiznat daň nebo hodnotu plnění (doc/dph.md).",
       "cteni": [
         "75625a9c",
-        "f6558d25"
+        "f6558d25",
+        "acb06a04"
       ]
     },
     {
@@ -20,7 +21,8 @@
       "posouzeni": "Hodnotu kurzu ani jeho zdroj model neověřuje (doc/hranice-modelu.md). Přepočtený kurz zadává uživatel.",
       "cteni": [
         "b773cde1",
-        "6c60a3dc"
+        "6c60a3dc",
+        "d2b4ccbd"
       ]
     },
     {
@@ -28,7 +30,8 @@
       "posouzeni": "Měsíční kurz České národní banky přijme model s kurzPodlePredpisu (doc/hranice-modelu.md).",
       "cteni": [
         "0208fb23",
-        "55236186"
+        "55236186",
+        "57252bdf"
       ]
     },
     {
@@ -36,7 +39,8 @@
       "posouzeni": "Model zná jen režim Evropské unie (doc/hranice-modelu.md).",
       "cteni": [
         "f4454f7b",
-        "b6378108"
+        "b6378108",
+        "a16b78ec"
       ]
     },
     {
@@ -44,7 +48,8 @@
       "posouzeni": "Kurz původního plnění určuje pravidlo ratePeriod.",
       "cteni": [
         "c61538c9",
-        "020002f9"
+        "020002f9",
+        "a9f703ea"
       ]
     }
   ]

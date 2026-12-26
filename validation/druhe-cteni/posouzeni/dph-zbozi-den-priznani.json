@@ -23,7 +23,8 @@
       "cteni": [
         "4ffe5a14",
         "93368a44",
-        "ff8858dc"
+        "ff8858dc",
+        "d00d127a"
       ]
     },
     {
@@ -39,14 +40,16 @@
       "posouzeni": "Osvobozené dodání zařadí model do souhrnného hlášení sám. Přepravu a DIČ dokládají pole prepravaDolozena a dic (doc/dph.md).",
       "cteni": [
         "7960d461",
-        "a905609c"
+        "a905609c",
+        "9e1231d2"
       ]
     },
     {
       "vec": "Prokázání výstupu zboží z EU",
       "posouzeni": "Den výstupu zadává pole vyvezeno. Bez něj zůstává česká daň (doc/dph.md).",
       "cteni": [
-        "414693e6"
+        "414693e6",
+        "3999718d"
       ]
     },
     {
@@ -55,6 +58,20 @@
       "cteni": [
         "1048d991",
         "92770ab0"
+      ]
+    },
+    {
+      "vec": "Den dodání a den přiznání",
+      "posouzeni": "Osvobozené dodání do EU přiznává model dnem dokladu, nejpozději patnáctý den dalšího měsíce (declaredOn).",
+      "cteni": [
+        "e2d50a2e"
+      ]
+    },
+    {
+      "vec": "Den pořízení zboží",
+      "posouzeni": "Zadává ho uživatel v poli datum jako den dodání (doc/dph.md).",
+      "cteni": [
+        "b634d129"
       ]
     }
   ]

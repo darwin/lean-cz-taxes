@@ -9,7 +9,8 @@
         "816ca211",
         "efcc2b77",
         "bfce54b1",
-        "c046512d"
+        "c046512d",
+        "76118612"
       ]
     },
     {
@@ -19,7 +20,8 @@
         "ea417ff6",
         "f2dc9a6b",
         "f0b82a04",
-        "58ce7e16"
+        "58ce7e16",
+        "5e80a5cd"
       ]
     },
     {
@@ -29,7 +31,8 @@
         "018c8c72",
         "666dfa00",
         "cdffedcd",
-        "5a2c9eb6"
+        "5a2c9eb6",
+        "f97530e8"
       ]
     },
     {
@@ -54,14 +57,16 @@
       "vec": "Jen pracovní a služební poměr",
       "posouzeni": "Slevu zaměstnavatele návod uvádí jen u pracovních poměrů (doc/vstup/prijmy.md).",
       "cteni": [
-        "dc2f5545"
+        "dc2f5545",
+        "cabc08e8"
       ]
     },
     {
       "vec": "Nejméně osm hodin týdně",
       "posouzeni": "Model to počítá (weeklyMinimum).",
       "cteni": [
-        "4db971cf"
+        "4db971cf",
+        "6ccb60a8"
       ]
     }
   ]

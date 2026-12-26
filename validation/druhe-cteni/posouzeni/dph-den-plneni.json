@@ -12,7 +12,8 @@
       "posouzeni": "Do vstupu patří jen den vystavení běžného dokladu (doc/dph.md).",
       "cteni": [
         "41c15f92",
-        "70f6d433"
+        "70f6d433",
+        "ae3565f9"
       ]
     },
     {
@@ -21,7 +22,8 @@
       "cteni": [
         "87990fc5",
         "3a6f2545",
-        "678f5337"
+        "678f5337",
+        "b7dd5f0b"
       ]
     },
     {
@@ -30,7 +32,9 @@
       "cteni": [
         "fe2092db",
         "a331bb2e",
-        "9042bd12"
+        "9042bd12",
+        "a714679d",
+        "e1ca1faa"
       ]
     },
     {
@@ -45,6 +49,13 @@
       "posouzeni": "Zvláštní režim leasingu neřešíme (doc/hranice-modelu.md). Den přenechání zadá uživatel do `datum`.",
       "cteni": [
         "fd9b93f8"
+      ]
+    },
+    {
+      "vec": "Úplata za neurčité plnění",
+      "posouzeni": "Zda byl v den platby znám předmět, místo a sazba, říká pole urcite (doc/dph.md).",
+      "cteni": [
+        "3f479934"
       ]
     }
   ]

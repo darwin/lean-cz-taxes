@@ -7,7 +7,8 @@
       "posouzeni": "Do pole sporeni patří jen daňově způsobilá část příspěvků z potvrzení poskytovatele (doc/vstup/rodina.md). Jednorázové pojistné model na roky nerozpočítá, částku přebírá.",
       "cteni": [
         "8e61d693",
-        "9f4e3d29"
+        "9f4e3d29",
+        "4e4c4a3b"
       ]
     },
     {
@@ -15,7 +16,9 @@
       "posouzeni": "Do pole dary patří hodnota po ověření příjemce, účelu, ocenění a podílu na společném daru (doc/hranice-modelu.md).",
       "cteni": [
         "c50ffc33",
-        "6eff6e75"
+        "6eff6e75",
+        "1d0d94e8",
+        "dfe9d1d5"
       ]
     },
     {
@@ -23,7 +26,8 @@
       "posouzeni": "Od roku 2024 má spoření i pojištění dlouhodobé péče jediné pole sporeni a pravidlo Deductions.savings na něj použije jeden strop (doc/vstup/rodina.md).",
       "cteni": [
         "bfa34290",
-        "b479003e"
+        "b479003e",
+        "39df4a60"
       ]
     },
     {
@@ -31,7 +35,8 @@
       "posouzeni": "Zánik nároku a zdanění dřívějších odpočtů nepočítáme (doc/hranice-modelu.md, oddíl Nezdanitelné části základu).",
       "cteni": [
         "383a943f",
-        "1da55188"
+        "1da55188",
+        "f688c6c8"
       ]
     },
     {

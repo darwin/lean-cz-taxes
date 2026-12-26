@@ -19,7 +19,8 @@
         "a2404ceb",
         "2e5dfe16",
         "0b8e5a37",
-        "a825b789"
+        "a825b789",
+        "fcf9539c"
       ]
     },
     {
@@ -27,7 +28,8 @@
       "posouzeni": "Kdo je OSVČ podle § 5 písm. b), posoudí uživatel (doc/hranice-modelu.md). Měsíce zadá do obzp.osvc.",
       "cteni": [
         "a630da97",
-        "79b3ae01"
+        "79b3ae01",
+        "d0d694da"
       ]
     },
     {
@@ -42,7 +44,22 @@
       "vec": "Děti cizinců s dlouhodobým pobytem",
       "posouzeni": "Nepočítáme je (doc/hranice-modelu.md, oddíl Zdravotní pojistné OBZP).",
       "cteni": [
-        "f69bc197"
+        "f69bc197",
+        "c75a6165"
+      ]
+    },
+    {
+      "vec": "Nízká odměna z dohody o pracovní činnosti",
+      "posouzeni": "Pod hranicí účasti zaměstnání nezakládá, počítá to pravidlo health.",
+      "cteni": [
+        "65943b89"
+      ]
+    },
+    {
+      "vec": "Nevyplacená mzda",
+      "posouzeni": "Pracovní poměr zakládá zaměstnání bez ohledu na výplatu (health).",
+      "cteni": [
+        "ccdaeb46"
       ]
     }
   ]

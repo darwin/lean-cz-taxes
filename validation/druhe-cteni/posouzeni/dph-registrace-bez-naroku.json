@@ -3,7 +3,7 @@
     {
       "pripad": 8,
       "odpoved": "2025-02-06",
-      "posouzeni": "Podle informace GFŘ č. j. 11977/25 se § 6 odst. 3 písm. b) bod 3 použije až od roku 2026 za obrat roku 2025 (doc/hranice-modelu.md, oddíl Obrat pro registraci k DPH). Gemini odpověď označil za spornou."
+      "posouzeni": "Podle informace GFŘ č. j. 11977/25 se § 6 odst. 3 písm. b) bod 3 použije až od roku 2026 za obrat roku 2025 (doc/hranice-modelu.md, oddíl Obrat pro registraci k DPH). Gemini i Claude Opus odpověď označili za spornou, GPT-6.3 Astra odpověděl jako model."
     }
   ],
   "ustanoveni": [
@@ -18,7 +18,8 @@
       "posouzeni": "Do obratu ji nezahrnuje pravidlo included. Uživatel ji označí v poli `rezim` hodnotou `prilezitostneDoplnkove` (doc/dph.md).",
       "cteni": [
         "89bf35a0",
-        "584f1208"
+        "584f1208",
+        "d4738128"
       ]
     },
     {
@@ -33,7 +34,8 @@
       "posouzeni": "Návrat do plátcovství neřešíme (doc/hranice-modelu.md).",
       "cteni": [
         "3c78ff96",
-        "d2ba4870"
+        "d2ba4870",
+        "c23efe59"
       ]
     },
     {
@@ -62,7 +64,22 @@
       "vec": "Vyšší hranice překročená až rozhodným plněním",
       "posouzeni": "Počítá to pravidlo status, které bod 2 cituje. Plátcovství pak začne den po tomto plnění.",
       "cteni": [
-        "9bc30f7b"
+        "9bc30f7b",
+        "c6dbd079"
+      ]
+    },
+    {
+      "vec": "Služba s místem plnění v cizině",
+      "posouzeni": "Do obratu nepatří. Nastala-li nejpozději v den překročení, ukončí ale výjimku pro osobu jen s plněními bez nároku (doc/hranice-modelu.md, oddíl Obrat pro registraci k DPH).",
+      "cteni": [
+        "aa6fd980"
+      ]
+    },
+    {
+      "vec": "Plnění s nárokem před překročením obratu",
+      "posouzeni": "Lhůtu pro přihlášku počítá pravidlo status od pozdějšího z obou dnů.",
+      "cteni": [
+        "36373926"
       ]
     }
   ]

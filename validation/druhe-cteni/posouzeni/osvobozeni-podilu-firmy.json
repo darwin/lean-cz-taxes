@@ -11,14 +11,17 @@
         "e547cc34",
         "68d3a557",
         "41c3dd3d",
-        "8a704ae5"
+        "8a704ae5",
+        "d94fa3f1",
+        "019bf8e8"
       ]
     },
     {
       "vec": "Likvidace a mateřská společnost z EU",
       "posouzeni": "Pravidlo parentRelief počítá jen s českým příjemcem. U zahraničního dokládá výsledek posouzení osvobození uživatel (doc/hranice-modelu.md, holding.foreign).",
       "cteni": [
-        "95dc4125"
+        "95dc4125",
+        "497a1f17"
       ]
     },
     {
@@ -27,7 +30,9 @@
       "cteni": [
         "c73cbed1",
         "b886ace5",
-        "e8b8156b"
+        "e8b8156b",
+        "104fe6d8",
+        "be180352"
       ]
     }
   ]

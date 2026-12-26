@@ -36,7 +36,8 @@
       "posouzeni": "Zadá se jako osvobozenaSluzba (doc/hranice-modelu.md) a postavení identifikované osoby nezaloží.",
       "cteni": [
         "9a3d60ed",
-        "bdaf54e7"
+        "bdaf54e7",
+        "765bc6de"
       ]
     },
     {
@@ -44,21 +45,24 @@
       "posouzeni": "Zda byly služba, sazba i místo plnění v den platby známy, říká pole urcite (doc/dph.md). Neurčitou úplatu vyřadí pravidlo prepaid.",
       "cteni": [
         "ee7bf024",
-        "abd6595d"
+        "abd6595d",
+        "bdd11f62"
       ]
     },
     {
       "vec": "Zboží s montáží",
       "posouzeni": "Dodání s montáží je mimo model (doc/hranice-modelu.md).",
       "cteni": [
-        "7f093e22"
+        "7f093e22",
+        "e8e441e1"
       ]
     },
     {
       "vec": "Úplata v průběhu dlouhé služby",
       "posouzeni": "Rok se zdaněnou úplatou vynechává pravidlo yearEnds, zkouší ho otázka dph-dlouha-sluzba.",
       "cteni": [
-        "ebce2217"
+        "ebce2217",
+        "21052a92"
       ]
     },
     {
@@ -66,7 +70,8 @@
       "posouzeni": "Stát provozovny zákazníka zapisuje uživatel do pole `odberatel` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
       "cteni": [
         "b637800c",
-        "f26e429a"
+        "f26e429a",
+        "38f6a0de"
       ]
     },
     {

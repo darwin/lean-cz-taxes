@@ -21,7 +21,9 @@
       "cteni": [
         "a6807650",
         "84c8d973",
-        "48b3c532"
+        "48b3c532",
+        "f6813652",
+        "8f91afc6"
       ]
     },
     {
@@ -29,7 +31,8 @@
       "posouzeni": "Měsíce s prohlášením zadává uživatel, včasný podpis model nekontroluje (doc/hranice-modelu.md).",
       "cteni": [
         "b38642b6",
-        "c5114e45"
+        "c5114e45",
+        "eb345bac"
       ]
     },
     {
@@ -37,7 +40,8 @@
       "posouzeni": "Totéž dítě může za stejný měsíc uplatnit jen jeden poplatník, hlídá to uživatel (doc/vstup/rodina.md).",
       "cteni": [
         "ba216ed7",
-        "a7fda962"
+        "a7fda962",
+        "b04fcad1"
       ]
     },
     {
@@ -53,6 +57,13 @@
       "cteni": [
         "c8046acd",
         "82e502a0"
+      ]
+    },
+    {
+      "vec": "Příjmy do roční hranice",
+      "posouzeni": "Souběh plátců pak přiznání nezakládá, pravidlo filingReason posuzuje hranici jako první.",
+      "cteni": [
+        "b6a786cc"
       ]
     }
   ]

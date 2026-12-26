@@ -20,7 +20,8 @@
       "posouzeni": "Kdo pole pomer vynechá, má odhad 100 % a skutecnyPomer opraví odpočet proti němu.",
       "cteni": [
         "41e974ef",
-        "699a25ce"
+        "699a25ce",
+        "da450418"
       ]
     },
     {
@@ -28,14 +29,16 @@
       "posouzeni": "Rok, za který se skutečnost porovnává, zadává uživatel v poli rokPouziti (doc/dph.md).",
       "cteni": [
         "ccb127a2",
-        "0f705a99"
+        "0f705a99",
+        "72e8d276"
       ]
     },
     {
       "vec": "Změna použití v dalších letech",
       "posouzeni": "Model ji počítá podle § 78 až § 78a, zkouší ji otázka dph-zmena-pouziti.",
       "cteni": [
-        "4a4505d9"
+        "4a4505d9",
+        "a6b3880f"
       ]
     },
     {
@@ -50,7 +53,15 @@
       "vec": "Skutečný podíl nejde určit",
       "posouzeni": "Do `skutecnyPomer` pak patří odhad ke dni pořízení, který neposuzujeme (doc/hranice-modelu.md, oddíl Krácený a poměrný odpočet).",
       "cteni": [
-        "de84ad5f"
+        "de84ad5f",
+        "613f5c00"
+      ]
+    },
+    {
+      "vec": "Materiál použitý až v dalším roce",
+      "posouzeni": "Rok, za který se skutečnost porovnává, zadává uživatel v poli rokPouziti (doc/dph.md).",
+      "cteni": [
+        "df3c2cc0"
       ]
     }
   ]

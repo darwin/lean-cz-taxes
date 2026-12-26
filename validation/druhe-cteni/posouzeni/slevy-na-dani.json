@@ -12,7 +12,8 @@
       "posouzeni": "Do pole `prijemManzela` patří příjem po zákonných výlukách (doc/vstup/rodina.md, Manžel a děti).",
       "cteni": [
         "585004d2",
-        "a8edb3d7"
+        "a8edb3d7",
+        "c0b60f09"
       ]
     },
     {
@@ -28,7 +29,8 @@
       "posouzeni": "Pole `invalidita` potvrzuje přiznaný důchod nebo zákonnou alternativu včetně souběhu se starobním důchodem (doc/vstup/rodina.md, Manžel a děti).",
       "cteni": [
         "2c1ad78a",
-        "3f1ce006"
+        "3f1ce006",
+        "ad27b966"
       ]
     },
     {
@@ -36,14 +38,16 @@
       "posouzeni": "Pole `student` potvrzuje splnění podmínek studia, věk model nezná (doc/vstup/rodina.md, Rok 2023).",
       "cteni": [
         "1aa49284",
-        "f7da9be3"
+        "f7da9be3",
+        "9175e688"
       ]
     },
     {
       "vec": "Školkovné uplatněné jako výdaj",
       "posouzeni": "Model přebírá zaplacenou částku za každé dítě z pole `skolkovne`. Splnění podmínek potvrzuje zadavatel (doc/hranice-modelu.md, oddíl Roky 2021 až 2024).",
       "cteni": [
-        "94d990e6"
+        "94d990e6",
+        "3438f613"
       ]
     },
     {
@@ -51,6 +55,13 @@
       "posouzeni": "V roce 2023 ji model přizná i bez dítěte do tří let (doc/vstup/rodina.md).",
       "cteni": [
         "bf5d6c88"
+      ]
+    },
+    {
+      "vec": "Dítě do tří let u slevy na manžela",
+      "posouzeni": "Pole `manzelSDitetemDo3` ho potvrzuje v uplatněných měsících (doc/vstup/rodina.md, Manžel a děti).",
+      "cteni": [
+        "f8fab6d7"
       ]
     }
   ]

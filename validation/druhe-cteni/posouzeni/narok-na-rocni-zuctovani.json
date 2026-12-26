@@ -16,7 +16,8 @@
       "posouzeni": "Zúčtování u správce daně model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "57872451",
-        "a29207e0"
+        "a29207e0",
+        "c169bbda"
       ]
     },
     {
@@ -24,7 +25,8 @@
       "posouzeni": "Ztrátu jako důvod přiznání model zná. Osvobozené a srážkou zdaněné příjmy do limitu nepočítá (filingReason).",
       "cteni": [
         "2b69fb71",
-        "c431ac78"
+        "c431ac78",
+        "46301afb"
       ]
     },
     {
@@ -32,7 +34,9 @@
       "posouzeni": "Model posuzuje jen rezidenta a zbylé dva důvody nezná (doc/hranice-modelu.md).",
       "cteni": [
         "79951180",
-        "71ded9cf"
+        "71ded9cf",
+        "f50b07da",
+        "b75823ba"
       ]
     },
     {
@@ -49,6 +53,13 @@
       "cteni": [
         "bcc48698",
         "cd559cce"
+      ]
+    },
+    {
+      "vec": "Žádost do 15. února",
+      "posouzeni": "Lhůtu uvádí doc/vstup/platby.md. Včasnou žádost potvrzuje uživatel polem zadost.",
+      "cteni": [
+        "1ec1a742"
       ]
     }
   ]

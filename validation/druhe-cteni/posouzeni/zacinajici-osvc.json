@@ -9,7 +9,8 @@
         "1b38b1ad",
         "cda484a8",
         "35f681d1",
-        "3c829865"
+        "3c829865",
+        "b4d8749b"
       ]
     },
     {
@@ -29,7 +30,8 @@
         "8ffb75b1",
         "b508bca1",
         "9e4bcd13",
-        "22021f1e"
+        "22021f1e",
+        "e205d08b"
       ]
     },
     {
@@ -46,7 +48,8 @@
         "459c2571",
         "e2ac8088",
         "bfe90938",
-        "4e528b09"
+        "4e528b09",
+        "69de575f"
       ]
     },
     {
@@ -54,6 +57,20 @@
       "posouzeni": "Model to počítá, rok zahájení patří do pravidla reducedMinimum. U vedlejší činnosti platí její vlastní minimum.",
       "cteni": [
         "42196126"
+      ]
+    },
+    {
+      "vec": "Dvacet a pět let bez činnosti",
+      "posouzeni": "Obě doby posuzuje model z roku posledního výkonu (reducedMinimum, advanceExempt).",
+      "cteni": [
+        "3a902dbc"
+      ]
+    },
+    {
+      "vec": "Opakované zahájení",
+      "posouzeni": "Rok zahájení i posledního předchozího výkonu zadává uživatel (doc/hranice-modelu.md). Zda po novém zahájení doběhne snížené minimum z prvního, model neposuzuje.",
+      "cteni": [
+        "d2a32afc"
       ]
     }
   ]

@@ -7,7 +7,8 @@
       "posouzeni": "Evidence je nepozná a jako prodej na dálku se nezapisují (doc/hranice-modelu.md).",
       "cteni": [
         "9c2949cb",
-        "7aee8e90"
+        "7aee8e90",
+        "d1d603f2"
       ]
     },
     {
@@ -22,14 +23,16 @@
       "vec": "Zboží odeslané z jiného státu",
       "posouzeni": "Prodávající má v modelu sklad jen v Česku (doc/hranice-modelu.md).",
       "cteni": [
-        "4a708fc6"
+        "4a708fc6",
+        "1344631c"
       ]
     },
     {
       "vec": "Limit v jiné měně",
       "posouzeni": "V korunách je limit 256 530 Kč. Jiné měny model přepočítá přes koruny kurzem dokladu (doc/hranice-modelu.md).",
       "cteni": [
-        "ae3492c9"
+        "ae3492c9",
+        "a2c46904"
       ]
     },
     {
@@ -38,7 +41,8 @@
       "cteni": [
         "fe708eca",
         "ca1717f2",
-        "0380ebd7"
+        "0380ebd7",
+        "32e73062"
       ]
     },
     {
@@ -46,6 +50,13 @@
       "posouzeni": "Zadá se jako `registrovanyVEu` a prodej je osvobozené dodání (doc/dph.md, Prodej zboží do zahraničí). Do limitu nevstupuje.",
       "cteni": [
         "14275d03"
+      ]
+    },
+    {
+      "vec": "Sídlo a provozovna prodávajícího",
+      "posouzeni": "Prodávající má v modelu sídlo i sklad jen v Česku a provozovnu v jiném státě nemá (doc/hranice-modelu.md).",
+      "cteni": [
+        "45d59e08"
       ]
     }
   ]

@@ -7,7 +7,8 @@
       "posouzeni": "Zda je osoba registrovaná k dani v jiném členském státě, zadává pole odberatel nebo dodavatel (doc/dph.md).",
       "cteni": [
         "0154f88a",
-        "d76f7ec7"
+        "d76f7ec7",
+        "28fd24ed"
       ]
     },
     {
@@ -15,7 +16,8 @@
       "posouzeni": "Online účast podnikatele se od roku 2025 zadá jako sluzbaPodleOdberatele (doc/dph.md). Online akci pro spotřebitele podle § 10ba nepočítáme (doc/hranice-modelu.md).",
       "cteni": [
         "2bfcec71",
-        "7e18b173"
+        "7e18b173",
+        "bc30b20f"
       ]
     },
     {
@@ -23,7 +25,8 @@
       "posouzeni": "U služby, kterou zákazník využije v Česku, zůstává česká daň (doc/dph.md). Místo zadává pole misto.",
       "cteni": [
         "7c8583fa",
-        "856cc4ea"
+        "856cc4ea",
+        "15f4bd3a"
       ]
     },
     {
@@ -31,7 +34,8 @@
       "posouzeni": "Stát provozovny zákazníka zapisuje uživatel do pole `odberatel` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
       "cteni": [
         "25e478c7",
-        "8caa6125"
+        "8caa6125",
+        "5b80eba7"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "posouzeni": "Stát užívání zapisuje uživatel do pole `misto` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
       "cteni": [
         "f78328b5",
-        "bcb3bb04"
+        "bcb3bb04",
+        "0503edf7"
       ]
     }
   ]

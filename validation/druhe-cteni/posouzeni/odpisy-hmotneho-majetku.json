@@ -14,7 +14,8 @@
       "posouzeni": "Pole zhodnoceni zahrnuje i dobrovolně zařazené zhodnocení (doc/dppo.md).",
       "cteni": [
         "45080eb1",
-        "0deb422d"
+        "0deb422d",
+        "76616b39"
       ]
     },
     {
@@ -29,7 +30,8 @@
       "posouzeni": "Model pokrývá jen koupi a neřeší spoluvlastnictví (doc/hranice-modelu.md). Pokračování v odpisech po předchůdci je mimo model (validation/odkazy.json).",
       "cteni": [
         "2aa7057c",
-        "709e886a"
+        "709e886a",
+        "5ee0a537"
       ]
     },
     {
@@ -37,7 +39,8 @@
       "posouzeni": "Vstupní cenu zadává uživatel už sníženou (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
       "cteni": [
         "8b2bf106",
-        "fdef896e"
+        "fdef896e",
+        "573cddf0"
       ]
     },
     {
@@ -51,7 +54,15 @@
       "vec": "Odpisy jen zčásti v daňových výdajích",
       "posouzeni": "Karta předpokládá majetek jen pro plně zdanitelné podnikání (doc/hranice-modelu.md, oddíl Daň z příjmů právnických osob).",
       "cteni": [
-        "1d296789"
+        "1d296789",
+        "c8f502f1"
+      ]
+    },
+    {
+      "vec": "Soubor věcí a použití nejvýš jeden rok",
+      "posouzeni": "Zatřídění i dobu použití dokládá uživatel, příznak nadRok kontroluje pravidlo eligible (doc/dppo.md, Majetek).",
+      "cteni": [
+        "ac14811c"
       ]
     }
   ]

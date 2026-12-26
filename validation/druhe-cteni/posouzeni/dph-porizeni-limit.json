@@ -14,7 +14,8 @@
         "9ebc565c",
         "af9eda45",
         "01de6528",
-        "7e089b64"
+        "7e089b64",
+        "873f0dec"
       ]
     },
     {
@@ -23,14 +24,17 @@
       "cteni": [
         "460daede",
         "7cfe3878",
-        "5787a64e"
+        "5787a64e",
+        "126f2fbf",
+        "0d729ce0"
       ]
     },
     {
       "vec": "Osoba jen s osvobozenými plněními",
       "posouzeni": "Evidence ji nepozná, pořízení se zdaní přes porizeniZboziOd (doc/hranice-modelu.md).",
       "cteni": [
-        "85ad8799"
+        "85ad8799",
+        "96ed0d1b"
       ]
     },
     {
@@ -38,7 +42,8 @@
       "posouzeni": "Takové zboží zadá uživatel s dodavatelem `ostatniNeusazeny` (doc/hranice-modelu.md, oddíl Zboží přes hranice).",
       "cteni": [
         "cf41e9a7",
-        "f1627dbf"
+        "f1627dbf",
+        "912fa17d"
       ]
     }
   ]

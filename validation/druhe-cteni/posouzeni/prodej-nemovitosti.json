@@ -12,14 +12,18 @@
         "86b41e99",
         "908dfc55",
         "f85a059a",
-        "aa14ae28"
+        "aa14ae28",
+        "912778bc",
+        "71ce6f23",
+        "ed9e4090"
       ]
     },
     {
       "vec": "Nebytový prostor a společné jmění manželů",
       "posouzeni": "Splnění podmínek bydliště určuje vstup bydlisteOd, omezení na garáž, sklep a komoru uvádí doc/vstup/ostatni.md. Společné jmění manželů model neposuzuje (doc/hranice-modelu.md).",
       "cteni": [
-        "a70e2ce1"
+        "a70e2ce1",
+        "859dbc3f"
       ]
     },
     {
@@ -34,6 +38,13 @@
       "posouzeni": "Uživatel je zadá v poli vydaje bez hodnoty vlastní práce (doc/vstup/ostatni.md, Nemovitosti).",
       "cteni": [
         "28d8a6a7"
+      ]
+    },
+    {
+      "vec": "Odpisovaná nemovitost z nájmu",
+      "posouzeni": "Místo kupní ceny se zadá zůstatková (doc/vstup/ostatni.md, Nemovitosti).",
+      "cteni": [
+        "98614f3d"
       ]
     }
   ]

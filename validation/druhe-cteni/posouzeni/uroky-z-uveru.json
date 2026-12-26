@@ -16,7 +16,8 @@
       "posouzeni": "Odpočet uplatní jediný účastník, nebo všichni rovným dílem přes pole `urokyPodilPoLimitu` (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
       "cteni": [
         "61672343",
-        "1839594c"
+        "1839594c",
+        "57d3f62f"
       ]
     },
     {
@@ -24,7 +25,8 @@
       "posouzeni": "Limit uplatní `Deductions.interest` na úroky celé domácnosti (model/CzLaw/Zdp/Dpfo/Model.lean). Úroky za celou domácnost včetně podílu na úvěru bytového družstva zadává uživatel (doc/vstup/rodina.md, Úroky z úvěrů na bydlení).",
       "cteni": [
         "bb80a1b8",
-        "5541dcd4"
+        "5541dcd4",
+        "fddfb8bb"
       ]
     },
     {
@@ -34,7 +36,9 @@
         "0ade7519",
         "7be8db87",
         "c457247b",
-        "ea6ef9ce"
+        "ea6ef9ce",
+        "55f55eab",
+        "a51f0df5"
       ]
     },
     {
@@ -42,7 +46,8 @@
       "posouzeni": "Zánik odpočtu a zdanění dřívějších odpočtů model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "5a2db369",
-        "52f7eaf1"
+        "52f7eaf1",
+        "9b342447"
       ]
     }
   ]

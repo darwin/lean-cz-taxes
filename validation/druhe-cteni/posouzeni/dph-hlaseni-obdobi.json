@@ -20,7 +20,8 @@
         "f3e3f162",
         "a8e1f2d6",
         "f7734a91",
-        "eda99444"
+        "eda99444",
+        "aaee2c24"
       ]
     },
     {
@@ -28,7 +29,9 @@
       "posouzeni": "Službu osvobozenou ve státě odběratele vyřadí zápis osvobozenaSluzba (doc/hranice-modelu.md). Úplatu předem počítá pravidlo declares v otázce dph-souhrnne-hlaseni.",
       "cteni": [
         "e4df47a0",
-        "4da03c5e"
+        "4da03c5e",
+        "b3efeddc",
+        "c8c3757f"
       ]
     },
     {
@@ -36,7 +39,8 @@
       "posouzeni": "Obojí je mimo model (doc/hranice-modelu.md).",
       "cteni": [
         "d60d705e",
-        "37eeaaad"
+        "37eeaaad",
+        "3c9fd7dd"
       ]
     },
     {
@@ -51,6 +55,13 @@
       "posouzeni": "Model lhůtu pro DPH neprodlužuje. Odstavec cituje pravidlo Tuzemsko.deadline.",
       "cteni": [
         "1e792644"
+      ]
+    },
+    {
+      "vec": "Návrat ke čtvrtletnímu hlášení",
+      "posouzeni": "Měsíční hlášení trvá podle pravidla reportPeriod jen do konce roku (doc/dph.md).",
+      "cteni": [
+        "4976e7d0"
       ]
     }
   ]

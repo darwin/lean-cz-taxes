@@ -12,7 +12,9 @@
       "posouzeni": "Obrat minulého roku zadává uživatel v poli minulyObrat (doc/dph.md).",
       "cteni": [
         "1fce93c3",
-        "52c0ec50"
+        "52c0ec50",
+        "d662fc9a",
+        "ea829948"
       ]
     },
     {
@@ -22,14 +24,17 @@
         "19f681f5",
         "70a225b6",
         "cfbd57a4",
-        "d6dc0034"
+        "d6dc0034",
+        "20c48866",
+        "5a6a6a52"
       ]
     },
     {
       "vec": "Nespolehlivost vzniklá během roku",
       "posouzeni": "Přechod na měsíc od dalšího čtvrtletí počítá pravidlo quarterlyAt a zkouší ho otázka dph-obdobi-platce.",
       "cteni": [
-        "2ee02f38"
+        "2ee02f38",
+        "95299741"
       ]
     },
     {

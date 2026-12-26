@@ -13,7 +13,8 @@
       "cteni": [
         "4c6d4b1f",
         "238f45c7",
-        "8139a051"
+        "8139a051",
+        "78ee339e"
       ]
     },
     {
@@ -21,7 +22,8 @@
       "posouzeni": "Pravidlo reportedMonthlyBase dělí základ počtem měsíců z pole mesicuVykonu (doc/vstup/pojistne.md).",
       "cteni": [
         "ad0c6382",
-        "5fc9f8ac"
+        "5fc9f8ac",
+        "5be8c410"
       ]
     },
     {
@@ -29,7 +31,8 @@
       "posouzeni": "Počítá pravidlo StartHistory.reducedMinimum podle pole pojistne.zahajeniOsvc (doc/hranice-modelu.md).",
       "cteni": [
         "37a66765",
-        "030d7b8b"
+        "030d7b8b",
+        "070cf56e"
       ]
     },
     {
@@ -44,7 +47,15 @@
       "posouzeni": "Zálohy se vracet nemusí, ročnímu vypořádání odpovídá pojistné podle nového minima. Písemnou žádost do 31. prosince 2026 uvádí doc/hranice-modelu.md.",
       "cteni": [
         "9c50d16a",
-        "7eb3d3ba"
+        "7eb3d3ba",
+        "5db52ee7"
+      ]
+    },
+    {
+      "vec": "Záloha mezi novým a dřívějším minimem",
+      "posouzeni": "Vratku počítá model jen u záloh, které by i podle nového znění byly minimální (doc/hranice-modelu.md, oddíl Důchodové pojistné OSVČ).",
+      "cteni": [
+        "2420a8ec"
       ]
     }
   ]

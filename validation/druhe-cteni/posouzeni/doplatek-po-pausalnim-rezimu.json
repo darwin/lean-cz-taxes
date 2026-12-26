@@ -8,7 +8,8 @@
       "cteni": [
         "fc67958b",
         "9d73f003",
-        "f49e6aaa"
+        "f49e6aaa",
+        "eabc2ec6"
       ]
     },
     {
@@ -17,7 +18,8 @@
       "cteni": [
         "0826e9bf",
         "1a2ae4ca",
-        "7af74500"
+        "7af74500",
+        "37e85523"
       ]
     },
     {
@@ -25,14 +27,16 @@
       "posouzeni": "Počítá pravidlo reportDeadline při volbě bezPriznani (doc/hranice-modelu.md). Otázka zkouší jen případy s přiznáním.",
       "cteni": [
         "863875b5",
-        "2000a171"
+        "2000a171",
+        "a00d9c72"
       ]
     },
     {
       "vec": "Zálohy zaplacené finanční správě",
       "posouzeni": "Převedené zálohy započte vypořádání u jednotlivých pojištění (doc/hranice-modelu.md). Otázka zkouší jen den splatnosti.",
       "cteni": [
-        "e4ac16ce"
+        "e4ac16ce",
+        "7554929b"
       ]
     },
     {
@@ -40,6 +44,13 @@
       "posouzeni": "U ČSSZ stačí podat zásilku v poslední den lhůty, kalendář uvádí jen tento den (doc/hranice-modelu.md).",
       "cteni": [
         "bef8c987"
+      ]
+    },
+    {
+      "vec": "Lhůta přiznání podle způsobu podání",
+      "posouzeni": "Zadává ji volba --lhuta platebního kalendáře (doc/nastroje.md, Platební kalendář). Den podle ní počítají reportDeadline a failedFlatDay.",
+      "cteni": [
+        "2846c784"
       ]
     }
   ]

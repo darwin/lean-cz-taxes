@@ -13,7 +13,8 @@
       "cteni": [
         "07cd24da",
         "b8dc808c",
-        "66668dfa"
+        "66668dfa",
+        "16251fcf"
       ]
     },
     {
@@ -21,14 +22,16 @@
       "posouzeni": "Přiznání po dražbě se zadává jako později zapsaný vklad. Prodloužení lhůty při úmrtí model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
         "1e5a1472",
-        "65d58a1b"
+        "65d58a1b",
+        "700faf5e"
       ]
     },
     {
       "vec": "Hranice 50 Kč",
       "posouzeni": "Model ji posuzuje u každého finančního úřadu zvlášť, a to až po zvýšení na nejnižší daň za podíl.",
       "cteni": [
-        "43190998"
+        "43190998",
+        "7bb7c7e5"
       ]
     },
     {
@@ -36,7 +39,8 @@
       "posouzeni": "Neověřujeme to (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí, Podíl).",
       "cteni": [
         "affb7f91",
-        "4c16deb4"
+        "4c16deb4",
+        "086032e2"
       ]
     },
     {
@@ -44,7 +48,8 @@
       "posouzeni": "Uživatel pak pole `zapsano` vynechá (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí).",
       "cteni": [
         "613c1492",
-        "7249a1e9"
+        "7249a1e9",
+        "5bac6580"
       ]
     }
   ]

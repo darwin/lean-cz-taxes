@@ -7,7 +7,9 @@
       "posouzeni": "Předpokládáme povinnost vystavit opravný doklad (doc/hranice-modelu.md). Reorganizace a restrukturalizace jsou mimo model (validation/odkazy.json).",
       "cteni": [
         "38921fea",
-        "f89db18c"
+        "f89db18c",
+        "7f6e4724",
+        "e3d7fc3f"
       ]
     },
     {
@@ -15,7 +17,8 @@
       "posouzeni": "Počítá ji pravidlo errorLimit, zkouší ho otázka dph-oprava-lhuta.",
       "cteni": [
         "4db73788",
-        "72bbd3d3"
+        "72bbd3d3",
+        "d1b417a5"
       ]
     },
     {
@@ -31,7 +34,8 @@
       "posouzeni": "Nekontrolujeme ji (doc/hranice-modelu.md).",
       "cteni": [
         "32a76031",
-        "de079f22"
+        "de079f22",
+        "01bcaf3d"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "posouzeni": "Lhůtu pro stanovení daně u zvýšení daně nekontrolujeme (doc/hranice-modelu.md, oddíl Doklady, odpočet a platby).",
       "cteni": [
         "7e24cf21",
-        "a5ceecb2"
+        "a5ceecb2",
+        "1ab14545"
       ]
     }
   ]

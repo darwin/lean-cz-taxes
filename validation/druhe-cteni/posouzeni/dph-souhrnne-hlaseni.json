@@ -40,7 +40,8 @@
       "posouzeni": "Zadá se jako osvobozenaSluzba a do hlášení nepatří (doc/hranice-modelu.md).",
       "cteni": [
         "78c3d61a",
-        "33fe686b"
+        "33fe686b",
+        "af0286b3"
       ]
     },
     {
@@ -48,7 +49,8 @@
       "posouzeni": "U služby podle § 9 odst. 1 to platí, když dodavatel nemá v jiném státě provozovnu. Tu model nezná (doc/hranice-modelu.md).",
       "cteni": [
         "fa1c2a40",
-        "d8df86c9"
+        "d8df86c9",
+        "31ef078a"
       ]
     },
     {
@@ -64,7 +66,8 @@
       "cteni": [
         "557a1c93",
         "efa8a1fc",
-        "5c7e62c3"
+        "5c7e62c3",
+        "8f50b34d"
       ]
     },
     {
@@ -72,7 +75,15 @@
       "posouzeni": "Stát provozovny zákazníka zapisuje uživatel do pole `odberatel` (doc/hranice-modelu.md, oddíl Služby přes hranice).",
       "cteni": [
         "61caa673",
-        "1fc59618"
+        "1fc59618",
+        "f97da990"
+      ]
+    },
+    {
+      "vec": "Záloha na známou službu",
+      "posouzeni": "Hlásí se v období přijetí, počítá to pravidlo events.",
+      "cteni": [
+        "8dddfb51"
       ]
     }
   ]

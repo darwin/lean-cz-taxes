@@ -7,7 +7,8 @@
       "posouzeni": "Takový pozemek do evidence nepatří (doc/nemovitosti.md).",
       "cteni": [
         "8b330600",
-        "b5c74289"
+        "b5c74289",
+        "5ba5fbd5"
       ]
     },
     {
@@ -16,7 +17,8 @@
       "cteni": [
         "b4d9bf25",
         "82cac699",
-        "12f12abf"
+        "12f12abf",
+        "b83c6df4"
       ]
     },
     {
@@ -24,7 +26,8 @@
       "posouzeni": "Skupinu zpevněné plochy určuje pole podnikani.",
       "cteni": [
         "d8ef7817",
-        "0fc03a51"
+        "0fc03a51",
+        "ebb8344b"
       ]
     },
     {
@@ -40,6 +43,20 @@
       "posouzeni": "Do evidence nepatří (doc/hranice-modelu.md, oddíl Daň z nemovitých věcí).",
       "cteni": [
         "c307f99f"
+      ]
+    },
+    {
+      "vec": "Stavební pozemek",
+      "posouzeni": "Uživatel ho zadá druhem stavebniPozemek (doc/nemovitosti.md, Co zadat).",
+      "cteni": [
+        "e5fa8037"
+      ]
+    },
+    {
+      "vec": "Výměra k 1. lednu",
+      "posouzeni": "Zadává se stav k 1. lednu, pozdější změna daň roku nemění (doc/nemovitosti.md).",
+      "cteni": [
+        "0a203590"
       ]
     }
   ]

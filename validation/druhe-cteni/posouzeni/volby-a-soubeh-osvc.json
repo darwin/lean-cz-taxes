@@ -7,7 +7,8 @@
       "posouzeni": "Model použije jen podíl a minimum za hlavní činnost (pravidlo computeMixed, doc/hranice-modelu.md).",
       "cteni": [
         "3fdd7962",
-        "eec90d8b"
+        "eec90d8b",
+        "891e2af5"
       ]
     },
     {
@@ -15,7 +16,8 @@
       "posouzeni": "Do minima se nezapočtou, jejich počet určuje vstup (doc/vstup/pojistne.md).",
       "cteni": [
         "31b51f53",
-        "d18a4d80"
+        "d18a4d80",
+        "631d233f"
       ]
     },
     {
@@ -30,7 +32,8 @@
       "posouzeni": "Obě podmínky splňují měsíce zadané v poli pojistne.starobniDuchodMesicu (doc/hranice-modelu.md).",
       "cteni": [
         "5e48b640",
-        "8d7c536c"
+        "8d7c536c",
+        "6e42e073"
       ]
     },
     {
@@ -45,7 +48,15 @@
       "vec": "Snížené minimum při zahájení",
       "posouzeni": "Počítá pravidlo StartHistory.reducedMinimum podle pole pojistne.zahajeniOsvc (doc/hranice-modelu.md).",
       "cteni": [
-        "b28d05ed"
+        "b28d05ed",
+        "ee9b06e4"
+      ]
+    },
+    {
+      "vec": "Roční maximum bez zaměstnání",
+      "posouzeni": "Základ jím omezí pravidlo premiumBase i bez zaměstnání.",
+      "cteni": [
+        "a9978533"
       ]
     }
   ]

@@ -12,7 +12,8 @@
       "posouzeni": "Plnění před registrací model do koeficientu nepočítá, vychází z informace Finanční správy. Osvobození malého podniku v jiném státě EU neposuzuje (doc/hranice-modelu.md).",
       "cteni": [
         "e858f6e2",
-        "307c2d3f"
+        "307c2d3f",
+        "46f0be10"
       ]
     },
     {
@@ -20,7 +21,8 @@
       "posouzeni": "Model do koeficientu počítá zdaněné zálohy i určité zálohy na plnění osvobozená bez nároku.",
       "cteni": [
         "6fd2f48a",
-        "9f8496c6"
+        "9f8496c6",
+        "cbb98def"
       ]
     },
     {
@@ -28,7 +30,8 @@
       "posouzeni": "Nárok na odpočet u osvobozené služby zadává uživatel v poli rezim a výpočet ji podle něj zařadí do čitatele.",
       "cteni": [
         "6831b80f",
-        "4c95f542"
+        "4c95f542",
+        "e069c223"
       ]
     },
     {
@@ -43,7 +46,8 @@
       "posouzeni": "Pravidlo coefficient dává 100 %. Jsou-li čitatel i jmenovatel záporné, zákon výsledek neuvádí a model nechává celý odpočet (doc/hranice-modelu.md).",
       "cteni": [
         "30de85eb",
-        "58e6a417"
+        "58e6a417",
+        "1ce805c4"
       ]
     },
     {
@@ -51,6 +55,13 @@
       "posouzeni": "Do čitatele je počítá pravidlo credits. Uživatel je označí v poli `rezim` hodnotou `osvobozenoSNarokem` (doc/dph.md).",
       "cteni": [
         "a5f5c7b4"
+      ]
+    },
+    {
+      "vec": "Prodej majetku jako obvyklá činnost",
+      "posouzeni": "Vynechá se jen prodej s polem mimoradnyProdejMajetku. Zda jde o obvyklou činnost, určuje uživatel (doc/dph.md).",
+      "cteni": [
+        "59f8ecf1"
       ]
     }
   ]

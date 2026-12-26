@@ -12,14 +12,16 @@
       "posouzeni": "Vstup produkt přijme jen penzijní připojištění a doplňkové penzijní spoření (doc/vstup/prijmy.md).",
       "cteni": [
         "eca0d5ef",
-        "969953a0"
+        "969953a0",
+        "a4ac6e10"
       ]
     },
     {
       "vec": "Kategorie a faktory práce",
       "posouzeni": "Zařazení práce dokládá uživatel, jiné faktory příspěvek nezakládají (savings.category v doc/hranice-modelu.md).",
       "cteni": [
-        "93599490"
+        "93599490",
+        "11e5d197"
       ]
     },
     {
@@ -29,7 +31,9 @@
         "eaa88f6e",
         "3c016b81",
         "efa55fbe",
-        "555b4984"
+        "555b4984",
+        "d08d159c",
+        "a52c1f88"
       ]
     },
     {
@@ -45,6 +49,13 @@
       "posouzeni": "Příspěvek zaměstnavatele patří do složky sporeni, ze které model limit čerpá (doc/vstup/prijmy.md).",
       "cteni": [
         "bed28088"
+      ]
+    },
+    {
+      "vec": "Obsah a forma oznámení",
+      "posouzeni": "Model přebírá den oznámení ze vstupu uplatneno. Katalog u něj žádá písemné oznámení (doc/gramatika/katalog-v1.json), údaje v oznámení model nekontroluje.",
+      "cteni": [
+        "7ac7d424"
       ]
     }
   ]

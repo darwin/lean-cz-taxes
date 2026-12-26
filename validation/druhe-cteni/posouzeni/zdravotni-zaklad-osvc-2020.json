@@ -9,7 +9,8 @@
         "d0908a1b",
         "e7622ea6",
         "1c051567",
-        "d8f33b43"
+        "d8f33b43",
+        "d31efa92"
       ]
     },
     {
@@ -17,14 +18,16 @@
       "posouzeni": "Zásoby přičítá pravidlo transitionAdjustment, rezervy a leasing nepočítá. Zda pohledávky a dluhy podmínky splňují, určuje vstup (doc/hranice-modelu.md).",
       "cteni": [
         "8cc0e589",
-        "956cf8e7"
+        "956cf8e7",
+        "b1de1c8e"
       ]
     },
     {
       "vec": "Výdaje procentem z příjmů",
       "posouzeni": "Základ zvýší jen pohledávky (pravidlo transitionAdjustment, doc/vstup/prijmy.md).",
       "cteni": [
-        "3d6154bf"
+        "3d6154bf",
+        "80a632f8"
       ]
     },
     {
@@ -32,14 +35,16 @@
       "posouzeni": "Model je nepočítá. Úpravu při změně způsobu uplatňování výdajů zadává uživatel v osvc.prechod u roku před změnou (doc/hranice-modelu.md).",
       "cteni": [
         "dc6a07fe",
-        "ef9b2a3f"
+        "ef9b2a3f",
+        "e24e0cdc"
       ]
     },
     {
       "vec": "Příjmy mimo dílčí základ",
       "posouzeni": "Autorské příspěvky zdaněné srážkou do vstupu nepatří (doc/vstup/prijmy.md). Podíly společníků v. o. s. a k. s. model nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "dd68e565"
+        "dd68e565",
+        "8dbfd049"
       ]
     }
   ]

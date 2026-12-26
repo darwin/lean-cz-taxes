@@ -8,7 +8,9 @@
       "cteni": [
         "3cd40718",
         "11dca551",
-        "55b0302c"
+        "55b0302c",
+        "8ff70534",
+        "924c8689"
       ]
     },
     {
@@ -16,7 +18,8 @@
       "posouzeni": "Počítá `incomeTaxAdvancesExact`, při povinnosti do 30 000 Kč včetně zálohy nevzniknou (model/CzLaw/Zdp/Dpfo/Advances.lean).",
       "cteni": [
         "2b0b9269",
-        "30aee614"
+        "30aee614",
+        "1ad86f96"
       ]
     },
     {
@@ -26,7 +29,9 @@
         "800a4daf",
         "98a4b363",
         "5e7cd320",
-        "80c7bbaa"
+        "80c7bbaa",
+        "e10c05e4",
+        "7603ec2b"
       ]
     },
     {

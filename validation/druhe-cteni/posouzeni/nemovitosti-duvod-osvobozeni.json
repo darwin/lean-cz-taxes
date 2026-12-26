@@ -36,7 +36,9 @@
         "01c5a20e",
         "eb058193",
         "31c81b23",
-        "c4b0d42b"
+        "c4b0d42b",
+        "3d4d7003",
+        "50afe0ec"
       ]
     },
     {
@@ -46,7 +48,9 @@
         "18be15fe",
         "550a97ae",
         "fa84ea7f",
-        "17330ca8"
+        "17330ca8",
+        "3c561109",
+        "770af7c8"
       ]
     },
     {
@@ -61,6 +65,13 @@
       "posouzeni": "Dobu počítá pravidlo landYears, u lesních pozemků 25 let. Zkouší ji otázka nemovitosti-doba-osvobozeni.",
       "cteni": [
         "239a3e9b"
+      ]
+    },
+    {
+      "vec": "Rodinný dům k rekreaci",
+      "posouzeni": "Uživatel ho zadá jako `rekreace` (doc/nemovitosti.md, Co zadat).",
+      "cteni": [
+        "d0abb76b"
       ]
     }
   ]

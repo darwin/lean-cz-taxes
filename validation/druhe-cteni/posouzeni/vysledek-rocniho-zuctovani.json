@@ -9,14 +9,16 @@
         "6ed97b7b",
         "f1a120f3",
         "bd55bbc9",
-        "747f9a84"
+        "747f9a84",
+        "3e66eaab"
       ]
     },
     {
       "vec": "Nejnižší roční bonus",
       "posouzeni": "Bonus pod 100 Kč model nepřizná (bonusMin v compute).",
       "cteni": [
-        "511913a4"
+        "511913a4",
+        "9adf6a83"
       ]
     },
     {
@@ -24,14 +26,16 @@
       "posouzeni": "Osvobozené, vyňaté a srážkou zdaněné příjmy vyřadí uživatel (doc/hranice-modelu.md).",
       "cteni": [
         "03db04ee",
-        "6a5dd30d"
+        "6a5dd30d",
+        "f091bb97"
       ]
     },
     {
       "vec": "Ponechané měsíční bonusy",
       "posouzeni": "Měsíční bonus model přizná jen od poloviny minimální mzdy (payslip). Opravy chybně vyplacených částek nepočítá (doc/hranice-modelu.md).",
       "cteni": [
-        "4c2705c8"
+        "4c2705c8",
+        "d9a4643d"
       ]
     },
     {
@@ -39,7 +43,8 @@
       "posouzeni": "Lhůtu počítá settlementDeadline. Do zúčtování vstupuje roční mzda od všech plátců i s doplatky zadanými přes poSkonceni (doc/vstup/prijmy.md).",
       "cteni": [
         "4441ed63",
-        "fcf53b9c"
+        "fcf53b9c",
+        "22cfbffc"
       ]
     }
   ]

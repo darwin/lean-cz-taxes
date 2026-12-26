@@ -3,7 +3,7 @@
     {
       "pripad": 11,
       "odpoved": "3143",
-      "posouzeni": "Podle § 8 odst. 2 čtenář počítá zálohu jen z průměru loňského základu a uvádí i výklad modelu, odpověď označil za spornou. Model ji v měsících s minimem počítá aspoň z letošního minimálního základu, jak ji požadují pojišťovny (doc/hranice-modelu.md, health-advance.minimum)."
+      "posouzeni": "Otevřený výklad. Čtenáři počítají zálohu jen z průměru loňského základu, model v měsících s minimem aspoň z letošního minima, jak ji žádá pojišťovna (doc/otazky.md, otázka 44)."
     }
   ],
   "ustanoveni": [],
@@ -15,7 +15,8 @@
         "86943294",
         "72651914",
         "1ec6ebd4",
-        "0e29ce9b"
+        "0e29ce9b",
+        "c1af7318"
       ]
     },
     {
@@ -25,7 +26,9 @@
         "6d03d277",
         "a75a8fcd",
         "1845a465",
-        "5b933871"
+        "5b933871",
+        "ebbd1e94",
+        "8f112715"
       ]
     },
     {
@@ -40,6 +43,20 @@
       "posouzeni": "Počet měsíců výkonu přebírá model ze vstupu mesicuVykonu. Patří do něj i měsíc, ve kterém činnost trvala jen část (doc/vstup/pojistne.md).",
       "cteni": [
         "aee0610e"
+      ]
+    },
+    {
+      "vec": "Zaměstnání a zálohy od roku 2026",
+      "posouzeni": "Od roku 2026 zprostí advanceDuty zálohy jen měsíce bez minima. Pole zamestnaniHlavniZdroj platí do roku 2025 (doc/vstup/pojistne.md).",
+      "cteni": [
+        "ad798eda"
+      ]
+    },
+    {
+      "vec": "Záloha do podání přehledu",
+      "posouzeni": "Do měsíce, ve kterém byl nebo měl být podán přehled, počítá měsíční rozpis s polem dosavadniZaloha (doc/vstup/pojistne.md, Zdravotní zálohy).",
+      "cteni": [
+        "e6363deb"
       ]
     }
   ]
