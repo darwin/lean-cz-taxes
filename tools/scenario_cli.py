@@ -553,7 +553,7 @@ def main():
         except KeyboardInterrupt:
             sys.exit(130)
         except (OSError, ValueError) as error:
-            commands["build"].error(f"Nelze spustit Lake nebo ověřit sestavení. Viz doc/rychly-start.md. {error}")
+            commands["build"].error(f"Nelze spustit Lake nebo ověřit sestavení. {error}")
     if args.command == "katalog":
         try:
             print(scenario_catalog.output(args))

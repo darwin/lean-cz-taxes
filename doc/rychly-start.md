@@ -25,8 +25,7 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/le
 ```
 
 Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění může `elan`
-stáhnout potřebnou verzi Leanu. Příkaz `diagnostika` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
-a shodu programu se zdroji. Při shodě sestaví zkušební doklad s citacemi. Nic neinstaluje.
+stáhnout potřebnou verzi Leanu. [Diagnostika](#kontrola-instalace) ověří sestavení a zkušební výpočet.
 Příkaz `./berne --version` ukáže verzi projektu, revizi zdrojů a začátek otisku programu `berne-model`.
 Funguje i před sestavením.
 
@@ -109,6 +108,26 @@ Další zakázka    Skutečné výdaje   +69 706     +130 294
 Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 Kč navíc**.
 Pokud se částka liší, ověřte přes `./berne ukaz ~/moje-dane/2026/plan.md`, odkud se převzaly
 příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých polí a u `spocitej` mezivýsledky.
+
+## Kontrola instalace
+
+Příkaz `./berne diagnostika` zkontroluje Python, Lean a Lake, shodu programu se zdroji a zkušební doklad s citacemi.
+Nic nestahuje a nečte vaše scénáře. Před prvním sestavením je hlášení o chybějícím modelu v pořádku.
+
+V `./berne diagnostika --json` znamená celkové `ok`, že lze počítat. Případné upozornění na nástroje pro příští
+sestavení tomu nebrání. V poli `kontroly` najdete u položky „Lean a Lake“ také `stav`.
+
+| Stav | Jak pokračovat |
+| --- | --- |
+| `chybi` | Zkontrolujte `command -v lean` a `command -v lake` ve stejném terminálu jako Berně. Doplňte [nástroje nebo jejich cestu](#instalace). |
+| `keStazeni` | Spusťte `./berne sestav` s připojením k internetu. Elan si potřebnou verzi stáhne sám. |
+| `pripraveno` | Elan vybral nainstalovanou verzi. Pokud program chybí nebo je zastaralý, spusťte `./berne sestav`. |
+| `jinaVerze` | Sestavení se zastaví. Prověřte proměnnou `ELAN_TOOLCHAIN` a `elan override list`. Zachovejte verzi v [model/lean-toolchain](../model/lean-toolchain). |
+| `neovereno` | Výběr verze se nepodařilo zjistit místně. V adresáři `model/` spusťte `lake --version` a porovnejte verzi Leanu se souborem `lean-toolchain`. Tento krok už může vyvolat stažení. |
+| `neuplnyProjekt` | Obnovte chybějící nebo nečitelný `model/lean-toolchain` ze stejné revize projektu. |
+
+Pokud Lake skončí chybou, hledejte první chybové hlášení v jeho výpisu. Při přerušeném stahování zkontrolujte
+připojení a volné místo na disku. Po opravě zopakujte `./berne sestav` a `./berne diagnostika`.
 
 ## Hotový model
 

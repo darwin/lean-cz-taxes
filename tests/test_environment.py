@@ -4,6 +4,7 @@
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -28,12 +29,16 @@ class EnvironmentTests(ScenarioCase):
         missing = build()
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("Nelze spustit Lake", missing.stderr)
+        self.assertIn("PATH", missing.stderr)
+        self.assertIn("doc/rychly-start.md", missing.stderr)
         lake = self.root / "lake"
-        lake.write_text('#!/bin/sh\npwd\necho "$@"\nexit 17\n', encoding="utf-8")
+        lake.write_text('#!/bin/sh\npwd\necho "$@"\necho chyba >&2\nexit 17\n', encoding="utf-8")
         lake.chmod(0o755)
         result = build()
         self.assertEqual(result.returncode, 17)
         self.assertEqual(result.stdout.splitlines(), [str(ROOT / "model"), "build"])
+        self.assertTrue(result.stderr.startswith("chyba\n"))
+        self.assertIn("./berne diagnostika", result.stderr)
 
     def test_doctor(self):
         version = self.cli("--version").strip()
@@ -43,11 +48,54 @@ class EnvironmentTests(ScenarioCase):
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["verze"], version)
         self.assertTrue(all(c["ok"] for c in result["kontroly"]))
-        with patch("doctor.MODEL_BIN", self.root / "missing"), patch("doctor.shutil.which", return_value=None):
+        with patch("doctor.MODEL_BIN", self.root / "missing"), patch("build_model.shutil.which", return_value=None):
             failed = doctor.inspect()
         self.assertFalse(failed["ok"])
+        self.assertEqual([c["stav"] for c in failed["kontroly"] if "stav" in c], ["chybi"])
         self.assertIn("./berne sestav", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
+
+    def test_elan(self):
+        """Bez instalace i bez spusteni lean nebo lake. Vsechny tri prikazy zastupuje tentyz soubor."""
+        required = (ROOT / "model/lean-toolchain").read_text().strip()
+        elan = self.root / "elan"
+        elan.write_text(
+            '#!/bin/sh\n'
+            'echo "$PWD ${0##*/} $*" >> "$PATH/volani"\n'
+            '[ "$*" = "dump-state --no-net" ] || exit 17\n'
+            'echo "$STATE"\n', encoding="utf-8")
+        elan.chmod(0o755)
+        for name in ("lean", "lake"):
+            os.link(elan, self.root / name)
+
+        def environment(active, installed):
+            tools = {"resolved_active": {"live": {"Ok": active}},
+                     "installed": [{"resolved_name": name} for name in installed]}
+            return {"PATH": str(self.root), "STATE": json.dumps({"toolchains": tools})}
+
+        for env, expected in [(environment(required, []), "keStazeni"),
+                              (environment(required, [required]), "pripraveno"),
+                              (environment("other", [required]), "jinaVerze"),
+                              ({"PATH": str(self.root), "STATE": "?"}, "neovereno")]:
+            with self.subTest(state=expected), patch.dict(os.environ, env), patch("doctor.MODEL_BIN", self.root / "missing"):
+                result = doctor.inspect()
+                self.assertFalse(result["ok"])
+                self.assertEqual([c["stav"] for c in result["kontroly"] if "stav" in c], [expected])
+                self.assertIn(required, str(result))
+                self.assertNotIn(str(self.root), str(result))
+        conflict = subprocess.run([sys.executable, ROOT / "berne", "sestav"], cwd=self.root,
+                                  env=environment("other", [required]), capture_output=True, text=True)
+        self.assertNotEqual(conflict.returncode, 0)
+        self.assertIn("ELAN_TOOLCHAIN", conflict.stderr)
+        self.assertEqual((self.root / "volani").read_text().splitlines(),
+                         [f"{ROOT / 'model'} elan dump-state --no-net"] * 5)
+
+    def test_missing_toolchain_file(self):
+        with patch("build_model.MODEL", ROOT / "model/missing"), patch("doctor.MODEL", ROOT / "model/missing"), \
+                patch("doctor.MODEL_BIN", self.root / "missing"):
+            report = doctor.inspect()
+        self.assertFalse(report["ok"])
+        self.assertIn("model/lean-toolchain", str(report))
 
     def test_stale_model(self):
         with patch("build_model.sources", return_value="changed"), patch("doctor.with_quotes") as run:
@@ -58,8 +106,10 @@ class EnvironmentTests(ScenarioCase):
         with patch("build_model.STAMP", self.root / "missing"):
             self.assertFalse(doctor.inspect()["ok"])
         self.assertIn("Otisk programu", build_model.status("wrong")[1])
-        with patch("doctor.shutil.which", return_value=None):
-            self.assertTrue(doctor.inspect()["ok"])
+        with patch("build_model.shutil.which", return_value=None):
+            report = doctor.inspect()
+        self.assertTrue(report["ok"])
+        self.assertIn("chybi", [c.get("stav") for c in report["kontroly"]])
 
     def test_refuse_stale_computation(self):
         source = str(ROOT / "examples/scenare/osvc.md")

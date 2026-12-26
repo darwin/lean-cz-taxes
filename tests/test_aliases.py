@@ -65,6 +65,7 @@ class AliasTests(ScenarioCase):
         })
 
     def test_results(self):
+        self.assertEqual(self.cli("diagnostika", "--json"), self.cli("doctor", "--json"))
         source = EXAMPLES / "osvc.md"
         investor = EXAMPLES / "investor.md"
         expected = self.cli("preloz", investor, "--ceske-nazvy")

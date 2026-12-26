@@ -4,15 +4,18 @@ import argparse
 import os
 import platform
 import re
-import shutil
 import sys
 
+from build_model import toolchain_status
 from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, require_model, verified_binary, with_quotes
 from private_files import OutsideError
 
 
 def project_version():
-    config = (MODEL / "lakefile.toml").read_text(encoding="utf-8")
+    try:
+        config = (MODEL / "lakefile.toml").read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return "?"
     number = re.search(r'^version\s*=\s*"([^"]+)"', config, re.M)
     return number[1] if number else "?"
 
@@ -41,25 +44,24 @@ def inspect():
     checks = []
     digest = None
 
-    def check(name, ok, text):
-        checks.append({"nazev": name, "ok": ok, "zprava": text})
+    def check(name, ok, text, **details):
+        checks.append({"nazev": name, "ok": ok, "zprava": text, **details})
 
     check("Python", sys.version_info >= (3, 9), platform.python_version() + " (minimum 3.9)")
-    toolchain = (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip()
-    missing = [name for name in ("lean", "lake") if not shutil.which(name)]
+    try:
+        state, message = toolchain_status()
+    except (OSError, ValueError):
+        state, message = "neuplnyProjekt", "Nelze přečíst model/lean-toolchain. Obnovte zdroje projektu."
     executable = MODEL_BIN.is_file() and os.access(MODEL_BIN, os.X_OK)
-    if not missing:
-        check("Lean a Lake", True, f"v PATH, projekt vyžaduje {toolchain}")
-    elif not executable:
-        check("Lean a Lake", False, "Chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
+    # K vypoctu s overenym programem neni zapotrebi nainstalovany prekladac.
+    check("Lean a Lake", state in ("pripraveno", "keStazeni", "neovereno") or
+          (executable and state != "neuplnyProjekt"), message, stav=state)
     if not executable:
         check("berne-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./berne sestav.")
     else:
         try:
             digest = require_model()
             check("Sestavení", True, "Program odpovídá zdrojům i platformě.")
-            if missing:
-                check("Hotový model", True, "Pro nové sestavení chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
             # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
             data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
             proof = build_receipt(data, quotes)
@@ -78,7 +80,12 @@ def run(as_json, term):
     else:
         print(term.line(result["verze"], "bold") if term else result["verze"])
         for check in result["kontroly"]:
-            label = ("✓ " if check["ok"] else "✗ ") + check["nazev"]
-            style = "ok" if check["ok"] else "error"
+            if not check["ok"]:
+                mark, style = "✗ ", "error"
+            elif check.get("stav", "pripraveno") != "pripraveno":
+                mark, style = "! ", "warn"
+            else:
+                mark, style = "✓ ", "ok"
+            label = mark + check["nazev"]
             print(term.pair(label, check["zprava"], style) if term else label + "  " + check["zprava"])
     return 0 if result["ok"] else 1

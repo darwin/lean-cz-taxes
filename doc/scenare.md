@@ -840,7 +840,8 @@ podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situa
 [Přehled příkazů a voleb](prikazy.md) ukazuje, co který příkaz vrátí, jaké má volby a které druhy scénářů přijme. Výběr podle otázky
 usnadní [tahák](tahak.md#který-příkaz-potřebuji).
 
-Pro kontrolu instalace bez scénáře slouží `./berne diagnostika`. Volba `--json` vrátí výsledky kontrol a verzi modelu.
+Pro [kontrolu instalace](rychly-start.md#kontrola-instalace) bez scénáře slouží `./berne diagnostika`.
+Volba `--json` vrátí výsledky kontrol a verzi modelu.
 [Doplňování pro fish, zsh a Bash](rychly-start.md#doplňování-příkazů) zapnete příkazem `doplnovani`.
 
 Nový scénář založí [`./berne zaloz`](podklady.md#začněte-šablonou). Příkaz se na nic neptá,

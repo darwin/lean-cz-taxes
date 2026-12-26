@@ -5,12 +5,56 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
+import subprocess
 import sys
 import tempfile
 
 from model_cli import MODEL, MODEL_BIN, MODEL_LIBS, ROOT, run_lake
 
 STAMP = MODEL_BIN.parent.parent / f"{MODEL_BIN.name}.build.json"
+
+
+def elan_selection(lake):
+    """Jen kdyz Lake spousti elan. Samotne lake --version by mohlo stahnout Lean."""
+    elan = shutil.which("elan")
+    try:
+        if not elan or not os.path.samefile(lake, elan):
+            return None
+        # Stejny pracovni adresar jako pri sestaveni. Cesty z vystupu elanu nezverejnujeme.
+        data = subprocess.check_output([os.path.abspath(elan), "dump-state", "--no-net"], cwd=MODEL,
+                                       stderr=subprocess.DEVNULL, timeout=5)
+        tools = json.loads(data)["toolchains"]
+        active = tools["resolved_active"]["live"]["Ok"]
+        installed = {item["resolved_name"] for item in tools["installed"]}
+        if not isinstance(active, str):
+            return None
+        return active, active in installed
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        # Starsi elan nemusi umet vypsat stav bez pripojeni.
+        return None
+
+
+def toolchain_status():
+    required = (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip()
+    if not required:
+        raise ValueError("Chybí verze Leanu v model/lean-toolchain.")
+    lake = shutil.which("lake")
+    missing = [name for name, tool in (("lean", shutil.which("lean")), ("lake", lake)) if not tool]
+    if missing:
+        return "chybi", (f"V PATH chybí {', '.join(missing)}. Pro {required} zkontrolujte instalaci elanu "
+                         "a cestu k nástrojům podle doc/rychly-start.md.")
+    selection = elan_selection(lake)
+    if not selection:
+        return "neovereno", ("Lean a Lake jsou v PATH. Elan nepotvrdil verzi. "
+                             f"V model/ porovnejte lake --version s {required}.")
+    active, installed = selection
+    if active != required:
+        return "jinaVerze", (f"V model/ vybírá elan jinou verzi než {required}. "
+                             "Zkontrolujte ELAN_TOOLCHAIN a elan override list.")
+    if not installed:
+        return "keStazeni", f"Elan stáhne {required} při prvním ./berne sestav. Je potřeba připojení k síti."
+    return "pripraveno", f"Elan pro model/ vybral nainstalovanou verzi {required}."
 
 
 def file_digest(path):
@@ -42,9 +86,19 @@ def record(inputs, binary):
 
 
 def build(*targets):
+    state, message = toolchain_status()
+    if state == "jinaVerze":
+        raise ValueError(message)
     inputs = sources() if (MODEL / "lake-manifest.json").exists() else None
-    status = run_lake("build", *targets).returncode
+    try:
+        status = run_lake("build", *targets).returncode
+    except FileNotFoundError:
+        if state != "chybi":
+            raise
+        raise ValueError(message) from None
     if status:
+        print(f"Sestavení se nezdařilo (Lake, kód {status}). Zkontrolujte první chybu výše "
+              "a spusťte ./berne diagnostika.", file=sys.stderr)
         return status
     current = sources()
     if inputs and inputs != current:
@@ -119,7 +173,7 @@ def package(target):
 if __name__ == "__main__":
     from cli_help import CliParser
     parser = CliParser(description="Uložit sestavený program a záznam pro přenos mezi stejnými platformami.",
-                       epilog="Postup najdete v doc/rychly-start.md.")
+                       epilog="Postup najdete v doc/vyvoj.md.")
     parser.add_argument("target", type=Path, metavar="CESTA.tar.gz")
     try:
         package(parser.parse_args().target)
