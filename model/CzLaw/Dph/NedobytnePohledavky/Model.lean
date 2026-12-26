@@ -107,7 +107,8 @@ structure Facts where
 def thirdMonth (due : PlainDate) : PlainDate := (containing ((containing due false).start.addMonthsClip 3) false).finish
 
 /-- § 46 odst. 1: den, kdy uplyne cekaci doba duvodu. Opravit lze az potom. Ostatni duvody cekaci dobu nemaji.
--- MODEL: [vat.bad-debt-wait] doby v letech a mesicich pocitame podle § 33 odst. 1 danoveho radu jako informace GFR. -/
+-- MODEL: [vat.bad-debt-wait] doby v letech a mesicich pocitame podle § 33 odst. 1 danoveho radu jako informace GFR.
+-- Nejde o lhutu k ukonu, konec o vikendu proto neposouvame. -/
 def Ground.waiting (g : Ground) (w : Wording) (x : Facts) : Option PlainDate :=
   match g with
   | .enforcement => x.order.map (yearsAfter · (if w == .until2024 then longEnforcement else shortEnforcement))

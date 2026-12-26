@@ -26,7 +26,7 @@ def advanceDuty (p : Params) (minimum starting state secondaryToJob unableToWork
 
 /-- § 8 odst. 1 a 2: vyse zalohy z prehledu a pripadneho minima.
 -- MODEL: [health-advance.minimum] § 8 odst. 2 vychazi jen z lonskeho vymerovaciho zakladu. Kdyz pro mesic plati minimalni
--- zaklad, pocitame zalohu aspon z letosniho minima, jak ji pozaduji pojistovny. -/
+-- zaklad, pocitame zalohu aspon z letosniho minima, jak ji pozaduji pojistovny (doc/otazky.md, otazka 44). -/
 def ordinaryAdvance (p : Params) (minimum : Bool) (report : Option PreviousReport) : Int :=
   if p.period.year ≥ 2026 && !minimum then 0 else
     let mean := report.elim 0 fun r => r.annualBase / (r.worked : Nat)

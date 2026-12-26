@@ -77,7 +77,7 @@ def minimumPremium : Int := 100
 
 /-- § 12 odst. 2: pojistne za jedno ctvrtleti ze zakladu vsech zamestnancu, alespon minimum.
 -- MODEL: [accident.cap] rocni strop socialniho pojistneho (§ 15a zakona c. 589/1992 Sb.) zaklad nesnizuje. Vyhlaska
--- prebira jen postup, kterym se zaklad urcuje.
+-- prebira jen postup, kterym se zaklad urcuje. Stejne to uvadeji obe pojistovny (doc/otazky.md, otazka 45).
 -- MODEL: [accident.rounding] vyhlaska zaokrouhleni neupravuje. Zaokrouhlujeme na cele koruny nahoru, jak je v praxi obvykle. -/
 def premium (rate : Rat) (base : Int) : Int := max minimumPremium (base * rate / 1000).ceil
 

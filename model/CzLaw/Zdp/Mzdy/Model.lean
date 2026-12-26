@@ -252,7 +252,7 @@ def firstEmployer (p : Params) (rows : List Group) (claims : List DiscountClaim)
 
 /-- § 7a a § 7b odst. 2 a 3: sleva zamestnavatele v jednom mesici, nejvyse z jednoho pomeru a jednoho duvodu. -/
 -- MODEL: [discount.maximum] po dosazeni maximalniho vymerovaciho zakladu (§ 15a odst. 4) se sleva pocita nejvyse z castky,
--- z niz se pojistne jeste plati. Stejne se omezi obe slevy zamestnance.
+-- z niz se pojistne jeste plati (doc/otazky.md, otazka 43). Stejne se omezi obe slevy zamestnance.
 def employerRelief (p : Params) (all : List Earnings) (days : Nat) (rows : List Group) (claims : List DiscountClaim)
     (g : Group) (charged : Int) : List AppliedDiscount :=
   let positions := g.positions p all
@@ -398,7 +398,9 @@ def Insurance.employerDiscountBase (i : Insurance) : Int := discountBase (·.isE
 
 /-- § 15a odst. 1 a 2 zakona c. 589/1992 Sb. Strop sleduje kazdy platce samostatne.
 § 7c odst. 1 a § 7e odst. 2: slevy se odectou od pojistneho za tentyz mesic.
-§ 3 odst. 10 zakona c. 592/1992 Sb. Doplatek dostane prave zvoleny zamestnavatel. -/
+§ 3 odst. 10 zakona c. 592/1992 Sb. Doplatek dostane prave zvoleny zamestnavatel.
+-- MODEL: [social-maximum.employers] platce, u ktereho mzda presahne maximum, prestane srazet i odvadet, i kdyz ma
+-- zamestnanec v roce dalsiho zamestnavatele (doc/otazky.md, otazka 42). -/
 def contributions (p : Params) (gs : List Group) (claims : List DiscountClaim) (c : Coverage)
     (savingsClaims : List SporeniNaStari.PovinnyPrispevek.Claim := []) : Except String (List Insurance) := do
   let rows := gs.filter (·.month == c.month)
