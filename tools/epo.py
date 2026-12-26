@@ -6,7 +6,7 @@ from pathlib import Path
 import epo_xml
 from cli_names import add_cli_command, add_option
 from model_cli import money_json
-from presentation import display, signed, year_list
+from presentation import numeric, signed, year_list
 from private_files import write_private
 from scenario_reader import Source
 from terminal import Terminal
@@ -60,7 +60,7 @@ def formatted(row, key):
         return "—"
     if isinstance(value, str):
         return {"A": "Ano", "N": "Ne"}[value]
-    return (display(value).replace("-", "−") + " " + row["jednotka"]).rstrip()
+    return (numeric(value) + " " + row["jednotka"]).rstrip()
 
 
 def render(data, term):

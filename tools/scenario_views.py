@@ -6,7 +6,7 @@ import review
 import years
 from model_cli import form_notes
 from presentation import (HEADERS, calculation, change_text, component_changes, correction_status,
-                          correction_value, display, purpose_label, settlement, signed, summary_line,
+                          correction_value, display, numeric, purpose_label, settlement, signed, summary_line,
                           tax_base_change)
 from scenario_ledgers import LABELS
 from scenario_reader import pointer, position
@@ -231,7 +231,7 @@ def summary_table(term, records, control, totals=None):
     rows, styles = [], {}
 
     def cells(values, complete):
-        return [display(values.get(k)) if complete or k not in ("odvody", "tokPoOdvodech") else "—" for k in keys]
+        return [numeric(values.get(k)) if complete or k not in ("odvody", "tokPoOdvodech") else "—" for k in keys]
 
     for i, (record, item) in enumerate(zip(records, control["polozky"])):
         label = record.get("prevzato", {}).get("varianta", "") if series else item["nazev"]
@@ -256,7 +256,7 @@ def summary_table(term, records, control, totals=None):
 
 
 def amount_details(term, amounts, complete=True):
-    rows = [[label, display(amounts[key])] for key, label in years.AMOUNTS.items()
+    rows = [[label, numeric(amounts[key])] for key, label in years.AMOUNTS.items()
             if amounts[key] is not None and (complete or key not in ("odvody", "tokPoOdvodech"))]
     return term.table(["Položka", "Kč"], rows, right=(1,))
 
@@ -459,7 +459,7 @@ def comparison(term, diff, intro, details):
                     before, after = item.get("pred"), item.get("po")
                     delta = after - before if type(before) is int and type(after) is int else None
                     rows.append([years.AMOUNTS.get(item["pole"], item["pole"]),
-                                 display(before), display(after), signed(delta)])
+                                 numeric(before), numeric(after), signed(delta)])
                 if rows:
                     blocks.append(term.table(["Částka v Kč", "Před", "Po", "Rozdíl"], rows, right=(1, 2, 3), focus=3))
         if counts:

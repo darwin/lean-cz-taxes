@@ -1,6 +1,6 @@
 """Vypocet a vypis samostatne evidence DPH."""
 
-from presentation import display
+from presentation import display, numeric
 import scenario_ledgers
 
 
@@ -20,6 +20,62 @@ def calculate(data, forms=False):
         result.append(variant)
         records.append(record)
     return {"rok": data["rok"], "varianty": result, "vstup": {"rok": data["rok"], "varianty": records}}
+
+
+def period_table(term, periods):
+    """Vsechna obdobi vcetne nulovych priznani a jejich lhut."""
+    rows = []
+    for period in periods:
+        dates = f"{period['od']} až {period['do']}" + (" · identifikovaná osoba" if "podava" in period else "")
+        rows.append([dates, *(numeric(period[key]) for key in ("vystup", "odpocet", "vlastniDan", "nadmernyOdpocet")),
+                     period["lhuta"]["den"]])
+    return term.line("Přiznání k DPH · v Kč", "bold") + "\n" + term.table(
+        ["Období", "Výstup", "Odpočet", "Vlastní daň", "Nadměrný odpočet", "Lhůta"], rows, right=(1, 2, 3, 4), folded=True)
+
+
+def period_details(period):
+    forms = {int(k): row for k, row in period["radky"].items() if isinstance(row, dict)}
+    for number, row in sorted(forms.items()):
+        if "doklady" not in row:
+            yield f"  ř. {number}  {reduced_row(number, row)}"
+        for entry in row.get("doklady", []):
+            amounts = (f"hodnota {display(entry['zaklad'])} Kč" if "hodnota" in row else
+                       f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč" +
+                       ("  krácený odpočet" if entry.get("kraceny") else ""))
+            yield f"  ř. {number}  {entry['id']}  {entry['druh']}  {amounts}"
+
+
+def text(result, term):
+    from legal_form import text as legal_forms
+    lines = []
+    for vat in result["varianty"]:
+        state, cash = vat["konecRoku"], vat["penize"]
+        end = f" do {state['platceDo']}" if "platceDo" in state else ""
+        start = f"plátcovství od {state['platceOd']}{end}" if state["platceOd"] else "plátcovství nevzniká"
+        fmt = numeric if term else display
+        lines.append(term.line(f"DPH {result['rok']} · {vat['nazev']}", "bold") if term else vat["nazev"])
+        intro = [f"Obrat {fmt(state['obrat'])} Kč, {start}",
+                 f"Fakturace {fmt(cash['fakturace'])} Kč, inkaso {fmt(cash['inkaso'])} Kč, tok {fmt(cash['tok'])} Kč",
+                 *status_lines(vat)]
+        lines.extend(term.block(line) if term else line for line in intro)
+        if term and vat["priznani"]:
+            lines.append(period_table(term, vat["priznani"]))
+        for period in vat["priznani"]:
+            if term:
+                details = list(period_details(period))
+                if details:
+                    lines.append(term.line(f"Řádky za období do {period['do']}", "accent"))
+                    lines.extend(term.block(line) for line in details)
+            else:
+                lines.append(f"{period['od']} až {period['do']}  výstup {display(period['vystup'])} Kč  "
+                             f"odpočet {display(period['odpocet'])} Kč  daň {display(period['vlastniDan'])} Kč  "
+                             f"nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč  lhůta {period['lhuta']['den']}" +
+                             ("  identifikovaná osoba" if "podava" in period else ""))
+                lines.extend(period_details(period))
+        if "srovnani" in vat:
+            lines.append(legal_forms(vat["srovnani"], term))
+        lines.append("")
+    return "\n".join(lines).rstrip()
 
 
 def assumed(vat):

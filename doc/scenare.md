@@ -917,6 +917,10 @@ V ročním propojeném plánu má každý vybraný subjekt vlastní sloupec. Př
 Pomlčka označuje nedostupný rozdíl. Rozpis převodů a ostatních veličin otevřete pomocí `--detail`.
 U průzkumu uvidíte rovnou i přehled voleb.
 
+V přehledu DPH má každé období vlastní řádek s částkami v Kč a lhůtou. U samostatné evidence najdete
+pod tabulkou rozpis dokladů podle období. U nemovitostí čtěte dvojice čísla řádku a hodnoty zleva doprava.
+Jednotky se na [výpočtovém listu](nemovitosti.md#listy-a-řádky-přiznání) řídí příslušným řádkem tiskopisu.
+
 Tabulka se přizpůsobí šířce okna. Při zúžení zůstane v přehledu výsledek pro [vybraný účel](#stačí-údaje-pro-moji-otázku). Pokud se nevejde ani krátká
 tabulka, nástroj vypíše každou položku na samostatné řádky. Modrá zvýrazní vybranou částku, zelená úspěch, žlutá odhady
 a omezení, červená chyby. Význam zůstává čitelný i bez barev. Znaménko rozdílu udává směr změny.

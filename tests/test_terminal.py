@@ -289,7 +289,7 @@ class TerminalTests(TerminalCase):
                           'varianta "B" z "A"\nplatbyDane.srazeneZalohy = 60000')
         output, _ = self.tty("spocitej", path, "--ucel", "doplatek")
         self.assertIn("Doplatek DPFO", output)
-        self.assertIn("-840", output)
+        self.assertIn("−840", output)
         self.assertIn("Omezení", output)
         err, _ = self.tty("spocitej", path, "--striktni", stderr=True, status=1)
         self.assertIn("mzdyPoMesicich", err)
@@ -300,6 +300,21 @@ class TerminalTests(TerminalCase):
         diff, _ = self.tty("porovnej", path, "--ucel", "dan")
         self.assertIn("Daň po bonusu", diff)
         self.assertIn("  0", COLOR.sub("", diff))
+
+    def test_ledgers(self):
+        for command, name, flags, expected in [
+                ("nemovitosti", "nemovitosti", (), ("Daň 1 282 Kč", "Řádek", "1/3", "328")),
+                ("dph", "dph", ("--formy",), ("Přiznání k DPH · v Kč", "1 260", "2027-01-25", "ř. 40", "Čistá částka v Kč")),
+                ("dph", "obchod", (), ("atelier", "dilna", "Přiznání k DPH · v Kč", "2027-01-25"))]:
+            args = (command, EXAMPLES / (name + ".md"), *flags)
+            for size in (32, 80):
+                with self.subTest(name=name, size=size):
+                    output, err = self.tty(*args, columns=size, NO_COLOR="1")
+                    self.assertFalse(err)
+                    self.fits(output, size)
+                    for part in expected:
+                        self.assertIn(part, " ".join(output.split()))
+            self.assertEqual(self.tty(*args, "--plain")[0], self.cli(*args))
 
     def test_differences(self):
         output, _ = self.tty("porovnej", PLAN, "--pripravene", "--ucel", "odvody", columns=48)

@@ -63,10 +63,15 @@ def money(value):
     return "neuvedeno" if value is None else amount(value) + " Kč"
 
 
+def numeric(value):
+    """Zaporne castky maji stejne minus v tabulce vysledku i v rozdilech."""
+    return display(value).replace("-", "−")
+
+
 def signed(value):
     if value is None:
         return "—"
-    return ("+" if value > 0 else "") + display(value).replace("-", "−")
+    return ("+" if value > 0 else "") + numeric(value)
 
 
 def unbroken(text):
@@ -311,11 +316,11 @@ def component_changes(base, variant):
         if before[key] is None or after[key] is None:
             return []
         delta = after[key] - before[key]
-        rows.append((HEADERS[key], display(before[key]), display(after[key]), signed(delta)))
+        rows.append((HEADERS[key], numeric(before[key]), numeric(after[key]), signed(delta)))
         total += delta
     if not rows or total != variant["rozdilProtiZakladu"]["odvody"]:
         return []
-    return rows + [("Odvody", display(before["odvody"]), display(after["odvody"]), signed(total))]
+    return rows + [("Odvody", numeric(before["odvody"]), numeric(after["odvody"]), signed(total))]
 
 
 def settlement(record, source):
@@ -329,7 +334,7 @@ def settlement(record, source):
                      ("Vyplaceno při ročním zúčtování", -done["vyplaceno"])]
             return [(label, (signed(value) if i else display(value)) + " Kč")
                     for i, (label, value) in enumerate(items) if value or not i] + [
-                ("Konečná daň po bonusu", "= " + display(record["castky"]["danPoBonusu"]).replace("-", "−") + " Kč")]
+                ("Konečná daň po bonusu", "= " + numeric(record["castky"]["danPoBonusu"]) + " Kč")]
     if not paid or balance is None:
         return []
     tax = record["castky"]["danPoBonusu"]

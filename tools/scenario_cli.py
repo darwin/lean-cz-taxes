@@ -12,8 +12,6 @@ import review
 import scenario_catalog
 import scenario_init
 import scenario_ledgers
-import scenario_property
-import scenario_vat
 import scenario_views as views
 import years
 from cli_help import ChoiceError, ScenarioParser
@@ -197,42 +195,6 @@ def incomplete_error(control, document, file):
     return ScenarioError(*issues)
 
 
-def vat_scenarios(data, args):
-    from presentation import display
-    from legal_form import text
-    calculated = scenario_vat.calculate(data, args.formy)
-    result = calculated["varianty"]
-    if args.json:
-        return money_json({"rok": data["rok"], "varianty": result})
-    lines = []
-    for vat in result:
-        name = vat["nazev"]
-        state, cash = vat["konecRoku"], vat["penize"]
-        end = f" do {state['platceDo']}" if "platceDo" in state else ""
-        start = f"plátcovství od {state['platceOd']}{end}" if state["platceOd"] else "plátcovství nevzniká"
-        lines += [name, f"Obrat {display(state['obrat'])} Kč, {start}",
-                  f"Fakturace {display(cash['fakturace'])} Kč, inkaso {display(cash['inkaso'])} Kč, tok {display(cash['tok'])} Kč",
-                  *scenario_vat.status_lines(vat)]
-        for period in vat["priznani"]:
-            lines.append(f"{period['od']} až {period['do']}  výstup {display(period['vystup'])} Kč  "
-                         f"odpočet {display(period['odpocet'])} Kč  daň {display(period['vlastniDan'])} Kč  "
-                         f"nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč  lhůta {period['lhuta']['den']}" +
-                         ("  identifikovaná osoba" if "podava" in period else ""))
-            forms = {int(k): row for k, row in period["radky"].items() if isinstance(row, dict)}
-            for number, row in sorted(forms.items()):
-                if "doklady" not in row:
-                    lines.append(f"  ř. {number}  {scenario_vat.reduced_row(number, row)}")
-                for entry in row.get("doklady", []):
-                    amounts = (f"hodnota {display(entry['zaklad'])} Kč" if "hodnota" in row else
-                               f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč" +
-                               ("  krácený odpočet" if entry.get("kraceny") else ""))
-                    lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  {amounts}")
-        if args.formy:
-            lines.append(text(vat["srovnani"]))
-        lines.append("")
-    return "\n".join(lines).rstrip()
-
-
 def execute(args, document, term, notify):
     data = document.data
     require_model()
@@ -277,11 +239,10 @@ def execute(args, document, term, notify):
         command = ledger or "run"
         raise document.site.error(f"Pro tento roční scénář použijte příkaz {COMMANDS[command][0]}.", command=command)
     try:
-        if args.command == "dph":
-            return vat_scenarios(data, args)
-        if args.command == "nemovitosti":
-            result = scenario_property.calculate(data)
-            return (money_json({k: result[k] for k in ("rok", "varianty")}) if args.json else scenario_property.text(result))
+        if args.command in scenario_ledgers.TABLES:
+            module = scenario_ledgers.module(args.command)
+            result = module.calculate(data, args.formy) if args.command == "dph" else module.calculate(data)
+            return money_json({k: result[k] for k in ("rok", "varianty")}) if args.json else module.text(result, term)
         if ledger:
             result = scenario_ledgers.module(ledger).checked(data, args.ucel, document.notes(), document.skipped)
             control = result["kontrola"]

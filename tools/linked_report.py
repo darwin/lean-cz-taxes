@@ -8,7 +8,7 @@ import review
 from linked import GROUPS, PURPOSES, active_survey, checked, comparable_delta, subject
 from matrix_report import markdown, refusals
 from model_cli import money_json
-from presentation import HEADLINES, display, signed, unbroken, year_list
+from presentation import HEADLINES, display, numeric, signed, unbroken, year_list
 from scenario_names import field_path, field_value
 from scenario_vat import status_lines
 from scenario_views import location, notices
@@ -263,7 +263,7 @@ def compact(term, result, command, outcome=None):
         for key in keys:
             item = items[name, key]
             if command == "run":
-                row.append(display(item["hodnota"]) if item["uplne"] else "—")
+                row.append(numeric(item["hodnota"]) if item["uplne"] else "—")
                 continue
             row.append(signed(comparable_delta(result, v, key, items)))
         rows.append(row)
@@ -318,7 +318,7 @@ def compact_years(term, result):
 
     blocks.append("\n".join(variants))
     for key, fields in amounts.items():
-        rows = [[LABEL[field], *(display(by_year.get(y)) for y in periods)] for field, by_year in fields.items()]
+        rows = [[LABEL[field], *(numeric(by_year.get(y)) for y in periods)] for field, by_year in fields.items()]
         table = term.table(["Položka", *map(str, periods)], rows, right=range(1, len(periods) + 1))
         blocks.append(term.line(" → ".join(names[key]), "accent") + "\n" + table)
     if pending:

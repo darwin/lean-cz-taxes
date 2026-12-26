@@ -7,7 +7,7 @@ from cli_help import ChoiceError, closest
 from model_cli import money_json, run_model, view_fields
 from presentation import flat_notices
 import review
-from scenario_vat import status_lines, assumption_notices
+from scenario_vat import assumption_notices, period_table, status_lines
 from scenarios import ancestors, input_changes, leaves, within
 
 
@@ -465,8 +465,8 @@ def finish(result, purpose, subjects, strict, notes=None, skipped=()):
     return result
 
 
-def vat_command(data, args):
-    from presentation import display
+def vat_command(data, args, term):
+    from presentation import display, numeric
     if args.formy:
         raise ValueError("Pro --formy vyberte samostatnou evidenci DPH.")
     result = run_model(data, "propojene", parse_float=Decimal)
@@ -477,28 +477,36 @@ def vat_command(data, args):
     if len(set(keys)) != len(keys) or any(result["subjekty"].get(k, {}).get("druh") not in ("firma", "osoba")
                                           for k in keys):
         raise ValueError("Vyberte různá ID firem nebo podnikatelů pro DPH.")
-    lines, rows = [], []
+    if args.json:
+        rows = [dict(nazev=row["nazev"], platci={k: subject(result, row, k).get("dph") for k in keys})
+                for row in result["varianty"]]
+        return money_json(dict(rok=data["rok"], varianty=rows))
+    lines = []
+    fmt = numeric if term else display
     for row in result["varianty"]:
-        ledgers = {}
-        lines.append(row["nazev"])
+        lines.append(term.line(f"DPH {data['rok']} · {row['nazev']}", "bold") if term else row["nazev"])
         for k in keys:
             who = subject(result, row, k)
             vat = who.get("dph")
-            ledgers[k] = vat
             if vat is None:
-                lines.append(f"  {k} · povinnost DPH neznámá")
+                missing = f"  {k} · povinnost DPH neznámá"
+                lines.append(term.line(missing, "warn") if term else missing)
                 continue
             status, cash = vat["konecRoku"], vat["penize"]
             included = "již zahrnuto" if who["dphZahrnuto"] else "přeneseno z evidence"
-            lines.append(f"  {k} · obrat {display(status['obrat'])} Kč · plátce od {status['platceOd'] or '—'} · "
-                         f"tok {display(cash['tok'])} Kč · {included}")
-            lines += [f"    {line}" for line in status_lines(vat)]
+            summary = (f"  {k} · obrat {fmt(status['obrat'])} Kč · plátce od {status['platceOd'] or '—'} · "
+                       f"tok {fmt(cash['tok'])} Kč · {included}")
+            lines.append(term.line(summary, "accent") if term else summary)
+            lines.extend(term.block("    " + line) if term else "    " + line for line in status_lines(vat))
+            if term:
+                if vat["priznani"]:
+                    lines.append(period_table(term, vat["priznani"]))
+                continue
             for period in vat["priznani"]:
                 lines.append(f"    {period['do']} · výstup {display(period['vystup'])} Kč · odpočet {display(period['odpocet'])} Kč · "
                              f"odvod {display(period['vlastniDan'])} Kč · nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč" +
                              (" · identifikovaná osoba" if "podava" in period else ""))
-        rows.append(dict(nazev=row["nazev"], platci=ledgers))
-    return money_json(dict(rok=data["rok"], varianty=rows)) if args.json else "\n".join(lines)
+    return "\n".join(lines)
 
 
 def execute(args, document, notify, term=None):
@@ -510,7 +518,7 @@ def execute(args, document, notify, term=None):
     notify("Počítám propojené subjekty")
     try:
         if args.command == "dph":
-            return vat_command(document.data, args)
+            return vat_command(document.data, args, term)
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,
                            detailed=args.command == "report" or (args.command == "run" and not args.souhrn and (args.json or args.vety)),
                            matrices=document.matrices.values(), matrix=document.matrix)

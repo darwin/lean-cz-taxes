@@ -213,43 +213,54 @@ def amount(value):
     return f"{value:,}".replace(",", " ")
 
 
-def text(result):
-    lines = [f"Rok {result['rok']}, příjmy {amount(result['prijmy'])} Kč, výdaje {amount(result['vydaje'])} Kč, "
-             f"zisk s.r.o. před mzdou {amount(result['ziskSro'])} Kč", ""]
+def text(result, term=None):
+    from presentation import numeric
+    fmt = numeric if term else amount
+    lines = [f"Rok {result['rok']}, příjmy {fmt(result['prijmy'])} Kč, výdaje {fmt(result['vydaje'])} Kč, "
+             f"zisk s.r.o. před mzdou {fmt(result['ziskSro'])} Kč", ""]
     if "dph" in result:
         cash = result["dph"]["penize"]
-        lines += [f"Fakturace {amount(cash['fakturace'])} Kč, inkaso {amount(cash['inkaso'])} Kč, "
-                  f"odvod DPH {amount(cash['odvedeno'])} Kč, vratka {amount(cash['vraceno'])} Kč, "
-                  + (f"přes OSS {amount(cash['odvedenoOss'] - cash['vracenoOss'])} Kč, " if "odvedenoOss" in cash else "") +
-                  f"tok před daní z příjmů a pojistným {amount(cash['tok'])} Kč", ""]
+        lines += [f"Fakturace {fmt(cash['fakturace'])} Kč, inkaso {fmt(cash['inkaso'])} Kč, "
+                  f"odvod DPH {fmt(cash['odvedeno'])} Kč, vratka {fmt(cash['vraceno'])} Kč, "
+                  + (f"přes OSS {fmt(cash['odvedenoOss'] - cash['vracenoOss'])} Kč, " if "odvedenoOss" in cash else "") +
+                  f"tok před daní z příjmů a pojistným {fmt(cash['tok'])} Kč", ""]
     width = max(len(r["forma"]) for r in result["formy"])
+    rows = []
     for r in sorted(result["formy"], key=lambda r: -r["cistaCastka"]):
-        wage = f"  (mzda {amount(r['mesicniMzda'])} Kč měsíčně)" if r.get("mesicniMzda") else ""
+        wage = f"  (mzda {fmt(r['mesicniMzda'])} Kč měsíčně)" if r.get("mesicniMzda") else ""
         if r.get("ponechano"):
-            wage += f"  (ve firmě {amount(r['ponechano'])} Kč)"
+            wage += f"  (ve firmě {fmt(r['ponechano'])} Kč)"
         if "tokFirmyPoDaniAVyplate" in r:
-            wage += f"  (tok firmy {amount(r['tokFirmyPoDaniAVyplate'])} Kč)"
+            wage += f"  (tok firmy {fmt(r['tokFirmyPoDaniAVyplate'])} Kč)"
         if r.get("krokMzdy", 1) > 1:
-            wage += f"  (krok {amount(r['krokMzdy'])} Kč)"
-        lines.append(f"{r['forma']:<{width}} | {amount(r['cistaCastka']):>12}{wage}")
+            wage += f"  (krok {fmt(r['krokMzdy'])} Kč)"
+        if term:
+            rows.append([r["forma"], fmt(r["cistaCastka"]), wage.strip() or "—"])
+        else:
+            lines.append(f"{r['forma']:<{width}} | {fmt(r['cistaCastka']):>12}{wage}")
+    if term:
+        intro = term.block("\n".join(lines))
+        table = term.table(["Forma", "Čistá částka v Kč", "Podrobnosti"], rows, right=(1,), focus=1, folded=True)
+        lines = []
     qualifier = "" if result["presneMzdy"] else " při porovnání vyzkoušených mezd"
     lines += ["", f"Nejvíce zbude{qualifier} u těchto možností – {', '.join(result['nejlepsiFormy'])}"]
     if "hranice" in result:
         span = result["hranice"]
-        lines += ["", f"Změny výhodnější formy při příjmech {amount(span['od'])} až {amount(span['do'])} Kč a stejných výdajích:"]
+        lines += ["", f"Změny výhodnější formy při příjmech {fmt(span['od'])} až {fmt(span['do'])} Kč a stejných výdajích:"]
         lines.append("Přibližné hledání může minout další změny mezi body sítě.")
         for c in span["zmeny"]:
             detail = ""
             if max(c["krokMzdyPred"], c["krokMzdyPo"]) > 1:
-                detail = (f" (jen vyzkoušené mzdy, krok před {amount(c['krokMzdyPred'])} Kč, "
-                          f"po {amount(c['krokMzdyPo'])} Kč)")
-            lines.append(f"- při příjmu {amount(c['prijmyPo'])} Kč (zisk {amount(c['ziskPo'])} Kč) "
+                detail = (f" (jen vyzkoušené mzdy, krok před {fmt(c['krokMzdyPred'])} Kč, "
+                          f"po {fmt(c['krokMzdyPo'])} Kč)")
+            lines.append(f"- při příjmu {fmt(c['prijmyPo'])} Kč (zisk {fmt(c['ziskPo'])} Kč) "
                          f"{c['vyhravaPred']} → {c['vyhravaPo']}{detail}, "
-                         f"OSVČ {amount(c['po']['osvc'])} Kč, s.r.o. {amount(c['po']['sro'])} Kč")
+                         f"OSVČ {fmt(c['po']['osvc'])} Kč, s.r.o. {fmt(c['po']['sro'])} Kč")
         if not span["zmeny"]:
             lines.append("- průchod nenašel změnu výhodnější formy")
     lines += ["", "Předpoklady srovnání:"] + [f"- {a}" for a in result["predpoklady"]]
-    return "\n".join(lines)
+    rest = "\n".join(lines)
+    return intro + "\n" + table + "\n" + term.block(rest) if term else rest
 
 
 def main():
