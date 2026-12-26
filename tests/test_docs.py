@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
 from zipfile import ZipFile
 
 import command_reference
@@ -23,6 +24,7 @@ from fixtures.console import TerminalCase
 from fixtures.markdown import LINK, anchors, blocks, links, scenario_documents
 
 from check_markdown import documents
+from doctor import project_version
 from model_cli import MODEL_BIN, MODEL, cell_value, run_model
 from report import money
 from reserves import amount
@@ -360,6 +362,13 @@ class DocumentationTests(TerminalCase):
         output, _ = self.tty("porovnej", scenario, "--no-color")
         self.assertEqual(output.split("\n\n")[1] + "\n", sample)
         self.assertIn("+31 896", sample)
+        self.assertIn("o 31 896 Kč víc", readme)
+
+    def test_version_badge(self):
+        badge = ElementTree.parse(ROOT / "doc/obrazky/verze.svg")
+        version = project_version()
+        self.assertEqual(badge.findtext("{*}title"), f"Vývojová verze {version}")
+        self.assertEqual([label.text for label in badge.iterfind(".//{*}text")], ["vývoj", version])
 
     def test_gallery(self):
         """Rozbalene stranky se museji shodovat se soucasnymi vypocty i s prikazy u ukazek."""

@@ -3,7 +3,7 @@
 [English overview](../README.md#english-overview) · [Documentation in Czech](README.md) ·
 [Verification](overeni.md) · [Limits of the model](hranice-modelu.md)
 
-lean-cz-taxes writes Czech tax and insurance rules as executable functions in Lean 4. The theorems talk about
+Berně models Czech tax and insurance rules as executable functions in Lean 4. The theorems talk about
 the same functions that compute your result. This page separates what Lean proves from what we check in other ways
 and from what we assume.
 

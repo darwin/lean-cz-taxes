@@ -1,10 +1,11 @@
-# Dokumentace lean-cz-taxes
+# Dokumentace Berně
 
 [O projektu](../README.md) · [První vlastní výpočet](rychly-start.md) · [Práce s agentem](s-agentem.md) · [Tahák](tahak.md) ·
 [Galerie](galerie.md) · [Co se změnilo](../CHANGELOG.md)
 
 | Co chci udělat | Kde začít |
 | --- | --- |
+| Chci si Berně vyzkoušet bez instalace | [Šest interaktivních ukázek v prohlížeči](galerie.md) |
 | Mám vlastní částky a svého agenta | [První rozhovor](s-agentem.md#první-návštěva) a [instrukce přímo pro agenta](../skills/cz-taxes/SKILL.md) |
 | Chci si výpočet spustit sám | [Instalace](rychly-start.md#instalace) a [první srovnání](rychly-start.md#1-porovnejte-tři-varianty) |
 | Chci zjistit, proč mi vyšel doplatek | [Rozpis daně a záloh](vystup.md#jak-vznikl-doplatek) a [zpráva v HTML](nastroje.md#zpráva-o-variantách) |
