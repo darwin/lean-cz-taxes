@@ -135,6 +135,8 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 - `just related` projde [změny v příbuzných projektech](sledovani/README.md) a nechá agenta napsat zprávu o technikách,
   které se nám hodí.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
+  Pro tuto kontrolu potřebujete Python 3.11 nebo novější. [Test seznamu programů](../tests/test_run_checks.py)
+  čte `lakefile.toml` pomocí `tomllib`. Pro samotné [spuštění Berně](rychly-start.md#instalace) stačí Python 3.9.
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů, sestavení výstupu a jeho velikost v bajtech.
   Zvlášť měří plný doklad a souhrn pro OSVČ i společníka. Výstupy zůstávají jen v paměti.
