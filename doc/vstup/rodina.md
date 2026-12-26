@@ -40,7 +40,8 @@ Při změně roku tyto starší údaje odstraňte a nárok posuďte znovu.
 ## Odpočty
 
 Následující pole patří do objektu `odpocty`. Například `{"dary":10000,"uroky":48000,"urokyMesicu":12}`
-představuje vlastní poskytnuté dary a úroky za celý rok. [Přijaté dary](ostatni.md#přijaté-dary) patří do
+představuje vlastní poskytnuté dary a úroky za celý rok. Do `dary` patří i bezplatný odběr krve nebo jejích složek za
+3 000 Kč a odběr orgánu nebo krvetvorných buněk za 20 000 Kč ([§ 15 odst. 1](../../sources/esbirka/sb-1992-586/2026-08-01.md#-15)). [Přijaté dary](ostatni.md#přijaté-dary) patří do
 `ostatni`.
 
 ### Úroky z úvěrů na bydlení

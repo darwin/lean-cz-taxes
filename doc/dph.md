@@ -49,6 +49,8 @@ doloží i únor až prosinec předchozího roku. Totéž platí, když do pozd�
   Stav na konci prosince vrací pole s rokem, například `registrace2023`.
 - **Vznik plátcovství.** Rovnost nestačí. Po překročení limitu připadá přihláška na 15. den následujícího měsíce
   a plátcovství na první den dalšího. Únor 2020 tak vede k 1. dubnu, prosinec 2023 k 1. únoru 2024.
+- **Osvobozený nájem.** Kdo má jen osvobozená plnění bez nároku na odpočet, plátcem se nestane ani nad limitem. Rozhodne
+  až měsíc, ve kterém poskytne první jiné plnění.
 - **Změna limitu.** Pro listopad a prosinec 2022 uplatní model
   [přechodná ustanovení](../sources/esbirka/sb-2022-366/2022-12-03.md). Předpokládá, že osoba s obratem mezi oběma
   limity nepotvrdila zájem o registraci. Dobrovolné potvrzení ani zrušení existující registrace automaticky neřeší.
@@ -608,9 +610,12 @@ U jednotlivé opravy doplňte podle důvodu ještě:
 
 Co se stane potom:
 
-- **Úhrada nebo náhrada** daň zase zvýší ke dni, kdy peníze přišly. Další řádek v `nedobytnost` nepotřebuje.
+- **Úhrada nebo náhrada** daň zase zvýší ke dni, kdy peníze přišly. Další řádek v `nedobytnost` nepotřebuje. Zadali jste
+  `neobdrzeno`, daň zvýší jen to, co přijde nad očekávanou částku (§ 46c odst. 2 a 3).
 - **Když dostanete méně, než jste čekali**, přidejte opravu s důvodem `dodatecna` a novou částkou `neobdrzeno`.
-- **Zrušený konkurs** se zapisuje jako `zruseniKonkursu` a vrátí celou opravu.
+- **Zrušený konkurs** se zapisuje jako `zruseniKonkursu` a vrátí celou opravu. Platí to jen pro důvody z § 46d odst. 1,
+  tedy když soud úpadek dodatečně neosvědčil, když není žádný přihlášený věřitel a vše je uspokojeno nebo když
+  s návrhem dlužníka souhlasili všichni věřitelé a správce. Konkurs zrušený po splnění rozvrhu opravu nemění.
 - **Lhůta** pro opravu je tři roky od konce období prodeje, den ukazuje `opravitDo`. Další změny lze promítnout pět let
   od konce období opravy.
 - **V přiznání** je změna na řádku 1 nebo 2 a daň s opačným znaménkem na řádku 33, který výslednou daň nemění.

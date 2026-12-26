@@ -52,6 +52,10 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [39. Pojistné při přechodu na hospodářský rok](#39-pojistné-zaměstnavatele-při-přechodu-na-hospodářský-rok--24-odst-2-písm-f) | Otevřeno | Model uzná jen pojistné zaplacené do konce měsíce po skončení období. Jiné čtení dává čas až do termínu přiznání. |
 | [40. Odpočet DPH a víkend na konci lhůty](#40-konec-lhůty-pro-odpočet-dph-o-víkendu--73-a--74b) | Otevřeno | U nároků z roku 2026 model nabízí odpočet naposledy za listopad 2028. Jiné čtení by přidalo prosinec. |
 | [41. První splátka za podíl](#41-výdaje-u-první-splátky-za-podíl--10-odst-5) | Otevřeno | Model od splátky odečte jen poměrnou část výdajů. Jiné čtení by v roce první splátky odečetlo víc a daň by mohla odpadnout. |
+| [42. Roční maximum u více zaměstnavatelů](#42-roční-maximum-sociálního-pojistného-u-více-zaměstnavatelů--15a) | Otevřeno | V modelu přestane srážet i odvádět ten zaměstnavatel, u kterého mzda maximum přesáhne. Podle jiného čtení by oba odváděli z celé mzdy a svou část by firma zpět nedostala. |
+| [43. Sleva nad ročním maximem](#43-sleva-zaměstnavatele-nad-ročním-maximem--7b) | Otevřeno | Model počítá slevu 5 % jen z části mzdy, ze které se ještě platí pojistné. Jiné čtení dává slevu vyšší. |
+| [44. Zdravotní záloha pod minimem](#44-záloha-osvč-na-zdravotní-pojištění-pod-letošním-minimem--8) | Částečně vyřešeno | Model žádá aspoň letošní minimální zálohu jako VZP. Podle textu zákona by stačila nižší záloha z loňska. Roční pojistné se nemění. |
+| [45. Roční maximum a úrazové pojištění](#45-roční-maximum-a-úrazové-pojištění--12-vyhlášky-č-1251993-sb) | Částečně vyřešeno | Model podle obou pojišťoven roční maximum neuplatní. Doslovné čtení by pojistné u vysokých mezd snížilo. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -92,7 +96,9 @@ převodů. Elektronický peněžní token vyjímá písm. zj) přímo z kryptoak
 - **Dopad:** běžný prodej cenných papírů za 80 000 Kč (pořízeno za 50 000 Kč) a vyloučený prodej za 30 000 Kč
   (pořízeno za 20 000 Kč). Čtení A zdaní 10 000 Kč, čtení B při úhrnu 110 000 Kč celých 40 000 Kč.
 
-Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon i GPT-6.3 Astra podle čtení B a označili ho za sporné.
+Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon, GPT-6.3 Astra i Claude Opus 5.6 podle čtení B a označili ho za
+sporné. U kryptoaktiv osvobozených dobou držby odpověděli všichni podle čtení A, spornou odpověď v tom viděl jen Claude
+Opus.
 
 ## 3. Slevy podle § 35ba snižují daň nejvýš na nulu
 
@@ -551,8 +557,9 @@ ovocnářství rozumí každého, kdo má takovou dohodu ([§ 7f odst. 1](../sou
 přísnějšího čtení by tak slevu důchodce dostal jen z ostatních příjmů, nebo vůbec. Model tu tedy používá čtení s
 nejvyšší slevou, u souběhu pod limitem naopak s nejnižší.
 
-GPT-6.3 Astra počítal pod limitem každou slevu z jejího příjmu a nad limitem slevu důchodce jen z pracovního poměru.
-Gemini 4 Neon odpověděl nad limitem stejně jako model. Všechny odpovědi označili za sporné.
+Pod limitem odpověděl Claude Opus 5.6 stejně jako model, GPT-6.3 Astra počítal každou slevu z jejího příjmu. Nad limitem
+odpověděl jako model Gemini 4 Neon. Astra tam počítal slevu důchodce jen z pracovního poměru a Claude Opus žádnou.
+Všechny odpovědi označili za sporné.
 
 ## 21. Bonus a samostatná záloha od roku 2027 (§ 35d odst. 5)
 
@@ -612,6 +619,10 @@ související s daňovou povinností vzniklou před účinností se řídí dosa
 Model používá první čtení. Stejně ho vykládají [Matidal](https://www.matidal.cz/danove-zmeny-2027-nejen-eet-ale-take-dulezite-novinky-v-dph) a [Grantex](https://grantex.cz/blog/danove-novinky-2027-jake-zmeny-cekaji-zamestnance-podnikatele-a-firmy/) (ověřeno 24. 12. 2026). Zbývá doložit ho
 pokynem Finanční správy. Kdo zaplatí do tří měsíců, je v pořádku podle obou.
 
+Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon, GPT-6.3 Astra i Claude Opus 5.6 jako model a odpověď označili za
+spornou. Pro druhé čtení podle Opusu svědčí, že novela č. 461/2024 Sb. měla pro starší nároky výslovnou výjimku
+([čl. II bod 17](../sources/esbirka/sb-2024-461/2025-01-01.md)) a tato ji nemá.
+
 ## 25. Vrácený odpočet z nezaplacené faktury v dani z příjmů
 
 Dlužník vrátí odpočet podle [§ 74b zákona o DPH](../sources/esbirka/sb-2004-235/2026-01-01.md#-74b) a po zaplacení ho znovu uplatní. Je vrácená částka mezitím nákladem?
@@ -637,8 +648,8 @@ nenašli. Plátci s plným odpočtem se výsledná daň nemění, jen období. U
 pořízení.
 
 Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon i GPT-6.3 Astra u neplátce, který se pořízením stal identifikovanou
-osobou, jinak. K dřívější faktuře nepřihlédli a daň přiznali až k 15. dni dalšího měsíce. Obě odpovědi označili za
-sporné.
+osobou, jinak. K dřívější faktuře nepřihlédli a daň přiznali až k 15. dni dalšího měsíce. Claude Opus 5.6 odpověděl jako
+model. Všechny odpovědi označili za sporné.
 
 ## 27. Limit malé pohledávky po částečné úhradě (§ 46)
 
@@ -689,7 +700,8 @@ tedy i o něm.
 Model používá první čtení, které dává dřívější termín. Po rozhodnutí v listopadu 2025 vychází srážka na sobotu 28. února
 2026 a odvod do konce března. Podle druhého čtení by se srazilo až 2. března a odvedlo do konce dubna. Otázku našlo
 [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl jednou podle prvního a podruhé podle druhého čtení, Gemini 4 Carbon podle
-prvního a GPT-6.3 Astra podle druhého. Všechny odpovědi označili za sporné. Zdroj k posunu jsme nenašli.
+prvního, GPT-6.3 Astra podle druhého a Claude Opus 5.6 podle prvního. Všechny odpovědi označili za sporné. Zdroj k
+posunu jsme nenašli.
 
 Dřívější termín jsme potvrdili 25. 12. 2026, protože při něm odvod není opožděný ani podle druhého čtení. Změníme ho,
 až se najde úřední výklad nebo příklad.
@@ -704,8 +716,8 @@ Jednotka slouží převážně zemědělské prvovýrobě a menší část je pr
    zemědělské prvovýrobě. Zvýšením je rozdíl sazby pro podnikání a sazby jednotky.
 
 Model používá první čtení a plochu k podnikání u takové jednotky nepřijme. Rozdíl našlo [měření síly vět](overeni.md#které-chyby-odmítnou-věty). Výklad, který
-by pokyny odůvodnil, jsme nenašli. Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon i GPT-6.3 Astra podle druhého
-čtení a označili ho za sporné.
+by pokyny odůvodnil, jsme nenašli. Při [druhém čtení zákona](overeni.md#druhé-čtení-zákona) odpověděli Gemini 4 Neon, GPT-6.3 Astra i Claude Opus 5.6
+podle druhého čtení a označili ho za sporné.
 
 Postup podle pokynů jsme potvrdili 25. 12. 2026. Změníme ho, až se najde výklad, který jim odporuje.
 
@@ -720,8 +732,8 @@ dům, je to tedy stavební pozemek. Platí osvobození i pro tuto část?
    stavební pozemek nevylučuje a obci dovoluje vyjmout pozemky v zastavitelném území.
 
 Model používá první čtení, které dává vyšší daň, a osvobození podle písm. v) u stavebního pozemku odmítne.
-[Pokyny k přiznání na rok 2026](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2026.pdf) tento případ neřeší. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra
-odpověděli podle druhého čtení a označili ho za sporné.
+[Pokyny k přiznání na rok 2026](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2026.pdf) tento případ neřeší. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon, GPT-6.3 Astra i
+Claude Opus 5.6 odpověděli podle druhého čtení a označili ho za sporné.
 
 ## 33. Konec lhůty pro přihlášku do OSS o víkendu (§ 110p)
 
@@ -733,8 +745,8 @@ dnů po konci měsíce ([§ 110p odst. 2 písm. b)](../sources/esbirka/sb-2004-2
    přiznání OSS a jeho oprav (§ 110zc odst. 2 a § 110zd odst. 4).
 
 Model používá první čtení. Kdo přihlášku podá do dřívějšího dne, vyhoví oběma. Pokyny Komise nejsou závazné a víkend v
-příkladu nezmiňují. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra považovali druhou možnost za
-jistou.
+příkladu nezmiňují. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon, GPT-6.3 Astra i Claude Opus 5.6 považovali druhou
+možnost za jistou.
 
 ## 34. Ztráta z minulých let a solidární zvýšení v roce 2020 (§ 16a)
 
@@ -763,7 +775,7 @@ Pojistné za zaměstnance je nákladem firmy jen tehdy, zaplatí-li ho do konce 
 
 Model používá první čtení. Pojistné zaplacené v pondělí uzná až v období, ve kterém ho firma zaplatila. Kdo zaplatí do
 pátku, vyhoví oběma. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon považoval druhou možnost za jistou. GPT-6.3 Astra
-ji zvolil také, ale označil ji za spornou. Úřední výklad jsme nenašli.
+i Claude Opus 5.6 ji zvolili také, ale označili ji za spornou. Úřední výklad jsme nenašli.
 
 ## 36. Zápočet zahraniční daně a daňový bonus (§ 35c odst. 3)
 
@@ -776,8 +788,8 @@ a 35ba“ ([§ 35c odst. 3](../sources/esbirka/sb-1992-586/2026-08-01.md#-35c)).
    nevznikl.
 
 Model používá první čtení, protože tak postupuje úřední formulář. Rozdíl nastane, jen když daň po zápočtu a slevách
-klesne pod zvýhodnění na děti. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra odpověděli stejně jako
-model a odpověď označili za spornou. Úřední výklad jsme nenašli.
+klesne pod zvýhodnění na děti. Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon, GPT-6.3 Astra i Claude Opus 5.6
+odpověděli stejně jako model a odpověď označili za spornou. Úřední výklad jsme nenašli.
 
 ## 37. Období souhrnného hlášení a den dodání zboží (§ 102)
 
@@ -796,8 +808,8 @@ fakturou z 5. března by hlášení za leden a únor mělo podle druhého čten�
 Stejně model postupuje u zálohy, kterou identifikovaná osoba přijme před poskytnutím služby. Hlásí ji za měsíc přijetí
 (odst. 3), i když odstavec 5 váže lhůtu na měsíc, „ve kterém bylo plnění uskutečněno“.
 
-Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního čtení, GPT-6.3 Astra podle druhého, oba odpověď
-označili za spornou.
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního čtení, GPT-6.3 Astra a Claude Opus 5.6 podle
+druhého. U zálohy identifikované osoby odpověděli všichni jako model. Všechny odpovědi označili za sporné.
 
 ## 38. Příspěvek na spoření oznámený už v roce 2025 (§ 4)
 
@@ -814,7 +826,7 @@ těchto možností.
 
 [MPSV](https://mpsv.gov.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf) i [Ministerstvo financí](https://mf.gov.cz/cs/financni-trh/soukrome-penzijni-systemy/iii-pilir-doplnkove-penzijni-sporeni-a-p/povinny-prispevek-zamestnavatele-na-produkty-spore) uvádějí příklad s oznámením v březnu a prvním příspěvkem za duben, oznámení z doby před
 účinností zákona neřeší (ověřeno 26. 12. 2026). Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního
-čtení, GPT-6.3 Astra podle druhého, oba odpověď označili za spornou.
+čtení, GPT-6.3 Astra a Claude Opus 5.6 podle druhého. Všechny odpovědi označili za sporné.
 
 ## 39. Pojistné zaměstnavatele při přechodu na hospodářský rok (§ 24 odst. 2 písm. f))
 
@@ -829,8 +841,11 @@ Firma přešla od 1. dubna 2026 z kalendářního na hospodářský rok. Za lede
 Model používá první čtení a pojistné uzná až v období, ve kterém ho firma zaplatila. Náklad se neztratí, jen patří do
 jiného přiznání. Kdo zaplatí do konce dubna, vyhoví oběma.
 
-Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního čtení, GPT-6.3 Astra podle druhého, oba odpověď
-označili za spornou. Úřední výklad jsme nenašli.
+Stejná otázka je u pojistného, které firma srazila zaměstnancům. Jeho pozdní odvod zvyšuje výsledek hospodaření a zákon
+u něj opakuje obě lhůty ([§ 23 odst. 3 písm. a) bod 5](../sources/esbirka/sb-1992-586/2026-08-01.md#-23)). Model i tu používá první čtení.
+
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon odpověděl podle prvního čtení, GPT-6.3 Astra a Claude Opus 5.6 podle
+druhého. Všechny odpovědi označili za sporné. Úřední výklad jsme nenašli.
 
 ## 40. Konec lhůty pro odpočet DPH o víkendu (§ 73 a § 74b)
 
@@ -847,8 +862,8 @@ prosinec 2028 podaném do 2. ledna. Kdo ho uplatní nejpozději za listopad, čt
 oběma. Tříletou lhůtu u nároků do konce roku 2024 na pracovní den posouváme.
 
 Příklady GFŘ [k nároku na odpočet, str. 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3) a [k nezaplaceným nákupům, str. 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=3) končí 31. prosince 2027, tedy v pátek, a
-víkend neřeší (ověřeno 26. 12. 2026). Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra odpověděli podle
-druhého čtení, Gemini ho označil za sporné a Astra za jisté.
+víkend neřeší (ověřeno 26. 12. 2026). Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon, GPT-6.3 Astra i Claude Opus 5.6
+odpověděli podle druhého čtení, Gemini ho označil za sporné a ostatní dva za jisté.
 
 ## 41. Výdaje u první splátky za podíl (§ 10 odst. 5)
 
@@ -864,5 +879,78 @@ Model používá první čtení podle [klíče zkoušky Komory daňových poradc
 2024 celou osvobozenou, nerozebírá. Rozdíl v našem příkladu nesrovná ani druhá splátka. V roce 2026 už strop pro podíly
 neplatí, takže je osvobozená celá.
 
-Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i GPT-6.3 Astra odpověděli podle druhého čtení, označili ho za sporné a
-výsledek modelu uvedli jako druhou možnost. Úřední výklad jsme nenašli.
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon, GPT-6.3 Astra i Claude Opus 5.6 odpověděli podle druhého čtení,
+označili ho za sporné a výsledek modelu uvedli jako druhou možnost. Úřední výklad jsme nenašli.
+
+## 42. Roční maximum sociálního pojistného u více zaměstnavatelů (§ 15a)
+
+Zaměstnanec má celý rok dva zaměstnavatele. U prvního dosáhl v listopadu ročního maxima, u druhého vydělal 110 000 Kč.
+První mu za prosinec zúčtoval dalších 100 000 Kč. Srazí mu z nich sociální pojistné?
+
+1. Nesrazí. Každý zaměstnavatel sleduje maximum sám podle mzdy, kterou vyplatil. Zaměstnanec může požádat o vrácení
+   toho, co mu nad maximem srazil druhý. Zaměstnavatelé potvrzují jen základy, „z nichž bylo sraženo pojistné“
+   ([§ 15a odst. 3](../sources/esbirka/sb-1992-589/2026-11-01.md#-15a)).
+2. Srazí. Přestat platit smí jen zaměstnanec, který je v daném roce zaměstnán „jen u jednoho zaměstnavatele“ (odst. 2
+   písm. a)). Tento má dva, pojistné nad maximem je proto až přeplatek (písm. b)).
+
+Model používá první čtení. Zaměstnanec v něm dostane peníze hned, podle druhého až po žádosti. Hlavní rozdíl je u firmy.
+Podle druhého čtení by ze stejné mzdy odvedla i své pojistné a to nikdo nevrací, protože její základ snižuje jen případ
+podle písm. a) (odst. 4).
+
+[ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad) opakuje text zákona a maximum dosažené u jediného z více zaměstnavatelů nerozebírá. Podle [portálu mzdy.cz](https://mzdy.cz/odvody/maximalni-vymerovaci-zaklad)
+„každý z nich sleduje strop jen za sebe“ (ověřeno 26. 12. 2026). Stejně zřejmě postupoval druhý zaměstnavatel v případu
+z roku 2008. Mzda u něj maximum přesáhla, ale přeplatek vznikl jen ze mzdy u prvního. Soud řešil jinou otázku
+([72 Ad 54/2019-22](https://vyhledavac.nssoud.cz/DokumentOriginal/Index/593866)).
+
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Claude Opus 5.6 odpověděl podle druhého čtení, Gemini 4 Neon a GPT-6.3 Astra jako
+model. Všechny odpovědi označili za sporné.
+
+## 43. Sleva zaměstnavatele nad ročním maximem (§ 7b)
+
+Zaměstnanci na poloviční úvazek zbývá do ročního maxima sociálního pojistného 10 000 Kč, protože dostal mimořádné
+odměny. Za červen má mzdu 30 000 Kč a firma na něj uplatňuje slevu 5 %. Z čeho se sleva počítá?
+
+1. Z 10 000 Kč. Sleva se odečítá od pojistného a ze zbytku mzdy firma žádné neplatí.
+2. Z 30 000 Kč. Sleva je 5 % „z úhrnu vyměřovacích základů zaměstnanců“ ([§ 7b odst. 1](../sources/esbirka/sb-1992-589/2026-11-01.md#-7b)). Částku nad maximem zákon
+   vylučuje jen ze základu zaměstnavatele ([§ 15a odst. 4](../sources/esbirka/sb-1992-589/2026-11-01.md#-15a)), základ zaměstnance zůstává celý.
+
+Model používá první čtení, které dává nižší slevu, tady 500 Kč místo 1 500 Kč. Stejně počítá slevy zaměstnance. V
+měsíci, kdy je maximum už vyčerpané, proto žádná sleva nevyjde.
+
+Stránka [ČSSZ ke slevám](https://www.cssz.gov.cz/slevy-na-pojistnem) ani [pokyny k přehledu o výši pojistného](https://eportal.cssz.cz/documents/20122/35802/PVPOJ_2025_pokyny.pdf) maximum u slevy nezmiňují (ověřeno 26. 12. 2026).
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Claude Opus 5.6 odpověděl podle druhého čtení, Gemini 4 Neon a GPT-6.3 Astra jako
+model. Všechny odpovědi označili za sporné.
+
+## 44. Záloha OSVČ na zdravotní pojištění pod letošním minimem (§ 8)
+
+Živnostník s hlavní činností měl za rok 2025 vyměřovací základ 279 342 Kč, v průměru 23 278,50 Kč na měsíc. Letošní
+minimum je 24 483,50 Kč. Z čeho platí zálohy po podání přehledu?
+
+1. Z letošního minima, tedy 3 306 Kč měsíčně. Pojistné se odvádí aspoň z minimálního základu
+   ([§ 3a odst. 2 zákona č. 592/1992 Sb.](../sources/esbirka/sb-1992-592/2026-11-01.md#-3a)) a zálohy jsou jednou z forem, kterými se platí ([§ 7 odst. 1](../sources/esbirka/sb-1992-592/2026-11-01.md#-7)).
+2. Z loňského průměru, tedy 3 143 Kč. [§ 8 odst. 2](../sources/esbirka/sb-1992-592/2026-11-01.md#-8) minimum nezmiňuje, zatímco odstavec 1 ho pro první rok činnosti
+   ukládá výslovně.
+
+Model používá první čtení, protože minimum žádá pojišťovna. Podle [VZP](https://www.vzp.cz/platci/informace/povinnosti-platcu-metodika/osvc/vymerovaci-zaklad) se vztahuje „jak na celkové pojistné za daný
+kalendářní rok, tak na měsíčně placené zálohy“ (ověřeno 26. 12. 2026). Roční pojistné je podle obou čtení stejné, rozdíl
+vyrovná doplatek po podání přehledu.
+
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Všichni tři čtenáři odpověděli podle druhého čtení. Claude Opus 5.6 ho označil za
+jisté, Gemini 4 Neon a GPT-6.3 Astra za sporné a uvedli i první možnost. Soudní rozhodnutí jsme nenašli.
+
+## 45. Roční maximum a úrazové pojištění (§ 12 vyhlášky č. 125/1993 Sb.)
+
+Jediný zaměstnanec vydělal za první čtvrtletí 3 000 000 Kč, roční maximum sociálního pojistného je 2 350 416 Kč. Z čeho
+firma zaplatí úrazové pojištění za druhé čtvrtletí?
+
+1. Z celých 3 000 000 Kč. Základem je „souhrn vyměřovacích základů“ všech zaměstnanců. Zákon vylučuje částku nad maximem
+   až ze základu zaměstnavatele.
+2. Z 2 350 416 Kč. Základ se stanoví „shodně s postupem“ pro sociální pojistné ([§ 12 odst. 2 vyhlášky](../sources/esbirka/sb-1993-125/2012-01-01.md)) a tam
+   zaměstnavatel z částky nad maximem neplatí ([§ 15a odst. 4](../sources/esbirka/sb-1992-589/2026-11-01.md#-15a)).
+
+Model používá první čtení, protože ho uvádějí obě pojišťovny, které toto pojištění spravují. Podle [Kooperativy](https://www.koop.cz/pojisteni/pojisteni-odpovednosti/zakonne-pojisteni-odpovednosti-zamestnavatele) i
+[Generali České pojišťovny](https://www.generaliceska.cz/pojisteni-odpovednosti-zamestnavatele) se § 15a na úrazové pojištění nevztahuje (ověřeno 26. 12. 2026). Podle druhého čtení by bylo
+pojistné v příkladu nižší zhruba o pětinu.
+
+Otázku našlo [druhé čtení zákona](overeni.md#druhé-čtení-zákona). Gemini 4 Neon i Claude Opus 5.6 považovali druhou možnost za jistou, GPT-6.3 Astra
+odpověděl jako model a odpověď označil za spornou. Soudní rozhodnutí jsme nenašli.

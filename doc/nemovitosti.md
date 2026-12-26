@@ -73,6 +73,8 @@ varianta Dům se zahradou
   rozsahu plochy nadzemní části stavby. Zbytek pozemku zadejte zvlášť s jeho druhem z katastru. Pozemek pro stavbu
   rozvodů energií a vody, kanalizace nebo dopravy, která bude aspoň zčásti osvobozená podle § 9 odst. 1 písm. g), i)
   nebo j), stavebním pozemkem není (§ 1a odst. 2).
+- **Zpevněná plocha.** Jako `zpevnenaPlocha` zadejte jen plochu, kterou užíváte k podnikání nebo máte v obchodním
+  majetku (§ 1a odst. 1 písm. o)). Soukromý dvůr nebo příjezd zadejte druhem pozemku z katastru.
 - **Příslušenství domu.** U kolny nebo dílny zadejte celou zastavěnou plochu. Prvních 16 m² každé budovy model odečte.
 - **Další podlaží.** Počítejte nadzemní podlaží nad prvním, která přesahují dvě třetiny zastavěné plochy. U staveb
   pro podnikání stačí třetina. Patří k nim i ustoupené podlaží a účelově určené podkroví. První nadzemní podlaží
@@ -82,7 +84,8 @@ varianta Dům se zahradou
   za stavby a jednotky, u každého finančního úřadu znovu. Neplatí, když jsou všechny podíly zcela osvobozené.
 - **Provozovna doma.** Do `podnikaniPlocha` napište podlahovou plochu nebytového prostoru, ve kterém podnikáte.
   Zemědělskou prvovýrobu, lesní a vodní hospodářství vynechte (§ 11a odst. 1 a 2). Patří sem i místnost, ve které
-  podnikáte v ubytování. Osvobozenou část vynechte.
+  podnikáte v ubytování. Osvobozenou část vynechte. Převažuje-li v nadzemní části domu, chaty
+  nebo garáže plocha k podnikání, zadejte celou stavbu jako `podnikani` (§ 10a odst. 3).
 - **Obchodní majetek.** Stavbu nebo jednotku v obchodním majetku zadejte jako `podnikani`, i když v ní nepodnikáte.
   Výjimku má obytný dům s příslušenstvím, garáž zapsaná jako jednotka a jednotka bez jiného nebytového prostoru než
   garáže, sklepa nebo komory (§ 10a odst. 4).

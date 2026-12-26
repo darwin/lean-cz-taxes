@@ -15,8 +15,8 @@ na stovky dolů (§ 16 odst. 2). Rozdíl jedné stovky znamená na dani podle §
 23 Kč ([otázka 9](../otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
 Daň podle § 16ab je roční vypočtená daň. Při dani do 200 Kč včetně nebo celkových zdanitelných příjmech do 50 000 Kč
-včetně (do roku 2022 do 15 000 Kč) se podle § 38b daň nepředepíše. Pole `vybranoSrazkou: true` označuje výjimku, kdy
-byla z těchto příjmů skutečně vybrána daň nebo záloha srážkou.
+včetně (do roku 2022 do 15 000 Kč) se podle § 38b daň nepředepíše. Pole `vybranoSrazkou: true` označuje výjimku
+z obou hranic, kdy byla z těchto příjmů skutečně vybrána daň nebo záloha srážkou.
 
 Hrubé příjmy, výdaje a odpočty se zadávají nezáporně, počet měsíců je 0 až 12. Ztráta může vzniknout až
 rozdílem příjmů a uznatelných výdajů. Vratky vyžadující záporný vstup jsou mimo rozsah výpočtu.

@@ -408,13 +408,15 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
   celé měsíce státu v rozpisu záloh OSVČ. Překážku zaměstnavatele zadávejte, pokud vysvětluje
   celý nedoplatek. Při více příčinách ho nedělíme. OBZP vyžaduje samostatný vstup, dny
   pojištěných zaměstnání a státu z rozpisu blokují souběžný předpis.
-- Sociální maximum sledujeme po plátcích. Ze součtu sražených základů určujeme prostor pro OSVČ
-  a přeplatek zaměstnance, který vyžaduje žádost s potvrzeními
-  ([postup ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad)). Podat ji lze do pěti let po konci roku, ve
+- Rozpis zná jen pracovní poměr a dohody. Odměnu člena družstva, společenství vlastníků ani jednatele nepočítáme.
+- Odměna z dohody o provedení práce pod měsíční hranicí nevstupuje do zdravotního základu ani tehdy, když má
+  zaměstnanec u téhož zaměstnavatele i pracovní poměr
+  ([Práce a mzda](https://www.praceamzda.cz/clanky/3591/dohody-a-zdravotni-pojisteni)).
+- Sociální maximum sledujeme po plátcích ([otázka 42](otazky.md#42-roční-maximum-sociálního-pojistného-u-více-zaměstnavatelů--15a)). Ze součtu sražených základů určujeme prostor pro OSVČ a
+  přeplatek zaměstnance, který vyžaduje žádost s potvrzeními ([postup ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad)). Podat ji lze do pěti let po konci roku, ve
   kterém přeplatek vznikl (§ 17 odst. 3). Splatný dluh u správy sociálního zabezpečení, na který se přeplatek použije
-  přednostně (§ 17 odst. 1), model nezná.
-  Roční částku `zamestnani` nerozepisujeme.
-  Zkrácený zápis `dpp` počítá pojistné ze skutečného základu, bez samostatného předpisu minima.
+  přednostně (§ 17 odst. 1), model nezná. Roční částku `zamestnani` nerozepisujeme. Zkrácený zápis `dpp` počítá pojistné
+  ze skutečného základu, bez samostatného předpisu minima.
 - Právního nástupce zaměstnavatele model nepozná. Pro účast z dohod a zaměstnání malého rozsahu se jeho příjmy sčítají
   s předchůdcem (§ 7 odst. 4 a § 7a odst. 3 zákona č. 187/2006 Sb.).
 - Úhrn více dohod přesně 10 000 Kč účast do roku 2024 nezakládá. § 7a odst. 3 zákona č. 187/2006 Sb. sice mluví o
@@ -433,7 +435,8 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 - V měsíci se slevou u sezónní dohody nepočítáme u téhož plátce slevu starobního důchodce ani z jeho ostatních příjmů
   ([otázka 20](otazky.md#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o)). Sezónní slevu počítáme jen z odměny z této dohody. Její podmínky musí platit po dobu trvání dohody v
   měsíci, důchodce je musí splnit po celý měsíc. U doplatku po skončení práce rozhoduje měsíc, ve kterém skončila (§ 7d
-  odst. 2 a § 7f odst. 2). Po dosažení ročního maxima slevu počítáme nejvýš z částky, z níž se pojistné ještě platí.
+  odst. 2 a § 7f odst. 2). Po dosažení ročního maxima slevu počítáme nejvýš z částky, z níž se pojistné ještě platí
+  ([otázka 43](otazky.md#43-sleva-zaměstnavatele-nad-ročním-maximem--7b)).
 - Slevu, kterou důchodce neuplatnil včas, vrací ČSSZ na žádost (§ 23j). Tento přeplatek nepočítáme. Přeplatek nad ročním
   maximem u více plátců odmítneme, pokud některý z nich odečetl slevu zaměstnance, protože zákon neurčuje, ze kterého
   základu se vrací.
@@ -487,8 +490,8 @@ Vstupy · [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-os
 - Za rok 2020 vycházíme z příjmů po odpočtu výdajů. Úprava základu daně při změně způsobu uplatňování výdajů
   (`osvc.prechod`) pojistné tehdy neměnila. Předpokládáme OSVČ bez účetnictví, která není společníkem v. o. s. ani
   komplementářem k. s. (`health.income-2020`). Těm už tehdy pojistné určoval základ daně.
-- Zálohu počítáme v měsících s minimem aspoň z letošního minimálního základu (`health-advance.minimum`). Zákon mluví jen
-  o průměru z loňského základu (§ 8 odst. 2).
+- Zálohu počítáme v měsících s minimem aspoň z letošního minimálního základu (`health-advance.minimum`), jak ji žádá
+  VZP. Zákon mluví jen o průměru z loňského základu (§ 8 odst. 2). [Otázka 44](otazky.md#44-záloha-osvč-na-zdravotní-pojištění-pod-letošním-minimem--8)
 - Počet měsíců s minimem určí model z rozpisu `zdravotniZalohy` nebo ze zadaného počtu `zdravotniMinimumMesicu`. Podle
   tohoto počtu krátí roční minimum (§ 3a odst. 4). Zda některá skutečnost podle § 3a odst. 3 a 4 nastala a trvala celý
   kalendářní měsíc, neposuzuje. Přímo zadaný počet ani neporovnává s ostatními údaji varianty. V rozpisu záloh odvodí
@@ -740,7 +743,8 @@ ze stran 4 a 8 [informace GFŘ č. j. 11977/25](https://financnisprava.gov.cz/as
   Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období. Lhůtu pro zvýšení odpočtu po
   pozdě doručeném opravném dokladu (§ 74 odst. 6) nekontrolujeme. Pro druhou stranu vycházíme ze stejného původního
   období a bez další volby z měsíčního režimu. Pro změnu ceny u plnění z let 2020 až 2024 kontrolujeme skutečnost do tří
-  let od konce původního období dodavatele. Od roku 2025 počítáme sedm let od konce roku. Pozdější začátek lhůty
+  let od konce původního období dodavatele, lhůtu počítáme podle § 33 odst. 1 daňového řádu. Od roku 2025 počítáme sedm
+  let od konce roku a poslední den, 31. prosinec, na pracovní den neposouváme. Pozdější začátek lhůty
   u dílčích plnění jednoho díla (§ 42 odst. 9) nepočítáme. Neřešíme stavení lhůty ani
   zvláštní režim leasingu. Oprava chybné daně předpokládá, že ji správce daně odběrateli nevrátil jako bezdůvodně
   zaplacenou (§ 43 odst. 7). U chybně nízké daně nekontrolujeme, zda ještě běží lhůta pro její stanovení (§ 141 odst. 1
@@ -867,6 +871,8 @@ Vstupy · [Nezaplacený prodej](dph.md#nezaplacený-prodej) · Roky 2020 až 202
   odběratele a o prodej, u kterého jste nezaplacení čekali. Přílohu k přiznání (§ 46f) nesestavíme.
 - Na prodeje do konce roku 2024 používáme pravidla platná před rokem 2025. Zákon pro ně zvláštní přechodné ustanovení
   nemá, vycházíme z obecného.
+- Doby, které musí před opravou uplynout, počítáme v letech a měsících podle § 33 odst. 1 daňového řádu jako
+  [informace GFŘ](../validation/priklady/gfr-dph-nedobytna-pohledavka.json). Nejde o lhůtu k úkonu, konec o víkendu proto neposouváme.
 - Limit malé faktury porovnáváme s nezaplacenou částí ceny.
   [Otázka 27](otazky.md#27-limit-malé-pohledávky-po-částečné-úhradě--46)
 - Tříletou lhůtu počítáme od konce období prodeje i u dílčích plnění na jednom díle. U prodejů do konce roku 2024 mohla
@@ -909,6 +915,7 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
 - Službu pro provozovnu zákazníka v jiném státě, než kde má sídlo, zadejte s `odberatel` podle státu provozovny (§ 9
   odst. 1). Užívá-li se najaté vozidlo mimo EU, nebo naopak v Česku po převzetí mimo EU, zadejte do `misto` stát užívání
   (§ 10d odst. 4).
+- Identifikovanou osobou se neplátce stane i ke konci roku, ke kterému se přiznává část dlouhé služby ze zahraničí.
 - Registraci identifikované osoby neumíme zrušit (§ 107a). Dřívější postavení doložte v `identifikovanaOd`.
 - Stane-li se identifikovaná osoba během měsíce plátcem, vedeme její daň v samostatném přiznání.
   Výslovný úřední postup jsme nenašli. [Otázka 19](otazky.md#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem)
@@ -1187,7 +1194,8 @@ Nepočítáme ani podíl na základu nebo ztrátě v. o. s. a k. s. (§ 34 odst.
 
 Pojistné za zaměstnance uznáme jen při zaplacení do konce měsíce po skončení období (§ 24 odst. 2 písm. f)). Den
 neposouváme, i když připadne na víkend ([otázka 35](otazky.md#35-pojistné-zaměstnavatele-a-konec-lhůty-o-víkendu--24-odst-2-písm-f)). Delší dobu až do termínu přiznání podávaného v průběhu období
-nepočítáme ([otázka 39](otazky.md#39-pojistné-zaměstnavatele-při-přechodu-na-hospodářský-rok--24-odst-2-písm-f)).
+nepočítáme ([otázka 39](otazky.md#39-pojistné-zaměstnavatele-při-přechodu-na-hospodářský-rok--24-odst-2-písm-f)). Totéž platí
+pro pojistné sražené zaměstnancům (§ 23 odst. 3 písm. a) bod 5).
 
 U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. I v něm ztrátu
 odečteme, ale do pěti období ho nepočítáme. Zákon (§ 34 odst. 1) mluví jen o zdaňovacích obdobích, obojí dovozuje
@@ -1264,7 +1272,8 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   - **accident.hazardous** · Sazbu 10,5 ‰ pro práci s výbušninami, jedy nebo ve výškách z kódu neodvodíme. Pojišťovna ji
     některým kódům přiřazuje paušálně, příloha je však nejmenuje. Zadejte ji přímo.
   - **accident.cap** · Základ nesnižuje roční strop podle § 15a zákona č. 589/1992 Sb. Vyhláška přebírá jen
-    postup, kterým se základ určuje. Stejně postupuje pojišťovna.
+    postup, kterým se základ určuje. Stejně to uvádějí obě pojišťovny
+    ([otázka 45](otazky.md#45-roční-maximum-a-úrazové-pojištění--12-vyhlášky-č-1251993-sb)).
   - **accident.rounding** · Zaokrouhlení vyhláška neupravuje. Pojistné zaokrouhlujeme na celé koruny nahoru.
   - **accident.due** · Splatnost připadající na víkend nebo svátek neposouváme ([otázka 22](otazky.md#22-splatnost-úrazového-pojištění-o-víkendu)).
   - Pojištění se řídí měsíci. Čtvrtletí, ve kterém firma zaměstnávala jen část doby, se počítá celé.

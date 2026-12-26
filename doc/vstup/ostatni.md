@@ -31,10 +31,11 @@ stejné dvě částky pro ostatní převody. Ztrátu lze započíst jen v rámci
 
 ### Akcie podle data nabytí
 
-Přímo nabyté soukromé akcie lze zadat jako `ostatni.akcie`. Každý prodej obsahuje `nabyti`, `prevod` ve
-tvaru RRRR-MM-DD, `trzba`, `porizovaciCena` a volitelně další související `vydaje`. Model sečte všechny
-tržby za rok a poté vyloučí prodeje po třetím výročí nabytí. U zaknihovaných akcií rozhoduje den připsání na účet, ne
-den obchodu ([pokyn D-59 k § 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=3)).
+Přímo nabyté soukromé akcie lze zadat jako `ostatni.akcie`. Každý prodej obsahuje `nabyti`, `prevod` ve tvaru
+RRRR-MM-DD, `trzba`, `porizovaciCena` a volitelně další související `vydaje`. Model sečte všechny tržby za rok a poté
+vyloučí prodeje po třetím výročí nabytí. U zaknihovaných akcií rozhoduje den připsání na účet, ne den obchodu
+([pokyn D-59 k § 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=3)). U akcií nabytých bezúplatně patří do `porizovaciCena` i do souhrnných nákladů cena podle zákona o
+oceňování majetku ke dni nabytí (§ 10 odst. 5).
 
 V den výročí ještě doba tří let překročena není. Seznam nahrazuje souhrnná pole `cp…`. Pokrývá běžné akcie
 držené výhradně v soukromém majetku, bez dědictví, přeměn, zaměstnaneckých opcí a smluv o budoucím převodu
@@ -48,9 +49,11 @@ Seznam umí sestavit také [výpis se spárovanými prodeji](prijmy.md#spárovan
 
 Prodej nemovité věci ze soukromého majetku patří do seznamu `ostatni.nemovitosti`. Každý prodej obsahuje `nabyti` a
 `prodej` ve tvaru RRRR-MM-DD, `cena`, `nabyvaciCena` a volitelně další `vydaje` na technické zhodnocení, opravy a
-prodej. Hodnotu vlastní práce do nich nepočítejte (§ 10 odst. 5). Pole `bydlisteOd` uvádí den, od kterého měl
-prodávající v rodinném domě nebo jednotce bydliště bez přerušení až do prodeje. U jednotky ho zadejte, jen když k ní z
-nebytových prostorů patří nejvýš garáž, sklep nebo komora (§ 4 odst. 1 písm. a)).
+prodej. Hodnotu vlastní práce do nich nepočítejte. U věci nabyté bezúplatně zadejte do `nabyvaciCena` cenu podle zákona
+o oceňování majetku ke dni nabytí a u nemovitosti, kterou jste při nájmu odpisovali, její zůstatkovou cenu (§ 10 odst.
+5). Pole `bydlisteOd` uvádí den, od kterého měl prodávající v rodinném domě nebo jednotce bydliště bez přerušení až do
+prodeje. U jednotky ho zadejte, jen když k ní z nebytových prostorů patří nejvýš garáž, sklep nebo komora (§ 4 odst. 1
+písm. a)).
 
 Pole `bytovaPotreba` potvrzuje, že získané prostředky použije na vlastní bytovou potřebu za podmínek § 4b
 odst. 2, a to všechny. Částečné použití nepočítáme.

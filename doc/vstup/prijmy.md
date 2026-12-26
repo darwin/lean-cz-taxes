@@ -100,8 +100,10 @@ Spustíte ho třeba příkazem `model/.lake/build/bin/berne-model ~/moje-dane/pr
 - Místo hrubé `castka` můžete vypsat `slozky` se členy `druh` a `castka` v celých Kč. Kromě `mzda` a `odmena` vyžadují
   text `doklad` o nároku a ocenění. Vybírejte ze zákonného `odstupne`, náhrady `nemoc` (doplňte zákonný `narok` v Kč),
   zdanitelného `nepenezni`, osvobozených benefitů `zdravi` a `rekreace` a příspěvku `sporeni`. Zadejte celý rok od
-  ledna. Do `sporeni` patří od roku 2024 i příspěvek na pojištění dlouhodobé péče, limit 50 000 Kč je společný (§ 6
-  odst. 9 písm. m)).
+  ledna. Benefit pro rodinného příslušníka zadejte u zaměstnance, čerpá jeho limit. V letech 2024 až 2026 platí společný
+  limit i pro příspěvek na sport, kulturu a knihy, vzdělávací zařízení a školku, zadejte je proto také jako `rekreace`
+  (§ 6 odst. 9 písm. d)). Do `sporeni` patří od roku 2024 i příspěvek na pojištění dlouhodobé péče, limit 50 000 Kč je
+  společný (§ 6 odst. 9 písm. m)).
 - V `prace.zdravotni` uveďte `mesic` a při doplatku u více plátců vyberte jednoho přes `presPlatce`.
   Pro překážku na jeho straně slouží `prekazkaZamestnavatele`, pro souběh s minimálními zálohami OSVČ celý měsíc
   `osvcMinimum`. Do `doby` patří `nemoc`, `osobniPrekazka`, `stat`, `vyjimka` podle § 3 odst. 8

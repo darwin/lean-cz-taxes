@@ -20,7 +20,8 @@ v `pojistne` počty měsíců výkonu v období od března do srpna včetně.
 | `ulevaZdravotniMesicu` | Zdravotní minimum jen v části roku bez rozpisu záloh. Za měsíc považujeme za zaplacených 2 352 Kč. |
 
 Při změně druhu činnosti může součet prvních dvou polí dosáhnout nejvýše šesti. Například při změně
-z hlavní činnosti na vedlejší 1. července uveďte čtyři měsíce hlavní a dva vedlejší.
+z hlavní činnosti na vedlejší 1. července uveďte čtyři měsíce hlavní a dva vedlejší. Úleva sníží důchodové pojistné
+nejvýš na nulu.
 
 Při použití `zdravotniZalohy` určí měsíce i částku rozpis. Nad minimální zálohu se platba odkládá
 do vypořádání. Do `zaplaceno` u obou pojištění patří pouze skutečně zaplacené zálohy započtené na tento rok.
