@@ -344,7 +344,9 @@ U pojmenovaných dokladů DPH můžete změnit jediné pole. Do JSON se pak pře
 Příkaz `odeber pojistne`
 odstraní zděděný objekt a `odeber odpocty.dary` jen jedno pole. Překladač odmítne odstranění neexistujícího
 pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů obstarává Lean.
-`ukaz` ukáže původ převzaté hodnoty, `porovnej` porovná každou změnu s jejím přímým základem.
+`ukaz` ukáže původ převzaté hodnoty, `porovnej` porovná každou změnu s jejím přímým základem. Ze změněného seznamu
+vypíše změněná pole a řádky, které přibyly nebo zmizely. Řádky bez jména čísluje od nuly podle nového seznamu, odebraný
+řádek podle původního. `porovnej --json` vrací oba seznamy celé.
 
 ## Změny proti základu
 

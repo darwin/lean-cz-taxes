@@ -119,7 +119,7 @@ def show(document, computed, as_json, term):
 
 def diff(document, computed, control, args, term):
     """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
-    from scenarios import displayed_change, input_changes
+    from scenarios import displayed_changes, input_changes
     variants = computed["vstup"]["varianty"]
     by_name = {v["nazev"]: v for v in variants}
     results = iter(enumerate(computed["varianty"]))
@@ -160,7 +160,7 @@ def diff(document, computed, control, args, term):
     if args.json:
         return money_json(comparisons)
     for comparison in comparisons:
-        comparison["zmeny"] = [displayed_change(change) for change in comparison["zmeny"]]
+        comparison["zmeny"] = list(displayed_changes(comparison["zmeny"]))
     if term:
         return views.diff(term, computed, comparisons, control, args.detail)
     from presentation import money

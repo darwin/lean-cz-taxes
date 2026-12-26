@@ -1,5 +1,13 @@
 # Změny pro uživatele
 
+## 26. prosince 2026
+
+### Porovnání variant
+
+- `porovnej` vypíše ze změněného seznamu jen změněná pole a řádky, které přibyly nebo zmizely. Dřív ukázal oba seznamy
+  celé a rozdíl jste museli hledat. Doklady DPH uvádí pod jménem ze scénáře.
+  [Jak porovnání číst](doc/scenare.md#sdílené-podklady-a-odvozené-varianty)
+
 ## 25. prosince 2026
 
 ### Opravy výpočtu za rok 2020

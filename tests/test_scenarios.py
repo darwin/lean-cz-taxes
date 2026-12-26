@@ -16,7 +16,7 @@ from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase
 from model_cli import model_output, read_scenarios, run_model
 from review import annual
 from scenario_names import load_catalog
-from scenarios import ScenarioError, compile_document
+from scenarios import ScenarioError, compile_document, displayed_changes
 from snapshots import model_paths
 
 class ScenarioTests(ScenarioCase):
@@ -559,6 +559,28 @@ varianta Nabídka z Plán
         difference = self.cli("porovnej", path)
         self.assertIn("100 000 → 100 001", difference)
         self.assertIn("čistý tok nelze porovnat", difference)
+
+    def test_list_differences(self):
+        """Ze seznamu vypiseme zmenena pole a cele radky, ktere pribyly nebo zmizely. V JSON zustavaji cele seznamy."""
+        path = EXAMPLES / "rizikova-prace.md"
+        self.assertIn("  prace.vztahy[1].rizikoveSmeny[0].pocet: 3 → 2\n", self.cli("porovnej", path))
+        change, = json.loads(self.cli("porovnej", path, "--json"))[-1]["zmeny"]
+        self.assertEqual((change["pole"], len(change["pred"]), len(change["po"])), ("prace.vztahy", 3, 3))
+        difference = self.cli("porovnej", EXAMPLES / "dph-stavba.md", "--detail")
+        self.assertIn("  dum.dph.nakupy.oprava.ucel  plny → bezNaroku\n", difference)
+        self.assertIn("  stavby.dph.prodeje.oprava.platby.uhrada.castka  200000 → 242000\n", difference)
+        april, may, june = ({"mesic": month, "castka": 100, "platce": 1} for month in (4, 5, 6))
+        raised, named = may | {"castka": 200}, ({"v": ["a", "b"]}, {"v": ["b", "c"]})
+        for after, names, expected in [
+                ([april, raised], ({}, {}), [("v[1].castka", 100, 200)]),
+                ([raised, june], ({}, {}), [("v[0]", april, None), ("v[0].castka", 100, 200), ("v[1]", None, june)]),
+                ([may, april], ({}, {}), [("v[0]", None, may), ("v[1]", may, None)]),
+                ([raised, june], named, [("v.a", april, None), ("v.b.castka", 100, 200), ("v.c", None, june)]),
+                ([5, 6], ({}, {}), [("v", [april, may], [5, 6])]),
+                ([april, may], ({}, {}), [])]:
+            with self.subTest(after=after, names=names):
+                found = displayed_changes([{"pole": "v", "pred": [april, may], "po": after}], names=names)
+                self.assertEqual([(c["pole"], c["pred"], c["po"]) for c in found], expected)
 
     def test_2020_interest(self):
         path = self.write("""roky

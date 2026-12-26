@@ -10,7 +10,7 @@ from presentation import HEADLINES, display, signed, year_list
 from scenario_names import field_path, field_value
 from scenario_vat import status_lines
 from scenario_views import location, notices
-from scenarios import displayed_change, displayed_fields
+from scenarios import displayed_changes, displayed_fields
 from terminal import safe
 
 LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
@@ -347,8 +347,8 @@ def text(result, command, detail=False):
             elif "volby" in row:
                 lines.extend(f"  {k} = {choice(v)}" for k, v in choices(result, row["volby"]).items())
             elif command == "diff" or detail:
-                for item in row.get("zmeny", []):
-                    change = displayed_change(item, result["subjekty"])
+                names = [result.get("jmenaRadku", {}).get(name, {}) for name in (row.get("zaklad"), row["nazev"])]
+                for change in displayed_changes(row.get("zmeny", []), result["subjekty"], names):
                     lines.append(f"  {change['pole']}  {choice(change['pred'])} → {choice(change['po'])}")
             for _, label, values, diff in views(result, row, detail, command == "report"):
                 lines.append("  " + label)
