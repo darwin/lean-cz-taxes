@@ -25,9 +25,7 @@ def location(site, status=True):
     if "presne" in change:
         details.append("přesně " + display(change["presne"]))
     if change:
-        joint = {"-": "od", "=": "místo"}.get(change["zapis"][0], "k")
-        before = change["pred"] if isinstance(change["pred"], str) else display(change["pred"])
-        details.append(f"{change_text(change)} {joint} {before} z {location(change['puvod'], status)}")
+        details.append(f"{change_text(change)} z {location(change['puvod'], status)}")
     return ", ".join(details)
 
 

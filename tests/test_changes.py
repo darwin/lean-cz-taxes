@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Zmeny zdedenych hodnot a seznamu ve variantach, letech a pruzkumech, jejich puvod a jistota."""
 
+import html
 import json
 import re
 import unittest
@@ -578,6 +579,38 @@ varianta B z A
         self.assertIn("  prace.vztahy[1].castka: 45 000 → 47 250\n", self.cli("porovnej", path))
         wages = json.loads(self.cli("ukaz", self.write(self.variant(PLAN, "dilna.mzda.jan[mesic = 7..12] += 5")), "--json"))
         self.assertEqual(wages["puvod"]["B"]["dilna.mzda.jan"]["zmena"]["vyber"], "[mesic = 7..12]")
+
+    def test_report(self):
+        """Zprava ukaze zmeny nahore, radek seznamu jednou polozkou a na pole ho rozepise jen kvuli zdroji nebo odhadu."""
+        base = WORK.replace("castka = 45 000", "castka = ~45 000 zdroj Výměr", 1)
+        code = self.variant(base, "odeber prace.vztahy[mesic = 4]", "prace.vztahy[mesic = 5].castka += 5 % zdroj Dodatek",
+                            "prace.vztahy +:", "    - platce = 1", "      vztah = 1", "      mesic = 7", "      druh = pomer",
+                            "      sjednano = 45 000", "      castka = 40 000", "      prohlaseni = ano")
+        page = self.cli("zprava", self.write(code), "--html")
+
+        def rows(index):
+            """Radky podkladu jedne varianty, zvyraznene zvlast."""
+            part = page.split(f'id="source-{index}"')[1].split("</details>")[0]
+            found = {True: [], False: []}
+            for row in re.findall(r"<tr.*?</tr>", part)[1:]:
+                found["highlight" in row].append(tuple(html.unescape(cell) for cell in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row)))
+            return found[True], found[False]
+
+        row = ("castka = {1}, druh = \"pomer\", mesic = {0}, platce = 1, prohlaseni = ano, "
+               "rizikoveSmeny = [{{\"delka\":8,\"pocet\":3}}], sjednano = 45 000, vztah = 1").format
+        changed, rest = rows(0)
+        self.assertEqual(changed, [])
+        self.assertIn(("prace.vztahy[0].castka", "45 000", "Výměr · odhad"), rest)
+        self.assertIn(("prace.vztahy[0].mesic", "4", ""), rest)
+        self.assertEqual(rest[-2:], [("prace.vztahy[1]", row(5, "45 000"), ""), ("prace.vztahy[2]", row(6, "45 000"), "")])
+        changed, rest = rows(1)
+        self.assertEqual(changed, [
+            ("prace.vztahy[0] v základu", row(4, "45 000") + " → —", ""),
+            ("prace.vztahy[0].castka", "45 000 → 47 250", "+5 % k 45 000 · Dodatek"),
+            ("prace.vztahy[2]", "— → " + row(7, "40 000").replace('rizikoveSmeny = [{"delka":8,"pocet":3}], ', ""), "")])
+        self.assertIn(("prace.vztahy[0].mesic", "5", ""), rest)
+        self.assertEqual(rest[-1], ("prace.vztahy[1]", row(6, "45 000"), ""))
+        self.assertNotIn("Výměr", str(rest))
 
     def test_errors(self):
         """Chyba ukaze na konkretni zapis i podminku a poradi, jak vybrat nebo zapsat jinak."""

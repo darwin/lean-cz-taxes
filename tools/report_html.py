@@ -9,8 +9,9 @@ import review
 from model_cli import form_notes, money_json
 from presentation import (HEADERS, LABELS, calculation, change_text, component_changes, conditions, correction_status,
                           correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change)
+from scenario_changes import nearest
 from scenario_names import field_path, field_value
-from scenarios import leaves
+from scenarios import input_changes, leaves, row_changes
 
 HEADER = """
 <header><div class="bar">
@@ -243,35 +244,70 @@ def overview(receipt, order, bases, mode):
     return "".join(body)
 
 
+def evidence_note(notes, path):
+    """Zneni zmeny, zdroj, potvrzeni a odhad. Seznam zapsany jedinou hodnotou je ma pro vsechny casti spolecne."""
+    site = nearest(notes, path) or {}
+    return " · ".join(filter(None, [change_text(site["zmena"]) if "zmena" in site else "", site.get("zdroj"),
+                                    site.get("potvrzeno"), "odhad" if site.get("stav") == "odhad" else ""]))
+
+
+def evidence_fields(value, notes, path=""):
+    """Pole s hodnotou a podkladem. Radek seznamu je jedna polozka, na pole ho rozepiseme, jen kdyz se podklady lisi."""
+    if isinstance(value, dict) and value:
+        fields = [item for key, child in value.items()
+                  for item in evidence_fields(child, notes, f"{path}.{key}" if path else key)]
+        found = {note for _, _, note in fields}
+        yield from [(path, value, *found)] if path.endswith("]") and len(found) == 1 else fields
+    elif isinstance(value, list) and value and all(isinstance(row, dict) for row in value):
+        for i, row in enumerate(value):
+            yield from evidence_fields(row, notes, f"{path}[{i}]")
+    else:
+        yield path, value, evidence_note(notes, path)
+
+
+def evidence_value(path, value):
+    """Radek seznamu vypiseme stejne jako ve scenari, treba mesic = 4, castka = 45 000."""
+    if isinstance(value, dict) and path.endswith("]"):
+        return ", ".join(f"{key} = {display(child)}" for key, child in leaves(value))
+    return display(field_value(path, value, czech=True))
+
+
+def evidence_rows(variant, base, notes):
+    """Nejdriv zmeny proti zakladu, pod nimi ostatni pole. Zmeneny radek seznamu ukazeme znovu cely."""
+    changed, shown = [], set()
+    for change in [] if base is None else input_changes(base, variant):
+        for row in row_changes(change, ({}, {})):
+            path = row["pole"]
+            before = evidence_value(path, row["pred"])
+            if row["po"] is None:
+                # Poradi odebraneho radku plati v zakladu, v nove podobe seznamu uz ho muze mit jiny.
+                changed.append((field_path(path, czech=True) + (" v základu" if path.endswith("]") else ""), f"{before} → —", ""))
+                continue
+            for key, value, note in evidence_fields(row["po"], notes, path):
+                shown.add(key)
+                changed.append((field_path(key, czech=True), f"{before if key == path else '—'} → {evidence_value(key, value)}", note))
+    return changed, [(field_path(key, czech=True), evidence_value(key, value), note)
+                     for key, value, note in evidence_fields(variant, notes) if key not in shown]
+
+
 def evidence(receipt, order):
     inputs = receipt["vstup"]["varianty"]
-    notes = receipt.get("podklady")
+    notes = receipt.get("podklady") or [{}] * len(inputs)
     seen = {}
     sources = []
     for i, variant in enumerate(inputs):
-        values = dict(leaves(variant))
         record = next(v for v, item in zip(receipt["varianty"], receipt["kontrola"]["polozky"]) if item["oddil"] == i)
         name = variant.get("nazev", record["nazev"])
         base = seen.get(record.get("zaklad"))
-        rows = []
-        fields = (values.keys() | (base or {}).keys()) - {"nazev"}
-        changed = {key for key in fields if base is not None and base.get(key) != values.get(key)}
-        for field in sorted(changed) + sorted(fields - changed):
-            site = notes[i].get(field, {}) if notes else {}
-            origin = [change_text(site["zmena"]) if "zmena" in site else "", site.get("zdroj"), site.get("potvrzeno"),
-                      "odhad" if site.get("stav") == "odhad" else ""]
-            value = display(field_value(field, values.get(field), czech=True))
-            if field in changed:
-                value = display(field_value(field, base.get(field), czech=True)) + " → " + value
-            rows.append((field_path(field, czech=True), value, " · ".join(filter(None, origin))))
-        seen[name] = values
-        subtitle = f'Změny proti variantě {record["zaklad"]}' if base else ""
+        seen[name] = values = {key: value for key, value in variant.items() if key != "nazev"}
+        changed, rest = evidence_rows(values, base, notes[i])
+        rows = changed + rest
+        subtitle = f'Změny proti variantě {record["zaklad"]}' if base is not None else ""
         headers = ["Pole", "Hodnota", "Podklad a potvrzení"]
         if not any(row[-1] for row in rows):
             headers.pop()
             rows = [row[:2] for row in rows]
-        highlight = {field_path(key, czech=True) for key in changed}
-        content = table(headers, rows, highlight) if rows else "Bez zadaných polí."
+        content = table(headers, rows, {row[0] for row in changed}) if rows else "Bez zadaných polí."
         sources.append(details(name, content, subtitle, f"source-{i}"))
     for index in dict.fromkeys(receipt["kontrola"]["polozky"][i]["oddil"] for i in order):
         yield sources[index]

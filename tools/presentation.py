@@ -44,8 +44,10 @@ def display(value):
 
 
 def change_text(change):
-    """Zneni zmeny. U casti seznamu mu predchazi vyber, treba [mesic = 7..12] +30 000 Kč."""
-    return " ".join(filter(None, (change.get("vyber"), change["zapis"])))
+    """Zneni zmeny s puvodni hodnotou. U casti seznamu mu predchazi vyber, treba [mesic = 7..12] +5 000 Kč k 40 000."""
+    text, before = change["zapis"], change["pred"]
+    joint = {"-": "od", "=": "místo"}.get(text[0], "k")
+    return " ".join(filter(None, (change.get("vyber"), text, joint, before if isinstance(before, str) else display(before))))
 
 
 def amount(value):

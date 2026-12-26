@@ -16,6 +16,8 @@
 - `porovnej` vypíše ze změněného seznamu jen změněná pole a řádky, které přibyly nebo zmizely. Dřív ukázal oba seznamy
   celé a rozdíl jste museli hledat. Doklady DPH uvádí pod jménem ze scénáře.
   [Jak porovnání číst](doc/scenare.md#sdílené-podklady-a-odvozené-varianty)
+- Podklady v roční zprávě `zprava --html` uvádějí každý řádek seznamu zvlášť. Dřív byl celý seznam v jediné buňce
+  a zdroje, potvrzení ani odhady jeho polí v ní nebyly.
 
 ### Odhady v průzkumu
 

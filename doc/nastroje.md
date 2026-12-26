@@ -157,9 +157,9 @@ Přehled může obsahovat soukromé údaje obou variant. Tlačítko **Tisk / PDF
 včetně otevřených oddílů.
 
 Přes **Ukázat podklady** přejděte na hodnoty, zdroje a data potvrzení. Změněná pole jsou první,
-šipka vede od původní hodnoty k nové. Kliknutím na paragraf v rozpisu otevřete příslušnou
-citaci. V oddílu **Použitá ustanovení** můžete hledat podle paragrafu, textu i názvu varianty
-bez ohledu na diakritiku.
+šipka vede od původní hodnoty k nové. Ze změněného seznamu jsou nahoře jen pole a řádky, které se liší.
+Kliknutím na paragraf v rozpisu otevřete příslušnou citaci. V oddílu **Použitá ustanovení** můžete hledat
+podle paragrafu, textu i názvu varianty bez ohledu na diakritiku.
 
 V oddílu [Věty k použitým pravidlům](vystup.md#věty-k-použitým-pravidlům) zjistíte, který výrok
 ověřil Lean a kde najdete jeho předpoklady. V roční HTML zprávě můžete hledat například
