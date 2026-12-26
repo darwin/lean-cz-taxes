@@ -17,9 +17,7 @@ from scenarios import input_changes, leaves, row_changes
 
 HEADER = """
 <header><div class="bar">
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32">
-<rect width="32" height="32" rx="8" fill="#08745b"/>
-<path d="M8 24v-7m8 7V12m8 12V7" stroke="white" stroke-width="4"/></svg>Berně</div>
+{brand}
 <h1>Daňový přehled <span>{year}</span></h1>
 <nav aria-label="Oddíly zprávy"><a href="#overview">Přehled</a><a href="#calculation">Výpočet</a>
 <a href="#inputs">Podklady</a><a href="#rules">Pravidla</a></nav>
@@ -39,6 +37,10 @@ PRIVATE = '<p class="privacy"><strong>Soukromá zpráva</strong> · Může obsah
 
 def asset(name):
     return Path(__file__).with_name(name).read_text(encoding="utf-8")
+
+
+def brand():
+    return f'<div class="brand">{asset("berne.svg")}Berně</div>'
 
 
 def styles():
@@ -501,7 +503,8 @@ def html(receipt, parts, outcome=None):
              if items[i]["srovnatelne"] and v.get("zaklad") in names}
     mode = correction_status(receipt)
     mode_link = f'<a href="#corrections">{mode}</a>'
-    body = [HEADER.format(year=year, toolbar=TOOLBAR), '<main id="overview">', PRIVATE, overview(receipt, order, bases, mode_link, outcome),
+    body = [HEADER.format(brand=brand(), year=year, toolbar=TOOLBAR), '<main id="overview">', PRIVATE,
+            overview(receipt, order, bases, mode_link, outcome),
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
             '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]

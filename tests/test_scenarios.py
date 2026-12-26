@@ -281,7 +281,7 @@ varianta Nabídka z Plán
         self.assertTrue({"doc/gramatika/katalog-v1.json", "model/lean-toolchain", "model/lakefile.toml",
                          "model/lake-manifest.json", "model/Main.lean", "model/CzLaw.lean",
                          "model/CzTax/Variants.lean", "tools/matrix_report.css", "tools/matrix_report.js",
-                         "tools/linked_report.html"} <= paths)
+                         "tools/linked_report.html", "tools/berne.svg"} <= paths)
         self.assertFalse(any(path.startswith("model/.lake/") for path in paths))
         main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')
         child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")

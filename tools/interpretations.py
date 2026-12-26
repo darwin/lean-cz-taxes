@@ -399,7 +399,7 @@ def render(result, style="text", detail=True):
     warnings = warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":
-        from report_html import PRIVATE, TOOLBAR, asset, details, escape, styles, table
+        from report_html import PRIVATE, TOOLBAR, asset, brand, details, escape, styles, table
 
         def listing(items):
             return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
@@ -408,7 +408,7 @@ def render(result, style="text", detail=True):
         lines = ['<!doctype html><html lang="cs"><meta charset="utf-8">',
                  '<meta name="viewport" content="width=device-width, initial-scale=1">',
                  f'<title>{title}</title><style>{css}</style><body><header><div class="bar">',
-                 f'<span class="brand">Berně</span><h1><span>{title}</span></h1>{TOOLBAR}</div></header><main>', PRIVATE]
+                 f'{brand()}<h1><span>{title}</span></h1>{TOOLBAR}</div></header><main>', PRIVATE]
         for heading, items in surveys:
             lines.append(f"<section><h2>{escape(heading)}</h2>{listing(items)}</section>")
         for name, (rows, notes) in groups.items():
