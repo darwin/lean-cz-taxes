@@ -1,8 +1,19 @@
 """Soubory zadane na prikazove radce. Jejich chyba nema radek ani sloupec ve scenari."""
 
 import os
+from pathlib import Path
 
 from terminal import safe
+
+PROJECT = Path(__file__).resolve().parents[1]
+
+
+def saved_message(message, path, term):
+    """Pro lidske potvrzeni zapisu. Vystup pro stroj a obsah souboru zustavaji nedotcene."""
+    if not path.resolve().is_relative_to(PROJECT):
+        return message
+    warning = "Soubor je v repozitáři Berně. Soukromé údaje uchovávejte mimo něj a nezahrnujte je do commitu."
+    return message + "\n" + (term.line(warning, "warn") if term else warning)
 
 
 class OutsideError(OSError):

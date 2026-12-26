@@ -60,8 +60,6 @@ def diagnostic(term, error, control=None):
             lines.append(term.pair("Oddíl", ", ".join(error.owners[i]), "dim"))
         if "soubor" in issue:
             lines.append(term.pair("Místo", position(issue), "dim", "accent"))
-        if issue.get("zdroj"):
-            lines.append(term.pair("Zdroj", issue["zdroj"], "dim"))
         blocks.append("\n".join(lines))
     if error.owners and any(issue.get("stav") == "chybi" for issue in error.issues):
         blocks.append(term.line("Doplňte hodnotu místo otazníku."))

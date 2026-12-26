@@ -90,7 +90,8 @@ def render(data):
 <span class="variant">{warnings}{title}</span>
 <button id="next-field" type="button">{quick} ↓</button><button id="print" type="button">Tisk</button>
 </div>
-<main><div id="worksheet" hidden>
+<main><p><strong>Soukromá zpráva</strong> · Soubor obsahuje i údaje ze skrytých polí a podrobností formuláře.</p>
+<div id="worksheet" hidden>
 <nav aria-label="Části formuláře"><div class="nav-title">Elektronický formulář</div>
 <div id="links">{links}<a href="#manual">Ruční kontrola</a></div>
 <div class="key"><b>{headline}</b><p>{summary}</p><p>{tip}</p>

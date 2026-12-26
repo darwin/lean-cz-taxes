@@ -19,10 +19,10 @@ import years
 from cli_help import ScenarioParser
 from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
 from model_cli import build_receipt, model_output, money_json, require_model, run_model, verified_binary, with_quotes
-from private_files import OutsideError, write_private
+from private_files import OutsideError, saved_message, write_private
 from progress import Progress
 from scenario_names import field_path
-from scenario_reader import ScenarioError, Source, model_path_error
+from scenario_reader import ScenarioError, Source, diagnostic_fields, model_path_error
 from terminal import safe, terminal
 
 
@@ -586,6 +586,8 @@ def main():
         if args.command == "report" and args.out:
             write_private(args.out, output + "\n")
             output = safe(f"Zpráva uložena do {args.out}.")
+        if getattr(args, "out", None) and not getattr(args, "json", False):
+            output = saved_message(output, args.out, term)
         if args.command == "check" and not args.json:
             output += "\n" + (term.line(review.CHECK_SCOPE, "dim") if term else review.CHECK_SCOPE)
         if term and args.command == "check":
@@ -611,7 +613,7 @@ def main():
         if getattr(args, "json", False):
             failure = {"ok": False, "chyby": list(error.issues)}
             if control is not None:
-                failure["kontrola"] = control
+                failure["kontrola"] = diagnostic_fields(control)
             print(money_json(failure), file=sys.stderr)
         else:
             print(views.diagnostic(errors, error, control) if errors else error, file=sys.stderr)

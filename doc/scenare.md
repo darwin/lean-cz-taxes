@@ -880,7 +880,12 @@ v CSV na řádek a pořadí sloupce od jedničky.
 
 Příkazy pracují i mimo adresář projektu, když uvedete cestu k `berne`. Překlad a výpočet používají
 standardní vstup modelu bez ukládání pomocného souboru. Vlastní dokumenty, přesměrované výstupy a zprávy
-se skutečnými částkami držte mimo veřejný repozitář.
+se skutečnými částkami držte mimo veřejný repozitář. Při uložení do repozitáře Berně se v textovém
+potvrzení zobrazí upozornění. Výstup JSON ani přesměrování přes shell takové upozornění nemají.
+
+Chybová hlášení vynechávají poznámku `zdroj`, datum potvrzení a historii úpravy pole. Při předání chyby
+zkontrolujte i názvy souborů a variant, cesty k polím a částky v upozorněních. Původ údaje dohledáte
+příkazem `otazky` nebo `ukaz`.
 
 Při překlepu v poli označí příkaz problematickou část cesty. Například u `osvc.zivnsot`
 navrhne `zivnost`. Opravu zkontrolujte ve zdrojovém souboru, který je uveden u chyby.

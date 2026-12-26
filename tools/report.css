@@ -19,6 +19,8 @@ nav a,.links a{font-size:14px;font-weight:540}
 nav a{text-decoration:none;color:var(--muted);padding:9px 0}
 nav a:hover,.links a:hover{text-decoration:underline;color:var(--accent)}
 main{padding:18px 0}
+.privacy{font-size:13px;color:var(--muted);margin:0 0 12px}
+.privacy strong{color:var(--ink)}
 section,article+article{margin-top:20px}
 #question{margin:0 0 14px}
 .hero:not([hidden])~.hero{margin-top:12px}

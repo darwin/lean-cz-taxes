@@ -97,6 +97,9 @@ class CertificateTests(ScenarioCase):
             certificate.prove({"rok": 2026, "varianty": [{"nazev": "Práce"}]})
         self.assertIn("nepotvrdilo. Práce, daň z příjmů", str(raised.exception))
         self.assertEqual(raised.exception.kind, "dukaz")
+        with patch("certificate.verify", return_value=(["soubor"], "SOUKROMÝ-VSTUP")), self.assertRaises(OutsideError) as raised:
+            certificate.prove({"rok": 2026, "varianty": [{}]})
+        self.assertNotIn("SOUKROMÝ-VSTUP", str(raised.exception))
 
     def test_missing_lean(self):
         with patch("certificate.run_lake", side_effect=FileNotFoundError), self.assertRaisesRegex(OutsideError, "chybí v PATH"):

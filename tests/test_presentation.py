@@ -128,6 +128,17 @@ varianta Více z Plán
         self.cli("zprava", OSVC, "--ucel", "doplatek", "--striktni", "--vystup", missing, error=True)
         self.assertFalse(missing.exists())
 
+    def test_errors_leave_origins_in_private_files(self):
+        marker = "POZNÁMKA-K-DARU"
+        path = self.write(f'rok 2026\nvarianta Práce\n    zamestnani = 600000\nvarianta Dar z Práce\n'
+                          f'    odpocty.dary = ? zdroj "{marker}"')
+        self.assertIn(marker, self.cli("otazky", path, "--json"))
+        for error in (self.cli("over", path, error=True), self.cli("over", path, "--json", error=True),
+                      self.cli("over", path, "--pripravene", "--striktni", "--json", error=True),
+                      self.tty("over", path, stderr=True, status=1)[0]):
+            self.assertNotIn(marker, error)
+            self.assertIn("odpocty.dary", error)
+
     def test_paid_cash_requires_matching_balances(self):
         record = {"castky": {"odvody": 100, "tokPoOdvodech": 200}, "radky": {
             "pausalni: uhrn zaloh § 38lk": 98, "pausalni: rozdil rocniho modelu proti zaloham": 2,
@@ -218,6 +229,8 @@ varianta Výpis z Potvrzeno
         self.assertEqual(page.tags.count("script"), 1)
         self.assertNotIn("img", page.tags)
         self.assertNotIn("iframe", page.tags)
+        self.assertIn("Soukromá zpráva", html)
+        self.assertIn("skryté podklady", html)
         self.assertEqual(len(page.ids), len(set(page.ids)))
         self.assertTrue(all(link.startswith("#") and link[1:] in page.ids for link in page.links))
         self.assertIn("&lt;img src=x&gt;", html)

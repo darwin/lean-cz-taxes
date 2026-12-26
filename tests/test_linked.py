@@ -1123,6 +1123,7 @@ varianta Smlouva z Bez smlouvy
         path = self.root / "plan.md"
         path.write_text((EXAMPLES / "spolecnik.md").read_text().replace('jan "Jan"', 'jan "Jan </script>"'))
         page = self.cli("zprava", path, "--html")
+        self.assertIn("podklady a výpočty ostatních subjektů", page.split("</header>")[0])
         self.assertNotIn("Jan </script>", page)
         self.assertIn(r"Jan \u003c/script>", page)
         self.assertEqual(self.cli("zprava", path, "--html"), page)

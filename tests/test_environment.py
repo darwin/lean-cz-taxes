@@ -133,6 +133,23 @@ class EnvironmentTests(ScenarioCase):
             with self.assertRaisesRegex(ValueError, "zdroje"):
                 build_model.package(self.root / "stale.tar.gz")
 
+    def test_repository_warning(self):
+        project = self.root / "repo"
+        project.mkdir()
+        link = self.root / "odkaz"
+        link.symlink_to(project, target_is_directory=True)
+        for folder, flag in [(self.root, ""), (link, ""), (project, "--json")]:
+            target = folder / ("plan-json.md" if flag else "plan.md")
+            args = ["berne", "zaloz", "--sablona", "osvc", "--rok", "2026", "--vystup", str(target)]
+            with patch("private_files.PROJECT", project.resolve()), patch.object(sys, "argv", args + ([flag] if flag else [])):
+                with redirect_stdout(StringIO()) as output, self.assertRaises(SystemExit) as result:
+                    main()
+                self.assertEqual(result.exception.code, 0)
+                self.assertEqual("v repozitáři" in output.getvalue(), folder == link)
+                if flag:
+                    self.assertTrue(json.loads(output.getvalue())["ok"])
+                self.assertNotIn("v repozitáři", target.read_text(encoding="utf-8"))
+
     def test_private_workflow(self):
         folder = self.root / "Moje plány"
         folder.mkdir()

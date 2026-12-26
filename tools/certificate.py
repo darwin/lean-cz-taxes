@@ -52,10 +52,11 @@ def verify(source):
 def prove(data):
     certificate = json.loads(model_output(data, "dukaz"))
     source = certificate.pop("zdroj")
-    failed, output = verify(source)
+    failed, _ = verify(source)
     if failed:
         titles = [f"{v['nazev']}, {r['vysledek']}" for v in certificate["varianty"] for r in v["potvrzeno"] if r["veta"] in failed]
-        detail = ", ".join(titles) or output.strip()[:500]
+        # Vystup Leanu muze citovat cast vstupu vcetne soukromych castek.
+        detail = ", ".join(titles) or "Ověření souboru s důkazem selhalo."
         raise OutsideError(f"Jádro Leanu výsledek nepotvrdilo. {detail}", "dukaz")
     return certificate, source
 

@@ -251,6 +251,8 @@ class ViewTests(ScenarioCase):
             self.assertNotIn(SEPARATE, text)
         for command in (["vyklady"], ["zprava", "--vyklady"], ["zprava", "--vyklady", "--html"]):
             text = spaced(self.cli(*command, path, *OPTIONS))
+            if "--html" in command:
+                self.assertIn("Soukromá zpráva", text)
             self.assertIn("uložená volba", text)
             self.assertIn("6 000 Kč", text)
             self.assertIn("40 000 Kč", text)

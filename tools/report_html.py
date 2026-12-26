@@ -34,6 +34,9 @@ TOOLBAR = """<div class="sheet-tools">
 <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>Tisk / PDF</button>
 </div>"""
 
+PRIVATE = ('<p class="privacy"><strong>Soukromá zpráva</strong> · Soubor může obsahovat i skryté podklady, '
+           'zdroje a údaje dalších variant. Před sdílením zkontrolujte celý obsah.</p>')
+
 
 def asset(name):
     return Path(__file__).with_name(name).read_text(encoding="utf-8")
@@ -498,7 +501,7 @@ def html(receipt, parts, outcome=None):
              if items[i]["srovnatelne"] and v.get("zaklad") in names}
     mode = correction_status(receipt)
     mode_link = f'<a href="#corrections">{mode}</a>'
-    body = [HEADER.format(year=year, toolbar=TOOLBAR), '<main id="overview">', overview(receipt, order, bases, mode_link, outcome),
+    body = [HEADER.format(year=year, toolbar=TOOLBAR), '<main id="overview">', PRIVATE, overview(receipt, order, bases, mode_link, outcome),
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
             '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]

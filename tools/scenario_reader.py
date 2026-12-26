@@ -41,9 +41,18 @@ def statement_error(site, line, message, commands):
     return site.error(message)
 
 
+def diagnostic_fields(entry):
+    """Otazky a podklady nesou i puvod a drivejsi castky. V chybe staci ukazat misto."""
+    if isinstance(entry, list):
+        return [diagnostic_fields(v) for v in entry]
+    if isinstance(entry, dict):
+        return {k: diagnostic_fields(v) for k, v in entry.items() if k not in ("zdroj", "potvrzeno", "zmena")}
+    return entry
+
+
 class ScenarioError(ValueError):
     def __init__(self, *issues, owners=(), ready=False):
-        self.issues = issues
+        self.issues = tuple(map(diagnostic_fields, issues))
         self.owners = owners
         self.ready = ready
         # Chyba cilove cesty nebo sestaveni nema misto ve scenari.
@@ -137,13 +146,10 @@ class Source:
         return result
 
     def issue(self, message, field=None, kind="zapis"):
-        where = self.position()
-        if kind in ("zapis", "model"):
-            for key in ("zdroj", "potvrzeno", "zmena"):
-                where.pop(key, None)
-            if self.spelling:
-                where["zadano"] = self.spelling
-                message += f" (cesta {self.spelling})"
+        where = diagnostic_fields(self.position())
+        if kind in ("zapis", "model") and self.spelling:
+            where["zadano"] = self.spelling
+            message += f" (cesta {self.spelling})"
         return dict(where, druh=kind, zprava=message, **({"pole": field} if field else {}))
 
     def error(self, message, field=None):

@@ -7,7 +7,7 @@ import sys
 from cli_names import add_cli_command, add_option
 from model_cli import ROOT, money_json
 from presentation import year_list
-from private_files import write_private
+from private_files import saved_message, write_private
 from terminal import safe
 
 TEMPLATES = {
@@ -133,9 +133,11 @@ def create(args, term):
         file = "./" + file
     tip = shlex.join([sys.argv[0], "otazky", file])
     if term:
-        return "\n".join([term.pair("✓ Vytvořeno", target, "ok"), term.line("Doplňte údaje označené otazníkem."),
-                          term.line(tip, "accent")])
-    return f"Scénář uložen do {safe(target)}.\nDoplňte údaje označené otazníkem.\n{safe(tip)}"
+        message = "\n".join([term.pair("✓ Vytvořeno", target, "ok"), term.line("Doplňte údaje označené otazníkem."),
+                             term.line(tip, "accent")])
+    else:
+        message = f"Scénář uložen do {safe(target)}.\nDoplňte údaje označené otazníkem.\n{safe(tip)}"
+    return saved_message(message, target, term)
 
 
 def run(args, term, errors):
