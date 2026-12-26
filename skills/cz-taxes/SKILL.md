@@ -1,9 +1,28 @@
 ---
 name: cz-taxes
-description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a DPH v lean-cz-taxes. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
+description: Nainstaluj nebo aktualizuj Berně ze zdrojů lean-cz-taxes. Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a DPH. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
 ---
 
 # Česká daň a pojistné nad scénářem
+
+## Instalace a aktualizace Berně
+
+Když chce uživatel připravit Berně, ověř instalaci na smyšleném příkladu bez soukromých podkladů.
+Při běžné práci s funkčním modelem přejdi rovnou [k rozhodnutí](#začni-rozhodnutím).
+
+1. Najdi [místní projekt](#soukromí-a-místní-výpočet). Pokud ještě chybí, použij
+   [zdroje Berně](https://github.com/darwin/lean-cz-taxes). Existující projekt aktualizuj jen na žádost uživatele.
+   Při [aktualizaci](../../doc/rychly-start.md#aktualizace) zachovej místní změny, vlastní plány i verzi zápisu.
+2. Zjisti systém a ověř `python3 --version`. Případně pomoz doplnit Python 3.9 nebo novější
+   podle [návodu pro daný systém](../../doc/rychly-start.md#instalace).
+3. Z kořene projektu spusť `./berne diagnostika --json`. Pokud je `ok` pravdivé a zdroje se nezměnily,
+   přejdi k ukázce. Jinak postupuj podle [stavu nástrojů](../../doc/rychly-start.md#kontrola-instalace).
+   Ověř, zda stačí upravit `PATH` v této relaci. Pomoz nainstalovat chybějící `elan`.
+   Verzi Leanu ponech na `model/lean-toolchain`. Neměň výchozí Lean pro ostatní projekty.
+4. Pro první sestavení nebo po změně zdrojů spusť `./berne sestav`. Vyčkej na dokončení a zopakuj diagnostiku.
+   Při neúspěchu vycházej z první chyby ve výpisu. Pokud potřebuješ zásah uživatele, popiš přesný krok a proč.
+5. Ověř ukázku příkazem `./berne over examples/scenare/osvc.md` a spusť `./berne porovnej examples/scenare/osvc.md`.
+   Uveď umístění projektu a verzi Berně. Vysvětli rozdíl výsledků a odliš výdajový paušál od paušálního režimu.
 
 ## Začni rozhodnutím
 
@@ -40,10 +59,8 @@ ukázek mimo složku využij `./berne --help` a katalog polí.
 
 Pracuj s místním modelem `lean-cz-taxes`. V dodaném projektu vede ze složky skillu k příkazu cesta `../../berne`. Pokud
 byl návod zkopírován jinam, najdi projekt podle cesty od uživatele nebo v pracovním adresáři. Ověř přítomnost `berne` a
-`model/lakefile.toml`. Následující cesty platí vůči kořeni projektu. Při potížích s instalací použij
-`./berne diagnostika --json`. Chybí-li sestavený model nebo nesouhlasí se zdroji, spusť tam `./berne sestav`.
-Pro [hotový model](../../doc/rychly-start.md#hotový-model) stačí úspěšný výsledek `diagnostika`.
-Pokud projekt nebo potřebný nástroj nemáš, řekni, který krok nelze ověřit. Částky nevymýšlej.
+`model/lakefile.toml`. Následující cesty platí vůči kořeni projektu. Pokud model chybí nebo je zastaralý,
+postupuj podle [instalace](#instalace-a-aktualizace-berně). Když výpočet nelze ověřit, řekni proč. Částky nevymýšlej.
 
 Scénáře, podklady i výstupy se skutečnými údaji patří **mimo repozitář**. Před vyžádáním citlivých údajů
 nabídni přezdívky jako „já“, „Firma A“ a „Firma B“. Stačí relevantní částky a okolnosti bez jmen, rodných čísel,

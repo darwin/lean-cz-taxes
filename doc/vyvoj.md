@@ -185,14 +185,15 @@ vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy) ze závěreč
 
 `czech-republic` · `taxes` · `social-insurance` · `vat` · `lean4` · `formal-verification` · `markdown` · `cli`
 
-## Balíček s hotovým modelem
+## Místní přenos sestavení při vývoji
 
-Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.
+Berně [vydáváme ve zdrojové podobě](rozhodnuti/0072-2026-12-26-instalace.md).
+Pro vlastní zkoušky na stejném operačním systému a architektuře si můžete přenést místní sestavení.
 Z kořene projektu spusťte `just package-model ~/berne-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
 Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
 
 Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
-a kompatibilní systémové knihovny. Použijte vlastní balíček nebo balíček z důvěryhodného zdroje.
+a kompatibilní systémové knihovny. Pracujte s vlastním archivem.
 Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
 `shasum -a 256 ~/berne-model.tar.gz`, na Ubuntu `sha256sum ~/berne-model.tar.gz`.
 

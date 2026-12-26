@@ -14,8 +14,9 @@ a programu, operační systém a architekturu. [Kontrola instalace](../../tools/
 volající model přes [společné rozhraní](../../tools/model_cli.py) vyžadují shodu se záznamem.
 Otisky ověřujeme při prvním použití programu v příkazu a znovu při výměně programu během dávky.
 Snímek navíc porovná otisky před výpočtem a po něm.
-Při shodě lze použít i [lokální balíček](../rychly-start.md#hotový-model)
-ze stejné platformy. Obsahuje pouze program a záznam. Přípravu balíčku spouští vývojář, nic se nepublikuje.
+Vývojář může při shodě použít [místní sestavení](../vyvoj.md#místní-přenos-sestavení-při-vývoji)
+ze stejné platformy. Archiv obsahuje pouze program a záznam. Přípravu spouští vývojář, nic se nepublikuje.
+[První vydání](0072-2026-12-26-instalace.md) počítá s překladem u uživatele.
 
 ## Zamítnuté alternativy
 

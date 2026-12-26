@@ -8,7 +8,7 @@
 Berně porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
 
 **[Stáhnout galerii bez instalace (ZIP)](doc/galerie.zip?raw=1)** · [První vlastní výpočet](doc/rychly-start.md) ·
-[S agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
+[Instalace s agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
 
 Rozbalte archiv a otevřete `index.html`. V [šesti ukázkách](doc/galerie.md) můžete měnit výběr
 a procházet podklady i bez připojení k síti. Všechna data jsou smyšlená.
@@ -30,9 +30,21 @@ Změnilo se, kolik si živnostník mohl odečíst při výpočtu daně a pojistn
 
 ## Jak to spustit
 
-Pro [sestavení na macOS nebo Ubuntu](doc/rychly-start.md#instalace) potřebujete Lean 4 s Lake a Python 3.9
-nebo novější. S [hotovým modelem](doc/rychly-start.md#hotový-model) stačí Python.
-Z kořene repozitáře `lean-cz-taxes` spusťte tyto příkazy.
+### S vlastním agentem
+
+Berně sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a terminálu můžete zadat celý úkol najednou.
+
+> Připrav mi na tomto počítači Berně z <https://github.com/darwin/lean-cz-taxes>.
+> Pokud už projekt mám, použij ho. Přečti si v něm `skills/cz-taxes/SKILL.md`, pomoz mi doplnit chybějící nástroje
+> a sestav model. Ověř instalaci a na přiložené ukázce OSVČ mi vysvětli rozdíl mezi výdajovým paušálem
+> a skutečnými výdaji. Zatím použij jen smyšlené údaje.
+
+[První vlastní scénář s agentem](doc/s-agentem.md#první-návštěva) · [Aktualizace](doc/rychly-start.md#aktualizace)
+
+### V terminálu
+
+Pro [instalaci na macOS nebo Ubuntu](doc/rychly-start.md#instalace) potřebujete Python 3.9 nebo novější
+a správce verzí Leanu `elan`. Z kořene repozitáře `lean-cz-taxes` spusťte tyto příkazy.
 
 ```bash
 ./berne sestav
@@ -63,15 +75,7 @@ si můžete nejprve vyzkoušet přidání zakázky za 200 000 Kč.
 **Vlastní soubory ukládejte mimo repozitář.** Běžná HTML zpráva obsahuje i skryté podklady a další varianty.
 Pro konzultaci můžete připravit [samostatný výběr výsledků](doc/nastroje.md#výběr-ke-sdílení).
 
-### S vlastním agentem
-
-Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol.
-
-> Přečti si `skills/cz-taxes/SKILL.md`. Chci srovnat výdajový paušál a skutečné výdaje
-> za rok 2026. Zeptej se mě na chybějící údaje a scénář ulož do `~/moje-dane/2026.md`.
-> Kdybych dostal další zakázku, chci ji později porovnat s původním plánem.
-
-[Návod pro práci s agentem](doc/s-agentem.md) · [Deník živnostníka ve třech letech](examples/denik/README.md)
+[Práce s agentem](doc/s-agentem.md) · [Deník živnostníka ve třech letech](examples/denik/README.md)
 
 ## Co model pokrývá
 
@@ -138,7 +142,8 @@ Odtud pochází i dnešní [„berňák“](https://statistikaamy.csu.gov.cz/ber
 Berně compares Czech tax and insurance scenarios for 2020–2027. [Download the interactive examples](doc/galerie.zip?raw=1),
 unzip the archive and open `index.html` in your browser. The examples use fictional data and work offline.
 
-To run the [Markdown example](examples/scenare/osvc.md) locally, use `./berne build` and
+To run the [Markdown example](examples/scenare/osvc.md) locally, install Python 3.9 or later and
+[elan](https://lean-lang.org/install/manual/). From the repository root, run `./berne build` and
 `./berne diff examples/scenare/osvc.md`. Separate commands cover [corporate income tax](doc/dppo.md),
 [real estate tax](doc/nemovitosti.md) and [VAT](doc/dph.md). [What Lean proves](doc/what-lean-proves.md)
 explains the model, its assumptions and how we check the results.

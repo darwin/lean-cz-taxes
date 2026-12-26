@@ -61,8 +61,8 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 
 | Co vidíte | Co zkontrolovat |
 | --- | --- |
-| `diagnostika` hlásí změnu zdrojů nebo chybějící záznam | Spusťte `./berne sestav` nebo použijte [hotový model](rychly-start.md#hotový-model) pro tuto verzi projektu. |
-| Chybí `lake` nebo sestavený model | [Nainstalujte nástroje](rychly-start.md#instalace) a spusťte `./berne sestav` v kořeni projektu. |
+| `diagnostika` hlásí změnu zdrojů nebo chybějící záznam | Po [aktualizaci](rychly-start.md#aktualizace) spusťte v kořeni projektu `./berne sestav`. |
+| Chybí `lake`, nesedí verze Leanu nebo sestavení selhalo | Podle [kontroly instalace](rychly-start.md#kontrola-instalace) ověřte cestu a verzi nástrojů. |
 | Chybějící údaj, `druh = chybi` | V `otazky --json` zkontrolujte `chybi` a doplňte označená `?` i ve vložených podkladech. U zápočtu může být částka známá, ale v `otevreneVyklady` čeká na [potvrzení celých Kč](vstup/prijmy.md#porovnání-celých-korun). |
 | Nesouhlasí [verze zápisu](scenare.md#verze-zápisu) | Zkontrolujte soubor i odkaz uvedený v chybě. Bez hlavičky platí verze 1. Pro jinou verzi vyhledejte odpovídající vydání nástroje a postup migrace. |
 | Chybí hlavička nebo varianta | V bloku `berne` uveďte po `verze 1` řádek `rok 2026` a pak `varianta "Plán"`. Samotné nadpisy v próze se nepočítají. |

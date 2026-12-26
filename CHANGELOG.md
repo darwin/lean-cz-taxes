@@ -2,6 +2,13 @@
 
 ## 26. prosince 2026
 
+### Instalace s agentem
+
+- [Jedním zadáním](README.md#s-vlastním-agentem) můžete agentovi svěřit sestavení Berně ze zdrojů
+  i první porovnání na smyšleném příkladu. [Aktualizace](doc/rychly-start.md#aktualizace) zachovává vlastní scénáře.
+- [Diagnostika](doc/rychly-start.md#kontrola-instalace) rozliší chybějící nástroje, první stažení Leanu
+  a nesoulad verzí. Když elan potvrdí výběr jiné verze, nové sestavení se zastaví.
+
 ### Interaktivní galerie
 
 [Šest ukázek Berně](doc/galerie.md) si můžete vyzkoušet bez instalace. V rozbaleném archivu otevřete
@@ -458,10 +465,9 @@
   Příkaz `./berne zaloz` už tuto značku používá. Starší soubory fungují bez úprav.
 - Výpočetní program se nově jmenuje `berne-model`. Po aktualizaci ho znovu sestavte. Ve skriptech,
   které spouštějí přímo `dpfo`, změňte cestu na `model/.lake/build/bin/berne-model`.
-  Pro přenos na jiný stroj připravte nový [balíček](doc/rychly-start.md#hotový-model).
 - `diagnostika` rozpozná změny programu a vstupů sestavení. Pokud u staršího sestavení chybí záznam,
-  spusťte jednou `./berne sestav`. [Hotový model](doc/rychly-start.md#hotový-model) lze přenést
-  na kompatibilní stroj a používat tam s Pythonem i bez Leanu.
+  spusťte jednou `./berne sestav`. Při vývoji lze [přenést vlastní sestavení](doc/vyvoj.md#místní-přenos-sestavení-při-vývoji)
+  na kompatibilní stroj.
 
 ## 20. prosince 2026
 

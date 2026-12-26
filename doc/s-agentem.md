@@ -2,8 +2,9 @@
 
 [Dokumentace](README.md) · [Příběhy](pribehy.md) · [Soukromé podklady](podklady.md) · [Jak číst výsledky](vystup.md)
 
-Agent potřebuje přístup k tomuto projektu, k soukromé složce se scénáři a k terminálu.
-Stačí mu ukázat [instrukce projektu](../skills/cz-taxes/SKILL.md). Příkazy může spouštět za vás.
+Začněte [zadáním pro instalaci](../README.md#s-vlastním-agentem). Agent potřebuje přístup k projektu a terminálu,
+ke stažení chybějících nástrojů také připojení k síti. [Instrukce](../skills/cz-taxes/SKILL.md) ho provedou první kontrolou.
+Přístup k soukromé složce se scénáři bude potřebovat až při práci s vašimi údaji.
 Vyberte si začátek rozhovoru pro [živnost](#první-návštěva) nebo [více firem](#když-máte-podíly-ve-více-firmách).
 
 Předání si můžete vyzkoušet na [smyšlených zadáních bez výsledků](../tests/e2e/README.md#zkoušky).
@@ -33,6 +34,9 @@ Pokud rok dosud nemá vyhlášené parametry, můžete požádat o [odhad](vstup
 Agent má zjistit předpoklady pro požadovaný rok a uvést je u výsledku.
 
 ## Změna plánu
+
+Pokud se mezitím změnila i verze Berně, můžete před úpravou údajů požádat agenta
+o [aktualizaci a přepočet původního zadání](rychly-start.md#aktualizace).
 
 > Vrať se k `~/moje-dane/2026.md`. Vedle původního plánu přidej variantu s další zakázkou.
 > Za stejnou činnost bych ještě letos dostal 200 tisíc Kč navíc, výdaje se nezmění.

@@ -3,20 +3,28 @@
 [Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použijete syntetický
-[příklad OSVČ](../examples/scenare/osvc.md). Otevřete terminál v kořeni projektu, kde leží `berne`.
-Samotné `./berne` ukáže první kroky. Pokud už máte funkční instalaci, přejděte k
-[porovnání variant](#1-porovnejte-tři-varianty).
+[příklad OSVČ](../examples/scenare/osvc.md). Pokud už máte funkční instalaci, přejděte k
+[porovnání variant](#1-porovnejte-tři-varianty). Pro novější verzi pokračujte [aktualizací](#aktualizace).
 
 ## Instalace
 
-Máte-li balíček pro svůj počítač, použijte [hotový model](#hotový-model).
-Pro sestavení potřebujete Lean 4 s nástrojem Lake a Python 3.9 nebo novější. Python používá pouze standardní
-knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/lean-toolchain).
+**S agentem** stačí zkopírovat [zadání pro první spuštění](../README.md#s-vlastním-agentem).
+Agent může instalaci ověřit na přiložené ukázce ještě předtím, než mu svěříte vlastní údaje.
 
-- **macOS s Homebrew** dovoluje nainstalovat obojí příkazem `brew install elan-init python`.
-  [Balíček elan-init](https://formulae.brew.sh/formula/elan-init)
-- **Ubuntu 24.04** vyžaduje `sudo apt install python3 git curl` a [instalaci elanu](https://lean-lang.org/install/manual/).
-  V Bashi pak načtěte prostředí příkazem `source "$HOME/.elan/env"`.
+**V terminálu** použijte následující postup. Berně sestavíte ze zdrojů přímo na svém počítači.
+Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `elan`, který zajistí Lean 4 a Lake.
+
+1. Zjistěte, co už máte. V terminálu spusťte `python3 --version`, `git --version` a `elan --version`.
+   Doplňte jen chybějící nástroje.
+   - **macOS s Homebrew** podporuje `brew install python git elan-init`. [Elan v Homebrew](https://formulae.brew.sh/formula/elan-init)
+   - **Ubuntu 24.04** vyžaduje `sudo apt install python3 git curl ca-certificates`.
+     Pro `elan` použijte [instalační návod Leanu](https://lean-lang.org/install/manual/).
+     V Bashi nebo zsh načtěte prostředí příkazem `source "$HOME/.elan/env"`.
+2. Otevřete existující složku projektu. Pokud ještě žádnou nemáte, stáhněte
+   [zdroje Berně](https://github.com/darwin/lean-cz-taxes) a přejděte do rozbalené složky.
+   Pro pozdější aktualizace přes Git můžete při první instalaci použít
+   `git clone https://github.com/darwin/lean-cz-taxes.git` a `cd lean-cz-taxes`.
+3. V kořeni projektu, kde leží soubor `berne`, spusťte následující příkazy.
 
 ```bash
 ./berne sestav
@@ -24,8 +32,9 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/le
 ./berne over examples/scenare/osvc.md
 ```
 
-Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění může `elan`
-stáhnout potřebnou verzi Leanu. [Diagnostika](#kontrola-instalace) ověří sestavení a zkušební výpočet.
+Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění si `elan`
+stáhne verzi Leanu určenou v [model/lean-toolchain](../model/lean-toolchain), pokud ji ještě nemáte.
+Lean při překladu ověří i důkazy. [Diagnostika](#kontrola-instalace) ověří sestavení a zkušební výpočet.
 Příkaz `./berne --version` ukáže verzi projektu, revizi zdrojů a začátek otisku programu `berne-model`.
 Funguje i před sestavením.
 
@@ -113,6 +122,8 @@ příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých 
 
 Příkaz `./berne diagnostika` zkontroluje Python, Lean a Lake, shodu programu se zdroji a zkušební doklad s citacemi.
 Nic nestahuje a nečte vaše scénáře. Před prvním sestavením je hlášení o chybějícím modelu v pořádku.
+Jestli při spouštění `./berne` z rozbaleného archivu dostanete hlášení `Permission denied`,
+obnovte právo spouštět soubor příkazem `chmod u+x berne`.
 
 V `./berne diagnostika --json` znamená celkové `ok`, že lze počítat. Případné upozornění na nástroje pro příští
 sestavení tomu nebrání. V poli `kontroly` najdete u položky „Lean a Lake“ také `stav`.
@@ -129,10 +140,26 @@ sestavení tomu nebrání. V poli `kontroly` najdete u položky „Lean a Lake�
 Pokud Lake skončí chybou, hledejte první chybové hlášení v jeho výpisu. Při přerušeném stahování zkontrolujte
 připojení a volné místo na disku. Po opravě zopakujte `./berne sestav` a `./berne diagnostika`.
 
-## Hotový model
+## Aktualizace
 
-S balíčkem pro stejný operační systém a architekturu můžete počítat i bez Leanu. Potřebujete stejnou verzi projektu
-včetně textů předpisů a Python 3.9 nebo novější. [Jak balíček vytvořit, ověřit a rozbalit](vyvoj.md#balíček-s-hotovým-modelem)
+> Aktualizuj mi Berně podle `doc/rychly-start.md`. Zachovej místní změny a soukromé soubory.
+> Ověř nové sestavení na ukázce OSVČ a řekni mi, kterou verzi teď používám.
+
+1. Před aktualizací si poznamenejte `./berne --version` a projděte [změny](../CHANGELOG.md).
+   Vlastní scénáře a výstupy mějte [mimo projekt](podklady.md). Chcete-li později porovnat výsledek,
+   uložte ještě ve staré verzi [snímek výpočtu](podklady.md#snímek-výpočtu).
+2. Vyberte zdroje, se kterými chcete počítat.
+   - **Vývojová větev v Gitu.** Zkontrolujte `git status --short --branch`. Na čisté větvi `main` sledující
+     `origin/main` z původního projektu spusťte `git pull --ff-only`. Při místních změnách nebo rozchodu historie
+     se před aktualizací zastavte a projděte rozdíly.
+   - **Konkrétní vydání.** Rozbalte archiv se zdroji vybraného vydání do prázdné složky.
+     Soubory ze dvou vydání nemíchejte.
+3. Zopakujte [sestavení a kontrolu](#instalace) včetně ukázky OSVČ. Přes `./berne --version` ověřte novou verzi.
+   Pokud příkaz selže, pokračujte [kontrolou instalace](#kontrola-instalace).
+4. Vlastní scénář můžete ověřit beze změny souboru příkazem `./berne over ~/moje-dane/2026/plan.md`.
+   [Verze zápisu](scenare.md#verze-zápisu) je nezávislá na vydání Berně. Při hlášení o neslučitelnosti
+   nejprve projděte dotčené soubory a dopady převodu. Máte-li snímek, přepočítejte původní zadání
+   [bez změny vstupů](podklady.md#co-se-od-ledna-změnilo).
 
 ## Doplňování příkazů
 
