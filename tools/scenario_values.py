@@ -9,7 +9,10 @@ import re
 
 QUOTED = r'"(?:[^"\\]|\\.)*"'
 KEY = r"[A-Za-z][A-Za-z0-9_]*"
-FIELD = rf"{KEY}(?:\.{KEY})*"
+# Vyber radku zdedeneho seznamu, treba [platce = 1, mesic = 7..12].
+SELECTION = rf'\[(?:{QUOTED}|[^"\[\]])*\]'
+STEP = rf"{KEY}(?:{SELECTION})?"
+FIELD = rf"{STEP}(?:\.{STEP})*"
 PATH = rf'(?:{QUOTED}|[^\s"=#;{{}}\[\]]+)'
 WORD = r"[\w][\w.-]*"
 LABEL = rf"(?:{QUOTED}|{WORD}(?:[ \t]+{WORD})*)"
@@ -25,8 +28,9 @@ TEXT_FIELDS = {"cisloDokladu"}
 PERCENT_FIELDS = {"podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy", "sazba", "spravnaSazba", "podilProcent",
                   "pomer", "skutecnyPomer", "koeficientUplatneni", "zalohovyKoeficient", "zahranicniSazba"}
 FLAGS = {"ano": True, "ne": False, "true": True, "false": False}
-# Znacky, kterymi prekladac predava zmenu zdedene hodnoty do Leanu.
+# Znacky, kterymi prekladac predava zmenu zdedene hodnoty a zdedeneho seznamu do Leanu.
 CHANGES = {"+=": "$pricti", "-=": "$odecti"}
+ITEMS = {"+:": "$pridej", "-:": "$odeber"}
 SHARE = re.compile(r"([0-9]+(?:[.,][0-9]+)?)\s*%")
 DURATION = re.compile(r"([0-9]+)\s*(?:(den|dny|dn[ií]|dn[uů])|(m[eě]s[ií]c(?:e|[uů])?)|(rok(?:y|[uů])?|let))")
 CZECH_DATE = re.compile(r"([0-9]{1,2})\.[ \t]*([0-9]{1,2})\.[ \t]*([0-9]{4})")
@@ -190,6 +194,8 @@ class Change(dict):
 
 def change(operator, token, site, key):
     """O kolik se hodnota zmeni. Podil i doba se vztahuji k hodnote v zakladu, kterou zna az Lean."""
+    if token.startswith("["):
+        return Change({ITEMS[operator[0] + ":"]: literal(token, site, key)})
     if amount := AMOUNT.fullmatch(token):
         check_thousands(token, site, key)
         if token.startswith("-"):
@@ -201,8 +207,6 @@ def change(operator, token, site, key):
     elif duration := DURATION.fullmatch(token):
         number, days, _, years = duration.groups()
         step = {"dnu": int(number)} if days else {"mesicu": int(number) * (12 if years else 1)}
-    elif token == "?":
-        step = token
     else:
         raise site.error(f"Za {operator} pište částku, podíl nebo dobu, například 200 000 Kč, 5 % nebo 2 mesice.", key)
     return Change({CHANGES[operator]: step})
@@ -263,27 +267,77 @@ def sequence(text, site, key):
     return result
 
 
-def assigned_value(match, site, key, choices=False):
-    """Udaje za hodnotou patri k mistu zapisu. Do vstupu modelu jde jen hodnota. V pruzkumu je zmen seznam."""
+def selection(text, site, key):
+    """Podminky vyberu radku. Carka oddeluje podminky i dalsi hodnoty te predchozi."""
+    result = []
+    inner, start = text[1:-1], 0
+    commas = [m for m in outer_tokens(inner, replace(site, column=site.column + 1), key) if m[0] == ","]
+    for comma in [*commas, None] if inner.strip() else []:
+        end = comma.start() if comma else len(inner)
+        entry = re.fullmatch(rf"\s*(?:({KEY})\s*=)?\s*(.*?)\s*", inner[start:end], re.S)
+        name, token = entry.groups()
+        at = offset(site, text, 1 + start + entry.start(2))
+        start = end + 1
+        if not token or not (name or result) or token[0] in "?~{=":
+            raise at.error("Ve výběru řádků uveďte pole a známou hodnotu, například [mesic = 7..12].", key)
+        if "=" in re.sub(QUOTED, "", token):
+            raise at.error("Podmínky výběru oddělte čárkou, například [platce = 1, mesic = 7..12].", key)
+        if name:
+            if any(known["pole"] == name for known in result):
+                raise at.error(f"Pole {name} uveďte ve výběru jednou. Další hodnoty oddělte čárkou.", key)
+            result.append({"pole": name, "hodnoty": []})
+        values = result[-1]["hodnoty"]
+        for value in [calendar_date(token, at, key)] if CZECH_DATE.fullmatch(token) else sequence(token, at, key):
+            if value in values:
+                raise at.error("Stejná hodnota je ve výběru dvakrát.", key)
+            values.append(value)
+    return result
+
+
+def route(text, site):
+    """Cesta k poli a kroky uvnitr zdedeneho seznamu, tedy vyber radku a pole v nich."""
+    path = re.match(rf"{KEY}(?:\.{KEY})*", text)[0]
+    steps = []
+    for step in re.finditer(rf"\.({KEY})|{SELECTION}", text[len(path):]):
+        if step[1]:
+            steps.append(step[1])
+        else:
+            chosen = selection(step[0], offset(site, text, len(path) + step.start()), text)
+            steps.append({"kde": chosen, "zapis": " ".join(step[0].split())})
+    return path, steps
+
+
+def written(steps):
+    return "".join("." + step if isinstance(step, str) else step["zapis"] for step in steps)
+
+
+def assigned_value(match, site, key, choices=False, selected=False):
+    """Udaje za hodnotou patri k mistu zapisu. Do vstupu modelu jde jen hodnota. V pruzkumu je zmen seznam.
+    U vybranych radku si zneni zapisu pamatujeme i bez znamenka, muze menit jen cast hodnoty."""
     at = replace(site, column=site.column + match.start(3))
     token, annotated_site = annotated(match[3], at, key)
     site = replace(annotated_site, column=site.column)
     operator = match[2]
-    if operator in CHANGES:
-        site = site.changed(operator[0] + " ".join(token.split()))
+    sign, listed = operator[:-1], operator.endswith(":")
+    if sign or selected:
+        text = " ".join(token.split())
+        site = site.changed((sign or "= ") + (f"[{text}]" if listed else text))
     if site.status == "chybi":
-        return change(operator, token, at, key) if site.shift else "?", site
+        return Change({(ITEMS if listed else CHANGES)[operator]: token}) if sign else token, site
     value = token[1:].lstrip() if site.status == "odhad" else token
     at = replace(at, column=at.column + len(token) - len(value))
     if not value:
         raise at.error("Doplňte hodnotu nebo ? pro chybějící údaj.", key)
-    if operator == ":":
-        return sequence(value, at, key), site
-    if site.shift and choices:
+    if listed:
+        values = sequence(value, at, key)
+        return Change({ITEMS[operator]: values}) if sign else values, site
+    if sign and choices:
         if not re.fullmatch(r"\[.*\S.*\]", value, re.S):
             raise at.error(f"V průzkumu uveďte seznam změn, například {operator} [0, 10 000].", key)
-        steps = items(value[1:-1], replace(at, column=at.column + 1), key)
+        steps = list(items(value[1:-1], replace(at, column=at.column + 1), key))
+        if place := next((place for item, place in steps if item.startswith("[")), None):
+            raise place.error("Možnosti seznamu uveďte v průzkumu celé pomocí =.", key)
         return [change(operator, item, place, key) for item, place in steps], site
-    if site.shift:
+    if sign:
         return change(operator, value, at, key), replace(site, crowns=in_crowns(value))
     return literal(value, at, key), replace(site, crowns=in_crowns(value))

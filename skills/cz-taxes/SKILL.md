@@ -74,8 +74,9 @@ Při [ručním zápisu](../../doc/scenare.md#ruční-zápis) zachovej styl dokum
 `15.3.2026`, `ano` a `ne`, částky s volitelným `Kč` a jednoduché názvy bez uvozovek.
 Pro seznam použij třeba `clenove: jan eva`, `mesice: 1..6` nebo `mzda.jan: 6x60000 6x90000`.
 Částky s mezerami nebo desetinnou čárkou odděluj středníkem. U objektů s pomlčkami udržuj zdroje
-u jednotlivých polí. Při změně položky běžného seznamu zadej v odvozené variantě celý seznam.
-U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru](../../examples/scenare/rucne.md).
+u jednotlivých polí. V odvozené variantě neopisuj celý seznam, [změň vybrané řádky](../../doc/scenare.md#změny-v-seznamu),
+třeba `prace.vztahy[platce = 1, mesic = 7..12].castka += 2 000`. U pojmenovaných řádků DPH měň jednotlivá pole.
+Příklad je v [Ateliéru](../../examples/scenare/rucne.md).
 
 ## Výběr vstupu
 

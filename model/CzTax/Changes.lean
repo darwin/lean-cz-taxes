@@ -3,26 +3,27 @@ import CzTax.Input
 import CzTax.InputNames
 
 /-! Zmeny zdedenych hodnot. Prekladac je zapisuje znackami `$pricti` a `$odecti`, do vypoctu jdou pevne hodnoty.
-Ktera zmena k poli patri, jeho meze i presnost urcuje katalog. -/
+Ktera zmena k poli patri, jeho meze i presnost urcuje katalog. Seznamy meni `ListChanges`. -/
 
 namespace CzTax
 
 open Lean
 
-/-- Zmenene pole. `exact` je vysledek pred zaokrouhlenim podilu na presnost pole. -/
+/-- Zmenene pole. `exact` je vysledek pred zaokrouhlenim podilu na presnost pole, `parts` puvod casti zmeneneho seznamu. -/
 structure Change where
   path : String
   before : Json
   after : Json
   exact : Option JsonNumber := none
+  parts : Option Json := none
 
 def Change.json (c : Change) : Json :=
   Json.mkObj ([("pole", toJson c.path), ("pred", c.before), ("po", c.after)] ++
-    (c.exact.map fun x => ("presne", .num x)).toList)
+    (c.exact.map fun x => ("presne", .num x)).toList ++ (c.parts.map fun x => ("casti", x)).toList)
 
 namespace Changes
 
-private def typed (kind : Json) : Json := Json.mkObj [("typ", kind)]
+def typed (kind : Json) : Json := Json.mkObj [("typ", kind)]
 
 /-- Popis koreni varianty. V propojenem planu urcuje druh subjektu, ktera skupina k jeho ID patri. -/
 def root (subjects : Option Json) : Json :=
@@ -33,7 +34,7 @@ def root (subjects : Option Json) : Json :=
     fields [("udaje", fields kinds)]
   | _ => typed (toJson ["varianta", "evidence", "formy", "evidenceNemovitosti"])
 
-private def options (spec : Json) : List Json :=
+def options (spec : Json) : List Json :=
   match spec.getObjVal? "typ" with
   | .ok (.arr kinds) => kinds.toList
   | .ok kind => [kind]
@@ -49,12 +50,22 @@ partial def child (catalog spec : Json) (key : String) : Option Json :=
     | .obj kind => field (.obj kind) <|> (kind.get? "mapa").map typed
     | _ => none
 
-private def scalar (catalog spec : Json) : Option Json :=
+def scalar (catalog spec : Json) : Option Json :=
   (options spec).findSome? fun
     | .str name => (catalog.getObjVal? "typy" >>= (·.getObjVal? name)).toOption
     | _ => none
 
-private def rational (x : JsonNumber) : Rat := (x.mantissa : Rat) / (10 ^ x.exponent : Nat)
+/-- Polozky seznamu podle katalogu. U `months` urcuje poradi polozky mesic a nula znamena mesic bez smlouvy. -/
+structure Items where
+  spec : Json
+  months : Bool
+
+def items (spec : Json) : Option Items :=
+  (options spec).findSome? fun
+    | .obj kind => (kind.get? "seznam").map fun item => ⟨typed item, kind.get? "podle" == some (.str "mesic")⟩
+    | _ => none
+
+def rational (x : JsonNumber) : Rat := (x.mantissa : Rat) / (10 ^ x.exponent : Nat)
 
 /-- Nejkratsi zapis cisla, ktere ma nejvyse `places` desetinnych mist. -/
 private def decimal (x : Rat) (places : Nat) : JsonNumber := shorten (x * (10 ^ places : Nat)).floor places
@@ -62,10 +73,11 @@ where shorten (m : Int) : Nat → JsonNumber
   | 0 => ⟨m, 0⟩
   | e + 1 => if m % 10 == 0 then shorten (m / 10) e else ⟨m, e + 1⟩
 
-private def shown (value : Json) : String :=
+def shown (value : Json) : String :=
   match value with
   | .num x => fmtAmount (rational x)
   | .str text => text
+  | .bool flag => if flag then "ano" else "ne"
   | _ => value.compress
 
 /-- Zapis zmeny ve vlastnich polich varianty. Jina hodnota je bezna zaplata. -/
@@ -85,7 +97,9 @@ private def shifted (catalog spec : Json) (key : String) (before : Json) (minus 
   let sign : Rat := if minus then -1 else 1
   match before with
   | .obj _ => throw "změnu zapište u jednotlivých polí skupiny"
-  | .arr _ => throw "seznam nelze zvýšit ani snížit. Zapište ho celý pomocí =."
+  | .arr _ => throw (if (items spec).any (·.months) then
+      "hodnota je v základu rozepsaná po měsících. Vyberte je, například [mesic = 7..12], všechny pomocí []."
+    else "seznam nelze zvýšit ani snížit. Položky přidejte pomocí +: a uberte pomocí -:.")
   | _ => pure ()
   if allowed.isEmpty then throw "hodnotu tohoto pole nelze zvýšit ani snížit. Novou zapište pomocí =."
   if before == .str "?" || step == .str "?" then return (.str "?", none)
@@ -131,48 +145,45 @@ private def shifted (catalog spec : Json) (key : String) (before : Json) (minus 
     if high < result then throw s!"{outcome} Největší přípustná hodnota je {shown (.num high)}."
   return (after, exact)
 
-/-- Misto v zakladu, ke kteremu zmena patri. `yearly` jsou pole, ktera se do dalsiho roku neprenaseji. -/
-private structure Place where
+/-- Misto v zakladu, ke kteremu zmena patri. `month` ma jednotlivy mesic hodnoty rozepsane po mesicich. -/
+structure Place where
   spec : Json
   path : List String := []
   base : Option Json
   siblings : List String := []
+  month : Bool := false
 
-private def Place.name (p : Place) : String := String.intercalate "." p.path.reverse
+def Place.name (p : Place) : String := String.intercalate "." p.path.reverse
 
-private def Place.enter (catalog : Json) (p : Place) (key : String) : Place :=
+/-- Cesta, jak ji zna uzivatel. Obal `udaje` propojeneho planu ve scenari neni. -/
+def Place.shortName (p : Place) : String := (p.name.dropPrefix "udaje.").toString
+
+def Place.enter (catalog : Json) (p : Place) (key : String) : Place :=
   { spec := (child catalog p.spec key).getD .null, path := key :: p.path
     base := p.base.bind fun b => (b.getObjVal? key).toOption
     siblings := match p.base with
       | some (.obj fields) => fields.toList.map Prod.fst
       | _ => [] }
 
-private def Place.change (catalog : Json) (yearly : List String) (p : Place) (minus : Bool) (step : Json) :
-    Except String Change := do
-  let key := p.path.headD ""
-  let some before := p.base
+/-- Zdedena hodnota. `yearly` jsou pole, ktera se do dalsiho roku neprenaseji. -/
+def Place.value (yearly : List String) (p : Place) : Except String Json := do
+  let some value := p.base
     | throw (if yearly.any fun name => p.name == name || p.name.startsWith (name ++ ".") then
           "toto pole se do dalšího roku nepřenáší, hodnotu zapište pomocí ="
-        else s!"v základu toto pole není, hodnotu zapište pomocí ={keyHint key p.siblings []}")
-  let (after, exact) ← shifted catalog p.spec key before minus step
-  return ⟨p.name, before, after, exact⟩
+        else if (items p.spec).any (!·.months) then
+          s!"v základu tento seznam není, zapište ho celý{keyHint (p.path.headD "") p.siblings []}"
+        else s!"v základu toto pole není, hodnotu zapište pomocí ={keyHint (p.path.headD "") p.siblings []}")
+  return value
 
-private partial def resolve (catalog : Json) (yearly : List String) (at' : String) (p : Place) (patch : Json) :
-    StateT (Array Change) (Except String) Json := do
-  if let some (minus, step) := marker patch then
-    let c ← (p.change catalog yearly minus step).mapError fun e => s!"{at'}.{p.name}: {e}"
-    modify (·.push c)
-    return c.after
-  let .obj fields := patch | return patch
-  let mut result := fields
-  for (key, value) in fields.toList do
-    result := result.insert key (← resolve catalog yearly at' (p.enter catalog key) value)
-  return .obj result
-
-/-- Vlastni pole vrstvy s pevnymi hodnotami a seznam provedenych zmen. -/
-def apply (spec : Json) (at' : String) (base patch : Json) (yearly : List String := []) :
-    Except String (Json × Array Change) := do
-  (resolve (← InputNames.catalog) yearly at' { spec, base := some base } patch).run #[]
+def Place.change (catalog : Json) (yearly : List String) (p : Place) (minus : Bool) (step : Json) :
+    Except String Change := do
+  let before ← p.value yearly
+  if (p.month || (items p.spec).any (·.months)) && natValue before == some 0 then
+    throw "nula v základu znamená měsíc bez smlouvy. Novou mzdu zapište pomocí =."
+  if p.month && before matches .obj _ then
+    throw "měsíc má v základu víc polí. Změňte jeho částku, například [mesic = 7..12].castka."
+  let (after, exact) ← shifted catalog p.spec (p.path.headD "") before minus step
+  return { path := p.name, before, after, exact }
 
 /-- Moznosti jedne volby pruzkumu zapsane jako zmeny proti jeho zakladu. -/
 def choice (spec : Json) (at' field : String) (base : Json) (steps : List (Bool × Json)) : Except String Change := do
@@ -180,7 +191,7 @@ def choice (spec : Json) (at' field : String) (base : Json) (steps : List (Bool 
   let place := (field.splitOn ".").foldl (·.enter catalog ·) { spec, base := some base : Place }
   let results ← steps.mapM fun (minus, step) =>
     (place.change catalog [] minus step).mapError fun e => s!"{at'}: {e}"
-  return ⟨field, (place.base).getD .null, .arr (results.map (·.after)).toArray, none⟩
+  return { path := field, before := place.base.getD .null, after := .arr (results.map (·.after)).toArray }
 
 end Changes
 

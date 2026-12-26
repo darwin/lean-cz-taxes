@@ -7,7 +7,7 @@ from cli_help import suggestion
 from cli_names import add_cli_command
 from scenario_csv import BROKER_TABLES
 from scenario_names import DIRECTORY, VERSION, field_names, labels, leading_name, load_catalog
-from scenario_values import KEY
+from scenario_values import KEY, SELECTION
 
 
 SEGMENT = rf"{KEY}(?:\[[0-9]*\])*"
@@ -98,12 +98,18 @@ def vocabulary(catalog, context, parts, current, nested, groups, types):
     }
 
 
+def any_row(path):
+    """Vyber radku ze scenare, treba [mesic = 7..12], tu znamena totez jako []. Vsechny radky maji stejna pole."""
+    return re.sub(SELECTION, lambda chosen: "[]" if "=" in chosen[0] else chosen[0], path)
+
+
 def lookup(catalog, context, path):
     if context not in catalog["kontexty"]:
         raise ValueError("Vyberte kontext z nabídky " + ", ".join(catalog["kontexty"]) + ".")
-    if path and not re.fullmatch(rf"{SEGMENT}(?:\.{SEGMENT})*", path):
-        raise ValueError("Zadejte cestu jako osvc.zivnost nebo dpp[0].odmeny.")
     result = dict(schema=catalog["schema"], verzeScenare=catalog["verzeScenare"], kontext=context, cesta=path)
+    path = any_row(path)
+    if path and not re.fullmatch(rf"{SEGMENT}(?:\.{SEGMENT})*", path):
+        raise ValueError("Zadejte cestu jako osvc.zivnost, dpp[0].odmeny nebo prace.vztahy[mesic = 7].castka.")
     preferred = field_names(catalog, context)
     path = leading_name(path, labels(preferred, False))
     result["doporucenaCesta"] = leading_name(path, preferred)
@@ -204,13 +210,22 @@ def describe(entry, path, names):
     return " · ".join(details)
 
 
-def changes(result):
-    """Jak lze zdedenou hodnotu pole posunout. Pole s pevnou nabidkou se jen nahrazuje."""
+def changes(catalog, result):
+    """Jak lze zdedenou hodnotu pole zmenit. Pole s pevnou nabidkou se jen nahrazuje, radky maji pole."""
     entry = result["definice"]
-    spec = result["typy"].get(entry["typ"], {}) if isinstance(entry["typ"], str) else {}
-    kinds = [CHANGES[kind] for kind in spec.get("zmena", [])]
-    return "" if "hodnoty" in entry or not kinds else (
-        f"Zděděnou hodnotu lze změnit pomocí += a -= o {' nebo '.join(kinds)}.")
+    options = variants(entry["typ"])
+    spec = next((result["typy"][kind] for kind in options if isinstance(kind, str) and kind in result["typy"]), {})
+    if "hodnoty" not in entry and (kinds := [CHANGES[kind] for kind in spec.get("zmena", [])]):
+        yield f"Zděděnou hodnotu lze změnit pomocí += a -= o {' nebo '.join(kinds)}."
+    for kind in options:
+        if not isinstance(kind, dict) or "seznam" not in kind:
+            continue
+        if kind.get("podle") == "mesic":
+            yield "Měsíce zděděné hodnoty vyberete v hranatých závorkách, například [mesic = 7..12]."
+        elif children(catalog, kind["seznam"]):
+            yield "Řádek zděděného seznamu vyberete podmínkou [pole = hodnota], všechny pomocí []. Nový přidáte pomocí +:."
+        else:
+            yield "Položky zděděného seznamu přidáte pomocí +: a uberete pomocí -:."
 
 
 def output(args):
@@ -224,13 +239,12 @@ def output(args):
                           "Příklad použití  ./berne katalog varianta osvc.vydaje"])
     names = result["nazvoslovi"]
     keys = field_names(catalog, args.context)
-    path = leading_name(args.path, labels(keys, False))
+    path = leading_name(any_row(args.path), labels(keys, False))
     title = f"{args.context} {spelling(path, result['doporucenaCesta'])}".strip()
     lines = [f"{title}  {describe(result['definice'], path, names)}", *result.get("pravidla", {}).values()]
     if result.get("znakProcenta"):
         lines.append("Celé procento lze zapsat i se znakem %.")
-    if text := changes(result):
-        lines.append(text)
+    lines.extend(changes(catalog, result))
     if table := result.get("csv"):
         lines.append("CSV · povinná ID " + ", ".join(table["povinne"]))
         if "praveJeden" in table:

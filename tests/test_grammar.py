@@ -19,7 +19,7 @@ from model_cli import MODEL, run_lake
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
 from scenario_names import field_path
 from scenario_reader import ASSIGN, GROUP, REMOVE, SEVERAL, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
-from scenario_values import CHANGES, DURATION, FLAGS, KEY, PERCENT_FIELDS
+from scenario_values import CHANGES, DURATION, FIELD, FLAGS, ITEMS, KEY, PERCENT_FIELDS
 from scenario_csv import COLUMNS, CSV, PARENTS, YEAR_TABLES
 from scenarios import DECLARE, IMPORT, SUBJECT_KINDS, SURVEY, SURVEY_OPTIONS, VARIANT, YEAR, compile_document
 from years import YEAR_KEYS
@@ -130,16 +130,23 @@ class GrammarTests(ScenarioCase):
                 self.assertIsNotNone(pattern.fullmatch(command), command)
 
     def test_changes(self):
-        """Znamenka, jednotky a vycet poli v gramatice jsou prave ty, ktere cte prekladac."""
+        """Znamenka, jednotky, vycet poli a vyber radku v gramatice jsou prave ty, ktere cte prekladac."""
         rules = productions((DIRECTORY / f"v{VERSION}.ebnf").read_text(encoding="utf-8"))
         self.assertEqual(quoted(" ".join(rules["zmena"])) - {"~"}, set(CHANGES))
-        for sign in CHANGES:
+        self.assertEqual(quoted(" ".join(rules["seznamNaRadku"])) - {"~"}, {":", *ITEMS})
+        self.assertEqual(quoted(" ".join(rules["seznamZaznamu"])), {":", "+:"})
+        for path in ("vztahy[]", "vztahy[mesic = 7..12].castka", 'a.b[nazev = "X, [1]", den = 1. 7. 2026].c[].d'):
+            self.assertTrue(re.fullmatch(FIELD, path), path)
+        for path in ("vztahy[", "[mesic = 1]", "vztahy[[1]]", "vztahy[1][2]", "vztahy.[1]", "vztahy []"):
+            self.assertFalse(re.fullmatch(FIELD, path), path)
+        for sign in (*CHANGES, *ITEMS):
             self.assertEqual(ASSIGN.fullmatch(f"osvc.zivnost {sign} 100").groups(), ("osvc.zivnost", sign, "100"))
         for unit in quoted(" ".join(rules["jednotkaDoby"])):
             self.assertTrue(DURATION.fullmatch("2 " + unit), unit)
-        for line in ("osvc.zivnost, tok.prijato += 100", "osvc.zivnost , tok.prijato = 100", "odeber osvc, tok"):
+        for line in ("osvc.zivnost, tok.prijato += 100", "osvc.zivnost , tok.prijato = 100", "odeber osvc, tok",
+                     "vztahy[platce = 1, mesic = 1].castka, tok.prijato +: 5", "odeber vztahy[platce = 1, mesic = 1], osvc"):
             self.assertTrue(SEVERAL.match(line), line)
-        for line in ("osvc.zivnost = 100", "odeber osvc", "clenove: jan, eva"):
+        for line in ("osvc.zivnost = 100", "odeber osvc", "clenove: jan, eva", "vztahy[platce = 1, mesic = 1].castka = 5"):
             self.assertFalse(SEVERAL.match(line), line)
 
     def test_examples(self):
@@ -244,19 +251,27 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
 
     def test_change_kinds(self):
-        """Typ urcuje, o co lze zdedenou hodnotu posunout. Text, volba ani pole s nabidkou se neposouvaji."""
+        """Typ urcuje, jak lze zdedenou hodnotu zmenit. Text, volba ani pole s nabidkou se neposouvaji."""
         for name, spec in self.catalog["typy"].items():
             expected = {"integer": {"cislo"}, "number": {"cislo"}}.get(spec["json"], {"doba"} if "format" in spec else set())
             self.assertEqual(set(spec.get("zmena", [])) - {"podil"}, expected, name)
-        for path, kinds in (("osvc.zivnost", "číslo nebo podíl v %"), ("odpocty.urokyMesicu", "číslo"),
-                            ("dph.prodeje.a.datum", "dny, měsíce a roky"), ("osvc.vydaje", None), ("dph.prodeje.a.sazba", None),
-                            ("osobni.ztpp", None), ("osobni", None)):
-            context = "evidence" if path.startswith("dph") else "varianta"
+        value = "Zděděnou hodnotu lze změnit pomocí += a -= o {}.".format
+        rows = "Řádek zděděného seznamu vyberete podmínkou [pole = hodnota], všechny pomocí []. Nový přidáte pomocí +:."
+        items = "Položky zděděného seznamu přidáte pomocí +: a uberete pomocí -:."
+        months = "Měsíce zděděné hodnoty vyberete v hranatých závorkách, například [mesic = 7..12]."
+        amount = value("číslo nebo podíl v %")
+        for context, path, expected in (
+                ("varianta", "osvc.zivnost", [amount]), ("varianta", "odpocty.urokyMesicu", [value("číslo")]),
+                ("evidence", "dph.prodeje.a.datum", [value("dny, měsíce a roky")]), ("varianta", "osvc.vydaje", []),
+                ("evidence", "dph.prodeje.a.sazba", []), ("varianta", "osobni.ztpp", []), ("varianta", "osobni", []),
+                ("varianta", "prace.vztahy", [rows]), ("varianta", "prace.vztahy[platce = 1, mesic = 7..12].castka", [amount]),
+                ("varianta", "dpp[0].odmeny", [items]), ("varianta", "osobni.mesiceZtpp", [items]), ("firma", "ucast.jan", [rows]),
+                ("firma", "mzda", []), ("firma", "mzda.jan", [amount, months]), ("firma", "mzda.jan[mesic = 7]", [amount])):
             shown = subprocess.run([ROOT / "berne", "katalog", context, path], capture_output=True, text=True, check=True).stdout
-            sentence = f"Zděděnou hodnotu lze změnit pomocí += a -= o {kinds}."
             with self.subTest(path=path):
-                self.assertEqual(sentence in shown.splitlines(), kinds is not None)
-                self.assertEqual("Zděděnou hodnotu" in shown, kinds is not None)
+                self.assertEqual([line for line in shown.splitlines() if re.match("(Zděděnou|Řádek zděd|Položky zděd|Měsíce zděd)", line)],
+                                 expected)
+                self.assertIn(path.partition("[platce")[0].partition("[mesic")[0], shown.splitlines()[0])
 
     def test_vocabulary(self):
         names = self.catalog["nazvoslovi"]

@@ -988,7 +988,7 @@
         "ucast": {"typ": {"mapa": ["ucast", {"seznam": "ucast"}], "klic": "osoba, firma nebo fond"}, "vychozi": {}, "popis": "Rozpis podle příjemců. Při více obdobích vyberte právě jeden účinný záznam."},
         "rozhodnuti": {"typ": {"mapa": "rozhodnuti", "klic": "rozhodnutí"}, "priVynechani": "Použije se jednoduchá výplata.", "vylucuje": ["vyplataZisku", "zaverkaDne", "rozhodnutoDne", "vyplacenoDne", "rozhodnyDen"]},
         "kontrolyDrzby": {"typ": {"mapa": {"mapa": "kontrolaDrzby", "klic": "firma nebo fond"}, "klic": "platba"}, "vychozi": {}, "popis": "Pozdější kontrola již vyplaceného podílu."},
-        "mzda": {"typ": {"mapa": ["kc", "mesicMzdy", {"seznam": ["kc", "mesicMzdy"]}], "klic": "osoba"}, "vychozi": {}, "popis": "Jedna měsíční hodnota, dvě pololetí nebo 12 měsíců. Číselná nula znamená měsíc bez vztahu. U osoby zadejte prohlaseniU."},
+        "mzda": {"typ": {"mapa": ["kc", "mesicMzdy", {"seznam": ["kc", "mesicMzdy"], "podle": "mesic"}], "klic": "osoba"}, "vychozi": {}, "popis": "Jedna měsíční hodnota, dvě pololetí nebo 12 měsíců. Číselná nula znamená měsíc bez vztahu. U osoby zadejte prohlaseniU."},
         "zauctovaneMzdy": {"typ": "kc", "vychozi": 0, "popis": "Při kladné částce vyplňte vysledekPredMzdou."},
         "rozpisOdvodu": {"typ": "priznak", "vychozi": false, "popis": "Při ano výstup rozepíše měsíční odvody firmy za všechny zaměstnance v plánu a jejich splatnost."},
         "uhrazeneOdvody": {"typ": {"seznam": "uhrazenyOdvod"}, "vychozi": [], "vyzaduje": ["rozpisOdvodu"], "popis": "Skutečné platby k porovnání. Odvod bez záznamu se neporovnává."},

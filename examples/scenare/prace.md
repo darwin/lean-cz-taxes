@@ -37,25 +37,5 @@ varianta "Stejný plátce"
     tok.zaplaceno = 0 Kč
 
 varianta "Dva plátci" z "Stejný plátce"
-    prace.vztahy:
-        - platce = 1
-          vztah = 1
-          mesic = 1
-          druh = pomer
-          sjednano = 30000
-          castka = 30000
-          prohlaseni = ano
-          slevy = ano
-        - platce = 2
-          vztah = 1
-          mesic = 1
-          druh = dpp
-          castka = 6000
-          prohlaseni = ne
-        - platce = 3
-          vztah = 2
-          mesic = 1
-          druh = dpp
-          castka = 6000
-          prohlaseni = ne
+    prace.vztahy[platce = 2, vztah = 2].platce = 3
 ```

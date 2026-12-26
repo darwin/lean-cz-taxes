@@ -12,8 +12,9 @@ from cli_help import suggestion
 from model_cli import money_json, run_model
 from scenario_names import dictionary, field_path, field_value, input_names, leading_name, load_catalog, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
-from scenario_values import CHANGES, KEY, LABEL, PATH, TITLE, Change, assigned_value, text_value
-from scenario_changes import lower_changes
+from scenario_values import (CHANGES, ITEMS, KEY, LABEL, PATH, TITLE, Change, assigned_value, route, text_value,
+                             written)
+from scenario_changes import ListChange, list_site, lower_changes
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
 
@@ -175,6 +176,7 @@ class Fields:
     branches: dict = field(default_factory=dict)
     csv_sites: dict = field(default_factory=dict)
     csv_links: dict = field(default_factory=dict)
+    lists: dict = field(default_factory=dict)
 
     def put(self, path, value, site, scope=""):
         # Pri nacitani evidence neprochazime pro kazdou bunku vsechny dosavadni radky.
@@ -188,6 +190,12 @@ class Fields:
         self.entries[path] = value, site
         for parent in ancestors(path):
             self.branches.setdefault(parent, path)
+
+    def change_list(self, path, steps, value, site):
+        """Zapisy pro jeden zdedeny seznam patri k sobe. Zda se nekde potkavaji, pozna az Lean podle zakladu."""
+        if path not in self.entries or not isinstance(self.entries[path][0], ListChange):
+            self.put(path, ListChange(), site)
+        self.entries[path][0].add(steps, value, site)
 
     def copy(self):
         return Fields(dict(self.entries), dict(self.branches), dict(self.csv_sites), dict(self.csv_links))
@@ -208,7 +216,9 @@ class Fields:
     def attach(self, base):
         """Zmena zdedene hodnoty ma dve mista, vlastni radek a zapis v zakladu."""
         for key, (value, site) in self.entries.items():
-            if site.shift and key in base:
+            if key in self.lists:
+                self.entries[key] = value, list_site(key, *self.lists[key], detailed(base))
+            elif site.shift and key in base:
                 self.entries[key] = value, site.onto(base[key])
 
     def sources(self, base):
@@ -243,9 +253,12 @@ def yearly_sources(sites, source_year):
     return result
 
 
-def assignment_value(command, match, key, choices=False):
+def assignment_value(command, match, key, choices=False, selected=False):
+    sign = match[2][:-1]
     if not command.rows:
-        return assigned_value(match, command.site, key, choices)
+        return assigned_value(match, command.site, key, choices, selected)
+    if sign == "-":
+        raise command.site.error(f"Řádky odeberte výběrem, tedy odeber {key}[pole = hodnota].", key)
     values, children = [], []
     for i, row in enumerate(command.rows):
         fields = Fields()
@@ -256,13 +269,15 @@ def assignment_value(command, match, key, choices=False):
             if not entry:
                 raise item.site.error("Do objektu v seznamu patří jen pole a skupiny polí.", f"{key}[{i}]")
             name = item.prefix + entry[1]
-            if entry[2] in CHANGES:
-                raise item.site.error("Řádek seznamu nahrazuje celý původní řádek. Hodnotu zapište pomocí =.", scope + name)
+            if entry[2] not in ("=", ":") or "[" in name:
+                raise item.site.error("Za pomlčkou je celý nový řádek, hodnoty zapište pomocí =. Řádek ze základu změníte "
+                                      f"výběrem, tedy {key}[pole = hodnota].", scope + name)
             value, source = assignment_value(item, entry, scope + name)
             fields.put(name, value, source, scope)
         values.append(fields.as_object())
         children.extend((f"[{i}].{name}", site) for name, site in detailed(fields.sources({})).items())
-    return values, replace(command.site, status="znamy", children=tuple(children))
+    site = replace(command.site, status="znamy", children=tuple(children))
+    return Change({ITEMS[match[2]]: values}) if sign else values, site
 
 
 @dataclass
@@ -801,14 +816,18 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error('Uveďte ID a název. Název s interpunkcí uzavřete do uvozovek, třeba firma a "A, s.r.o.".')
             raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber, pole = hodnota nebo pole += změna.",
                                   ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
-        key = command.prefix + (remove or assignment)[1]
+        key, steps = route(command.prefix + (remove or assignment)[1], site)
+        operator = assignment[2] if assignment else ""
         if exploring:
             if remove or included:
                 raise site.error("V průzkumu uveďte přímo seznamy možností a jejich porovnání.")
+            if steps or operator in ITEMS:
+                raise site.error("V průzkumu vyberte celé pole. Jednotlivé řádky a položky seznamu změňte v odvozené variantě.",
+                                 key + written(steps))
             option = key in SURVEY_OPTIONS
             if not option:
                 key, site = input_path(data, scoped_path(document, key, site), site)
-            if option and assignment[2] in CHANGES:
+            if option and operator in CHANGES:
                 raise site.error("Volbu průzkumu zapište pomocí =.", key)
             value, site = assignment_value(replace(command, site=site), assignment, key, choices=True)
             if site.status != "znamy" or any(child.status in ("odhad", "chybi") for _, child in site.children):
@@ -846,7 +865,9 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                     raise site.error("Společné údaje patří pod hlavičku subjektu.", key)
             key, site = input_path(data, key, site)
 
-        if assignment and assignment[2] == "=" and re.match(r"csv\s", assignment[3]):
+        if operator == "=" and re.match(r"csv\s", assignment[3]):
+            if steps:
+                raise site.error("Z CSV načtete jen celé pole, ne vybrané řádky. Vybraným řádkům zapište hodnoty.", key + written(steps))
             csv = CSV.fullmatch(assignment[3])
             if not csv:
                 raise site.error('Za csv uveďte cestu. Cestu s mezerami uzavřete do uvozovek.', key)
@@ -855,21 +876,26 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
             import_csv(fields, key, site, csv[1], root, fingerprints, data.get("subjekty"))
             continue
-        if assignment and assignment[2] in CHANGES and (not section or not section.base or fields is section.options):
-            raise site.error("+= a -= mění zděděnou hodnotu, patří do varianty nebo roku s odkazem z. "
-                             "Tady zapište hodnotu pomocí =.", key)
+        full = key + written(steps)
+        derived = section and section.base and fields is not section.options
+        if not derived and not remove and (steps or operator in (*CHANGES, *ITEMS)):
+            changed, instead = (("Výběr řádků mění zděděný seznam", "řádky celé") if steps else
+                                (f"{operator} mění zděděnou hodnotu", "hodnotu pomocí =") if operator in CHANGES else
+                                (f"{operator} mění zděděný seznam", "seznam pomocí :"))
+            raise site.error(f"{changed}, patří do varianty nebo roku s odkazem z. Tady zapište {instead}.", full)
         if remove:
             if not section or not section.base:
-                raise site.error("odeber lze použít jen ve změnách proti základu.", key)
+                raise site.error("odeber lze použít jen ve změnách proti základu.", full)
             value = None
         else:
-            value, site = assignment_value(replace(command, site=site), assignment, key)
+            value, site = assignment_value(replace(command, site=site), assignment, full, selected=bool(steps))
             try:
-                converted = value if isinstance(value, Change) else field_value(key, value, data.get("subjekty"))
+                kept = steps or isinstance(value, Change)
+                converted = value if kept else field_value(key, value, data.get("subjekty"))
             except ValueError as error:
                 raise site.error(str(error), key) from None
             # Pri zadani cele osoby jednim objektem se muze prejmenovat i vic skupin na jednom radku.
-            if document.linked and "." not in key and isinstance(value, dict) and not site.shift:
+            if document.linked and "." not in key and isinstance(value, dict) and not kept:
                 site = replace(site, aliases=tuple(key + "." + name for name in value.keys() - converted.keys()))
             value = converted
         if document.broker_field(key, ("broker.udalosti.", "broker.kontrakty.", "broker.zustatky.", "broker.pohyby.",
@@ -880,7 +906,10 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             if event in fields.csv_sites:
                 previous = fields.csv_sites[event]
                 raise site.error(f"Stejné ID je už v CSV této varianty v {previous.file}:{previous.line}.", key)
-        fields.put(key, value, site)
+        if steps or isinstance(value, Change) and not value.keys().isdisjoint(ITEMS.values()):
+            fields.change_list(key, steps, value, site)
+        else:
+            fields.put(key, value, site)
 
     if not document.sections:
         raise start.error("Chybí rok." if series else 'Chybí varianta "Název".')

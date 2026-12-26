@@ -28,27 +28,34 @@ vlozeni            = "pouzij", cesta, konecRadku ;
 odebrani           = "odeber", vycetPoli, konecRadku ;
 nastaveni          = prirazeni | skupina | seznamZaznamu | csv ;
 skupina            = pole, ":", konecRadku, odsazeni, prikaz, { prikaz }, konecOdsazeni ;
-seznamZaznamu      = pole, ":", konecRadku, odsazeni, zaznam, { zaznam }, konecOdsazeni ;
+seznamZaznamu      = pole, ( ":" | "+:" ), konecRadku, odsazeni, zaznam, { zaznam }, konecOdsazeni ;
 zaznam             = "-", mezera, clen, { clen } ;
 clen               = prirazeni | seznamZaznamu | skupinaClenu ;
 skupinaClenu       = pole, ":", konecRadku, odsazeni, clen, { clen }, konecOdsazeni ;
 csv                = pole, "=", "csv", cesta, konecRadku ;
 (* Vyctena pole jsou zkratka za samostatne radky se stejnou pravou stranou. *)
 vycetPoli          = pole, { ",", pole } ;
-pole               = klic, { ".", klic } ;
+pole               = klic, [ vyberRadku ], { ".", klic, [ vyberRadku ] } ;
 klic               = pismeno, { pismeno | cislice | "_" } ;
+(* Vyber radku, +: a -: patri do varianty nebo roku s odkazem z. Kazda kombinace hodnot urci prave jeden radek
+   zdedeneho seznamu, prazdny vyber znamena vsechny. *)
+vyberRadku         = "[", [ podminka, { ",", podminka } ], "]" ;
+podminka           = klic, "=", hodnotaVyberu, { ( "," | ";" | mezera ), hodnotaVyberu } ;
+hodnotaVyberu      = jednoduchaHodnota | rozsahMesicu ;
 
 prirazeni          = vycetPoli, ( jednaHodnota | seznamNaRadku | zmena ), konecRadku ;
 jednaHodnota       = "=", ( chybejici | odhad | znamaHodnota ) ;
-seznamNaRadku      = ":", ( chybejici | "~", polozky, [ zdroj ] | polozky, [ zdroj ], [ potvrzeni ] ) ;
+seznamNaRadku      = ( ":" | "+:" | "-:" ),
+                     ( chybejici | "~", polozky, [ zdroj ] | polozky, [ zdroj ], [ potvrzeni ] ) ;
 chybejici          = "?", [ zdroj ] ;
 odhad              = "~", hodnota, [ zdroj ] ;
 znamaHodnota       = hodnota, [ zdroj ], [ potvrzeni ] ;
 zdroj              = "zdroj", popisek ;
 potvrzeni          = "potvrzeno", datum ;
-(* Zmena patri do varianty nebo roku s odkazem z. V pruzkumu ma misto jedne velikosti seznam moznosti. *)
-zmena              = ( "+=" | "-=" ), ( chybejici | "~", velikostZmeny, [ zdroj ]
-                     | ( velikostZmeny | moznostiZmeny ), [ zdroj ], [ potvrzeni ] ) ;
+(* Zmena patri do varianty nebo roku s odkazem z. V pruzkumu ma misto jedne velikosti seznam moznosti,
+   jinde seznam polozek znamena totez co +: a -:. *)
+zmena              = ( "+=" | "-=" ), ( chybejici | "~", ( velikostZmeny | seznam ), [ zdroj ]
+                     | ( velikostZmeny | moznostiZmeny | seznam ), [ zdroj ], [ potvrzeni ] ) ;
 velikostZmeny      = castka | podil | doba ;
 moznostiZmeny      = "[", ( velikostZmeny, { ";", velikostZmeny } | velikostZmeny, { ",", velikostZmeny }
                      | velikostZmeny, { mezera, velikostZmeny } ), "]" ;

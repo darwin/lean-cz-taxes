@@ -51,13 +51,16 @@ s darem **2 640 Kč**. Výsledek `porovnej` je změna salda o **−1 800 Kč**. 
 | Odstranit zděděné pole | `odeber odpocty.dary` |
 | [Zvýšit nebo snížit zděděnou hodnotu](scenare.md#změny-proti-základu) | `osvc.zivnost += 200 000 Kč` nebo `osvc.zivnost -= 5 %` |
 | Změnit víc polí stejně | `osvc.zivnost, tok.prijato += 200 000 Kč` |
+| [Změnit mzdu od července](scenare.md#změny-v-seznamu) | `atelier.mzda.jan[mesic = 7..12] += 5 000 Kč` |
+| Změnit řádek zděděného seznamu | `prace.vztahy[platce = 1, mesic = 5].castka = 47 000` |
+| Přidat nebo ubrat položky | `osobni.mesiceZtpp +: 7..9` nebo `osobni.mesiceZtpp -: 1` |
 | [Zahájit řadu let](scenare.md#nezávislé-roky-a-řada-let) | `roky` a na dalším řádku `rok 2026` |
 | [Převzít hotovou variantu](scenare.md#převzetí-roční-varianty) | `prevezmi 2026/plan.md variantu Skutečnost` |
 | Navázat na předchozí rok | `rok 2027 z 2026` |
 
 [Ruční zápis](scenare.md#ruční-zápis) dovoluje i `ano` a `ne`. Text s významem příznaku, čísla nebo data
 uzavřete do uvozovek. V seznamu oddělujte částky s mezerami nebo desetinnou čárkou středníkem.
-Vnořený objekt se doplňuje po polích. Seznam se nahrazuje celý.
+Vnořený objekt se doplňuje po polích. Seznam zapsaný pomocí `=` nebo `:` se nahrazuje celý.
 
 [Rodina a Ateliér](../examples/scenare/rucne.md) · [Příklad s vloženými podklady](../examples/scenare/domacnost.md) ·
 [Příklad přes tři roky](../examples/denik/vyhled.md)

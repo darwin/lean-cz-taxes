@@ -123,6 +123,12 @@ def plan(year=2026, root={}, **subjects):
     return [("propojene", edit(data, **root))]
 
 
+def linked_change(field, base, patch):
+    """Propojeny plan, ve kterem odvozena varianta meni jedno pole firmy."""
+    return ("zmeny", {"subjekty": {"a": {"druh": "firma"}}, "varianty": [
+        {"nazev": "A", "udaje": {"a": {field: base}}}, {"nazev": "B", "zaklad": "A", "udaje": {"a": {field: patch}}}]})
+
+
 class RejectionTests(unittest.TestCase):
     def test_modules(self):
         """Modul s novym hlasenim potrebuje tabulku."""
@@ -377,12 +383,24 @@ class RejectionTests(unittest.TestCase):
                 base, patch = ({} if base == {} and before is ... else {key: base}), {key: patch}
             return ("zmeny", {"varianty": [{"nazev": "A"} | base, {"nazev": "B", "zaklad": "A"} | patch]})
 
+        def wage(before, step):
+            """Mzda od firmy, kterou odvozena varianta meni v cervenci."""
+            steps = [{"kde": [{"pole": "mesic", "hodnoty": [7]}], "zapis": "[mesic = 7]"}]
+            july = {"$seznam": [{"cesta": steps, "hodnota": {"$pricti": step}}]}
+            return linked_change("mzda", {"jan": before}, {"jan": july})
+
         minus = lambda *args: change(*args, sign="$odecti")
         income, day = "osvc.zivnost", "dph.prodeje.p.datum"
         years = lambda base, patch: ("zmeny", {"roky": [{"rok": 2025, "varianta": base}, {"rok": 2026, "zmeny": patch}]})
+        halves = linked_change("mzda", {"jan": [100, 200]}, {"jan": {"$pricti": 5}})
         check(self, "CzTax/Changes.lean", {
             "$.varianty[1].osvc: změnu zapište u jednotlivých polí skupiny": [change("osvc", {"zivnost": 1}, 5)],
-            "osobni.deti: seznam nelze zvýšit ani snížit. Zapište ho celý pomocí =.": [change("osobni.deti", [False], 1)],
+            "osobni.deti: seznam nelze zvýšit ani snížit. Položky přidejte pomocí +: a uberte pomocí -:.": [
+                change("osobni.deti", [False], 1)],
+            "hodnota je v základu rozepsaná po měsících. Vyberte je, například [mesic = 7..12], všechny pomocí [].": [halves],
+            "nula v základu znamená měsíc bez smlouvy. Novou mzdu zapište pomocí =.": [
+                wage(0, 5), linked_change("mzda", {"jan": 0}, {"jan": {"$pricti": 5}})],
+            "měsíc má v základu víc polí. Změňte jeho částku, například [mesic = 7..12].castka.": [wage({"castka": 100}, 5)],
             "hodnotu tohoto pole nelze zvýšit ani snížit. Novou zapište pomocí =.": [
                 change("osvc.vydaje", "pausal", 1), change("vybranoSrazkou", True, 1),
                 change("dph.prodeje.p.sazba", 12, 9), change("dph.prodeje.p.zarazeni", "Servis", 1)],
@@ -407,9 +425,73 @@ class RejectionTests(unittest.TestCase):
                 years({"tok": {"prijato": 5, "zaplaceno": 0}}, {"tok": {"prijato": {"$pricti": 5}}})],
             "v základu toto pole není, hodnotu zapište pomocí =": [
                 change(income, ..., 5), years({}, {"osvc": {"zivnost": {"$pricti": 5}}}), change("osvc.remeslo", ..., 5)],
+            "$.varianty[1].osobni.deti: v základu tento seznam není, zapište ho celý": [change("osobni.deti", ..., 5)],
             "$.varianty[1].osvc.zivnosti: v základu toto pole není, hodnotu zapište pomocí =. Možná jste mysleli `zivnost`": [
                 ("zmeny", {"varianty": [{"nazev": "A", "osvc": {"zivnost": 1}},
                                         {"nazev": "B", "zaklad": "A", "osvc": {"zivnosti": {"$pricti": 1}}}]})],
+        }, rejected)
+
+    def test_list_changes(self):
+        """Zapisy ve zdedenem seznamu, ktere neurci misto, neco pridaji podruhe nebo meni totez misto."""
+        def chosen(text, **fields):
+            values = lambda value: value if isinstance(value, list) else [value]
+            return {"kde": [{"pole": key, "hodnoty": values(value)} for key, value in fields.items()], "zapis": f"[{text}]"}
+
+        entries = lambda *found: {"$seznam": [{"cesta": steps, "hodnota": value} for *steps, value in found]}
+
+        def listed(path, before, *found):
+            """Zaklad s jedinym seznamem a zapisy odvozene varianty, ktere se ho tykaji."""
+            base, patch = before, entries(*found)
+            for key in reversed(path.split(".")):
+                base, patch = {key: base}, {key: patch}
+            return ("zmeny", {"varianty": [{"nazev": "A"} | base, {"nazev": "B", "zaklad": "A"} | patch]})
+
+        rows = [{"platce": 1, "mesic": month, "castka": 100} for month in (4, 5, 6)]
+        work = lambda *found, before=rows: listed("prace.vztahy", before, *found)
+        months = lambda *found: listed("osobni.mesiceZtpp", [1, 2], *found)
+        wage = lambda before, *found: linked_change("mzda", {"jan": before}, {"jan": entries(*found)})
+        every, april = chosen(""), chosen("mesic = 4", mesic=4)
+        add, drop = (lambda *values: {"$pridej": list(values)}), (lambda *values: {"$odeber": list(values)})
+        check(self, "CzTax/ListChanges.lean", {
+            "osvc.zivnost[]: pole není seznam. Řádky ani položky v něm měnit nelze.": [listed("osvc.zivnost", 5, (every, 6))],
+            "v základu nejsou dvě pololetí ani dvanáct měsíců": [wage([1, 2, 3], (chosen("mesic = 1", mesic=1), 5))],
+            "řádky mají v základu jména. Pište je do cesty místo výběru, nový řádek pod vlastním jménem.": [
+                listed("dph.prodeje", {"a": {"cena": 5}}, (chosen("id = a", id="a"), "cena", 6))],
+            "v základu je jediný záznam. Změňte přímo jeho pole, nebo zapište celý seznam pomocí =.": [
+                linked_change("ucast", {"jan": {"podilNaZisku": 50}}, {"jan": entries((every, "podilNaZisku", 60))})],
+            "základ 5 není seznam": [work((every, "castka", 6), before=5)],
+            "seznam je v základu prázdný": [work((every, "castka", 6), before=[])],
+            "měsíce vyberte podle mesic, například [mesic = 7..12]": [wage(100, (chosen("platce = 1", platce=1), 5))],
+            "položky seznamu nemají pole. Všechny vyberete pomocí [].": [months((chosen("mesic = 1", mesic=1), 5))],
+            "prace.vztahy[castk = 5].platce: řádek nemá pole castk. Možná jste mysleli `castka`.": [
+                work((chosen("castk = 5", castk=5), "platce", 2))],
+            "podle pole hodiny vybírat nelze, nemá jednoduchou hodnotu": [work((chosen("hodiny = 5", hodiny=5), "platce", 2))],
+            "výběru mesic = 7 neodpovídá žádný řádek. V základu je mesic = 4, 5, 6.": [
+                work((chosen("mesic = 6..7", mesic=[6, 7]), "castka", 5))],
+            "výběru platce = 1, mesic = 7 neodpovídá žádný řádek. Pro platce = 1 je v základu mesic = 4, 5, 6.": [
+                work((chosen("platce = 1, mesic = 7", platce=1, mesic=7), "castka", 5))],
+            "výběru vztah = 1 neodpovídá žádný řádek. Pole vztah v základu vyplněné není.": [
+                work((chosen("vztah = 1", vztah=1), "castka", 5))],
+            "V základu je castka = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 a další.": [
+                work((chosen("castka = 20", castka=20), "platce", 2), before=[{"castka": i + 1} for i in range(13)])],
+            "výběru platce = 1 odpovídá víc řádků, celkem 3. Doplňte do něj mesic.": [
+                work((chosen("platce = 1", platce=1), "castka", 5))],
+            "výběru mesic = 4 odpovídá víc řádků, celkem 2. Řádky se neliší, zapište celý seznam pomocí =.": [
+                work((april, "castka", 5), before=[rows[0], rows[0]])],
+            "měsíců je vždy dvanáct. Změňte je výběrem, například [mesic = 7..12].": [wage(100, (add(5),)), wage(100, (drop(5),))],
+            "řádky odeberte výběrem, tedy odeber prace.vztahy[pole = hodnota]": [work((drop(5),))],
+            "položka 7 v základu není": [months((drop(7),))],
+            "položka 5 je v základu víckrát. Zapište celý seznam pomocí =.": [listed("osobni.skolkovne", [5, 5], (drop(5),))],
+            "položku 1 odebíráte dvakrát": [months((drop(1, 1),))],
+            "položka 1 už v základu je": [months((add(1),))],
+            "položku 3 přidáváte dvakrát": [months((add(3, 3),))],
+            "mzda.jan[mesic = 4]: měsíců je vždy dvanáct. Měsíc bez smlouvy zapište jako = 0.": [wage(100, (april, None))],
+            "prace.vztahy[mesic = 4].slevy: takové pole v základu není, nelze ho odebrat": [work((april, "slevy", None))],
+            "prace.vztahy[].castka: totéž místo mění i zápis prace.vztahy[mesic = 4].castka": [
+                work((april, "castka", {"$pricti": 5}), (every, "castka", 6))],
+            "prace.vztahy[mesic = 4].castka: totéž místo mění i zápis prace.vztahy[mesic = 4]": [
+                work((april, None), (april, "castka", 6))],
+            "osobni.mesiceZtpp: totéž místo mění i zápis osobni.mesiceZtpp": [months((add(3),), (add(4),))],
         }, rejected)
 
     def test_employment(self):

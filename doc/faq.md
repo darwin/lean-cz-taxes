@@ -72,7 +72,7 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 | Cyklus v podkladech | Sledujte řetěz `pouzij` a odstraňte zpětný odkaz. Společná pole přesuňte do samostatného souboru. |
 | Podklad je mimo kořen | Použijte relativní cestu. Pro `pouzij` je přípona `.md`, pro `prevezmi` také `.json` se snímkem, pro import dokladů `.csv`. Pro sousední složky nastavte `--koren` na jejich společný adresář. Kontroluje se i cíl symbolického odkazu. |
 | Chybí pole nebo nesedí typ | Příkaz `./berne katalog firma mzda.jan --json` ukáže [možné zápisy](gramatika/v1.md) mzdy u firmy. Vynechte ID firmy, ID příjemce ponechte. |
-| Výsledek se překvapivě změnil i jinde | Příkaz `ukaz` dohledá společný zdroj. `porovnej` srovnává s přímým rodičem. Seznam se při změně nahrazuje celý. |
+| Výsledek se překvapivě změnil i jinde | Příkaz `ukaz` dohledá společný zdroj. `porovnej` srovnává s přímým rodičem. Hodnota s `+=` nebo `-=` se posune s každou úpravou základu. Seznam zapsaný pomocí `=` nebo `:` nahradí celý původní. |
 | Chybí měsíční rozpis v řadě let | Přečtěte `poznamky` a ověřte podklady k přehledům včetně `mesicPrehledu`. Roční částka může být známá i bez rozpisu. |
 
 [Pravidla zápisu](scenare.md) · [Rozcestník](README.md)

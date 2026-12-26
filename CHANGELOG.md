@@ -2,6 +2,15 @@
 
 ## 26. prosince 2026
 
+### Kratší zápis variant
+
+- `+=` a `-=` změní zděděnou částku o rozdíl nebo podíl a datum o dny, měsíce či roky. Po opravě základu se přepočtou
+  i varianty, `ukaz` u nich uvede obě místa. [Jak změnu zapsat](doc/scenare.md#změny-proti-základu)
+- Kvůli jednomu měsíci už nemusíte opisovat celý seznam. Řádek vyberete podmínkou, třeba
+  `atelier.mzda.jan[mesic = 7..12] += 5 000 Kč`. Položky přidáte pomocí `+:` a uberete pomocí `-:`.
+  [Změny v seznamu](doc/scenare.md#změny-v-seznamu)
+- Stejnou hodnotu nebo změnu lze zapsat pro víc polí najednou, například `osvc.zivnost, tok.prijato += 200 000 Kč`.
+
 ### Porovnání variant
 
 - `porovnej` vypíše ze změněného seznamu jen změněná pole a řádky, které přibyly nebo zmizely. Dřív ukázal oba seznamy

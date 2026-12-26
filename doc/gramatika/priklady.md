@@ -269,6 +269,73 @@ varianta Slabší rok z Dnes
     osvc.zivnost += -150 000
 ```
 
+## Změna v seznamu
+
+Hranaté závorky vyberou řádky zděděného seznamu, `+:` přidá nový. Mzda pro celý rok se výběrem rozdělí na měsíce.
+[Podrobná pravidla](../scenare.md#změny-v-seznamu)
+
+<!-- overit -->
+```berne
+verze 1
+rok 2026
+varianta Dvě dohody
+    dpp:
+        - platce = 1
+          mesic = 1
+          odmeny: 7000 zdroj Leden
+          prohlaseni = ano
+        - platce = 1
+          mesic = 2
+          odmeny: 8000 zdroj Únor
+          prohlaseni = ano
+
+varianta Tři dohody z Dvě dohody
+    dpp[mesic = 2].odmeny[] += 5 %
+    dpp +:
+        - platce = 1
+          mesic = 3
+          odmeny: 7500 zdroj Březen
+          prohlaseni = ano
+
+varianta Bez ledna z Tři dohody
+    odeber dpp[mesic = 1]
+```
+
+**Chyba v modelu.** Podmínce vyhovují oba měsíce, takže není jasné, kterou odměnu změnit. Doplňte `mesic`. Pro změnu
+všech řádků použijte `dpp[]`.
+
+<!-- chyba: model odpovídá víc řádků, celkem 2. Doplňte do něj mesic. -->
+```berne
+verze 1
+rok 2026
+varianta Dvě dohody
+    dpp:
+        - platce = 1
+          mesic = 1
+          odmeny: 7000
+          prohlaseni = ano
+        - platce = 1
+          mesic = 2
+          odmeny: 8000
+          prohlaseni = ano
+varianta Vyšší odměna z Dvě dohody
+    dpp[platce = 1].odmeny = [9000]
+```
+
+**Chyba v zápisu.** Řádek má víc polí, znaménko `-:` proto patří jen k seznamu hodnot. Řádek odstraníte pomocí
+`odeber dpp[mesic = 1]`.
+
+<!-- chyba: zapis Řádky odeberte výběrem -->
+```berne
+verze 1
+rok 2026
+varianta Dohoda
+    dpp = [{"platce": 1, "mesic": 1, "odmeny": [7000], "prohlaseni": true}]
+varianta Bez dohody z Dohoda
+    dpp -:
+        - mesic = 1
+```
+
 ## Navazující roky
 
 Základ druhého roku je předchozí rok. [Vlastní vstup a přenosy](../scenare.md#nezávislé-roky-a-řada-let)

@@ -249,8 +249,8 @@ dppo.polozky:
 ```
 
 Příkaz `ukaz` rozliší původ každého pole, třeba `dppo.polozky[1].castka` u druhé akce.
-Ve variantě se nahrazuje **celý seznam**, včetně všech zdrojů a odhadů. U DPH můžete pro změnu
-jednotlivých polí využít [pojmenované doklady](dph.md#pojmenované-doklady).
+Stejný zápis ve variantě nahradí **celý seznam**, včetně všech zdrojů a odhadů. Jednotlivé řádky změníte
+[výběrem](#změny-v-seznamu), u DPH také přes [pojmenované doklady](dph.md#pojmenované-doklady).
 [Dvě výplaty po změně účasti](../examples/scenare/ucasti.md) ukazují seznamy s vnořenými podíly.
 
 ## Odhady a chybějící údaje
@@ -397,9 +397,60 @@ osvc.zivnost = 1 700 000  (plan.md:11:5, Návrh smlouvy, +200 000 Kč k 1 500 00
 tok.zaplaceno = 420 000  (plan.md:14:5, odhad, +5 % k 400 000 z plan.md:8:5, odhad)
 ```
 
-V `ukaz --json` má pole v `puvod` navíc objekt `zmena`. Obsahuje `zapis`, hodnotu v základu `pred`, u zaokrouhleného
-podílu `presne`, datum `potvrzeno` samotné změny a `puvod` základu. Do výpočtu, do `preloz` i do snímku jdou výsledná
-čísla. V přeloženém JSON už tedy vazba na základ není. [Rozhodnutí 0067](rozhodnuti/0067-2026-12-26-zmeny-proti-zakladu.md)
+V `ukaz --json` má pole v `puvod` navíc objekt `zmena`. Obsahuje `zapis`, hodnotu v základu `pred`, u části seznamu
+její `vyber`, u zaokrouhleného podílu `presne`, datum `potvrzeno` samotné změny a `puvod` základu. Do výpočtu, do
+`preloz` i do snímku jdou výsledné hodnoty. V přeloženém JSON už tedy vazba na základ není.
+[Rozhodnutí 0067](rozhodnuti/0067-2026-12-26-zmeny-proti-zakladu.md)
+
+### Změny v seznamu
+
+Kvůli jednomu měsíci nebo položce nemusíte zděděný seznam opisovat celý. Řádky vyberte podmínkou v hranatých závorkách,
+položky přidejte pomocí `+:` a uberte pomocí `-:`.
+
+<!-- overit -->
+```berne
+verze 1
+rok 2026
+osoba eva Eva
+    prohlaseniU = dilna
+firma dilna Dílna
+    mzda.eva = 40 000 Kč zdroj Smlouva
+    vysledekPredMzdou = 2 000 000 Kč
+    starsiZisk = 0 Kč
+    vyplataZisku = 0 Kč
+
+varianta "Současný stav"
+
+varianta "Vyšší mzda od července" z "Současný stav"
+    dilna.mzda.eva[mesic = 7..12] += 5 000 Kč zdroj Dodatek
+```
+
+| Co měníte | Zápis |
+| --- | --- |
+| Mzdu od firmy v části roku | `dilna.mzda.eva[mesic = 7..12] += 5 000 Kč`, novou celou pomocí `= 45 000 Kč` |
+| Pole jednoho řádku | `prace.vztahy[platce = 1, mesic = 5].castka += 2 000 Kč` |
+| Stejné pole ve více řádcích | `prace.vztahy[platce = 1, mesic = 7..12].castka += 5 %`, ve všech `prace.vztahy[].castka += 5 %` |
+| Více polí řádku | Hlavička `prace.vztahy[platce = 1, mesic = 5]:` a pod ní odsazená pole |
+| Nové řádky | Hlavička `prace.vztahy +:` a pod ní celé řádky s pomlčkou |
+| Zrušené řádky | `odeber prace.vztahy[platce = 1, mesic = 5]` |
+| Položky seznamu hodnot | `osobni.mesiceZtpp +: 7..9`, `rodina.clenove -: petr` |
+
+- **Výběr musí určit právě jeden řádek**, u více hodnot jeden pro každou z nich. Jinak program změnu odmítne a napíše,
+  co v základu je nebo které pole doplnit. Čárka odděluje podmínky i další hodnoty, takže
+  `[platce = 1, mesic = 4, 5]` vybere duben a květen. Vynechané pole řádku má výchozí hodnotu z katalogu.
+- Všechny změny vycházejí ze seznamu v základu a každé místo smí změnit jen jedna. Nový řádek proto zapište celý,
+  v téže variantě ho už výběrem neupravíte.
+- Roční a pololetní mzda se výběrem rozepíše na měsíce. Nula znamená měsíc bez smlouvy, mzdu v něm zadejte pomocí `=`.
+- V seznamu bez opakování, třeba v měsících, nepřidáte položku, která už v něm je. Ubrat jde jen položku, která v něm je
+  právě jednou.
+- Pojmenované doklady DPH a události výpisu měňte přes jejich jméno, například `dph.prodeje.servis.cena`.
+- V průzkumu nabídněte celé hodnoty. Řádky ani položky v něm vybírat nejde.
+
+Kde se změnila jen část, `ukaz` vypíše i výběr.
+
+```text
+dilna.mzda.eva = [40000,40000,40000,40000,40000,40000,45000,45000,45000,45000,45000,45000]  (plan.md:15:5, Dodatek, [mesic = 7..12] +5 000 Kč k 40 000 z plan.md:7:5, Smlouva)
+```
 
 ## Porovnání výkladů
 

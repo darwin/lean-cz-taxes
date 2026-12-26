@@ -7,7 +7,7 @@ from pathlib import Path
 import proofs
 import review
 from model_cli import form_notes, money_json
-from presentation import (HEADERS, LABELS, calculation, component_changes, conditions, correction_status,
+from presentation import (HEADERS, LABELS, calculation, change_text, component_changes, conditions, correction_status,
                           correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change)
 from scenario_names import field_path, field_value
 from scenarios import leaves
@@ -258,7 +258,7 @@ def evidence(receipt, order):
         changed = {key for key in fields if base is not None and base.get(key) != values.get(key)}
         for field in sorted(changed) + sorted(fields - changed):
             site = notes[i].get(field, {}) if notes else {}
-            origin = [site.get("zmena", {}).get("zapis"), site.get("zdroj"), site.get("potvrzeno"),
+            origin = [change_text(site["zmena"]) if "zmena" in site else "", site.get("zdroj"), site.get("potvrzeno"),
                       "odhad" if site.get("stav") == "odhad" else ""]
             value = display(field_value(field, values.get(field), czech=True))
             if field in changed:

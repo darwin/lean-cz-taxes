@@ -16,17 +16,19 @@ varianta "Běžná práce"
       {"platce":1,"vztah":1,"mesic":6,"druh":"pomer","sjednano":45000,"castka":45000,"prohlaseni":true,"slevy":true}]
 
 varianta "Část ve 4. kategorii" z "Běžná práce"
-    prace.vztahy = [
-      {"platce":1,"vztah":1,"mesic":4,"druh":"pomer","sjednano":45000,"castka":45000,"prohlaseni":true,"slevy":true,"narocnaPrace":{"druh":"kategorie4","hodiny":64,"odpracovano":160},"rizikoveSmeny":[{"pocet":3,"delka":8}]},
-      {"platce":1,"vztah":1,"mesic":5,"druh":"pomer","sjednano":45000,"castka":45000,"prohlaseni":true,"slevy":true,"narocnaPrace":{"druh":"kategorie4","hodiny":64,"odpracovano":152},"rizikoveSmeny":[{"pocet":3,"delka":8}]},
-      {"platce":1,"vztah":1,"mesic":6,"druh":"pomer","sjednano":45000,"castka":45000,"prohlaseni":true,"slevy":true,"narocnaPrace":{"druh":"kategorie4","hodiny":64,"odpracovano":176},"rizikoveSmeny":[{"pocet":3,"delka":8}]}]
+    prace.vztahy[]:
+        narocnaPrace.druh = kategorie4
+        narocnaPrace.hodiny = 64
+        rizikoveSmeny:
+            - pocet = 3
+              delka = 8
+    prace.vztahy[mesic = 4].narocnaPrace.odpracovano = 160
+    prace.vztahy[mesic = 5].narocnaPrace.odpracovano = 152
+    prace.vztahy[mesic = 6].narocnaPrace.odpracovano = 176
 
 varianta "S příspěvkem" z "Část ve 4. kategorii"
     prace.prispevekNaSporeni = [{"platce":1,"uplatneno":"2026-04-20","produkt":"doplnkovePenzijniSporeni"}]
 
 varianta "Dvě směny v květnu" z "S příspěvkem"
-    prace.vztahy = [
-      {"platce":1,"vztah":1,"mesic":4,"druh":"pomer","sjednano":45000,"castka":45000,"prohlaseni":true,"slevy":true,"narocnaPrace":{"druh":"kategorie4","hodiny":64,"odpracovano":160},"rizikoveSmeny":[{"pocet":3,"delka":8}]},
-      {"platce":1,"vztah":1,"mesic":5,"druh":"pomer","sjednano":45000,"castka":45000,"prohlaseni":true,"slevy":true,"narocnaPrace":{"druh":"kategorie4","hodiny":64,"odpracovano":152},"rizikoveSmeny":[{"pocet":2,"delka":8}]},
-      {"platce":1,"vztah":1,"mesic":6,"druh":"pomer","sjednano":45000,"castka":45000,"prohlaseni":true,"slevy":true,"narocnaPrace":{"druh":"kategorie4","hodiny":64,"odpracovano":176},"rizikoveSmeny":[{"pocet":3,"delka":8}]}]
+    prace.vztahy[mesic = 5].rizikoveSmeny[].pocet -= 1
 ```

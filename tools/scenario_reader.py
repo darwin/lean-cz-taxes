@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from cli_help import suggestion
-from scenario_values import FIELD, PATH, QUOTED, text_value
+from scenario_values import FIELD, PATH, QUOTED, route, text_value
 
 
 def model_path_error(error):
@@ -50,16 +50,20 @@ class ScenarioError(ValueError):
 
 @dataclass(frozen=True)
 class Shift:
-    """Zapis += nebo -=. Stav a potvrzeni patri samotne zmene, u jejiho mista stoji spolecne se zakladem."""
+    """Zapis zmeny. Stav a potvrzeni patri samotne zmene, u jejiho mista stoji spolecne se zakladem.
+    `where` je vyber mesicu nebo polozek, pokud zapis menil jen cast hodnoty."""
     text: str
     status: str
     confirmed: str
     base: "Source" = None
     before: object = None
     exact: object = None
+    where: str = ""
 
     def note(self, describe):
         note = {"zapis": self.text, "pred": self.before}
+        if self.where:
+            note["vyber"] = self.where
         if self.exact is not None:
             note["presne"] = self.exact
         if self.confirmed:
@@ -128,10 +132,10 @@ class Source:
         return ScenarioError(self.issue(message, field))
 
 
-ASSIGN = re.compile(rf"({FIELD})\s*([+-]?=|:)\s*(.*)", re.S)
-GROUP = re.compile(rf"({FIELD})\s*:")
+ASSIGN = re.compile(rf"({FIELD})\s*([+-]?[=:])\s*(.*)", re.S)
+GROUP = re.compile(rf"({FIELD})\s*([+-]?):")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
-SEVERAL = re.compile(rf"(odeber\s+)?({FIELD}(?:\s*,\s*{FIELD})+)(?(1)$|(?=\s*(?:[+-]?=|:)))")
+SEVERAL = re.compile(rf"(odeber\s+)?({FIELD}(?:\s*,\s*{FIELD})+)(?(1)$|(?=\s*[+-]?[=:]))")
 ITEM = re.compile(r"-[ \t]+(.+)", re.S)
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 INDENTED = re.compile(r"\s+(`{3,}|~{3,})\s*(\S+).*")
@@ -246,6 +250,13 @@ def separate(site, line):
         yield replace(site, column=site.column + len(own) - len(own.lstrip())), own.strip()
 
 
+def checked(site, line):
+    """Chybu ve vyberu radku ohlasime na jejim miste, jeste nez cestu spojime s hlavickou skupiny."""
+    if "[" in line and (target := REMOVE.fullmatch(line) or ASSIGN.fullmatch(line)):
+        route(target[1], replace(site, column=site.column + target.start(1)))
+    return line
+
+
 def grouped(lines, row_indent=None):
     """Odsazeni ma vyznam jen pod hlavickou skupiny v tomtez bloku scenare."""
     stack = []
@@ -268,9 +279,12 @@ def grouped(lines, row_indent=None):
             raise site.error(f"Další pole objektu zarovnejte na sloupec {row_indent}.")
         group = GROUP.fullmatch(line)
         if group:
+            checked(site, line)
             if index < len(lines) and lines[index][0].column > site.column and ITEM.fullmatch(lines[index][1]):
                 rows, index = object_rows(lines, index, site)
                 yield Command(site, line, prefix, rows)
+            elif group[2]:
+                raise site.error(f"Za {group[2]}: uveďte položky, nebo pod něj odsaďte řádky s pomlčkou.", prefix + group[1])
             else:
                 stack.append((site, prefix + group[1] + ".", None))
         elif line.startswith("-"):
@@ -279,7 +293,7 @@ def grouped(lines, row_indent=None):
             raise site.error("Skupinu nebo seznam řádků otevřete vždy pro jedno pole.")
         else:
             for place, command in separate(site, line):
-                yield Command(place, command, prefix)
+                yield Command(place, checked(place, command), prefix)
     if stack and stack[-1][2] is None:
         raise stack[-1][0].error("Pod skupinu odsaďte alespoň jedno pole.", stack[-1][1][:-1])
 

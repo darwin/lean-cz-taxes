@@ -43,6 +43,11 @@ def display(value):
     return money_json(value)
 
 
+def change_text(change):
+    """Zneni zmeny. U casti seznamu mu predchazi vyber, treba [mesic = 7..12] +30 000 Kč."""
+    return " ".join(filter(None, (change.get("vyber"), change["zapis"])))
+
+
 def amount(value):
     """Koruny s haleri pro tabulky hranic a zpravy."""
     if value is None:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zmeny zdedenych hodnot ve variantach, letech a pruzkumech, jejich puvod a jistota."""
+"""Zmeny zdedenych hodnot a seznamu ve variantach, letech a pruzkumech, jejich puvod a jistota."""
 
 import json
 import re
@@ -56,9 +56,23 @@ rok 2025
     tok.zaplaceno = 0
 rok 2026 z 2025
 """
+WORK = HEADER + """varianta A
+    prace.osoba = 1
+    prace.vztahy:
+""" + "".join(f"""        - platce = 1
+          vztah = 1
+          mesic = {month}
+          druh = pomer
+          sjednano = 45 000
+          castka = 45 000
+          prohlaseni = ano
+          rizikoveSmeny:
+              - pocet = 3
+                delka = 8
+""" for month in (4, 5, 6))
 
 
-class ChangeTests(ScenarioCase):
+class ChangeCase(ScenarioCase):
     def compiled(self, code, **options):
         return compile_document(self.write(code), **options)
 
@@ -75,6 +89,8 @@ class ChangeTests(ScenarioCase):
         field = re.sub(r"^\$(\.varianty\[1\])?\.", "", first.get("pole", ""))
         return first["zprava"], code.splitlines()[first["radek"] - 4].strip(), first["sloupec"], field
 
+
+class ChangeTests(ChangeCase):
     def test_numbers(self):
         """Podil se pocita ze zdedene hodnoty, vysledek je na cele koruny nebo halere, polovina nahoru."""
         def result(base, change, key="osvc.zivnost"):
@@ -279,7 +295,7 @@ varianta C z B
         for code, message, line, column, field in (
                 (derived("osvc.zivnost += -5"), "Směr změny určuje += nebo -=", "osvc.zivnost += -5", 21, "osvc.zivnost"),
                 (derived("osvc.zivnost += hodně"), "Za += pište částku, podíl nebo dobu", "osvc.zivnost += hodně", 21, "osvc.zivnost"),
-                (derived("osvc.zivnost -= [1, 2]"), "Za -= pište částku", "osvc.zivnost -= [1, 2]", 21, "osvc.zivnost"),
+                (derived("osvc.zivnost -= [1, 2]"), "pole není seznam", "osvc.zivnost -= [1, 2]", 5, "osvc.zivnost"),
                 (derived("osvc.zivnost +="), "Doplňte hodnotu nebo ?", "osvc.zivnost +=", 20, "osvc.zivnost"),
                 (derived("osvc.zivnost += 600.000"), "Tisíce oddělte mezerou", "osvc.zivnost += 600.000", 21, "osvc.zivnost"),
                 (derived("osvc.zivnost += 2,500 %"), "Tisíce oddělte mezerou", "osvc.zivnost += 2,500 %", 21, "osvc.zivnost"),
@@ -296,7 +312,7 @@ varianta C z B
                 (YEARS + "    mesicPrehledu += 1", inherited, "mesicPrehledu += 1", 5, "mesicPrehledu"),
                 (self.variant(HEADER + "varianta A\n    dpp:\n        - platce = 1\n          mesic = 1\n          odmeny: 5\n"
                               "          prohlaseni = ano\n", "dpp:", "    - platce = 1", "      mesic += 1"),
-                 "Řádek seznamu nahrazuje celý původní řádek.", "mesic += 1", 11, "dpp[0].mesic"),
+                 "Za pomlčkou je celý nový řádek, hodnoty zapište pomocí =.", "mesic += 1", 11, "dpp[0].mesic"),
                 (survey + "dilna.mzda.jan += 5 000", "V průzkumu uveďte seznam změn", "dilna.mzda.jan += 5 000", 23, "dilna.mzda.jan"),
                 (survey + "dilna.mzda.jan += [5, -5]", "Směr změny určuje", "dilna.mzda.jan += [5, -5]", 27, "dilna.mzda.jan"),
                 (survey + "seskupitPodle += [1]", "Volbu průzkumu zapište pomocí =.", "seskupitPodle += [1]", 5, "seskupitPodle")):
@@ -306,16 +322,263 @@ varianta C z B
                 self.assertEqual(found[1:], (line, column, field))
 
     def test_documentation(self):
-        """Ukazka v navodu odpovida skutecnemu vystupu prikazu ukaz."""
+        """Ukazky v navodu odpovidaji skutecnemu vystupu prikazu ukaz."""
         text = (ROOT / "doc/scenare.md").read_text(encoding="utf-8").split("\n## Změny proti základu\n")[1].split("\n## ")[0]
-        found = {}
-        for _, kind, body in blocks(text):
-            found.setdefault(kind, body)
-        path = self.root / "plan.md"
-        path.write_text("```berne\n" + found["berne"] + "\n```\n", encoding="utf-8")
-        output = [line.strip() for line in self.cli("ukaz", path).splitlines()]
-        for line in found["text"].splitlines():
-            self.assertIn(line, output)
+        for part in text.split("\n### "):
+            found = {kind: body for _, kind, body in blocks(part)}
+            path = self.root / "plan.md"
+            path.write_text("```berne\n" + found["berne"] + "\n```\n", encoding="utf-8")
+            output = [line.strip() for line in self.cli("ukaz", path).splitlines()]
+            for line in found["text"].splitlines():
+                self.assertIn(line, output)
+
+
+class ListTests(ChangeCase):
+    def rows(self, *lines, base=WORK, key="prace.vztahy"):
+        """Radky seznamu v odvozene variante, z pracovnich vztahu jen mesic, castka a smeny."""
+        return [(row["mesic"], row["castka"], *(shift["pocet"] for shift in row["rizikoveSmeny"]))
+                for row in self.fields(self.variant(base, *lines))[key]]
+
+    def test_rows(self):
+        """Vyber urci radky podle hodnot, vsechno ostatni v nich zustane. Kolik jich ma byt, je videt ze zapisu."""
+        same = lambda month: (month, 45000, 3)
+        for lines, expected in (
+                (["prace.vztahy[mesic = 5].castka += 2 000 Kč"], [same(4), (5, 47000, 3), same(6)]),
+                (["prace.vztahy[platce = 1, mesic = 5..6].castka -= 10 %"], [same(4), (5, 40500, 3), (6, 40500, 3)]),
+                (["prace.vztahy[mesic = 4, 6].castka = 50 000"], [(4, 50000, 3), same(5), (6, 50000, 3)]),
+                (["prace.vztahy[mesic = 4 6, platce = 1].castka = 50 000"], [(4, 50000, 3), same(5), (6, 50000, 3)]),
+                (["prace.vztahy[].castka, prace.vztahy[].sjednano = 50 000"], [(m, 50000, 3) for m in (4, 5, 6)]),
+                (["prace.vztahy[mesic = 5].rizikoveSmeny[].pocet -= 1"], [same(4), (5, 45000, 2), same(6)]),
+                (["prace.vztahy[mesic = 5].rizikoveSmeny[delka = 8].pocet = 0"], [same(4), (5, 45000, 0), same(6)]),
+                (["prace.vztahy[mesic = 5].rizikoveSmeny +:", "    - pocet = 1", "      delka = 12"],
+                 [same(4), (5, 45000, 3, 1), same(6)]),
+                (["prace:", "    vztahy[mesic = 5]:", "        castka, sjednano += 1 000", "    vztahy[mesic = 6].castka = 1"],
+                 [same(4), (5, 46000, 3), (6, 1, 3)]),
+                (["odeber prace.vztahy[mesic = 4], prace.vztahy[platce = 1, mesic = 5]"], [same(6)]),
+                (["odeber prace.vztahy[]"], []),
+                (["odeber prace.vztahy[]", "prace.vztahy +:", "    - mesic = 7", "      castka = 5", "      rizikoveSmeny = []"], [(7, 5)]),
+                (["odeber prace.vztahy[mesic = 4]", "prace.vztahy[mesic = 6].castka += 5",
+                  "prace.vztahy +:", "    - mesic = 7", "      castka = 5", "      rizikoveSmeny = []"],
+                 [same(5), (6, 45005, 3), (7, 5)])):
+            with self.subTest(lines=lines):
+                self.assertEqual(self.rows(*lines), expected)
+        # Vynechane pole ma pri vyberu vychozi hodnotu z katalogu.
+        self.assertEqual(self.rows("prace.vztahy[slevy = ne, mesic = 4].castka = 5"), [(4, 5, 3), same(5), same(6)])
+
+    def test_rows_by_other_values(self):
+        """Radek lze vybrat i podle dne, textu nebo priznaku a zmenit u nej den."""
+        discounts = HEADER + """varianta A
+    prace.slevyPojistneho:
+        - druh = zaZamestnance
+          platce = 1
+          od = 1. 10. 2026
+          oznameno = 5. 10. 2026
+        - druh = starobniDuchodce
+          platce = 1
+          od = 1. 11. 2026
+"""
+        for choice in ("druh = zaZamestnance", 'druh = "zaZamestnance"', "od = 1. 10. 2026", "od = 1.10.2026", "od = 2026-10-01"):
+            with self.subTest(choice=choice):
+                found = self.fields(self.variant(discounts, f"prace.slevyPojistneho[{choice}].oznameno += 1 mesic"))
+                self.assertEqual([row.get("oznameno") for row in found["prace.slevyPojistneho"]], ["2026-11-05", None])
+        deals = HEADER + 'varianta A\n    dpp = [{"platce": 1, "mesic": 1, "odmeny": [100], "prohlaseni": false}, {"platce": 1, "mesic": 1, "odmeny": [200], "prohlaseni": true}]\n'
+        found = self.fields(self.variant(deals, "dpp[prohlaseni = ano].odmeny[] += 50", "dpp[prohlaseni = ne].odmeny +: 5 6"))
+        self.assertEqual([row["odmeny"] for row in found["dpp"]], [[100, 5, 6], [250]])
+
+    def test_items(self):
+        """Polozky seznamu hodnot pribudou na konci, ubrane zmizi a ostatni zustanou v poradi."""
+        base = HEADER + "varianta A\n    osobni.ztpp = ano\n    osobni.mesiceZtpp: 1..5\n    osobni.skolkovne: 5 5\n"
+        for lines, expected in (
+                (["mesiceZtpp +: 7 8"], [1, 2, 3, 4, 5, 7, 8]), (["mesiceZtpp += [7, 8]"], [1, 2, 3, 4, 5, 7, 8]),
+                (["mesiceZtpp +: 7..9"], [1, 2, 3, 4, 5, 7, 8, 9]), (["mesiceZtpp -: 2..4"], [1, 5]), (["mesiceZtpp -= [5]"], [1, 2, 3, 4]),
+                (["odeber mesiceZtpp[]"], []), (["odeber mesiceZtpp[]", "mesiceZtpp +: 7"], [7]),
+                (["mesiceZtpp +: 7", "mesiceZtpp -: 1"], [2, 3, 4, 5, 7]), (["mesiceZtpp -: 1", "mesiceZtpp +: 7"], [2, 3, 4, 5, 7])):
+            with self.subTest(lines=lines):
+                found = self.fields(self.variant(base, "osobni:", *("    " + line for line in lines)))
+                self.assertEqual(found["osobni.mesiceZtpp"], expected)
+        self.assertEqual(self.fields(self.variant(base, "osobni.skolkovne +: 5"))["osobni.skolkovne"], [5, 5, 5])
+        family = PLAN.replace("varianta A\n", "domacnost rodina Rodina\n    clenove: jan\nvarianta A\n")
+        self.assertEqual(self.fields(self.variant(family, "rodina.clenove +: eva"))["rodina.clenove"], ["jan", "eva"])
+
+    def test_wages(self):
+        """Mzda pro rok nebo pololeti se rozepise na mesice, jen kdyz ji zmena rozdeli."""
+        change = "dilna.mzda.jan[mesic = 11..12] += 5 000"
+        for wage, lines, expected in (
+                ("= 40 000", [change], [40000] * 10 + [45000] * 2),
+                (": 40_000 50_000", [change], [40000] * 6 + [50000] * 4 + [55000] * 2),
+                (": 6x0 6x30_000", ["dilna.mzda.jan[mesic = 1] = 20 000", change], [20000] + [0] * 5 + [30000] * 4 + [35000] * 2),
+                (".castka = 40 000", ["dilna.mzda.jan[mesic = 12].castka += 10 %"], [{"castka": 40000}] * 11 + [{"castka": 44000}]),
+                ("= 40 000", ["dilna.mzda.jan[mesic = 12]:", "    castka += 10 %", "    do = 15"],
+                 [40000] * 11 + [{"castka": 44000, "do": 15}]),
+                ("= 40 000", ["dilna.mzda.jan[] += 1"], [40001] * 12)):
+            with self.subTest(wage=wage, lines=lines):
+                found = self.fields(self.variant(PLAN.replace("mzda.jan = 40 000", "mzda.jan" + (" " if wage[0] == "=" else "") + wage), *lines))
+                self.assertEqual(found, {"dilna.mzda.jan": expected})
+
+    def test_layers(self):
+        """Zaklad muze byt podklad, prevzata varianta i predchozi rok. Dalsi varianta meni uz zmeneny seznam."""
+        chain = self.variant(WORK, "prace.vztahy[mesic = 5].castka += 5 000", "odeber prace.vztahy[mesic = 4]") + \
+            "varianta C z B\n    prace.vztahy[].castka -= 10 %\n"
+        self.assertEqual([row["castka"] for row in self.fields(chain)["prace.vztahy"]], [45000, 40500])
+        self.write("verze 1\n    vztahy[mesic = 6].castka += 7", "zmeny.md")
+        included = self.variant(WORK, "prace:", "    pouzij zmeny.md")
+        self.assertEqual(self.fields(included)["prace.vztahy"][2]["castka"], 45007)
+        self.write(self.variant(HEADER.replace("2026", "2025") + "varianta A\n    osobni.mesiceInvalidity: 1 2\n    osobni.invalidita = 1\n",
+                                "osobni.mesiceInvalidity +: 3"), "plan.md")
+        years = "verze 1\nroky\nrok 2025\n    prevezmi plan.md variantu B\nrok 2026 z 2025\n    osobni.mesiceInvalidity -: 1\n"
+        self.assertEqual(self.fields(years), {"osobni.mesiceInvalidity": [2, 3]})
+
+    def test_origin(self):
+        """Nezmenena cast vede na zaklad, zmenena na oba zapisy a pridany radek jen na vlastni. Odebrany nezanecha nic."""
+        code = WORK.replace("          castka = 45 000\n", "          castka = ~45 000 zdroj Vymer\n", 2).replace(
+            "mesic = 4\n", "mesic = 4 zdroj Smlouva\n") + """varianta B z A
+    odeber prace.vztahy[mesic = 4]
+    prace.vztahy[mesic = 5].castka += 5 % zdroj Dodatek
+    prace.vztahy[mesic = 6]:
+        slevy = ano
+    prace.vztahy +:
+        - platce = 1
+          vztah = 1
+          mesic = 7
+          druh = pomer
+          sjednano = 45 000
+          castka = 45 000
+          prohlaseni = ano
+varianta C z B
+    prace.vztahy[mesic = 5].castka = 50 000
+"""
+        path = self.write(code)
+        lines = [line.strip() for line in self.cli("ukaz", path, "--pripravene").split("\nB\n")[1].splitlines()]
+        second, third = lines[:lines.index("C")], lines[lines.index("C"):]
+        at = lambda text, nth=0: [i for i, line in enumerate(code.splitlines(), 4) if text in line][nth]
+        self.assertIn(f"prace.vztahy[0].castka = 47 250  (plán.md:{at('+= 5 %')}:5, odhad, Dodatek, +5 % k 45 000 z "
+                      f"plán.md:{at('castka = ~', 1)}:11, odhad, Vymer)", second)
+        self.assertIn(f"prace.vztahy[0].mesic = 5  (plán.md:{at('mesic = 5')}:11)", second)
+        self.assertIn(f"prace.vztahy[1].slevy = ano  (plán.md:{at('slevy = ano')}:9)", second)
+        self.assertIn(f"prace.vztahy[2].mesic = 7  (plán.md:{at('mesic = 7')}:11)", second)
+        self.assertNotIn("Smlouva", "".join(second))
+        # Pevna castka odhad ze zakladu nahradi, do puvodu proto uz nepatri.
+        self.assertIn(f"prace.vztahy[0].castka = 50 000  (plán.md:{at('= 50 000')}:5)", third)
+
+    def test_origin_of_values(self):
+        """Seznam hodnot je jedna hodnota. Zmeny na sebe navazuji v poradi zapisu, presny vysledek ukazeme jen u podilu."""
+        code = HEADER + """varianta A
+    zamestnani = 500 000
+    osobni.ztpp = ano
+    osobni.mesiceZtpp: 1..3 zdroj Prukaz
+varianta B z A
+    osobni.mesiceZtpp +: 4 5
+    osobni.mesiceZtpp -: 1 zdroj Odebrani
+"""
+        path = self.write(code)
+        self.assertIn("osobni.mesiceZtpp = [2,3,4,5]  (plán.md:12:5, Odebrani, -[1] od [1,2,3,4,5] z plán.md:11:5, "
+                      "+[4 5] k [1,2,3] z plán.md:9:5, Prukaz)", self.cli("ukaz", path))
+        last = json.loads(self.cli("ukaz", path, "--json"))["varianty"][1]["puvod"]["osobni.mesiceZtpp"]
+        first = last["zmena"]["puvod"]
+        self.assertEqual((last["radek"], last["zmena"]["zapis"], last["zmena"]["pred"]), (12, "-[1]", [1, 2, 3, 4, 5]))
+        self.assertEqual((first["radek"], first["zmena"]["zapis"], first["zmena"]["pred"]), (11, "+[4 5]", [1, 2, 3]))
+        self.assertEqual(first["zmena"]["puvod"], {"soubor": "plán.md", "radek": 9, "sloupec": 5, "stav": "znamy", "zdroj": "Prukaz"})
+        wages = PLAN.replace("mzda.jan = 40 000", "mzda.jan = 40 001")
+        shown = lambda *lines: next(line.strip() for line in self.cli("ukaz", self.write(self.variant(wages, *lines))).splitlines()
+                                    if "[40" in line)
+        raised = "[40001,40001,40001,40001,40001,40001,40001,40001,40001,40001,40001,42001]"
+        self.assertEqual(shown("dilna.mzda.jan[mesic = 12] += 5 %"), f"dilna.mzda.jan = {raised}  (plán.md:22:5, přesně 42 001,05, "
+                         "[mesic = 12] +5 % k 40 001 z plán.md:11:5)")
+        self.assertEqual(shown("dilna.mzda.jan[mesic = 12] = 42 001"),
+                         f"dilna.mzda.jan = {raised}  (plán.md:22:5, [mesic = 12] = 42 001 místo 40 001 z plán.md:11:5)")
+
+    def test_certainty(self):
+        """Odhad patri jen casti, ktere se tyka. Neznamy seznam zustane neznamy, dokud ho nenahradi cely novy."""
+        def pending(base, *lines):
+            part = json.loads(self.cli("otazky", self.write(self.variant(base, *lines)), "--json"))["oddily"][1]
+            return {kind: [item["pole"] for item in part[kind]] for kind in ("chybi", "odhady") if part[kind]}
+
+        april = WORK.replace("castka = 45 000", "castka = ~45 000", 1)
+        amount = ["prace.vztahy[0].castka"]
+        self.assertEqual(pending(april, "prace.vztahy[mesic = 5].castka += 5"), {"odhady": amount})
+        self.assertEqual(pending(april, "prace.vztahy[mesic = 4].castka += 5"), {"odhady": amount})
+        self.assertEqual(pending(april, "prace.vztahy[mesic = 4].castka = 5"), {})
+        self.assertEqual(pending(april, "odeber prace.vztahy[mesic = 4]"), {})
+        self.assertEqual(pending(WORK, "prace.vztahy[mesic = 4].castka += ~5 %"), {"odhady": amount})
+        self.assertEqual(pending(WORK, "prace.vztahy[mesic = 4].castka = ? zdroj Firma"), {"chybi": amount})
+        self.assertEqual(pending(april.replace("~45 000", "?"), "prace.vztahy[mesic = 4].castka += 5"), {"chybi": amount})
+        self.assertEqual(pending(april.replace("~45 000", "?"), "odeber prace.vztahy[mesic = 4]"), {})
+        self.assertEqual(pending(april, "prace.vztahy +:", "    - mesic = 7", "      castka = ~5"),
+                         {"odhady": [*amount, "prace.vztahy[3].castka"]})
+        plain = HEADER + "varianta A\n    osobni.mesiceZtpp: 1 2\n    osobni.skolkovne = ?\n"
+        whole = ["osobni.skolkovne"]
+        self.assertEqual(pending(plain, "osobni.skolkovne +: 5", "osobni.mesiceZtpp +: ~3"),
+                         {"chybi": whole, "odhady": ["osobni.mesiceZtpp"]})
+        self.assertEqual(pending(plain, "osobni.skolkovne[] += 5", "osobni.mesiceZtpp -: ?"), {"chybi": ["osobni.mesiceZtpp", *whole]})
+        self.assertEqual(pending(plain, "osobni.skolkovne: 5"), {})
+        # Odebrani vseho nezakryje odhad pridane polozky, at stoji pred ni, nebo za ni.
+        everything, added = "odeber osobni.mesiceZtpp[]", "osobni.mesiceZtpp +: ~3"
+        for lines in ((everything, added), (added, everything)):
+            self.assertEqual(pending(plain, *lines), {"chybi": whole, "odhady": ["osobni.mesiceZtpp"]})
+        estimated = plain.replace(": 1 2", ": ~1 2")
+        self.assertEqual(pending(estimated, everything), {"chybi": whole})
+        self.assertEqual(pending(estimated, "osobni.mesiceZtpp -: 1"), {"chybi": whole, "odhady": ["osobni.mesiceZtpp"]})
+
+    def test_outputs(self):
+        """Prekladem ani snimkem neprojde vyber ani znacka, jen cely novy seznam. U zmeny zustane jeji zneni."""
+        change = "[mesic = 5].castka += 5 %"
+        path = self.write(self.variant(WORK, "prace.vztahy" + change))
+        text = self.cli("preloz", path)
+        self.assertNotIn("$", text)
+        self.assertEqual([row["castka"] for row in json.loads(text)["varianty"][1]["prace"]["vztahy"]], [45000, 47250, 45000])
+        snapshot = self.root / "snimek.json"
+        self.cli("snimek", "vytvor", path, "--vystup", snapshot)
+        self.assertEqual(json.loads(snapshot.read_text(encoding="utf-8"))["udaje"][1], {
+            "prace.vztahy[1].castka": {"stav": "znamy", "zmena": {"zapis": "+5 %", "pred": 45000, "puvod": {"stav": "znamy"}}}})
+        self.assertIn("Výsledek včetně dokladů se shoduje.", self.cli("snimek", "porovnej", snapshot))
+        self.assertIn("  prace.vztahy[1].castka: 45 000 → 47 250\n", self.cli("porovnej", path))
+        wages = json.loads(self.cli("ukaz", self.write(self.variant(PLAN, "dilna.mzda.jan[mesic = 7..12] += 5")), "--json"))
+        self.assertEqual(wages["puvod"]["B"]["dilna.mzda.jan"]["zmena"]["vyber"], "[mesic = 7..12]")
+
+    def test_errors(self):
+        """Chyba ukaze na konkretni zapis i podminku a poradi, jak vybrat nebo zapsat jinak."""
+        derived = lambda *lines: self.variant(WORK, *lines)
+        field, choose = "prace.vztahy", "Ve výběru řádků uveďte pole a známou hodnotu"
+        survey = PLAN + "prozkoumej Mzdy z A\n    subjekt = jan\n    cil = nejnizsiDan\n    "
+        for code, message, line, column, path in (
+                (derived(f"{field}[mesic = 7].castka = 5"), "V základu je mesic = 4, 5, 6.", f"{field}[mesic = 7].castka = 5", 5,
+                 f"{field}[mesic = 7].castka"),
+                (derived(f"{field}[platce = 1]:", "    castka = 5"), "celkem 3. Doplňte do něj mesic.", "castka = 5", 9,
+                 f"{field}[platce = 1].castka"),
+                (derived(f"{field}[mesic = 4].castka += 5", f"{field}[].castka += 6"), "totéž místo mění i zápis",
+                 f"{field}[].castka += 6", 5, f"{field}[].castka"),
+                (derived(f"{field}[mesic = 4].castka += 5", f"{field} = []"), "Kolize s polem", f"{field} = []", 5, field),
+                (derived(f"{field}[4].castka = 5"), choose, f"{field}[4].castka = 5", 18, f"{field}[4].castka"),
+                (derived(f"{field}[platce = 1, mesic = ?].castka = 5"), choose, f"{field}[platce = 1, mesic = ?].castka = 5", 38,
+                 f"{field}[platce = 1, mesic = ?].castka"),
+                (derived(f"{field}[mesic = 4, mesic = 5].castka = 5"), "Další hodnoty oddělte čárkou.",
+                 f"{field}[mesic = 4, mesic = 5].castka = 5", 37, f"{field}[mesic = 4, mesic = 5].castka"),
+                (derived(f"{field}[platce = 1; mesic = 4].castka = 5"), "Podmínky výběru oddělte čárkou",
+                 f"{field}[platce = 1; mesic = 4].castka = 5", 27, f"{field}[platce = 1; mesic = 4].castka"),
+                (derived(f"{field}[mesic == 4].castka = 5"), choose, f"{field}[mesic == 4].castka = 5", 25, f"{field}[mesic == 4].castka"),
+                (derived(f"{field}[mesic = 4, 4].castka = 5"), "Stejná hodnota je ve výběru dvakrát.",
+                 f"{field}[mesic = 4, 4].castka = 5", 29, f"{field}[mesic = 4, 4].castka"),
+                (derived(f"{field}[mesic = 5..4]:", "    castka = 5"), "Rozsah měsíců", f"{field}[mesic = 5..4]:", 26,
+                 f"{field}[mesic = 5..4]"),
+                (derived(f"{field}[mesic = 4].castka = csv mzdy.csv"), "Z CSV načtete jen celé pole",
+                 f"{field}[mesic = 4].castka = csv mzdy.csv", 5, f"{field}[mesic = 4].castka"),
+                (derived(f"{field} -:", "    - mesic = 4"), "Řádky odeberte výběrem", f"{field} -:", 5, field),
+                (derived(f"{field} +:", "    mesic = 4"), "odsaďte řádky s pomlčkou", f"{field} +:", 5, field),
+                (derived(f"{field} +:", "    - neco = 4"), "neznámý klíč", "- neco = 4", 11, f"{field}[3].neco"),
+                (derived(f"{field}[mesic = 5].neco = 4"), "neznámý klíč", f"{field}[mesic = 5].neco = 4", 5, f"{field}[1].neco"),
+                (derived("prace.osoba +: 2"), "pole není seznam", "prace.osoba +: 2", 5, "prace.osoba"),
+                (WORK + f"    {field}[mesic = 4].castka = 5", "Tady zapište řádky celé.", f"{field}[mesic = 4].castka = 5", 5,
+                 f"{field}[mesic = 4].castka"),
+                (HEADER + "osobni.mesiceZtpp +: 5\nvarianta A", "Tady zapište seznam pomocí :.", "osobni.mesiceZtpp +: 5", 1,
+                 "osobni.mesiceZtpp"),
+                (survey + "dilna.mzda.jan[mesic = 7] = [1, 2]", "V průzkumu vyberte celé pole.", "dilna.mzda.jan[mesic = 7] = [1, 2]",
+                 5, "dilna.mzda.jan[mesic = 7]"),
+                (survey + "jan.prohlaseniU += [[1], [2]]", "uveďte v průzkumu celé pomocí =", "jan.prohlaseniU += [[1], [2]]", 25,
+                 "jan.prohlaseniU")):
+            with self.subTest(line=line, message=message):
+                found = self.problem(code)
+                self.assertIn(message, found[0])
+                self.assertEqual(found[1:], (line, column, path))
 
 
 if __name__ == "__main__":

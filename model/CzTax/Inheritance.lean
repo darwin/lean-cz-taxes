@@ -1,4 +1,4 @@
-import CzTax.Changes
+import CzTax.ListChanges
 
 /-! Dedeni vstupu mezi variantami a mezi roky. Castky a pripustnost poli kontroluje az vypocet. -/
 
@@ -34,6 +34,27 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
   | [] => throw s!"{path}.zaklad: dřívější varianta {name} neexistuje"
   | _ => throw s!"{path}.zaklad: název {name} má více dřívějších variant"
 
+/-- Zmeny ve vlastnich polich vrstvy nahradi vyslednymi hodnotami. -/
+private partial def resolve (catalog : Json) (yearly : List String) (at' : String) (p : Changes.Place) (patch : Json) :
+    StateT (Array Change) (Except String) Json := do
+  let change ← match Changes.marker patch, Changes.statements patch with
+    | some (minus, step), _ => some <$> (p.change catalog yearly minus step).mapError fun e => s!"{at'}.{p.name}: {e}"
+    | _, some entries => some <$> (p.list catalog yearly entries).mapError fun e => s!"{at'}.{p.name}{e}"
+    | _, _ => pure none
+  if let some c := change then
+    modify (·.push c)
+    return c.after
+  let .obj fields := patch | return patch
+  let mut result := fields
+  for (key, value) in fields.toList do
+    result := result.insert key (← resolve catalog yearly at' (p.enter catalog key) value)
+  return .obj result
+
+/-- Vlastni pole vrstvy s pevnymi hodnotami a seznam provedenych zmen. -/
+private def fixed (spec : Json) (at' : String) (base patch : Json) (yearly : List String := []) :
+    Except String (Json × Array Change) := do
+  (resolve (← InputNames.catalog) yearly at' { spec, base := some base } patch).run #[]
+
 /-- Rozbalena varianta nebo rok a zmeny zdedenych hodnot, ktere k nim vedly. -/
 structure Layer where
   name : String
@@ -55,7 +76,7 @@ private def variantLayers (value : Json) (allowUnnamed : Bool) : Except String (
     if earlier.any (·.1 == name) then throw s!"{path}.nazev se opakuje, zvolte jedinečné názvy variant"
     let base := (v.getObjValAs? String "zaklad").toOption.bind (earlier.lookup ·)
     let (patch, changes) ← match base with
-      | some (base, _) => Changes.apply spec path base v
+      | some (base, _) => fixed spec path base v
       | none => pure (v, #[])
     let (expanded, _) ← expandBase path patch earlier
     earlier := earlier ++ [(name, expanded, i, 1)]
@@ -103,7 +124,7 @@ private def yearLayers (rows : Array Json) : Except String (List Layer) := do
       | none, some patch, some before =>
         let base := if before.name == "2020" then earlierLoans before.value else before.value
         let kept := withoutDecember (yearly.foldl (fun acc key => withoutField acc (key.splitOn ".")) base)
-        let (patch, changes) ← Changes.apply (Changes.root none) s!"rok {year}: $" kept patch yearly
+        let (patch, changes) ← fixed (Changes.root none) s!"rok {year}: $" kept patch yearly
         pure ⟨year, mergePatch kept patch, changes⟩
       | _, _, _ => throw s!"{entry.path}: zadejte jedno z polí varianta a zmeny, u prvního roku variantu"
     layers := layer :: layers

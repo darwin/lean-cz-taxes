@@ -5,8 +5,9 @@ from collections import Counter
 import review
 import years
 from model_cli import form_notes
-from presentation import (HEADERS, calculation, component_changes, conditions, correction_status, correction_value,
-                          display, paid_cash, purpose_label, settlement, signed, summary_line, tax_base_change)
+from presentation import (HEADERS, calculation, change_text, component_changes, conditions, correction_status,
+                          correction_value, display, paid_cash, purpose_label, settlement, signed, summary_line,
+                          tax_base_change)
 from scenario_ledgers import LABELS
 from scenario_reader import pointer, position
 
@@ -24,9 +25,9 @@ def location(site, status=True):
     if "presne" in change:
         details.append("přesně " + display(change["presne"]))
     if change:
-        joint = "od" if change["zapis"].startswith("-") else "k"
+        joint = {"-": "od", "=": "místo"}.get(change["zapis"][0], "k")
         before = change["pred"] if isinstance(change["pred"], str) else display(change["pred"])
-        details.append(f"{change['zapis']} {joint} {before} z {location(change['puvod'], status)}")
+        details.append(f"{change_text(change)} {joint} {before} z {location(change['puvod'], status)}")
     return ", ".join(details)
 
 

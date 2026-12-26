@@ -19,13 +19,13 @@ varianta "Sleva zaměstnavatele" z "Bez slev"
     prace.slevyPojistneho = [
       {"druh":"zaZamestnance","duvod":"vek55","platce":1,"vztah":1,"od":"2026-10-01","oznameno":"2026-10-05"}]
 
-varianta "Obě slevy" z "Bez slev"
-    prace.slevyPojistneho = [
-      {"druh":"zaZamestnance","duvod":"vek55","platce":1,"vztah":1,"od":"2026-10-01","oznameno":"2026-10-05"},
-      {"druh":"starobniDuchodce","platce":1,"od":"2026-10-01","zadost":"2026-10-05"}]
+varianta "Obě slevy" z "Sleva zaměstnavatele"
+    prace.slevyPojistneho +:
+        - druh = starobniDuchodce
+          platce = 1
+          od = 1. 10. 2026
+          zadost = 5. 10. 2026
 
-varianta "Pozdní oznámení" z "Bez slev"
-    prace.slevyPojistneho = [
-      {"druh":"zaZamestnance","duvod":"vek55","platce":1,"vztah":1,"od":"2026-10-01","oznameno":"2026-11-23"},
-      {"druh":"starobniDuchodce","platce":1,"od":"2026-10-01","zadost":"2026-10-05"}]
+varianta "Pozdní oznámení" z "Obě slevy"
+    prace.slevyPojistneho[druh = zaZamestnance].oznameno = 23. 11. 2026
 ```
