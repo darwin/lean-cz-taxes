@@ -6,7 +6,7 @@ from itertools import combinations
 from operator import and_, or_
 
 from linked import PURPOSES
-from presentation import correction_status, display, signed
+from presentation import advance_gap, correction_status, display, signed
 from scenario_matrix import joined
 from terminal import Terminal, safe
 
@@ -88,8 +88,10 @@ class Outcome:
         return None if cell is None or cell.issues else self.values.get(self.name(cell))
 
     def notices(self, control):
-        """Kombinace scitaji obe spolupracujici osoby. Pokud to nejde, vysvetli to prehled sam."""
-        return dict(control, upozorneni=[n for n in control["upozorneni"] if n["id"] != "osoby.spoluprace"])
+        """Kombinace scitaji obe spolupracujici osoby. Pokud to nejde, vysvetli to prehled sam. Zustatek po uhrade pausalnich
+        zaloh ma kazda kombinace jiny a uvede ho jeji rozpis, spolecny je jen rozdil zaloh proti odvodum."""
+        return dict(control, upozorneni=[dict(n, zprava=advance_gap(n["zprava"])) if n["id"] == "pausalni.uhrada" else n
+                                         for n in control["upozorneni"] if n["id"] != "osoby.spoluprace"])
 
     def complete(self):
         return all(self.value(cell) is not None for cell in self.matrix.cells if not cell.issues)
@@ -664,7 +666,7 @@ def annual(term, outcome, result, control, detail):
 def linked(term, outcome, result, detail):
     import scenario_views as views
     term = term or Terminal(150, False)
-    blocks = [*overview(term, outcome, result["rok"], detail), views.notices(term, result["kontrola"], outcome.owners)]
+    blocks = [*overview(term, outcome, result["rok"], detail), views.notices(term, outcome.notices(result["kontrola"]), outcome.owners)]
     if not detail:
         blocks.append(term.line("Další částky, změny a převody zobrazí --detail.", "dim"))
     return "\n\n".join(filter(None, blocks))

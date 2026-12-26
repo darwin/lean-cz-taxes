@@ -285,7 +285,7 @@ def compact(term, result, command, outcome=None):
         blocks.append("\n".join(refusals(term, outcome)))
     blocks.extend("\n".join(term.line(line) for line in (f"{v['nazev']} · {text}" for text in employer_summary(result, v)))
                   for v in valid)
-    blocks.extend([notices(term, control, *([outcome.owners] if outcome else [])),
+    blocks.extend([notices(term, *((outcome.notices(control), outcome.owners) if outcome else [control])),
                    term.line("Další částky, změny a převody zobrazí --detail.", "dim")])
     return "\n\n".join(filter(None, blocks))
 

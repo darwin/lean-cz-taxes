@@ -247,6 +247,11 @@ def paid_cash(record, *, personal=True, compact=False):
     return (f'Při řádné úhradě ve stejném pásmu zbude {correction_value(cash)} Kč. ' if personal else '') + difference
 
 
+def advance_gap(note):
+    """Z vysvetleni uhrady jen rozdil zaloh proti odvodum, bez zustatku."""
+    return note[note.index("Paušální zálohy ("):]
+
+
 def flat_notices(record, purpose, complete, *, personal=True):
     if row_cell(record, "pausalni: zvolene pasmo § 2a/1") is not None:
         yield "pausalni.pasmo", "Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma."

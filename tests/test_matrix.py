@@ -811,7 +811,9 @@ class ResultTests(MatrixCase):
         best = "Nová zakázka + Druhé pásmo"
         for part in ("| nic z toho | 417 240 | 403 980 | **490 072** | 399 064 |", "| Nejvyšší možná ztráta | 72 832 | 86 092 | 10 208 | 91 008 |",
                      "| První pásmo | +72 832 | 0 až +72 832 |", f'```berne\nvarianta "{best}" z "Výdajový paušál" + "Nová zakázka" + "Druhé pásmo"\n```',
-                     "- První pásmo; Druhé pásmo · Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma."):
+                     "- První pásmo; Druhé pásmo · Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma.",
+                     "- První pásmo bez „Nová zakázka“ · Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší než roční odvody.",
+                     "- Druhé pásmo · Paušální zálohy (200 940 Kč) jsou o 4 Kč vyšší než roční odvody."):
             self.assertIn(f"\n{part}\n", report)
         near = report.partition("\n## Nejbližší hranice\n\n")[2].partition("\n\n")[0].splitlines()
         self.assertEqual(near[0], f"- Hledáme je jen u těchto kombinací – Výdajový paušál, První pásmo, {best}.")
@@ -827,6 +829,28 @@ class ResultTests(MatrixCase):
         shown = self.cli("spocitej", path, "--pruzkum", "P")
         self.assertRegex(shown, r"okolnostech\.\nDražší \| materiál  Zakázka  Nejlepší volba\n─+\n" + "".join(
             rf"{one} +{two} +{choice}\n" for one, two, choice in rows) + r"\nKdyž se musíte")
+
+    def test_advances(self):
+        """Rozdil zaloh proti odvodum je u vsech kombinaci stejny, prehled ho uvede jednou. Zustatek se lisi a patri do rozpisu."""
+        path = self.write("""rok 2026
+osoba jan Jan
+varianta Plán
+    jan.osvc.zivnost = 1 500 000
+    jan.pausalniRezim.pasmo = 1
+    jan.tok.prijato = 1 500 000
+    jan.tok.zaplaceno = 1 000 000
+prozkoumej Výdaje z Plán
+    jan.tok.zaplaceno: 1 000 000; 900 000; 800 000
+    subjekt = jan
+    cil = nejvyssiCistyPrijem
+""")
+        for command in ("spocitej", "porovnej", "over"):
+            shown = " ".join(self.tty(command, path, "--pruzkum", "Výdaje", columns=100)[0].split())
+            self.assertEqual(shown.count("Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší než roční odvody."), 1, shown)
+            self.assertNotIn("zbude", shown)
+        control = json.loads(self.cli("spocitej", path, "--pruzkum", "Výdaje", "--json"))["kontrola"]
+        self.assertEqual([n["zprava"].partition(" Kč.")[0].rpartition("zbude ")[2] for n in control["upozorneni"] if n["id"] == "pausalni.uhrada"],
+                         ["390 056", "490 056", "590 056"])
 
     def test_outputs(self):
         """Kombinace jsou obycejne varianty, proto s nimi umi pracovat i ostatni prikazy."""
