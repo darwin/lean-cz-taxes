@@ -2,6 +2,18 @@
 
 ## 26. prosince 2026
 
+### Od první šablony k ověřenému výsledku
+
+- [Nové šablony](doc/podklady.md#začněte-šablonou) pomohou s nájmem, prodejem cenných papírů při zaměstnání,
+  tuzemskou službou v DPH a daní z bytu. [Příklad nájmu](doc/spolehlivost.md) ukazuje, kdy lze
+  porovnat roční daň a co ještě chybí k výpočtu čistého toku.
+- Při překlepu dostane i [agent](doc/s-agentem.md) v [JSON](doc/scenare.md#příkazy) návrh opravy, pokud je jednoznačný.
+  Pro rozpracovaný plán nebo jiný druh vstupu může Berně doporučit další příkaz.
+- [Přehledy v terminálu](doc/scenare.md#výstup-v-terminálu) se i u DPH a nemovitostí přizpůsobí šířce okna.
+  V každé HTML zprávě najdete [verzi Berně a otisk zdrojů modelu](doc/nastroje.md#jak-poznat-verzi-modelu).
+- Úplné výpočty a zprávy s citacemi jsou rychlejší. Při hledání hranic pro více pravidel nad stejným
+  polem se společné výpočty provedou najednou.
+
 ### Instalace s agentem
 
 - [Jedním zadáním](README.md#s-vlastním-agentem) můžete agentovi svěřit sestavení Berně ze zdrojů
