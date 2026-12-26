@@ -82,6 +82,38 @@ class PresentationTests(TerminalCase):
         limited = self.write("rok 2026\nvarianta A\nzamestnani = 100000\nvarianta B z A\nzamestnani = 200000")
         self.assertNotIn("zbude", self.tty("porovnej", limited, "--ucel", "tok")[0])
 
+    def test_paid_cash_across_views(self):
+        summary = json.loads(self.cli("spocitej", OSVC, "--json", "--souhrn"))["vysledky"][-1]
+        note = summary["priRadneUhrade"]
+        first, second = json.loads(self.cli("porovnej", OSVC, "--json"))
+        self.assertEqual(first["upozorneni"], [])
+        self.assertEqual([n["zprava"] for n in second["upozorneni"]], [*summary["podminky"], note])
+        for result in (self.tty("porovnej", OSVC, NO_COLOR="1", columns=48)[0],
+                       self.cli("porovnej", OSVC, "--plain"), self.cli("spocitej", OSVC, "--plain"),
+                       self.cli("zprava", OSVC), self.cli("zprava", OSVC, "--html")):
+            self.assertIn(note, " ".join(result.split()))
+        self.assertNotIn(note, self.cli("porovnej", OSVC, "--ucel", "dan"))
+        survey = self.cli("spocitej", OSVC.with_name("pruzkum.md"), "--pruzkum", "Co mě letos čeká")
+        self.assertIn("Paušální zálohy", survey)
+
+    def test_linked_cash(self):
+        path = self.write("""rok 2026
+osoba jan Jan
+varianta Plán
+    jan.osvc.zivnost = 1500000
+    jan.pausalniRezim.pasmo = 1
+    jan.tok.prijato = 1500000
+    jan.tok.zaplaceno = 1000000
+varianta Více z Plán
+    jan.tok.zaplaceno = 990000""")
+        output = self.cli("porovnej", path)
+        self.assertIn("390 056 Kč", output)
+        self.assertIn("400 056 Kč", output)
+        pair, = json.loads(self.cli("porovnej", path, "--json"))
+        self.assertEqual([(n["nazev"], n["subjekt"]) for n in pair["upozorneni"] if n["id"] == "pausalni.uhrada"],
+                         [("Plán", "jan"), ("Více", "jan")])
+        self.assertNotIn("Paušální zálohy", self.cli("spocitej", path, "--ucel", "dan"))
+
     def test_private_report(self):
         for suffix, args in [("html", ("--html",)), ("md", ())]:
             path = self.root / ("zpráva." + suffix)

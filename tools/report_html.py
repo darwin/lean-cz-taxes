@@ -199,10 +199,8 @@ def consultation(receipt, bases, hint="<small>Tabulka výše zachová původní 
     plans = []
     for i, (item, record) in enumerate(zip(control["polozky"], receipt["varianty"])):
         alerts = [n for n in control["upozorneni"] if n["index"] == i]
-        notes = [*conditions(record), *(field_path(n["pole"], czech=True) + " · " + n["zprava"] for n in alerts),
+        notes = [*(field_path(n["pole"], czech=True) + " · " + n["zprava"] for n in alerts),
                  *form_notes(record, correction_value)]
-        if purpose == "tok" and item["uplne"] and (cash := paid_cash(record)):
-            notes.append(cash)
         amounts = {}
         if receipt["pokryti"]["polozky"][i]["srovnatelne"]:
             amounts = {k: exact(v)

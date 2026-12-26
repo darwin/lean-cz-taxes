@@ -134,7 +134,10 @@ varianta Odhad z Plán
         scope = json.loads(self.cli("over", path, "--json"))["kontrola"]
         self.assertEqual(scope["ucel"], "tok")
         self.assertEqual([x["uplne"] for x in scope["polozky"]], [True, True, True, False])
-        self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"osvc.zdravotni", "osvc.duchodove"})
+        self.assertEqual({n["id"] for n in scope["upozorneni"] if n["druh"] != "predpoklad"},
+                         {"osvc.zdravotni", "osvc.duchodove"})
+        self.assertEqual({n["id"] for n in scope["upozorneni"] if n["druh"] == "predpoklad"},
+                         {"pausalni.pasmo", "pausalni.uhrada"})
         self.assertEqual(scope, json.loads(self.cli("spocitej", path, "--json"))["kontrola"])
         for command in [("over",), ("spocitej",), ("porovnej",), ("ukaz",), ("preloz",), ("snimek", "vytvor")]:
             error = json.loads(self.cli(*command, path, "--striktni", "--json", error=True))

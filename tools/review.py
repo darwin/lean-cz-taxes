@@ -41,6 +41,7 @@ CEILING = ("Mzda a základ z podnikání spolu přesahují roční maximum důch
 
 def evaluate(records, purpose):
     """Jeden zaznam na osobu nebo rok. Poradi vysledku odpovida vystupu Leanu."""
+    from presentation import flat_notices
     if purpose == "auto":
         purpose = "tok" if any(r[3]["castky"]["tokPoOdvodech"] is not None for r in records) else "odvody"
     key = PURPOSES[purpose][0]
@@ -113,6 +114,8 @@ def evaluate(records, purpose):
                  "nesrovnatelne")
         if estimate:
             note("rok.odhad", "odhad", f"Použity předpoklady a pravidla roku {estimate['pravidlaRoku']}.", "predpoklad")
+        for code, message in flat_notices(result, purpose, item["uplne"]):
+            note(code, "pausalniRezim.pasmo", message, "predpoklad")
         for change in result["korekce"]:
             if not change["overeno"]:
                 note("korekce.neoverena", "korekce",

@@ -7,7 +7,7 @@ import proofs
 import review
 from cli_help import CliParser
 from model_cli import annual_only, build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
-from presentation import LABELS, conditions, correction_value, money, paid_cash, settlement, tax_base_change
+from presentation import LABELS, correction_value, money, settlement, tax_base_change
 from progress import silent, track
 from report_html import html
 from reserves import reserves
@@ -46,12 +46,17 @@ def sections(receipt, limits, outcome=None):
         order.append((item["hodnota"], line))
     if skipped:
         result.append(("Mimo pořadí", skipped, False))
-    if scope := list(review.warnings(outcome.notices(control), who=who) if outcome else review.warnings(control)):
+    source = outcome.notices(control) if outcome else control
+    notes, other = [], []
+    for notice in source["upozorneni"]:
+        if notice["id"] in ("pausalni.pasmo", "pausalni.uhrada"):
+            notes.append((notice["nazev"], notice["zprava"]))
+        else:
+            other.append(notice)
+    if scope := list(review.warnings(dict(source, upozorneni=other), who=who if outcome else None)):
         result.append(("Rozsah a předpoklady", scope, False))
     ranked = [line for _, line in sorted(order, key=lambda x: x[0], reverse=purpose == "tok")]
     result.append((title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked)))
-    notes = [(v["nazev"], note) for v, item in zip(variants, control["polozky"])
-             for note in [*conditions(v), paid_cash(v) if purpose == "tok" and item["uplne"] else ""] if note]
     if outcome:
         notes = [(who([name for name, other in notes if other == note]), note) for note in dict.fromkeys(note for _, note in notes)]
     notes = [f"{name} · {note}" for name, note in notes]

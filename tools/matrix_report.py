@@ -6,7 +6,7 @@ from itertools import combinations
 from operator import and_, or_
 
 from linked import PURPOSES
-from presentation import conditions, correction_status, display, signed
+from presentation import correction_status, display, signed
 from terminal import Terminal, safe
 
 # Ucely, u kterych je lepsi vyssi castka. U dani, pojistneho a doplatku je lepsi nizsi.
@@ -533,11 +533,6 @@ def annual(term, outcome, result, control, detail):
     term = term or Terminal(150, False)
     blocks = [*overview(term, outcome, result["rok"], detail), views.notices(term, outcome.notices(control), outcome.owners),
               views.estimate(term, result)]
-    groups = {}
-    for record in result["varianty"]:
-        for note in conditions(record):
-            groups.setdefault(note, []).append((record["nazev"], None))
-    blocks.extend(term.pair(outcome.owners(entries), note, "warn") for note, entries in groups.items())
     blocks.append(term.line(correction_status(result) + ("" if detail else "  ·  Rozpis přes --detail"), "dim"))
     return "\n\n".join(filter(None, blocks))
 

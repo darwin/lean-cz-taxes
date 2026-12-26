@@ -8,6 +8,11 @@
   [Jak obnovit sestavení](doc/rychly-start.md#instalace)
 - [Snímek](doc/vystup.md#co-obsahuje-snímek) sleduje i změny stylů a skriptu průzkumu v HTML.
 
+### Paušální režim při porovnání
+
+- Rozdíl mezi ročními odvody a paušálními zálohami vysvětlí také `porovnej`, průzkum a propojený plán.
+  [Která částka vstupuje do pořadí](doc/vystup.md#paušální-režim-a-zálohy)
+
 ### Kratší zápis variant
 
 - `+=` a `-=` změní zděděnou částku o rozdíl nebo podíl a datum o dny, měsíce či roky. Po opravě základu se přepočtou

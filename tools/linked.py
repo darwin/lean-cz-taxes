@@ -5,6 +5,7 @@ from itertools import chain
 
 from cli_help import suggestion
 from model_cli import money_json, run_model, view_fields
+from presentation import flat_notices
 import review
 from scenario_vat import status_lines, assumption_notices
 from scenarios import ancestors, input_changes, leaves, within
@@ -155,6 +156,9 @@ def check(result, purpose, keys, notes=None, skipped=()):
                 doc = variant["osoby"].get(member, {}).get("doklad")
                 if doc is not None:
                     record = result["doklady"][doc]
+                    for code, message in flat_notices(record, question, item["uplne"],
+                                                       personal=key == member and amount == record["castky"]["tokPoOdvodech"]):
+                        notice(message, code, "predpoklad", member + ".pausalniRezim.pasmo")
                     if record.get("broker", {}).get("hotovost", {}).get("stav") == "neovereno":
                         notice("Hotovost na účtu nebyla ověřena proti zůstatkům.", "broker.hotovost", "predpoklad",
                                member + ".broker.zustatky")
@@ -530,7 +534,17 @@ def execute(args, document, notify, term=None):
                                    **({"pruzkumy": document.survey_names()} if document.survey_names() else {}),
                                    **({"matice": result["matice"]} if outcome else {})))
         if args.command == "diff":
-            return money_json([v for v in result["varianty"] if "zaklad" in v or v["nazev"] in document.detached])
+            control = result["kontrola"]
+            alerts = {}
+            for note in control["upozorneni"]:
+                alerts.setdefault(note["nazev"], []).append(dict(note, subjekt=control["polozky"][note["index"]]["subjekt"]))
+            pairs = []
+            for row in result["varianty"]:
+                name = row["nazev"]
+                if "zaklad" in row or name in document.detached:
+                    notes = alerts.get(row.get("zaklad"), []) + alerts.get(name, [])
+                    pairs.append(dict(row, upozorneni=notes) if notes else row)
+            return money_json(pairs)
         return money_json(result)
     from linked_report import compact, text
     if outcome and args.command in ("run", "check"):

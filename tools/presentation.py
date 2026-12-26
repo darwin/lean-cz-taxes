@@ -225,7 +225,7 @@ def row_cell(record, key):
     return cell_value(value) if isinstance(value, str) else value
 
 
-def paid_cash(record):
+def paid_cash(record, *, personal=True):
     """Rozdil vysvetlime jen pri shode obou toku s rocnim vysledkem a uhrnem zaloh."""
     from fractions import Fraction
 
@@ -239,9 +239,16 @@ def paid_cash(record):
     if actual - Fraction(net) != delta or record["castky"]["odvody"] - paid != delta:
         return ""
     direction = "vyšší" if delta < 0 else "nižší"
-    return (f'Při řádné úhradě ve stejném pásmu zbude {correction_value(cash)} Kč. '
-            f'Paušální zálohy ({display(paid)} Kč) jsou o {display(abs(delta))} Kč '
-            f'{direction} než roční odvody.')
+    difference = f'Paušální zálohy ({display(paid)} Kč) jsou o {display(abs(delta))} Kč {direction} než roční odvody.'
+    # U domacnosti nebo dalsich automatickych prijmu neni tok z osobniho dokladu vysledkem celeho planu.
+    return (f'Při řádné úhradě ve stejném pásmu zbude {correction_value(cash)} Kč. ' if personal else '') + difference
+
+
+def flat_notices(record, purpose, complete, *, personal=True):
+    if row_cell(record, "pausalni: zvolene pasmo § 2a/1") is not None:
+        yield "pausalni.pasmo", "Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma."
+        if purpose == "tok" and complete and (cash := paid_cash(record, personal=personal)):
+            yield "pausalni.uhrada", cash
 
 
 def correction_status(data):
@@ -258,9 +265,7 @@ def correction_status(data):
 
 
 def conditions(record):
-    notes = []
-    if row_cell(record, "pausalni: zvolene pasmo § 2a/1") is not None:
-        notes.append("Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma.")
+    notes = [message for _, message in flat_notices(record, None, False)]
     if record.get("pouziteVyklady"):
         notes.append("Výsledek závisí na zvoleném výkladu.")
     return notes

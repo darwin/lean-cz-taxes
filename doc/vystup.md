@@ -358,7 +358,9 @@ vypíše seznam pravidel, záznamů a ověřených období.
 V [příkladu s prvním pásmem](pribehy.md#1-stejné-podnikání-tři-způsoby-výpočtu) vychází
 `castky.odvody` na 109 928 Kč podle ročních základů. Součet měsíčních záloh `platby.pausalniZalohy`
 činí 109 944 Kč. Pro zůstatek po jejich úhradě použijte v `radky` položku
-`penezni tok pri radne uhrade stejneho pasma`.
+`penezni tok pri radne uhrade stejneho pasma`. U čistého toku na rozdíl upozorní i `porovnej` a průzkum.
+V JSON uvádí `pausalni.pasmo` předpoklad vstupu do pásma a `pausalni.uhrada` rozdíl při řádné úhradě.
+U domácnosti se vysvětlení týká záloh konkrétního člena. Čistý tok v pořadí vychází vždy z ročních odvodů.
 
 Při změně pásma během vypořádání najdete částky obou použitých pásem. Například u živnostníka
 s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil druhé pásmo, doklad propojí
