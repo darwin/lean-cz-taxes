@@ -117,7 +117,8 @@ class PresentationTests(TerminalCase):
         self.assertEqual(html.count('class="delta"'), 4)
         source = html.split('id="source-3"', 1)[1].split('</details>', 1)[0]
         self.assertLess(source.index("osvc.zivnost"), source.index("osvc.vydaje"))
-        self.assertIn("1 350 000 → 1 320 000", source)
+        # Cislo se na konci radku nesmi rozdelit.
+        self.assertIn("1\u00a0350\u00a0000 → 1\u00a0320\u00a0000", source)
 
     def test_open_credit_is_not_a_question_mark(self):
         path = self.write("""rok 2026

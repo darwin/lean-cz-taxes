@@ -286,6 +286,11 @@ def evidence_value(path, value):
     return display(field_value(path, value, czech=True))
 
 
+def unbroken(text):
+    """Dlouhy podklad se zalomi, ale cislo s mezerami zustane na jednom radku."""
+    return re.sub(r"(?<=\d) (?=\d{3}(?!\d)|Kč)", "\u00a0", text)
+
+
 def evidence_rows(variant, base, notes, inherited):
     """Nejdriv zmeny proti zakladu, pod nimi ostatni pole. Zmeneny radek seznamu ukazeme znovu cely."""
     changed, shown = [], set()
@@ -316,7 +321,7 @@ def evidence(receipt, order):
         values = {key: value for key, value in variant.items() if key != "nazev"}
         seen[name] = values, notes[i]
         changed, rest = evidence_rows(values, base, notes[i], inherited)
-        rows = changed + rest
+        rows = [(key, *map(unbroken, cells)) for key, *cells in changed + rest]
         subtitle = f'Změny proti variantě {record["zaklad"]}' if base is not None else ""
         headers = ["Pole", "Hodnota", "Podklad a potvrzení"]
         if not any(row[-1] for row in rows):

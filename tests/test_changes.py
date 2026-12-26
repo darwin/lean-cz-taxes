@@ -96,7 +96,7 @@ class ChangeCase(ScenarioCase):
 
     def evidence(self, code):
         """Podklady variant z HTML zpravy. U kazde zvlast radky zvyraznene jako zmena proti zakladu a ostatni."""
-        page = self.cli("zprava", self.write(code), "--html")
+        page = self.cli("zprava", self.write(code), "--html").replace("\u00a0", " ")
         result = []
         while (part := page.partition(f'id="source-{len(result)}"')[2].split("</details>")[0]):
             found = {True: [], False: []}
