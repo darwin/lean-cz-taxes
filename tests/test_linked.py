@@ -620,6 +620,11 @@ class LinkedTests(ScenarioCase):
                                      "--json", "--souhrn"))
         self.assertTrue(survey["skupiny"][0]["nejlepsi"])
         self.assertTrue(survey["vysledky"][0]["volby"])
+        payout = ("spocitej", EXAMPLES / "vyplata.md", "--pruzkum", "Výplata", "--json")
+        short, full = json.loads(self.cli(*payout, "--souhrn")), json.loads(self.cli(*payout))
+        self.assertEqual(short["pruzkum"], dict(nazev="Výplata", subjekt="ja", cil="nejnizsiVyplata"))
+        self.assertEqual((short["rozhodnuti"], short["rozhodnuti"]["vitezove"]), (full["rozhodnuti"], ["Výplata C"]))
+        self.assertNotIn("skupiny", short)
 
     def test_missing_treaty(self):
         path = self.write("""rok 2026

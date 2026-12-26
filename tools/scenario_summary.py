@@ -76,8 +76,11 @@ def linked(result, document):
     if "matice" in result:
         data["matice"] = result["matice"]
     elif survey := active_survey(result):
-        data.update(pruzkum={k: survey[k] for k in ("nazev", "subjekt", "cil")}, skupiny=result["skupiny"],
-                    chybyVoleb=[dict(nazev=r["nazev"], chyba=r["chyba"]) for r in rows.values() if "chyba" in r])
+        data["pruzkum"] = {k: survey[k] for k in ("nazev", "subjekt", "cil")}
+        # Nejnizsi vyplatu vybira model z kandidatu, kombinace ani jejich skupiny pri tom nevznikaji.
         if "rozhodnuti" in result:
             data["rozhodnuti"] = result["rozhodnuti"]
+        else:
+            data.update(skupiny=result["skupiny"],
+                        chybyVoleb=[dict(nazev=r["nazev"], chyba=r["chyba"]) for r in rows.values() if "chyba" in r])
     return data

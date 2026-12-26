@@ -38,6 +38,11 @@
 
 - Průzkum už mezi předpoklady neuvádí odhad mzdy po měsících, kterou nahradila pevná částka z jeho voleb.
 
+### Stručný výsledek pro nejnižší výplatu
+
+- `spocitej --json --souhrn` u průzkumu s cílem `nejnizsiVyplata` skončil chybou programu. Nově vrátí `rozhodnuti`
+  i s důvody, proč ostatní možnosti nevyhověly. [Co souhrn obsahuje](doc/vystup.md#stručný-výsledek-pro-agenta)
+
 ### Nezaplacené nákupy kolem novely DPH z roku 2021
 
 - Při zrušení registrace evidence `dph` vrací odpočet z nezaplacených nákupů až od 1. října 2021, kdy začal platit
