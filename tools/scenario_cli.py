@@ -16,7 +16,7 @@ import scenario_property
 import scenario_vat
 import scenario_views as views
 import years
-from cli_help import ScenarioParser
+from cli_help import ChoiceError, ScenarioParser
 from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
 from model_cli import build_receipt, model_output, money_json, require_model, run_model, verified_binary, with_quotes
 from private_files import OutsideError, saved_message, write_private
@@ -238,7 +238,7 @@ def execute(args, document, term, notify):
     require_model()
     ledger = scenario_ledgers.standalone(data)
     if ledger and args.command not in (ledger, "check", "show", "compile", "years"):
-        raise document.site.error(f"Pro výpočet samostatné evidence použijte příkaz {ledger}.")
+        raise document.site.error(f"Pro výpočet samostatné evidence použijte příkaz {ledger}.", command=ledger)
     if args.command == "report" and args.share:
         from shared_report import generate
         notify("Připravuji výběr ke sdílení")
@@ -272,10 +272,10 @@ def execute(args, document, term, notify):
     if getattr(args, "subjekt", []) or getattr(args, "ucel", "") in review.LINKED_PURPOSES:
         raise document.site.error("Výběr subjektu a tento účel vyžadují propojený plán.")
     if document.series and args.command in ("run", "diff", "report", "dph", "nemovitosti", "prehled"):
-        raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
+        raise document.site.error("Pro tuto řadu let použijte příkaz roky.", command="years")
     if not document.series and args.command == "years":
-        command = ledger or "spocitej"
-        raise document.site.error(f"Pro tento roční scénář použijte příkaz {command}.")
+        command = ledger or "run"
+        raise document.site.error(f"Pro tento roční scénář použijte příkaz {COMMANDS[command][0]}.", command=command)
     try:
         if args.command == "dph":
             return vat_scenarios(data, args)
@@ -511,6 +511,8 @@ def next_command(args, document, command=None):
         command = "years" if document.series else scenario_ledgers.standalone(document.data) or "run"
     parts = [sys.argv[0], COMMANDS[command][0]]
     for key in ("root", "varianta", "subjekt", "pruzkum", "ready", "ucel", "strict"):
+        if command == "pending" and key != "root":
+            continue
         if command == "years" and key in ("pruzkum", "ready", "varianta"):
             continue
         if command in scenario_ledgers.TABLES and key in ("pruzkum", "ucel", "strict"):
@@ -558,7 +560,7 @@ def main():
         try:
             print(scenario_catalog.output(args))
         except (ValueError, OSError) as error:
-            commands["katalog"].error(str(error))
+            commands["katalog"].usage_error(error)
         return
     if args.command == "completion":
         print(completion.script(args.shell, parser, commands))
@@ -621,19 +623,17 @@ def main():
             error = ScenarioError({"druh": error.kind, "zprava": str(error)})
         elif not isinstance(error, ScenarioError):
             site = doc.site if doc else Source(args.file.name)
-            error = site.error(str(error).removeprefix("chyba: "))
+            error = site.error(error if isinstance(error, ChoiceError) else str(error).removeprefix("chyba: "))
+        target = error.command if error.command != args.command else None
         if getattr(args, "json", False):
             failure = {"ok": False, "chyby": list(error.issues)}
+            if target:
+                failure["dalsiPrikaz"] = COMMANDS[target][0]
             if control is not None:
                 failure["kontrola"] = diagnostic_fields(control)
             print(money_json(failure), file=sys.stderr)
         else:
             print(views.diagnostic(errors, error, control) if errors else error, file=sys.stderr)
-            if errors and args.command in ("run", "diff", "check", "years", "report"):
-                message = error.issues[0]["zprava"]
-                target = next((name for name in ("years", "run", "dph", "nemovitosti", "vyklady")
-                               if f"příkaz {COMMANDS[name][0]}" in message or
-                               f"použijte {COMMANDS[name][0]}" in message.lower()), None)
-                if target and target != args.command:
-                    print(errors.line(next_command(args, doc, target), "accent"), file=sys.stderr)
+            if errors and target:
+                print(errors.line(next_command(args, doc, target), "accent"), file=sys.stderr)
         sys.exit(1)

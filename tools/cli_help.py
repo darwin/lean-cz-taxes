@@ -20,20 +20,44 @@ def decimal_amount(text):
     return value
 
 
-def suggestion(word, choices, cutoff=0.65, *, preferred=None):
+def closest(word, choices, cutoff=0.65, *, preferred=None):
     """Nabidneme jednu blizkou moznost. Zapis ani vyber nikdy neopravujeme sami."""
-    from difflib import get_close_matches
+    from difflib import SequenceMatcher
     import unicodedata
 
     def fold(name):
         return "".join(c for c in unicodedata.normalize("NFD", name.casefold()) if not unicodedata.combining(c))
 
-    options = {fold(k): k for k in choices if isinstance(k, str) and k and k.isprintable() and len(k) <= 160}
-    matches = get_close_matches(fold(word), options, n=1, cutoff=cutoff) if len(word) <= 160 else []
-    if matches and options[matches[0]] != word:
-        name = options[matches[0]]
-        return f" Možná jste mysleli `{(preferred or {}).get(name, name)}`."
-    return ""
+    if len(word) > 160:
+        return None
+    matcher = SequenceMatcher(None, "", fold(word))
+    best, names = cutoff, set()
+    for key in choices:
+        if not isinstance(key, str) or not key or len(key) > 160 or not key.isprintable():
+            continue
+        matcher.set_seq1(fold(key))
+        if matcher.real_quick_ratio() < best or matcher.quick_ratio() < best:
+            continue
+        score = matcher.ratio()
+        if score > best:
+            best, names = score, set()
+        if score == best:
+            names.add((preferred or {}).get(key, key))
+    if len(names) == 1 and word not in names:
+        return next(iter(names))
+    return None
+
+
+class ChoiceError(ValueError):
+    """Navrh pro cloveka i agenta pochazi ze stejne nabidky, bez hodnot argumentu."""
+
+    def __init__(self, message, candidate, fallback="", *, renamed=False):
+        self.candidate = candidate
+        hint = f" Použijte {candidate}." if renamed else f" Možná jste mysleli `{candidate}`."
+        super().__init__(message + (hint if candidate else fallback))
+
+    def fields(self):
+        return {"zprava": str(self), **({"navrh": self.candidate} if self.candidate else {})}
 
 
 COMMAND_GROUPS = {
@@ -74,7 +98,7 @@ class CliParser(argparse.ArgumentParser):
         # Hodnoty za -- sem argparse neposila. Radime jen tam, kde nova volba plati.
         replacement = RENAMED_OPTIONS.get(arg_string)
         if replacement and replacement in self._option_string_actions:
-            self.usage_error(f"Volba {arg_string} už neplatí. Použijte {replacement}.")
+            self.usage_error(ChoiceError(f"Volba {arg_string} už neplatí.", replacement, renamed=True))
         return super()._parse_optional(arg_string)
 
     def add_cash_option(self):
@@ -91,9 +115,7 @@ class CliParser(argparse.ArgumentParser):
         names = {"help": "--help", "napoveda": "--help", "nápověda": "--help",
                  "version": "--version", "verze": "--version"}
         flag = names.get(word.removeprefix("--").casefold())
-        if flag in self._option_string_actions:
-            return f" Použijte `{flag}`."
-        return ""
+        return flag if flag in self._option_string_actions else None
 
     def error(self, message):
         # argparse dodava chyby syntaxe sam. Zachovame nazvy voleb a zadane hodnoty.
@@ -114,11 +136,11 @@ class CliParser(argparse.ArgumentParser):
                 word = value.strip("'\"")
                 if option == "PŘÍKAZ":
                     message = f"Neznámý příkaz {value}."
-                    hint = self.switch_hint(word) or suggestion(word, keys)
+                    hint = self.switch_hint(word) or closest(word, keys)
                 else:
                     message = f"Neplatná volba {value} pro {name}."
-                    hint = suggestion(word, keys)
-                message += hint or " Možnosti zobrazíte pomocí --help."
+                    hint = closest(word, keys)
+                message = ChoiceError(message, hint, " Možnosti zobrazíte pomocí --help.")
             elif reason.startswith("not allowed with argument "):
                 other = reason.removeprefix("not allowed with argument ")
                 message = f"Nelze zadat zároveň {name.removeprefix('argument ')} a {other}."
@@ -164,8 +186,8 @@ class ScenarioParser(CliParser):
             for arg in extra:
                 if arg.startswith("--") and arg in options:
                     flag = arg.partition("=")[0]
-                    hint = command.switch_hint(flag) or suggestion(flag, command._option_string_actions, cutoff=0.8)
-                    command.usage_error(f"Neznámá volba {flag!r}." + hint)
+                    hint = command.switch_hint(flag) or closest(flag, command._option_string_actions, cutoff=0.8)
+                    command.usage_error(ChoiceError(f"Neznámá volba {flag!r}.", hint))
             command.usage_error("Neznámé argumenty: " + " ".join(extra))
         return parsed
 
@@ -213,7 +235,8 @@ class ScenarioParser(CliParser):
 
     def usage_error(self, message):
         if "--json" in self.option_args(sys.argv[1:]):
-            issue = {"druh": "prikaz", "zprava": message}
+            fields = message.fields() if isinstance(message, ChoiceError) else {"zprava": str(message)}
+            issue = {"druh": "prikaz", **fields}
             self.exit(2, json.dumps({"ok": False, "chyby": [issue]}, ensure_ascii=False) + "\n")
         term = self.output(sys.stderr)
         if not term:

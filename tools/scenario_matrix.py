@@ -6,7 +6,7 @@ from itertools import chain, count, product
 from math import prod
 import re
 
-from cli_help import suggestion
+from cli_help import ChoiceError, closest
 from model_cli import money_json, run_model
 from presentation import display
 import review
@@ -104,7 +104,7 @@ def check_option(name, keyword, site, base, by_name):
     """Moznost musi k zakladu neco pridat a mit s nim spolecny koren, jinak ji nejde slozit."""
     part = by_name.get(name)
     if not part:
-        raise site.error(f"Varianta {name!r} není dřívější varianta." + suggestion(name, by_name))
+        raise site.error(ChoiceError(f"Varianta {name!r} není dřívější varianta.", closest(name, by_name)))
     if name in base.layers:
         raise site.error(f"Varianta {name!r} už je v základu průzkumu, nic by nezměnila.")
     if not part.base:

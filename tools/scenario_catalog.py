@@ -3,7 +3,7 @@
 import json
 import re
 
-from cli_help import suggestion
+from cli_help import ChoiceError, closest
 from cli_names import add_cli_command
 from scenario_csv import BROKER_TABLES
 from scenario_names import DIRECTORY, VERSION, field_names, labels, leading_name, load_catalog
@@ -139,9 +139,9 @@ def lookup(catalog, context, path):
             aliases = preferred if index == 0 else {}
             if kind == "broker":
                 options.extend(BROKER_TABLES)
-            hint = suggestion(part, [*options, *aliases.values()], preferred=aliases)
-            raise ValueError(f"V kontextu {context} nelze pokračovat částí {part}." +
-                             (hint or " Zkontrolujte cestu a indexy."))
+            hint = closest(part, [*options, *aliases.values()], preferred=aliases)
+            raise ChoiceError(f"V kontextu {context} nelze pokračovat částí {part}.", hint,
+                              " Zkontrolujte cestu a indexy.")
         current, named = entry, next_named
     result["definice"] = current
     result["zdroje"] = sources

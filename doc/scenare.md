@@ -890,8 +890,13 @@ zkontrolujte i názvy souborů a variant, cesty k polím a částky v upozorněn
 příkazem `otazky` nebo `ukaz`.
 
 Při překlepu v poli označí příkaz problematickou část cesty. Například u `osvc.zivnsot`
-navrhne `zivnost`. Opravu zkontrolujte ve zdrojovém souboru, který je uveden u chyby.
-Příkaz vstup neupravuje. U více možných klíčů se stejnou vzdáleností návrh vynechá.
+navrhne `zivnost`. V JSON obsahuje `chyby[].navrh` jen navržený název. Pomůže i u příkazu, volby,
+šablony, varianty, průzkumu nebo ID subjektu. Pokud se stejně dobře hodí víc názvů, návrh chybí.
+Opravu zkontrolujte ve zdrojovém souboru, který je uveden u chyby. Příkaz vstup neupravuje.
+
+Když pomůže jiný příkaz, terminál ukáže, jak ho spustit. V JSON najdete v `dalsiPrikaz` jeho český název
+bez cesty a argumentů. U otazníků dostanete `otazky`, u řady let místo ročního výpočtu `roky`
+a u samostatné evidence `dph` nebo `nemovitosti`. Nejdřív ověřte, že doporučení odpovídá vaší otázce.
 
 ## Výstup v terminálu
 

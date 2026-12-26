@@ -192,11 +192,24 @@ class TerminalTests(TerminalCase):
         self.assertNotIn("987654", error)
         issue, = json.loads(self.cli("over", path, "--json", error=True))["chyby"]
         self.assertEqual(issue["pole"], "$.varianty[0].osvc.zivnsot")
+        self.assertEqual(issue["navrh"], "zivnost")
         self.assertIn("`zivnost`", issue["zprava"])
         self.assertNotIn("^", issue["zprava"])
         self.write("osvc.xyz = 1", "udaje.md")
         self.assertNotIn("Možná", self.cli("over", path, error=True))
         self.assertIn("`varianta`", self.cli("over", self.write('rok 2026\nvarinata "A"'), error=True))
+
+    def test_next_command(self):
+        for path, target in [(OSVC, "spocitej"), (YEARS, "roky"), (PLAN, "otazky"),
+                             (EXAMPLES / "zapocet.md", "vyklady"), (EXAMPLES / "nemovitosti.md", "nemovitosti"),
+                             (ROOT / "examples/sablony/dph.md", "otazky"), (EXAMPLES / "dph-najem.md", "dph")]:
+            command = "roky" if path == OSVC else "spocitej"
+            failure = self.cli(command, path, "--json", error=True)
+            self.assertEqual(json.loads(failure)["dalsiPrikaz"], target)
+            self.assertNotIn(str(path.parent), failure)
+            error, _ = self.tty(command, path, stderr=True, columns=60, status=1, NO_COLOR="1")
+            self.fits(error, 60)
+            self.assertIn("berne " + target, error)
 
     def test_safe_and_narrow(self):
         path = self.write('rok 2026\nvarianta "Široká 界\\u001b[0m"\nodpocty.dary = ? zdroj "Spolek"\n'

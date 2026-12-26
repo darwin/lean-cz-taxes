@@ -274,7 +274,7 @@ def calculate(data, purpose, subjects, strict, notes=None, *, detailed=False):
 def execute(args, document, notify, term=None):
     from linked_report import compact_years, text, safe
     if args.command not in ("compile", "check", "years", "show"):
-        raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
+        raise document.site.error("Pro tuto řadu let použijte příkaz roky.", command="years")
     notify("Počítám propojené roky")
     try:
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes())

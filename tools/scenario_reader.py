@@ -6,7 +6,7 @@ from itertools import chain
 from pathlib import Path
 import re
 
-from cli_help import suggestion
+from cli_help import ChoiceError, closest
 from scenario_values import FIELD, PATH, QUOTED, route, text_value
 
 
@@ -36,8 +36,8 @@ def position(issue):
 
 def statement_error(site, line, message, commands):
     word = line.split()[0]
-    if hint := suggestion(word, commands, cutoff=0.75):
-        return site.error("Neznámý příkaz." + hint, word)
+    if hint := closest(word, commands, cutoff=0.75):
+        return site.error(ChoiceError("Neznámý příkaz.", hint), word)
     return site.error(message)
 
 
@@ -51,7 +51,8 @@ def diagnostic_fields(entry):
 
 
 class ScenarioError(ValueError):
-    def __init__(self, *issues, owners=(), ready=False):
+    def __init__(self, *issues, owners=(), ready=False, command=None):
+        self.command = command
         self.issues = tuple(map(diagnostic_fields, issues))
         self.owners = owners
         self.ready = ready
@@ -147,13 +148,17 @@ class Source:
 
     def issue(self, message, field=None, kind="zapis"):
         where = diagnostic_fields(self.position())
+        if isinstance(message, ChoiceError):
+            if message.candidate:
+                where["navrh"] = message.candidate
+            message = str(message)
         if kind in ("zapis", "model") and self.spelling:
             where["zadano"] = self.spelling
             message += f" (cesta {self.spelling})"
         return dict(where, druh=kind, zprava=message, **({"pole": field} if field else {}))
 
-    def error(self, message, field=None):
-        return ScenarioError(self.issue(message, field))
+    def error(self, message, field=None, *, command=None):
+        return ScenarioError(self.issue(message, field), command=command)
 
 
 ASSIGN = re.compile(rf"({FIELD})\s*([+-]?[=:])\s*(.*)", re.S)

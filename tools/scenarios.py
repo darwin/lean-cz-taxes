@@ -9,7 +9,7 @@ from os.path import commonprefix
 from pathlib import Path
 import re
 
-from cli_help import suggestion
+from cli_help import ChoiceError, closest
 from model_cli import money_json, run_model
 from scenario_names import dictionary, field_path, field_value, input_names, leading_name, load_catalog, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, plain_path, read_files, read_local, reference, statement_error
@@ -548,10 +548,11 @@ class Document:
     def select(self, names, ready, pending, parents, views):
         """Pri vyberu zachovame odkazy mezi vybranymi variantami. Ostatni zaklady rozbali Lean."""
         wanted = set(names)
-        for name in wanted:
+        for name in names:
             if not any(s.name == name for s in self.sections):
-                raise self.site.error(f"Varianta {name!r} v tomto scénáři není." +
-                                      suggestion(name, (s.name for s in self.sections)))
+                hint = closest(name, (s.name for s in self.sections))
+                raise self.site.error(ChoiceError(f"Varianta {name!r} v tomto scénáři není.", hint,
+                                                 " Názvy variant zobrazí příkaz otazky."), command=None if hint else "pending")
         if parents and wanted and "pruzkum" not in self.data:
             wanted.update([s.base for s in self.sections if s.name in wanted and s.base])
         kept = []
@@ -581,12 +582,13 @@ class Document:
                 owners.setdefault(key, []).append(("Rok " if self.series else "") + part.name)
         if not kept:
             if any(not entry["chybi"] and entry.get("otevreneVyklady") for entry in self.skipped):
-                raise self.site.error("Pro jeden výsledek potvrďte celé Kč u zápočtu. Pro porovnání použijte vyklady.")
-            raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz otazky.")
+                raise self.site.error("Pro jeden výsledek potvrďte celé Kč u zápočtu. Pro porovnání použijte vyklady.", command="vyklady")
+            raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz otazky.", command="pending")
         if missing and not pending:
             # Udaj jedne varianty chybi i ve vsech kombinacich s ni. Prvni z nich je ta nejjednodussi.
             raise ScenarioError(*missing.values(), owners=[found[:1] if self.matrix else found for found in owners.values()],
-                                ready=complete and not self.series and not names)
+                                ready=complete and not self.series and not names,
+                                command="pending" if any(m.get("stav") == "chybi" for m in missing.values()) else "vyklady")
         if self.series or len(kept) == len(self.sections):
             return
         selected = {s.name for s in kept}
@@ -616,6 +618,8 @@ class Document:
 
     def model_error(self, error):
         """Spoji cestu v chybe rocniho vypoctu s puvodnim prikazem vcetne prevzatych hodnot."""
+        if isinstance(error, ChoiceError):
+            return ScenarioError(self.site.issue(error, kind="model"))
         message = str(error).removeprefix("chyba: ")
         year = re.match(r"rok \d+: ", message)
         prefix = year[0] if year else ""
@@ -667,7 +671,11 @@ class Document:
             site = model_source(key, root, site, subjects, detached=bool(section and section.name in self.detached))
             prefix = year[0] if year else ""
             message = prefix + message.removeprefix(prefix + match[0]).lstrip(": ")
-        return site.issue(message, path, "model")
+        # Lean vraci navrh neznameho klice jako soucast chyby inputObj.
+        issue = site.issue(message, path, "model")
+        if hint := re.fullmatch(r"neznámý klíč\. Možná jste mysleli `(\w+)`\.", message.removeprefix(prefix)):
+            issue["navrh"] = hint[1]
+        return issue
 
 
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
@@ -705,7 +713,7 @@ def added_variants(names, base, by_name, site):
     for name in names:
         part = by_name.get(name)
         if not part:
-            raise site.error(f"Varianta {name!r} za + není dřívější varianta." + suggestion(name, by_name))
+            raise site.error(ChoiceError(f"Varianta {name!r} za + není dřívější varianta.", closest(name, by_name)))
         if name in layers:
             raise site.error(f"Řádky varianty {name!r} už výsledek obsahuje, podruhé je nepřidávejte.")
         if not part.base:
@@ -1157,7 +1165,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         if survey not in document.survey_names():
             available = "Dostupné průzkumy – " + ", ".join(document.survey_names()) if document.survey_names() else (
                 "Zadání žádný průzkum neobsahuje.")
-            raise start.error("Průzkum v zadání chybí. " + available)
+            raise start.error(ChoiceError("Průzkum v zadání chybí.", closest(survey, document.survey_names()), " " + available))
         if composed:
             names = [matrix.base.name, *(cell.section.name for cell in matrix.ready())]
         else:

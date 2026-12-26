@@ -3,7 +3,7 @@
 from decimal import Decimal
 from itertools import chain
 
-from cli_help import suggestion
+from cli_help import ChoiceError, closest
 from model_cli import money_json, run_model, view_fields
 from presentation import flat_notices
 import review
@@ -53,8 +53,8 @@ def selected(result, requested):
             and any(subject(result, v, k) for v in result["varianty"])]
     for key in requested:
         if key not in result["subjekty"] or result["subjekty"][key]["druh"] == "hypoteka":
-            raise ValueError("Neznámý subjekt. Vyberte osobu, domácnost, firmu nebo fond." +
-                             (suggestion(key, keys) or (" Dostupná ID – " + ", ".join(keys) if keys else "")))
+            raise ChoiceError("Neznámý subjekt. Vyberte osobu, domácnost, firmu nebo fond.", closest(key, keys),
+                              " Dostupná ID – " + ", ".join(keys) if keys else "")
         if not any(subject(result, v, key) for v in result["varianty"] if "chyba" not in v) and any(
                 "chyba" not in v for v in result["varianty"]):
             raise ValueError(f"{key} je pouze v evidenci, nemá vlastní výpočet.")
@@ -506,7 +506,7 @@ def execute(args, document, notify, term=None):
         import linked_years
         return linked_years.execute(args, document, notify, term)
     if args.command == "years":
-        raise document.site.error("Pro roční plán použijte spocitej.")
+        raise document.site.error("Pro roční plán použijte spocitej.", command="run")
     notify("Počítám propojené subjekty")
     try:
         if args.command == "dph":

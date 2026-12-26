@@ -117,6 +117,7 @@ class AliasTests(ScenarioCase):
         self.assertEqual(expected, error("over", source, "--ready", "--varianta", "A"))
         hint = error("zaloz", "--sablona", "osvcx")
         self.assertIn("`osvc`", hint)
+        self.assertEqual(json.loads(hint)["chyby"][0]["navrh"], "osvc")
         self.assertEqual(hint, error("init", "--template", "osvcx"))
         for cz, en, typo, option in [
                 ("spocitej", "run", "--variatna", "--varianta"),
@@ -127,12 +128,27 @@ class AliasTests(ScenarioCase):
                 hint = error(*cz.split(), source, typo + "=Soukromé")
                 self.assertEqual(hint, error(*en.split(), source, typo, "Soukromé"))
                 self.assertIn("`" + option + "`", hint)
+                self.assertEqual(json.loads(hint)["chyby"][0]["navrh"], option)
                 self.assertNotIn("Soukromé", hint)
         ambiguous = error("over", source, "--stri")
         self.assertIn("Nejednoznačná", ambiguous)
         self.assertIn("--striktni", ambiguous)
         self.assertIn("--strict", ambiguous)
         self.assertEqual(ambiguous, error("check", source, "--stri"))
+
+    def test_scenario_hints(self):
+        for example, cz, en, name, expected in [
+                ("osvc", "--varianta", "--variant", "Skutecne vydaje", "Skutečné výdaje"),
+                ("pruzkum", "--pruzkum", "--survey", "Co me letos ceka", "Co mě letos čeká"),
+                ("spolecnik", "--subjekt", "--subject", "jna", "jan")]:
+            path = EXAMPLES / (example + ".md")
+            failure = self.cli("over", path, cz, name, "--json", error=True)
+            self.assertEqual(failure, self.cli("check", path, en, name, "--json", error=True))
+            self.assertEqual(json.loads(failure)["chyby"][0]["navrh"], expected)
+        path = self.write('rok 2026\nvarianta "Plan A"\n  zamestnani = 120000\nvarianta "Plan B"\n  zamestnani = 130000')
+        failure = json.loads(self.cli("over", path, "--varianta", "Plan", "--json", error=True))
+        self.assertNotIn("navrh", failure["chyby"][0])
+        self.assertEqual(failure["dalsiPrikaz"], "otazky")
 
     def test_renamed_strict_option(self):
         source = EXAMPLES / "osvc.md"
