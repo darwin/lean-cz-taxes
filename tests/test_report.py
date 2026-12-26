@@ -26,6 +26,7 @@ DESKTOP = {"width": 1220, "height": 930}
 MOBILE = {"width": 390, "height": 844}
 PREVIEWS = ROOT / "doc/obrazky"
 SURVEY = (ROOT / "examples/scenare/pruzkum.md", "--pruzkum", "Co mě letos čeká")
+PAYOUTS = (ROOT / "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty")
 
 
 def terminal_page(text):
@@ -189,30 +190,50 @@ class ReportTests(TerminalCase):
         expect(single.locator("#more")).to_contain_text("CzTax.Linked.Decision.common_optimal")
 
     def test_linked(self):
-        source = ROOT / "examples/scenare/spolecnik.md"
-        page = self.visit("linked", source, "--pruzkum", "Výplaty")
+        """Kazde pole pruzkumu ma vlastni prepinac. Dlouhou tabulku nahradi nejlepsi volby, cela zustane sbalena."""
+        page = self.visit("linked", *PAYOUTS)
+        expect(page.locator("#subtitle")).to_have_text("Počet kombinací 288")
         card = page.locator("#cards article").filter(has_text="Jan [jan]")
         expect(page.locator("#cards article").first.locator("h3")).to_have_text("Jan [jan]")
         expect(card.locator("tbody tr").first).to_contain_text("Čistý tok")
-        expect(card).to_contain_text("823 560")
-        page.get_by_label("atelier.vyplataZisku").select_option("500000")
-        expect(card).to_contain_text("951 060")
-        expect(card).to_contain_text("+127 500")
+        amounts, chosen = card.locator("tbody tr").first.locator("td"), page.locator("td.chosen:visible")
+        base, verdict = page.locator("#base"), page.locator("#verdict")
+        option = lambda field, value: page.get_by_role("radiogroup", name=field, exact=True).get_by_label(value, exact=True)
+        expect(amounts).to_have_text(["823 560", "2 016 024", "+1 192 464"])
+        expect(chosen).to_have_text("2 016 024")
+        expect(page.locator("thead .chosen:visible")).to_have_text("ne")
+        option("atelier.vyplataZisku", "500 000").check()
+        expect(amounts).to_have_text(["823 560", "1 888 524", "+1 064 964"])
+        expect(chosen).to_have_text("1 888 524")
+        expect(verdict).to_have_text("Čistý tok 1 888 524 Kč. O 127 500 Kč lépe vychází v této situaci „atelier.vyplataZisku = 1 000 000“.")
         page.locator("#pin").focus()
         page.keyboard.press("Enter")
-        page.get_by_label("jan.zahranicniDividenda.zahrnout").select_option("true")
-        expect(card).to_contain_text("+85 000")
-        page.get_by_label("atelier.mzda.jan").select_option(index=1)
-        expect(card).to_contain_text("1 168 180")
-        page.locator("#variant").select_option("0")
-        expect(page.get_by_label("atelier.vyplataZisku")).to_be_disabled()
-        page.locator("#variant").select_option("1")
-        expect(page.get_by_label("atelier.vyplataZisku")).to_be_enabled()
+        expect(base.locator("option:checked")).to_have_text("Výplaty 281 · 120 000 · 50 000 · 500 000 · 600 000 · ne")
+        # Postup z navodu. Jan dostane stejne z mensi vyplaty Dilny.
+        option("atelier.vyplataZisku", "1 000 000").check()
+        option("dilna.vyplataZisku", "300 000").check()
+        expect(amounts).to_have_text(["1 888 524", "1 888 524", "0"])
+        option("atelier.vyplataZisku", "500 000").check()
+        option("dilna.vyplataZisku", "600 000").check()
+        option("jan.zahranicniDividenda.zahrnout", "ano").check()
+        expect(amounts.last).to_have_text("+85 000")
+        # Kombinace mimo nejlepsi volby je az v cele tabulce. Klik do ni prepne i prepinace.
+        option("atelier.mzda.jan", "[60 000, 90 000]").check()
+        expect(chosen).to_have_count(0)
+        page.locator("#survey summary", has_text="Všech 144 voleb").click()
+        expect(chosen).to_have_count(1)
+        page.locator("#survey details[open] td[data-cell]").first.click()
+        expect(amounts).to_have_text(["1 888 524", "823 560", "−1 064 964"])
+        for field, value in (("atelier.mzda.jan", "60 000"), ("dilna.vyplataZisku", "0"), ("jan.zahranicniDividenda.zahrnout", "ne")):
+            expect(option(field, value)).to_be_checked()
+        page.locator("#paste summary").click()
+        expect(page.locator("#paste pre")).to_contain_text('varianta "Výplaty 1" z "Současný stav" atelier.mzda.jan = 60 000 dilna.mzda.jan = 30 000')
+        self.assertNotIn("\u00a0", page.locator("#paste pre").inner_text())
         for width in (320, 390, 950, 1220):
             page.set_viewport_size({"width": width, "height": 780})
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
         page.locator("#reset").click()
-        expect(card).to_contain_text("823 560")
+        expect(amounts).to_have_text(["823 560", "2 016 024", "+1 192 464"])
         self.assertFalse(page.evaluate("performance.getEntriesByType('resource').map(e => e.name)"))
         printed = PdfReader(BytesIO(page.pdf(format="A4")))
         self.assertIn("Jan [jan]", " ".join(p.extract_text() for p in printed.pages))
@@ -472,7 +493,7 @@ varianta Změna z Dnes
         page = self.visit("halere", plan, "--subjekt", "ja", "--ucel", "tok")
         row = page.locator("#cards article").first.locator("tbody tr").first
         expect(row).to_contain_text("471 241,05")
-        expect(row).to_contain_text("-0,10")
+        expect(row).to_contain_text("−0,10")
 
     def test_custom_comparison(self):
         page = self.visit()
@@ -541,8 +562,7 @@ varianta VYNECHANO z Ukázka
 
     def test_shared_controls(self):
         for name, args in [("osvc", ()), ("pruzkum", SURVEY), ("propojeny", (ROOT / "examples/scenare/dite.md",)),
-                           ("vyplaty", (ROOT / "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty")),
-                           ("vyklady", (ROOT / "examples/scenare/vyklady.md", "--vyklady", "--ucel", "dan"))]:
+                           ("vyplaty", PAYOUTS), ("vyklady", (ROOT / "examples/scenare/vyklady.md", "--vyklady", "--ucel", "dan"))]:
             page = self.visit(name, *args, dark=True)
             self.check_controls(page)
 
@@ -582,6 +602,7 @@ varianta VYNECHANO z Ukázka
                 ("odhady", (PLAN, "--pripravene", "--ucel", "odvody")),
                 ("pruzkum", SURVEY),
                 ("pruzkum-dlouhe", (long_survey, "--pruzkum", "Co se změní", "--ucel", "dan")),
+                ("vyplaty", PAYOUTS), ("uroky", (OSVC.with_name("uroky.md"), "--pruzkum", "Rozdělení v rodině")),
                 ("varianty", (OSVC.with_name("varianty.md"),))]:
             page = self.visit(name, *args)
             page.evaluate("document.querySelectorAll('details').forEach(el => el.open = true)")
@@ -684,8 +705,6 @@ varianta VYNECHANO z Ukázka
                 ("spolecnik", "spolecnik", ("--pruzkum", "Výplaty")),
                 ("investor", "zapocet", ("--vyklady", "--obe-korekce", "--ucel", "dan"))]:
             page = self.visit(name, ROOT / "examples/scenare" / (scenario + ".md"), *options)
-            if name == "spolecnik":
-                page.get_by_label("atelier.vyplataZisku").select_option("500000")
             self.previews[name + ".png"] = page.screenshot()
         output, error = self.tty("spocitej", OSVC, columns=90)
         self.assertFalse(error)

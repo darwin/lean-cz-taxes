@@ -5,6 +5,11 @@ import re
 import unicodedata
 
 NUMBER_TAIL = re.compile(r"\d{3}(?!\d)|Kč\b|%")
+# Rovnitko drzi u sebe pole i jeho hodnotu.
+EQUALS = re.compile(r"[+-]?= ")
+# Dlouhou cestu k poli lze zalomit za teckou. Nazev sloupce i v mezere mimo castku, rovnitko patri k hodnote.
+DOT = re.compile(r"(?<=\w\w\.)(?=[^\W\d_]{2})")
+BREAK = re.compile(rf"(?<=\s)(?<!=\s)(?!(?<=\d\s)(?:{NUMBER_TAIL.pattern}))|{DOT.pattern}")
 
 
 def safe(text):
@@ -25,9 +30,10 @@ def wrap(text, columns):
     start = space = fallback = used = 0
     for i, c in enumerate(text):
         if c == " ":
-            # Mezeru uvnitr castky nebo pred jednotkou pouzijeme jen v prilis uzkem sloupci.
+            # Mezeru uvnitr castky, pred jednotkou nebo u rovnitka pouzijeme jen v prilis uzkem sloupci.
             fallback = i
-            if not (i and text[i - 1].isdecimal() and NUMBER_TAIL.match(text, i + 1)):
+            before = text[i - 1:i]
+            if not (before.isdecimal() and NUMBER_TAIL.match(text, i + 1) or before == "=" or EQUALS.match(text, i + 1)):
                 space = i
         size = width(c)
         if used + size > columns and start < i:
@@ -46,6 +52,16 @@ def wrap(text, columns):
     if start < len(text):
         lines.append(text[start:])
     return lines
+
+
+def fold(title, columns):
+    """Nazev sloupce na co nejmene radku, ktere se do sloupce vejdou."""
+    lines = [""]
+    for part in BREAK.split(title):
+        if lines[-1] and width(lines[-1] + part.rstrip()) > columns:
+            lines.append("")
+        lines[-1] += part
+    return [line.rstrip() for line in lines]
 
 
 def columns(stream):
@@ -102,8 +118,10 @@ class Terminal:
         start = self.paint(label, style) + "  "
         return start + ("\n" + " " * prefix).join(self.paint(part, value_style) for part in lines)
 
-    def table(self, headers, rows, *, right=(), focus=None, compact=(), total=False, styles=None, narrow=None, folded=False):
-        """Sloupce podle obsahu, uzsi vyber nebo svisle zaznamy bez zkraceni hodnot. Nazvy sloupcu smi mit s `folded` vic radku."""
+    def table(self, headers, rows, *, right=(), focus=None, compact=(), total=False, styles=None, narrow=None, folded=False,
+              group=None):
+        """Sloupce podle obsahu, uzsi vyber nebo svisle zaznamy bez zkraceni hodnot. Nazvy sloupcu smi mit s `folded` vic radku.
+        `group` je spolecny nadpis a poradi posledniho sloupce, nad kterym konci."""
         if not rows:
             return ""
         rows = [[safe(cell) for cell in row] for row in rows]
@@ -122,15 +140,16 @@ class Terminal:
             indices = compact
         titles = [[safe(header)] for header in headers]
         if folded and length(indices) > self.columns:
-            least = [max(width(text) for text in (*title[0].split(), *(row[i] for row in rows))) for i, title in enumerate(titles)]
+            least = [max(width(text) for text in (*(part.rstrip() for part in BREAK.split(title[0])), *(row[i] for row in rows)))
+                     for i, title in enumerate(titles)]
             natural, limit = sizes, max(sizes)
             while limit and length(indices) > self.columns:
                 limit -= 1
                 sizes = [min(size, max(limit, low)) for size, low in zip(natural, least)]
             # Sloupec zuzime, dokud mu kvuli tomu nepribude radek nazvu.
-            sizes = [next(n for n in range(low, size + 1) if len(wrap(title[0], n)) <= len(wrap(title[0], size)))
+            sizes = [next(n for n in range(low, size + 1) if len(fold(title[0], n)) <= len(fold(title[0], size)))
                      for title, low, size in zip(titles, least, sizes)]
-            titles = [wrap(title[0], size) for title, size in zip(titles, sizes)]
+            titles = [fold(title[0], size) for title, size in zip(titles, sizes)]
         if length(indices) > self.columns:
             if narrow is not None:
                 return narrow()
@@ -144,6 +163,10 @@ class Terminal:
 
         bar = self.paint("─" * length(indices), "dim")
         lines = []
+        if group:
+            text, last = group
+            edge = length(range(last + 1))
+            lines.extend(" " * (edge - width(line)) + self.paint(line, "bold") for line in fold(safe(text), edge))
         for i in range(depth := max(map(len, titles))):
             heading = [([""] * (depth - len(title)) + title)[i] for title in titles]
             lines.append("  ".join(cell(-1, i, heading[i]) for i in indices).rstrip())

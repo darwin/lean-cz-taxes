@@ -569,13 +569,14 @@ pásmu přidá méně než sama, protože s ní tržby přerostou jeho hranici.
 - **Kombinace, kterou nejde spočítat, má v tabulce `nelze`** a pod tabulkou důvod, třeba když by obě změny dohromady
   daly víc než dvanáct měsíců činnosti. Ostatní se spočítají a při výběru nejlepší volby se tato kombinace přeskočí.
 - Vychází-li jedna možnost z jiné, zkouší se jen společně s ní. Jinde má tabulka pomlčku.
-- Vedle variant můžete nabídnout i hodnoty polí, například `osvc.zivnost = [1200000, 1400000]`. Pole musí v základu
-  existovat a má vždy jednu z uvedených hodnot. Tvoří sloupce, s `seskupitPodle = ["osvc.zivnost"]` řádky. Přehled změn
-  porovná hodnoty s první z nich. Mění-li pole i některá z variant, použijte na obou místech pevné posuny.
+- **Vedle variant nebo místo nich můžete zkoušet hodnoty polí**, například `osvc.zivnost = [1200000, 1400000]`. Pole
+  musí v základu existovat a má vždy jednu z uvedených hodnot. Patří mezi volby, se `seskupitPodle = ["osvc.zivnost"]`
+  mezi okolnosti. Volby složené z více polí stojí v řádcích a okolnosti ve sloupcích. Přehled změn porovná
+  hodnoty s první z nich. Mění-li pole i některá z variant, použijte na obou místech pevné posuny.
 - Porovnává se [účel výpočtu](#stačí-údaje-pro-moji-otázku). Místo volby v příkazu ho můžete zapsat přímo do průzkumu
   jako `cil = nejvyssiCistyPrijem` nebo `cil = nejnizsiDan`.
-- Na jeden průzkum připadá nejvýše 1 024 kombinací. Od 41 situací vypíše terminál jen závěr, celou tabulku přidá
-  `--detail`.
+- Na jeden průzkum připadá nejvýše 1 024 kombinací. Je-li voleb víc než 40, vypíše terminál jen ty nejlepší. Při víc než
+  40 situacích ukáže místo tabulky největší ztrátu každé volby. Celou tabulku přidá `--detail`.
 
 Kombinaci, se kterou chcete dál pracovat, vložte do scénáře jako další variantu. Hotovou hlavičku najdete pod tabulkou,
 [v JSON](vystup.md#průzkum-celých-variant) ji má každá kombinace. Příkaz `zprava --html` připraví
@@ -659,16 +660,16 @@ varianta "Delší úvazek" z "Kratší úvazek"
    `eva.zamestnani = 144000`. Zděděné pole smaže `odeber eva.zamestnani`. Všechny samostatné varianty přebírají společné
    hodnoty. U `podilNaZisku`, `podilNaKapitalu`, `sazbaSmlouvy` a [koeficientů DPH](dph.md#krácený-a-poměrný-odpočet) lze celé procento psát i jako
    `30 %`. Ve vnořeném JSON pište jen číslo.
-4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Kombinuje [celé varianty](#průzkum-celých-variant) nebo hodnoty polí.
-   Každé měněné pole musí v základu existovat a dostane seznam jedinečných možností, případně [změn proti základu](#změny-proti-základu). Ve
-   [dvou firmách](../examples/scenare/spolecnik.md) je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí. V
-   obou případech je `subjekt` ID osoby či domácnosti a `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`. První cíl
-   porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete. Například s
-   `--ucel vyplaty --striktni` mohou být všechny výplaty známé a přesto zůstane `skupiny[].nejlepsi` prázdné kvůli
-   [chybějícímu ročnímu toku](vystup.md#nula-chybějící-údaj-a-pomlčka). V tom případě čtěte `skupiny[].duvod`. Například u [výplat ze dvou firem](../tests/e2e/zadani/0020.md) Simona
-   potvrdila, že nemá mzdu ani jiné příjmy. Zápis `simona.zamestnani = 0 Kč` umožní porovnat roční tok. Pokud výši mzdy
-   neznáte, nulu nedoplňujte. Volitelné `seskupitPodle` je seznam cest z nabídky. Seskupte například různé roční mzdy,
-   abyste porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
+4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Stejně jako v ročním scénáři kombinuje
+   [celé varianty i hodnoty polí](#průzkum-celých-variant), hodnotou může být i
+   [změna proti základu](#změny-proti-základu). Ve [dvou firmách](../examples/scenare/spolecnik.md) je
+   `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí. Navíc uveďte
+   `subjekt`, tedy ID osoby či domácnosti, a `cil` s hodnotou `nejnizsiDan` nebo `nejvyssiCistyPrijem`. První cíl
+   porovná `danPoBonusu`, druhý `tokPoOdvodech`. Různé roční mzdy uveďte v `seskupitPodle`, ať se daň porovnává při
+   stejném příjmu. Volba `--ucel` změní, co tabulka porovnává a co kontrolujete. Bez
+   [celoročního toku](vystup.md#nula-chybějící-údaj-a-pomlčka) proto můžete s `--ucel vyplaty` porovnat aspoň výplaty.
+   U [výplat ze dvou firem](../tests/e2e/zadani/0020.md) Simona potvrdila, že nemá mzdu ani jiné příjmy. Zápis
+   `simona.zamestnani = 0 Kč` umožní porovnat roční tok. Pokud výši mzdy neznáte, nulu nedoplňujte.
 5. Pro [nejnižší výplatu z firem](propojene-scenare.md#změní-výklad-výběr-firmy) použijte
    `cil = nejnizsiVyplata`. Zadejte osobu, požadované zvýšení toku, firmy a kandidáty podle názvu.
    Příkaz `vyklady` přijímá i `--pruzkum NÁZEV` a volitelně `--subjekt ID` jediného investora s výkladem.

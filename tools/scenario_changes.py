@@ -154,7 +154,8 @@ def clash_issue(document, clash):
 def lower_changes(document, surveys):
     """Kazda zmena se vztahuje k rozbalenemu zakladu. U mista zapisu zustane hodnota pred ni i presny vysledek podilu.
     Kombinace pruzkumu skladame vzdy, aby se stret variant ukazal uz pri overeni scenare."""
-    combined = [(matrix, cell) for matrix in document.matrices.values() for cell in matrix.cells if cell.section]
+    combined = [(matrix, cell) for matrix in document.matrices.values() if not matrix.modelled
+                for cell in matrix.cells if cell.section]
     sections = [*document.sections, *(cell.section for _, cell in combined)]
     parts = [*sections, *document.surveys.values()]
     if not any(part.added or any(changing(value) for value, _ in part.inputs.entries.values()) for part in parts):

@@ -14,9 +14,9 @@ Pokud zatím zmínil jen více firem a zahraniční fondy, můžeš začít tře
 
 Pokud chce jen vyzkoušet ovládání, použij [ukázku dvou firem](../../../doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk).
 Samostatné HTML s předpočítanými možnostmi vytvoří
-`./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup NOVÝ.html`. Navrhni výplatu
-500 000 Kč z Ateliéru, volbu **Použít jako základ** a pak místo ní 300 000 Kč z Dílny. Čistý příjem zůstane stejný.
-Vlastní hodnoty vyžadují nový výpočet.
+`./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup NOVÝ.html`. Stránka začne nejlepší
+nabídkou. Navrhni snížit výplatu z Ateliéru na 500 000 Kč, stisknout **Použít jako základ**, vrátit Ateliéru milion
+a místo něj snížit výplatu z Dílny na 300 000 Kč. Čistý příjem zůstane stejný. Vlastní hodnoty vyžadují nový výpočet.
 
 ## Co si vyžádat podle cíle
 

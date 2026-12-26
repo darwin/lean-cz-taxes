@@ -92,7 +92,7 @@ def example_command(line):
             './berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni',
             "./berne zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
             "./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni",
-            './berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
+            './berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině"',
             './berne spocitej examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká"',
             './berne porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
             './berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni',
@@ -380,6 +380,12 @@ class DocumentationTests(TerminalCase):
         output, _ = self.tty("spocitej", example, "--pruzkum", "Co mě letos čeká", "--no-color", columns=100)
         self.assertTrue(output.startswith(sample), sample)
         self.assertIn("10 208 Kč.", sample)
+        # Pruzkum hodnot poli ma stejnou podobu.
+        family = (ROOT / "doc/propojene-scenare.md").read_text(encoding="utf-8")
+        sample = family.split("<!-- vysledek: uroky -->\n```text\n")[1].split("```")[0]
+        output, _ = self.tty("spocitej", ROOT / "examples/scenare/uroky.md", "--pruzkum", "Rozdělení v rodině", "--no-color", columns=100)
+        self.assertTrue(output.startswith(sample), sample)
+        self.assertIn("dum.uplatnuje = jan“.", sample)
 
     def test_gift_settlement(self):
         page = (ROOT / "doc/tahak.md").read_text(encoding="utf-8")
@@ -517,14 +523,28 @@ class DocumentationTests(TerminalCase):
         taxes = {tuple(row["volby"][k] for k in ("eva.zamestnani", "rodina.deti.klara.uplatnuje", "dum.uplatnuje")):
                  row["domacnosti"]["rodina"]["danPoBonusu"] for row in json.loads(output)["varianty"]}
         for parent in ("jan", "eva"):
-            verify(family, parent.capitalize(), *(taxes[144000, parent, k] for k in ("jan", "rovnymDilem", "eva")))
-            for wage, claim in ((144000, "o {} víc"), (240000, "o {} dráž")):
+            for wage, claim in ((120000, "o {} víc"), (144000, "o {} víc"), (240000, "o {} dráž")):
                 extra = taxes[wage, parent, "rovnymDilem"] - taxes[wage, parent, "jan"]
                 self.assertIn(claim.format(money(extra)), " ".join(family.split()))
+        for share in ("jan", "rovnymDilem", "eva"):
+            for wage in (144000, 240000):
+                self.assertEqual(taxes[wage, "jan", share], taxes[wage, "eva", share])
         for row in scenarios("spolecnik")[:5]:
             jan = row["osoby"]["jan"]
             others = sum(company["ostatnimHrube"] for company in row["firmy"].values())
             verify(family, row["nazev"], jan["vyplaty"], others, jan["tokPoOdvodech"])
+        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty", "--json", "--souhrn"])
+        survey = json.loads(output)["matice"]
+        dividend, = [item for item in survey["prispevky"] if item["zmena"].startswith("jan.zahranicniDividenda")]
+        self.assertEqual({dividend["sama"], dividend["nejmene"]["hodnota"], dividend["nejvice"]["hodnota"]}, {85000})
+        self.assertIn(f"vzroste o {money(85000)} při každé", " ".join(family.split()))
+        # Nabidka, kterou navod doporucuje jako zaklad, a jeji nahrada vychazeji pro Jana stejne.
+        best, = [row for row in survey["kombinace"] if row["nejlepsi"] and row["kdyby"] == ["jan.zahranicniDividenda.zahrnout = ne"]]
+        self.assertEqual(best["volba"][2:], ["atelier.vyplataZisku = 1 000 000", "dilna.vyplataZisku = 600 000"])
+        nets = {row["hodnota"] for row in survey["kombinace"] if row["kdyby"] == best["kdyby"] and row["volba"][:2] == best["volba"][:2]
+                and row["volba"][2:] in (["atelier.vyplataZisku = 500 000", "dilna.vyplataZisku = 600 000"],
+                                         ["atelier.vyplataZisku = 1 000 000", "dilna.vyplataZisku = 300 000"])}
+        self.assertEqual(len(nets), 1)
         payments = (ROOT / "doc/fond-a-holding.md").read_text(encoding="utf-8")
         for row in scenarios("holding")[:2]:
             hana = row["osoby"]["hana"]

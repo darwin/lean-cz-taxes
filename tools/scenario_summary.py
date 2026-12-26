@@ -75,7 +75,9 @@ def linked(result, document):
         data["vysledky"].append(entry)
     if "matice" in result:
         data["matice"] = result["matice"]
-    elif survey := active_survey(result):
+    # Kombinace celych variant popisuje cele uz matice.
+    if "rozhodnuti" in result or "skupiny" in result:
+        survey = active_survey(result)
         data["pruzkum"] = {k: survey[k] for k in ("nazev", "subjekt", "cil")}
         # Nejnizsi vyplatu vybira model z kandidatu, kombinace ani jejich skupiny pri tom nevznikaji.
         if "rozhodnuti" in result:

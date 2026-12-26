@@ -7,21 +7,31 @@ from operator import and_, or_
 
 from linked import PURPOSES
 from presentation import correction_status, display, signed
+from scenario_matrix import joined
 from terminal import Terminal, safe
 
 # Ucely, u kterych je lepsi vyssi castka. U dani, pojistneho a doplatku je lepsi nizsi.
 GAINS = ("tok", "vyplaty", "vysledek")
-# Vetsi tabulka uz neni prehledna, bez --detail z ni zustane jen to, na cem volba zavisi.
-SITUATIONS = 40
+# Vetsi tabulka uz neni prehledna. Bez --detail z ni zustane jen to, na cem volba zavisi, a nekolik nejlepsich voleb.
+LONG, SHORT = 40, 10
 HEADERS = 4
 # Takhle model oznaci vysledek druhe spolupracujici osoby.
 SECOND = " (manzel)"
 # O kolik vysledek zmeni jedna moznost. `least` a `most` jsou rozdil a ostatni zapnute moznosti, `against` prvni hodnota pole.
 Contribution = namedtuple("Contribution", "name against alone least most", defaults=(None, None))
+# Rozvrzeni tabulky. `heads` jsou sloupce s popisem radku, `titles` sloupce s castkami a `group` cesta k poli, jehoz hodnoty
+# v nich stoji. Kazdy radek ma svuj popis a mista v mrizce.
+Layout = namedtuple("Layout", "heads group titles rows")
 
 
 def quoted(name):
     return f"„{name}“"
+
+
+def either(names):
+    """Nekolik rovnocennych moznosti, z dlouheho vyctu jen prvni."""
+    rest = len(names := list(names)) - HEADERS
+    return " nebo ".join(names[:HEADERS]) + (f" a {'další' if rest < 5 else 'dalších'} {rest}" if rest > 0 else "")
 
 
 def listed(names):
@@ -32,9 +42,11 @@ def listed(names):
 class Outcome:
     """Radky jsou situace, sloupce volby. Klicem obou je poradi vybranych moznosti, None znamena beze zmeny."""
 
-    def __init__(self, document, control, subject=None):
+    def __init__(self, document, control, subject=None, base=None):
+        """`base` je kontrola zakladu pruzkumu, ktery sam mezi kombinace nepatri."""
         self.matrix, self.subject = document.matrix, subject
         self.rate(document.sections, control)
+        self.base = base["hodnota"] if base and base["srovnatelne"] else self.values.get(self.matrix.base.name)
         cells = self.matrix.cells
         self.grid = {(self.part(cell, True), self.part(cell, False)): cell for cell in cells}
         self.situations, self.choices = (
@@ -52,7 +64,9 @@ class Outcome:
         for i, item in enumerate(control["polozky"]):
             if item.get("subjekt") == self.subject:
                 self.purpose = item.get("ucel", control["ucel"])
-                items.setdefault(sections[item["oddil"]].name, []).append((i, item["hodnota"]))
+                # V propojenem planu ma kombinace jedinou polozku. Radky, ktere rozbalil model, vlastni oddil nemaji.
+                name = item["nazev"] if self.subject else sections[item["oddil"]].name
+                items.setdefault(name, []).append((i, item["hodnota"]))
         self.records = {name: [i for i, _ in rows] for name, rows in items.items()}
         blocked = {n["index"] for n in control["upozorneni"] if n["druh"] != "predpoklad" and n["id"] != "osoby.spoluprace"}
         persons = {len(rows) for rows in items.values()}
@@ -167,30 +181,90 @@ class Outcome:
     def labels(self, picks, axes):
         return [self.matrix.option_text(axis, i) for axis, i in zip(axes, picks) if i is not None]
 
+    def named(self, picks, situation):
+        """Zapnute varianty situace nebo volby, bez hodnot poli."""
+        pairs = [(axis, i) for axis, i in zip(self.axes(situation), picks) if not axis.path]
+        names = [axis.options[i] for axis, i in pairs if i is not None]
+        if not situation:
+            return " + ".join(names) or self.matrix.base.name
+        single = all(len(axis.options) == 1 for axis, _ in pairs)
+        if names:
+            return "obojí" if single and len(names) == len(pairs) == 2 else " + ".join(names)
+        return "beze změny" if single and len(pairs) == 1 else "nic z toho"
+
+    def label(self, picks, situation):
+        """Cely popis situace nebo volby. Volba hodnot poli bez jedine varianty zacina zakladem, aby se od ostatnich lisila."""
+        axes = self.axes(situation)
+        variants = [i for axis, i in zip(axes, picks) if not axis.path]
+        if len(variants) == len(axes):
+            return self.named(picks, situation)
+        start = [self.matrix.base.name] if not situation and {*variants} == {None} else []
+        return joined([*start, *self.labels(picks, axes)])
+
     def situation(self, picks):
-        axes = self.axes(True)
-        if texts := self.labels(picks, axes):
-            both = len(axes) == len(texts) == 2 and all(len(axis.options) == 1 for axis in axes)
-            return "obojí" if both else " + ".join(texts)
-        return "beze změny" if sum(len(axis.options) for axis in axes) == 1 else "nic z toho"
+        return self.label(picks, True)
+
+    def choice(self, picks):
+        return self.label(picks, False)
 
     def answer(self, axis, i):
         """Odpoved v tabulce, ktera ma okolnost v zahlavi."""
         return "ne" if i is None else "ano" if len(axis.options) == 1 and not axis.path else self.matrix.answer(axis, i)
 
-    def choice(self, picks):
-        return " + ".join(self.labels(picks, self.axes(False))) or self.matrix.base.name
+    def columns(self, situation):
+        """Sloupce, ktere popisuji situaci nebo volbu. Kazde pole ma vlastni, varianty spolecny s poradim None."""
+        axes = self.axes(situation)
+        fields = [i for i, axis in enumerate(axes) if axis.path]
+        return fields if fields and len(fields) == len(axes) else [None, *fields]
 
-    def listing(self):
+    def heads(self, situation):
+        axes, common = self.axes(situation), "Situace" if situation else "Volba"
+        return [common if i is None else self.matrix.path_text(axes[i]) for i in self.columns(situation)]
+
+    def entries(self, picks, situation):
+        axes = self.axes(situation)
+        return [self.named(picks, situation) if i is None else self.matrix.answer(axes[i], picks[i]) for i in self.columns(situation)]
+
+    def layout(self, turned, choices, grouped=True):
+        """Situace v radcich a volby ve sloupcich, otocena tabulka naopak. Nad hodnotami jedineho pole staci jeho cesta jednou."""
+        down, across = (choices, self.situations) if turned else (self.situations, choices)
+        alone = grouped and self.columns(turned) == [0]
+        titles = [self.entries(picks, turned)[0] if alone else self.label(picks, turned) for picks in across]
+        rows = [(self.entries(picks, not turned), [(other, picks) if turned else (picks, other) for other in across]) for picks in down]
+        return Layout(self.heads(not turned), self.heads(turned)[0] if alone else "", titles, rows)
+
+    def listing(self, choices):
         """Bez voleb nebo bez okolnosti staci seznam. Misto v mrizce, popis kombinace a rozdil proti zakladu."""
-        base = self.values.get(self.matrix.base.name)
-        for (row, column), cell in self.grid.items():
+        several = len(self.choices) > 1
+        for place in ((row, column) for row in self.situations for column in choices):
+            cell = self.grid[place]
             value = self.value(cell)
-            delta = signed(value - base) if value is not None and base is not None and cell.section else "—"
-            yield (row, column), self.choice(column) if len(self.choices) > 1 else self.situation(row), delta
+            delta = signed(value - self.base) if value is not None and self.base is not None and cell.section else "—"
+            yield place, self.entries(place[several], not several), delta
+
+    def shortlist(self):
+        """Volby s nejmensi moznou ztratou a z kazde situace aspon jedna nejlepsi. Bez uplnych vysledku rozhoduje poradi."""
+        ranked = sorted(self.choices, key=lambda column: (column not in self.loss, self.loss.get(column, 0)))
+        if len(ranked) <= LONG:
+            return self.choices
+        rank = {column: n for n, column in enumerate(ranked)}
+        chosen = {*ranked[:SHORT], *(min(columns, key=rank.get) for columns in self.best.values())}
+        return [column for column in ranked if column in chosen]
+
+    def winners(self, columns):
+        """Popis nejlepsich voleb. Pole, na jehoz hodnote pri shode nezalezi, vynecha."""
+        axes = self.axes(False)
+        if len(columns) > 1 and len(axes) > 1 and any(axis.path for axis in axes):
+            return self.patterns([self.grid[row, column] for row in self.situations for column in columns if (row, column) in self.grid])
+        return list(map(self.choice, columns))
 
     def describe(self, cells):
-        """Nejkratsi popis skupiny kombinaci. Zustane jen to, bez ceho by popisu vyhovela i kombinace mimo skupinu."""
+        """Strucny popis skupiny kombinaci."""
+        found = self.patterns(cells)
+        return "; ".join(found[:HEADERS]) + (f" a dalších {len(found) - HEADERS}" if len(found) > HEADERS else "")
+
+    def patterns(self, cells):
+        """Co maji kombinace spolecneho. Zustane jen to, bez ceho by popisu vyhovela i kombinace mimo skupinu."""
         found = []
         group = rest = reduce(or_, (self.bits[cell.picks] for cell in cells), 0)
 
@@ -207,7 +281,7 @@ class Outcome:
             same = matching(pattern)
             found.append(self.matrix.base.name if same == self.bits.get((None,) * len(picks)) else self.pattern(pattern))
             rest &= ~same
-        return "; ".join(found[:HEADERS]) + (f" a dalších {len(found) - HEADERS}" if len(found) > HEADERS else "")
+        return found
 
     def pattern(self, pattern):
         if not pattern:
@@ -215,7 +289,7 @@ class Outcome:
         axes = self.matrix.axes
         present = [self.matrix.option_text(axes[i], pick) for i, pick in sorted(pattern.items()) if pick is not None]
         absent = [name for i, pick in sorted(pattern.items()) if pick is None for name in axes[i].options]
-        return " ".join(filter(None, [" + ".join(present), "bez " + listed(absent) if absent else ""]))
+        return " ".join(filter(None, [joined(present), "bez " + listed(absent) if absent else ""]))
 
     def owners(self, entries):
         """Popis variant z upozorneni. Zaklad pruzkumu poli sam mezi kombinace nepatri."""
@@ -241,11 +315,24 @@ class Outcome:
         if len(self.choices) < 2 or row not in self.best:
             return ""
         place = " v této situaci" if len(self.situations) > 1 else ""
-        others = " nebo ".join(quoted(self.choice(other)) for other in self.best[row] if other != column)
+        name, found = quoted(self.choice(column)), [other for other in self.best[row] if other != column]
+        if len(axes := self.axes(False)) > 1 and any(axis.path for axis in axes):
+            # Cely popis vic poli je dlouhy. Staci nejblizsi volby a to, cim se od vybrane lisi.
+            changes = [[(axis, old, i) for axis, old, i in zip(axes, column, other) if i != old] for other in found]
+            name, found = "Tato volba", [self.change(change) for change in changes if len(change) == min(map(len, changes))]
+        else:
+            found = map(self.choice, found)
+        others = either(map(quoted, found))
         if column in self.best[row]:
-            return f"{quoted(self.choice(column))} vychází{place} nejlépe" + (f", stejně jako {others}." if others else ".")
+            return f"{name} vychází{place} nejlépe" + (f", stejně jako {others}." if others else ".")
         gap = self.gain(self.value(self.grid[row, self.best[row][0]]), self.value(cell))
         return f"O {display(gap)} Kč lépe vychází{place} {others}."
+
+    def change(self, parts):
+        """Cim se jina volba lisi od vybrane. Varianta, ktera v ni neni, ma pred sebou bez."""
+        present = [self.matrix.option_text(axis, i) for axis, _, i in parts if i is not None]
+        absent = [axis.options[old] for axis, old, i in parts if i is None]
+        return " ".join(filter(None, [joined(present), "bez " + " a ".join(absent) if absent else ""]))
 
     def rejected(self):
         """Duvody nepripustnych kombinaci, kazdy jednou."""
@@ -255,15 +342,20 @@ class Outcome:
                 groups.setdefault((issue.get("pole", ""), issue["zprava"]), []).append(cell)
         return [(self.describe(cells), field, message) for (field, message), cells in groups.items()]
 
+    def winner(self, row, decision):
+        """Rozhodnuti, pod ktere situace patri, a jeho nejlepsi volba. Pri shode ta, ktera vychazi nejlepe i v ostatnich
+        situacich tehoz rozhodnuti."""
+        chosen, groups = decision or (range(len(row)), self.best)
+        key = tuple(row[i] for i in chosen)
+        return key, self.grid[row, groups[key][0]]
+
     def notable(self, decision):
         """Kombinace, ktere stoji za dalsi rozbor. Nejlepsi volba v nejjednodussi situaci kazdeho rozhodnuti."""
-        if len(self.choices) < 2:
-            return []
-        chosen = decision[0] if decision else range(len(self.axes(True)))
-        simplest = {}
-        for row in self.best:
-            simplest.setdefault(tuple(row[i] for i in chosen), row)
-        return [self.grid[row, self.best[row][0]] for row in simplest.values()]
+        found = {}
+        for row in self.best if len(self.choices) > 1 else ():
+            key, cell = self.winner(row, decision)
+            found.setdefault(key, cell)
+        return list(found.values())
 
     def focus(self):
         """Jmena kombinaci, u kterych se vyplati i pomalejsi rozbor. Vedle zakladu ty, ktere stoji za dalsi rozbor."""
@@ -272,12 +364,12 @@ class Outcome:
 
     def start(self):
         """Kombinace, kterou zprava ukaze jako prvni. Nejlepsi volba, dokud nic z okolnosti nenastalo."""
-        return next((self.grid[row, self.best[row][0]] for row in self.best), None) if len(self.choices) > 1 else (
-            next((cell for cell in self.matrix.cells if not cell.issues), None))
+        cells = self.notable(self.decision()) if len(self.choices) > 1 else (cell for cell in self.matrix.cells if not cell.issues)
+        return next(iter(cells), None)
 
     def headers(self, decision):
         """Hlavicky kombinaci, ktere stoji za dalsi rozbor. Jsou-li uz ve scenari, nabidneme nejlepsi volbu posledni situace."""
-        last = [self.grid[row, self.best[row][0]] for row in list(self.best)[-1:]] if len(self.choices) > 1 else (
+        last = [self.winner(row, decision)[1] for row in list(self.best)[-1:]] if len(self.choices) > 1 else (
             [cell for cell in self.matrix.cells if self.value(cell) is not None][-1:])
         fresh = self.fresh(self.notable(decision)) or self.fresh(last)
         # Vsechny by prehled nezlepsily, hlavicky ostatnich kombinaci jsou v JSON.
@@ -328,68 +420,76 @@ def cell_text(outcome, row, column, starred):
     return text + (" *" if outcome.top(row, column) else "  ") if starred else text
 
 
-def grid(term, outcome):
-    """Situace v radcich a volby ve sloupcich, na uzkem terminalu naopak. Bez voleb a bez okolnosti prosty seznam."""
-    label, situations, choices = purpose_text(outcome), outcome.situations, outcome.choices
-    if len(situations) == 1 or len(choices) == 1:
-        starred = any(outcome.top(*key) for key in outcome.grid)
-        entries = list(outcome.listing())
-        rows = [[name, cell_text(outcome, *key, starred), delta] for key, name, delta in entries]
-        styles = {(r, 1): "ok" for r, (key, _, _) in enumerate(entries) if outcome.top(*key)}
-        return term.table(["Volba" if len(choices) > 1 else "Situace", label, "Proti základu"], rows, right=(1, 2), styles=styles)
+def grid(term, outcome, choices):
+    """Situace v radcich a volby ve sloupcich, na uzkem terminalu naopak. Volba popsana vic sloupci patri do radku vzdy.
+    Bez voleb a bez okolnosti prosty seznam."""
+    label, situations = purpose_text(outcome), outcome.situations
+    best = {place for place in outcome.grid if outcome.top(*place)}
+    if len(situations) == 1 or len(outcome.choices) == 1:
+        entries = list(outcome.listing(choices))
+        heads = outcome.heads(len(outcome.choices) == 1)
+        rows = [[*names, cell_text(outcome, *place, bool(best)), delta] for place, names, delta in entries]
+        styles = {(r, len(heads)): "ok" for r, (place, _, _) in enumerate(entries) if place in best}
+        return term.table([*heads, label, "Proti základu"], rows, right=(len(heads), len(heads) + 1), styles=styles, folded=True)
 
-    best = {key for key in outcome.grid if outcome.top(*key)}
-    starred = {column for _, column in best}
-    texts = {(row, column): cell_text(outcome, row, column, column in starred) for row in situations for column in choices}
-    losses = {column: display(outcome.loss.get(column)) for column in choices}
-
-    def upright(narrow):
-        rows = [[outcome.situation(row), *(texts[row, column] for column in choices)] for row in situations]
-        if outcome.loss:
-            rows.append([LOSS, *(losses[column] + ("  " if column in starred else "") for column in choices)])
-        styles = {(r, c): "ok" for r, row in enumerate(situations) for c, column in enumerate(choices, 1) if (row, column) in best}
-        return term.table(["Situace", *map(outcome.choice, choices)], rows, right=range(1, len(choices) + 1), total=bool(outcome.loss),
-                          styles=styles, folded=True, narrow=narrow)
-
-    def turned():
-        last = [LOSS] if outcome.loss else []
-        rows = [[outcome.choice(column), *(texts[row, column] for row in situations), *(losses[column] for _ in last)]
-                for column in choices]
-        styles = {(r, c): "ok" for r, column in enumerate(choices) for c, row in enumerate(situations, 1) if (row, column) in best}
-        return term.table(["Volba", *map(outcome.situation, situations), *last], rows, right=range(1, len(situations) + 2),
-                          styles=styles, folded=True, narrow=summary)
+    def table(turned, narrow, loss=True):
+        plan = outcome.layout(turned, choices)
+        first, last = len(plan.heads), len(plan.heads) + len(plan.titles) - 1
+        # Misto pro hvezdicku dostanou vsechny castky sloupce, ve kterem nektera je.
+        starred = {place[not turned] for place in best}
+        rows = [[*names, *(cell_text(outcome, *place, place[not turned] in starred) for place in places)] for names, places in plan.rows]
+        styles = {(r, c): "ok" for r, (_, places) in enumerate(plan.rows) for c, place in enumerate(places, first) if place in best}
+        losses = {column: display(outcome.loss.get(column)) for column in choices}
+        extra = [LOSS] if turned and loss and outcome.loss else []
+        if extra:
+            rows = [[*row, losses[column]] for row, column in zip(rows, choices)]
+        elif outcome.loss and not turned:
+            rows.append([LOSS, *[""] * (first - 1), *(losses[column] + ("  " if column in starred else "") for column in choices)])
+        return term.table([*plan.heads, *plan.titles, *extra], rows, right=range(first, last + 2), total=bool(outcome.loss) and not turned,
+                          styles=styles, folded=True, narrow=narrow, group=(plan.group, last) if plan.group else None)
 
     def summary():
-        rows = [[outcome.situation(row), " nebo ".join(map(outcome.choice, outcome.best[row])),
-                 display(outcome.value(outcome.grid[row, outcome.best[row][0]]))] if row in outcome.best else
-                [outcome.situation(row), "nelze porovnat" if row in outcome.possible else "nelze", "—"] for row in situations]
-        return "\n\n".join(filter(None, [term.table(["Situace", "Nejlepší volba", label], rows, right=(2,)), risks(term, outcome)]))
-    return upright(turned)
+        rows = [[*outcome.entries(row, True), *([either(outcome.winners(outcome.best[row])),
+                                                 display(outcome.value(outcome.grid[row, outcome.best[row][0]]))] if row in outcome.best else
+                                                ["nelze porovnat" if row in outcome.possible else "nelze", "—"])] for row in situations]
+        heads = [*outcome.heads(True), "Nejlepší volba", label]
+        # Zaznamy se vsemi hodnotami poli by byly delsi nez tabulka, ktera se nevesla. Nejmene riskantni volbu uvedou zavery.
+        rest = risks(term, outcome, choices, narrow=(lambda: "") if len(outcome.heads(False)) > 1 else None)
+        return "\n\n".join(filter(None, [term.table(heads, rows, right=(len(heads) - 1,)), rest]))
+
+    if len(outcome.heads(False)) > 1 or len(outcome.choices) > LONG:
+        return table(True, lambda: table(True, lambda: table(False, summary), loss=False))
+    return table(False, lambda: table(True, summary))
 
 
-def risks(term, outcome):
+def risks(term, outcome, choices, narrow=None):
     """Nejvetsi ztrata kazde volby, kdyz se na sirokou tabulku nedostane."""
     if not outcome.loss:
         return ""
-    return term.table(["Volba", LOSS], [[outcome.choice(column), display(outcome.loss.get(column))] for column in outcome.choices], right=(1,))
+    heads = [*outcome.heads(False), LOSS]
+    rows = [[*outcome.entries(column, False), display(outcome.loss.get(column))] for column in choices]
+    return term.table(heads, rows, right=(len(heads) - 1,), folded=True, narrow=narrow)
 
 
 def findings(outcome, decision):
     """Na cem nejlepsi volba zavisi a ktera volba nejmene riskuje, kdyz se musite rozhodnout predem. Vety, pripadne tabulka
     jako dvojice hlavicky a radku."""
-    if len(outcome.choices) < 2 or (len(outcome.possible) < 2 and not outcome.tied()):
+    if len(outcome.choices) < 2 or not outcome.possible:
         return
     if outcome.tied():
         yield "Na volbě nezáleží, výsledek je vždy stejný."
         return
     if decision is None:
-        yield "Nejlepší volbu nejde určit ve všech situacích. Chybí v nich úplné a srovnatelné výsledky."
+        yield ("Nejlepší volbu nejde určit ve všech situacích. Chybí v nich úplné a srovnatelné výsledky." if len(outcome.situations) > 1 else
+               "Nejlepší volbu nejde určit. Některým kombinacím chybí úplný a srovnatelný výsledek.")
+        return
+    if len(outcome.possible) < 2:
         return
     chosen, groups = decision
     axes = [outcome.axes(True)[i] for i in chosen]
 
     def best(columns):
-        return " nebo ".join(quoted(outcome.choice(column)) for column in columns)
+        return either(map(quoted, outcome.winners(columns)))
 
     if not chosen:
         yield f"Ve všech situacích vychází nejlépe {best(groups[()])}."
@@ -403,7 +503,7 @@ def findings(outcome, decision):
         yield "Nejlepší volba závisí na všech okolnostech."
     else:
         names = [outcome.matrix.path_text(axis) if axis.path else " nebo ".join(axis.options) for axis in axes]
-        if len(groups) > SITUATIONS:
+        if len(groups) > LONG:
             yield f"Nejlepší volba závisí jen na těchto okolnostech – {', '.join(names)}."
         else:
             yield "Nejlepší volba závisí jen na těchto okolnostech."
@@ -430,27 +530,40 @@ def effects(outcome):
 
 def markdown(outcome):
     """Tabulka, zavery a hlavicky pro zpravu v Markdownu."""
-    def table(head, rows, line="---:"):
-        lines = [head, ["---", *(line for _ in head[1:])], *rows]
+    def table(head, rows, names=1):
+        """Prvnich `names` sloupcu je popis, ostatni jsou castky."""
+        lines = [head, ["---" if i < names else "---:" for i, _ in enumerate(head)], *rows]
         return "\n".join("| " + " | ".join(cell.replace("|", "\\|") for cell in line) + " |" for line in lines)
 
     def amount(row, column):
         text = cell_text(outcome, row, column, False)
         return f"**{text}**" if outcome.top(row, column) else text
 
-    several, purpose = len(outcome.choices) > 1, purpose_text(outcome)
-    if len(outcome.situations) == 1 or not several:
-        head = ["Volba" if several else "Situace", purpose, "Proti základu"]
-        rows = [[name, amount(*key), delta] for key, name, delta in outcome.listing()]
-    else:
-        head = ["Situace", *map(outcome.choice, outcome.choices)]
-        rows = [[outcome.situation(row), *(amount(row, column) for column in outcome.choices)] for row in outcome.situations]
-        if outcome.loss:
-            rows.append([LOSS, *(display(outcome.loss.get(column)) for column in outcome.choices)])
-    decision = outcome.decision()
+    def combinations(choices):
+        heads = outcome.heads(len(outcome.choices) == 1)
+        if len(outcome.situations) == 1 or len(outcome.choices) == 1:
+            rows = [[*names, amount(*place), delta] for place, names, delta in outcome.listing(choices)]
+            return table([*heads, purpose, "Proti základu"], rows, len(heads))
+        turned = len(heads) > 1 or len(outcome.choices) > LONG
+        plan = outcome.layout(turned, choices, grouped=False)
+        rows = [[*names, *(amount(*place) for place in places)] for names, places in plan.rows]
+        losses, extra = [display(outcome.loss.get(column)) for column in choices], []
+        if outcome.loss and turned:
+            rows, extra = [[*row, loss] for row, loss in zip(rows, losses)], [LOSS]
+        elif outcome.loss:
+            rows.append([LOSS, *[""] * (len(plan.heads) - 1), *losses])
+        return table([*plan.heads, *plan.titles, *extra], rows, len(plan.heads))
+
+    purpose, decision = purpose_text(outcome), outcome.decision()
     best = " Tučně je nejlepší volba." if any(outcome.top(*key) for key in outcome.grid) else ""
-    yield from (f"## {outcome.matrix.name}", f"Základ je {quoted(outcome.matrix.base.name)}. {purpose} v Kč.{best}", table(head, rows))
-    yield from (part if isinstance(part, str) else table(*part, line="---") for part in findings(outcome, decision))
+    choices = outcome.shortlist()
+    count = display(len(outcome.choices))
+    whole = [f"### Všech {count} voleb", combinations(outcome.choices)] if len(choices) < len(outcome.choices) else []
+    if whole:
+        best += f" Tabulka obsahuje jen nejlepší volby, všech {count} najdete na konci oddílu."
+    base = quoted(outcome.matrix.base.name) + (f" s výsledkem {display(result)}" if (result := basis(outcome)) is not None else "")
+    yield from (f"## {outcome.matrix.name}", f"Základ je {base}. {purpose} v Kč.{best}", combinations(choices))
+    yield from (part if isinstance(part, str) else table(*part, len(part[0])) for part in findings(outcome, decision))
     if rows := list(effects(outcome)):
         yield table(EFFECTS, rows)
     lines = [" · ".join(filter(None, ("Nelze", *entry))) for entry in outcome.rejected()]
@@ -459,6 +572,7 @@ def markdown(outcome):
     if headers := outcome.headers(decision):
         yield "Pro další práci s kombinací vložte do scénáře:"
         yield "\n".join(["```berne", *map(safe, "\n".join(headers).splitlines()), "```"])
+    yield from whole
 
 
 EFFECTS = ["Kolik změna přidá", "Sama", "S ostatními"]
@@ -501,23 +615,33 @@ def purpose_text(outcome):
     return label[0].upper() + label[1:]
 
 
+def basis(outcome):
+    """Vysledek zakladu, ktery u hodnot poli mezi kombinacemi neni. Jinak ho ukaze uz tabulka."""
+    return outcome.base if outcome.matrix.fields else None
+
+
 def overview(term, outcome, year, detail):
     """Tabulka, z ceho volba vychazi, nepripustne kombinace a hlavicka pro navrat do scenare."""
     matrix = outcome.matrix
     heading = [matrix.name, str(year), outcome.subject, purpose_text(outcome), "v Kč"]
     decision = outcome.decision()
-    blocks = [term.line("  ·  ".join(filter(None, heading)), "bold") + "\n" + term.pair("Základ", matrix.base.name, "dim")]
-    large = len(outcome.situations) > SITUATIONS and len(outcome.choices) > 1 and not detail
+    base = matrix.base.name + (f"  ·  {display(result)}" if (result := basis(outcome)) is not None else "")
+    blocks = [term.line("  ·  ".join(filter(None, heading)), "bold") + "\n" + term.pair("Základ", base, "dim")]
+    large = len(outcome.situations) > LONG and len(outcome.choices) > 1 and not detail
+    choices = outcome.choices if detail else outcome.shortlist()
     if large:
-        blocks.append(risks(term, outcome))
-        blocks.append(term.line(f"Všech {len(outcome.situations)} situací vypíše --detail.", "dim"))
+        blocks.append(risks(term, outcome, choices))
     else:
-        blocks.append(grid(term, outcome))
+        blocks.append(grid(term, outcome, choices))
         # Seznam pro uzky terminal hvezdicky nema.
         if " *" in blocks[-1]:
             blocks.append(term.line("* nejlepší výsledek" + (" v dané situaci" if len(outcome.situations) > 1 else ""), "dim"))
+    short = len(choices) < len(outcome.choices)
+    if cut := [f"{display(len(found))} {name}" for found, name, less in (
+            (outcome.situations, "situací", large), (outcome.choices, "voleb", short)) if less]:
+        blocks.append(term.line(("Tabulka obsahuje jen nejlepší volby. " if short else "") + f"Všech {' a '.join(cut)} vypíše --detail.", "dim"))
     blocks.append(advice(term, outcome, decision))
-    if (rows := list(effects(outcome))) and (len(rows) <= SITUATIONS or detail):
+    if (rows := list(effects(outcome))) and (len(rows) <= LONG or detail):
         blocks.append(term.table(EFFECTS, rows, right=(1, 2), folded=True))
     if outcome.uneven:
         blocks.append(term.pair("Omezení", UNEVEN, "warn"))

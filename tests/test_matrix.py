@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Pruzkum celych variant. Kombinace musi vyjit stejne jako rucne slozena varianta a odporujici si varianty nesmi projit."""
 
+from decimal import Decimal
 from itertools import combinations, product
 import json
 import random
 import re
 import unittest
+from unittest.mock import patch
 
 from fixtures.console import COLOR, TerminalCase
 from fixtures.markdown import blocks
 from fixtures.scenario import EXAMPLES
 
 from matrix_html import losses
-from matrix_report import Outcome, findings
+from matrix_report import LONG, SHORT, Outcome, findings
 from model_cli import run_model
+from scenario_matrix import value_text
 from scenario_reader import ScenarioError
 from scenarios import compile_document
 
@@ -29,6 +32,18 @@ varianta A
     pojistne.duchodoveHlavniMesicu = 6
     tok.prijato = 1 000 000
     tok.zaplaceno = 500 000
+"""
+LINKED = """verze 1
+rok 2026
+osoba jan Jan
+    prohlaseniU = dilna
+firma dilna Dílna
+    ucast.jan.podilNaZisku = 100 %
+    vysledekPredMzdou = 2 000 000
+    starsiZisk = 500 000
+varianta A
+    dilna.mzda.jan = 40 000
+    dilna.vyplataZisku = 0
 """
 
 
@@ -343,7 +358,7 @@ class SyntaxTests(MatrixCase):
         for line, expected in (
                 ("osvc.zivnost = [900 000, 1200000]", ["osvc.zivnost = 900 000", "osvc.zivnost = 1 200 000"]),
                 ("osvc.zivnost -= [5 %, 200 000]", ["osvc.zivnost -= 5 %", "osvc.zivnost -= 200 000"]),
-                ("osvc.vydaje = [pausal, skutecne]", ['osvc.vydaje = "pausal"', 'osvc.vydaje = "skutecne"']),
+                ("osvc.vydaje = [pausal, skutecne]", ["osvc.vydaje = pausal", "osvc.vydaje = skutecne"]),
                 ("osobni.mesiceZtpp = [[], [1, 2]]", ["osobni.mesiceZtpp = []", "osobni.mesiceZtpp = [1, 2]"]),
                 ("osobni.deti = [[ne], [ne, ano, ne]]", ["osobni.deti = [ne]", "osobni.deti = [ne, ano, ne]"]),
                 ("ostatni.cpPrijmy = [1000.45, 7]", ["ostatni.cpPrijmy = 1 000,45", "ostatni.cpPrijmy = 7"]),
@@ -482,20 +497,210 @@ class DecisionTests(MatrixCase):
         self.assertEqual(outcome.describe([cell for cell in matrix.cells if cell.picks[1] is None]), "bez „C“ a „D“")
         self.assertEqual(outcome.describe([cell for cell in matrix.cells if cell.picks[0] == 0 and cell.picks[1] is None]), "B bez „C“ a „D“")
 
+    def test_field_choices(self):
+        """Volbu z vic poli popise jen to, na cem zalezi. Popis, hlavicku, kratky vyber i radu overime hrubou silou."""
+        variants = {f"{name} z A": [f"osvc.zivnost += {i}"] for i, name in enumerate("BCD", 1)}
+        document = self.compiled(scenario(BASE, variants, "kdyby B", "volba C nebo D", "osvc.vydaje = [pausal, skutecne]",
+                                          "osvc.skutecneVydaje += [0, 1, 2]", "tok.prijato = [1, 2]", 'seskupitPodle = ["tok.prijato"]'), survey="P")
+        matrix, generator = document.matrix, random.Random(72)
+
+        def options(text):
+            """Moznosti, ktere popis zapina a vypina. Zaklad znamena, ze zadna z variant neplati."""
+            present, _, absent = text.partition("bez ")
+            names = {*filter(None, re.split(r" \+ |, ", present.strip()))}
+            return names - {"A"}, {*"CD"} if "A" in names else {*re.findall("[CD]", absent)}
+
+        def fits(text, column):
+            active = {matrix.option_text(axis, i) for axis, i in zip(axes, column) if i is not None}
+            return options(text)[0] <= active and not options(text)[1] & active
+        ties = 0
+        for _ in range(300):
+            # Dobra volba zavisi jen na nekterych otazkach a nekterych okolnostech, na ostatnich pak nezalezi.
+            matter, facts = generator.sample(range(3), generator.randint(1, 3)), generator.sample(range(2), generator.randint(0, 2))
+            good, values = {}, {"A": 0}
+            for cell in matrix.cells:
+                row, column = [cell.picks[i] for i in (0, 4)], cell.picks[1:4]
+                wanted = good.setdefault(tuple(row[i] for i in facts), [generator.choice(((None, 0, 1), (0, 1), (0, 1, 2))[i]) for i in matter])
+                values[cell.section.name] = 100 * sum(column[i] == pick for i, pick in zip(matter, wanted))
+            outcome = self.outcome(document, values)
+            axes, decision = outcome.axes(False), outcome.decision()
+            for columns in decision[1].values():
+                texts = outcome.winners(columns)
+                self.assertEqual([column for column in outcome.choices if any(fits(text, column) for text in texts)], columns)
+                ties += len(columns) > 1
+            for row in outcome.possible:
+                key, cell = outcome.winner(row, decision)
+                same = [other for other in outcome.possible if tuple(other[i] for i in decision[0]) == key]
+                self.assertTrue(all(outcome.part(cell, False) in outcome.best[other] for other in same))
+            for (row, column), cell in outcome.grid.items():
+                text, gaps = outcome.verdict(cell), {best: sum(i != j for i, j in zip(column, best)) for best in outcome.best[row] if best != column}
+                nearest = [best for best, gap in gaps.items() if gap == min(gaps.values())]
+                advised = [options(name) for name in re.findall("„([^“]+)“", text)]
+                self.assertEqual(len(advised), min(len(nearest), 4))
+                active = {matrix.option_text(axis, i) for axis, i in zip(axes, column) if i is not None}
+                for present, absent in advised:
+                    # Nova hodnota pole nahradi tu vybranou, varianta se prida nebo vymeni.
+                    changed = [next((n for n, option in enumerate(axis.options) if matrix.option_text(axis, n) in present),
+                                    None if absent & active & {*map(str, axis.options)} else i) for axis, i in zip(axes, column)]
+                    self.assertIn(tuple(changed), nearest)
+                self.assertEqual(text.startswith("Tato volba vychází v této situaci nejlépe"), column in outcome.best[row], text)
+            with patch("matrix_report.LONG", 8), patch("matrix_report.SHORT", 4):
+                short = outcome.shortlist()
+            self.assertEqual([outcome.loss[column] for column in short], sorted(outcome.loss[column] for column in short))
+            self.assertEqual([outcome.loss[column] for column in short[:4]], sorted(outcome.loss.values())[:4])
+            self.assertTrue(all({*short} & {*columns} for columns in outcome.best.values()))
+            self.assertLessEqual(len(short), 4 + len(outcome.situations))
+        self.assertGreater(ties, 50)
+
+
+class FieldTests(MatrixCase):
+    """Pruzkum samotnych poli propojeneho planu rozbali a spocita model. Prehled jeho radku ma stejny tvar jako u celych variant."""
+    LINES = ("dilna.mzda.jan = [40 000, 60 000, 50 000]", "dilna.vyplataZisku += [0, 300 000, 900 000]", 'seskupitPodle = ["dilna.mzda.jan"]',
+             "subjekt = jan", "cil = nejvyssiCistyPrijem")
+    PAYOUTS = (EXAMPLES / "spolecnik.md", "--pruzkum", "Výplaty")
+
+    def rows(self, found):
+        """Kombinace bez jmen, ta ma pruzkum modelu cislovana."""
+        return [{key: value for key, value in row.items() if key not in ("nazev", "hlavicka")} for row in found["kombinace"]]
+
+    def test_model(self):
+        """Tentyz pruzkum slozeny z variant i vlozene hlavicky daji stejna cisla. Radky, skupiny ani souhrn prehledu neodporuji."""
+        code = scenario(LINKED, {"N z A": ["dilna.vysledekPredMzdou += 0"]}, *self.LINES)
+        path = self.write(code)
+        data = json.loads(self.cli("spocitej", path, "--pruzkum", "P", "--json"))
+        found, composed = data["matice"], self.matrix(self.write(code + "    kdyby N\n", "slozeny.md"))[0]
+        self.assertEqual(self.rows(found), [row for row in self.rows(composed) if "N" not in row["kdyby"]])
+        for key in ("zaklad", "ucel", "subjekt", "nejvyssiZtrata", "rozhoduje", "rozhodnuti"):
+            self.assertEqual(found[key], composed[key])
+        self.assertEqual(found["prispevky"], [item for item in composed["prispevky"] if item["zmena"] != "N"])
+
+        best = {name for group in data["skupiny"] for name in group["nejlepsi"]}
+        self.assertEqual((len(best), [row["nazev"] for row in found["kombinace"]]), (3, [v["nazev"] for v in data["varianty"]]))
+        for row, model in zip(found["kombinace"], data["varianty"]):
+            self.assertEqual("chyba" in row, "chyba" in model)
+            if "chyba" not in row:
+                self.assertEqual((row["hodnota"], row["nejlepsi"]), (model["osoby"]["jan"]["tokPoOdvodech"], row["nazev"] in best))
+        start = data["zakladPruzkumu"]["osoby"]["jan"]["tokPoOdvodech"]
+        short = json.loads(self.cli("spocitej", path, "--pruzkum", "P", "--json", "--souhrn"))
+        self.assertEqual({entry["nazev"]: entry["rozdil"] for entry in short["vysledky"] if entry["subjekt"] == "jan"},
+                         {row["nazev"]: row["hodnota"] - start for row in found["kombinace"] if "chyba" not in row})
+        self.assertEqual(short["matice"], found)
+
+        headers = [row["hlavicka"] for row in found["kombinace"] if "chyba" not in row]
+        pasted = self.write(self.pasted(code, headers), "vlozeno.md")
+        by_hand = {v["nazev"]: v["osoby"]["jan"]["tokPoOdvodech"] for v in json.loads(self.cli("spocitej", pasted, "--json"))["varianty"]}
+        self.assertEqual({row["nazev"]: by_hand[row["nazev"]] for row in found["kombinace"] if "chyba" not in row},
+                         {row["nazev"]: row["hodnota"] for row in found["kombinace"] if "chyba" not in row})
+
+    def test_names(self):
+        """Radky modelu jsou jen cislovane. Po rozsireni pruzkumu proto cislo patri jine kombinaci, nez ktera uz ve scenari je."""
+        code = scenario(LINKED, {}, *self.LINES)
+        header = self.matrix(self.write(code))[0]["kombinace"][0]["hlavicka"]
+        self.assertEqual(header, 'varianta "P 1" z "A"\n    dilna.mzda.jan = 40 000\n    dilna.vyplataZisku += 0')
+        code = self.pasted(code, [header])
+        rows = self.matrix(self.write(code))[0]["kombinace"]
+        self.assertEqual([row["nazev"] for row in rows if "chyba" not in row and "hlavicka" not in row], ["P 1"])
+        rows = self.matrix(self.write(code.replace("[40 000, 60 000", "[70 000, 40 000, 60 000")))[0]["kombinace"]
+        self.assertEqual([row["nazev"] for row in rows if "chyba" not in row and "hlavicka" not in row], ["P 4"])
+        self.assertEqual(rows[0]["hlavicka"].splitlines()[:2], ['varianta "P 1 (2)" z "A"', "    dilna.mzda.jan = 70 000"])
+
+    def test_refused(self):
+        """Nepripustnou kombinaci ohlasi vsechny vystupy stejnym duvodem jako u celych variant."""
+        path = self.write(scenario(LINKED, {}, *self.LINES))
+        found, _ = self.matrix(path)
+        self.assertEqual([row.get("chyba") for row in found["kombinace"]], [None, None, "dilna.vyplataZisku: přesahuje starsiZisk"] * 3)
+        reason = "Nelze  dilna.vyplataZisku += 900 000 · dilna.vyplataZisku · přesahuje starsiZisk"
+        for command in ("spocitej", "over"):
+            self.assertIn(f"\n{reason}\n", self.cli(command, path, "--pruzkum", "P") + "\n")
+        self.assertIn("V pořádku.  P, rok 2026, počet kombinací 9, nepřípustných 3.  ·  Čistý tok\n", self.cli("over", path, "--pruzkum", "P"))
+        self.assertIn("\n- " + reason.replace("  ", " · ") + "\n", self.cli("zprava", path, "--pruzkum", "P"))
+        compared, _ = self.tty("porovnej", path, "--pruzkum", "P", columns=100)
+        plain = COLOR.sub("", compared)
+        self.assertIn(reason, plain)
+        self.assertRegex(plain, r"\nZáklad  A\n")
+        self.assertRegex(plain, r"\nČ\.  dilna\.mzda\.jan  dilna\.vyplataZisku +Δ jan +Δ dilna\n─+\n1 +40 000 +\+= 0 +0 +0\n2 +40 000 +\+= 300 000 +\+255 000 +0\n4 ")
+        page = self.cli("zprava", path, "--pruzkum", "P", "--html")
+        data = json.loads(re.search(r'<script id="data" type="application/json">(.+?)</script>', page)[1])
+        self.assertEqual((data["count"], len(data["plans"]), [plan["name"] for plan in data["plans"] if "error" in plan]), (9, 10, ["P 3", "P 6", "P 9"]))
+        self.assertEqual({plan["error"] for plan in data["plans"] if "error" in plan}, {"dilna.vyplataZisku: přesahuje starsiZisk"})
+        self.assertEqual(data["plans"][1]["title"].replace("\u00a0", " "), "P 1 · 40 000 · += 0")
+        # Bez jedine pripustne kombinace neni co ukazat, chyba proto vede na zapis pruzkumu.
+        code = scenario(LINKED, {}, "dilna.vyplataZisku = [900 000, 950 000]", *self.LINES[3:])
+        error, = json.loads(self.cli("spocitej", self.write(code), "--pruzkum", "P", "--json", error=True))["chyby"]
+        self.assertEqual((error["zprava"], code.splitlines()[error["radek"] - 4]),
+                         ("Žádná přípustná kombinace s vypočitatelným subjektem. dilna.vyplataZisku přesahuje starsiZisk", "prozkoumej P z A"))
+
+    def test_incomplete(self):
+        """Kdyz nektera volba nema srovnatelny vysledek, nejlepsi neurcime ani mezi zbylymi."""
+        plan, = (body for _, lang, body in blocks((EXAMPLES / "zahranici.md").read_text(encoding="utf-8")) if lang == "berne")
+        survey = ('prozkoumej P z "Podklad od správce"\n    fond.klasifikace = [neurcena, podilNaZisku]\n    subjekt = hana\n    cil = nejnizsiDan\n')
+        for grouped, message in (
+                ("", "Nejlepší volbu nejde určit. Některým kombinacím chybí úplný a srovnatelný výsledek."),
+                ('    hana.zamestnani = [600 000, 700 000]\n    seskupitPodle = ["hana.zamestnani"]\n',
+                 "Nejlepší volbu nejde určit ve všech situacích. Chybí v nich úplné a srovnatelné výsledky.")):
+            path = self.write(plan + "\n" + survey + grouped)
+            self.assertEqual([(row["hodnota"] is None, row["nejlepsi"]) for row in self.matrix(path)[0]["kombinace"]],
+                             [(row, False) for row in (True, False) for _ in range(1 + bool(grouped))])
+            shown = self.cli("spocitej", path, "--pruzkum", "P")
+            self.assertIn(f"\n{message}\n", shown)
+            self.assertRegex(shown, "\nOmezení  fond\\.klasifikace = neurcena · ")
+            self.assertNotIn(" *", shown)
+
+    def test_terminal(self):
+        """Kazde pole ma vlastni sloupec. Uzsi terminal vynecha ztratu, na jeste uzsim zbyde nejlepsi volba kazde situace."""
+        advice = ("Ve všech situacích vychází nejlépe „atelier.mzda.jan = 120 000, dilna.mzda.jan = 50 000, atelier.vyplataZisku = 1 000 000, "
+                  "dilna.vyplataZisku = 600 000“.")
+        for columns, expected in (
+                (150, "atelier.mzda.jan  dilna.mzda.jan    atelier.vyplataZisku  dilna.vyplataZisku           ne          ano  Nejvyšší možná ztráta"),
+                (100, "mzda.jan  dilna.mzda.jan    vyplataZisku  vyplataZisku           ne          ano  možná ztráta"),
+                (80, "mzda.jan  dilna.mzda.jan    vyplataZisku  vyplataZisku           ne          ano"),
+                (60, "Čistý tok  2 016 024")):
+            with self.subTest(columns=columns):
+                output, _ = self.tty("spocitej", *map(str, self.PAYOUTS), columns=columns)
+                plain = COLOR.sub("", output)
+                self.assertIn(f"\n{expected}\n", plain)
+                self.assertIn(advice, " ".join(plain.split()))
+                self.assertIn("Tabulka obsahuje jen nejlepší volby. Všech 144 voleb vypíše --detail.", " ".join(plain.split()))
+                self.assertEqual(len(re.findall(r"(?m)^\d+ 000  .+\d ", plain)), 0 if columns == 60 else SHORT)
+                self.fits(output, columns)
+        output, _ = self.tty("spocitej", str(EXAMPLES / "uroky.md"), "--pruzkum", "Rozdělení v rodině", columns=100)
+        self.assertRegex(COLOR.sub("", output), "\n" + r" +eva\.zamestnani\nrodina\.deti\.klara\.uplatnuje  dum\.uplatnuje +120 000 +144 000 +240 000  Nejvyšší možná ztráta\n"
+                         r"─+\njan +jan +25 956 \*  25 956 \*  31 116 \* +0\n")
+
+    def test_shortlist(self):
+        """Dlouhou tabulku nahradi nejlepsi volby. Cela zustane v podrobnem vypisu, na konci oddilu v Markdownu a sbalena v HTML."""
+        lines = ("dilna.mzda.jan = [40 000, 41 000, 42 000, 43 000, 44 000, 45 000, 46 000]",
+                 "dilna.vyplataZisku = [0, 1 000, 2 000, 3 000, 4 000, 5 000, 6 000]", *self.LINES[3:])
+        path = self.write(scenario(LINKED, {}, *lines))
+        values = [row["hodnota"] for row in self.matrix(path)[0]["kombinace"]]
+        self.assertEqual((len(values), len(values) > LONG), (49, True))
+        amounts = lambda text: [int(row.replace(" ", "")) for row in re.findall(r"(?m)^4\d 000 .*?((?<= )\d{3} \d{3})(?: \*|  )", text)]
+        short = self.cli("spocitej", path, "--pruzkum", "P")
+        self.assertEqual(amounts(short), sorted(values, reverse=True)[:SHORT])
+        self.assertIn("\nTabulka obsahuje jen nejlepší volby. Všech 49 voleb vypíše --detail.\n", short)
+        self.assertEqual(amounts(self.cli("spocitej", path, "--pruzkum", "P", "--detail").partition("Propojený plán")[0]), values)
+        report = self.cli("zprava", path, "--pruzkum", "P")
+        first, _, whole = report.partition("\n### Všech 49 voleb\n")
+        self.assertIn(" Tabulka obsahuje jen nejlepší volby, všech 49 najdete na konci oddílu.\n", first)
+        self.assertEqual([len(re.findall(r"(?m)^\| 4\d 000 \|", part)) for part in (first, whole)], [SHORT, 49])
+        page = self.cli("zprava", path, "--pruzkum", "P", "--html")
+        self.assertIn("<h2>Nejlepší volby <small>", page)
+        table, _, rest = page.partition("<details><summary>Všech 49 voleb</summary>")
+        self.assertEqual([part.count("data-cell=") for part in (table, rest)], [SHORT, 49])
+
+    def test_values(self):
+        """Hodnotu ze zpravy jde opsat zpatky do scenare. Bez uvozovek zustanou jen jednoslovne texty, ktere ctecka nevezme jinak."""
+        for value, text in (
+                ("jan", "jan"), ("rovnymDilem", "rovnymDilem"), ("ano", '"ano"'), ("null", '"null"'), ("zdroj", '"zdroj"'), ("dva slova", '"dva slova"'),
+                ("2026", '"2026"'), ("a-b", '"a-b"'), ("", '""'), (True, "ano"), (120000, "120 000"), (Decimal("1000.45"), "1 000,45"),
+                ([60000, 90000], "[60 000, 90 000]"), ([60000], "[60000]"), ([Decimal("1000.45"), 7], "[1 000,45; 7]"), (["jan", "ano"], '[jan, "ano"]')):
+            with self.subTest(text=text):
+                self.assertEqual(value_text(value), text)
+                part, = self.compiled(f"verze 1\nrok 2026\nvarianta A\n    osvc.zkouska = {text}\n").sections
+                self.assertEqual(part.inputs.entries["osvc.zkouska"][0], value)
+
 
 class ResultTests(MatrixCase):
-    PLAN = """verze 1
-rok 2026
-osoba jan Jan
-    prohlaseniU = dilna
-firma dilna Dílna
-    ucast.jan.podilNaZisku = 100 %
-    vysledekPredMzdou = 2 000 000
-    starsiZisk = 500 000
-varianta A
-    dilna.mzda.jan = 40 000
-    dilna.vyplataZisku = 0
-"""
     PLANNED = {'"Vyšší mzda" z A': ["dilna.mzda.jan += 10 000"], "Výplata z A": ["dilna.vyplataZisku = 300 000"],
                '"Větší výplata" z A': ["dilna.vyplataZisku = 400 000"]}
 
@@ -552,9 +757,9 @@ varianta A
         self.assertNotIn(" *", shown)
 
     def test_linked(self):
-        """V propojenem planu zustane pruzkum poli beze zmeny a kombinace variant sedi na vlozene hlavicky."""
+        """Kombinace variant propojeneho planu sedi na vlozene hlavicky. Subjekt i ucel jde vybrat."""
         survey = ('kdyby "Vyšší mzda"', 'volba Výplata nebo "Větší výplata"', "subjekt = jan", "cil = nejvyssiCistyPrijem")
-        code = scenario(self.PLAN, self.PLANNED, *survey)
+        code = scenario(LINKED, self.PLANNED, *survey)
         path = self.write(code)
         found, rows = self.matrix(path)
         self.assertEqual((len(rows), found["subjekt"], found["ucel"]), (6, "jan", "tok"))
@@ -577,9 +782,7 @@ varianta A
         self.assertNotIn("Propojený plán 2026", shown)
         self.assertIn("Propojený plán 2026", self.cli("spocitej", path, "--pruzkum", "P", "--detail"))
 
-        fields = self.write(scenario(self.PLAN, {}, "dilna.vyplataZisku = [0, 100 000]", *survey[2:]))
-        self.assertNotIn("matice", json.loads(self.cli("spocitej", fields, "--pruzkum", "P", "--json")))
-        both = self.write(scenario(self.PLAN, self.PLANNED, "dilna.vyplataZisku += [0, 100 000]", 'kdyby "Vyšší mzda"', *survey[2:]))
+        both = self.write(scenario(LINKED, self.PLANNED, "dilna.vyplataZisku += [0, 100 000]", 'kdyby "Vyšší mzda"', *survey[2:]))
         self.assertEqual(len(self.matrix(both)[1]), 4)
         for lines, message, field in (
                 (survey[:2], "Průzkum v propojeném plánu vyžaduje subjekt. Uveďte osobu nebo domácnost, jejíž výsledek porovnáváte.", "subjekt"),
@@ -588,7 +791,7 @@ varianta A
                 ((*survey, "minimalniPrirustek = 5"), "minimalniPrirustek patří k cíli nejnizsiVyplata", "minimalniPrirustek"),
                 (("dilna.vyplataZisku = [0, 1]", *survey), "Pole mění i varianta 'Výplata'", "dilna.vyplataZisku")):
             with self.subTest(message=message), self.assertRaises(ScenarioError) as caught:
-                self.compiled(scenario(self.PLAN, self.PLANNED, *lines))
+                self.compiled(scenario(LINKED, self.PLANNED, *lines))
             self.assertIn(message, caught.exception.issues[0]["zprava"])
             self.assertEqual(caught.exception.issues[0]["pole"], field)
 

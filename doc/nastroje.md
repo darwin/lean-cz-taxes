@@ -208,7 +208,7 @@ jsou výsledky dva. Pro průzkum nebo porovnání výkladů nejprve zapište vyb
 
 ### Zpráva o průzkumu
 
-U [průzkumu celých variant](scenare.md#průzkum-celých-variant) nahradí seznam variant přepínače.
+U [průzkumu](scenare.md#průzkum-celých-variant) nahradí seznam variant přepínače. Každé zkoušené pole má vlastní řádek.
 
 ```bash
 ./berne zprava examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká" --html --vystup ~/pruzkum.html
@@ -223,6 +223,8 @@ U [průzkumu celých variant](scenare.md#průzkum-celých-variant) nahradí sezn
 - Oddíl **Kolik která změna přidá** uvádí i to, se kterými dalšími změnami je přínos nejmenší a největší.
 - **Vložit vybranou kombinaci do scénáře** nabídne hotovou hlavičku. Chybí u kombinací, které už ve scénáři jsou.
 - Nejbližší hranice zpráva hledá jen u základu a u nejlepších voleb. Projít všechny kombinace by trvalo i minuty.
+
+Když je voleb víc než 40, tabulka obsahuje jen ty nejlepší a celou rozbalíte pod ní.
 
 V Markdownu zpráva začíná stejnou tabulkou i závěry. V [propojeném plánu](scenare.md#propojený-plán) najdete přepínače
 v postranním panelu a tabulka patří subjektu průzkumu.

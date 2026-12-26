@@ -42,12 +42,13 @@ když Klárku uplatní každý z rodičů. Potom vyberte obě možnosti při vy�
 
 V [plánu dvou firem](../examples/scenare/spolecnik.md) nastavte `atelier.vyplataZisku` na 500 000 Kč.
 U Jana porovnejte hrubý podíl, srážku a příjem na účet. U firmy zkontrolujte zůstatek po výplatě.
+Pod přepínači uvidíte, která volba vychází lépe a o kolik.
 
 ```bash
 ./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/spolecnik.html
 ```
 
-![Výplaty ve dvou firmách a příjem společníka](obrazky/spolecnik.png)
+![Přepínače mezd a výplat ze dvou firem vedle tabulky nejlepších voleb](obrazky/spolecnik.png)
 
 ## Investor · Záleží na zaokrouhlení zahraniční daně?
 

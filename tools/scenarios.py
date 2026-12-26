@@ -18,7 +18,7 @@ from scenario_values import (CHANGES, ITEMS, KEY, LABEL, PATH, QUOTED, TITLE, Ch
 from scenario_changes import ListChange, contested, list_site, lower_changes
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
-from scenario_matrix import OFFER_START, Matrix, read_offer
+from scenario_matrix import LOWEST, OFFER_START, Matrix, read_offer
 
 
 def displayed_fields(value, positions, names=None, subjects=None):
@@ -431,7 +431,7 @@ class Document:
     options: Fields = field(default_factory=Fields)
     skipped: list = field(default_factory=list)
     declarations: dict = field(default_factory=dict)
-    # Pruzkumy hodnot poli pocita model propojeneho planu, kombinace variant z `matrices` jsou bezne oddily.
+    # Zadani pruzkumu, ktere rozbali model propojeneho planu. Kombinace celych variant z `matrices` jsou bezne oddily.
     surveys: dict = field(default_factory=dict)
     matrices: dict = field(default_factory=dict)
     matrix: Matrix = None
@@ -1107,8 +1107,11 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise part.site.error("V propojené řadě převezměte pro každý rok variantu se subjekty přes prevezmi.")
         data["druh"] = "propojeny"
     for name, part in list(document.surveys.items()):
-        if part.axes or not document.linked:
-            document.matrices[name] = Matrix(document.surveys.pop(name), by_name, data.get("subjekty"))
+        if document.linked and not part.axes and part.options.as_object().get("cil") == LOWEST:
+            continue
+        matrix = document.matrices[name] = Matrix(part, by_name, data.get("subjekty"))
+        if not matrix.modelled:
+            del document.surveys[name]
     if document.surveys:
         data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
     lower_changes(document, data.get("pruzkumy", []))
@@ -1137,7 +1140,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     for item in document.matrices.values():
         item.check_fields()
     matrix = document.matrix = document.matrices.get(survey)
-    if matrix:
+    composed = matrix and not matrix.modelled
+    if composed:
         document.sections = matrix.adopt(complete)
     data["roky" if series else "varianty"] = list(document.layers())
     if document.matrices and (ledger := standalone(data)):
@@ -1154,7 +1158,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             available = "Dostupné průzkumy – " + ", ".join(document.survey_names()) if document.survey_names() else (
                 "Zadání žádný průzkum neobsahuje.")
             raise start.error("Průzkum v zadání chybí. " + available)
-        if matrix:
+        if composed:
             names = [matrix.base.name, *(cell.section.name for cell in matrix.ready())]
         else:
             plan = next(s for s in data["pruzkumy"] if s["nazev"] == survey)
@@ -1165,6 +1169,6 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             data["pruzkum"] = survey
     document.credit_pending(pending, names)
     document.select(names, ready, pending, parents and not matrix, views)
-    if matrix and not views:
+    if composed and not views:
         matrix.admit(document)
     return document

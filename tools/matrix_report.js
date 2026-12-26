@@ -45,14 +45,19 @@ function surveyPanel(show) {
       const chosen = place.dataset.cell === key;
       place.classList.toggle("chosen", chosen);
       if (!chosen) continue;
-      place.closest("table").tHead.rows[0].cells[place.cellIndex].classList.add("chosen");
+      // Hodnoty jedineho pole maji v zahlavi vlastni radek, sloupce s popisem sahaji pres oba.
+      const [first, second] = place.closest("table").tHead.rows, names = place.parentElement.querySelectorAll("th").length;
+      (second ? second.cells[place.cellIndex - names] : first.cells[place.cellIndex]).classList.add("chosen");
       // Na uzkem displeji posuneme tabulku jen tolik, aby byla vybrana castka videt cela vedle nazvu radku.
       const grid = place.closest(".grid"), left = place.offsetLeft - place.parentElement.cells[0].offsetWidth;
       grid.scrollLeft = Math.max(place.offsetLeft + place.offsetWidth - grid.clientWidth, Math.min(left, grid.scrollLeft));
     }
     panel.querySelector("#verdict").textContent = cells[key]?.note ?? "";
-    paste.hidden = !cells[key]?.header;
-    paste.querySelector("pre").textContent = cells[key]?.header ?? "";
+    const code = cells[key]?.header ?? "";
+    paste.hidden = !code;
+    // Pevne mezery by se zkopirovaly do scenare, castky proto drzi pohromade styl.
+    paste.querySelector("pre").replaceChildren(...code.split(/(\d{1,3}(?: \d{3})+)/).map((text, i) =>
+      i % 2 ? Object.assign(document.createElement("span"), {textContent: text}) : text));
     return cells[key]?.plans ?? [plan];
   };
 }

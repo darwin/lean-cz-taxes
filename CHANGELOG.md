@@ -43,6 +43,9 @@
   jestli jde o nejlepší volbu. [Zpráva o průzkumu](doc/nastroje.md#zpráva-o-průzkumu)
 - Kombinaci, kterou nejde spočítat, tabulka označí i s důvodem a ostatní spočítá. Vybranou kombinaci vložíte do scénáře
   hotovou hlavičkou.
+- Stejnou tabulku, závěry i přepínače má v propojeném plánu také průzkum, který zkouší jen hodnoty polí, třeba různé
+  mzdy a výplaty. Dřív vypsal jen čísla nejlepších kombinací. V JSON k němu přibyla `matice`.
+  [Příklad se dvěma firmami](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk)
 
 ### Porovnání variant
 

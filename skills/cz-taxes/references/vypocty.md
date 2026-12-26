@@ -56,12 +56,15 @@ V [Markdownu se subjekty](../../../doc/scenare.md#propojený-plán) se při výp
 Příkaz `./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni` posoudí součet daní.
 U [společníka](spolecnik.md) rozliš příjem z podílů po srážkách a celoroční tok včetně mezd.
 Pro [výplaty](../../../doc/fond-a-holding.md) použij `--ucel vyplaty`, pro daň jedné firmy `--ucel dppo`.
-Pro výsledek po dani použij `--ucel vysledek`. U průzkumu vybírá žebříček dvojice `subjekt` a `cil`
-z dokumentu. `--subjekt` a `--ucel` mění rozsah kontroly. Spusť například
-`./berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json`.
-V `skupiny` čti `platne`, `nepripustne` a všechny shody v `nejlepsi`. Při prázdném výběru vysvětli `duvod`.
-Průzkum [celých variant](../../../doc/scenare.md#průzkum-celých-variant) má místo `skupiny` pole `matice`.
-Konkrétní chyby hledej ve `varianty[].chyba`, nedoložené zahraniční převody v `prevody` a `kontrola.upozorneni`.
+Pro výsledek po dani použij `--ucel vysledek`. [Průzkum](../../../doc/scenare.md#průzkum-celých-variant) porovná
+`subjekt` podle `cil` z dokumentu, `--subjekt` a `--ucel` obojí změní. Spusť například
+`./berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json --souhrn`.
+V [`matice`](../../../doc/vystup.md#průzkum-celých-variant) čti `rozhodnuti`, `nejvyssiZtrata` a všechny shody
+s `nejlepsi`. Průzkum samotných hodnot polí má navíc `skupiny`, ty se vždy řídí cílem z dokumentu. Zkontroluj v nich
+`platne` a `nepripustne`, při prázdném `nejlepsi` vysvětli `duvod`. Při desítkách kombinací začni textovým výstupem
+bez `--json`, uvede nejlepší volby i závěr. JSON vypíše všechny.
+Důvody nepřípustných kombinací najdeš v `matice.kombinace[].chyba`, nedoložené zahraniční převody
+v `kontrola.upozorneni` a bez `--souhrn` i v `prevody`.
 Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
 Pro [nejnižší hrubou výplatu při zvýšení toku](spolecnik.md#když-je-otevřené-seskupení-opcí)
 čti `rozhodnuti` v každém plánu a při porovnání výkladů `zavery` za každý režim korekcí.

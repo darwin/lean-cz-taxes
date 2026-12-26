@@ -37,8 +37,8 @@ Při `uplne = false` jde nanejvýš o dílčí výsledek. Pořadí vyvozujte jen
 - U jednotlivce rozlišujte `castky`, `zakladDane` a `doplatky`. Při neúplných odvodech
   jsou součet odvodů i čistý tok v `castky` prázdné. Podle situace se přidají podmínky, ID korekcí,
   jejich ověření a revize výkladů. V propojeném plánu jsou tyto údaje u členů v `osoby`.
-- V průzkumu celých variant čtěte [`matice`](#průzkum-celých-variant). U nabídky hodnot polí v propojeném plánu
-  `volby`, `skupiny` včetně všech shodných výsledků a případné `chybyVoleb`, u cíle nejnižší výplaty také `rozhodnuti`.
+- V průzkumu čtěte [`matice`](#průzkum-celých-variant), u cíle nejnižší výplaty `rozhodnuti`. Zkouší-li průzkum
+  v propojeném plánu jen hodnoty polí, najdete navíc `volby`, `skupiny` a případné `chybyVoleb`.
 
 Souhrn vynechává výpočetní řádky, původ polí, texty pravidel a důkazy. Pro jejich kontrolu použijte
 plný doklad bez `--souhrn`. Oba výstupy mohou obsahovat soukromé údaje. Volba subjektu pouze vybírá,
@@ -322,18 +322,24 @@ a důvody vyřazení v `kandidati` i se všemi `vitezove`. U příkazu `spocitej
 
 ### Průzkum celých variant
 
-[Průzkum s řádky `kdyby` a `volba`](scenare.md#průzkum-celých-variant) přidá do `spocitej --json` a `over --json`
+[Průzkum](scenare.md#průzkum-celých-variant) variant i hodnot polí přidá do `spocitej --json` a `over --json`
 objekt `matice`. Úplné výsledky kombinací najdete pod stejnými názvy mezi ostatními variantami.
 
 | Pole | Co v něm najdete |
 | --- | --- |
 | `ucel`, `subjekt` | Porovnávanou veličinu a u propojeného plánu i to, komu patří. |
-| `kombinace` | Všechny kombinace v pořadí tabulky. `kdyby` a `volba` vyjmenují zapnuté varianty, prázdný seznam znamená beze změny. `hodnota` je porovnávaná částka, `nejlepsi` označí nejlepší volby v téže situaci. |
+| `kombinace` | Všechny kombinace v pořadí tabulky. `kdyby` a `volba` vyjmenují zapnuté varianty a hodnoty polí, prázdný seznam znamená beze změny. `hodnota` je porovnávaná částka, `nejlepsi` označí nejlepší volby v téže situaci. |
 | `kombinace[].chyba` | Důvod, proč kombinaci nejde spočítat. `hodnota` u ní chybí. |
 | `kombinace[].hlavicka` | Zápis, kterým z kombinace uděláte variantu scénáře. Chybí, pokud taková varianta už existuje. |
 | `nejvyssiZtrata` | Pro každou volbu největší rozdíl proti nejlepší volbě v téže situaci. `null` znamená, že ji nejde porovnat ve všech situacích. |
 | `rozhoduje`, `rozhodnuti` | Okolnosti, na kterých nejlepší volba závisí, a volby pro každou jejich podobu. Prázdné `rozhoduje` znamená, že jedna volba vychází nejlépe vždy. Bez úplných výsledků obě pole chybějí. |
 | `prispevky` | O kolik výsledek změní každá změna. `sama` platí bez ostatních změn, `null` znamená, že samostatně vyzkoušet nejde. `nejmene` a `nejvice` jsou krajní hodnoty společně s jinými změnami, `spolu` je vyjmenuje. Hodnoty polí se porovnávají s první z nich, tu uvádí `proti`. U jediné otázky pole chybí. |
+
+Zkouší-li průzkum [propojeného plánu](scenare.md#propojený-plán) jen hodnoty polí, má každá kombinace ve `varianty`
+i své `volby` a nepřípustná také `chyba`. Výsledek pak navíc obsahuje `skupiny` podle `seskupitPodle`. Hledají nejlepší
+kombinace vždy podle `cil`, i když `--ucel` vybere do `matice` jinou částku, a vrátí všechny shodné. Kombinaci
+s neposouzenou zahraniční platbou počítají mezi `nepripustne` a vybírají ze zbytku. `matice` v takové situaci nejlepší
+volbu neurčí. Zůstane-li `nejlepsi` prázdné, čtěte `duvod`.
 
 ### Jak dohledat korekci
 
@@ -467,10 +473,9 @@ Firmy svůj výsledek po dani uvádějí pod jiným účelem.
 U více vybraných firem ukazuje `skupinaFirem` převody uvnitř výběru, platby přes jeho hranici a srážky.
 Nepřičítejte jednotlivé podíly k součtu, který už je obsahuje.
 
-U průzkumu má každá možnost vlastní `volby`, případně `chyba`. `skupiny` v `spocitej --json` vracejí
-všechny shodné nejlepší přípustné možnosti. U neúplné skupiny zůstane `nejlepsi` prázdné.
+Průzkum přidá k výsledkům [`matice`](#průzkum-celých-variant).
 Příkaz `zprava --html` vypíše HTML na standardní výstup. Přesměrováním do nového soukromého souboru
-získáte stránku s výběrem variant a základu srovnání. Průzkum s `kdyby` a `volba` má i tady
+získáte stránku s výběrem variant a základu srovnání. Průzkum má i tady
 [přepínače a tabulku kombinací](nastroje.md#zpráva-o-průzkumu).
 Při změně základu se rozdíly vztahují k právě zvolené variantě. Další možnosti přidáte do
 [zdrojového scénáře](scenare.md#propojený-plán) a zprávu připravíte znovu.

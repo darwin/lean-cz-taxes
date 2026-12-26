@@ -90,8 +90,10 @@ def check(result, purpose, keys, notes=None, skipped=()):
     membership = {}
     valid = [v for v in result["varianty"] if "chyba" not in v]
     if not valid or not keys:
-        raise ValueError("Žádná přípustná kombinace s vypočitatelným subjektem. " +
-                         result["varianty"][0].get("chyba", "Ověřte údaje a vazby."))
+        reason = result["varianty"][0].get("chyba", "Ověřte údaje a vazby.")
+        # Poradi kombinace v modelu by uzivateli nic nereklo. Misto nej ukazeme na zapis pruzkumu.
+        place = f"$.pruzkumy[{result['pruzkumy'].index(survey)}]: " if (survey := active_survey(result)) else ""
+        raise ValueError(f"{place}Žádná přípustná kombinace s vypočitatelným subjektem. " + reason.replace("$.volby[0].udaje.", ""))
     # U tehoz ID musi i automaticka volba merit ve vsech variantach tutez velicinu.
     questions = {k: chosen_purpose(result["subjekty"][k]["druh"], [subject(result, v, k) for v in valid], purpose)
                  for k in keys}
@@ -422,7 +424,7 @@ def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detail
     else:
         result = run_model(data, "propojene", parse_float=Decimal)
     # Kombinace celych variant uz jsou ve vstupu rozepsane, model o jejich pruzkumu nevi.
-    result["pruzkumy"].extend(item.definition() for item in matrices)
+    result["pruzkumy"].extend(item.definition() for item in matrices if not item.modelled)
     if matrix:
         result["pruzkum"] = matrix.name
     return finish(result, purpose, subjects, strict, notes, skipped)
@@ -518,9 +520,12 @@ def execute(args, document, notify, term=None):
     if args.command == "compile":
         return document.export(args.czech_names)
     outcome = None
-    if document.matrix:
+    if matrix := document.matrix:
         from matrix_report import Outcome
-        outcome = Outcome(document, result["kontrola"], result["vyber"][0])
+        if matrix.modelled:
+            matrix.receive(document, result["varianty"])
+        key = result["vyber"][0]
+        outcome = Outcome(document, result["kontrola"], key, checked(result).get((None, key)))
         result["matice"] = outcome.json()
     if getattr(args, "souhrn", False):
         from scenario_summary import linked
@@ -566,7 +571,7 @@ def execute(args, document, notify, term=None):
         if args.command == "run" and args.detail:
             output += "\n\n" + (term.block if term else str)(text(result, args.command, True))
     elif term and args.command in ("diff", "run") and not args.detail and (outcome or not result["pruzkum"]):
-        output = compact(term, result, args.command)
+        output = compact(term, result, args.command, outcome)
     else:
         output = text(result, args.command, getattr(args, "detail", False))
         if term:

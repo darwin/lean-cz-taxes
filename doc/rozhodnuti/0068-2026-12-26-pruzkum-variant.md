@@ -32,6 +32,9 @@ pouze hodnoty jednotlivých polí, a to jen v propojeném plánu.
     změnami, protože jediné číslo by zamlčelo, že se změny navzájem ovlivňují.
 11. Stránka zprávy jen přepíná hotové výsledky a sama nic nepočítá. Rozbor, který potřebuje desítky dalších výpočtů,
     dostane jen základ a nejlepší volby.
+12. Stejnou podobu má i průzkum, který v propojeném plánu zkouší jen hodnoty polí. Jeho kombinace dál připravuje Lean
+    a nad hotovými výsledky vznikne tatáž tabulka, závěry i přepínače. Každé pole má vlastní sloupec, protože spojený
+    popis pěti hodnot by nešel přečíst. Z dlouhé nabídky ukážeme volby s nejmenší možnou ztrátou.
 
 ## Zamítnuté alternativy
 
@@ -44,9 +47,12 @@ pouze hodnoty jednotlivých polí, a to jen v propojeném plánu.
   pravděpodobností.
 - **Kombinování v modelu propojeného plánu.** Model by musel znát jména variant a jejich předky, které má překladač.
   Roční scénáře by navíc potřebovaly druhou implementaci.
+- **Převést i průzkum samotných polí na složené varianty.** Změnila by se jména kombinací i `volby` a `skupiny`, na
+  které se odkazují uložené snímky a skripty.
 
 ## Dopady
 
-Úprava varianty může vyvolat střet v průzkumu, který ji používá, stejně jako u složené varianty. Průzkum hodnot polí
-v propojeném plánu bez `kdyby` a `volba` počítá dál Lean a jeho výstup se nemění. Shodu s ručně složenými variantami,
-rozhodování i popisy hlídají [testy](../../tests/test_matrix.py).
+Úprava varianty může vyvolat střet v průzkumu, který ji používá, stejně jako u složené varianty. K průzkumu samotných
+polí v propojeném plánu přibyla `matice`, ostatní části jeho výstupu v JSON zůstaly. `skupiny` a `matice` se můžou
+[lišit](../vystup.md#průzkum-celých-variant), když některé kombinaci chybí úplný výsledek. Shodu s ručně složenými
+variantami, rozhodování i popisy hlídají [testy](../../tests/test_matrix.py).

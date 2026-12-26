@@ -55,7 +55,7 @@ s darem **2 640 Kč**. Výsledek `porovnej` je změna salda o **−1 800 Kč**. 
 | Změnit řádek zděděného seznamu | `prace.vztahy[platce = 1, mesic = 5].castka = 47 000` |
 | Přidat nebo ubrat položky | `osobni.mesiceZtpp +: 7..9` nebo `osobni.mesiceZtpp -: 1` |
 | [Spojit změny z více variant](scenare.md#skládání-variant) | `varianta Obojí z Základ + Zakázka + Vyšší mzda` |
-| [Vyzkoušet všechny kombinace](scenare.md#průzkum-celých-variant) | `prozkoumej Výhled z Základ` a pod ním `kdyby Zakázka` nebo `volba "První pásmo" nebo "Druhé pásmo"` |
+| [Vyzkoušet všechny kombinace](scenare.md#průzkum-celých-variant) | `prozkoumej Výhled z Základ` a pod ním `kdyby Zakázka`, `volba "První pásmo" nebo "Druhé pásmo"` nebo `osvc.zivnost = [1200000, 1400000]` |
 | [Zahájit řadu let](scenare.md#nezávislé-roky-a-řada-let) | `roky` a na dalším řádku `rok 2026` |
 | [Převzít hotovou variantu](scenare.md#převzetí-roční-varianty) | `prevezmi 2026/plan.md variantu Skutečnost` |
 | Navázat na předchozí rok | `rok 2027 z 2026` |

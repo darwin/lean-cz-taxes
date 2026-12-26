@@ -15,7 +15,7 @@ from fixtures.scenario import EXAMPLES, UNSIGNED_DPP
 
 from progress import Progress, track
 from scenario_init import catalogue
-from terminal import Terminal, width, wrap
+from terminal import Terminal, fold, width, wrap
 
 
 class TerminalTests(TerminalCase):
@@ -224,6 +224,27 @@ class TerminalTests(TerminalCase):
         self.assertEqual(wrap("Sazba je 15 %", 11), ["Sazba je", "15 %"])
         self.assertEqual(wrap("Záloha 100 000 Kč", 8), ["Záloha", "100 000", "Kč"])
         self.assertEqual(wrap("Roky 2020 2021", 10), ["Roky 2020", "2021"])
+        self.assertEqual(wrap("Nejlépe dilna.mzda.jan = 50 000", 24), ["Nejlépe", "dilna.mzda.jan = 50 000"])
+        self.assertEqual(wrap("Volba osvc.zivnost += 200 000", 25), ["Volba", "osvc.zivnost += 200 000"])
+
+    def test_headings(self):
+        """Dlouhou cestu v zahlavi zalomime za teckou, castku ani rovnitko od ni neoddelime. Spolecny nadpis konci nad svymi sloupci."""
+        for title, size, expected in (
+                ("jan.zahranicniDividenda.zahrnout", 24, ["jan.zahranicniDividenda.", "zahrnout"]),
+                ("rodina.deti.klara.uplatnuje", 16, ["rodina.deti.", "klara.uplatnuje"]),
+                ("dilna.vyplataZisku = 300 000", 22, ["dilna.vyplataZisku", "= 300 000"]),
+                ("Nejvyšší možná ztráta", 12, ["Nejvyšší", "možná ztráta"]), ("S. r. o. Novák", 9, ["S. r. o.", "Novák"])):
+            self.assertEqual(fold(title, size), expected)
+        heads = ["dilna.mzda.jan", "atelier.vyplataZisku", "120 000", "1 440 000", "Nejvyšší možná ztráta"]
+        rows = [["50 000", "1 000 000", "1", "2", "0"], ["[30 000, 50 000]", "0", "3", "4", "15"]]
+        for size, height in ((90, 5), (74, 6), (60, 7)):
+            text = Terminal(size, False).table(heads, rows, right=(2, 3, 4), folded=True, group=("jan.zahranicniDividenda.zahrnout", 3))
+            self.fits(text, size)
+            lines = text.splitlines()
+            self.assertEqual(len(lines), height)
+            title = next(line for line in lines if "1 440 000" in line)
+            self.assertEqual(lines[0].index("zahrnout") + len("zahrnout"), title.index("1 440 000") + len("1 440 000"))
+        self.assertEqual(Terminal(40, False).table(heads, rows, folded=True, narrow=lambda: "jinak"), "jinak")
 
     def test_show(self):
         output, _ = self.tty("ukaz", PLAN, "--varianta", "Skutečnost", columns=48)

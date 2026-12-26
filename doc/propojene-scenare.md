@@ -96,23 +96,38 @@ zkusíme šest rozdělení pro každou ze tří mezd Evy.
 
 [Plán úroků](../examples/scenare/uroky.md) načítá stejné Novákovy. Volba `dum.uplatnuje = "rovnymDilem"`
 rozdělí částku po uplatnění stropu. Příkaz bez `--pruzkum` porovná dvě pojmenované varianty.
-Následující příkaz projde všech 18 možností. Ve výsledku `skupiny` najdete také shodná minima.
+Následující příkaz projde všech 18 možností. Ukáže součet daní obou manželů po bonusu, každá mzda Evy
+má vlastní sloupec.
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json
+./berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině"
 ```
 
-Při mzdě Evy 144 000 Kč vychází tento součet daní obou manželů po bonusu.
+<!-- vysledek: uroky -->
+```text
+Rozdělení v rodině  ·  2026  ·  rodina  ·  Daň po bonusu  ·  v Kč
+Základ  Obojí uplatňuje Jan  ·  25 956
 
-| Kdo uplatní Klárku | Úroky Jan | Úroky napůl | Úroky Eva |
-| --- | ---: | ---: | ---: |
-| Jan | **25 956 Kč** | 34 956 Kč | 43 956 Kč |
-| Eva | **25 956 Kč** | 34 956 Kč | 43 956 Kč |
+                                                          eva.zamestnani
+rodina.deti.klara.uplatnuje  dum.uplatnuje   120 000   144 000   240 000  Nejvyšší možná ztráta
+───────────────────────────────────────────────────────────────────────────────────────────────
+jan                          jan            25 956 *  25 956 *  31 116 *                      0
+jan                          eva            43 956    43 956    43 956                   18 000
+jan                          rovnymDilem    34 956    34 956    34 956                    9 000
+eva                          jan            41 160    25 956 *  31 116 *                 15 204
+eva                          eva            59 160    43 956    43 956                   33 204
+eva                          rovnymDilem    50 160    34 956    34 956                   24 204
 
-**Záleží na úrocích.** Při dělení napůl Jan odečte o 60 000 Kč méně. Eva už svou daň dále nesníží.
-Rodina tak zaplatí o 9 000 Kč víc. U každé mzdy hledáme nejlepší rozdělení zvlášť. Z nejnižší daně
-napříč všemi 18 kombinacemi bychom těžko poznali, zda se Evě vyplatí větší úvazek.
+* nejlepší výsledek v dané situaci
+
+Ve všech situacích vychází nejlépe „rodina.deti.klara.uplatnuje = jan, dum.uplatnuje = jan“.
+```
+
+Kdo uplatní Klárku, je při obou vyšších mzdách jedno. **Na úrocích ale záleží.** Při dělení napůl Jan odečte
+o 60 000 Kč méně. Pokud Eva vydělá 120 000 nebo 144 000 Kč, svou daň už dále nesníží a rodina zaplatí o 9 000 Kč víc.
+U každé mzdy hledáme nejlepší rozdělení zvlášť. Z nejnižší daně napříč všemi 18 kombinacemi bychom těžko poznali, zda
+se Evě vyplatí větší úvazek.
 
 Při mzdě 240 000 Kč už Eva část odpočtu využije. Dělení napůl pak vyjde proti uplatnění všech úroků Janem jen
 o 3 840 Kč dráž.
@@ -248,8 +263,10 @@ a podílů. V posledních dvou přibude živnost. Pak se zaměřte na dopad zvý
 ```
 
 Chcete si výplaty vyzkoušet sami? Následující příkaz vytvoří v novém souboru samostatnou zprávu.
-Otevřete ji v prohlížeči. U `atelier.vyplataZisku` zvolte 500 000 Kč, stiskněte **Použít jako základ**
-a přesuňte výplatu do Dílny. Zkuste i zvýšení mzdy jen ve druhém pololetí.
+Otevřete ji v prohlížeči. Začne nabídkou, při které Jan dostane nejvíc. Snižte `atelier.vyplataZisku`
+na 500 000 Kč a stiskněte **Použít jako základ**. Potom vraťte Ateliéru milion a místo něj snižte
+`dilna.vyplataZisku` na 300 000 Kč. Janův čistý tok se nezmění. Zkuste i mzdu, která se zvýší až
+ve druhém pololetí.
 
 ```bash
 ./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/vyplaty.html
@@ -279,8 +296,9 @@ a v Dílně 300 000 Kč. Jde o zbylý starší zisk. Stav bankovního účtu z t
 jeho daň klesne o 50 610 Kč. Letošní výsledek po dani proto klesne o 190 230 Kč.
 V Dílně se nezmění nic. V poslední variantě už vůči vyšší mzdě přibude pouze výplata z Dílny.
 
-Ve zprávě zkuste u současného stavu zapnout i zahraniční dividendu. Při modelovém příjmu 100 000 Kč, zahraniční
-srážce 10 000 Kč a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 908 560 Kč.
+Ve zprávě zkuste zapnout i zahraniční dividendu. Při modelovém příjmu 100 000 Kč, zahraniční
+srážce 10 000 Kč a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč. Janův čistý příjem vzroste
+o 85 000 Kč při každé nabídce mezd a výplat.
 
 ## Změní výklad výběr firmy?
 

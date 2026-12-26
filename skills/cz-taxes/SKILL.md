@@ -100,8 +100,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,
-  použij `--striktni` s výslovným účelem. Pro [průzkum](references/vypocty.md#propojený-roční-plán)
-  zkontroluj také `skupiny` v `spocitej --pruzkum NÁZEV --json`. Při prázdném `nejlepsi` čti `duvod`.
+  použij `--striktni` s výslovným účelem. U [průzkumu](references/vypocty.md#propojený-roční-plán) čti `matice`.
+  Zkouší-li jen hodnoty polí, zkontroluj také `skupiny` a při prázdném `nejlepsi` jejich `duvod`.
   Cíl `nejvyssiCistyPrijem` vyžaduje `tokPoOdvodech` i při úspěšné kontrole samotných výplat.
   Při cíli `nejnizsiVyplata` čti `rozhodnuti` a při porovnání výkladů také `zavery`.
   Začni tím, [zda výklad mění volbu](references/spolecnik.md#když-je-otevřené-seskupení-opcí).
@@ -159,7 +159,7 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    zkontroluj `./berne ukaz CESTA.md --json` a `puvod`.
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij
    [stručný výsledek](../../doc/vystup.md#stručný-výsledek-pro-agenta) `./berne spocitej CESTA.md --json --souhrn`.
-   U průzkumu variant přidej `--pruzkum NÁZEV` a čti [`matice`](../../doc/vystup.md#průzkum-celých-variant). Řekni, na
+   U průzkumu přidej `--pruzkum NÁZEV` a čti [`matice`](../../doc/vystup.md#průzkum-celých-variant). Řekni, na
    čem volba závisí a kolik může špatné rozhodnutí stát. Přínos jednotlivých změn čti z `prispevky` a nesčítej je, změny
    se navzájem ovlivňují. Pravděpodobnosti si nevymýšlej.
    Pro změny hodnot použij `./berne porovnej CESTA.md --json`. Pro řádky, citace, ověření mezí a výkladů

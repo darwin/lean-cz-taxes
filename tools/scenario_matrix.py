@@ -13,7 +13,7 @@ import review
 from scenario_changes import clash_places, common_path, inner_path, related
 from scenario_names import diagnostic, field_path, field_value
 from scenario_reader import ScenarioError, Source, plain_path
-from scenario_values import CHANGES, QUOTED, WORD, Change, offset, text_value
+from scenario_values import CHANGES, FLAGS, QUOTED, WORD, Change, offset, text_value
 
 LIMIT = 1024
 # Samostatna slova z a nebo oddeluji nazvy. Uvnitr nazvu je chranime uvozovkami stejne jako v hlavicce varianty.
@@ -24,8 +24,11 @@ OFFER = re.compile(rf"(kdyby|volba)\s+({OPTIONS}(?:\s*,\s*{OPTIONS})*)")
 OFFER_START = re.compile(r"(kdyby|volba)(?=\s|$)")
 OFFER_HELP = ('Za {0} uveďte názvy variant bez uvozovek nebo v rovných uvozovkách, například {0} "Nová zakázka", "Dražší materiál". '
               "Možnosti, které se vylučují, spojte slovem nebo.")
-# Volby pro vyber mezi pojmenovanymi kandidaty, ktery kombinace nezkousi.
+# Cil a volby pro vyber mezi pojmenovanymi kandidaty, ktery kombinace nezkousi.
+LOWEST = "nejnizsiVyplata"
 PAYOUT = ("kandidati", "firmy", "minimalniPrirustek")
+# Slova, ktera by ctecka bez uvozovek nevzala jako text.
+RESERVED = {*FLAGS, "null", "NaN", "Infinity", "zdroj", "potvrzeno"}
 # Jednotky zmeny ve tvarech pro jednu, dve az ctyri a vic.
 UNITS = {"procent": ("%", "%", "%"), "dnu": ("den", "dny", "dnů"), "mesicu": ("měsíc", "měsíce", "měsíců")}
 # Co s duvodem stretu, ktery uvedl Lean.
@@ -56,6 +59,16 @@ class Cell:
     section: object = None
     variant: object = None
     issues: list = field(default_factory=list)
+
+
+class Setting(str):
+    """Zapis hodnoty pole. Mezi nazvy variant se od nich lisi oddelovacem."""
+
+
+def joined(texts):
+    """Varianty spojuje znamenko + jako v hlavicce, hodnoty poli carka."""
+    names = [text for text in texts if not isinstance(text, Setting)]
+    return ", ".join([*([" + ".join(names)] if names else []), *(text for text in texts if isinstance(text, Setting))])
 
 
 def read_offer(line, site, survey, by_name):
@@ -114,16 +127,22 @@ def change_text(change):
 
 def value_text(value):
     """Hodnota tak, aby ji slo ze zpravy opsat zpatky do scenare."""
-    if isinstance(value, Change):
-        return change_text(value)
+    if isinstance(value, str):
+        return value if re.fullmatch(r"[^\W\d_]\w*", value) and value not in RESERVED else money_json(value)
     if isinstance(value, list):
-        # Mezera uvnitr castky by v seznamu oddelila dalsi polozku.
-        return "= [" + ", ".join(display(item) if isinstance(item, bool) else money_json(item) for item in value) + "]"
-    return "= " + (display(value) if isinstance(value, (bool, int, Decimal)) else money_json(value))
+        # Jedinou castku by mezera rozdelila na dve polozky. Desetinne carky vyzaduji mezi polozkami strednik.
+        items = [money_json(item) if len(value) == 1 and type(item) in (int, Decimal) else value_text(item) for item in value]
+        return "[" + ("; " if any("," in item for item in items) else ", ").join(items) + "]"
+    return display(value) if isinstance(value, (bool, int, Decimal)) else money_json(value)
 
 
 def quoted(name):
     return money_json(name)
+
+
+def unused(name, taken):
+    """Obsazene jmeno rozlisi poradove cislo."""
+    return next(title for title in chain([name], (f"{name} ({n})" for n in count(2))) if title not in taken)
 
 
 def content(layers, values):
@@ -132,7 +151,7 @@ def content(layers, values):
 
 
 class Matrix:
-    """Pruzkum s okolnostmi a volbami. V rocnim scenari sem patri i pruzkum samotnych poli. `variants` jsou varianty scenare."""
+    """Pruzkum s okolnostmi, volbami a hodnotami poli. `variants` jsou varianty scenare."""
 
     def __init__(self, survey, variants, subjects):
         self.survey, self.variants, self.subjects = survey, variants, subjects
@@ -142,6 +161,8 @@ class Matrix:
         self.fields = [Axis(site, tuple(values) if isinstance(values, list) else (), path in grouped, path)
                        for path, (values, site) in survey.inputs.entries.items()]
         self.axes = [*survey.axes, *self.fields]
+        # Samotne hodnoty poli propojeneho planu kombinuje model. Jeho radky dostanou kombinace az po vypoctu.
+        self.modelled = subjects is not None and not survey.axes
         self.check_options(grouped)
         self.cells = list(self.arrange())
         self.check_overlap()
@@ -155,8 +176,9 @@ class Matrix:
         for key in PAYOUT:
             if key in self.options:
                 self.option_error(key, f"{key} patří k cíli nejnizsiVyplata, bez řádků kdyby a volba a jen v propojeném plánu.")
-        if goal is not None and (goal not in review.GOALS or goal == "nejnizsiVyplata"):
-            self.option_error("cil", "Vyberte cíl nejnizsiDan nebo nejvyssiCistyPrijem.")
+        if goal is not None and (goal not in review.GOALS or goal == LOWEST):
+            self.option_error("cil", "Vyberte cíl nejnizsiDan" + (f", nejvyssiCistyPrijem nebo {LOWEST}." if self.modelled else
+                                                                  " nebo nejvyssiCistyPrijem."))
         if self.subjects is None:
             if "subjekt" in self.options:
                 self.option_error("subjekt", "Roční scénář má jediného poplatníka, subjekt vynechte.")
@@ -230,9 +252,9 @@ class Matrix:
         value = axis.options[i]
         if not axis.path:
             return value
-        if not isinstance(value, Change):
-            value = field_value(axis.path, value, self.subjects, czech=True)
-        return self.path_text(axis) + " " + value_text(value)
+        text = change_text(value) if isinstance(value, Change) else (
+            "= " + value_text(field_value(axis.path, value, self.subjects, czech=True)))
+        return Setting(f"{self.path_text(axis)} {text}")
 
     def answer(self, axis, i):
         """Moznost bez nazvu pole, ktery uz stoji vedle. Znamenko zustane jen u zmeny."""
@@ -247,12 +269,13 @@ class Matrix:
         texts = self.texts(cell.picks)
         if not self.fields and len(texts) == 1:
             texts.insert(0, self.base.name)
-        name = " + ".join(quoted(text) if "+" in text and text in self.variants else text for text in texts)
-        return next(title for title in chain([name], (f"{name} ({n})" for n in count(2))) if title not in taken)
+        return unused(joined([quoted(text) if "+" in text and text in self.variants else text for text in texts]), taken)
 
     def header(self, cell):
         """Hlavicka, ktera z kombinace udela dalsi variantu scenare. Zmenena pole patri pod ni."""
-        lines = [f"varianta {quoted(cell.section.name)} z " + " + ".join(map(quoted, (self.base.name, *cell.layers)))]
+        # Cislo z modelu se po zmene pruzkumu posune a muze ho uz mit varianta vlozena drive.
+        name = unused(cell.section.name, self.variants) if self.modelled else cell.section.name
+        lines = [f"varianta {quoted(name)} z " + " + ".join(map(quoted, (self.base.name, *cell.layers)))]
         lines.extend("    " + self.option_text(axis, i) for axis, i in zip(self.axes, cell.picks) if axis.path)
         return "\n".join(lines)
 
@@ -335,8 +358,20 @@ class Matrix:
             cell = cells.get(part.name)
             if not cell or cell.variant:
                 raise error
-            # Poradi varianty v prekladu by uzivateli nic nereklo, kombinaci pojmenuje tabulka.
-            cell.issues = [dict(issue, pole=inner_path(document, plain_path(issue.get("pole", "")))) for issue in error.issues]
+            cell.issues = refusal(document, error)
             rejected.add(part.name)
         document.sections = [part for part in document.sections if part.name not in rejected]
         document.data["varianty"] = [v for v in document.data["varianty"] if v["nazev"] not in rejected]
+
+    def receive(self, document, rows):
+        """Radky, ktere rozbalil model, maji stejne poradi jako kombinace. Nepripustne nesou misto vysledku duvod."""
+        for i, (cell, row) in enumerate(zip(self.cells, rows)):
+            cell.section.name = row["nazev"]
+            if "chyba" in row:
+                message = row["chyba"].replace(f"$.volby[{i}]", "$.varianty[0]")
+                cell.issues = refusal(document, document.model_error(ValueError(diagnostic(document.data, message))))
+
+
+def refusal(document, error):
+    """Duvod nepripustne kombinace. Poradi varianty v prekladu by uzivateli nic nereklo, kombinaci pojmenuje tabulka."""
+    return [dict(issue, pole=inner_path(document, plain_path(issue.get("pole", "")))) for issue in error.issues]

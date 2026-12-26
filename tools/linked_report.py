@@ -5,7 +5,8 @@ import re
 
 import proofs
 import review
-from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
+from linked import GROUPS, PURPOSES, active_survey, checked, comparable_delta, subject
+from matrix_report import markdown, refusals
 from model_cli import money_json
 from presentation import HEADLINES, display, signed, unbroken, year_list
 from scenario_names import field_path, field_value
@@ -230,17 +231,24 @@ def views(result, row, detail, all_subjects=False):
         yield k, meta["nazev"] + " [" + k + "]", current, delta
 
 
-def compact(term, result, command):
+def compact(term, result, command, outcome=None):
     """Vypiseme zvoleny ucel pro kazdy subjekt. Rozdily pochazeji z Leanu."""
-    control = result["kontrola"]
-    items = {(i["nazev"], i["subjekt"]): i for i in control["polozky"]}
+    control, items = result["kontrola"], checked(result)
     blocks = [term.line(f"Propojený plán {result['rok']}  ·  v Kč", "bold")]
-    if result["pruzkumy"]:
+    if outcome:
+        blocks.append(term.pair("Průzkum", outcome.matrix.name))
+    elif result["pruzkumy"]:
         blocks.append(term.pair("Průzkumy (--pruzkum)", ", ".join(p["nazev"] for p in result["pruzkumy"])))
-    variants = [v for v in result["varianty"] if command != "diff" or "zaklad" in v or v["nazev"] in result["oddeleno"]]
+    valid = [v for v in result["varianty"] if "chyba" not in v]
+    variants = [v for v in valid if command != "diff" or "zaklad" in v or v["nazev"] in result["oddeleno"]]
     if not variants:
         blocks.append("Žádná odvozená varianta.")
     numbers = {v["nazev"]: str(i) for i, v in enumerate(result["varianty"], 1)}
+    # Radky od modelu maji jen cisla, popisou je az hodnoty poli. Jejich zaklad je spolecny a mezi variantami neni.
+    matrix = outcome.matrix if outcome and outcome.matrix.modelled else None
+    settings = {cell.section.name: list(map(matrix.answer, matrix.axes, cell.picks)) for cell in matrix.cells} if matrix else {}
+    if matrix:
+        blocks.append(term.pair("Základ", matrix.base.name))
     keys = result["vyber"]
     questions = {i["subjekt"]: PURPOSES[i["ucel"]] for i in control["polozky"]}
     for key in keys:
@@ -249,8 +257,8 @@ def compact(term, result, command):
     for v in variants:
         name = v["nazev"]
         base = v.get("zaklad", result["oddeleno"].get(name))
-        row = [numbers[name], name]
-        if command == "diff":
+        row = [numbers[name], *settings.get(name, [name])]
+        if command == "diff" and not matrix:
             row.append(numbers.get(base, "—"))
         for key in keys:
             item = items[name, key]
@@ -260,17 +268,25 @@ def compact(term, result, command):
             row.append(signed(comparable_delta(result, v, key, items)))
         rows.append(row)
     if command == "diff":
-        for name, number in numbers.items():
-            if not any(r[0] == number for r in rows):
-                blocks.append(term.pair(f"Základ {number}", name))
+        shown = {row[0] for row in rows}
+        blocks.extend(term.pair(f"Základ {number}", v["nazev"]) for v in valid if (number := numbers[v["nazev"]]) not in shown)
         blocks.extend(term.line(f"{name} · základ {base} není ve výběru, rozdíl nelze určit.", "warn")
                       for name, base in result["oddeleno"].items())
-    headers = ["Č.", "Varianta"] + (["Proti"] if command == "diff" else [])
-    headers += [("Δ " if command == "diff" else "") + k for k in keys]
-    blocks.append(term.table(headers, rows, right=range(2, len(headers))))
+    headers = ["Č.", *(map(matrix.path_text, matrix.axes) if matrix else ["Varianta"])]
+    first = len(headers)
+    headers += (["Proti"] if command == "diff" and not matrix else []) + [("Δ " if command == "diff" else "") + k for k in keys]
+
+    def numbered():
+        """Bez hodnot poli zustane aspon cislo, pod kterym kombinaci uvadi i JSON a podrobny vypis."""
+        short = term.table(["Č.", *headers[first:]], [[row[0], *row[first:]] for row in rows], right=range(1, len(headers)))
+        return short + "\n\n" + term.line("Hodnoty polí se na šířku terminálu nevejdou, vypíše je --detail.", "dim")
+    blocks.append(term.table(headers, rows, right=range(first, len(headers)), folded=bool(matrix), narrow=numbered if matrix else None))
+    if outcome:
+        blocks.append("\n".join(refusals(term, outcome)))
     blocks.extend("\n".join(term.line(line) for line in (f"{v['nazev']} · {text}" for text in employer_summary(result, v)))
-                  for v in result["varianty"])
-    blocks.extend([notices(term, control), term.line("Další částky, změny a převody zobrazí --detail.", "dim")])
+                  for v in valid)
+    blocks.extend([notices(term, control, *([outcome.owners] if outcome else [])),
+                   term.line("Další částky, změny a převody zobrazí --detail.", "dim")])
     return "\n\n".join(filter(None, blocks))
 
 
@@ -380,10 +396,17 @@ def survey_parts(outcome, plans, name):
     """Prepinace, tabulka a poradi vychozi kombinace. Nepripustne kombinace dostanou vlastni polozku s duvodem."""
     import matrix_html
     from report_html import asset
+    places = {plan["name"]: str(i) for i, plan in enumerate(plans)}
     for cell in outcome.matrix.cells:
         if cell.issues:
-            plans.append({"name": cell.section.name, "choices": {}, "error": outcome.reasons(cell)})
-    places = {plan["name"]: str(i) for i, plan in enumerate(plans)}
+            # Nepripustny radek od modelu uz polozku ma, slozena varianta se do vypoctu nedostala.
+            place = int(places.setdefault(outcome.name(cell), str(len(plans))))
+            plans[place:place + 1] = [{"name": outcome.name(cell), "error": outcome.reasons(cell)}]
+    if outcome.matrix.modelled:
+        # Radky od modelu maji jen cisla. V seznamu zakladu srovnani proto uvedeme i hodnoty, v poradi prepinacu.
+        for cell in outcome.matrix.cells:
+            values = map(outcome.matrix.answer, outcome.matrix.axes, cell.picks)
+            plans[int(places[outcome.name(cell)])]["title"] = " · ".join([outcome.name(cell), *values])
     start = outcome.start()
     return dict(SURVEY_STYLE=asset("matrix_report.css"), SURVEY_SCRIPT=asset("matrix_report.js"),
                 SWITCHES=matrix_html.switches(outcome, lambda cell: [places[outcome.name(cell)]]),
@@ -393,7 +416,6 @@ def survey_parts(outcome, plans, name):
 
 def render(result, html, outcome=None):
     if not html:
-        from matrix_report import markdown
         report = text(result, "report", True)
         block = "`" * max(3, max((len(t) + 1 for t in re.findall("`+", report)), default=0))
         data = ["# Soukromá zpráva o propojeném plánu", "", *(line for part in (markdown(outcome) if outcome else ()) for line in (part, "")),
@@ -408,10 +430,9 @@ def render(result, html, outcome=None):
     plans = []
     baseline = result.get("zakladPruzkumu")
     for row in ([baseline] if baseline else []) + result["varianty"]:
-        item = {"name": row["nazev"], "choices": choices(result, row.get("volby", {})), "base": row.get("zaklad")}
+        item = {"name": row["nazev"], "base": row.get("zaklad")}
         plans.append(item)
         if "chyba" in row:
-            item["error"] = row["chyba"]
             continue
         item["lines"] = list(transfers(row, detail="volby" not in row))
         item["assumptions"] = list(assumptions(result, row))
@@ -428,8 +449,9 @@ def render(result, html, outcome=None):
         line = " · ".join([entry["nazev"], review.notice_label(entry), field, entry["zprava"]])
         warnings.setdefault(entry["nazev"], []).append(line)
     parts, start = survey_parts(outcome, plans, result["subjekty"][outcome.subject]["nazev"]) if outcome else ({}, None)
-    data = dict(plans=plans, matrix=bool(outcome), start=start, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
-                best=list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL, warnings=warnings, docs=result["doklady"],
+    data = dict(plans=plans, count=len(outcome.matrix.cells) if outcome else None, start=start, focus=result["vyber"], year=result["rok"],
+                survey=result["pruzkum"], best=[] if outcome else list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL,
+                warnings=warnings, docs=result["doklady"],
                 rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()],
                 proofs=list(proofs.lines(result)), proofTitle=proofs.TITLE)
     from report_html import themed

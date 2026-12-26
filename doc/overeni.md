@@ -441,7 +441,7 @@ na plných podkladech a popisky ovládacích prvků. Z vytištěného PDF ověř
 variantu a krátký tisk pro konzultaci bez ostatních variant.
 
 U [průzkumu výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) testy ověřují také změnu mzdy a výplaty,
-výběr základu pro porovnání a zapnutí zahraniční dividendy. U [průzkumu celých variant](nastroje.md#zpráva-o-průzkumu)
+výběr základu pro porovnání a zapnutí zahraniční dividendy. U každého [průzkumu](nastroje.md#zpráva-o-průzkumu)
 hlídají, že přepínače, tabulka, souhrn i nabídnutá hlavička patří téže kombinaci.
 
 Po změně vzhledu spusťte `just update-previews`. Po úspěšných testech přepíše
