@@ -564,8 +564,13 @@ varianta Nabídka z Plán
     def test_business(self):
         path = EXAMPLES / "osvc.md"
         doc = compile_document(path)
-        self.assertEqual(self.cli("spocitej", path), model_output(doc.data))
+        assumptions, table = self.cli("spocitej", path).split("\n\n", 1)
+        self.assertIn("pausalni.pasmo", assumptions)
+        self.assertIn("pausalni.uhrada", assumptions)
+        self.assertEqual(table, model_output(doc.data))
         receipt = json.loads(self.cli("spocitej", path, "--json"))
+        for notice in receipt["kontrola"]["upozorneni"]:
+            self.assertIn(notice["zprava"], assumptions)
         self.assertTrue(receipt["pravidla"])
         self.assertEqual([x["castky"]["tokPoOdvodech"] for x in receipt["varianty"]], [303980, 335876, 390072])
         changes = json.loads(self.cli("porovnej", path, "--json"))
