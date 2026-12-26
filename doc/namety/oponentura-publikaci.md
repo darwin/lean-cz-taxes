@@ -47,7 +47,7 @@ Zkouška ukázala čtyři věci.
 - **Starší vydání je dobrá zkouška převodu.** Autorova aktualizace ukazuje, co se mělo změnit. Zároveň je vidět,
   co při ní uniklo.
 
-Autor se k nálezům zatím nevyjádřil. Nevíme tedy, kolik by jich odmítl a kolik chyb oběma modelům uniklo.
+Nálezy zatím neposoudil autor ani jiný odborník. Nevíme tedy, kolik by jich odmítl a kolik chyb oběma modelům uniklo.
 
 ## Kde by se postup dal použít dál
 
