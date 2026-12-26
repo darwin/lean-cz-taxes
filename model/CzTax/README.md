@@ -100,6 +100,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Inheritance.lean`](Inheritance.lean) | Dědění vstupu z varianty v `zaklad` a z předchozího roku řady podle pole `neprenasiSe` v [katalogu](../../doc/gramatika/katalog-v1.json). |
 | [`Changes.lean`](Changes.lean) | [Změny proti základu](../../doc/scenare.md#změny-proti-základu) o částku, podíl nebo dobu. Druh změny, meze a přesnost určuje typ pole v katalogu. |
 | [`ListChanges.lean`](ListChanges.lean) | [Změny v seznamu](../../doc/scenare.md#změny-v-seznamu). Najde vybrané řádky v základu, odmítne nejednoznačný výběr i dvojí změnu a k novému seznamu vrátí původ jeho částí. |
+| [`Composition.lean`](Composition.lean) | [Skládání variant](../../doc/scenare.md#skládání-variant). Připojí k základu vlastní řádky dalších variant, sečte pevné posuny a rozpor vrátí jako střet, který musí rozhodnout uživatel. |
 | [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. Při neznámém klíči dohledá další překlepy v ročním vstupu podle [katalogu polí](../../doc/gramatika/katalog-v1.json) přiloženého při sestavení. |
 | [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
 | [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe berne-model radky`. |

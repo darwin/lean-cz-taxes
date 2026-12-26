@@ -27,7 +27,13 @@ základu navíc ve variantě zůstaly staré údaje a srovnání mlčky odpovíd
 6. Změněná hodnota má dva původy, vlastní řádek a místo v základu. Odhad a otazník platí z obou. Potvrzená je jen
    tehdy, když jsou potvrzené obě části. V seznamu to platí pro každé pole řádku zvlášť, nezměněné vede přímo na základ.
 7. Pole vyjmenovaná před operátorem jsou zkratka za samostatné řádky.
-8. Zápis zůstává ve [verzi 1](0017-2026-12-15-verze-scenaru.md). Nové tvary byly dosud chyba, starší soubory se čtou
+8. Varianta může k základu připojit vlastní řádky dalších variant, `varianta Obojí z Základ + Změna + Zakázka`. Co tyto
+   varianty samy dědí, musí výsledek už obsahovat. Z hlavičky je tak vidět všechno, co se skládá.
+   [Pravidla skládání](../scenare.md#skládání-variant)
+9. Výsledek [skládání](../../model/CzTax/Composition.lean) nezávisí na pořadí. Na stejném místě se proto sečtou jen pevné
+   posuny a zůstane jen shodná hodnota. Cokoli jiného je střet a výsledek musí určit vlastní řádek složené varianty.
+   Meze pole kontrolujeme až u součtu.
+10. Zápis zůstává ve [verzi 1](0017-2026-12-15-verze-scenaru.md). Nové tvary byly dosud chyba, starší soubory se čtou
    stejně.
 
 ## Zamítnuté alternativy
@@ -44,9 +50,14 @@ základu navíc ve variantě zůstaly staré údaje a srovnání mlčky odpovíd
   u dokladů a událostí, na které odkazují jiné řádky.
 - **Změny v přeloženém JSON.** Každý čtenář vstupu a snímku by musel znát další pravidlo slučování.
 - **Výpočet v Pythonu.** Dědění by mělo dvě implementace.
+- **Pozdější varianta přepíše dřívější.** Výsledek by závisel na pořadí v hlavičce a přepsaná změna by zmizela
+  bez upozornění.
+- **Skládání podílů.** Dvě zvýšení o 5 % mohou znamenat 10 i 10,25 %. Ze zápisu se to nepozná.
+- **Automatické přidání předků.** Varianta za `+` by přinesla i změny, které v hlavičce nejsou.
 
 ## Dopady
 
-Oprava základu posune i varianty, které z něj počítají. Kdo chce částku držet pevně, píše dál `=`. U nového typu
+Oprava základu posune i varianty, které z něj počítají. Kdo chce částku držet pevně, píše dál `=`. Úprava skládané
+varianty může vyvolat střet, který dřív nebyl. Program ho ohlásí ještě před výpočtem. U nového typu
 v katalogu je potřeba rozhodnout, jaké změny dovolí. Seznam, ve kterém měsíc určuje pořadí položky, v něm potřebuje
 `podle`. Výsledky, původ i chyby hlídají [testy](../../tests/test_changes.py).

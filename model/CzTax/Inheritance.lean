@@ -1,22 +1,10 @@
-import CzTax.ListChanges
+import CzTax.Composition
 
 /-! Dedeni vstupu mezi variantami a mezi roky. Castky a pripustnost poli kontroluje az vypocet. -/
 
 namespace CzTax
 
 open Lean
-
-/-- RFC 7396: objekty se slucuji do hloubky, klic s hodnotou null se odstrani, jina hodnota vcetne seznamu nahradi puvodni. -/
-partial def mergePatch (base patch : Json) : Json :=
-  match patch with
-  | .obj fields =>
-    let start := match base with
-      | .obj b => b.toList
-      | _ => []
-    Json.mkObj <| fields.toList.foldl (init := start) fun acc (key, value) =>
-      let rest := acc.filter (·.1 != key)
-      if value.isNull then rest else rest ++ [(key, mergePatch ((acc.lookup key).getD .null) value)]
-  | other => other
 
 /-- Varianta s klicem `zaklad` prevezme vstup drivejsi varianty a zmeni jen uvedena pole. -/
 def expandBase (path : String) (value : Json) (earlier : List (String × Json × Nat × Nat)) :
@@ -34,57 +22,14 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
   | [] => throw s!"{path}.zaklad: dřívější varianta {name} neexistuje"
   | _ => throw s!"{path}.zaklad: název {name} má více dřívějších variant"
 
-/-- Zmeny ve vlastnich polich vrstvy nahradi vyslednymi hodnotami. -/
-private partial def resolve (catalog : Json) (yearly : List String) (at' : String) (p : Changes.Place) (patch : Json) :
-    StateT (Array Change) (Except String) Json := do
-  let change ← match Changes.marker patch, Changes.statements patch with
-    | some (minus, step), _ => some <$> (p.change catalog yearly minus step).mapError fun e => s!"{at'}.{p.name}: {e}"
-    | _, some entries => some <$> (p.list catalog yearly entries).mapError fun e => s!"{at'}.{p.name}{e}"
-    | _, _ => pure none
-  if let some c := change then
-    modify (·.push c)
-    return c.after
-  let .obj fields := patch | return patch
-  let mut result := fields
-  for (key, value) in fields.toList do
-    result := result.insert key (← resolve catalog yearly at' (p.enter catalog key) value)
-  return .obj result
-
-/-- Vlastni pole vrstvy s pevnymi hodnotami a seznam provedenych zmen. -/
-private def fixed (spec : Json) (at' : String) (base patch : Json) (yearly : List String := []) :
-    Except String (Json × Array Change) := do
-  (resolve (← InputNames.catalog) yearly at' { spec, base := some base } patch).run #[]
-
-/-- Rozbalena varianta nebo rok a zmeny zdedenych hodnot, ktere k nim vedly. -/
+/-- Rozbalena varianta nebo rok a zmeny zdedenych hodnot, ktere k nim vedly. `patches` jsou vlastni radky vsech variant,
+ze kterych je varianta odvozena, `clashes` strety skladanych variant, ktere nerozhodla. -/
 structure Layer where
   name : String
   value : Json
   changes : Array Change := #[]
-
-/-- Samotne dedeni pro vyber varianty z rozepsaneho dokumentu. Teprve vybrane
-vstupy projdou kontrolou a vypoctem, podklad muze jeste obsahovat otaznik. -/
-private def variantLayers (value : Json) (allowUnnamed : Bool) : Except String (List Layer) := do
-  let root ← inputObj "$" (← InputNames.normalize value .draft) ["varianty", "subjekty", "pruzkumy"]
-  let .arr vs := root.field "varianty" .null | throw "$.varianty musí být seznam"
-  let spec := Changes.root (root.fields.get? "subjekty")
-  let mut earlier : List (String × Json × Nat × Nat) := []
-  let mut layers := []
-  for (v, i) in vs.toList.zipIdx do
-    let path := s!"$.varianty[{i}]"
-    let fallback := if allowUnnamed then Json.str s!"varianta {i + 1}" else Json.null
-    let .str name := (v.getObjVal? "nazev").toOption.getD fallback | throw s!"{path}.nazev musí být text"
-    if earlier.any (·.1 == name) then throw s!"{path}.nazev se opakuje, zvolte jedinečné názvy variant"
-    let base := (v.getObjValAs? String "zaklad").toOption.bind (earlier.lookup ·)
-    let (patch, changes) ← match base with
-      | some (base, _) => fixed spec path base v
-      | none => pure (v, #[])
-    let (expanded, _) ← expandBase path patch earlier
-    earlier := earlier ++ [(name, expanded, i, 1)]
-    layers := ⟨name, expanded, changes⟩ :: layers
-  return layers.reverse
-
-def expandedValues (value : Json) (allowUnnamed := false) : Except String (List Json) :=
-  (·.map Layer.value) <$> variantLayers value allowUnnamed
+  patches : List Changes.Patch := []
+  clashes : List Json := []
 
 /-- Objekt bez pole na dane ceste. Kdyz v nem pole neni, zustane beze zmeny. -/
 private def withoutField (value : Json) : List String → Json
@@ -95,6 +40,38 @@ private def withoutField (value : Json) : List String → Json
   | key :: rest => match value.getObjVal? key with
     | .ok child => value.setObjVal! key (withoutField child rest)
     | .error _ => value
+
+/-- Samotne dedeni pro vyber varianty z rozepsaneho dokumentu. Teprve vybrane
+vstupy projdou kontrolou a vypoctem, podklad muze jeste obsahovat otaznik. -/
+private def variantLayers (value : Json) (allowUnnamed : Bool) : Except String (List Layer) := do
+  let root ← inputObj "$" (← InputNames.normalize value .draft) ["varianty", "subjekty", "pruzkumy"]
+  let .arr vs := root.field "varianty" .null | throw "$.varianty musí být seznam"
+  let catalog ← InputNames.catalog
+  let spec := Changes.root (root.fields.get? "subjekty")
+  let mut layers : List Layer := []
+  for (v, i) in vs.toList.zipIdx do
+    let path := s!"$.varianty[{i}]"
+    let fallback := if allowUnnamed then Json.str s!"varianta {i + 1}" else Json.null
+    let .str name := (v.getObjVal? "nazev").toOption.getD fallback | throw s!"{path}.nazev musí být text"
+    let earlier (name : String) := layers.find? (·.name == name)
+    if (earlier name).isSome then throw s!"{path}.nazev se opakuje, zvolte jedinečné názvy variant"
+    let some base := (v.getObjValAs? String "zaklad").toOption.bind earlier
+      | let (value, _) ← expandBase path v []
+        layers := layers ++ [{ name, value }]
+    let parts ← ((v.getObjValAs? (List String) "slozky").toOption.getD []).mapM fun part =>
+      match (earlier part).map (·.patches) with
+      | some (first :: rest) => pure (first :: rest)
+      | _ => throw s!"{path}.slozky: {part} není dřívější odvozená varianta"
+    let (start, patches, joined) ← Changes.combine catalog spec base.value base.patches parts
+    let (patch, changes) ← Changes.fixed catalog spec path start (withoutField v ["slozky"])
+    let (value, _) ← expandBase path patch [(base.name, start, i, 1)]
+    let own := ["nazev", "zaklad", "slozky"].foldl (withoutField · [·]) v
+    layers := layers ++ [{ name, value, changes := joined ++ changes, patches := patches ++ [⟨name, some start, own⟩]
+                           clashes := if parts.isEmpty then [] else Changes.clashes "" value }]
+  return layers
+
+def expandedValues (value : Json) (allowUnnamed := false) : Except String (List Json) :=
+  (·.map Layer.value) <$> variantLayers value allowUnnamed
 
 /-- Uverum z doby do konce roku 2020 zustava puvodni limit uroku, od roku 2021 pro ne jsou samostatna pole. -/
 private def earlierLoans (value : Json) : Json :=
@@ -120,12 +97,12 @@ private def yearLayers (rows : Array Json) : Except String (List Layer) := do
     let entry ← inputObj s!"roky[{i}]" row ["rok", "varianta", "zmeny"]
     let year := toString (← requiredAmount entry "rok")
     let layer ← match entry.fields.get? "varianta", entry.fields.get? "zmeny", layers.head? with
-      | some full, none, _ => pure ⟨year, full, #[]⟩
+      | some full, none, _ => pure { name := year, value := full }
       | none, some patch, some before =>
         let base := if before.name == "2020" then earlierLoans before.value else before.value
         let kept := withoutDecember (yearly.foldl (fun acc key => withoutField acc (key.splitOn ".")) base)
-        let (patch, changes) ← fixed (Changes.root none) s!"rok {year}: $" kept patch yearly
-        pure ⟨year, mergePatch kept patch, changes⟩
+        let (patch, changes) ← Changes.fixed (← InputNames.catalog) (Changes.root none) s!"rok {year}: $" kept patch yearly
+        pure { name := year, value := mergePatch kept patch, changes }
       | _, _, _ => throw s!"{entry.path}: zadejte jedno z polí varianta a zmeny, u prvního roku variantu"
     layers := layer :: layers
   return layers.reverse
@@ -154,10 +131,12 @@ private def surveyChanges (value : Json) (variants : List Layer) : Except String
       | _, _, _ => pure none
     return found.filterMap id
 
-/-- Zmeny zdedenych hodnot po variantach nebo letech a po pruzkumech, ve stejnem poradi jako na vstupu. -/
+/-- Zmeny zdedenych hodnot po variantach nebo letech a po pruzkumech, ve stejnem poradi jako na vstupu. Vedle nich strety,
+ktere skladane varianty nechaly bez rozhodnuti. -/
 def changedFields (value : Json) : Except String String := do
   let found ← layers value
+  let clashes := found.zipIdx.flatMap fun (layer, i) => layer.clashes.map (·.setObjVal! "oddil" (toJson i))
   return (Json.mkObj [("oddily", toJson (found.map (·.changes.map Change.json))),
-    ("pruzkumy", toJson ((← surveyChanges value found).map (·.map Change.json)))]).compress
+    ("pruzkumy", toJson ((← surveyChanges value found).map (·.map Change.json))), ("strety", toJson clashes)]).compress
 
 end CzTax

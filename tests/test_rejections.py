@@ -372,6 +372,9 @@ class RejectionTests(unittest.TestCase):
                 ("--data", {"rok": 2026} | named({"nazev": "A"}, {"nazev": "A"}, {"zaklad": "A"}))],
             "roky[0]: zadejte jedno z polí varianta a zmeny, u prvního roku variantu": years({"zmeny": {}}) + years({}),
             "roky[1]: zadejte jedno z polí varianta a zmeny": years({"varianta": {}}, {"varianta": {}, "zmeny": {}}),
+            # Prekladac posila jen drivejsi odvozene varianty, ostatni ohlasi sam u hlavicky.
+            "$.varianty[1].slozky: A není dřívější odvozená varianta": [
+                ("zmeny", named({"nazev": "A"}, {"nazev": "B", "zaklad": "A", "slozky": ["A"]}))],
         }, rejected)
 
     def test_changes(self):
@@ -452,6 +455,11 @@ class RejectionTests(unittest.TestCase):
         wage = lambda before, *found: linked_change("mzda", {"jan": before}, {"jan": entries(*found)})
         every, april = chosen(""), chosen("mesic = 4", mesic=4)
         add, drop = (lambda *values: {"$pridej": list(values)}), (lambda *values: {"$odeber": list(values)})
+        # Varianty B a C presunou radek kazda do jineho mesice, slozena D ho podle nej hleda.
+        disputed = ("zmeny", {"varianty": [{"nazev": "A", "prace": {"vztahy": rows}}, *(
+            {"nazev": name, "zaklad": "A", **more, "prace": {"vztahy": entries((select, key, value))}} for name, select, key, value, more in (
+                ("B", april, "mesic", 7, {}), ("C", april, "mesic", 8, {}),
+                ("D", chosen("mesic = 7", mesic=7), "castka", 5, {"slozky": ["B", "C"]})))]})
         check(self, "CzTax/ListChanges.lean", {
             "osvc.zivnost[]: pole není seznam. Řádky ani položky v něm měnit nelze.": [listed("osvc.zivnost", 5, (every, 6))],
             "v základu nejsou dvě pololetí ani dvanáct měsíců": [wage([1, 2, 3], (chosen("mesic = 1", mesic=1), 5))],
@@ -472,6 +480,7 @@ class RejectionTests(unittest.TestCase):
                 work((chosen("platce = 1, mesic = 7", platce=1, mesic=7), "castka", 5))],
             "výběru vztah = 1 neodpovídá žádný řádek. Pole vztah v základu vyplněné není.": [
                 work((chosen("vztah = 1", vztah=1), "castka", 5))],
+            "$.varianty[3].prace.vztahy[mesic = 7].castka: podle pole mesic vybírat nelze, skládané varianty ho určují různě": [disputed],
             "V základu je castka = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 a další.": [
                 work((chosen("castka = 20", castka=20), "platce", 2), before=[{"castka": i + 1} for i in range(13)])],
             "výběru platce = 1 odpovídá víc řádků, celkem 3. Doplňte do něj mesic.": [

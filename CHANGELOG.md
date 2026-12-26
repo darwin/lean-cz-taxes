@@ -10,6 +10,9 @@
   `atelier.mzda.jan[mesic = 7..12] += 5 000 Kč`. Položky přidáte pomocí `+:` a uberete pomocí `-:`.
   [Změny v seznamu](doc/scenare.md#změny-v-seznamu)
 - Stejnou hodnotu nebo změnu lze zapsat pro víc polí najednou, například `osvc.zivnost, tok.prijato += 200 000 Kč`.
+- Hotové změny spojíte do jedné varianty, třeba `varianta "Obojí" z "Současný stav" + "Nová zakázka" + "Vyšší mzda"`.
+  Zvýšení téže částky se sečtou. Kde si varianty odporují, program ukáže obě místa a výsledek určíte sami.
+  [Skládání variant](doc/scenare.md#skládání-variant)
 
 ### Porovnání variant
 

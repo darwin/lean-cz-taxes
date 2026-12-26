@@ -2,7 +2,8 @@ import CzTax.Changes
 
 /-! Zmeny zdedeneho seznamu. Prekladac posila pod znackou `$seznam` vsechny zapisy, ktere se seznamu v jedne variante
 tykaji. Kazdy se vztahuje k seznamu v zakladu, na jejich poradi proto nezalezi a dva nesmeji menit totez misto.
-Vysledkem je cely novy seznam a puvod kazde jeho casti. -/
+Vysledkem je cely novy seznam a puvod kazde jeho casti. Stejne se spoji i zapisy skladanych variant, tam se navic
+pevne posuny na temze miste sectou a rozpor zustane jako stret. -/
 
 namespace CzTax.Changes
 
@@ -14,37 +15,45 @@ private inductive Step where
   | row (index : Nat)
   deriving BEq
 
-private inductive Edit where
-  | set (value : Json) (change : Option Change := none)
-  | remove
-  | append (items : List Json)
-  | drop (items : List Json)
+/-- Zmena zdedene hodnoty a jeji zapis, kterym jde posunout i hodnotu zmenenou jinou skladanou variantou. -/
+private structure Shift where
+  change : Change
+  minus : Bool
+  step : Json
 
-/-- Dopad zapisu na jedno misto. `texts` je zneni zapisu po krocich, ktere k mistu jeste zbyvaji. -/
+/-- Zmena jednoho mista. `contested` je vyslovna zmena v radku, ktery jina skladana varianta odebira. -/
+private inductive Edit where
+  | set (value : Json) (shift : Option Shift := none)
+  | remove
+  | append (items : List Json) (unique : Bool)
+  | drop (items : List Json)
+  | contested (removals : List Nat)
+
+/-- Dopad zapisu na jedno misto. `texts` je zneni zapisu po krocich, ktere k mistu jeste zbyvaji, `every` rika, ze posledni
+krok vybral vsechny radky. -/
 private structure Target where
   statement : Nat
   path : List Step
   texts : List String
   edit : Edit
+  every : Bool := false
 
 private def Target.under (step : Step) (t : Target) : Option Target :=
   match t.path with
-  | first :: rest => if first == step then some { t with path := rest, texts := t.texts.drop 1 } else none
+  | first :: rest => if first == step then
+      some { t with path := rest, texts := t.texts.drop 1, every := t.texts.head? == some "[]" } else none
   | [] => none
+
+private def Target.whole (t : Target) : Bool :=
+  match t.edit with
+  | .append .. | .drop _ => false
+  | _ => true
 
 /-- Pridani a ubrani polozek se snese se zmenou jednotliveho radku i navzajem. -/
 private def Target.overlaps (a b : Target) : Bool :=
-  let whole (t : Target) := match t.edit with
-    | .append _ | .drop _ => false
-    | _ => true
   match a.edit, b.edit with
-  | .append _, .append _ | .drop _, .drop _ => a.path == b.path
-  | _, _ => (whole a && a.path.isPrefixOf b.path) || (whole b && b.path.isPrefixOf a.path)
-
-private def same (a b : Json) : Bool :=
-  match a, b with
-  | .num x, .num y => rational x == rational y
-  | _, _ => a == b
+  | .append .., .append .. | .drop _, .drop _ => a.path == b.path
+  | _, _ => (a.whole && a.path.isPrefixOf b.path) || (b.whole && b.path.isPrefixOf a.path)
 
 private def isObject : Json → Bool
   | .obj _ => true
@@ -134,6 +143,8 @@ private def select (catalog : Json) (yearly : List String) (p : Place) (selectio
     let mut found := rows
     let mut used := []
     for (key, value) in combination do
+      if found.any fun (i, row) => (cell catalog i row key).any clashed then
+        throw s!"podle pole {key} vybírat nelze, skládané varianty ho určují různě"
       let next := found.filter fun (i, row) => (cell catalog i row key).any (same value)
       if next.isEmpty then
         let present := ((found.filterMap fun (i, row) => cell catalog i row key).map shown).eraseDups
@@ -179,7 +190,7 @@ private def members (yearly : List String) (p : Place) (minus : Bool) (values : 
     for (value, i) in known.zipIdx do
       if current.any (same value) then throw s!"položka {shown value} už v základu je"
       if (known.take i).any (same value) then throw s!"položku {shown value} přidáváte dvakrát"
-  return .append values
+  return .append values unique
 
 /-- Vlastni zmena jednoho mista. Objekt meni jen uvedena pole, stejne jako jinde ve variante. -/
 private partial def edits (catalog : Json) (yearly : List String) (p : Place) (value : Json) :
@@ -190,9 +201,9 @@ private partial def edits (catalog : Json) (yearly : List String) (p : Place) (v
     return [([], .remove)]
   if let some (minus, step) := marker value then
     let c ← p.change catalog yearly minus step
-    return [([], .set c.after (some c))]
+    return [([], .set c.after (some ⟨c, minus, step⟩))]
   if let some (minus, values) := itemMarker value then
-    if p.base == some (.str "?") then return []
+    if p.base.any unknown then return []
     return [([], ← members yearly p minus values)]
   match value with
   | .obj fields =>
@@ -210,7 +221,7 @@ private partial def locate (catalog : Json) (yearly : List String) (p : Place) (
     return (← locate catalog yearly ((inside p).enter catalog key) rest value).map fun (path, edit) =>
       (.field key :: path, edit)
   | selection :: rest =>
-    if p.base == some (.str "?") then return []
+    if p.base.any unknown then return []
     let found ← select catalog yearly p selection
     let parts ← found.mapM fun (i, row, label) => do
       let inner ← (locate catalog yearly row rest value).mapError fun e => if found.length == 1 then e else s!"{label}: {e}"
@@ -239,10 +250,10 @@ private partial def places (value : Json) : List String :=
         (if isObject inner then [s!"[{i}]"] else []) ++ (places inner).map (s!"[{i}]" ++ ·)
   | _ => [""]
 
-/-- Hodnota uvedena primo v zapisu, `at'` je jeji misto v nem. -/
-private def written (statement : Nat) (at' : String) (value : Json) : List Part :=
+/-- Hodnota uvedena primo v zapisu, `at'` je jeji misto v nem. Stejnou muze mit vic skladanych variant. -/
+private def written (statements : List Nat) (at' : String) (value : Json) : List Part :=
   (places value).map fun path =>
-    ⟨path, none, [Json.mkObj [("zapis", toJson statement), ("misto", toJson (at' ++ path))]]⟩
+    ⟨path, none, statements.map fun i => Json.mkObj [("zapis", toJson i), ("misto", toJson (at' ++ path))]⟩
 
 /-- Zmena zdedene hodnoty. Presny vysledek podilu uvedeme, jen kdyz je pro vsechna zmenena mista stejny. -/
 private def shift (t : Target) (before : Json) (exact : List (Option JsonNumber)) : Json :=
@@ -251,23 +262,84 @@ private def shift (t : Target) (before : Json) (exact : List (Option JsonNumber)
     | _ => []
   Json.mkObj ([("zapis", toJson t.statement), ("pred", before), ("vyber", toJson (String.join t.texts))] ++ precise)
 
+/-- Proc se zapisy ruznych variant na jednom miste nedaji spojit. -/
+def reason (removed shifts : Bool) : String :=
+  if removed then "jedna z nich toto místo odebírá"
+  else if shifts then "sečíst lze jen posuny o pevnou částku"
+  else "každá určuje jinou hodnotu"
+
+/-- Stret na miste, ktere meni vic skladanych variant. Prekladac podle nej ukaze na jejich zapisy. -/
+def clash (places : List Json) (why : String) : Json :=
+  Json.mkObj [("$stret", Json.mkObj [("mista", toJson places), ("duvod", toJson why)])]
+
+/-- Trvajici stret, ke kteremu pribyl dalsi zapis. -/
+def widened (value place : Json) : Json := Id.run do
+  let .ok found := value.getObjVal? "$stret" | return value
+  let places := ((found.getObjVal? "mista" >>= (·.getArr?)).toOption.getD #[]).push place
+  return Json.mkObj [("$stret", found.setObjVal! "mista" (.arr places))]
+
+/-- Rozpor mezi zapisy uvedenych poradi a jeho duvod. -/
+private abbrev Describe := List Nat → String → Json
+
 mutual
 
-/-- Nova hodnota mista po vsech zapisech a puvod jejich casti. -/
-private partial def rebuild (catalog : Json) (p : Place) (targets : List Target) : Option Json × List Part :=
-  let whole := targets.findSome? fun t => match t.path, t.edit with
-    | [], .remove => some (none, [])
-    | [], .set value (some c) => some (some value, [⟨"", some "", [shift t c.before [c.exact]]⟩])
-    | [], .set value none => some (some value, written t.statement "" value)
-    | _, _ => none
-  let listed := targets.any fun t => match t.path with
-    | .field _ :: _ => false
-    | _ => true
+/-- Nova hodnota mista po vsech zapisech a puvod jejich casti. V jedne vrstve meni misto nejvys jeden zapis. Skladane
+varianty se tu mohou potkat, o miste pak rozhodnou vsechny jejich zapisy najednou a nezalezi na poradi. -/
+private partial def rebuild (catalog : Json) (describe : Describe) (p : Place) (targets : List Target) :
+    Option Json × List Part :=
+  -- Cislo u mesice je jeho castka, jeji posun se proto snese i se zmenou jineho pole tehoz mesice.
+  let amounts := p.month && targets.any (!·.path.isEmpty) && targets.all fun t =>
+    !t.path.isEmpty || t.edit matches .set _ (some _)
+  let targets := if !amounts then targets else
+    targets.map fun t => if t.path.isEmpty then { t with path := [.field "castka"] } else t
+  let (here, others) := targets.partition fun t => t.path.isEmpty && t.whole
+  let clashed (why : String) : Option Json × List Part :=
+    let statements := targets.flatMap fun t => match t.edit with
+      | .contested removals => removals ++ [t.statement]
+      | _ => [t.statement]
+    (some (describe statements why), [⟨"", some "", []⟩])
+  let removals := here.filter (·.edit matches .remove)
+  let shifts := here.filterMap fun t => match t.edit with
+    | .set _ (some s) => some (t, s)
+    | _ => none
+  let plain := here.filterMap fun t => match t.edit with
+    | .set value none => some (t, value)
+    | _ => none
   if targets.isEmpty then
     (p.base, (p.base.map places).getD [] |>.map fun path => ⟨path, some path, []⟩)
-  else whole.getD (if listed then rebuildList catalog p targets else rebuildObject catalog p targets)
+  else if here.isEmpty then
+    let listed := targets.any fun t => match t.path with
+      | .field _ :: _ => false
+      | _ => true
+    if listed then rebuildList catalog describe p targets else rebuildObject catalog describe p targets
+  else if removals.length == here.length then
+    -- Zmena vsech radku se tyka jen tech, ktere zbyly. Vyslovne zmenit a zaroven odebrat radek nejde.
+    if others.all (·.every) then (none, []) else
+      rebuild catalog describe p (others.map fun t =>
+        if t.every then t else { t with edit := .contested (removals.map (·.statement)) })
+  else if !others.isEmpty || shifts.length + plain.length != here.length then
+    clashed (reason (shifts.length + plain.length != here.length) false)
+  else match shifts, plain.head? with
+    | [], some (_, value) =>
+      if plain.all fun (_, other) => same other value then (some value, written (plain.map (·.1.statement)) "" value)
+      else clashed (reason false false)
+    | (first, s) :: rest, none =>
+      let start := (s.change.after, [shift first s.change.before [s.change.exact]])
+      let sum : Except String (Json × List Json) := do
+        let (value, steps) ← rest.foldlM (init := start) fun (value, steps) (t, other) => do
+          let c ← p.moved catalog value other.minus other.step
+          return (c.after, steps ++ [shift t value [c.exact]])
+        p.checked catalog s.change.before value
+        return (value, steps)
+      if rest.isEmpty then (some start.1, [⟨"", some "", start.2⟩])
+      else if shifts.any (!fixedStep ·.2.step) then clashed (reason false true)
+      else match sum with
+        | .ok (value, steps) => (some value, [⟨"", some "", steps⟩])
+        | .error e => clashed e
+    | _, _ => clashed (reason false false)
 
-private partial def rebuildObject (catalog : Json) (p : Place) (targets : List Target) : Option Json × List Part :=
+private partial def rebuildObject (catalog : Json) (describe : Describe) (p : Place) (targets : List Target) :
+    Option Json × List Part :=
   let p := inside p
   let old := match p.base with
     | some (.obj fields) => fields.toList.map Prod.fst
@@ -276,42 +348,52 @@ private partial def rebuildObject (catalog : Json) (p : Place) (targets : List T
     | .field key :: _ => some key
     | _ => none
   let entries := (old ++ new).eraseDups.filterMap fun key =>
-    let (value, parts) := rebuild catalog (p.enter catalog key) (targets.filterMap (·.under (.field key)))
+    let (value, parts) := rebuild catalog describe (p.enter catalog key) (targets.filterMap (·.under (.field key)))
     value.map fun v => ((key, v), parts.map (Part.within s!".{key}" s!".{key}"))
   (some (Json.mkObj (entries.map (·.1))), entries.flatMap (·.2))
 
-private partial def rebuildList (catalog : Json) (p : Place) (targets : List Target) : Option Json × List Part :=
+private partial def rebuildList (catalog : Json) (describe : Describe) (p : Place) (targets : List Target) :
+    Option Json × List Part :=
   let dropped := targets.flatMap fun t => match t.edit with
     | .drop values => if t.path.isEmpty then values else []
     | _ => []
-  let added := targets.flatMap fun t => match t.edit with
-    | .append values => if t.path.isEmpty then values.zipIdx.map fun (value, i) => (value, t.statement, i) else []
+  let appended := targets.flatMap fun t => match t.edit with
+    | .append values unique => if t.path.isEmpty then values.zipIdx.map fun (value, i) => (value, t.statement, i, unique) else []
     | _ => []
-  let kept := ((rows [] p).toOption.getD []).zipIdx.filterMap fun ((row, origin), i) =>
-    if dropped.any fun value => row.base.any (same value) then none else
-      let (value, parts) := rebuild catalog row (targets.filterMap (·.under (.row i)))
-      value.map fun v => (v, origin, parts)
+  -- Tutez polozku muze pridat vic variant. Kde se smi opakovat, neni jasne, jestli ma byt v seznamu jednou, nebo dvakrat.
+  let (repeated, added) := appended.partition fun (value, statement, _) =>
+    appended.any fun (other, earlier, _) => earlier < statement && same other value
+  let doubled := repeated.filter fun (_, _, _, unique) => !unique
+  let rebuilt : List (String × Option Json × List Part) := ((rows [] p).toOption.getD []).zipIdx.map fun ((row, origin), i) =>
+    if dropped.any fun value => row.base.any (same value) then (origin, none, []) else
+      (origin, rebuild catalog describe row (targets.filterMap (·.under (.row i))))
+  let kept := rebuilt.filterMap fun (origin, value, parts) => value.map fun v => (v, origin, parts)
   let values := kept.map (·.1) ++ added.map (·.1)
   let after := Json.arr values.toArray
-  if values.any isObject then
+  if !doubled.isEmpty then
+    let statements := appended.filterMap fun (value, statement, _) =>
+      if doubled.any (same value ·.1) then some statement else none
+    (some (describe statements "obě přidávají stejný řádek"), [⟨"", some "", []⟩])
+  else if values.any isObject then
     -- Vedle poli ma vlastni misto i radek sam. Ukazuje na nej chyba, ktera se netyka jedineho pole.
     let inherited : List (List Part) := kept.map fun (value, origin, parts) =>
       (if isObject value then ⟨"", some "", []⟩ :: parts else parts).map (Part.within "" origin)
-    let new : List (List Part) := added.map fun (value, statement, i) =>
-      (if isObject value then written statement s!"[{i}]" .null else []) ++ written statement s!"[{i}]" value
+    let new : List (List Part) := added.map fun (value, statement, i, _) =>
+      (if isObject value then written [statement] s!"[{i}]" .null else []) ++ written [statement] s!"[{i}]" value
     (some after, (inherited ++ new).zipIdx.flatMap fun (parts, i) => parts.map (Part.within s!"[{i}]" ""))
   else
     -- Seznam bez radku ukazujeme jako jednu hodnotu. Zapisy na nej navazuji v poradi, v jakem stoji. Jen odebrani vsech
-    -- polozek patri na zacatek, jinak by zakrylo puvod tech pridanych.
-    let (removals, others) := targets.partition fun t => match t.edit with
-      | .remove => true
-      | _ => false
-    let order := ((removals ++ others).map (·.statement)).eraseDups
+    -- polozek patri na zacatek, jinak by zakrylo puvod tech pridanych. Zmena odebraneho radku uz v nem videt neni.
+    let (removals, others) := targets.partition (·.edit matches .remove)
+    let effective := others.filter fun t => match t.path with
+      | .row i :: _ => (rebuilt[i]?).any (·.2.1.isSome)
+      | _ => true
+    let order := ((removals ++ effective).map (·.statement)).eraseDups
     let steps := order.zipIdx.filterMap fun (statement, i) => do
       let own := targets.filter (·.statement == statement)
-      let before := (rebuild catalog p (targets.filter fun t => (order.take i).contains t.statement)).1
+      let before := (rebuild catalog describe p (targets.filter fun t => (order.take i).contains t.statement)).1
       return shift (← own.head?) (before.getD .null) (own.map fun t => match t.edit with
-        | .set _ (some c) => c.exact
+        | .set _ (some s) => s.change.exact
         | _ => none)
     let inherits := kept.isEmpty || !dropped.isEmpty || !added.isEmpty ||
       kept.any fun (_, _, parts) => parts.any (·.base.isSome)
@@ -327,25 +409,37 @@ def statements (patch : Json) : Option (List Json) :=
     | _ => none
   | _ => none
 
-/-- Novy seznam po vsech zapisech jedne varianty nebo roku. Hlaseni zacina znenim zapisu. -/
-def Place.list (catalog : Json) (yearly : List String) (p : Place) (entries : List Json) : Except String Change := do
+/-- Novy seznam po vsech zapisech jedne varianty nebo roku. Skladane varianty maji kazda vlastni zapisy a vsechny vychazeji
+z tehoz seznamu. Hlaseni zacina znenim zapisu. -/
+def Place.list (catalog : Json) (yearly : List String) (p : Place) (layers : List (String × List Json)) :
+    Except String Change := do
   let mut targets : List Target := []
-  let mut texts : List String := []
-  for (entry, statement) in entries.zipIdx do
-    let steps := ((entry.getObjVal? "cesta" >>= (·.getArr?)).toOption.getD #[]).toList
-    let parts := steps.map fun
-      | .str key => "." ++ key
-      | selection => (selection.getObjValAs? String "zapis").toOption.getD "[]"
-    let text := String.join parts
-    let found ← (locate catalog yearly p steps ((entry.getObjVal? "hodnota").toOption.getD .null)).mapError
-      fun e => s!"{text}: {e}"
-    for (path, edit) in found do
-      let target : Target := ⟨statement, path, parts, edit⟩
-      if let some other := targets.find? fun t => t.statement != statement && t.overlaps target then
-        throw s!"{text}: totéž místo mění i zápis {p.shortName}{texts[other.statement]?.getD ""}"
-      targets := targets ++ [target]
-    texts := texts ++ [text]
-  let (after, parts) := rebuild catalog p targets
+  let mut known : List (String × String) := []
+  for (owner, entries) in layers do
+    let first := known.length
+    for entry in entries do
+      let statement := known.length
+      let steps := ((entry.getObjVal? "cesta" >>= (·.getArr?)).toOption.getD #[]).toList
+      let texts := steps.map fun
+        | .str key => "." ++ key
+        | selection => (selection.getObjValAs? String "zapis").toOption.getD "[]"
+      let text := String.join texts
+      let found ← (locate catalog yearly p steps ((entry.getObjVal? "hodnota").toOption.getD .null)).mapError
+        fun e => s!"{text}: {e}"
+      for (path, edit) in found do
+        -- Tentyz radek muze byt ve vyberu uvedeny dvakrat.
+        if targets.any fun t => t.statement == statement && t.path == path then continue
+        let target : Target := { statement, path, texts, edit }
+        if let some other := targets.find? fun t =>
+            first ≤ t.statement && t.statement != statement && t.overlaps target then
+          throw s!"{text}: totéž místo mění i zápis {p.shortName}{(known[other.statement]?.map (·.2)).getD ""}"
+        targets := targets ++ [target]
+      known := known ++ [(owner, text)]
+  let entries := known
+  let describe (statements : List Nat) (why : String) : Json := clash (statements.eraseDups.filterMap fun i =>
+    entries[i]?.map fun (owner, text) =>
+      Json.mkObj [("varianta", toJson owner), ("pole", toJson p.name), ("zapis", toJson text)]) why
+  let (after, parts) := rebuild catalog describe p targets
   return { path := p.name, before := p.base.getD .null, after := after.getD .null
            parts := some (toJson (parts.map Part.json)) }
 

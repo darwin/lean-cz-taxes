@@ -347,7 +347,8 @@ odstraní zděděný objekt a `odeber odpocty.dary` jen jedno pole. Překladač 
 pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů obstarává Lean.
 `ukaz` ukáže původ převzaté hodnoty, `porovnej` porovná každou změnu s jejím přímým základem. Ze změněného seznamu
 vypíše změněná pole a řádky, které přibyly nebo zmizely. Řádky bez jména čísluje od nuly podle nového seznamu, odebraný
-řádek podle původního. `porovnej --json` vrací oba seznamy celé.
+řádek podle původního. `porovnej --json` vrací oba seznamy celé. Hotové změny z několika variant spojí
+[skládání variant](#skládání-variant).
 
 ## Změny proti základu
 
@@ -451,6 +452,56 @@ Kde se změnila jen část, `ukaz` vypíše i výběr.
 
 ```text
 dilna.mzda.eva = [40000,40000,40000,40000,40000,40000,45000,45000,45000,45000,45000,45000]  (plan.md:15:5, Dodatek, [mesic = 7..12] +5 000 Kč k 40 000 z plan.md:7:5, Smlouva)
+```
+
+### Skládání variant
+
+Každou změnu zapište jako samostatnou variantu ze stejného základu. Jak vyjde rok, když nastanou všechny naráz, pak
+zjistíte bez opisování.
+
+<!-- overit -->
+```berne
+verze 1
+rok 2026
+varianta "Současný stav"
+    osvc.zivnost = 1 200 000 Kč zdroj Evidence
+    osvc.vydaje = pausal
+    zamestnani = 480 000 Kč
+
+varianta "Nová zakázka" z "Současný stav"
+    osvc.zivnost += 200 000 Kč zdroj Návrh smlouvy
+
+varianta "Přednášky" z "Současný stav"
+    osvc.zivnost += 50 000 Kč
+
+varianta "Vyšší mzda" z "Současný stav"
+    zamestnani += 5 %
+
+varianta "Vše najednou" z "Současný stav" + "Nová zakázka" + "Přednášky" + "Vyšší mzda"
+```
+
+Pod hlavičku složené varianty můžete zapsat další změny. Vycházejí už ze složeného výsledku.
+
+| Dvě varianty se potkají na stejném místě | Výsledek |
+| --- | --- |
+| Obě ho posunou o pevnou částku, počet nebo dny | Posuny se sečtou. Mezím pole musí vyhovět až součet. |
+| Obě zadají stejnou hodnotu, nebo ho obě odeberou | Platí jednou. Hodnota je jistá, jen když ji žádná z nich neodhaduje. |
+| Obě přidají do seznamu nové řádky nebo položky | Přibudou všechny v pořadí variant, stejný měsíc jen jednou. Stejný řádek program odmítne. |
+| Jedna změní všechny řádky pomocí `[]`, druhá některý odebere | Řádek zmizí, změna platí pro zbylé. |
+| Cokoli jiného, třeba dva podíly, různé hodnoty nebo změna a odebrání | Program obě místa ohlásí. Výsledek určete vlastním řádkem s `=`, případně pomocí `odeber`. |
+
+- **Za `+` se přidávají jen vlastní řádky varianty.** Co sama dědí, musí ve výsledku už být. Chybí-li tam některý její
+  předek, program napíše, kterou variantu přidat před ni.
+- První skládaná varianta může stát rovnou za `z`, tedy `z "Nová zakázka" + "Vyšší mzda"`. `porovnej` pak ukáže rozdíl
+  proti ní.
+- Skládat lze i složené varianty. Na pořadí za `+` nezáleží, řídí se jím jen pořadí přidaných řádků.
+- V řadě let má rok jediný základ, stejně tak průzkum. Pro průzkum si složenou variantu připravte předem.
+
+`ukaz` projde zápisy všech variant až k základu.
+
+```text
+osvc.zivnost = 1 450 000  (plan.md:13:5, +50 000 Kč k 1 400 000 z plan.md:10:5, Návrh smlouvy, +200 000 Kč k 1 200 000 z plan.md:5:5, Evidence)
+zamestnani = 504 000  (plan.md:16:5, +5 % k 480 000 z plan.md:7:5)
 ```
 
 ## Porovnání výkladů

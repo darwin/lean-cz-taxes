@@ -68,6 +68,7 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 | Chybí hlavička nebo varianta | V bloku `berne` uveďte po `verze 1` řádek `rok 2026` a pak `varianta "Plán"`. Samotné nadpisy v próze se nepočítají. |
 | Kolize polí | Zkontrolujte obě uvedená místa. Objekt a jeho podřízené pole nelze zadat zároveň. Výjimku ze společného podkladu vložte do odvozené varianty. |
 | Neznámý základ nebo opakovaný název | Rodiče zapište před potomka. Zkontrolujte přesný název včetně velikosti písmen. |
+| Varianty nelze spojit | Obě určují totéž pole a každá jinak. Pod hlavičku složené varianty zapište výslednou hodnotu pomocí `=`. [Co se spojí samo](scenare.md#skládání-variant) |
 | Pole nelze odebrat | `odeber` vyžaduje skutečně zadané nebo zděděné pole. Výchozí hodnotu modelu v podkladu nenajdete. |
 | Cyklus v podkladech | Sledujte řetěz `pouzij` a odstraňte zpětný odkaz. Společná pole přesuňte do samostatného souboru. |
 | Podklad je mimo kořen | Použijte relativní cestu. Pro `pouzij` je přípona `.md`, pro `prevezmi` také `.json` se snímkem, pro import dokladů `.csv`. Pro sousední složky nastavte `--koren` na jejich společný adresář. Kontroluje se i cíl symbolického odkazu. |

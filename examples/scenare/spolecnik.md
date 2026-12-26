@@ -40,8 +40,7 @@ varianta "Vyplácí Dílna" z "Současný stav"
 varianta "Vyšší mzda od července" z "Současný stav"
     atelier.mzda.jan[mesic = 7..12] += 30 000 Kč
 
-varianta "Vyšší mzda i podíl" z "Vyšší mzda od července"
-    dilna.vyplataZisku = 300 000 Kč
+varianta "Vyšší mzda i podíl" z "Vyšší mzda od července" + "Vyplácí Dílna"
 
 varianta "Navíc živnost, výdajový paušál" z "Současný stav"
     jan.osvc.zivnost = 1 500 000 Kč

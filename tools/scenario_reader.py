@@ -48,6 +48,10 @@ class ScenarioError(ValueError):
             + ("\n" + "\n".join(mark) if (mark := pointer(e)) else "") for e in issues))
 
 
+# Od nejjistejsiho. Spolecny stav nekolika mist urci to nejmene jiste.
+STATUSES = ("", "znamy", "odhad", "chybi")
+
+
 @dataclass(frozen=True)
 class Shift:
     """Zapis zmeny. Stav a potvrzeni patri samotne zmene, u jejiho mista stoji spolecne se zakladem.
@@ -93,9 +97,13 @@ class Source:
 
     def onto(self, base):
         """Zmenena hodnota je jista a potvrzena, jen kdyz to plati o zmene i o jejim zakladu."""
-        return replace(self, status=max(self.status, base.status, key=("", "znamy", "odhad", "chybi").index),
-                       confirmed=min(self.confirmed, base.confirmed), crowns=self.crowns or base.crowns,
+        return replace(self, status=max(self.shift.status, base.status, key=STATUSES.index),
+                       confirmed=min(self.shift.confirmed, base.confirmed), crowns=self.crowns or base.crowns,
                        shift=replace(self.shift, base=base))
+
+    def agreed(self, other):
+        """Stejnou hodnotu uvedly dve varianty. Jista je, jen kdyz ji zadna z nich neodhaduje."""
+        return max(self, other, key=lambda site: max(STATUSES.index(part.status) for part in (site, *dict(site.children).values())))
 
     def unresolved(self):
         """Otaznik nebo odhad muze byt az v zakladu, ze ktereho zmena vychazi."""

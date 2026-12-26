@@ -58,7 +58,8 @@ Pod hlavičkou `domacnost rodina Novákovi` je `deti.klara.poradi = 1` a
 ### Dvě rozhodnutí pro rok 2026
 
 Do souboru `dite.md` vložíme rodinu a postupně změníme vždy jednu věc. Po zvýšení mzdy
-porovnáme rodiče znovu. Všechny čtyři varianty odkazují na stejnou Klárku.
+porovnáme rodiče znovu. Čtvrtou variantu už jen [složíme](scenare.md#skládání-variant) z předchozích dvou.
+Všechny čtyři odkazují na stejnou Klárku.
 
 V [plánu rodičů](../examples/scenare/dite.md) změňte `rodina.deti.klara.uplatnuje` z `"jan"` na `"eva"`.
 S filtrem uvidíte dopad na celou rodinu, bez něj také obě osoby.

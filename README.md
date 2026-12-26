@@ -74,7 +74,8 @@ a založí soukromý soubor s místy pro vaše údaje. Co ještě chybí, ukáž
 V [rychlém startu](doc/rychly-start.md) si můžete nejdřív vyzkoušet přidání zakázky za 200 000 Kč.
 
 Bloky s údaji označte [značkou `berne`](doc/scenare.md#jak-se-zapisují-vstupy). Mezi ně můžete psát poznámky.
-Podklady můžete sdílet mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
+Podklady můžete sdílet mezi variantami, hotové změny [skládat](doc/scenare.md#skládání-variant)
+a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
 Před rozhodnutím zkontrolujte, [zda máte podklady pro svou otázku](doc/scenare.md#stačí-údaje-pro-moji-otázku).
 Příkaz `./berne over examples/scenare/osvc.md --ucel tok --striktni` hlídá i vynechané pojistné.
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.

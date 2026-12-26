@@ -336,6 +336,49 @@ varianta Bez dohody z Dohoda
         - mesic = 1
 ```
 
+## Skládání variant
+
+Za `+` přibudou vlastní řádky dalších variant ze stejného základu. Pevné posuny téhož pole se sečtou.
+[Podrobná pravidla](../scenare.md#skládání-variant)
+
+<!-- overit -->
+```berne
+verze 1
+rok 2026
+varianta Dnes
+    osvc.zivnost = 1 200 000 zdroj Evidence
+    osvc.vydaje = pausal
+    zamestnani = 480 000
+
+varianta Zakázka z Dnes
+    osvc.zivnost += 150 000 Kč zdroj Nabídka
+
+varianta "Školení + kurzy" z Dnes
+    osvc.zivnost += ~40 000 Kč
+
+varianta Vyšší mzda z Dnes
+    zamestnani += 5 %
+
+varianta Všechno z Dnes + Zakázka + "Školení + kurzy" + Vyšší mzda
+    odpocty.dary = 10 000 Kč
+```
+
+**Chyba v zápisu.** Obě varianty určují jiné příjmy. Kolik jich bude dohromady, zapište pod hlavičku varianty `Obojí`,
+například `osvc.zivnost = 1 450 000`.
+
+<!-- chyba: zapis Varianty 'Zakázka' -->
+```berne
+verze 1
+rok 2026
+varianta Dnes
+    osvc.zivnost = 1 200 000
+varianta Zakázka z Dnes
+    osvc.zivnost = 1 350 000
+varianta Školení z Dnes
+    osvc.zivnost = 1 300 000
+varianta Obojí z Dnes + Zakázka + Školení
+```
+
 ## Navazující roky
 
 Základ druhého roku je předchozí rok. [Vlastní vstup a přenosy](../scenare.md#nezávislé-roky-a-řada-let)

@@ -11,7 +11,8 @@ korekce            = "korekce", jednaHodnota, konecRadku ;
 podklad            = ( prikaz | deklarace ), { prikaz | deklarace } ;
 deklarace          = subjekt, klic, popisek, konecRadku ;
 subjekt            = "osoba" | "firma" | "domacnost" | "hypoteka" | "sverenskyFond" | "zahranicniSubjekt" ;
-varianta           = "varianta", nazev, [ "z", nazev ], konecRadku, { prikaz } ;
+(* Za + stoji drivejsi odvozene varianty, ke kterym uz zaklad obsahuje vse, co samy dedi. *)
+varianta           = "varianta", nazev, [ "z", nazev, { "+", nazev } ], konecRadku, { prikaz } ;
 pruzkum            = "prozkoumej", nazev, "z", nazev, konecRadku, clen, { clen } ;
 rokRady            = "rok", rok, ( "z", rok, konecRadku, { udajRoku }
                      | konecRadku, ( { udajRoku } | { lhutaNeboMesic }, prevzeti, { lhutaNeboMesic } ) ) ;

@@ -13,9 +13,9 @@ from cli_help import suggestion
 from model_cli import money_json, run_model
 from scenario_names import dictionary, field_path, field_value, input_names, leading_name, load_catalog, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
-from scenario_values import (CHANGES, ITEMS, KEY, LABEL, PATH, TITLE, Change, assigned_value, route, text_value,
+from scenario_values import (CHANGES, ITEMS, KEY, LABEL, PATH, QUOTED, TITLE, Change, assigned_value, route, text_value,
                              written)
-from scenario_changes import ListChange, list_site, lower_changes
+from scenario_changes import ListChange, contested, list_site, lower_changes
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
 
@@ -249,6 +249,30 @@ class Fields:
     def positions(self):
         return {key: site for key, (_, site) in self.entries.items()}
 
+    def flatten(self, base, layers):
+        """Vic vrstev jako jedina zaplata proti zakladu, ktery je dan misty svych poli."""
+        branches = {parent for path in base for parent in ancestors(path)}
+        for layer in layers:
+            for key, (value, site) in layer.entries.items():
+                for path, leaf in leaves(value, key):
+                    if leaf == {} and (path in branches or path in self.branches):
+                        continue
+                    # Do skupiny, kterou jedna vrstva odebrala, muze dalsi neco zapsat. Ostatni jeji pole zustanou odebrana.
+                    for parent in ancestors(path):
+                        if parent in self.entries:
+                            _, removed = self.entries.pop(parent)
+                            self.entries.update({p: (None, removed) for p in base if within(p, parent) and not within(path, p)})
+                    if path in branches or path in self.branches:
+                        self.entries = {p: entry for p, entry in self.entries.items() if p == path or not within(p, path)}
+                    if leaf is not None or path in base or path in branches:
+                        self.entries[path] = leaf, site
+                        for parent in ancestors(path):
+                            self.branches.setdefault(parent, path)
+                    else:
+                        self.entries.pop(path, None)
+            self.csv_sites.update(layer.csv_sites)
+            self.csv_links.update(layer.csv_links)
+
     def attach(self, base):
         """Zmena zdedene hodnoty ma dve mista, vlastni radek a zapis v zakladu."""
         for key, (value, site) in self.entries.items():
@@ -328,6 +352,63 @@ class Section:
     subjects: dict = field(default_factory=dict)
     table_names: dict = field(default_factory=dict)
     confirmations: list = field(default_factory=list)
+    # Varianty za znamenkem +, jejich spoctene zmeny a jmena vsech variant, jejichz radky vysledek obsahuje.
+    added: list = field(default_factory=list)
+    joined: dict = field(default_factory=dict)
+    layers: tuple = ()
+    # Slozena varianta ma v `inputs` celou zaplatu proti zakladu. Vlastni radky a mista, ke kterym patri, zustanou tady.
+    own: Fields = None
+    inherited: dict = field(default_factory=dict)
+
+    def statements(self, key):
+        """Mista vsech vlastnich zapisu, ktere meni jedno pole. V seznamu jich muze byt vic."""
+        return self.own.lists[key][1] if key in self.own.lists else [self.own.entries[key][1]]
+
+    def rivals(self, other, key, by_name):
+        """Mista tehoz pole ve variantach, ze kterych `other` nevychazi. Prepsany zapis uz neplati."""
+        present = [by_name[name] for name in self.layers[:self.layers.index(other.name)]]
+        present = [part for part in present if key in part.own.entries]
+        return [part.own.entries[key][1] for part in present if part.name not in other.layers
+                and not any(part.name in later.layers for later in present if later is not part)]
+
+    def contribution(self, other, sources, by_name):
+        """Vlastni radky pridane varianty s hodnotami ve vysledku skladani a mista vsech poli po nich."""
+        layer = Fields(csv_sites=other.own.csv_sites, csv_links=other.own.csv_links)
+        # O techto mistech rozhodne az vlastni radek slozene varianty. Muze je i odebrat.
+        disputed = {key: None for (name, key), entry in self.joined.items() if name == other.name and contested(entry["po"])}
+        for key, (value, site) in other.own.entries.items():
+            if place := next((place for place in disputed if within(key, place)), None):
+                disputed[place] = site
+                continue
+            entry = self.joined.get((other.name, key))
+            if entry and "casti" in entry:
+                sites = [site for name in entry["slozky"] for site in by_name[name].statements(key)]
+                value, site = entry["po"], list_site(key, entry["casti"], sites, detailed(other.inherited))
+            elif entry:
+                shift = replace(site.shift, before=entry["pred"], exact=entry.get("presne"))
+                value, site = entry["po"], replace(site, shift=shift).onto(sources[key])
+            elif value is None and not any(within(path, key) for path in sources):
+                # Totez pole uz odebrala jina varianta.
+                continue
+            else:
+                for rival in self.rivals(other, key, by_name):
+                    site = site.agreed(rival)
+            layer.entries[key] = value, site
+        return layer, {**layer.sources(sources), **disputed}
+
+    def settle(self, inherited, by_name):
+        """K vlastnim radkum pripoji mista v zakladu. Radky skladanych variant stoji mezi zakladem a vlastnimi."""
+        layers, sources = [], inherited
+        for name in self.added:
+            layer, sources = self.contribution(by_name[name], sources, by_name)
+            layers.append(layer)
+        self.inherited = sources
+        self.inputs.attach(sources)
+        self.sources = {**self.inputs.sources(sources), **self.sources}
+        self.own = self.inputs
+        if self.added:
+            self.inputs = Fields()
+            self.inputs.flatten(inherited, [*layers, self.own])
 
 
 @dataclass
@@ -567,7 +648,8 @@ class Document:
 
 
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
-VARIANT = re.compile(rf"varianta\s+({TITLE})(?:\s+z\s+({TITLE}))?")
+VARIANT = re.compile(rf"varianta\s+({TITLE})(?:\s+z\s+({TITLE})((?:\s*\+\s*{TITLE})*))?")
+ADDED = re.compile(rf"\+\s*({TITLE})")
 SUBJECT_KINDS = ("osoba", "domacnost", "hypoteka", "firma", "sverenskyFond", "zahranicniSubjekt")
 SUBJECT = rf"({'|'.join(SUBJECT_KINDS)})\s+"
 DECLARE = re.compile(rf"{SUBJECT}({KEY})\s+({LABEL})")
@@ -584,9 +666,32 @@ def title_error(line):
     """Uzivatel uz uvozovky nekdy napsal, jen jine nebo s necim navic."""
     if re.search("[„“”‚‘’«»']", line):
         return "Název uzavřete do rovných uvozovek, například varianta \"Příjem z práce\"."
+    if "+" in re.sub(QUOTED, "", line):
+        if line.startswith("prozkoumej"):
+            return "Průzkum má jediný základ. Varianty nejdřív složte, například varianta Obojí z Základ + Zakázka."
+        return ('Varianty složte až za základem, například varianta Obojí z Základ + "Vyšší mzda" + Zakázka. '
+                "Patří-li + do názvu, uzavřete název do uvozovek.")
     if '"' in line:
         return "Za názvem v uvozovkách smí následovat jen z a název základu."
     return 'Nejasný název uzavřete do uvozovek, například varianta "Příjem z práce" z Základ.'
+
+
+def added_variants(names, base, by_name, site):
+    """Varianty za znamenkem + pridaji jen vlastni radky. Vse, co samy dedi, uz proto ve vysledku musi byt."""
+    layers = by_name[base].layers
+    for name in names:
+        part = by_name.get(name)
+        if not part:
+            raise site.error(f"Varianta {name!r} za + není dřívější varianta." + suggestion(name, by_name))
+        if name in layers:
+            raise site.error(f"Řádky varianty {name!r} už výsledek obsahuje, podruhé je nepřidávejte.")
+        if not part.base:
+            raise site.error(f"Varianta {name!r} nic nemění. Za + patří jen varianty odvozené pomocí z.")
+        if other := next((other for other in part.layers if other != name and other not in layers), None):
+            advice = "Přidejte před ni i tu." if by_name[other].base else "Skládat lze jen varianty odvozené ze stejného základu."
+            raise site.error(f"Varianta {name!r} vychází z varianty {other!r}. {advice}")
+        layers = (*layers, name)
+    return layers
 
 
 def entered(part, by_name, path):
@@ -817,16 +922,22 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                     raise site.error("V řadě začněte nový rok příkazem rok, každý má jednu variantu.")
                 name = text_value(variant[1], site)
                 base = text_value(variant[2], site) if variant[2] else None
+                added = [text_value(token, site) for token in ADDED.findall(variant[3] or "")]
                 if not name.strip() or len(name.splitlines()) != 1 or name != name.strip():
                     raise site.error("Název musí být neprázdný jednořádkový text bez krajních mezer.")
                 if base is not None and base not in by_name:
                     hint = "" if variant[1].startswith('"') else " Patří-li z do názvu, uzavřete název do uvozovek."
+                    if added and not variant[2].startswith('"'):
+                        hint = " Patří-li + do názvu, uzavřete název do uvozovek."
                     raise site.error(f"Základ {base!r} není dřívější varianta.{hint}")
             if name in by_name:
                 raise site.error(f"Opakovaný název {name!r}.")
             section = Section(site, name, base or "")
-            if not series and not base:
-                section.inputs = common.copy()
+            if not series:
+                section.added = added
+                section.layers = (*(added_variants(added, base, by_name, site) if base else ()), name)
+                if not base:
+                    section.inputs = common.copy()
             document.sections.append(section)
             by_name[name] = section
             continue
@@ -846,6 +957,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         if not (remove or assignment):
             if re.match(r"(varianta|prozkoumej)\s", line):
                 raise site.error(title_error(line))
+            if re.match(r"rok\s+[0-9]{4}\s+z\s.*\+", line):
+                raise site.error("Rok navazuje na jediný předchozí rok, například rok 2027 z 2026. Skládat lze jen varianty.")
             if re.match(r"prevezmi\s", line):
                 raise site.error('Uveďte soubor a variantu, například prevezmi "plán firmy.md" variantu Základ.')
             if re.match(SUBJECT, line):
@@ -961,14 +1074,12 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     if document.surveys:
         data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
     lower_changes(document, data.get("pruzkumy", []))
-    data["roky" if series else "varianty"] = list(document.layers())
     for part in document.sections:
         base = by_name.get(part.base)
         inherited = base.sources if base else {}
         if series:
             inherited = yearly_sources(inherited, base and base.name)
-        part.inputs.attach(inherited)
-        part.sources = {**part.inputs.sources(inherited), **part.sources}
+        part.settle(inherited, by_name)
         check_currency(part, by_name)
         check_links(part)
         if not series:
@@ -981,6 +1092,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         else:
             for path in part.table_names:
                 part.sources.pop(path, None)
+    data["roky" if series else "varianty"] = list(document.layers())
     if not series:
         lower_tables(document)
     for plan in document.surveys.values():

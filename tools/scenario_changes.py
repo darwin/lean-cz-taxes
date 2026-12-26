@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from decimal import Decimal
+from itertools import takewhile
+import re
 
 from model_cli import run_model
 from scenario_reader import ScenarioError
@@ -24,6 +26,11 @@ class ListChange(dict):
         return {written(entry["cesta"]): site for entry, site in zip(self["$seznam"], self.sites)}
 
 
+def related(path, other):
+    """Jedna z cest je soucasti druhe."""
+    return path == other or path.startswith(other + ".") or other.startswith(path + ".")
+
+
 def nearest(sites, path):
     """Cast seznamu bez vlastniho mista patri k nejblizsimu radku nebo seznamu, ktery ho ma."""
     while path and path not in sites:
@@ -40,7 +47,8 @@ def list_site(key, parts, entries, base):
             own = entries[step["zapis"]]
             plain = replace(own, shift=None, children=())
             if "misto" in step:
-                site = nearest(dict(own.children), step["misto"]) or plain
+                written_here = nearest(dict(own.children), step["misto"]) or plain
+                site = written_here.agreed(site) if site else written_here
             elif site and own.shift:
                 shift = replace(own.shift, before=step["pred"], exact=step.get("presne"), where=step["vyber"])
                 site = replace(plain, shift=shift).onto(site)
@@ -73,24 +81,72 @@ def change_error(document, error):
     return document.model_error(error)
 
 
+def contested(value):
+    """Lean nechal misto bez hodnoty, protoze ho skladane varianty urcuji kazda jinak."""
+    return isinstance(value, dict) and "$stret" in value
+
+
+def common_path(paths):
+    """Cesta spolecna vsem mistum. Ruzna poradi radku nahradi prazdny vyber."""
+    steps = [re.findall(r"\[\d+\]|[^.\[\]]+", path) for path in paths]
+    # Zapisy se muzou lisit az v poli radku, spolecny je pak jen radek.
+    shared = takewhile(lambda step: len(set(step)) == 1 or all(name.startswith("[") for name in step), zip(*steps))
+    names = [step[0] if len(set(step)) == 1 else "[]" for step in shared]
+    return "".join(name if name.startswith("[") else "." + name for name in names).removeprefix(".")
+
+
+def clash_issues(document, clashes):
+    """Dvojice zapisu se muze stretnout v kazdem mesici nebo radku. Ohlasime ji jednou i s mistem, ktere je vsem spolecne."""
+    groups = {}
+    for clash in clashes:
+        same = clash["oddil"], clash["duvod"], tuple(tuple(place.values()) for place in clash["mista"])
+        groups.setdefault(same, []).append(clash)
+    return [clash_issue(document, dict(found[0], pole=common_path([clash["pole"] for clash in found])))
+            for found in groups.values()]
+
+
+def clash_issue(document, clash):
+    """Stret skladanych variant patri k hlavicce slozene varianty. Uvedeme vsechny zapisy, ktere se na nem potkaly."""
+    names = []
+    advice = "Výsledek určete vlastním řádkem pod touto hlavičkou."
+    for place in clash["mista"]:
+        key = place["pole"].removeprefix("udaje.") if document.linked else place["pole"]
+        entries = next(part for part in document.sections if part.name == place["varianta"]).inputs.entries
+        if key not in entries:
+            advice = "Skupinu odeberte i tady, nebo jednu z variant vynechte."
+        value, site = entries.get(key) or next(entry for path, entry in entries.items() if related(path, key))
+        if isinstance(value, ListChange):
+            site = value.places().get(place["zapis"], site)
+        names.append(f"{place['varianta']!r} ({site.file}:{site.line})")
+    field = clash["pole"].removeprefix("udaje.") if document.linked else clash["pole"]
+    return document.sections[clash["oddil"]].site.issue(
+        f"Varianty {', '.join(names[:-1])} a {names[-1]} nelze spojit, {clash['duvod'].rstrip('.')}. {advice}", field)
+
+
 def lower_changes(document, surveys):
     """Kazda zmena se vztahuje k rozbalenemu zakladu. U mista zapisu zustane hodnota pred ni i presny vysledek podilu."""
     parts = [*document.sections, *document.surveys.values()]
-    if not any(changing(value) for part in parts for value, _ in part.inputs.entries.values()):
+    if not any(part.added or any(changing(value) for value, _ in part.inputs.entries.values()) for part in parts):
         return
     if document.series:
         query = {"roky": [{k: row[k] for k in ("rok", "varianta", "zmeny") if k in row} for row in document.layers()]}
     else:
-        query = {"varianty": list(document.layers()), "pruzkumy": surveys}
+        query = {"varianty": [dict(layer, **({"slozky": part.added} if part.added else {}))
+                              for layer, part in zip(document.layers(), document.sections)], "pruzkumy": surveys}
         if document.linked:
             query["subjekty"] = document.data["subjekty"]
     try:
         result = run_model(query, "zmeny", parse_float=Decimal)
     except ValueError as error:
         raise change_error(document, error) from None
+    if result["strety"]:
+        raise ScenarioError(*clash_issues(document, result["strety"]))
     for part, changes in zip(parts, [*result["oddily"], *result["pruzkumy"]]):
         for entry in changes:
             key = entry["pole"].removeprefix("udaje.") if document.linked else entry["pole"]
+            if "slozky" in entry:
+                part.joined[entry["slozky"][-1], key] = entry
+                continue
             value, site = part.inputs.entries[key]
             if isinstance(value, ListChange):
                 part.inputs.lists[key] = entry["casti"], value.sites

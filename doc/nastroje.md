@@ -158,6 +158,7 @@ včetně otevřených oddílů.
 
 Přes **Ukázat podklady** přejděte na hodnoty, zdroje a data potvrzení. Změněná pole jsou první,
 šipka vede od původní hodnoty k nové. Ze změněného seznamu jsou nahoře jen pole a řádky, které se liší.
+U [složené varianty](scenare.md#skládání-variant) stojí vedle změněné hodnoty všechny posuny, které k ní od základu vedly.
 Kliknutím na paragraf v rozpisu otevřete příslušnou citaci. V oddílu **Použitá ustanovení** můžete hledat
 podle paragrafu, textu i názvu varianty bez ohledu na diakritiku.
 

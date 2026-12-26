@@ -3,6 +3,7 @@
 from collections import defaultdict
 from html import escape
 from pathlib import Path
+import re
 
 import proofs
 import review
@@ -244,25 +245,38 @@ def overview(receipt, order, bases, mode):
     return "".join(body)
 
 
-def evidence_note(notes, path):
-    """Zneni zmeny, zdroj, potvrzeni a odhad. Seznam zapsany jedinou hodnotou je ma pro vsechny casti spolecne."""
+def inherited_notes(notes, path):
+    """Podklady tehoz pole v zakladu. Radek seznamu tam muze mit jine poradi, proto na nem nezalezi."""
+    place = re.sub(r"\[\d+\]", "[]", path)
+    return [{k: v for k, v in note.items() if k != "spolecnaCesta"} for key, note in notes.items()
+            if re.match(re.escape(re.sub(r"\[\d+\]", "[]", key)) + r"(?![^.\[])", place)]
+
+
+def evidence_note(notes, path, base=None):
+    """Zneni zmeny, zdroj, potvrzeni a odhad. Seznam zapsany jedinou hodnotou je ma pro vsechny casti spolecne. Slozena
+    varianta dojde od zakladu k hodnote i vic kroky. S jeho podklady `base` uvedeme vsechny, jinak jen posledni."""
     site = nearest(notes, path) or {}
-    return " · ".join(filter(None, [change_text(site["zmena"]) if "zmena" in site else "", site.get("zdroj"),
-                                    site.get("potvrzeno"), "odhad" if site.get("stav") == "odhad" else ""]))
+    steps = [site]
+    known = [] if base is None else inherited_notes(base, path)
+    while base is not None and "zmena" in steps[0] and steps[0]["zmena"]["puvod"] not in known:
+        steps.insert(0, steps[0]["zmena"]["puvod"])
+    written = [" · ".join(filter(None, [change_text(step["zmena"]) if "zmena" in step else "", step.get("zdroj")])) for step in steps]
+    return " · ".join(filter(None, [", ".join(filter(None, written)), site.get("potvrzeno"),
+                                    "odhad" if site.get("stav") == "odhad" else ""]))
 
 
-def evidence_fields(value, notes, path=""):
+def evidence_fields(value, notes, path="", base=None):
     """Pole s hodnotou a podkladem. Radek seznamu je jedna polozka, na pole ho rozepiseme, jen kdyz se podklady lisi."""
     if isinstance(value, dict) and value:
         fields = [item for key, child in value.items()
-                  for item in evidence_fields(child, notes, f"{path}.{key}" if path else key)]
+                  for item in evidence_fields(child, notes, f"{path}.{key}" if path else key, base)]
         found = {note for _, _, note in fields}
         yield from [(path, value, *found)] if path.endswith("]") and len(found) == 1 else fields
     elif isinstance(value, list) and value and all(isinstance(row, dict) for row in value):
         for i, row in enumerate(value):
-            yield from evidence_fields(row, notes, f"{path}[{i}]")
+            yield from evidence_fields(row, notes, f"{path}[{i}]", base)
     else:
-        yield path, value, evidence_note(notes, path)
+        yield path, value, evidence_note(notes, path, base)
 
 
 def evidence_value(path, value):
@@ -272,7 +286,7 @@ def evidence_value(path, value):
     return display(field_value(path, value, czech=True))
 
 
-def evidence_rows(variant, base, notes):
+def evidence_rows(variant, base, notes, inherited):
     """Nejdriv zmeny proti zakladu, pod nimi ostatni pole. Zmeneny radek seznamu ukazeme znovu cely."""
     changed, shown = [], set()
     for change in [] if base is None else input_changes(base, variant):
@@ -283,7 +297,7 @@ def evidence_rows(variant, base, notes):
                 # Poradi odebraneho radku plati v zakladu, v nove podobe seznamu uz ho muze mit jiny.
                 changed.append((field_path(path, czech=True) + (" v základu" if path.endswith("]") else ""), f"{before} → —", ""))
                 continue
-            for key, value, note in evidence_fields(row["po"], notes, path):
+            for key, value, note in evidence_fields(row["po"], notes, path, inherited):
                 shown.add(key)
                 changed.append((field_path(key, czech=True), f"{before if key == path else '—'} → {evidence_value(key, value)}", note))
     return changed, [(field_path(key, czech=True), evidence_value(key, value), note)
@@ -298,9 +312,10 @@ def evidence(receipt, order):
     for i, variant in enumerate(inputs):
         record = next(v for v, item in zip(receipt["varianty"], receipt["kontrola"]["polozky"]) if item["oddil"] == i)
         name = variant.get("nazev", record["nazev"])
-        base = seen.get(record.get("zaklad"))
-        seen[name] = values = {key: value for key, value in variant.items() if key != "nazev"}
-        changed, rest = evidence_rows(values, base, notes[i])
+        base, inherited = seen.get(record.get("zaklad"), (None, None))
+        values = {key: value for key, value in variant.items() if key != "nazev"}
+        seen[name] = values, notes[i]
+        changed, rest = evidence_rows(values, base, notes[i], inherited)
         rows = changed + rest
         subtitle = f'Změny proti variantě {record["zaklad"]}' if base is not None else ""
         headers = ["Pole", "Hodnota", "Podklad a potvrzení"]

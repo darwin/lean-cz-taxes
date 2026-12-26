@@ -20,6 +20,5 @@ varianta "Klárku uplatňuje Eva" z "Klárku uplatňuje Jan"
 varianta "Větší úvazek, dítě Jan" z "Klárku uplatňuje Jan"
     eva.zamestnani = 144 000 Kč
 
-varianta "Větší úvazek, dítě Eva" z "Větší úvazek, dítě Jan"
-    rodina.deti.klara.uplatnuje = "eva"
+varianta "Větší úvazek, dítě Eva" z "Větší úvazek, dítě Jan" + "Klárku uplatňuje Eva"
 ```
