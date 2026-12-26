@@ -21,7 +21,7 @@ from fixtures.console import TerminalCase
 from fixtures.markdown import LINK, anchors, blocks, links, scenario_documents
 
 from check_markdown import documents
-from model_cli import MODEL_BIN, MODEL
+from model_cli import MODEL_BIN, MODEL, cell_value, run_model
 from report import money
 from reserves import amount
 from scenario_cli import command_parser
@@ -410,6 +410,92 @@ class DocumentationTests(TerminalCase):
             "rok 2025\n", 'rok 2025\nkorekce = "zadne"\n')
         original, = json.loads(self.scenario(clean, "spocitej", "--json"))["varianty"]
         self.assertEqual([v["castky"]["duchodove"] for v in (original, corrected)], [0, 17948])
+
+    def test_loss_timing(self):
+        page = (ROOT / "doc/namety/kdy-uplatnit-ztratu.md").read_text(encoding="utf-8")
+        line, = [body for _, lang, body in blocks(page) if lang == "berne"]
+
+        def plan(year, claim=None, *, high=False, missed_order=False):
+            source = (ROOT / f"examples/scenare/roky-{year}.md").read_text(encoding="utf-8")
+            if claim is not None:
+                header = f"rok {year + 1} z {year}\n"
+                entry = line.replace("2024", str(year)).replace('"uplatnit": 0', f'"uplatnit": {claim}')
+                source = source.replace(header, header + entry + "\n")
+            if high:
+                source = source.replace("osvc.zivnost = 450 000", "osvc.zivnost = 2 400 000")
+            if missed_order:
+                source = source.replace("osvc.zivnost = 950 000", "osvc.zivnost = 400 000")
+            return json.loads(self.scenario(source, "roky", "--ucel", "odvody", "--striktni", "--json"))
+
+        def total(result):
+            return result["soucet"]["danPoBonusu"]
+
+        automatic, partial, later = (plan(2024, claim) for claim in (None, 25000, 0))
+        for result in (automatic, partial, later):
+            first, second = result["roky"][1:3]
+            self.assertEqual(second["ztraty"][0]["proDalsiRok"], 0)
+            cells = [first["ztraty"][0]["uplatneno"], first["castky"]["danPoBonusu"],
+                     second["ztraty"][0]["uplatneno"], second["castky"]["danPoBonusu"], total(result)]
+            self.assertIn("| " + " | ".join(map(money, cells)) + " |", page)
+        self.assertGreater(total(automatic), total(partial))
+        self.assertGreater(total(partial), total(later))
+        saving = total(automatic) - total(later)
+        self.assertIn(f"snížil součet daní o **{money(saving)}**", page)
+        self.assertEqual(total(plan(2023)) - total(plan(2023, 0)), saving)
+        early, late = (plan(2024, claim, missed_order=True) for claim in (None, 0))
+        self.assertEqual([r["roky"][2]["ztraty"][0]["proDalsiRok"] for r in (early, late)], [30000, 80000])
+        self.assertEqual(total(early) - total(late), saving)
+        self.assertEqual(early["roky"][3]["castky"]["danPoBonusu"] - late["roky"][3]["castky"]["danPoBonusu"], saving)
+        cost = total(plan(2024, 0, high=True)) - total(plan(2024, high=True))
+        self.assertGreater(cost, 0)
+        self.assertIn(f"zvýšil součet daní o **{money(cost)}**", page)
+
+    def test_uncertain_interest(self):
+        page = (ROOT / "doc/namety/nezname-udaje.md").read_text(encoding="utf-8")
+        data = json.loads(self.execute([ROOT / "berne", "ukaz", "examples/scenare/domacnost.md",
+                                        "--ucel", "dan", "--striktni", "--json"]))
+        inputs = [row["vstup"] for row in data["varianty"]]
+        amounts = range(48000, 48101)
+        variants = [dict(v, nazev=f"{i} {v['nazev']}", odpocty=dict(v["odpocty"], uroky=i))
+                    for i in amounts for v in inputs]
+        rows = run_model({"rok": data["rok"], "korekce": data["korekce"], "varianty": variants})["varianty"]
+        self.assertEqual(len(rows), 2 * len(amounts))
+        for interest, low, high in zip(amounts, rows[::2], rows[1::2]):
+            bases = [cell_value(v["radky"]["zaklad dane § 5"]) for v in (low, high)]
+            self.assertEqual(bases, [600000, 650001])
+            before, after = (v["castky"]["danPoBonusu"] for v in (low, high))
+            self.assertEqual(after - before, 7515 if interest == 48001 else 7500, interest)
+            if interest in (48000, 48001, 48100):
+                cells = (interest, before, after, after - before)
+                self.assertIn("| " + " | ".join(map(money, cells)) + " |", page)
+
+    def test_shared_example(self):
+        page = (ROOT / "doc/namety/sdileni-prikladu.md").read_text(encoding="utf-8")
+        options = ("--ucel", "dan", "--striktni", "--json")
+        original = self.execute([ROOT / "berne", "spocitej", "examples/scenare/domacnost.md", *options])
+
+        def effect(output, shared=False):
+            pair = json.loads(output)["varianty"]
+            sales = [next(b for b in v["hranice"] if b["id"] == "cennePapiry") for v in pair]
+            self.assertEqual([b["splneno"] for b in sales], [True, False])
+            price = sales[1]["hodnota"] - sales[0]["hodnota"]
+            low, high = (v["radky"]["dilci zaklad § 10"] for v in pair)
+            self.assertEqual(low, 0)
+            self.assertGreater(high, low)
+            before, after = (v["castky"]["danPoBonusu"] for v in pair)
+            if shared:
+                wage = pair[0]["radky"]["dilci zaklad § 6"]
+                self.assertIn(f"| {money(wage)} | {money(low)} → {money(high)} | {money(before)} | {money(after)} |", page)
+            return price, after - before
+
+        price, tax = effect(original)
+        self.assertGreater(tax, price)
+        price, tax = effect(self.scenario(page, "spocitej", *options), shared=True)
+        self.assertGreater(tax, price)
+        self.assertIn(f"o {money(price)} a roční daň o **{money(tax)}**", page)
+        self.assertIn(f"přírůstek ceny o **{money(tax - price)}**", page)
+        no_wage = page.replace("zamestnani = 300 000 Kč", "zamestnani = 0 Kč")
+        self.assertEqual(effect(self.scenario(no_wage, "spocitej", *options), shared=True), (price, 0))
 
     def test_linked_tables(self):
         def scenarios(name):

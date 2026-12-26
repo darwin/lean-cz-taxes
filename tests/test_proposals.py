@@ -8,8 +8,10 @@ import sys
 import tempfile
 import unittest
 
-import fixtures
-from model_cli import ROOT
+from fixtures import ROOT
+from fixtures.markdown import blocks
+from model_cli import run_lake
+from presentation import money, signed
 
 import proposals as tool
 
@@ -18,6 +20,14 @@ OSVC, DPFO, FLAT = "CzLaw.SocialniPojistne.Osvc.", "CzLaw.Zdp.Dpfo.", "CzLaw.Zdp
 
 def run(*args):
     return subprocess.run([sys.executable, "-BEs", ROOT / "tools/proposals.py", *args], capture_output=True, text=True, encoding="utf-8")
+
+
+def synthetic_bill(increase=100):
+    changes = [("35ba/odst_1/pism_a", "creditTaxpayer", "30840", str(30840 + increase)),
+               ("16/odst_1/pism_b", "rateHigh", "23", "24")]
+    return {"rok": 2026, "obdobi": 10, "tisk": 9999, "verze": "syntetická", "stav": "navrh", "zdroj": "syntetický test",
+            "zmeny": [{"zakon": "586/1992", "ustanoveni": path, "uzel": "norma/par_" + path, "deklarace": DPFO + name,
+                       "pred": old, "po": new, "text": "Syntetická změna."} for path, name, old, new in changes]}
 
 
 class ProposalTheoremTests(unittest.TestCase):
@@ -37,19 +47,44 @@ class ProposalTheoremTests(unittest.TestCase):
 
     def test_command(self):
         """Navrh meni dve hodnoty najednou. Veta o obou musi videt obe."""
-        changes = [("35ba/odst_1/pism_a", "creditTaxpayer", "30840", "30940"), ("16/odst_1/pism_b", "rateHigh", "23", "24")]
-        bill = {"rok": 2026, "obdobi": 10, "tisk": 9999, "verze": "syntetická", "stav": "navrh", "zdroj": "syntetický test",
-                "zmeny": [{"zakon": "586/1992", "ustanoveni": path, "uzel": "norma/par_" + path, "deklarace": DPFO + name, "pred": old, "po": new,
-                           "text": "Syntetická změna."} for path, name, old, new in changes]}
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "navrh.json"
-            path.write_text(json.dumps(bill), encoding="utf-8")
+            path.write_text(json.dumps(synthetic_bill()), encoding="utf-8")
             result = run("--vety", "--vzorku", "20", "--navrhy", path)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Tisk 10/9999, syntetická, rok 2026", result.stdout)
             self.assertRegex(result.stdout, r"Neplatí: \d+")
             self.assertRegex(result.stdout, r"Platí dál: \d+ z \d+ vět")
             self.assertEqual(run("--vety", "--zpetne", "--navrhy", path).stdout, "")
+
+    def test_bill_impact(self):
+        """Na vsech radcich tabulky overime i shodu funkce z dukazu s upravenym modelem."""
+        page = (ROOT / "doc/namety/zkouska-navrhu-zakona.md").read_text(encoding="utf-8")
+        proof, = [body for _, lang, body in blocks(page) if lang == "lean"]
+        wages = [1750000, 1772899, 1772900, 1772999, 1773000, 1800000]
+        quotes = tool.law_quotes()
+        steps = tool.numeric_steps(synthetic_bill(), quotes)
+        for increase in (370, 371):
+            steps["kroky"].append(tool.numeric_steps(synthetic_bill(increase), quotes)["kroky"][-1])
+        profiles = {"rok": steps["rok"], "korekce": "zadne",
+                    "varianty": [dict(nazev=str(w), zamestnani=w, vybranoSrazkou=True) for w in wages]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "mzdy.json"
+            path.write_text(json.dumps(profiles), encoding="utf-8")
+            states = tool.hypothetical(steps, path)
+        for state in states:
+            self.assertEqual(len(state), len(wages))
+        for wage, *rows in zip(wages, *states):
+            before, credit, after, short, enough = (row["castky"]["danPoBonusu"] for row in rows)
+            cells = (money(wage), money(before), money(credit), money(after), signed(after - before) + " Kč")
+            self.assertIn("| " + " | ".join(cells) + " |", page)
+            self.assertLessEqual(enough, before)
+            if wage == 1800000:
+                self.assertGreater(short, before)
+            for increase, tax in ((100, after), (370, short), (371, enough)):
+                proof += f"\nexample : proposedTax {wage} {increase} = {tax} := by decide +kernel\n"
+        result = run_lake("env", "lean", "--stdin", input=proof, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_arguments(self):
         for args, message in ((("--vety", "profily.json"), "zadejte profily, nebo volbu --vety"), ((), "zadejte profily, nebo volbu --vety"),

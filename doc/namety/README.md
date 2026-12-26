@@ -12,6 +12,10 @@ Zápis neslibuje realizaci ani neurčuje pořadí práce.
 | 20. 12. 2026 | [Daňové scénáře v prohlížeči (WASM Explorer)](wasm-explorer.md) | Chceme si bez instalace vyzkoušet různé varianty a probrat je s kolegy nebo daňovým poradcem nad stejným příkladem. | Prototyp v místní větvi `wasm`, která není na GitHubu, přepočítá tři varianty živnosti i bez sítě. Kolem hranice prvního pásma vyšly stejné částky jako v `dpfo`. |
 | 26. 12. 2026 | [Oponentura publikací a jejich převod mezi roky](oponentura-publikaci.md) | Autor i čtenář potřebují vědět, která místa v knize nebo metodice neodpovídají zákonu pro daný rok. | U učebnice z roku 2026 dva modely posoudily 78 tvrzení, 16 z nich odporuje zákonu. Odborník nálezy zatím neposoudil. |
 | 26. 12. 2026 | [Proč to účetní vyšlo jinak](pricina-rozdilu.md) | Kdo má dva různé výsledky, potřebuje vědět, který údaj nebo pravidlo je rozdělilo a na co se zeptat. | V pokusu s dvanácti chybami v zadání určila samotná daň příčinu jen někdy. S jedním mezisoučtem navíc ji určila vždy. |
+| 26. 12. 2026 | [Kdy uplatnit daňovou ztrátu](kdy-uplatnit-ztratu.md) | Živnostník se rozhoduje, kolik dřívější ztráty vyčerpat letos a kolik si ponechat na další roky. | Ve dvou dílnách vyšel lépe odklad. Po zvýšení tržeb v prvním ziskovém roce se pořadí obrátilo. |
+| 26. 12. 2026 | [Co lze rozhodnout bez potvrzení z banky](nezname-udaje.md) | Při prodeji akcií chce zaměstnanec vědět, zda na přesné výši úroků z hypotéky záleží. | Ze 101 částek změnila rozdíl daně jediná. Pořadí nabídek zůstalo stejné. Lean ověřil, kdy výjimka při zaokrouhlení nastane. |
+| 26. 12. 2026 | [Jak ukázat daňový problém bez vlastních údajů](sdileni-prikladu.md) | Investor se chce na překvapivý výsledek zeptat veřejně a rodinné finance si ponechat pro sebe. | Problém jsme zopakovali s jinými částkami bez dětí a hypotéky. Bez mzdy by rozdíl v dani zmizel. |
+| 26. 12. 2026 | [Zátěžová zkouška návrhu zákona](zkouska-navrhu-zakona.md) | Autor novely chce prověřit slib, že si žádný zaměstnanec ve vybrané skupině nepohorší. | Pro smyšlenou změnu slevy a sazby jsme v Leanu dokázali, od které mzdy daň vzroste a o kolik nejvýše. |
 
 ## Jak přidat námět
 
