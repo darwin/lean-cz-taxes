@@ -388,7 +388,9 @@ vyberte samostatnou variantu obsahující jen `dph`. Do řady let lze přes `pre
 plánu.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
-samostatné otisky SHA-256 sestaveného `berne-model`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených
+samostatné otisky SHA-256 sestaveného `berne-model`, zdrojů a manifestu. Otisk zdrojů zahrnuje i šablony
+HTML, styly a skripty zpráv v `tools/`. Změna vzhledu tak může změnit `model.kod` při shodě výsledků.
+V `predpisy` jsou otisky přiložených
 souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.
 Kdokoli s přístupem k zápisu ho může přepočítat, původ autora tedy nezaručuje.
 

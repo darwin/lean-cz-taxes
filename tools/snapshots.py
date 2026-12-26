@@ -40,10 +40,8 @@ def digest(value):
 
 def model_paths():
     paths = [ROOT / "berne", *source_paths()]
-    paths.extend((ROOT / "tools").glob("*.py"))
-    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "report_theme.css",
-                                                    "report_theme.js", "epo.css", "epo_form.css", "epo.js",
-                                                    "linked_report.html"))
+    paths.extend(path for path in (ROOT / "tools").iterdir()
+                 if path.suffix in {".py", ".css", ".js", ".html"} and path.is_file())
     return paths
 
 

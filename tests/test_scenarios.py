@@ -277,7 +277,8 @@ varianta Nabídka z Plán
         paths = {path.relative_to(ROOT).as_posix() for path in model_paths()}
         self.assertTrue({"doc/gramatika/katalog-v1.json", "model/lean-toolchain", "model/lakefile.toml",
                          "model/lake-manifest.json", "model/Main.lean", "model/CzLaw.lean",
-                         "model/CzTax/Variants.lean"} <= paths)
+                         "model/CzTax/Variants.lean", "tools/matrix_report.css", "tools/matrix_report.js",
+                         "tools/linked_report.html"} <= paths)
         self.assertFalse(any(path.startswith("model/.lake/") for path in paths))
         main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')
         child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")
@@ -350,6 +351,29 @@ varianta Nabídka z Plán
             issue, = json.loads(stderr.getvalue())["chyby"]
             self.assertEqual(issue["druh"], "sestaveni")
             self.assertIn("./berne sestav", issue["zprava"])
+
+    def test_snapshot_report_assets(self):
+        from snapshots import compare, load, version
+        path = self.root / "snimek.json"
+        self.cli("snimek", "vytvor", EXAMPLES / "osvc.md", "--vystup", path)
+        old = load(path)
+        # Novou sablonu zkusime mimo projekt, vypocet a otisk programu zustanou stejne.
+        tools = self.root / "tools"
+        tools.mkdir()
+        (self.root / "berne").touch()
+        with patch("snapshots.ROOT", self.root), patch("snapshots.source_paths", return_value=[]), \
+                patch("snapshots.repository", return_value=(None, None)):
+            (self.root / "sources").mkdir()
+            (self.root / "sources/manifest.json").touch()
+            previous = version()
+            for suffix in ("css", "html", "js"):
+                (tools / f"new.{suffix}").write_text("test")
+                current = version()
+                diff = compare(dict(old, model=previous), dict(old, model=current))
+                self.assertEqual([change["pole"] for change in diff["model"]], ["kod"])
+                self.assertTrue(diff["shodaVysledku"])
+                self.assertEqual(diff["vysledky"], [])
+                previous = current
 
     def test_compare_inputs_laws_and_results(self):
         from snapshots import compare, load

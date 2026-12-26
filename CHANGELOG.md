@@ -6,6 +6,7 @@
 
 - `berne` odmítne počítat, když sestavený program neodpovídá zdrojům, katalogu polí nebo platformě.
   [Jak obnovit sestavení](doc/rychly-start.md#instalace)
+- [Snímek](doc/vystup.md#co-obsahuje-snímek) sleduje i změny stylů a skriptu průzkumu v HTML.
 
 ### Kratší zápis variant
 
