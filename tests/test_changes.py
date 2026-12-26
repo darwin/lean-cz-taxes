@@ -519,6 +519,50 @@ varianta B z A
         self.assertEqual(pending(estimated, everything), {"chybi": whole})
         self.assertEqual(pending(estimated, "osobni.mesiceZtpp -: 1"), {"chybi": whole, "odhady": ["osobni.mesiceZtpp"]})
 
+    def test_shared_certainty(self):
+        """Jeden zapis muze platit pro vic poli seznamu. Otazka i upozorneni na odhad jsou pak jedny, se spolecnou cestou."""
+        rows = json.dumps([dict(platce=1, vztah=1, mesic=m, druh="pomer", sjednano=45000, castka=45000, prohlaseni=True) for m in (4, 5, 6)])
+        listed = (HEADER + "varianta A\n    prace.osoba = 1\n    prace.vztahy = {}{} zdroj Firma{}\n").format
+        field, wage = "prace.vztahy", PLAN.replace("mzda.jan = 40 000", "mzda.jan = ~40 000")
+        for base, lines, expected in (
+                (listed("~", rows, ""), [f"{field}[mesic = 5].castka = 50 000"], [field]),
+                (listed("~", rows, ""), [f"{field}[mesic = 5].castka += 5 %"], [field]),
+                (listed("~", rows, ""), [f"odeber {field}[mesic = 4..5]"], [f"{field}[0]"]),
+                (listed("~", rows, ""), [f"{field}[mesic = 5].castka += ~5 %"], [field, f"{field}[1].castka"]),
+                (listed("", rows, ""), [f"{field}[].castka += ~5 %"], [f"{field}[].castka"]),
+                (listed("", rows, ""), [f"{field}[mesic = 4, 6].castka = ~50 000", f"{field}[mesic = 5].castka = ~1"],
+                 [f"{field}[].castka", f"{field}[1].castka"]),
+                (listed("", rows, ""), [f"{field} += ~" + rows.replace('"mesic": 4', '"mesic": 7').partition("}")[0] + "}]"], [f"{field}[3]"]),
+                (WORK.replace("castka = 45 000", "castka = ~45 000"), [f"{field}[mesic = 5].sjednano = 1"],
+                 [f"{field}[{i}].castka" for i in range(3)]),
+                (wage, ["dilna.mzda.jan[mesic = 12]:", "    castka += 5", "    do = 15"], ["dilna.mzda.jan"])):
+            with self.subTest(lines=lines):
+                path = self.write(self.variant(base, *lines))
+                part = json.loads(self.cli("otazky", path, "--json"))["oddily"][1]
+                self.assertEqual([item["pole"] for item in part["odhady"]], expected)
+                control = json.loads(self.cli("over", path, "--json"))["kontrola"]
+                self.assertEqual({note["pole"] for note in control["upozorneni"] if note["id"] == "vstup.odhad" and note["nazev"] == "B"},
+                                 set(expected))
+        # Stejny odhad v zakladu i v odvozene variante spoji vypis do jednoho radku.
+        path = self.write(self.variant(listed("~", rows, ""), f"{field}[mesic = 5].castka += 5 %"))
+        self.assertEqual(self.cli("otazky", path).splitlines(), ["2026 / A, B", f"  Odhad – {field} (plán.md:8:5, Firma)"])
+        unknown = json.loads(self.cli("otazky", self.write(self.variant(listed("", rows, ""), f"{field}[].castka = ? zdroj Mzdové listy")),
+                                      "--json"))["oddily"][1]["chybi"]
+        self.assertEqual(unknown, [{"pole": f"{field}[].castka", "soubor": "plán.md", "radek": 10, "sloupec": 5, "stav": "chybi",
+                                    "zdroj": "Mzdové listy"}])
+        confirmed = self.write(self.variant(listed("", rows, " potvrzeno 2026-07-20"), f"{field}[mesic = 5].castka = 1"))
+        for part in json.loads(self.cli("otazky", confirmed, "--predani", "--json"))["oddily"]:
+            self.assertEqual({item["pole"] for item in part["posledniPotvrzeni"]}, {field})
+        # Snimek uz nezna misto zapisu, odhady jednoho zapisu presto drzi pohromade a ostatni nespoji.
+        separate = WORK.replace("mesic = 5", "mesic = 5 zdroj Výkaz").replace("castka = 45 000", "castka = ~45 000", 2)
+        for name, base, expected in (("celek", listed("~", rows, ""), [field]),
+                                     ("radky", separate, [f"{field}[0].castka", f"{field}[1].castka"])):
+            plan = self.write(self.variant(base, f"{field}[mesic = 6].sjednano = 1"), name + ".md")
+            self.cli("snimek", "vytvor", plan, "--vystup", plan.with_suffix(".json"))
+            series = self.write(f'roky\nrok 2026\n    prevezmi "{name}.json" variantu B\nrok 2027 z 2026', "rada.md")
+            for part in json.loads(self.cli("otazky", series, "--json"))["oddily"]:
+                self.assertEqual([item["pole"] for item in part["odhady"]], expected)
+
     def test_outputs(self):
         """Prekladem ani snimkem neprojde vyber ani znacka, jen cely novy seznam. U zmeny zustane jeji zneni."""
         change = "[mesic = 5].castka += 5 %"

@@ -5,6 +5,7 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from difflib import SequenceMatcher
 from itertools import chain
+from os.path import commonprefix
 from pathlib import Path
 import re
 
@@ -128,6 +129,41 @@ def detailed(sites):
         result[key] = site
         for suffix, child in site.children:
             result[key + suffix] = child
+    return result
+
+
+def single_values(sites):
+    """Mista jednotlivych hodnot. Seznam ani radek, jehoz casti maji vlastni mista, uz sam zadnou nenese."""
+    split = {key[:place.start()] for key in sites if "[" in key for place in re.finditer(r"[.\[]", key)}
+    return {key: site for key, site in sites.items() if key not in split}
+
+
+def same_entry(sites):
+    """Jeden zapis muze v seznamu platit pro vic poli. Overit ho staci jednou, pod jejich spolecnou cestou."""
+    groups = {}
+    for path, site in sites.items():
+        groups.setdefault((path.partition("[")[0], site.entry()), []).append(path)
+    for paths in groups.values():
+        general = {re.sub(r"\[\d+\]", "[]", path) for path in paths}
+        if len(paths) == 1:
+            yield paths[0], paths
+        elif len(general) == 1:
+            # Stejne pole ve vic radcich zapiseme s prazdnym vyberem.
+            yield general.pop(), paths
+        else:
+            yield "".join(commonprefix([re.findall(r"\[\d+\]|\.?[^.\[]+", path) for path in paths])), paths
+
+
+def unresolved(sites, status):
+    return {key: site.unresolved() for key, site in sites.items() if site.status == status}
+
+
+def places(sites):
+    """Mista pro vypis. U poli jednoho zapisu uvedeme jen to, co maji spolecne."""
+    result = []
+    for path, keys in same_entry(sites):
+        first, *others = (sites[key].position() for key in keys)
+        result.append({"pole": path, **{k: v for k, v in first.items() if all(other.get(k) == v for other in others)}})
     return result
 
 
@@ -342,10 +378,16 @@ class Document:
         def locate(key):
             path = key.partition(".")[2] if self.linked else key
             return path.startswith(("broker.", "ostatni.skupinyDerivatu.", "volbaVykladu.", "zapocetZahranicniDane"))
-        return [{key: site.position() if locate(key) else site.annotation()
-                 for key, site in self.sites(part, survey).items()
-                 if locate(key) or site.status == "odhad" or site.origin or site.confirmed or site.shift}
-                for part in self.sections]
+
+        def described(sites):
+            values = single_values(sites)
+            result = {key: site.position() if locate(key) else site.annotation() for key, site in sites.items()
+                      if locate(key) or key in values and (site.status == "odhad" or site.origin or site.confirmed or site.shift)}
+            for path, keys in same_entry(unresolved(values, "odhad")):
+                for key in keys if len(keys) > 1 else ():
+                    result[key]["spolecnaCesta"] = path
+            return result
+        return [described(self.sites(part, survey)) for part in self.sections]
 
     def pending(self, handover=False):
         """Jen to, na co je treba se doptat. Nezname hodnoty nesmime poslat do vypoctu."""
@@ -356,10 +398,10 @@ class Document:
             if part.imported:
                 entry["prevzato"] = part.imported
             sites = self.sites(part)
+            values = single_values(sites)
             if handover:
-                last = max((s.confirmed for s in sites.values()), default="")
-                entry["posledniPotvrzeni"] = [dict(pole=k, **s.position()) for k, s in sites.items()
-                                               if last and s.confirmed == last]
+                last = max((s.confirmed for s in values.values()), default="")
+                entry["posledniPotvrzeni"] = places({k: s for k, s in values.items() if last and s.confirmed == last})
             if not self.series:
                 prefixes = [k + "." for k, s in self.data["subjekty"].items() if s["druh"] == "osoba"] if self.linked else [""]
                 for prefix in prefixes:
@@ -371,10 +413,7 @@ class Document:
                     if field not in sites and any(within(key, prefix + "ostatni.skupinyDerivatu") for key in sites):
                         entry.setdefault("otevreneVyklady", []).append(dict(
                             pole=field, **part.site.position(), zprava="Porovnejte obě možnosti příkazem vyklady."))
-            for key, site in sites.items():
-                if site.status in ("odhad", "chybi"):
-                    group = "odhady" if site.status == "odhad" else "chybi"
-                    entry[group].append({"pole": key, **site.unresolved().position()})
+            entry.update(chybi=places(unresolved(values, "chybi")), odhady=places(unresolved(values, "odhad")))
             for item in part.confirmations:
                 # Vyslovny otaznik zustava chybejicim udajem i u dopocitatelneho pole.
                 if missing := next((x for x in entry["chybi"] if x["pole"] == item["pole"]), None):
@@ -649,7 +688,7 @@ def frozen_variant(raw, site, name):
             if status not in ("znamy", "odhad"):
                 raise ValueError(f"Neplatný stav údaje {key} ve snímku.")
             sources[key] = Source(site.file, status=status, origin=info.get("zdroj", ""),
-                                  confirmed=info.get("potvrzeno", ""))
+                                  confirmed=info.get("potvrzeno", ""), shared=info.get("spolecnaCesta", key))
         return data, variant, sources
     except (ValueError, ArithmeticError) as error:
         raise site.error(str(error)) from None

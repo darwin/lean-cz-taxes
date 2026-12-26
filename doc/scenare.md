@@ -281,7 +281,8 @@ varianta "Skutečnost" z "Plán"
   řádku nebo v závorkách na celek. U řádků s pomlčkami má každé přiřazení vlastní původ a stav.
 - `otazky --json` vrací v `oddily` pro každou variantu nebo rok zvlášť seznam `chybi` a `odhady`.
   [Volby výkladu](#porovnání-výkladů) eviduje u ročních variant samostatně v `otevreneVyklady`.
-  Zahrnuje i údaje ze sdílených podkladů. Do `odhady` patří hodnoty označené `~`.
+  Zahrnuje i údaje ze sdílených podkladů. Do `odhady` patří hodnoty označené `~`. Zápis, který platí pro víc polí
+  seznamu, uvádí jednou pod společnou cestou, například `prace.vztahy[].castka`.
   I při prázdném seznamu může výpočet stát na [odhadu parametrů roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).
   V tom případě `over` upozorní na `rok.odhad`. Věcnou úplnost a platnost
   hodnot prověřte přes [`over` s účelem](#stačí-údaje-pro-moji-otázku).

@@ -83,6 +83,8 @@ class Source:
     spelling: str = ""
     aliases: tuple = ()
     crowns: bool = False
+    # Ve snimku uz misto zapisu neni. Pole jednoho odhadu v nem drzi pohromade jejich spolecna cesta.
+    shared: str = ""
     # Hodnota pred zmenou muze byt seznam. Mista proto porovnavame bez ni.
     shift: Shift = field(default=None, compare=False)
 
@@ -99,6 +101,9 @@ class Source:
         """Otaznik nebo odhad muze byt az v zakladu, ze ktereho zmena vychazi."""
         inherited = self.shift and self.shift.base and self.shift.status != self.status
         return self.shift.base.unresolved() if inherited else self
+
+    def entry(self):
+        return self.shared or (self.file, self.line, self.column)
 
     def annotation(self):
         result = {}

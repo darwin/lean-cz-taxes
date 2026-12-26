@@ -145,12 +145,11 @@ def annotate(control, notes, skipped=()):
     if not notes:
         return
     for i, item in enumerate(control["polozky"]):
-        for key, site in sorted(notes[item["oddil"]].items()):
-            if site.get("stav") != "odhad":
-                continue
-            control["upozorneni"].append({"id": "vstup.odhad", "druh": "predpoklad", "rok": item["rok"],
-                                          "nazev": item["nazev"], "index": i, "pole": key,
-                                          "zprava": "Vstupní údaj je odhad."})
+        # Jeden odhad muze platit pro vic poli seznamu.
+        fields = dict.fromkeys(site.get("spolecnaCesta", key) for key, site in sorted(notes[item["oddil"]].items())
+                               if site.get("stav") == "odhad")
+        control["upozorneni"].extend({"id": "vstup.odhad", "druh": "predpoklad", "rok": item["rok"], "nazev": item["nazev"],
+                                      "index": i, "pole": field, "zprava": "Vstupní údaj je odhad."} for field in fields)
 
 
 def skipped_reason(entry, describe):
