@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500"
+     role="img" aria-labelledby="title description">
+  <title id="title">Od změny scénáře k porovnání</title>
+  <desc id="description">Živnostník přidá ke scénáři variantu se skutečnými výdaji.
+    Příkaz berne porovnej ukáže pokles odvodů a stejný nárůst čistého toku.</desc>
+  <style>
+    text {font-family:system-ui,sans-serif; fill:#f9fff9}
+    .code text {font:30px Menlo,Consolas,monospace; white-space:pre}
+    .code .operator {fill:#8ff0c6}
+    .code .value {fill:#ffda90}
+    .label {fill:#c4ddd5; font-size:25px; font-weight:550}
+    .amount {font-size:58px; font-weight:680; letter-spacing:-2px}
+    .gain {fill:#92f2c9}
+    @media (prefers-reduced-motion:no-preference) {
+      #first {animation:write 1.3s steps(46) .2s backwards}
+      #second {animation:write .85s steps(28) 1.6s backwards}
+      #command {animation:write 1.1s steps(41) 2.65s backwards}
+      #result {animation:appear .5s ease-out 3.9s backwards}
+    }
+    @keyframes write {from {width:0}}
+    @keyframes appear {from {opacity:0; transform:translateY(12px)}}
+  </style>
+  <defs>
+    <clipPath id="line1"><rect id="first" x="125" y="46" width="828" height="53"/></clipPath>
+    <clipPath id="line2"><rect id="second" x="125" y="99" width="504" height="53"/></clipPath>
+    <clipPath id="line3"><rect id="command" x="125" y="185" width="738" height="56"/></clipPath>
+  </defs>
+  <rect width="1280" height="500" fill="#103e39"/>
+  <rect x="54" y="18" width="1172" height="244" rx="18" fill="#0b2728"/>
+  <path d="M54 165H1226" stroke="#315150" stroke-width="2"/>
+  <g class="code">
+    <text class="operator" x="88" y="83">+</text>
+    <text class="operator" x="88" y="135">+</text>
+    <text class="operator" x="88" y="223">❯</text>
+    <text x="125" y="83" textLength="828" lengthAdjust="spacingAndGlyphs" clip-path="url(#line1)">varianta <tspan class="value">"Skutečné výdaje"</tspan> z <tspan class="value">"Výdajový paušál"</tspan></text>
+    <text x="125" y="135" textLength="504" lengthAdjust="spacingAndGlyphs" clip-path="url(#line2)">    osvc.vydaje = <tspan class="value">"skutecne"</tspan></text>
+    <text x="125" y="223" textLength="738" lengthAdjust="spacingAndGlyphs" clip-path="url(#line3)">./berne porovnej examples/scenare/osvc.md</text>
+  </g>
+  <g id="result">
+    <text x="78" y="340" class="label">Skutečné výdaje</text>
+    <text x="78" y="389" font-size="32" font-weight="570">oproti výdajovému</text>
+    <text x="78" y="429" font-size="32" font-weight="570">paušálu</text>
+    <path d="M435 314v117" stroke="#42756a" stroke-width="2"/>
+    <text x="494" y="341" class="label">Odvody</text>
+    <text x="494" y="416" class="amount">−31 896 Kč</text>
+    <text x="882" y="341" class="label">Čistý tok</text>
+    <text x="882" y="416" class="amount gain">+31 896 Kč</text>
+  </g>
+</svg>

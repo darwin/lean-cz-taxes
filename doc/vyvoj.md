@@ -174,6 +174,17 @@ Rumdl a [testy dokumentace](overeni.md#kontrola-dokumentace) sdílejí
 [výběr souborů](../tools/check_markdown.py) včetně příkladů a pokynů pro agenta.
 Generovaná znění v `sources/esbirka/` ověřuje [kontrola otisků](../sources/README.md#jak-ověřit-původ-a-úplnost).
 
+## Prezentace na GitHubu
+
+[Logo Berně](../tools/berne.svg) sdílí README se zprávami. [Náhled pro sdílení](obrazky/berne.png)
+vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy) ze závěrečného snímku
+[animace](obrazky/porovnani.svg). Na GitHubu k němu patří tento krátký popis a témata.
+
+> Berně compares Czech tax and insurance scenarios written in Markdown. Run calculations locally
+> with a Lean 4 model, machine-checked proofs and links to Czech statutes.
+
+`czech-republic` · `taxes` · `social-insurance` · `vat` · `lean4` · `formal-verification` · `markdown` · `cli`
+
 ## Balíček s hotovým modelem
 
 Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.

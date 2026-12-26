@@ -22,6 +22,7 @@ from fixtures import ROOT
 from fixtures.console import COLOR, OSVC, PLAN, TerminalCase
 from gallery import ARCHIVE, COMMANDS, PAYOUTS, SURVEY
 
+from report_html import brand
 from terminal import Terminal
 
 DESKTOP = {"width": 1220, "height": 930}
@@ -752,6 +753,36 @@ varianta VYNECHANO z Ukázka
                 page.set_viewport_size(DESKTOP)
         self.assertEqual(errors, [])
         self.assertEqual(requests, {(self.root / name).as_uri() for name in files})
+
+    def test_social_preview(self):
+        """Nahled ke sdileni pouziva konecny stav ukazky i pri vypnutych animacich."""
+        page = self.browser.new_page(viewport={"width": 1280, "height": 640}, reduced_motion="reduce", offline=True)
+        self.addCleanup(page.close)
+        demo = (PREVIEWS / "porovnani.svg").read_text(encoding="utf-8")
+        page.set_content("""<!doctype html><html lang="cs"><meta charset="utf-8"><style>
+body{margin:0;background:#103e39;color:white;font:500 32px/1.3 system-ui}
+header,.brand{display:flex;align-items:center;gap:14px}
+header{height:140px;padding:0 62px}
+.brand{font-size:52px;font-weight:700;letter-spacing:-.05em}
+.brand svg{height:56px;width:56px}
+span{margin-left:auto;color:#c4ddd5;letter-spacing:-.025em}
+svg{display:block}
+</style><header>""" + brand() + "<span>České daně a pojistné v Leanu 4</span></header>" + demo)
+        self.assertEqual(page.evaluate("document.getAnimations().length"), 0)
+        expect(page.locator("#result")).to_have_css("opacity", "1")
+        self.assertEqual(page.evaluate("[document.body.scrollWidth, document.body.scrollHeight]"), [1280, 640])
+        self.previews["berne.png"] = page.screenshot()
+        page.emulate_media(reduced_motion="no-preference")
+        page.evaluate("""() => {
+          for (const animation of document.getAnimations()) {
+            animation.pause();
+            animation.currentTime = 2400;
+          }
+        }""")
+        expect(page.locator("#command")).to_have_css("width", "0px")
+        expect(page.locator("#result")).to_have_css("opacity", "0")
+        page.evaluate("document.getAnimations().forEach(animation => animation.finish())")
+        expect(page.locator("#result")).to_have_css("opacity", "1")
 
     def test_terminal_preview(self):
         page = self.browser.new_page(viewport=DESKTOP, offline=True)

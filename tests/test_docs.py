@@ -363,6 +363,11 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(output.split("\n\n")[1] + "\n", sample)
         self.assertIn("+31 896", sample)
         self.assertIn("o 31 896 Kč víc", readme)
+        demo = ElementTree.parse(ROOT / "doc/obrazky/porovnani.svg")
+        lines = ["".join(el.itertext()) for el in demo.iterfind(".//{*}text[@clip-path]")]
+        self.assertEqual(lines, [*snippet.splitlines(), f"./berne porovnej {scenario.relative_to(ROOT)}"])
+        amounts = [el.text for el in demo.iterfind(".//{*}text") if "amount" in el.get("class", "").split()]
+        self.assertEqual(amounts, [change + " Kč" for change in re.split(r"  +", sample.splitlines()[2])[-2:]])
 
     def test_version_badge(self):
         badge = ElementTree.parse(ROOT / "doc/obrazky/verze.svg")

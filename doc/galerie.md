@@ -5,6 +5,8 @@
 Rozbalte celý archiv a otevřete `index.html` v prohlížeči. Můžete přepínat varianty, procházet podklady
 a sledovat, jak se mění výsledek. Všechna data jsou smyšlená. Ukázky fungují bez instalace a bez připojení k síti.
 
+![Dva řádky přidají skutečné výdaje. Příkaz berne porovnej ukáže změnu odvodů i čistého toku.](obrazky/porovnani.svg)
+
 Pokud už máte [sestavený model](rychly-start.md#instalace), můžete si každou zprávu vytvořit i sami.
 Příkazy níže spouštějte z kořene projektu. V domovském adresáři potřebujete volný název souboru.
 U vlastních scénářů pamatujte, že [zpráva obsahuje i skryté údaje](nastroje.md#výběr-ke-sdílení).
