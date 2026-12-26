@@ -323,8 +323,8 @@
       },
       {
         "deklarace": "CzLaw.Zdp.Dpfo.wageThreshold",
-        "pred": "(Option.map (fun x => x.averageWage) p.assumed).getD 0",
-        "po": "(Option.map (fun x => x.averageWage) p.assumed).getD 1",
+        "pred": "(Option.map (fun x => ↑x.averageWage) p.assumed).getD 0",
+        "po": "(Option.map (fun x => ↑x.averageWage) p.assumed).getD 1",
         "duvod": "Bez předpokladu o mzdě rozhoduje součin v desetitisících korun, náhradní hodnota se neuplatní."
       }
     ],
