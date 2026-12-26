@@ -24,7 +24,7 @@ private theorem trade_base {r : Int} (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRat
   simp only [percent]
   grind
 
-private theorem trade_levy_eq (p : Params) [p.Enacted] (valid : p.superGross = false) (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
+private theorem trade_levy_eq (p : Params) (valid : p.superGross = false) (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
     let z := (r : Rat) * 2 / 5
     tradeLevy p r = assessedTax false r (pos (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))) p +
       ZdravotniPojistne.Osvc.premiumFor p 12 z + SocialniPojistne.Osvc.premiumFor p .main 12 z := by
@@ -56,7 +56,7 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (valid : p.superGross = f
   simp [bonusMin, z]
 
 /-- Monotonie celkovych odvodu v trzbach vcetne zlomkovych vydaju, uvnitr celeho prvniho pasma. -/
-theorem tradeLevy_mono (p : Params) [p.Enacted] (valid : p.superGross = false) {a b : Int} (lower : 0 ≤ a) (h : a ≤ b) (upper : b ≤ firstBandFlatRateLimit) :
+theorem tradeLevy_mono (p : Params) (valid : p.superGross = false) {a b : Int} (lower : 0 ≤ a) (h : a ≤ b) (upper : b ≤ firstBandFlatRateLimit) :
     tradeLevy p a ≤ tradeLevy p b := by
   rw [trade_levy_eq p valid a lower (by omega), trade_levy_eq p valid b (by omega) upper]
   have hq := Rat.intCast_le_intCast.mpr h

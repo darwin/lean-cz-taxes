@@ -476,10 +476,11 @@ def parseEstimate (value : Json) (year : Nat) : Except String Params := do
   let rules := ((← optionalAmount o "pravidlaRoku").getD latest).toNat
   let some base := Params.ofYear? rules | throw s!"$.odhad.pravidlaRoku: nepodporované období {rules}"
   if year ≤ rules || rules + 10 < year then throw s!"$.odhad: rok {year} musí následovat nejvýše deset let po roce pravidel {rules}"
-  let wage (amount growth : String) : Except String (Option Int × Rat) := do
-    let fixed ← optionalAmount o amount
-    if fixed.isSome == (o.fields.get? growth).isSome then throw s!"$.odhad vyžaduje právě jedno z polí {amount} a {growth}"
-    if fixed == some 0 then throw s!"$.odhad.{amount} musí být kladné"
+  let amount (key : String) : Except String (Option Nat) := return (← optionalAmount o key).map Int.toNat
+  let wage (fixedKey growth : String) : Except String (Option Nat × Rat) := do
+    let fixed ← amount fixedKey
+    if fixed.isSome == (o.fields.get? growth).isSome then throw s!"$.odhad vyžaduje právě jedno z polí {fixedKey} a {growth}"
+    if fixed == some 0 then throw s!"$.odhad.{fixedKey} musí být kladné"
     let .num n := o.field growth (toJson (0 : Nat)) | throw s!"$.odhad.{growth} musí být roční růst v procentech"
     let some hundredths := wholeValue (n.mantissa * 100) n.exponent
       | throw s!"$.odhad.{growth} vyžaduje přesnost nejvýše na setiny procenta"
@@ -487,7 +488,7 @@ def parseEstimate (value : Json) (year : Nat) : Except String Params := do
     return (fixed, (hundredths : Rat) / 100)
   let (average, averageGrowth) ← wage "prumernaMzda" "rustPrumerneMzdy"
   let (minimum, minimumGrowth) ← wage "minimalniMzda" "rustMinimalniMzdy"
-  return base.estimate year average minimum averageGrowth minimumGrowth (← optionalAmount o "rozhodnyPrijemDohody")
+  return base.estimate year average minimum averageGrowth minimumGrowth (← amount "rozhodnyPrijemDohody")
 
 /-- Predpoklad pouzity ve vypoctu, jak jej nese strojovy vystup i tabulka. -/
 def estimateJson (p : Params) : Option Json :=

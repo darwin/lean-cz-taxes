@@ -48,6 +48,10 @@ def Gen.rat (pool near : List Int) : Gen Rat := do
   let n ← Gen.int pool near
   let d ← Gen.nat 1 12
   return if (← Gen.nat 0 2) == 0 then n / (d : Rat) else n
+/-- Mzdy v predpokladu roku jsou prirozena cisla, ale v radu castek. -/
+def Gen.assumption (pool near : List Int) : Gen CzLaw.Zdp.Dpfo.Assumption := do
+  let amount : Gen Nat := return (← Gen.int pool near).toNat
+  return ⟨← Gen.year, ← amount, ← amount, ← amount⟩
 def Gen.fin (last : Nat) : Gen (Fin (last + 1)) := do return Fin.ofNat (last + 1) (← Gen.nat 0 last)
 /-- Dny let 2019 az 2028. -/
 def Gen.date : Gen Std.Time.PlainDate := do
@@ -115,6 +119,7 @@ partial def genFor (ctx : Context) (type : Expr) : MetaM Expr := do
     if type.isConstOf ``Int then return ← mkAppM ``Gen.int #[ctx.pool, ctx.near]
     if type.isConstOf ``Nat then return ← mkAppM ``Gen.natural #[ctx.small]
     if type.isConstOf ``Rat then return ← mkAppM ``Gen.rat #[ctx.pool, ctx.near]
+    if type.isConstOf ``CzLaw.Zdp.Dpfo.Assumption then return ← mkAppM ``Gen.assumption #[ctx.pool, ctx.near]
     if type.isConstOf ``Std.Time.PlainDate then return mkConst ``Gen.date
     if type.isConstOf ``String then return mkConst ``Gen.text
     if type.isAppOfArity ``Subtype 2 then

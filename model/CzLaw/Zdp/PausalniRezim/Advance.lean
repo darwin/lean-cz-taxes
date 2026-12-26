@@ -39,7 +39,7 @@ def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) 
 
 attribute [law_rule] monthlyByYear
 
-/-- Shoda samostatne mesicni zalohy s rocnim modelem pro vsechna dostupna pasma a obdobi. -/
+/-- Shoda samostatne mesicni zalohy s rocnim modelem pro vsechna dostupna pasma a vyhlasena obdobi. -/
 theorem monthly_matches_annual (p : Params) [p.Enacted] (b : Band)
     (valid : 2021 ≤ p.period.year ∧ (2023 ≤ p.period.year ∨ b = .first)) :
     (monthlyByYear p.wageYear b).toOption.map AdvanceParts.total = some (flatAdvance p b) := by

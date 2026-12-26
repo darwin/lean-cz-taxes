@@ -109,7 +109,7 @@ Před rozhodnutím zkontrolujte [předpoklady](doc/hranice-modelu.md) a [otevře
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
 | [Pravidla](doc/overeni.md#citace) | 829 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 859 | Veřejné věty v Leanu, z toho 391 obecných a 468 konkrétních příkladů |
+| [Důkazy](doc/overeni.md#věty) | 866 | Veřejné věty v Leanu, z toho 398 obecných a 468 konkrétních příkladů |
 | [Citace](doc/overeni.md#citace) | 3017 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
 | [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 656 | Zadání s doloženým výsledkem včetně vysvětlených odchylek |
 

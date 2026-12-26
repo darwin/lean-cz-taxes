@@ -1,3 +1,4 @@
+import CzLaw.Basic
 import CzLaw.Quote
 
 /-!
@@ -40,18 +41,18 @@ def Period.from2027 : Period → Bool
   | .tax2027 => true
   | .tax2020 | .tax2021 | .tax2022 | .tax2023 | .tax2024 | .tax2025 | .tax2026 => false
 
-/-- Predpoklad pro rok, jehoz parametry vyhlaseny nejsou. Neni pravidlem: zadna jeho hodnota nenese
-`law_rule` ani citaci a vety dokazane pro vyhlasena obdobi se na vypocet s predpokladem nevztahuji. -/
+/-- Predpoklad pro rok, jehoz parametry vyhlaseny nejsou. Neni pravidlem, zadna jeho hodnota proto nenese
+`law_rule` ani citaci. Castky jsou nezaporne uz podle typu, takze obecne vety plati i pro vypocet s predpokladem. -/
 -- MODEL: [estimate.assumption] rok bez vyhlasenych parametru se pocita podle pravidel posledniho zavedeneho obdobi a zadanych mezd.
 structure Assumption where
   /-- Rok, pro ktery predpoklad plati. -/
   year : Nat
   /-- Predpokladana prumerna mzda podle § 21g odst. 2. -/
-  averageWage : Int
+  averageWage : Nat
   /-- Predpokladana minimalni mzda k pocatku roku. -/
-  minimumWage : Int
+  minimumWage : Nat
   /-- Predpokladany rozhodny prijem dohody o provedeni prace. -/
-  agreementThreshold : Int
+  agreementThreshold : Nat
   deriving Repr, DecidableEq
 
 /-- Pravidla obdobi a parametry roku: vyhlasene, nebo zadane predpokladem. -/
@@ -78,7 +79,8 @@ def Params.all : List Params := [p2020, p2021, p2022, p2023, p2024, p2025, p2026
 s predpokladem nepouzije, i kdyz prebira pravidla tohoto obdobi. -/
 def Params.is (p : Params) (period : Period) : Bool := p.assumed.isNone && p.period == period
 
-/-- Vypocet s vyhlasenymi parametry. Vety modelu plati pro nej, ne pro vypocet s predpokladem. -/
+/-- Vypocet s vyhlasenymi parametry. Podminku nese jen veta, ktera zavisi na cislech konkretnich let. Ostatni vety plati
+i pro vypocet s predpokladem. -/
 class Params.Enacted (p : Params) : Prop where
   assumed : p.assumed = none
 
@@ -166,6 +168,18 @@ def Params.averageWage (p : Params) : Int :=
   match p.assumed with
   | some a => a.averageWage
   | none => (p.assessmentBase * p.conversionCoefficient).ceil
+
+/-- Soucin z narizeni vlady neni v zadnem roce zaporny. -/
+theorem Params.wageProduct_nonneg (p : Params) : 0 ≤ p.assessmentBase * p.conversionCoefficient := by
+  simp only [Params.assessmentBase, Params.conversionCoefficient]
+  cases p.wageYear <;> decide +kernel
+
+/-- Prumerna mzda neni zaporna, at je vyhlasena, nebo predpokladana. -/
+theorem Params.averageWage_nonneg (p : Params) : 0 ≤ p.averageWage := by
+  unfold Params.averageWage
+  split
+  · exact Int.natCast_nonneg _
+  · exact ceil_nonneg p.wageProduct_nonneg
 
 /-- § 21g odst. 1, § 2 narizeni vlady c. 567/2006 Sb. a sdeleni MPSV c. 286/2024 Sb., c. 356/2025 Sb. a c. 171/2026 Sb. k pocatku obdobi. -/
 def Period.minimumWage : Period → Int

@@ -152,3 +152,27 @@ run_cmd liftTermElabM do
     let some info := env.find? key.toName | throwError "Neznama veta {key}"
     if (← assumptions info.type) ≥ 3 && !used.contains key.toName then
       throwError "Veta {key} nema priklad, ktery splni vsechny jeji predpoklady"
+
+/-- Podminky, ktere Lean dosazuje sam a ktere nepouzije vyrok ani dukaz. Linter nepouzitych promennych je nehlasi. -/
+private def needless (info : TheoremVal) : MetaM (Array Expr) := forallTelescope info.type fun xs goal => do
+  let types ← xs.mapM inferType
+  let places := types.push goal |>.push (info.value.beta xs)
+  (xs.zip types).filterMapM fun (x, type) => do
+    let implied := (← x.fvarId!.getBinderInfo).isInstImplicit && (← isProp type)
+    return if implied && !places.any (·.containsFVar x.fvarId!) then some type else none
+
+private theorem narrowed (p : Params) [p.Enacted] : 0 ≤ p.averageWage := p.averageWage_nonneg
+private theorem enacted (p : Params) [p.Enacted] : p ∈ Params.all := p.mem_all
+
+-- Podminka navic vetu zuzi. S `[p.Enacted]` by neplatila pro odhad roku, i kdyz jeji dukaz na cislech let nezavisi.
+run_cmd liftTermElabM do
+  let env ← getEnv
+  let check (name : Name) := do
+    let some (.thmInfo info) := env.find? name | return #[]
+    needless info
+  unless (← check ``narrowed).size == 1 && (← check ``enacted).isEmpty do throwError "Kontrola nepozna zbytecnou podminku"
+  for (name, _) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? name | continue
+    unless CzTax.Proofs.libraries.any (·.isPrefixOf env.header.moduleNames[idx.toNat]!) do continue
+    let unused ← check name
+    unless unused.isEmpty do throwError "Veta {privateToUserName name} nepotrebuje podminku {unused}"

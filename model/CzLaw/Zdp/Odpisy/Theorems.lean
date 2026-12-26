@@ -66,9 +66,6 @@ private theorem Regular.after {c : Card} (h : Regular c) (n : Nat) :
 private theorem bounded_eq {left amount : Int} (h0 : 0 ≤ left) (h : 0 ≤ amount) : bounded left amount = min left amount := by
   unfold bounded pos; omega
 
-private theorem percent_nonneg {r p : Rat} (hr : 0 ≤ r) (hp : 0 ≤ p) : 0 ≤ percent r p := by
-  unfold percent; have := Rat.mul_nonneg hp hr; grind
-
 private theorem ceil_spec (x : Rat) : x ≤ x.ceil ∧ (x.ceil : Rat) < x + 1 := ⟨Rat.le_ceil, Rat.ceil_lt⟩
 
 private theorem rates_pos : ∀ s ∈ schedules, 0 < s.first ∧ 0 < s.later ∧ 0 < s.improved := by decide +kernel

@@ -54,7 +54,7 @@ private theorem noChildren (valid : p.superGross = false) (t : Taxpayer) (s : Op
     split <;> simp only [pos, bonusMin, cappedBonus, annualBonusMaximum] at * <;> omega
 
 /-- Rozdil v rocni dani, kladne znamena drazsi samostatny zaklad. -/
-theorem difference_eq [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) :
+theorem difference_eq (ha : Assessed p c) (valid : p.superGross = false) :
     difference p c = separateTax c.dividend.income - increment p c +
       generalSaving p c - separateSaving p c + unusedWage p c - unusedCombined p c := by
   have g := noChildren p valid (c.taxpayer c.dividend.income) none [c.dividend] [] rfl ha.1
@@ -70,7 +70,7 @@ theorem difference_eq [p.Enacted] (ha : Assessed p c) (valid : p.superGross = fa
   omega
 
 /-- Celkovy dopad sazeb a zapoctu proti nevyuzite sleve. -/
-theorem comparison [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) :
+theorem comparison (ha : Assessed p c) (valid : p.superGross = false) :
     let benefit := increment p c - separateTax c.dividend.income + separateSaving p c - generalSaving p c
     let loss := unusedWage p c - unusedCombined p c
     (difference p c < 0 ↔ loss < benefit) ∧ (difference p c = 0 ↔ loss = benefit) ∧
@@ -111,7 +111,7 @@ private theorem taxSteps (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n)
     omega
 
 /-- Cele stokoruny v hornim pasmu, stejny ucinny zapocet a vyuzita sleva. -/
-theorem high [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
+theorem high (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
     (above : rateThreshold p ≤ roundDown100 (pos c.wage))
     (same : generalSaving p c = separateSaving p c)
     (u : unusedWage p c = 0) (v : unusedCombined p c = 0) :
@@ -123,7 +123,7 @@ theorem high [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) {n :
   omega
 
 /-- V dolnim pasmu je rozdilem prave zmena nevyuzite slevy. -/
-theorem low [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
+theorem low (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
     (below : roundDown100 (pos c.wage) + 100 * n ≤ rateThreshold p)
     (same : generalSaving p c = separateSaving p c) :
     difference p c = unusedWage p c - unusedCombined p c := by

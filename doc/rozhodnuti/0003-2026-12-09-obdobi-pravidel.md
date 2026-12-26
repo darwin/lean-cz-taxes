@@ -15,7 +15,7 @@ období ověřujeme také příslušná znění a citace.
 
 [Odhad dalšího roku](../vstup/roky.md#rok-bez-vyhlášených-parametrů) uvádí zvlášť
 období použitých pravidel a předpoklad o mzdách. `Assumption` nenese atribut `law_rule`
-ani citaci. Věty pro vyhlášená období vyžadují `[p.Enacted]`.
+ani citaci. Které věty se na odhad vztahují, určuje [rozhodnutí 0071](0071-2026-12-26-vety-pro-odhad.md).
 
 ## Zamítnuté alternativy
 

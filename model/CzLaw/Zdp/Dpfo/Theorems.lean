@@ -19,20 +19,20 @@ namespace CzLaw.Zdp.Dpfo
   split <;> omega
 
 /-- § 16: prirustek dane je nejvyse 23 % prirustku zakladu zaokrouhlenych nahoru. -/
-theorem tax16_marginal (p : Params) [p.Enacted] {b b' : Int} (h : b ≤ b') :
+theorem tax16_marginal (p : Params) {b b' : Int} (h : b ≤ b') :
     tax16 p b' - tax16 p b ≤ (23 * (b' - b) + 99) / 100 := by
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
   split <;> omega
 
 /-- Do hranice vyssi sazby je dan presne 15 % (zaokrouhleno nahoru). -/
-theorem tax16_below (p : Params) [p.Enacted] {b : Int} (h : b ≤ rateThreshold p) :
+theorem tax16_below (p : Params) {b : Int} (h : b ≤ rateThreshold p) :
     tax16 p b = (15 * b + 99) / 100 := by
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
   split <;> omega
 
 /-- Na zakladu zaokrouhlenem na stovky (§ 16 odst. 2) vychazi 15 % vzdy presne,
 zaokrouhleni nahoru se uplatni az v 23% pasmu. -/
-theorem tax16_exact_hundreds (p : Params) [p.Enacted] (n : Int) (h : 100 * n ≤ rateThreshold p) :
+theorem tax16_exact_hundreds (p : Params) (n : Int) (h : 100 * n ≤ rateThreshold p) :
     tax16 p (100 * n) = 15 * n := by
   rw [tax16_below p h]; omega
 
@@ -292,7 +292,7 @@ theorem employee_pays_from {e : Int} (h : 205700 ≤ e) :
 /-! ## Obecne invarianty -/
 
 /-- Dan poplatnika neni nikdy zaporna a bonus nikdy neprekroci zvyhodneni. -/
-theorem result_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
+theorem result_bounds (p : Params) (t : Taxpayer) :
     0 ≤ (compute p t).taxDue ∧ 0 ≤ (compute p t).annualBonus ∧
     (compute p t).annualBonus ≤ (compute p t).childBenefit := by
   have := childBenefit_nonneg t.personal p.superGross
@@ -314,7 +314,7 @@ theorem interest_nonneg (d : Deductions) : 0 ≤ d.interest := by
   omega
 
 /-- § 15: nezdanitelne casti lze uplatnit pouze do vyse zakladu. -/
-theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
+theorem deductions_bounds (p : Params) (t : Taxpayer) :
     0 ≤ deductions t p ∧ deductions t p ≤ taxBase t p := by
   have hb := taxBase_nonneg t p
   have hw := Rat.intCast_nonneg.mpr (pos_nonneg (t.employment + t.employerPremium))
@@ -327,17 +327,18 @@ theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
   have hr := Rat.intCast_nonneg.mpr (show 0 ≤ t.deductions.savings p by
     unfold Deductions.savings pos individualSavingsCap retirementCap; split <;> omega)
-  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2020, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
-    split <;> grind
+  have share := percent_nonneg (p := p.giftMaxPct) Rat.natCast_nonneg hb
+  simp only [deductions, giftDeduction]
+  split <;> grind
 
 /-- § 35c odst. 3 a 4: narok vznika prave pri splneni obou dolnich mezi. -/
-theorem positive_bonus_iff (p : Params) [p.Enacted] (t : Taxpayer) :
+theorem positive_bonus_iff (p : Params) (t : Taxpayer) :
     0 < (compute p t).annualBonus ↔ bonusIncomeThreshold p ≤ bonusIncome t ∧
       bonusMin ≤ (compute p t).childBenefit - (compute p t).childCredit := by
   simp only [compute]
   cases h : p.superGross <;> split <;> simp_all [bonusMin, cappedBonus, annualBonusMaximum] <;> omega
 
-theorem eligible_bonus_amount (p : Params) [p.Enacted] (t : Taxpayer)
+theorem eligible_bonus_amount (p : Params) (t : Taxpayer)
     (income : bonusIncomeThreshold p ≤ bonusIncome t)
     (amount : bonusMin ≤ (compute p t).childBenefit - (compute p t).childCredit) :
     (compute p t).annualBonus = cappedBonus p ((compute p t).childBenefit - (compute p t).childCredit) := by
@@ -345,7 +346,7 @@ theorem eligible_bonus_amount (p : Params) [p.Enacted] (t : Taxpayer)
   simp [income, amount]
 
 /-- § 35c: pri kladnem bonusu je vypoctena i predepsana dan nulova. -/
-theorem positive_bonus_zero_tax (p : Params) [p.Enacted] (t : Taxpayer) (h : 0 < (compute p t).annualBonus) :
+theorem positive_bonus_zero_tax (p : Params) (t : Taxpayer) (h : 0 < (compute p t).annualBonus) :
     (compute p t).taxComputed = 0 ∧ (compute p t).taxDue = 0 := by
   have eligible := (positive_bonus_iff p t).mp h
   simp only [compute, bonusMin] at eligible ⊢

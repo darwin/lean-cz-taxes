@@ -248,7 +248,8 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
   instance `Enacted` a `Params.enacted_cases`. Doplňte citace `.ruleFor` pro nový rok.
 - [ ] **Pravidla.** Projděte změny v každém dotčeném tématu včetně pojistného, dohod, záloh,
   přechodů mezi obdobími a termínů následujícího roku. Zvlášť zkontrolujte větve pro nejnovější
-  rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `./berne sestav`.
+  rok a výchozí období odhadů. Spusťte `./berne sestav` a opravte věty, které už pro nový rok neplatí. Bývají to ty
+  s podmínkou `[p.Enacted]`, protože závisí na číslech jednotlivých let.
 - [ ] **Výstupy.** V `model/Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů ověřte volbu
       roku v `model/CzTax/Commands.lean`, `model/CzTax/Company.lean` a `model/CzTax/Vat.lean`. V `model/CzTax/Vat/`
       zkontrolujte i meze dat plnění, nákupů a oprav. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě.
@@ -295,8 +296,9 @@ normě, takže úryvek z jiného znění téhož paragrafu pokrývá i tuto podo
 Klíč `periods` v [manifestu](../sources/manifest.json) obsahuje pro každý ročník začátek, konec a předpisy použité v tomto období.
 `just sources` pro každý předpis vybere poslední znění účinné k začátku období a všechny změny do jeho konce. Datum
 účinnosti u nedatovaného ELI ověří v metadatech. `just check` porovná roky s výčtem `Params.all` v Leanu. Rok s
-předpokladem (`Params.assumed`) mezi ně nepatří. Přebírá pravidla období `Params.period`, věty s podmínkou `[p.Enacted]`
-se na něj nevztahují a sestavení odmítne deklaraci pod `Assumption`, která nese `law_rule` nebo citaci.
+předpokladem (`Params.assumed`) mezi ně nepatří. Přebírá pravidla období `Params.period` a platí pro něj i obecné věty.
+Nevztahují se na něj jen [věty s podmínkou](rozhodnuti/0071-2026-12-26-vety-pro-odhad.md) `[p.Enacted]`. Sestavení
+odmítne deklaraci pod `Assumption`, která nese `law_rule` nebo citaci.
 
 ### Platnost citací
 

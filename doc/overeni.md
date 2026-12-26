@@ -231,6 +231,8 @@ upravit. Volba `--veta <jméno>` zkusí jen vybranou větu. Důvody postupu uvá
 
 Věta s předpoklady, které si odporují, by prošla a nic by neříkala. Každá věta se třemi a více předpoklady má proto
 [příklad](../tests/Hypotheses.lean) s konkrétními hodnotami, které je všechny splní. Bez něj kontrola neprojde.
+Odmítne i větu omezenou na vyhlášené roky, když to její důkaz nepotřebuje. Zbytečně by pak neplatila pro
+[odhad roku](rozhodnuti/0071-2026-12-26-vety-pro-odhad.md).
 
 [Testy důkazu výpočtu](../tests/test_certificate.py) sestaví [důkaz](vystup.md#důkaz-výpočtu) pro všechna doložená roční
 zadání z let 2020 až 2027, nechají ho ověřit jádrem a porovnají potvrzené částky s tabulkou. Podvržená částka, `sorry`

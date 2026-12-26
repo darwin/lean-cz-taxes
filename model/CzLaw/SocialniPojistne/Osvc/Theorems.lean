@@ -5,10 +5,10 @@ import CzLaw.ZdravotniPojistne.Osvc.Theorems
 /-!
 # CzLaw.SocialniPojistne.Osvc.Theorems — vlastnosti duchodoveho pojistneho OSVC
 
-Obecne vety plati pro kazde obdobi modelu, oba druhy cinnosti, kazdy pocet mesicu a kazdy danovy
-zaklad, tedy i pro ztratu. Cast o roce 2026 overuje presnou hranici ucasti pri vedlejsi cinnosti,
-castky minimalniho a maximalniho pojistneho, minimalni zalohy a jejich vyporadani podle zakona
-c. 90/2026 Sb. a synteticke varianty z `examples/`.
+Obecne vety plati pro kazde obdobi modelu i odhad dalsiho roku, oba druhy cinnosti, kazdy pocet
+mesicu a kazdy danovy zaklad, tedy i pro ztratu. Cast o roce 2026 overuje presnou hranici ucasti
+pri vedlejsi cinnosti, castky minimalniho a maximalniho pojistneho, minimalni zalohy a jejich
+vyporadani podle zakona c. 90/2026 Sb. a synteticke varianty z `examples/`.
 -/
 
 namespace CzLaw.SocialniPojistne.Osvc
@@ -19,34 +19,44 @@ open CzLaw.ZdravotniPojistne.Osvc (tradeFlat tradeActual)
 
 /-! ## Minimalni a maximalni vymerovaci zaklad -/
 
-private theorem monthlyMinimumBase_nonneg (p : Params) [p.Enacted] (a : Activity) : 0 ≤ monthlyMinimumBase p a := by
-  enacted_cases p <;> cases a <;> decide +kernel
+private theorem monthlyMinimumBase_nonneg (p : Params) (a : Activity) : 0 ≤ monthlyMinimumBase p a := by
+  have wage := Rat.intCast_nonneg.mpr p.averageWage_nonneg
+  cases a <;> exact ceil_nonneg (percent_nonneg Rat.natCast_nonneg wage)
 
-private theorem maximumBase_nonneg (p : Params) [p.Enacted] : 0 ≤ maximumBase p := by
-  enacted_cases p <;> decide +kernel
+private theorem maximumBase_nonneg (p : Params) : 0 ≤ maximumBase p :=
+  Int.mul_nonneg (Int.natCast_nonneg _) p.averageWage_nonneg
 
-private theorem decisiveTwelfth_nonneg (p : Params) [p.Enacted] : 0 ≤ decisiveTwelfth p := by
-  enacted_cases p <;> decide +kernel
+private theorem decisiveTwelfth_nonneg (p : Params) : 0 ≤ decisiveTwelfth p := by
+  have product := p.wageProduct_nonneg
+  have annual : 0 ≤ annualDecisiveAmount p := by
+    apply ceil_nonneg
+    apply Rat.mul_nonneg (by decide +kernel)
+    split
+    · split
+      · exact product
+      · exact Rat.natCast_nonneg
+    · exact product
+  exact ceil_nonneg (by simp only [decisiveParts]; have := Rat.intCast_nonneg.mpr annual; grind)
 
-theorem minimumBase_nonneg (p : Params) [p.Enacted] (a : Activity) (m : Nat) : 0 ≤ minimumBase p a m :=
+theorem minimumBase_nonneg (p : Params) (a : Activity) (m : Nat) : 0 ≤ minimumBase p a m :=
   Int.mul_nonneg (Int.natCast_nonneg _) (monthlyMinimumBase_nonneg p a)
 
 /-- § 5b odst. 2: na kazdy zapocteny mesic pripada nejnizsi mesicni vymerovaci zaklad. -/
-theorem minimumBase_monthly (p : Params) [p.Enacted] (a : Activity) {m : Nat} (h : m ≤ 12) :
+theorem minimumBase_monthly (p : Params) (a : Activity) {m : Nat} (h : m ≤ 12) :
     minimumBase p a m = m * monthlyMinimumBase p a := by
   simp only [minimumBase, Nat.min_eq_left h]
 
 /-- Bez zapocteneho mesice je minimalni vymerovaci zaklad nulovy. -/
-theorem minimumBase_zero (p : Params) [p.Enacted] (a : Activity) : minimumBase p a 0 = 0 := by
+theorem minimumBase_zero (p : Params) (a : Activity) : minimumBase p a 0 = 0 := by
   simp [minimumBase]
 
 /-- Vic nez dvanact mesicu kalendarni rok nema, vyssi pocet proto minimum nezvysi. -/
-theorem minimumBase_capped (p : Params) [p.Enacted] (a : Activity) {m : Nat} (h : 12 ≤ m) :
+theorem minimumBase_capped (p : Params) (a : Activity) {m : Nat} (h : 12 ≤ m) :
     minimumBase p a m = minimumBase p a 12 := by
   simp only [minimumBase, Nat.min_eq_right h, Nat.min_self]
 
 /-- Kazdy dalsi mesic cinnosti minimalni vymerovaci zaklad nesnizi. -/
-theorem minimumBase_mono (p : Params) [p.Enacted] (a : Activity) {m m' : Nat} (h : m ≤ m') :
+theorem minimumBase_mono (p : Params) (a : Activity) {m m' : Nat} (h : m ≤ m') :
     minimumBase p a m ≤ minimumBase p a m' := by
   unfold minimumBase
   exact Int.mul_le_mul_of_nonneg_right (by omega) (monthlyMinimumBase_nonneg p a)
@@ -54,16 +64,16 @@ theorem minimumBase_mono (p : Params) [p.Enacted] (a : Activity) {m m' : Nat} (h
 /-! ## Ucast na pojisteni -/
 
 /-- § 10 odst. 1 zakona c. 155/1995 Sb.: hlavni cinnost zaklada ucast pri kazdem zakladu. -/
-theorem participates_main (p : Params) [p.Enacted] (m : Nat) (b : Rat) : participates p .main m b = true := rfl
+theorem participates_main (p : Params) (m : Nat) (b : Rat) : participates p .main m b = true := rfl
 
 /-- § 10 odst. 2 zakona c. 155/1995 Sb.: vedlejsi cinnost zaklada ucast, prave kdyz danovy zaklad
 dosahne aspon rozhodne castky. -/
-theorem participates_secondary_iff (p : Params) [p.Enacted] (m : Nat) (b : Rat) :
+theorem participates_secondary_iff (p : Params) (m : Nat) (b : Rat) :
     participates p .secondary m b = true ↔ (decisiveAmount p m : Rat) ≤ b := by
   simp [participates]
 
 /-- Vyssi danovy zaklad ucast na pojisteni nezrusi. -/
-theorem participates_mono (p : Params) [p.Enacted] (a : Activity) (m : Nat) {b b' : Rat} (h : b ≤ b')
+theorem participates_mono (p : Params) (a : Activity) (m : Nat) {b b' : Rat} (h : b ≤ b')
     (hp : participates p a m b = true) : participates p a m b' = true := by
   cases a with
   | main => rfl
@@ -72,11 +82,11 @@ theorem participates_mono (p : Params) [p.Enacted] (a : Activity) (m : Nat) {b b
       (Rat.le_trans ((participates_secondary_iff p m b).mp hp) h)
 
 /-- § 10 odst. 3 zakona c. 155/1995 Sb.: za cely rok vedlejsi cinnosti se rozhodna castka nesnizuje. -/
-theorem decisiveAmount_full_year (p : Params) [p.Enacted] : decisiveAmount p 12 = annualDecisiveAmount p := by
+theorem decisiveAmount_full_year (p : Params) : decisiveAmount p 12 = annualDecisiveAmount p := by
   simp [decisiveAmount, decisiveParts]
 
 /-- Kazdy dalsi mesic vedlejsi cinnosti rozhodnou castku nesnizi. -/
-theorem decisiveAmount_mono (p : Params) [p.Enacted] {m m' : Nat} (h : m ≤ m') :
+theorem decisiveAmount_mono (p : Params) {m m' : Nat} (h : m ≤ m') :
     decisiveAmount p m ≤ decisiveAmount p m' := by
   have step : ((12 - min m' 12 : Nat) : Int) * decisiveTwelfth p ≤ ((12 - min m 12 : Nat) : Int) * decisiveTwelfth p :=
     Int.mul_le_mul_of_nonneg_right (by omega) (decisiveTwelfth_nonneg p)
@@ -92,24 +102,24 @@ theorem splitTaxBase_sum (b : Rat) {m s : Nat} (h : 0 < m + s) :
 
 /-- § 5b a § 10: rok s jedinym druhem cinnosti dava stejny vysledek pro kazdy danovy zaklad
 a kazdou dvojici poctu mesicu pro minimum a pro ucast. -/
-theorem computeYear_single (p : Params) [p.Enacted] (a : Activity) (m : ActivityMonths) (t : Taxpayer) :
+theorem computeYear_single (p : Params) (a : Activity) (m : ActivityMonths) (t : Taxpayer) :
     computeYear p (.single a m) t = some (compute p a m.forBase t m.forParticipation) := rfl
 
 /-! ## Vymerovaci zaklad a pojistne -/
 
-theorem premiumBase_of_participates {p : Params} [p.Enacted] {a : Activity} {m : Nat} {b : Rat}
+theorem premiumBase_of_participates {p : Params} {a : Activity} {m : Nat} {b : Rat}
     (h : participates p a m b = true) (minimumMonths : Nat := m) :
     premiumBase p a minimumMonths b m =
       min (max ((assessmentBase p b).ceil : Rat) (minimumBase p a minimumMonths)) (maximumBase p) := by
   simp [premiumBase, h]
 
 /-- Bez ucasti na pojisteni se pojistne neplati. -/
-theorem premiumFor_of_not_participates {p : Params} [p.Enacted] {a : Activity} {m : Nat} {b : Rat}
+theorem premiumFor_of_not_participates {p : Params} {a : Activity} {m : Nat} {b : Rat}
     (h : participates p a m b = false) (minimumMonths : Nat := m) : premiumFor p a minimumMonths b m = 0 := by
   simp only [premiumFor, premiumBase, h, Bool.false_eq_true, ↓reduceIte]
   decide +kernel
 
-theorem premiumBase_nonneg (p : Params) [p.Enacted] (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
+theorem premiumBase_nonneg (p : Params) (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
     0 ≤ premiumBase p a m b d := by
   have minimum : (0 : Rat) ≤ minimumBase p a m := Rat.intCast_nonneg.mpr (minimumBase_nonneg p a m)
   have maximum : (0 : Rat) ≤ maximumBase p := Rat.intCast_nonneg.mpr (maximumBase_nonneg p)
@@ -117,13 +127,13 @@ theorem premiumBase_nonneg (p : Params) [p.Enacted] (a : Activity) (m : Nat) (b 
   split <;> grind
 
 /-- § 15a odst. 5: vymerovaci zaklad neprekroci maximalni vymerovaci zaklad. -/
-theorem premiumBase_le_maximum (p : Params) [p.Enacted] (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
+theorem premiumBase_le_maximum (p : Params) (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
     premiumBase p a m b d ≤ maximumBase p := by
   have maximum : (0 : Rat) ≤ maximumBase p := Rat.intCast_nonneg.mpr (maximumBase_nonneg p)
   unfold premiumBase
   split <;> grind
 
-theorem premiumFor_nonneg (p : Params) [p.Enacted] (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
+theorem premiumFor_nonneg (p : Params) (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
     0 ≤ premiumFor p a m b d := by
   have base := premiumBase_nonneg p a m b d
   have upper := @Rat.le_ceil (percent ratePct (premiumBase p a m b d))
@@ -132,7 +142,7 @@ theorem premiumFor_nonneg (p : Params) [p.Enacted] (a : Activity) (m : Nat) (b :
   grind
 
 /-- Pojistne neprekroci pojistne z maximalniho vymerovaciho zakladu. -/
-theorem premiumFor_le_maximum (p : Params) [p.Enacted] (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
+theorem premiumFor_le_maximum (p : Params) (a : Activity) (m : Nat) (b : Rat) (d : Nat := m) :
     premiumFor p a m b d ≤ (percent ratePct (maximumBase p)).ceil := by
   have base := premiumBase_le_maximum p a m b d
   apply ceil_mono
@@ -140,7 +150,7 @@ theorem premiumFor_le_maximum (p : Params) [p.Enacted] (a : Activity) (m : Nat) 
   grind
 
 /-- Ucastnik neplati mene nez z minimalniho vymerovaciho zakladu. -/
-theorem premiumFor_ge_minimum {p : Params} [p.Enacted] {a : Activity} {m d : Nat} {b : Rat}
+theorem premiumFor_ge_minimum {p : Params} {a : Activity} {m d : Nat} {b : Rat}
     (hp : participates p a d b = true) (hle : minimumBase p a m ≤ maximumBase p) :
     (percent ratePct (minimumBase p a m)).ceil ≤ premiumFor p a m b d := by
   have cap : (minimumBase p a m : Rat) ≤ maximumBase p := Rat.intCast_le_intCast.mpr hle
@@ -150,7 +160,7 @@ theorem premiumFor_ge_minimum {p : Params} [p.Enacted] {a : Activity} {m d : Nat
 
 /-- **Pod hranici minima uz nizsi zaklad pojistne nesnizi.** Dva ucastnici se stejnym poctem
 mesicu, jejichz podil danoveho zakladu nepresahne minimalni vymerovaci zaklad, plati stejne. -/
-theorem premiumFor_const_below_minimum {p : Params} [p.Enacted] {a : Activity} {m d : Nat} {b b' : Rat}
+theorem premiumFor_const_below_minimum {p : Params} {a : Activity} {m d : Nat} {b b' : Rat}
     (hp : participates p a d b = true) (hp' : participates p a d b' = true)
     (h : assessmentBase p b ≤ minimumBase p a m) (h' : assessmentBase p b' ≤ minimumBase p a m) :
     premiumFor p a m b d = premiumFor p a m b' d := by
@@ -162,7 +172,7 @@ theorem premiumFor_const_below_minimum {p : Params} [p.Enacted] {a : Activity} {
   simp only [premiumFor, base]
 
 /-- **Pojistne je neklesajici v danovem zakladu**, a to i pres hranici ucasti pri vedlejsi cinnosti. -/
-theorem premiumFor_mono (p : Params) [p.Enacted] (a : Activity) (m : Nat) {b b' : Rat} (h : b ≤ b') (d : Nat := m) :
+theorem premiumFor_mono (p : Params) (a : Activity) (m : Nat) {b b' : Rat} (h : b ≤ b') (d : Nat := m) :
     premiumFor p a m b d ≤ premiumFor p a m b' d := by
   cases hb : participates p a d b with
   | false =>
@@ -178,7 +188,7 @@ theorem premiumFor_mono (p : Params) [p.Enacted] (a : Activity) (m : Nat) {b b' 
     grind
 
 /-- Pri hlavni cinnosti dalsi zapocteny mesic pojistne nesnizi. -/
-theorem premiumFor_mono_months (p : Params) [p.Enacted] {m m' : Nat} (h : m ≤ m') (b : Rat) :
+theorem premiumFor_mono_months (p : Params) {m m' : Nat} (h : m ≤ m') (b : Rat) :
     premiumFor p .main m b ≤ premiumFor p .main m' b := by
   have months : (minimumBase p .main m : Rat) ≤ minimumBase p .main m' :=
     Rat.intCast_le_intCast.mpr (minimumBase_mono p .main h)
@@ -188,7 +198,7 @@ theorem premiumFor_mono_months (p : Params) [p.Enacted] {m m' : Nat} (h : m ≤ 
 
 /-- U ucastnika omezuje prirustek pojistneho postupny vypocet z prirustku danoveho zakladu.
 Zaokrouhluje se vymerovaci zaklad (§ 5d) i samotne pojistne (§ 7 odst. 3). -/
-theorem premiumFor_marginal {p : Params} [p.Enacted] {a : Activity} {d : Nat} {b b' : Rat} (h : b ≤ b')
+theorem premiumFor_marginal {p : Params} {a : Activity} {d : Nat} {b b' : Rat} (h : b ≤ b')
     (hp : participates p a d b = true) (m : Nat := d) :
     premiumFor p a m b' d - premiumFor p a m b d ≤ (percent ratePct (assessmentBase p (b' - b)).ceil).ceil := by
   have hp' := participates_mono p a d h hp
@@ -216,7 +226,7 @@ theorem premiumFor_marginal {p : Params} [p.Enacted] {a : Activity} {d : Nat} {b
 
 /-- Kazdych dalsich 1 000 Kc dilciho zakladu § 7 zvysi ucastnikovi pojistne nejvyse o 161 Kc
 (16,06 %). -/
-theorem premium_per_thousand {p : Params} [p.Enacted] {a : Activity} {d : Nat} {b b' : Rat} (h : b ≤ b')
+theorem premium_per_thousand {p : Params} {a : Activity} {d : Nat} {b b' : Rat} (h : b ≤ b')
     (h' : b' ≤ b + 1000) (hp : participates p a d b = true) (m : Nat := d) :
     premiumFor p a m b' d - premiumFor p a m b d ≤ 161 := by
   have step := premiumFor_marginal h hp m
@@ -231,13 +241,13 @@ theorem premium_per_thousand {p : Params} [p.Enacted] {a : Activity} {d : Nat} {
   omega
 
 /-- § 14 odst. 11: zalohy zaplacene za rok bez ucasti na pojisteni jsou cele preplatkem. -/
-theorem settlement_without_participation {p : Params} [p.Enacted] {a : Activity} {m : Nat} {b : Rat}
+theorem settlement_without_participation {p : Params} {a : Activity} {m : Nat} {b : Rat}
     (h : participates p a m b = false) (paid refunded : Int) (minimumMonths : Nat := m) :
     settlement (premiumFor p a minimumMonths b m) paid refunded = -(paid - refunded) := by
   simp [settlement, premiumFor_of_not_participates h minimumMonths]
 
 /-- Zpusob vydaju, ktery da nizsi dilci zaklad § 7, neda vyssi pojistne. -/
-theorem premium_flat_le_actual (p : Params) [p.Enacted] (a : Activity) (m : Nat) (s : SelfEmployed)
+theorem premium_flat_le_actual (p : Params) (a : Activity) (m : Nat) (s : SelfEmployed)
     (h : s.actualExpenses ≤ s.flatExpenses) (unchanged : s.transition = none) (d : Nat := m) :
     premium p a m { selfEmployed := { s with mode := .flat } } d ≤
     premium p a m { selfEmployed := { s with mode := .actual } } d :=

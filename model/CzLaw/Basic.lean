@@ -51,6 +51,9 @@ theorem ceil_nonneg {x : Rat} (h : 0 ≤ x) : 0 ≤ x.ceil := by
 theorem ceil_pos {x : Rat} (h : 0 < x) : 0 < x.ceil :=
   Rat.intCast_lt_intCast.mp (Std.lt_of_lt_of_le h Rat.le_ceil)
 
+theorem percent_nonneg {p x : Rat} (hp : 0 ≤ p) (hx : 0 ≤ x) : 0 ≤ percent p x := by
+  unfold percent; have := Rat.mul_nonneg hx hp; grind
+
 /-- Soucet `k` stejnych castek zaokrouhlenych nahoru neni mensi nez jejich soucet zaokrouhleny
 jednou. -/
 theorem ceil_nsmul_le (k : Nat) (x : Rat) : ((k : Rat) * x).ceil ≤ k * x.ceil := by

@@ -1158,9 +1158,10 @@ Vstupy · [Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášený
 - Odhad je výpočet podle pravidel zavedeného období s jinou průměrnou a minimální mzdou. Částky uvedené přímo v zákoně
   (slevy, limity, stropy paušálních výdajů) zůstávají v nominální výši a změny zákonů přijaté pro odhadovaný rok model
   nezná.
-- Předpoklad není právní pravidlo. Jeho hodnoty nenesou citaci a věty dokázané pro vyhlášená období se na odhad
-  nevztahují. V dokladu ho označují výklady `estimate.assumption`, `estimate.growth`, `estimate.minimum`,
-  `estimate.agreement`, `estimate.decisive` a `estimate.scope`.
+- Předpoklad není právní pravidlo a jeho hodnoty nenesou citaci. Obecné věty platí i pro odhad, ale popisují jen
+  výpočet podle převzatých pravidel. O zákoně platném v odhadovaném roce nic neříkají. V dokladu předpoklad označují
+  výklady `estimate.assumption`, `estimate.growth`, `estimate.minimum`, `estimate.agreement`, `estimate.decisive`
+  a `estimate.scope`.
 - Rozhodnou částku vedlejší činnosti (§ 10 odst. 2 zákona č. 155/1995 Sb.) počítá odhad z předpokládané průměrné mzdy.
   Zákon vychází ze součinu, který se na koruny nezaokrouhluje (§ 17 odst. 2 a 4), odhad proto může vyjít až o 3 Kč
   vyšší. Při stejné mzdě jako ve výchozím roce zůstává částka beze změny.

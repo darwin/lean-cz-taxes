@@ -131,7 +131,7 @@ dividendě 100 000 Kč a srážce 15 000 Kč vychází v obou případech 59 160
 
 ### Jak vysvětlit rozdíl
 
-Věta `difference_eq` porovnává roční daň `annualNet` při vyhlášených parametrech od roku 2021, mzdě a jedné způsobilé
+Věta `difference_eq` porovnává roční daň `annualNet` podle pravidel od roku 2021 při mzdě a jedné způsobilé
 dividendě s prostým zápočtem, včetně nulové srážky. Předpokládá jen základní slevu a žádné odpočty.
 V obou variantách musí § 38b ponechat vypočtenou daň. Například u samotné dividendy 100 Kč bez srážky
 v samostatném základu by v roce 2026 zrušil daň 15 Kč (`unassessed_example`).

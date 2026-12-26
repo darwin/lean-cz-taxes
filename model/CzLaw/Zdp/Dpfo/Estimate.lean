@@ -6,33 +6,34 @@ import CzLaw.Zdp.Dpfo.Agreements
 Rok, pro ktery narizeni vlady a sdeleni jeste nevysla, se pocita podle pravidel posledniho
 zavedeneho obdobi a predpokladu mezd. Predpoklad neni pravni pravidlo: zadna deklarace tohoto
 modulu ani pole struktury `Assumption` nenese `law_rule` ani citaci a `tools/check_quotes.py` to
-hlida. Vety modelu vyzaduji `Params.Enacted` a na vypocet s predpokladem se nevztahuji.
+hlida. Obecne vety modelu plati i pro vypocet s predpokladem. Rikaji ale jen neco o vypoctu podle
+prevzatych pravidel, ne o zakone platnem v odhadovanem roce.
 -/
 
 namespace CzLaw.Zdp.Dpfo
 
 /-- Castka po rocnim rustu v procentech za dany pocet let, zaokrouhlena na cele Kc nahoru. -/
 -- MODEL: [estimate.growth] rust se sklada po letech a vysledek se zaokrouhluje na cele Kc nahoru.
-def Assumption.grown (amount : Int) (growthPct : Rat) (years : Nat) : Int :=
-  ((amount : Rat) * (1 + growthPct / 100) ^ years).ceil
+def Assumption.grown (amount : Int) (growthPct : Rat) (years : Nat) : Nat :=
+  ((amount : Rat) * (1 + growthPct / 100) ^ years).ceil.toNat
 
 /-- Minimalni mzda po rocnim rustu v procentech, zaokrouhlena na cele stokoruny nahoru. -/
 -- MODEL: [estimate.minimum] minimalni mzdu zaokrouhlujeme stejne, jako ji vyhlasuje § 111 odst. 3 zakoniku prace.
-def Assumption.grownMinimum (amount : Int) (growthPct : Rat) (years : Nat) : Int :=
-  roundMinimumWage (Assumption.grown amount growthPct years)
+def Assumption.grownMinimum (amount : Int) (growthPct : Rat) (years : Nat) : Nat :=
+  (roundMinimumWage (Assumption.grown amount growthPct years)).toNat
 
 /-- Parametry roku `year` podle pravidel obdobi `base`. Mzdu lze zadat primo, jinak roste
 z vyhlasene hodnoty obdobi `base`. -/
 -- MODEL: [estimate.agreement] pri pravidlech do roku 2024 ponechame pevnou hranici dohody o provedeni prace. Od roku 2025
 -- ji odvodime z predpokladane prumerne mzdy stejne, jako se vyhlasuje.
-def Params.estimate (base : Params) (year : Nat) (averageWage minimumWage : Option Int)
-    (averageGrowthPct minimumGrowthPct : Rat) (agreement : Option Int := none) : Params :=
+def Params.estimate (base : Params) (year : Nat) (averageWage minimumWage : Option Nat)
+    (averageGrowthPct minimumGrowthPct : Rat) (agreement : Option Nat := none) : Params :=
   let years := year - base.year
   let average := averageWage.getD (Assumption.grown base.averageWage averageGrowthPct years)
   let minimum := minimumWage.getD (Assumption.grownMinimum base.minimumWage minimumGrowthPct years)
   let threshold := if base.period.year ≤ 2024 then agreementThreshold base else agreementFromWage average
   { period := base.period
-    assumed := some ⟨year, average, minimum, agreement.getD threshold⟩ }
+    assumed := some ⟨year, average, minimum, agreement.getD threshold.toNat⟩ }
 
 /-- § 7a ve zneni roku 2024: pri zpetnem porovnani samotny rust mezd nezmeni hranici DPP. -/
 theorem estimate_agreement_2024 :

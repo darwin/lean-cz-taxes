@@ -56,12 +56,12 @@ def lastKnownLiability (p : Params) (t : Taxpayer) (general : List GeneralSource
   (taxForAdvances p t general ratio).taxComputed
 
 /-- Vylouceni § 10 se tyka zakladu, zahranicnich prijmu i zaplacene dane. -/
-theorem liability_without_other (p : Params) [p.Enacted] (t : Taxpayer) (general : List GeneralSource) :
+theorem liability_without_other (p : Params) (t : Taxpayer) (general : List GeneralSource) :
     lastKnownLiability p t general =
       (computeCredited p { t with other := {} } none (general.map GeneralSource.forAdvances) []).result.taxComputed := rfl
 
 /-- Bez zahranicnich prijmu je posledni znamou povinnosti bezna rocni dan vypoctena bez § 10. -/
-theorem liability_without_foreign (p : Params) [p.Enacted] (t : Taxpayer) :
+theorem liability_without_foreign (p : Params) (t : Taxpayer) :
     lastKnownLiability p t = (compute p { t with other := {} }).taxComputed := by
   simp [lastKnownLiability, taxForAdvances, computeCredited_nil]
 

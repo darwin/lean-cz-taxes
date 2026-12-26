@@ -52,7 +52,8 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   ze vstupu, a `.excluded` ustanovení, které model nepoužije. Počítající deklarace `law_rule` potřebuje aspoň
   jednu citaci `.rule`. Konstrukce modelu bez opory v předpisu atribut `law_rule` nenese.
 - **Předpoklad není pravidlo.** Parametr roku, který ještě nebyl vyhlášen, nese struktura `Assumption` bez
-  `law_rule` a bez citace. Věta platná po jednotlivých obdobích vyžaduje `[p.Enacted]`.
+  `law_rule` a bez citace. Podmínku `[p.Enacted]` má jen věta, která závisí na číslech konkrétních let. Ostatní platí
+  [i pro odhad](doc/rozhodnuti/0071-2026-12-26-vety-pro-odhad.md).
 - **Částka ze zákona je pojmenovaná konstanta `law_rule`**, ne číslo uvnitř pravidla. Kontrola hledá její hodnotu v
   citaci jako částku v Kč, procento, násobek, díl (dvanáctinu) nebo počet hodin. Hodnotu odvozenou výpočtem (průměrná
   mzda) definuj z takových konstant bez vlastního čísla.
