@@ -404,7 +404,8 @@ def attach_receipts(result, evidence):
                 rules.update(("dividendWithholding", "dividendRate"))
     requested.update("CzLaw.Zdp.Dppo." + rule for rule in rules)
     if requested:
-        for names, cite in citations(quotes, result.get("odhad", {}).get("pravidlaRoku", result["rok"])):
+        year = result.get("odhad", {}).get("pravidlaRoku", result["rok"])
+        for names, cite in citations(quotes, year, requested):
             for name in requested.intersection(names):
                 group = result["pravidla"].setdefault(name, [])
                 if cite not in group:

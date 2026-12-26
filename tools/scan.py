@@ -93,7 +93,7 @@ class UnreachableBoundary(ValueError):
 
 
 def crossing(series, variant, boundary, limit=10 ** 10):
-    """Hleda zmenu stavu od skutecne vychozi hodnoty po korunach nebo halerich."""
+    """Hleda zmenu stavu po korunach nebo halerich. Pred kazdym krokem nabidne body do spolecne davky."""
     start = series.start[variant]
     cents = series.key == "cpPrijmy" and (start % 1 or number(boundary["hodnota"]) % 1)
     scale = 100 if cents else 1
@@ -113,8 +113,10 @@ def crossing(series, variant, boundary, limit=10 ** 10):
     def bracket(offsets, lo):
         # Pri neplatnem pokusu puvodni zaklad nemenime. Zuzime hledani k prvni
         # zmene nebo k prvnimu nepripustnemu kroku, podle toho, co prijde driv.
+        points = [point(o) for o in offsets]
+        yield points
         try:
-            series.load(point(o) for o in offsets)
+            series.load(points)
         except ValueError as error:
             # Sledujeme cestu a jmeno pole, ne ceske zneni hlaseni.
             if ".pojistne.duchodovyUrcenyZaklad " not in str(error):
@@ -122,7 +124,7 @@ def crossing(series, variant, boundary, limit=10 ** 10):
             if len(offsets) == 1:
                 return lo, offsets[0], True
             mid = len(offsets) // 2
-            return bracket(offsets[:mid], lo) or bracket(offsets[mid:], offsets[mid - 1])
+            return (yield from bracket(offsets[:mid], lo)) or (yield from bracket(offsets[mid:], offsets[mid - 1]))
         for offset in offsets:
             if changed(offset):
                 return lo, offset, False
@@ -138,7 +140,7 @@ def crossing(series, variant, boundary, limit=10 ** 10):
         total = min(maximum, total + step)
         ladder.append(total)
         step *= 2
-    found = bracket(sorted(set(ladder)), 0)
+    found = yield from bracket(sorted(set(ladder)), 0)
     if not found:
         return None
     lo, hi, blocked = found
@@ -146,7 +148,7 @@ def crossing(series, variant, boundary, limit=10 ** 10):
         # Pod pevnym zakladem muze byt cely konec davky neplatny. Tam pulime po jednom.
         count = 2 if blocked else min(64, hi - lo)
         inner = [lo + (hi - lo) * k // count for k in range(1, count)]
-        lo, hi, blocked = bracket(inner, lo) or (inner[-1], hi, blocked)
+        lo, hi, blocked = (yield from bracket(inner, lo)) or (inner[-1], hi, blocked)
     if blocked:
         raise UnreachableBoundary("Hranice je mimo přípustný rozsah při zadaném duchodovyUrcenyZaklad.")
     return tuple(sorted((plain(point(lo)), plain(point(hi)))))

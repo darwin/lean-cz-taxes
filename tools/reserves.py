@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from itertools import chain, zip_longest
 from pathlib import Path
 import sys
 
@@ -10,37 +11,43 @@ from scan import Series, UnreachableBoundary, crossing, plain
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 
 
+def measure(series, row):
+    try:
+        found = yield from crossing(series, 0, row)
+    except UnreachableBoundary as error:
+        row["omezeni"] = str(error)
+        return
+    if found:
+        before, after = found
+        start = series.start[0]
+        row.update(menenePole=series.path, pred=before, po=after,
+                   zmenaPole=plain((after if start <= before else before) - start),
+                   rozdil={k: (None if v is None else plain(v))
+                           for k, v in differences(series.at(before)[0], series.at(after)[0]).items()})
+
+
 def reserves(options, scenario, cash="auto", assessed=None):
     """Hranice kazdeho poplatnika varianty. Zmenu za hranici dohleda v prvnim poli, ktere velicinu meni."""
     if assessed is None:
         assessed = run_model(dict(options, varianty=[scenario]))["varianty"]
-    result = []
-    searched = {}
-    for person in assessed:
-        rows = []
-        for boundary in person["hranice"]:
-            row = dict(boundary)
-            if len(assessed) == 1 and boundary["pole"]:
-                path = boundary["pole"][0]
-                if path not in searched:
-                    series = Series(options, [scenario], path, cash)
-                    series.record(series.start[0], assessed)
-                    searched[path] = series
-                series = searched[path]
-                try:
-                    found = crossing(series, 0, boundary)
-                except UnreachableBoundary as error:
-                    row["omezeni"] = str(error)
-                    found = None
-                if found:
-                    before, after = found
-                    start = series.start[0]
-                    row.update(menenePole=path, pred=before, po=after,
-                               zmenaPole=plain((after if start <= before else before) - start),
-                               rozdil={k: (None if v is None else plain(v))
-                                       for k, v in differences(series.at(before)[0], series.at(after)[0]).items()})
-            rows.append(row)
-        result.append({"nazev": person["nazev"], "hranice": rows})
+    result = [{"nazev": person["nazev"], "hranice": [dict(b) for b in person["hranice"]]} for person in assessed]
+    if len(assessed) != 1:
+        return result
+    groups = {}
+    for row in result[0]["hranice"]:
+        if row["pole"]:
+            groups.setdefault(row["pole"][0], []).append(row)
+    for path, rows in groups.items():
+        series = Series(options, [scenario], path, cash)
+        series.record(series.start[0], assessed)
+        searches = [measure(series, row) for row in rows]
+        for requests in zip_longest(*searches, fillvalue=()):
+            # Kazdy krok hledani spocitame najednou pro vsechny hranice tehoz pole.
+            # Kdyz nektery bod neplati, kazde hledani jej pri vlastnim nacteni posoudi samostatne.
+            try:
+                series.load(chain.from_iterable(requests))
+            except ValueError:
+                pass
     return result
 
 

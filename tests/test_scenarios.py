@@ -561,6 +561,24 @@ varianta Nabídka z Plán
         self.assertEqual(computed, raw)
         self.assertNotIn("vstup", expected)
 
+    def test_shared_boundary_search(self):
+        """Spolecna davka nesmi zmenit vysledek proti hledani kazde hranice zvlast."""
+        from model_cli import expand_scenarios, single_person_batch, with_quotes
+        from reserves import reserves
+        computed, _ = with_quotes(compile_document(EXAMPLES / "osvc.md").data)
+        options, scenarios = expand_scenarios(computed["vstup"], computed)
+        person = computed["varianty"][0]
+
+        def search(boundaries):
+            return reserves(options, scenarios[0], assessed=[dict(person, hranice=boundaries)])[0]["hranice"]
+
+        with patch("scan.single_person_batch", wraps=single_person_batch) as runs:
+            together = search(person["hranice"])
+            shared = runs.call_count
+            runs.reset_mock()
+            self.assertEqual(together, [search([boundary])[0] for boundary in person["hranice"]])
+            self.assertLess(shared, runs.call_count)
+
     def test_business(self):
         path = EXAMPLES / "osvc.md"
         doc = compile_document(path)

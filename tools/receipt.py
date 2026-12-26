@@ -177,16 +177,22 @@ def model_notes():
     return notes
 
 
-PATH = '{"path": "'
+PATH = b'{"path": "'
+
+
+@lru_cache(maxsize=None)
+def provision_key(path):
+    """Cesty se mezi jednotlivymi znenimi tehoz predpisu opakuji."""
+    return provision(path.decode("utf-8"))
 
 
 @lru_cache(maxsize=None)
 def records(source):
     """Radky jednoho zneni podle ustanoveni. Pro jeden rok jich projdeme statisice, dekodujeme jen pouzite."""
     act, version = source.split("_")
-    with (ROOT / "sources/esbirka" / act / (version + ".jsonl")).open(encoding="utf-8") as file:
-        return {provision(line[len(PATH):line.index('"', len(PATH))] if line.startswith(PATH) else json.loads(line)["path"]): line
-                for line in file}
+    with (ROOT / "sources/esbirka" / act / (version + ".jsonl")).open("rb") as file:
+        return {(provision_key(line[len(PATH):line.index(b'"', len(PATH))]) if line.startswith(PATH)
+                 else provision(json.loads(line)["path"])): line for line in file}
 
 
 @lru_cache(maxsize=None)
@@ -251,9 +257,11 @@ def witnesses(quotes, batch, year):
 RESOLVED = {}
 
 
-def citations(quotes, year):
-    """Citace ucinne v danem roce. Vypocty jednoho behu sdileji model, a tim i uryvky, proto je dohledame jen jednou.
+def citations(quotes, year, needed=None):
+    """Ucinnost overime jen u potrebnych uryvku. Pri dalsim stejnem vyberu pouzijeme hotove citace.
     Volajici je nesmi menit, do vystupu patri kopie."""
+    if needed is not None:
+        quotes = [q for q in quotes if needed.intersection(q["ids"])]
     known = RESOLVED.get(year)
     if known is None or known[0] != quotes:
         known = RESOLVED[year] = (quotes, tuple(witnesses(quotes, manifest(), year)))
@@ -265,21 +273,28 @@ ASSUMED = {DPFO + name for name in ("Period.minimumWage", "WageYear.assessmentBa
                                     "AgreementYear.threshold")}
 
 
+def indexed_citations(quotes, year, needed):
+    """U odhadu (needed je None) zahrneme i vsechny nahrazene deklarace mimo vybrane varianty."""
+    by_name = defaultdict(list)
+    replaced = set()
+    for ids, citation in citations(quotes, year, needed):
+        if needed is None and ASSUMED.intersection(ids):
+            replaced.update(ids)
+            continue
+        for name in ids:
+            if citation not in by_name[name]:
+                by_name[name].append(citation)
+    return by_name, replaced - by_name.keys()
+
+
 def annual_rules(data, quotes):
     # Odhad cituje pravidla obdobi, ze ktereho vychazi. Predpoklad sam citaci nema,
     # proto doklad vynecha citace vyhlasenych hodnot, ktere predpoklad nahradil.
     estimate = data.get("odhad")
     year = estimate["pravidlaRoku"] if estimate else data["rok"]
     notes = model_notes()
-    by_name = defaultdict(list)
-    replaced = set()
-    for ids, citation in citations(quotes, year):
-        if estimate and ASSUMED & set(ids):
-            replaced.update(ids)
-            continue
-        for name in ids:
-            if citation not in by_name[name]:
-                by_name[name].append(citation)
+    if estimate:
+        by_name, omitted = indexed_citations(quotes, year, None)
     used, assumptions = set(), set()
     for variant in data["varianty"]:
         groups = set(variant.pop("skupiny"))
@@ -334,15 +349,12 @@ def annual_rules(data, quotes):
         if "flat-tax" in groups:
             ids.update(ns + name for ns in (PENSION, HEALTH) for name in ("flatPremium", "flatPremiumBase"))
         if estimate:
-            ids -= replaced - by_name.keys()
+            ids -= omitted
         active = {v["id"] for v in variant.get("pouziteVyklady", [])}
         if active - notes.keys():
             raise ValueError(f"Chybí popis výkladu {sorted(active - notes.keys())}")
         for view in variant.get("pouziteVyklady", []):
             ids.update(view["pravidla"])
-        missing = ids - by_name.keys()
-        if missing:
-            raise ValueError(f"Chybí časově příslušné citace pro {sorted(missing)}")
         selected = sorted(active | {key for key, note in notes.items()
                                     if not note["soubor"].startswith("CzViews/") and
                                     not (key == "derivatives.scope" and any(v.startswith("derivatives.") for v in active)) and
@@ -351,8 +363,14 @@ def annual_rules(data, quotes):
                        deklarace=sorted(ids), vyklady=selected)
         used.update(ids)
         assumptions.update(selected)
-    if estimate:
-        data = dict(data, odhad=dict(estimate, nahrazeneDeklarace=sorted(replaced - by_name.keys())))
+
+    if not estimate:
+        by_name, _ = indexed_citations(quotes, year, used)
+    else:
+        data = dict(data, odhad=dict(estimate, nahrazeneDeklarace=sorted(omitted)))
+    missing = used - by_name.keys()
+    if missing:
+        raise ValueError(f"Chybí časově příslušné citace pro {sorted(missing)}")
     return dict(data, schema=1, pravidla={key: [dict(c) for c in by_name[key]] for key in sorted(used)},
                 vyklady={key: dict(notes[key]) for key in sorted(assumptions)})
 
