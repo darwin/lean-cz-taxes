@@ -7,7 +7,8 @@ import re
 import shutil
 import sys
 
-from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, with_quotes
+from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, require_model, verified_binary, with_quotes
+from private_files import OutsideError
 
 
 def version(digest=None):
@@ -32,7 +33,7 @@ class Version(argparse.Action):
 
 
 def inspect():
-    from build_model import file_digest, status
+    verified_binary.cache_clear()
     checks = []
     digest = None
 
@@ -51,16 +52,16 @@ def inspect():
         check("berne-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./berne sestav.")
     else:
         try:
-            digest = file_digest(MODEL_BIN)
-            current, message = status(digest)
-            check("Sestavení", current, message if current else message + " Spusťte ./berne sestav.")
+            digest = require_model()
+            check("Sestavení", True, "Program odpovídá zdrojům i platformě.")
             if missing:
-                check("Hotový model", current, "Pro nové sestavení chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
-            if current:
-                # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
-                data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
-                proof = build_receipt(data, quotes)
-                check("berne-model a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
+                check("Hotový model", True, "Pro nové sestavení chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
+            # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
+            data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
+            proof = build_receipt(data, quotes)
+            check("berne-model a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
+        except OutsideError as exc:
+            check("Sestavení", False, str(exc))
         except (ValueError, KeyError, TypeError, OSError) as exc:
             check("berne-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./berne sestav.")
     return {"ok": all(c["ok"] for c in checks), "verze": version(digest), "kontroly": checks}

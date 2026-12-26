@@ -9,7 +9,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from model_cli import MODEL, MODEL_BIN, amount, variant_table
+from build_model import build_program
+from model_cli import amount, variant_table
 
 
 ORDINARY = (
@@ -189,8 +190,8 @@ def main():
     project = args.lexifina.resolve() / "global/europe/cz/lean"
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     print(f"Lexifina {revision}", flush=True)
-    for directory, target in ((MODEL, MODEL_BIN.name), (project, "czglobal")):
-        subprocess.run(["lake", "--log-level=error", "build", target], cwd=directory, check=True)
+    build_program()
+    subprocess.run(["lake", "--log-level=error", "build", "czglobal"], cwd=project, check=True)
     return compare(list(cases()), project / ".lake/build/bin/czglobal")
 
 

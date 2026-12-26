@@ -18,7 +18,7 @@ import scenario_views as views
 import years
 from cli_help import ScenarioParser
 from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
-from model_cli import build_receipt, model_output, money_json, require_model, run_model, with_quotes
+from model_cli import build_receipt, model_output, money_json, require_model, run_model, verified_binary, with_quotes
 from private_files import OutsideError, write_private
 from progress import Progress
 from scenario_names import field_path
@@ -524,6 +524,7 @@ def next_command(args, document, command=None):
 
 
 def main():
+    verified_binary.cache_clear()
     parser, commands = command_parser()
     args = parser.parse_args()
     if args.command is None:

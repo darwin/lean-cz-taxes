@@ -17,7 +17,8 @@ from osvc_kalkulacka.config import load_builtin_year_rules
 from osvc_kalkulacka.core import compute, compute_insurance
 from osvc_kalkulacka.models import Inputs, Section7Item
 
-from model_cli import MODEL_BIN, amount, run_lake, variant_table
+from build_model import build_program
+from model_cli import amount, variant_table
 
 
 def around(*bounds):
@@ -184,7 +185,7 @@ def check(batches, *, mode, expected):
 
 
 def main():
-    run_lake("build", MODEL_BIN.name, check=True)
+    build_program()
     rules = load_builtin_year_rules()
     # Oba rezimy porovname s tymiz vysledky vnejsich kalkulacek.
     batches = [("osvc-kalkulacka", year, list(business_cases(year, rules[year]))) for year in (2025, 2026)]

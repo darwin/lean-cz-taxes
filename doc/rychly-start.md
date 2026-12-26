@@ -35,6 +35,8 @@ První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze
 Při změně roku nebo přidání varianty jej ponechte beze změny.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
 Při dalších úpravách scénáře stačí spouštět `berne`. Po změně zdrojů Leanu zopakujte `./berne sestav`.
+Příkazy `berne` před výpočtem ověří sestavení stejně jako `diagnostika`. Při neshodě výpočet zastaví.
+Po přímém `lake build` obnovte záznam příkazem `./berne sestav`. Samotná binárka `berne-model` tuto kontrolu nedělá.
 V terminálu si můžete zapnout [doplňování příkazů](#doplňování-příkazů).
 
 ## 1. Porovnejte tři varianty

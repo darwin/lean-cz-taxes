@@ -2,6 +2,11 @@
 
 ## 26. prosince 2026
 
+### Kontrola sestavení před výpočtem
+
+- `berne` odmítne počítat, když sestavený program neodpovídá zdrojům, katalogu polí nebo platformě.
+  [Jak obnovit sestavení](doc/rychly-start.md#instalace)
+
 ### Kratší zápis variant
 
 - `+=` a `-=` změní zděděnou částku o rozdíl nebo podíl a datum o dny, měsíce či roky. Po opravě základu se přepočtou

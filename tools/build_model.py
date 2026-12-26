@@ -41,9 +41,9 @@ def record(inputs, binary):
             "zdroje": inputs, "program": binary}
 
 
-def build():
+def build(*targets):
     inputs = sources() if (MODEL / "lake-manifest.json").exists() else None
-    status = run_lake("build").returncode
+    status = run_lake("build", *targets).returncode
     if status:
         return status
     current = sources()
@@ -63,20 +63,29 @@ def build():
     return 0
 
 
+def build_program():
+    """Samostatna porovnani potrebuji jen spustitelny program s platnym zaznamem."""
+    if code := build(MODEL_BIN.name):
+        raise SystemExit(code)
+
+
 def status(binary):
     try:
         saved = json.loads(STAMP.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False, "Chybí čitelný záznam o sestavení."
+    if not isinstance(saved, dict) or saved.get("schema") != "cz-tax.build/1":
+        return False, "Neznámá verze záznamu o sestavení."
     current = record(sources(), binary)
     if saved == current:
         return True, "Program odpovídá zdrojům i platformě."
-    if isinstance(saved, dict):
-        if saved.get("zdroje") != current["zdroje"]:
-            return False, "Od sestavení se změnily zdroje modelu nebo katalog polí."
-        if saved.get("program") != binary:
-            return False, "Otisk programu se liší od záznamu o sestavení."
-    return False, "Ověřte operační systém, architekturu a verzi záznamu."
+    if any(saved.get(key) != current[key] for key in ("system", "architektura")):
+        return False, "Sestavení je pro jiný operační systém nebo architekturu."
+    if saved.get("zdroje") != current["zdroje"]:
+        return False, "Od sestavení se změnily zdroje modelu nebo katalog polí."
+    if saved.get("program") != binary:
+        return False, "Otisk programu se liší od záznamu o sestavení."
+    return False, "Neplatný záznam o sestavení."
 
 
 def package(target):

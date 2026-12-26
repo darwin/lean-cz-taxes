@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Kontrola instalace a doplnovani v dostupnych shellech."""
 
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import json
 import shutil
 import subprocess
@@ -14,7 +16,7 @@ from fixtures.scenario import ScenarioCase
 
 import build_model
 import doctor
-from scenario_cli import command_parser
+from scenario_cli import command_parser, main
 
 
 class EnvironmentTests(ScenarioCase):
@@ -58,6 +60,52 @@ class EnvironmentTests(ScenarioCase):
         self.assertIn("Otisk programu", build_model.status("wrong")[1])
         with patch("doctor.shutil.which", return_value=None):
             self.assertTrue(doctor.inspect()["ok"])
+
+    def test_refuse_stale_computation(self):
+        source = str(ROOT / "examples/scenare/osvc.md")
+        target = self.root / "plan.json"
+        for args in (["spocitej", source], ["porovnej", source], ["epo", "navod", source, "--varianta", "Skutečné výdaje"],
+                     ["snimek", "vytvor", source, "--vystup", str(target)]):
+            with self.subTest(args=args), patch("build_model.sources", return_value="changed"), \
+                    patch("sys.argv", ["berne", *args, "--json"]), redirect_stdout(StringIO()) as out, \
+                    redirect_stderr(StringIO()) as err:
+                with self.assertRaises(SystemExit) as stop:
+                    main()
+                self.assertEqual(stop.exception.code, 1)
+                self.assertEqual(out.getvalue(), "")
+                issue, = json.loads(err.getvalue())["chyby"]
+                self.assertEqual(issue["druh"], "sestaveni")
+                self.assertIn("zdroje modelu", issue["zprava"])
+                self.assertIn("./berne sestav", issue["zprava"])
+                self.assertFalse(target.exists())
+
+    def test_build_identity(self):
+        from model_cli import require_model, verified_binary
+        from private_files import OutsideError
+        model = self.root / "model"
+        model.write_bytes(b"synthetic executable")
+        model.chmod(0o755)
+        stamp = self.root / "stamp.json"
+        data = build_model.record(build_model.sources(), build_model.file_digest(model))
+        with patch("model_cli.MODEL_BIN", model), patch("build_model.STAMP", stamp):
+            for content, reason in (("{", "záznam"), (json.dumps(dict(data, system="other")), "operační systém"),
+                                    (json.dumps(dict(data, architektura="other")), "architekturu")):
+                stamp.write_text(content)
+                with self.assertRaisesRegex(OutsideError, reason):
+                    require_model()
+            stamp.write_text(json.dumps(data))
+            self.assertEqual(require_model(), data["program"])
+            model.write_bytes(b"modified")
+            with self.assertRaisesRegex(OutsideError, "Otisk programu"):
+                require_model()
+        verified_binary.cache_clear()
+
+    def test_check_once_per_command(self):
+        with patch("build_model.sources", wraps=build_model.sources) as sources, redirect_stdout(StringIO()):
+            for command in ["spocitej", "porovnej"]:
+                with patch("sys.argv", ["berne", command, str(ROOT / "examples/scenare/osvc.md"), "--plain"]):
+                    main()
+            self.assertEqual(sources.call_count, 2)
 
     def test_transfer(self):
         model = self.root / "model/.lake/build/bin/berne-model"

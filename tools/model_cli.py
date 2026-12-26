@@ -1,6 +1,7 @@
 """Cesty, sestaveni a volani modelu v Leanu."""
 
 from decimal import Decimal
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -83,9 +84,28 @@ def money_json(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
+@lru_cache(maxsize=1)
+def verified_binary(path, identity):
+    """Otisky pocitame jednou pro prikaz. Vymena programu behem davky zneplatni klic."""
+    from build_model import file_digest, status
+    digest = file_digest(path)
+    current, message = status(digest)
+    if not current:
+        raise OutsideError(message + " Spusťte ./berne sestav.", "sestaveni")
+    return digest
+
+
 def require_model():
-    if not MODEL_BIN.is_file():
-        raise OutsideError("Chybí sestavený výpočet. V kořeni repozitáře spusťte ./berne sestav.", "sestaveni")
+    if not MODEL_BIN.is_file() or not os.access(MODEL_BIN, os.X_OK):
+        raise OutsideError("Chybí spustitelný model. V kořeni repozitáře spusťte ./berne sestav.", "sestaveni")
+    try:
+        info = MODEL_BIN.stat()
+        return verified_binary(MODEL_BIN, (info.st_dev, info.st_ino, info.st_ctime_ns, info.st_size))
+    except OutsideError:
+        raise
+    except OSError:
+        raise OutsideError("Nelze načíst program nebo zdroje modelu. Zkontrolujte instalaci a spusťte ./berne sestav.",
+                           "sestaveni") from None
 
 
 def model_output(data, command=None):

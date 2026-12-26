@@ -10,8 +10,11 @@ Po změně kódu či katalogu může starší program stále vracet věrohodné 
 ## Rozhodnutí
 
 Po úspěšném `./berne sestav` uloží [nástroj sestavení](../../tools/build_model.py) otisky zdrojů
-a programu, operační systém a architekturu. [Kontrola instalace](../../tools/doctor.py) porovná záznam
-se současným stavem před zkušebním výpočtem. Při shodě lze použít i [lokální balíček](../rychly-start.md#hotový-model)
+a programu, operační systém a architekturu. [Kontrola instalace](../../tools/doctor.py) i příkazy
+volající model přes [společné rozhraní](../../tools/model_cli.py) vyžadují shodu se záznamem.
+Otisky ověřujeme při prvním použití programu v příkazu a znovu při výměně programu během dávky.
+Snímek navíc porovná otisky před výpočtem a po něm.
+Při shodě lze použít i [lokální balíček](../rychly-start.md#hotový-model)
 ze stejné platformy. Obsahuje pouze program a záznam. Přípravu balíčku spouští vývojář, nic se nepublikuje.
 
 ## Zamítnuté alternativy

@@ -59,14 +59,14 @@ def repository(files):
     return revision, dirty
 
 
-def version():
+def version(*, recheck=False):
     """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
-    require_model()
+    binary = file_digest(MODEL_BIN) if recheck else require_model()
     files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in model_paths()}
     revision, dirty = repository(files)
     return {"revize": revision, "pracovniZmeny": dirty,
             "lean": (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip(),
-            "program": file_digest(MODEL_BIN), "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
+            "program": binary, "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
 
 
 def parse(raw):
@@ -165,7 +165,7 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     for source in sorted(sources):
         act, day = source.split("_")
         laws[source] = file_digest(ROOT / "sources/esbirka" / act / (day + ".jsonl"))
-    if model != version():
+    if model != version(recheck=True):
         raise ValueError("Model se během výpočtu změnil. Zopakujte výpočet nad jednou verzí.")
     rows(result)  # Jmena vystupnich osob musi byt jednoznacna uz pri ulozeni.
     payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": stored,
