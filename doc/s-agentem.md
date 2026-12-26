@@ -30,6 +30,11 @@ Pak má následovat příčina a podmínky, které výsledek mohou změnit. Při
 [naposledy potvrzené údaje](podklady.md#jak-navázat-s-agentem), změny vůči minulé variantě a otevřené otázky.
 [Osm výhrad k rozhovorům](../examples/rozhovory.md#co-změnit-po-osmi-výhradách) ukazuje, co má smysl ověřit.
 
+Na [příkladu nájmu](spolehlivost.md) si můžete vyzkoušet, jak agent rozliší úplné a chybějící údaje.
+
+> Přečti si `skills/cz-taxes/SKILL.md` a použij `examples/scenare/najem.md`. Při kterých výdajích zaplatím
+> méně na roční dani a kolik mi zbude na účtu? Pro každou otázku ověř, jestli podklady stačí. Nic neukládej.
+
 Pokud rok dosud nemá vyhlášené parametry, můžete požádat o [odhad](vstup/roky.md#rok-bez-vyhlášených-parametrů).
 Agent má zjistit předpoklady pro požadovaný rok a uvést je u výsledku.
 

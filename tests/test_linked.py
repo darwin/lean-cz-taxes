@@ -633,7 +633,7 @@ class LinkedTests(ScenarioCase):
         self.assertNotIn("skupiny", short)
 
     def test_missing_treaty(self):
-        path = self.write("""rok 2026
+        code = """rok 2026
 firma a A
     vysledekPredMzdou = 510000
     vynosyZahrnuty = ne
@@ -656,20 +656,33 @@ zahranicniSubjekt b B
 varianta Bez smlouvy
 varianta Smlouva z Bez smlouvy
     b.platby.p.smlouva = "XY, článek 10, prostý zápočet"
-    b.platby.p.sazbaSmlouvy = 10 %""")
+    b.platby.p.sazbaSmlouvy = 10 %"""
+        path = self.write(code)
         args = (path, "--subjekt", "a", "--ucel", "dppo", "--json")
         self.assertEqual([x["chybi"] for x in json.loads(self.cli("otazky", path, "--json"))["oddily"]], [[], []])
         before, after = json.loads(self.cli("spocitej", *args))["kontrola"]["polozky"]
         self.assertIsNone(before["hodnota"])
         self.assertFalse(before["srovnatelne"])
         errors = json.loads(self.cli("over", *args, "--striktni", error=True))["chyby"]
-        self.assertIn("zahranici.chybi", [e["id"] for e in errors])
+        self.assertEqual({e["nazev"] for e in errors}, {before["nazev"]})
+        self.assertCountEqual([e["id"] for e in errors], ["subjekt.chybi", "zahranici.chybi"])
         self.assertNotIn("náklady držby", str(errors))
         self.assertNotIn("vynosyZahrnuty", str(errors))
         self.assertIn("smlouva, sazbaSmlouvy", str(errors))
-        valid = json.loads(self.cli("spocitej", *args, "--striktni", "--varianta", after["nazev"]))
+        selected = (*args, "--striktni", "--varianta", after["nazev"])
+        check = json.loads(self.cli("over", *selected))["kontrola"]
+        self.assertTrue(check["uplne"] and check["srovnatelne"])
+        valid = json.loads(self.cli("spocitej", *selected))
         firm = valid["varianty"][0]["firmy"]["a"]
         self.assertEqual((firm["zapocet"], firm["dan"]), (12500, 113350))
+
+        # Pri dolozene smlouve muze samostatne chybet potvrzeni o zauctovani.
+        self.write(code.replace("    vynosyZahrnuty = ne\n", ""))
+        issue, = json.loads(self.cli("over", *selected, error=True))["chyby"]
+        self.assertEqual(issue["id"], "subjekt.chybi")
+        self.assertIn("vynosyZahrnuty", issue["zprava"])
+        self.assertNotIn("sazbaSmlouvy", issue["zprava"])
+        self.assertNotIn("primeNaklady", issue["zprava"])
 
     def test_individual_vat(self):
         plan = example("obchod")

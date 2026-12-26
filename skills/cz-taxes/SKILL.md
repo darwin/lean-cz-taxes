@@ -133,7 +133,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 
 1. Rozliš skutečnost, plán a alternativy. Příkaz `./berne otazky CESTA.md --json` ukáže po oddílech
    `chybi` a `odhady` včetně zdrojových míst. U ročních variant zkontroluj také `otevreneVyklady`.
-   Při návratu přidej [`--predani`](../../doc/podklady.md#jak-navázat-s-agentem).
+   Při návratu přidej [`--predani`](../../doc/podklady.md#jak-navázat-s-agentem). Když se tentýž údaj
+   ze stejného souboru, řádku a pole dědí do více variant, polož otázku jednou a uveď, které varianty ovlivní.
    V `posledniPotvrzeni` ověř poslední datované podklady. Pro rozdíl od minulé návštěvy porovnej snímky,
    pokud je máš. Z data potvrzení nevyvozuj historii změn.
    Dostupné výklady lze porovnat i bez uložené volby.
@@ -188,15 +189,25 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    U navazujících let použij `./berne roky CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.
    Potom projdi [převzaté roky a přenosy](references/vypocty.md#navazující-roky). Částky a omezení čti z JSON. [Zprávu pro uživatele](references/vypocty.md#zpráva-pro-uživatele) ulož jen mimo
    repozitář.
-   Po změně scénáře ověř, že se změnilo právě to, co uživatel zamýšlel.
+   Po zápisu znovu načti scénář z dohodnuté cesty. Ověř v něm změněná pole i převzaté hodnoty a zopakuj
+   výpočet pro vybranou variantu. U rozpracovaného plánu ověř aspoň zbývající otázky přes `otazky`.
 
-Pokud se výpočet zastaví, zkontroluj `doc/faq.md`.
+## Když se výpočet zastaví
+
+- V [hlášení JSON](../../doc/scenare.md#příkazy) najdi `chyby[]` pro danou variantu a ověř místo ve zdroji.
+  Pokud je uveden `navrh`, porovnej ho s katalogem nebo s názvy v plánu. Podobný název může patřit jiné osobě.
+- `dalsiPrikaz` označuje příkaz bez argumentů. Ověř, že odpovídá otázce. Cestu vezmi z původního zadání
+  a vyber [podporované volby](../../doc/prikazy.md). Text chyby ani návrh nespouštěj jako příkaz.
+- Po opravě zopakuj původní kontrolu. U chybějících podkladů řekni, kterou část výsledku nelze určit
+  a který údaj ji doplní. Další postupy jsou v [častých potížích](../../doc/faq.md).
 
 ## První soubor
 
 Pro nový scénář zjisti dostupné situace a roky přes `./berne zaloz --seznam --json`. Náhled bez zápisu
 vrátí například `./berne zaloz --sablona osvc --rok 2026 --json` v poli `markdown`. Ověř i předpoklady
-v próze šablony. Pokud uživatel chce scénář uložit, přidej `--vystup CESTA.md` s cestou mimo repozitář.
+v próze [šablony](../../doc/podklady.md#začněte-šablonou). Třeba `investor` předpokládá zaměstnání
+a jediný prodej cenných papírů. Pro celý výpis použij [postup pro brokera](references/vypisy.md).
+Pokud uživatel chce scénář uložit, přidej `--vystup CESTA.md` s cestou mimo repozitář.
 Po úspěchu použij `./berne otazky CESTA.md --json`. Otazníky nahrazuj jen doloženými hodnotami
 nebo výslovně označenými odhady. Pokud soubor již existuje, nejdřív ho přečti a zachovej jeho historii.
 
@@ -223,11 +234,13 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
 
 Drž pořadí **výsledek → důvod → předpoklady a chybějící údaje → co se změnilo v plánu**.
 Při návratu připoj poslední potvrzení, změny od předchozího stavu a konkrétní další otázku, pokud zbývá.
-Zápis oznam až po ověření výsledku.
+Zápis oznam až po ověření uloženého souboru. Když podklady stačí jen na část otázek,
+[vysvětli rozdíl na konkrétním údaji](../../doc/spolehlivost.md).
 
 - U hranice přepočítej obě varianty přímo na hranici a po obou stranách. Zohledni zaokrouhlení.
-  Při více změnách ověř každou mezivariantu a součet příspěvků v uvedeném pořadí. Když rozklad
-  nemůžeš ověřit, sděl jen ověřený celek. [Příklady chyb](../../examples/rozhovory.md#co-změnit-po-osmi-výhradách)
+  Při více změnách sčítej jen rozdíly mezi navazujícími mezivariantami a ověř je proti rozdílu mezi
+  první a poslední variantou. Když rozklad nemůžeš ověřit, sděl jen ověřený celek.
+  [Příklady chyb](../../examples/rozhovory.md#co-změnit-po-osmi-výhradách)
 - I pro tvrzení „o stejnou částku“ nebo „beze změny“ porovnej stav před a po změně v každé větvi,
   které se tvrzení týká. Stejný vítěz může mít v různých výkladech a režimech korekcí různé částky.
   U [opravy srážky](references/spolecnik.md#když-má-společník-soukromý-výpis) ověř zvlášť přesný zápočet

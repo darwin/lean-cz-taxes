@@ -53,6 +53,13 @@ U [holdingu](../../../doc/fond-a-holding.md) sleduj každý převod až ke kone�
   Neodstraňuj zadaný převod kvůli průchodu kontrolou. [Příklad s chybějícím posudkem](../../../examples/scenare/zahranici.md)
   ukazuje, proč ani prázdné `otazky` nestačí. Při `zahranici.chybi` nevyhlašuj celkové pořadí.
 
+U **daně české firmy** mohou `subjekt.chybi` a `zahranici.chybi` popisovat tutéž platbu. Ověř příjemce,
+ID platby a konkrétní důvod. Když chybí smluvní podklady, vyžádej si `smlouva` a `sazbaSmlouvy`.
+Na zaúčtování se ptej, jen pokud není jasné, zda výsledek firmy už obsahuje přijatý výnos
+(`vynosyZahrnuty`). Přímé náklady držby (`primeNaklady`) řeš u osvobozeného příjmu.
+Po doplnění podkladů ověř novou variantu samostatně přes
+`./berne over PLÁN.md --subjekt ID --varianta NÁZEV --ucel dppo --striktni --json`.
+
 ## Když má společník soukromý výpis
 
 Ponech [výpis u osoby ve stejném plánu jako firmy](../../../examples/scenare/investor.md). Pod hlavičkou `osoba` použij
@@ -66,8 +73,9 @@ Pro [osobní tok](../../../doc/propojene-scenare.md#jak-připojit-soukromý-výp
 Do `dalsiTok` zahrň jen ostatní pohyby, například doložené platby za opce mimo výpis.
 
 Při opravě srážky porovnej dvě varianty, které se liší jen touto opravou. Pokud přibyly i další obchody,
-ověř jejich dopad zvlášť. V plném výstupu `spocitej --json` bez `--souhrn` najdi pro osobu s ID `ja`
-obě položky `varianty[].osoby.ja`. Porovnej `tokBrokera`, `zapocet`, `danPoBonusu` a `tokPoOdvodech`.
+vytvoř řadu „Původní“ → „Opravená srážka“ → „Doplněné obchody“. Poslední varianta dědí opravenou srážku.
+V plném výstupu `spocitej --json` bez `--souhrn` najdi pro osobu s ID `ja` položky `varianty[].osoby.ja`.
+V každém kroku porovnej `tokBrokera`, `zapocet`, `danPoBonusu` a `tokPoOdvodech`.
 
 **Zápočet čti přímo z pole `zapocet` před opravou a po ní.** Z rozdílu celokorunových daní ho kvůli
 zaokrouhlení nezjistíš. Zlomek `citatel` / `jmenovatel` zachovej přesně i při odečítání.
