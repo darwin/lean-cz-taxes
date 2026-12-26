@@ -2,7 +2,10 @@
 
 Počítám daň za celý byt bez osvobození podle stavu k 1. lednu. Z prohlášení vlastníka a listu vlastnictví
 zjistím plochu a podíl na pozemku. Oba koeficienty ověřím pro svůj byt a zvolený rok.
-Po doplnění spustím příkaz `nemovitosti`.
+
+Šablona předpokládá, že byt už byl přiznaný a nic se nezměnilo. U nově koupeného bytu doplním
+do skupiny `nemovitosti.jednotky.byt` řádek `zmena = nabyti`, při změně výměry `zmena = uprava`.
+Po doplnění spustím příkaz `nemovitosti` a zkontroluji i údaj o podání přiznání.
 
 ```berne
 verze 1
