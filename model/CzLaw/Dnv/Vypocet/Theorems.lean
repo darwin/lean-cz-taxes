@@ -163,8 +163,10 @@ theorem inflation_unchanged :
     [may2024, may2025, may2026].map (nextInflation inflation) = [inflation, inflation, inflation] ∧ may2026 < 107.3 := by
   decide +kernel
 
-/-- § 11f odst. 2: pri skoku indexu na 150 stoupne koeficient 1,0 jen na 1,2 a pri stejnem indexu v dalsim obdobi na 1,4. -/
-theorem inflation_step : nextInflation 1 150 = 1.2 ∧ nextInflation 1.2 150 = 1.4 ∧ nextInflation 1.4 150 = 1.5 := by decide +kernel
+/-- § 11f odst. 2 a 3: pri skoku indexu na 150 stoupne koeficient 1,0 jen na 1,2 a pri stejnem indexu v dalsim obdobi na 1,4.
+Z indexu 159 vyjde po zaokrouhleni dolu 1,5. -/
+theorem inflation_step : nextInflation 1 150 = 1.2 ∧ nextInflation 1.2 150 = 1.4 ∧ nextInflation 1.4 150 = 1.5 ∧
+    nextInflation 1.4 159 = 1.5 := by decide +kernel
 
 /-- § 12 odst. 2 a 3 a § 12ab odst. 6: koeficient obce se na pudu, travni porosty a nevyuzitelne plochy nevztahuje.
 Koeficient stanoveny primo pro skupinu nebo nemovitost ma prednost. -/

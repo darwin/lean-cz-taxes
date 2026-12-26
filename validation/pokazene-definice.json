@@ -194,6 +194,12 @@
     ],
     "CzLaw.SocialniPojistne": [
       {
+        "deklarace": "CzLaw.SocialniPojistne.Osvc.countedReport",
+        "pred": "report.toEpochDay.val < day.toEpochDay.val",
+        "po": "report.toEpochDay.val ≤ day.toEpochDay.val",
+        "duvod": "Když přehled přijde právě v rozhodný den, dají obě větve stejný den."
+      },
+      {
         "deklarace": "CzLaw.SocialniPojistne.Osvc.refundOnRequest",
         "pred": "if (p.is CzLaw.Zdp.Dpfo.Period.tax2026 && decide (month < CzLaw.SocialniPojistne.Osvc.amendmentMonth)) = true then   CzLaw.SocialniPojistne.Osvc.minimumAdvance p CzLaw.SocialniPojistne.Osvc.Activity.main month -     CzLaw.SocialniPojistne.Osvc.advanceFor       (CzLaw.SocialniPojistne.Osvc.monthlyMinimumBase p CzLaw.SocialniPojistne.Osvc.Activity.main) else 0",
         "po": "CzLaw.SocialniPojistne.Osvc.minimumAdvance p CzLaw.SocialniPojistne.Osvc.Activity.main month -   CzLaw.SocialniPojistne.Osvc.advanceFor     (CzLaw.SocialniPojistne.Osvc.monthlyMinimumBase p CzLaw.SocialniPojistne.Osvc.Activity.main)",
@@ -245,7 +251,14 @@
         "duvod": "Příloha žádnou skupinu neopakuje, dvě stejně podrobné skupiny proto nikdy neobsahují tutéž činnost."
       }
     ],
-    "CzLaw.ZdravotniPojistne": [],
+    "CzLaw.ZdravotniPojistne": [
+      {
+        "deklarace": "CzLaw.ZdravotniPojistne.Osvc.countedReport",
+        "pred": "report.toEpochDay.val < day.toEpochDay.val",
+        "po": "report.toEpochDay.val ≤ day.toEpochDay.val",
+        "duvod": "Když přehled přijde právě v rozhodný den, dají obě větve stejný den."
+      }
+    ],
     "CzLaw.Zdp.Odpisy": [
       {
         "deklarace": "CzLaw.Zdp.Odpisy.schedules",

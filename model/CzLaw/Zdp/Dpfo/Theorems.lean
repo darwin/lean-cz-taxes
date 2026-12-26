@@ -405,13 +405,15 @@ theorem solidarity_2020 :
   decide +kernel
 
 /-- § 5 odst. 3, § 16a a § 34 odst. 1: uplatnena ztrata z minulych let snizi zaklad solidarniho zvyseni jen do
-vysledku § 7. Mzda nad hranici se zvysi i tehdy, kdyz ztrata pokryje i prijmy podle § 8 az 10. -/
+vysledku § 7. Mzda nad hranici se zvysi i tehdy, kdyz ztrata pokryje i prijmy podle § 8 az 10. Bez zisku podle § 7
+ztrata zvyseni nesnizi vubec. -/
 theorem solidarity_prior_loss :
     let year := fun (wage profit yield used : Nat) =>
       { employment := wage, selfEmployed := { trade := profit, mode := .actual }, capital := { other := yield }
         priorLosses := [⟨2019, used, used, false⟩] : Taxpayer }
     solidarity p2020 (year 0 3000000 0 2000000) = 0 ∧ solidarity p2020 (year 0 3000000 0 0) = percent 7 (3000000 - 1672080) ∧
-    solidarity p2020 (year 2000000 500000 500000 1000000) = percent 7 (2000000 - 1672080) := by
+    solidarity p2020 (year 2000000 500000 500000 1000000) = percent 7 (2000000 - 1672080) ∧
+    solidarity p2020 (year 2000000 0 1000000 1000000) = percent 7 (2000000 - 1672080) := by
   decide +kernel
 
 /-! ## Priklady k jednotlivym ustanovenim -/

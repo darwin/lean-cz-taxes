@@ -93,7 +93,8 @@ theorem excluded_letters :
     [Ground.unusable, .miscellaneous, .otherArea, .buildingPlot].map land = ["msv", "msv", "msvz", "msvz"] ∧
     [Use.house, .cottage, .garage, .otherUnit].map (building · false) = ["o", "n", "no", "no"] ∧
     [Use.otherUnit, .garage].map (building · true) = ["dijo", "dijno"] ∧
-    [false, true].map (building .business) = ["", "dijo"] := by decide +kernel
+    [Use.farming, .industry, .business].map (fun u => (building u false, building u true)) =
+      List.replicate 3 ("", "dijo") := by decide +kernel
 
 /-- Delka casove omezeneho osvobozeni v letech. Ostatni duvody nekonci. -/
 theorem relief_years :

@@ -107,6 +107,15 @@ theorem report_deadline_2026 :
      DanovyRad.Deadlines.ymd (advanceDueDay 2026 10).last) = ((2027, 6, 3), (2027, 6, 11), (2026, 11, 2)) := by
   decide +kernel
 
+open DanovyRad.Deadlines (dayOf ymd) in
+/-- § 15 odst. 1: po neuspesnem pausalnim rezimu se drivejsi prehled pocita k poslednimu dni lhuty. Za rok 2021 to byla lhuta
+pro priznani, a tak pozdejsi prehled plati ke dni podani. Od roku 2022 rozhoduje lhuta samotneho prehledu. -/
+theorem balance_due_after_failed_flat :
+    [dayOf 2022 3 10, dayOf 2022 4 15].map (fun d =>
+      ymd (balanceDueDay d (some (failedFlatDay 2021 (dayOf 2022 4 1) (dayOf 2022 5 2)))).last) = [(2022, 4, 11), (2022, 4, 25)] ∧
+    ymd (balanceDueDay (dayOf 2023 3 10) (some (failedFlatDay 2022 (dayOf 2023 4 3) (dayOf 2023 5 3)))).last = (2023, 5, 11) := by
+  decide +kernel
+
 attribute [law_rule] advanceDueDay reportDeadline failedFlatDay countedReport balanceDueDay
 
 /-! ## Vlastnosti zaloh -/
