@@ -444,10 +444,14 @@ U [průzkumu výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) testy 
 výběr základu pro porovnání a zapnutí zahraniční dividendy. U každého [průzkumu](nastroje.md#zpráva-o-průzkumu)
 hlídají, že přepínače, tabulka, souhrn i nabídnutá hlavička patří téže kombinaci.
 
-Po změně vzhledu spusťte `just update-previews`. Po úspěšných testech přepíše
-[náhled zprávy](obrazky/zprava.png) a [náhled terminálu](obrazky/terminal.png)
-podle [příkladu OSVČ](../examples/scenare/osvc.md). Obnoví také [náhled kontroly EPO](obrazky/epo.png)
-se syntetickým rozdílem v zálohách a ostatní obrázky [galerie](galerie.md). Samotná kontrola obrázky nemění.
+V [galerii](galerie.md) otevře prohlížeč každou ukázku z rozbaleného archivu, vyzkouší ovládání na mobilu
+a vrátí se na rozcestník. Kontrola sleduje i seznam načtených souborů. Příkaz `just check-docs` navíc
+porovná všechny stránky s čerstvým výpočtem a příkazy v návodu s [výběrem ukázek](../tests/gallery.py).
+
+Samotný archiv obnoví `just update-gallery`. Po změně vzhledu spusťte `just update-previews`, který
+nejdřív sestaví archiv a po úspěšných testech přepíše náhledy podle rozbalených stránek. Obnoví také
+[náhled terminálu](obrazky/terminal.png) podle [příkladu OSVČ](../examples/scenare/osvc.md) a
+[kontrolu EPO](obrazky/epo.png) se syntetickým rozdílem v zálohách. Kontroly samy soubory nemění.
 
 ### Překlad scénářů
 

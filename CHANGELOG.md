@@ -2,6 +2,11 @@
 
 ## 26. prosince 2026
 
+### Interaktivní galerie
+
+[Šest ukázek Berně](doc/galerie.md) si můžete vyzkoušet bez instalace. V rozbaleném archivu otevřete
+`index.html` a vyberte si třeba porovnání výdajů OSVČ nebo pracovní přiznání.
+
 ### Soukromé zprávy a výběr ke sdílení
 
 - [Výběr ke sdílení](doc/nastroje.md#výběr-ke-sdílení) obsahuje jen vybrané výsledky. Tisk pro konzultaci

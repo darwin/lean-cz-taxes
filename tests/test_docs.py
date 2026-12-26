@@ -13,8 +13,10 @@ import sys
 import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
+from zipfile import ZipFile
 
 import command_reference
+import gallery
 from e2e_index import E2E, render
 from fixtures import ROOT
 from fixtures.console import TerminalCase
@@ -358,6 +360,23 @@ class DocumentationTests(TerminalCase):
         output, _ = self.tty("porovnej", scenario, "--no-color")
         self.assertEqual(output.split("\n\n")[1] + "\n", sample)
         self.assertIn("+31 896", sample)
+
+    def test_gallery(self):
+        """Rozbalene stranky se museji shodovat se soucasnymi vypocty i s prikazy u ukazek."""
+        commands = [shlex.split(body) for _, lang, body in blocks(gallery.GUIDE.read_text(encoding="utf-8"))
+                    if lang == "bash"]
+        expected = []
+        for name, args in gallery.COMMANDS.items():
+            arguments = [arg.relative_to(ROOT).as_posix() if isinstance(arg, Path) else arg for arg in args]
+            expected.append(["./berne", *arguments, "--html", "--vystup", f"~/{name}.html"])
+        self.assertEqual(commands, expected)
+        pages = gallery.pages()
+        with ZipFile(gallery.ARCHIVE) as archive:
+            self.assertEqual(archive.namelist(), list(pages))
+            for name, body in pages.items():
+                with self.subTest(page=name):
+                    self.assertTrue(archive.read(name) == body.encode("utf-8"),
+                                    f"{name} v doc/galerie.zip je zastaralý. Spusťte just update-gallery.")
 
     def test_quick_start(self):
         text = (ROOT / "doc/rychly-start.md").read_text(encoding="utf-8")

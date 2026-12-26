@@ -126,7 +126,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   Pro instalaci a veřejné formuláře stačí `just check-links --scope core`.
 - `just check-epo` stáhne schémata z webu Finanční správy a ověří proti nim [pracovní XML](overeni.md#kontrola-pracovního-xml).
 - `just check-report` ověří [ovládání a tisk HTML zpráv v Chromu](overeni.md#kontrola-html-zprávy).
-  Příkaz `just update-previews` po stejné kontrole obnoví náhledy zprávy a terminálu.
+  Příkaz `just update-gallery` obnoví [galerii](galerie.md), `just update-previews` i náhledy v dokumentaci.
 - `just check-theorems` po změně pravidla nebo věty ověří, že věty
   [odmítnou pokažený výpočet](overeni.md#které-chyby-odmítnou-věty).
 - `just fetch` a `just sources` stáhnou exporty e-Sbírky a obnoví [přiložená znění](../sources/README.md).

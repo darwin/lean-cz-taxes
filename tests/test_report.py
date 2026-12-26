@@ -13,20 +13,20 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 from pypdf import PdfReader
 
 from fixtures import ROOT
 from fixtures.console import COLOR, OSVC, PLAN, TerminalCase
+from gallery import ARCHIVE, COMMANDS, PAYOUTS, SURVEY
 
 from terminal import Terminal
 
 DESKTOP = {"width": 1220, "height": 930}
 MOBILE = {"width": 390, "height": 844}
 PREVIEWS = ROOT / "doc/obrazky"
-SURVEY = (ROOT / "examples/scenare/pruzkum.md", "--pruzkum", "Co mě letos čeká")
-PAYOUTS = (ROOT / "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty")
 
 
 def terminal_page(text):
@@ -370,7 +370,6 @@ class ReportTests(TerminalCase):
             warning = page.locator(".privacy").bounding_box()
             self.assertLessEqual(warning["y"] + warning["height"], page.locator(".form-title").bounding_box()["y"])
         page.set_viewport_size(DESKTOP)
-        self.previews["priznani.png"] = page.screenshot()
         expect(page.locator(".paper")).to_have_css("background-color", "rgb(253, 224, 220)")
         expect(page.locator('[data-line="37"] .box')).to_have_css("background-color", "rgb(248, 253, 227)")
         page.locator('[data-line="37"] a').click()
@@ -698,16 +697,65 @@ varianta VYNECHANO z Ukázka
         expect(page.locator("#result-1")).to_be_in_viewport()
         expect(page.locator("article:visible")).to_have_count(3)
 
-    def test_previews(self):
-        page = self.visit()
-        self.previews["zprava.png"] = page.screenshot()
-        self.previews["pruzkum.png"] = self.visit("pruzkum", *SURVEY).screenshot()
-        for name, scenario, options in [
-                ("rodina", "dite", ("--subjekt", "rodina", "--ucel", "dan")),
-                ("spolecnik", "spolecnik", ("--pruzkum", "Výplaty")),
-                ("investor", "zapocet", ("--vyklady", "--obe-korekce", "--ucel", "dan"))]:
-            page = self.visit(name, ROOT / "examples/scenare" / (scenario + ".md"), *options)
-            self.previews[name + ".png"] = page.screenshot()
+    def test_gallery(self):
+        """Navstevnik ma jen rozbaleny archiv. Kazdou ukazku otevre, vyzkousi a vrati se na rozcestnik."""
+        files = ["index.html", *(name + ".html" for name in COMMANDS)]
+        with ZipFile(ARCHIVE) as archive:
+            self.assertEqual(archive.namelist(), files)
+            for name in files:
+                (self.root / name).write_bytes(archive.read(name))
+        page = self.browser.new_page(viewport=DESKTOP, color_scheme="light", offline=True)
+        self.addCleanup(page.close)
+        page.set_default_timeout(5000)
+        errors, requests = [], set()
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("request", lambda request: requests.add(request.url.split("#")[0]))
+        index = (self.root / "index.html").as_uri()
+        page.goto(index)
+        expect(page.locator("nav a")).to_have_count(6)
+        for theme in ("dark", "light"):
+            page.emulate_media(color_scheme=theme)
+            self.assertEqual(page.evaluate(CONTRAST), [])
+            for width in (320, 390, 780, 781, 1220):
+                page.set_viewport_size({"width": width, "height": 930})
+                self.assertEqual(page.evaluate(LAYOUT), [])
+        for name in COMMANDS:
+            with self.subTest(page=name):
+                page.locator(f'nav a[href="{name}.html"]').click()
+                expect(page.locator("body")).to_contain_text("Vzorová data")
+                self.previews[("zprava" if name == "osvc" else name) + ".png"] = page.screenshot()
+                page.set_viewport_size(MOBILE)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), MOBILE["width"])
+                if name == "osvc":
+                    expect(page.locator(".hero:visible")).to_contain_text("Skutečné výdaje")
+                    expect(page.locator("#pair-output")).to_contain_text("+31 896 Kč")
+                    page.get_by_role("radio", name="Výdajový paušál").check()
+                    expect(page.locator("#pair-output")).to_contain_text("−31 896 Kč")
+                elif name == "pruzkum":
+                    page.get_by_label("Nová zakázka", exact=True).check()
+                    expect(page.locator("#verdict")).to_contain_text("Druhé pásmo")
+                elif name == "rodina":
+                    page.locator("#variant").select_option(label="Větší úvazek, dítě Eva")
+                    expect(page.locator("#current")).to_have_text("Větší úvazek, dítě Eva")
+                elif name == "spolecnik":
+                    group = page.get_by_role("radiogroup", name="atelier.vyplataZisku", exact=True)
+                    group.get_by_label("500 000", exact=True).check()
+                    expect(page.locator("#verdict")).to_contain_text("1 888 524 Kč")
+                elif name == "investor":
+                    page.locator("summary").first.click()
+                    expect(page.locator("details[open]").first).to_contain_text("Se mzdou")
+                elif name == "priznani":
+                    page.locator('[data-line="37"] a').click()
+                    expect(page.locator("#priloha-1")).to_be_in_viewport()
+                page.locator('a[href="index.html"]').click()
+                expect(page).to_have_url(index)
+                page.set_viewport_size(DESKTOP)
+        self.assertEqual(errors, [])
+        self.assertEqual(requests, {(self.root / name).as_uri() for name in files})
+
+    def test_terminal_preview(self):
+        page = self.browser.new_page(viewport=DESKTOP, offline=True)
+        self.addCleanup(page.close)
         output, error = self.tty("spocitej", OSVC, columns=90)
         self.assertFalse(error)
         page.set_content(terminal_page(output))

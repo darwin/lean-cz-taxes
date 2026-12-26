@@ -1,20 +1,25 @@
-# Šest otázek nad vlastními čísly
+# Galerie Berně
 
-Každý příklad otevřete bez účtu a bez odesílání dat. Po [sestavení](rychly-start.md#instalace)
-spusťte příkaz z kořene projektu a otevřete vzniklý soubor v prohlížeči. Soubor obsahuje i podklady.
-Příkazy počítají s volným názvem v domovském adresáři.
+**[Stáhnout šest interaktivních ukázek (ZIP)](galerie.zip?raw=1)** · [První vlastní výpočet](rychly-start.md)
+
+Rozbalte celý archiv a otevřete `index.html` v prohlížeči. Můžete přepínat varianty, procházet podklady
+a sledovat, jak se mění výsledek. Všechna data jsou smyšlená. Ukázky fungují bez instalace a bez připojení k síti.
+
+Pokud už máte [sestavený model](rychly-start.md#instalace), můžete si každou zprávu vytvořit i sami.
+Příkazy níže spouštějte z kořene projektu. V domovském adresáři potřebujete volný název souboru.
+U vlastních scénářů pamatujte, že [zpráva obsahuje i skryté údaje](nastroje.md#výběr-ke-sdílení).
 
 ## OSVČ · Kolik mi zbude se skutečnými výdaji?
 
-V [plánu živnostníka](../examples/scenare/osvc.md) vyberte řádek **Skutečné výdaje** a ve vlastním porovnání
-**Výdajový paušál**. Změnu čistého toku uvidíte po jednotlivých odvodech.
+V [plánu živnostníka](../examples/scenare/osvc.md) porovnejte **Skutečné výdaje** s **Výdajovým paušálem**.
+Přepněte na druhý řádek a sledujte, jak se v grafu obrátí znaménka u daně a obou pojistných.
 Tlačítko **Tisk pro konzultaci** připraví stručný přehled pro vybranou dvojici.
 
 ```bash
-./berne zprava examples/scenare/osvc.md --html --vystup ~/osvc.html
+./berne zprava examples/scenare/osvc.md --varianta "Výdajový paušál" --varianta "Skutečné výdaje" --html --vystup ~/osvc.html
 ```
 
-![Výchozí pohled na tři varianty OSVČ a rozklad rozdílu](obrazky/zprava.png)
+![Skutečné výdaje proti výdajovému paušálu a rozklad změny čistého toku](obrazky/zprava.png)
 
 ## Truhlář · Co zvolit, když nevím, jestli přijde zakázka?
 

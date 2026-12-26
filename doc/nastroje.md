@@ -136,7 +136,9 @@ ještě před kontrolou vstupu.
 ./berne zprava examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html --vystup ~/doplatek.html
 ```
 
-![Porovnání tří variant OSVČ a složení odvodů v prvním pásmu](obrazky/zprava.png)
+V [galerii](galerie.md) uvidíte výběr dvou variant pomocí opakované volby `--varianta`.
+
+![Skutečné výdaje proti výdajovému paušálu a složení odvodů OSVČ](obrazky/zprava.png)
 
 Klikněte na řádek varianty. Z klávesnice přejděte do tabulky klávesou Tab a výběr měňte šipkami.
 Souhrn, výpočet i podklady se přepnou společně. Na úzké obrazovce zůstane v tabulce výsledek

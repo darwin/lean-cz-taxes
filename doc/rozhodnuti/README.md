@@ -81,6 +81,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0067 | 2026-12-26 | [Změny proti základu](0067-2026-12-26-zmeny-proti-zakladu.md) |
 | 0068 | 2026-12-26 | [Průzkum celých variant](0068-2026-12-26-pruzkum-variant.md) |
 | 0069 | 2026-12-26 | [Výběr výsledků ke sdílení](0069-2026-12-26-sdileni.md) |
+| 0070 | 2026-12-26 | [Veřejná galerie ze syntetických scénářů](0070-2026-12-26-galerie.md) |
 
 ## Kdy zapsat rozhodnutí
 

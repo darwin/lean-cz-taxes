@@ -52,8 +52,12 @@ check-epo: build
 check-report: build
     uv run --script tests/test_report.py
 
-# po uspesne kontrole obnov nahledy v dokumentaci
-update-previews: build
+# znovu vypocitej a zabal sest verejnych ukazek pro prohlizec
+update-gallery: build
+    python3 -BEs tests/gallery.py --write
+
+# sestav galerii a po uspesne kontrole obnov nahledy v dokumentaci
+update-previews: update-gallery
     uv run --script tests/test_report.py --write-previews
 
 # rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Šest otázek o daních · Galerie Berně</title>
+<style>
+:root {
+  color-scheme:light; --ink:#153633; --muted:#49645f; --paper:#f6f6f0; --line:#cfdad3;
+  --accent:#076b51; --hover:#e6efe7; --lead:#103e39; --mint:#99efcc;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@media(prefers-color-scheme:dark) {
+  :root {color-scheme:dark; --ink:#f4f6ef; --muted:#b1cac2; --paper:#101e1c; --line:#334b44;
+    --accent:#89e6c6; --hover:#203d39; --lead:#143f39}
+}
+* {box-sizing:border-box}
+body {color:var(--ink); background:var(--paper); width:min(90%,1080px); margin:auto}
+header,.brand,a,.chart div {display:flex; align-items:center; justify-content:space-between; gap:10px}
+header {padding:24px 0; border-bottom:1px solid var(--line); color:var(--muted); font-size:.9rem}
+.brand {font-size:1.55rem; font-weight:740; letter-spacing:-.05em; color:var(--ink)}
+h1 {margin:clamp(28px,6vh,68px) 0 0; font-size:clamp(2rem,4.8vw,3.8rem); line-height:1.1; letter-spacing:-.05em}
+p {color:var(--muted); margin:12px 0; font-size:1.08rem}
+nav {display:grid; grid-template-columns:4fr 5fr; gap:clamp(24px,5vw,68px); margin:36px 0 32px}
+a {text-decoration:none; color:inherit; font-size:1.17rem; font-weight:590; line-height:1.3; letter-spacing:-.02em}
+small {display:block; text-transform:uppercase; font-weight:700; font-size:.77rem; letter-spacing:.09em;
+  margin-bottom:5px; color:var(--accent)}
+a:focus-visible {outline:3px solid var(--accent); outline-offset:4px}
+a span[aria-hidden] {color:var(--accent); font-size:1.6rem; font-weight:400}
+.feature {position:relative; border-radius:20px; background:var(--lead); color:white; padding:clamp(23px,3.4vw,42px);
+  display:flex; flex-direction:column; justify-content:space-between; gap:36px}
+.feature a {align-items:start; font-size:clamp(1.7rem,2.7vw,2.1rem); line-height:1.16; letter-spacing:-.035em}
+.feature a::after {content:""; position:absolute; inset:0; border-radius:20px}
+.feature a:focus-visible {outline:none}
+.feature a:focus-visible::after {outline:3px solid var(--accent); outline-offset:4px}
+.feature small {margin-bottom:20px; color:var(--mint)}
+.feature a span[aria-hidden] {color:var(--mint)}
+.feature:hover {background:#155048}
+.chart {font-variant-numeric:tabular-nums; color:#d5eee4; font-size:.95rem}
+.chart div {gap:6px; flex-wrap:wrap; margin-top:17px}
+.chart b {color:white; font-size:1.1rem; white-space:nowrap}
+.chart i {height:9px; border-radius:4px; background:#b9d1c9}
+.chart div:last-child i {background:var(--mint)}
+.list {display:grid}
+.list a {padding:16px 8px; border-top:1px solid var(--line)}
+.list a:last-child {border-bottom:1px solid var(--line)}
+.list a:hover {background:var(--hover)}
+footer {font-size:.92rem; color:var(--muted); padding-bottom:28px}
+@media(max-width:780px) {
+  nav {grid-template-columns:1fr; margin-top:24px}
+  header {padding:16px 0}
+  .feature {gap:26px}
+  .chart div {margin-top:12px}
+  .list a {padding-inline:0}
+}
+@media(forced-colors:active) {.feature a:focus-visible::after {outline-color:Highlight}}
+</style>
+</head>
+<body>
+<header>$brand<span>Galerie · $version</span></header>
+<main>
+<h1>Šest otázek o daních</h1>
+<p>Otevřete ukázku a přepínejte mezi výsledky. Všechny příklady používají smyšlené údaje.</p>
+<nav aria-label="Ukázky">
+  <div class="feature">
+    $featured
+    <div class="chart">Čistý tok za rok $year$chart</div>
+  </div>
+  <div class="list">$others</div>
+</nav>
+</main>
+<footer>Ukázky fungují bez připojení k internetu. Na tuto stránku se vrátíte odkazem „Galerie“.</footer>
+</body>
+</html>

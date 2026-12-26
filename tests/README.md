@@ -32,7 +32,7 @@ python3 -I tests/test_cli.py
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py), [přehled příkazů](command_reference.py) a [gramatika a katalog polí](test_grammar.py) |
 | Spouštění kontrol | [Úplnost seznamu a rozdělených sad, hlášení selhání](test_run_checks.py) |
 | Web | [Kontrola odkazů a otisků](check_links.py) a [testy odpovědí serveru bez sítě](test_links.py) |
-| Prohlížeč | [Ovládání a tisk HTML zpráv](test_report.py) |
+| Prohlížeč | [Ovládání a tisk HTML zpráv](test_report.py), [sestavení galerie](gallery.py) a [šablona rozcestníku](fixtures/gallery.html) |
 
 Kdy spustit kterou kontrolu, popisuje [Kontrola při vývoji](../doc/vyvoj.md#kontrola-při-vývoji). Odkazy na web, schémata EPO
 a zprávy v Chromu mají vlastní příkazy, protože potřebují síť nebo další závislosti.
