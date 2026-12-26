@@ -405,9 +405,33 @@ class DocumentationTests(TerminalCase):
         base = (ROOT / "examples/scenare/osvc.md").read_text(encoding="utf-8")
         path = self.root / "plan.md"
         path.write_text(base + "\n" + extra, encoding="utf-8")
-        result, _ = self.tty("porovnej", path, "--no-color")
+        selection = (path, "--ucel", "tok", "--striktni")
+        check = json.loads(self.cli("over", *selection, "--json"))
+        self.assertEqual(len(check["varianty"]), 4)
+        result, _ = self.tty("porovnej", *selection, "--no-color")
         self.assertEqual(result.split("\n\n")[1] + "\n", expected)
         self.assertIn("+130 294", expected)
+
+    def test_reliability(self):
+        page = (ROOT / "doc/spolehlivost.md").read_text(encoding="utf-8")
+        path = ROOT / "examples/scenare/najem.md"
+        sections = json.loads(self.cli("otazky", path, "--json"))["oddily"]
+        self.assertEqual(len(sections), 2)
+        self.assertFalse(any(s["chybi"] or s["odhady"] for s in sections))
+        change, = json.loads(self.cli("porovnej", path, "--ucel", "dan", "--striktni", "--json"))
+        self.assertTrue(change["srovnatelne"])
+        self.assertEqual(change["zmeny"], [{"pole": "najem.vydaje", "pred": "pausal", "po": "skutecne"}])
+        delta = change["rozdily"][0]["danPoBonusu"]
+        self.assertLess(delta, 0)
+        self.assertIn(f"**{money(-delta)} méně**", page)
+
+        flow = ("over", path, "--ucel", "tok", "--json")
+        check = json.loads(self.cli(*flow))["kontrola"]
+        self.assertFalse(check["srovnatelne"])
+        errors = json.loads(self.cli(*flow, "--striktni", error=True))["chyby"]
+        for issues in (check["upozorneni"], errors):
+            self.assertEqual([(i["nazev"], i["id"]) for i in issues], [(s["nazev"], "tok.chybi") for s in sections])
+        self.assertIn("`tok.chybi`", page)
 
     def test_survey_sample(self):
         """Zapis pruzkumu i jeho tabulka v navodu pochazeji z publikovaneho scenare."""

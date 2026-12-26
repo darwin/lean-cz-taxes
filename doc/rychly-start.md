@@ -98,9 +98,12 @@ Kdybyste znali rovnou nový roční součet, napíšete `osvc.zivnost = 1 700 00
 ## 3. Ověřte změnu
 
 ```bash
-./berne over ~/moje-dane/2026/plan.md
-./berne porovnej ~/moje-dane/2026/plan.md
+./berne over ~/moje-dane/2026/plan.md --ucel tok --striktni
+./berne porovnej ~/moje-dane/2026/plan.md --ucel tok --striktni
 ```
+
+Ptáme se, kolik peněz zbude, proto v obou příkazech vybíráme čistý tok. Volba `--striktni` zastaví
+porovnání, když pro něj podklady nestačí. [Jak posoudit spolehlivost výsledku](spolehlivost.md)
 
 Kontrola teď ohlásí čtyři varianty. V posledním řádku tabulky jsou změny v Kč
 proti variantě „Skutečné výdaje“. Na úzkém terminálu zůstane vidět rozdíl čistého toku.

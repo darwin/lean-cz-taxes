@@ -106,7 +106,10 @@ Podívejte se na [parametry jednotlivých let](doc/hranice-modelu.md#parametry-j
 **Model včetně důkazů píšou jazykové modely.** Jádro Leanu kontroluje důkazy o funkcích, které počítají
 vaše výsledky. Správnost výkladu zákona tím zaručit nelze. Proto vedle důkazů ověřujeme doslovné citace
 proti e-Sbírce a výsledky porovnáváme s formuláři a publikovanými příklady.
-Před rozhodnutím zkontrolujte [předpoklady](doc/hranice-modelu.md) a [otevřené otázky](doc/otazky.md).
+
+[Kdy se na výsledek mohu spolehnout?](doc/spolehlivost.md) Na příkladu nájmu poznáte, na které otázky
+už podklady stačí. Před rozhodnutím zkontrolujte [předpoklady](doc/hranice-modelu.md) a
+[otevřené otázky](doc/otazky.md).
 
 <!-- rozsah:zacatek -->
 

@@ -16,8 +16,6 @@ a kdy se skutečně zaplatila.
   Potvrzená nula a [neznámá částka](scenare.md#stačí-údaje-pro-moji-otázku) mají různé důsledky.
 - **Úpravy nezávislé na mzdě stačí spočítat jednou.** Při [hledání mzdy](plany.md#hledání-mzdy)
   se pro každou mzdu znovu určí její náklad, navazující daň firmy a čistý příjem společníka.
-  U milionového zisku v roce 2026 trvalo srovnání bez hledání 0,029 s a s hledáním po korunách
-  3,47 s. Jde o mediány tří místních běhů příkazu `sro` z 15. 12. 2026.
 - **Důkaz v Leanu platí za uvedených předpokladů.** Výsledky prověřujeme také na
   [vnějších příkladech](overeni.md#vnější-případy). Omezení zapisujeme do [hranic modelu](hranice-modelu.md).
 
@@ -39,8 +37,7 @@ Při [návratu společníka](../tests/e2e/zadani/0023.md) zkoušíme opravu jedn
 a doplnění posouzených opcí ve stejném plánu jako mzdu a výplaty ze tří firem.
 Další rozšíření závisí na [výkladu opcí a futures](otazky.md#17-deriváty-v--10).
 
-Další možností je **daň z nemovitých věcí** pro běžný byt, dům nebo pozemek. Místní koeficient
-bychom nejdřív převzali jako doložený vstup pro konkrétní místo a rok. Automatický výběr
-z obecních vyhlášek by měl vlastní náklady na získávání a údržbu dat. O něm i o specializovaných
-režimech mezd, DPPO a DPH rozhodneme podle konkrétních případů. Spotřební a energetické
-daně i ostatní odvody zatím zůstávají [tématy k rozplánování](../BACKLOG.md#plánováno).
+[Daň z nemovitých věcí](nemovitosti.md) počítáme pro jeden rok. Koeficienty obce přebíráme z podkladů
+pro dané místo a rok. [Mezi návrhy](../BACKLOG.md#daň-z-nemovitých-věcí) patří doložení přednosti
+koeficientů a přenos do dalších let. Spotřební a energetické daně i ostatní odvody zatím zůstávají
+[tématy k rozplánování](../BACKLOG.md#plánováno).
