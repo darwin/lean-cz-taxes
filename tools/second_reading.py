@@ -2,14 +2,14 @@
 """Slepe druhe cteni zakona modely, ktere pravidla nepsaly.
 
 Druhy ctenar dostane jen text ustanoveni z prilozenych zneni a popsane pripady, ne nas vypocet ani jeho vysledky.
-Otazky, cteni a nase posouzeni lezi oddelene. Kazde cteni prida radek do souboru sveho modelu a nic neprepise.
+Otazky, cteni a nase posouzeni lezi oddelene. Kazdy beh ma vlastni soubor, cteni do nej prida radek a nic neprepise.
 Kontrola porovna platna cteni s pravidly v Leanu a vypise jen to, co jeste nikdo neposoudil. Model spousti az --cti.
 """
 
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date
+from datetime import date, datetime
 from fcntl import LOCK_EX, flock
 from functools import lru_cache
 import hashlib
@@ -29,6 +29,8 @@ RECORDS = ROOT / "validation/druhe-cteni"
 MODEL, EFFORT = "gemini-4-neon", "high"
 # Pravidla psaly modely Claude a GPT. Kazda otazka proto potrebuje aspon jedno cteni od nekoho jineho.
 INDEPENDENT = "gemini-"
+# Nazev souboru zacina mistnim casem zacatku behu, slozka se tak radi chronologicky.
+RUN = re.compile(r"\d{4}(?:-\d\d){4}-(.+)-([a-z]+)")
 # Po tolika neuspesich se dalsi cteni nespusti, nejspis dosla kvota.
 FAILURES = 3
 QUESTION = {"pravidla", "zneni", "otazka", "odpovedi", "pripady"}
@@ -205,16 +207,19 @@ def load_skipped(folder=RECORDS):
 
 
 def load_readings(folder=RECORDS):
-    """Vsechna cteni v poradi, v jakem vznikla."""
+    """Vsechna cteni v poradi behu. Pole beh doplnime podle nazvu souboru, v zaznamu neni."""
     result = []
     for path in sorted((folder / "cteni").glob("*.jsonl")):
+        name = RUN.fullmatch(path.stem)
+        if not name:
+            raise ValueError(f"{path.name}: název má být <RRRR-MM-DD-HH-MM>-<model>-<důkladnost>.jsonl")
         for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
             if not line:
                 continue
             reading = json.loads(line)
-            if not READING <= set(reading) <= READING | OPTIONAL or reader(reading) != path.stem:
+            if not READING <= set(reading) <= READING | OPTIONAL or (reading["model"], reading["effort"]) != name.groups():
                 raise ValueError(f"{path.name}, řádek {number}: čtení nemá očekávaná pole nebo patří jinému modelu")
-            result.append(reading)
+            result.append(reading | {"beh": path.stem})
     return result
 
 
@@ -227,10 +232,6 @@ def load_assessments(folder=RECORDS):
                 if set(item) != fields or not all(str(value).strip() for value in item.values()):
                     raise ValueError(f"{path.name}, {kind}: položka potřebuje vyplněná pole {', '.join(sorted(fields))}")
     return result
-
-
-def reader(reading):
-    return f"{reading['model']}-{reading['effort']}"
 
 
 def check_answer(answer, question):
@@ -253,16 +254,26 @@ def read(name, question, model, effort, version):
             "spotreba": usage, "pripady": answer["pripady"], "opomenuto": answer["opomenuto"]}
 
 
-def pending(questions, readings, model, effort):
-    """Otazky, ktere model se stejnym nastavenim v dnesnim zadani jeste necetl."""
-    done = {(r["otazka"], r["zadani"]) for r in readings if reader(r) == f"{model}-{effort}"}
+def run_name(model, effort, again=False, folder=RECORDS):
+    """Posledni beh modelu s touto dukladnosti. Kdyz zadny neni nebo ma cist znovu, zacne novy."""
+    runs = [path.stem for path in (folder / "cteni").glob("*.jsonl")
+            if (name := RUN.fullmatch(path.stem)) and name.groups() == (model, effort)]
+    return max(runs) if runs and not again else f"{datetime.now():%Y-%m-%d-%H-%M}-{model}-{effort}"
+
+
+def pending(questions, readings, run):
+    """Otazky, ktere beh v dnesnim zadani jeste nema."""
+    done = {(r["otazka"], r["zadani"]) for r in readings if r["beh"] == run}
     return {name: question for name, question in questions.items() if (name, digest(assignment(question))) not in done}
 
 
-def read_all(questions, model, effort, parallel, folder=RECORDS):
+def read_all(questions, run, parallel, folder=RECORDS):
     """Kazdou odpoved hned ulozi, preruseny beh proto navaze. Vrati pocet neprectenych otazek."""
-    target, version = folder / "cteni" / f"{model}-{effort}.jsonl", model_readers.version(model)
+    model, effort = RUN.fullmatch(run).groups()
+    target, version = folder / "cteni" / f"{run}.jsonl", model_readers.version(model)
     target.parent.mkdir(exist_ok=True)
+    # Prikaz spusteny vedle pred prvni odpovedi se diky souboru prida k temuz behu.
+    target.touch()
     failures, done = [], 0
 
     def attempt(name, question):
@@ -278,11 +289,13 @@ def read_all(questions, model, effort, parallel, folder=RECORDS):
         for task in as_completed([pool.submit(attempt, *item) for item in questions.items()]):
             if reading := task.result():
                 with target.open("a", encoding="utf-8") as file:
-                    # Do stejneho souboru muze pridavat i jiny beh. Zamek se uvolni az po zapsani celeho radku.
+                    # Do stejneho souboru muze pridavat i jiny prikaz. Zamek se uvolni az po zapsani celeho radku.
                     flock(file, LOCK_EX)
                     file.write(json.dumps(reading, ensure_ascii=False) + "\n")
                 done += 1
                 print(f"{reading['otazka']}: přečteno", flush=True)
+    if not target.stat().st_size:
+        target.unlink()
     return len(questions) - done
 
 
@@ -364,11 +377,11 @@ def findings(question, readings, assessment, computed):
         check_answer(reading, question)
         for case, result in zip(reading["pripady"], computed):
             if (answer := answer_value(case["odpoved"])) != result.value:
-                differences[case["cislo"], answer].add(reader(reading))
+                differences[case["cislo"], answer].add(reading["beh"])
             for label in case.get("ustanoveni", []):
                 if not is_cited(label, result.cited):
-                    provisions[label].add(f"{reader(reading)}, případ {case['cislo']}")
-        conditions |= {condition_id(item): (item, reader(reading)) for item in reading["opomenuto"]}
+                    provisions[label].add(f"{reading['beh']}, případ {case['cislo']}")
+        conditions |= {condition_id(item): (item, reading["beh"]) for item in reading["opomenuto"]}
 
     explained = {(item["pripad"], item["odpoved"]) for item in assessment["rozdily"]}
     for number, answer in sorted(set(differences) - explained):
@@ -402,21 +415,22 @@ def findings(question, readings, assessment, computed):
 
 
 def overview(questions, readings, computed):
-    """Srovnani ctenaru podle posledniho platneho cteni kazde otazky a pripady, kde se rozchazeji."""
+    """Srovnani behu podle posledniho platneho cteni kazde otazky a pripady, kde se rozchazeji."""
     current = {name: fingerprint(question) for name, question in questions.items()}
-    latest, stale = defaultdict(dict), defaultdict(int)
+    latest, stale, versions = defaultdict(dict), defaultdict(int), defaultdict(set)
     for reading in readings:
+        versions[reading["beh"]].add(reading.get("nastroj", "–"))
         if current.get(reading["otazka"]) == reading["otisk"]:
-            latest[reader(reading)][reading["otazka"]] = reading
+            latest[reading["beh"]][reading["otazka"]] = reading
         else:
-            stale[reader(reading)] += 1
-    rows = [("čtenář", "otázek", "shoda", "sporných", "podmínek", "sekund", "zastaralých")]
+            stale[reading["beh"]] += 1
+    rows = [("běh", "nástroj", "otázek", "shoda", "sporných", "podmínek", "sekund", "zastaralých")]
     answers = defaultdict(lambda: defaultdict(list))
-    for name in sorted({reader(reading) for reading in readings}):
+    for name in sorted(versions):
         cases = [(question, case) for question, reading in latest[name].items() for case in reading["pripady"]]
         agreed = sum(answer_value(case["odpoved"]) == computed[question][case["cislo"] - 1].value for question, case in cases)
         times = [reading["trvani"] for reading in latest[name].values() if "trvani" in reading]
-        rows.append((name, f"{len(latest[name])}/{len(questions)}", f"{agreed}/{len(cases)}",
+        rows.append((name, ", ".join(sorted(versions[name])), f"{len(latest[name])}/{len(questions)}", f"{agreed}/{len(cases)}",
                      str(sum(case["jistota"] == "sporne" for _, case in cases)),
                      str(sum(len(reading["opomenuto"]) for reading in latest[name].values())),
                      f"{sum(times) / len(times):.0f}" if times else "–", str(stale[name])))
@@ -427,20 +441,20 @@ def overview(questions, readings, computed):
     split = []
     for (question, number), given in sorted(answers.items()):
         if len(given) > 1:
-            choices = "; ".join(f"{answer} ({', '.join(names)})" for answer, names in sorted(given.items()))
-            split.append(f"{question}, případ {number}: {choices}")
-    return "\n".join([*lines, "", "Čtenáři se rozcházejí:" if split else "Čtenáři se nikde nerozcházejí.", *split])
+            split += [f"{question}, případ {number}", *(f"  {answer}  {', '.join(names)}" for answer, names in sorted(given.items()))]
+    return "\n".join([*lines, "", "Čtení se rozcházejí:" if split else "Čtení se nikde nerozcházejí.", *split])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("otazky", nargs="*", help="názvy z validation/druhe-cteni/otazky, jinak všechny")
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--cti", action="store_true", help="nechá model přečíst otázky, které v dnešním zadání ještě nečetl")
+    action.add_argument("--cti", action="store_true", help="nechá model přečíst otázky, které v jeho posledním běhu chybějí")
     action.add_argument("--zadani", action="store_true", help="vypíše zadání pro druhého čtenáře a nic nespustí")
     action.add_argument("--vypocet", action="store_true", help="vypíše případy s výsledkem modelu, pro autora otázky")
     action.add_argument("--pokryti", action="store_true", help="vypíše pravidla s podmínkou, na která se žádná otázka neptá")
-    action.add_argument("--prehled", action="store_true", help="srovná čtenáře mezi sebou a s modelem")
+    action.add_argument("--prehled", action="store_true", help="srovná běhy mezi sebou a s modelem")
+    parser.add_argument("--znovu", action="store_true", help="s --cti začne nový běh a přečte všechno znovu")
     parser.add_argument("--model", default=MODEL, help=f"gemini-… přes Antigravity CLI, gpt-… přes Codex CLI, jinak {MODEL}")
     parser.add_argument("--effort", default=EFFORT, help=f"důkladnost druhého modelu, jinak {EFFORT}")
     parser.add_argument("--soubezne", type=int, default=4, help="počet souběžných čtení")
@@ -466,9 +480,10 @@ def main():
         return 0
     left = 0
     if args.cti:
-        waiting = pending(selected, load_readings(), args.model, args.effort)
-        print(f"{args.model} ({args.effort}): k přečtení {len(waiting)} z {len(selected)} otázek", flush=True)
-        left = read_all(waiting, args.model, args.effort, args.soubezne) if waiting else 0
+        run = run_name(args.model, args.effort, args.znovu)
+        waiting = pending(selected, load_readings(), run)
+        print(f"{run}: k přečtení {len(waiting)} z {len(selected)} otázek", flush=True)
+        left = read_all(waiting, run, args.soubezne) if waiting else 0
     readings, assessments = load_readings(), load_assessments()
     if orphans := set(assessments) - set(questions):
         raise ValueError(f"Posouzení bez otázky: {', '.join(sorted(orphans))}")
@@ -484,11 +499,11 @@ def main():
         for error in findings(question, own, assessments.get(name) or {kind: [] for kind in ASSESSMENT}, computed[name]):
             total += 1
             print(f"{name}: {error}")
-    readers = {reader(reading) for reading in readings if reading["otazka"] in selected}
+    runs = {reading["beh"] for reading in readings if reading["otazka"] in selected}
     cases = sum(len(question["pripady"]) for question in selected.values())
-    print(f"Otázek {len(selected)}, případů {cases}, čtenářů {len(readers)}, nevyřízených nálezů {total}.")
+    print(f"Otázek {len(selected)}, případů {cases}, běhů {len(runs)}, nevyřízených nálezů {total}.")
     if left:
-        print(f"Nepřečtených otázek zbývá {left}. Stejný příkaz na ně naváže.")
+        print(f"Nepřečtených otázek zbývá {left}. Naváže na ně stejný příkaz bez --znovu.")
     return 1 if total or left else 0
 
 

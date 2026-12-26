@@ -17,6 +17,7 @@ import model_readers
 import second_reading as tool
 
 NAME = "srazka-z-podilu"
+RUN = "2026-12-25-13-15-gemini-4-high"
 DAY, REMITTANCE = "586/1992 par_38d/odst_2", "586/1992 par_38d/odst_3"
 USAGE = {"input_tokens": 10, "output_tokens": 5}
 
@@ -71,7 +72,8 @@ class SecondReadingTests(unittest.TestCase):
         return {"rozdily": [], "ustanoveni": [], "podminky": [topic]} | changes
 
     def findings(self, *readings, **changes):
-        return tool.findings(self.question, readings or [self.reading()], self.assessment(**changes), self.computed)
+        readings = [{"beh": f"{reading['model']}-high"} | reading for reading in readings or [self.reading()]]
+        return tool.findings(self.question, readings, self.assessment(**changes), self.computed)
 
     def test_assignment_hides_the_model(self):
         """Druhy ctenar nesmi videt nazev pravidla, vypocet, cizi odpovedi ani posouzeni."""
@@ -158,21 +160,35 @@ class SecondReadingTests(unittest.TestCase):
         self.question["otazka"] += " Navíc."
         self.assertNotEqual(tool.fingerprint(self.question), before)
         # Po zmene pokynu cteni dal plati, model ale dostane nove zadani.
-        reading = self.reading()
+        reading = self.reading(beh=RUN)
         with mock.patch.object(tool, "INSTRUCTIONS", "Jiné pokyny."):
             self.assertEqual(self.findings(reading), [])
-            self.assertEqual(list(tool.pending({NAME: self.question}, [reading], "gemini-4", "high")), [NAME])
-        self.assertEqual(list(tool.pending({NAME: self.question}, [reading], "gemini-4", "high")), [])
-        self.assertEqual(list(tool.pending({NAME: self.question}, [self.reading()], "gemini-4", "low")), [NAME])
+            self.assertEqual(list(tool.pending({NAME: self.question}, [reading], RUN)), [NAME])
+        self.assertEqual(list(tool.pending({NAME: self.question}, [reading], RUN)), [])
+
+    def test_runs(self):
+        """Prikaz navaze na posledni beh tehoz modelu a dukladnosti, novy beh precte vsechno od zacatku."""
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            (folder / "cteni").mkdir()
+            self.assertRegex(tool.run_name("gemini-4", "high", folder=folder), r"^\d{4}-\d\d-\d\d-\d\d-\d\d-gemini-4-high$")
+            for run in ("2026-12-24-23-59-gemini-4-high", RUN, "2026-12-26-08-00-gemini-4-low", "2026-12-26-08-00-gemini-4-neon-high"):
+                (folder / "cteni" / f"{run}.jsonl").touch()
+            self.assertEqual(tool.run_name("gemini-4", "high", folder=folder), RUN)
+            again = tool.run_name("gemini-4", "high", True, folder)
+            self.assertGreater(again, RUN)
+            reading = self.reading(beh=RUN)
+            self.assertEqual(list(tool.pending({NAME: self.question}, [reading], RUN)), [])
+            self.assertEqual(list(tool.pending({NAME: self.question}, [reading], again)), [NAME])
 
     def test_reading(self):
-        """Cteni prida radek do souboru sveho modelu, drivejsi nechava byt a neplatnou odpoved neulozi."""
+        """Cteni prida radek do souboru sveho behu, drivejsi nechava byt a neplatnou odpoved neulozi."""
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as output:
             folder = Path(folder)
 
             def read(run, model, names=(NAME,)):
                 with mock.patch.object(model_readers.subprocess, "run", run):
-                    return tool.read_all(dict.fromkeys(names, self.question), model, "low", 1, folder)
+                    return tool.read_all(dict.fromkeys(names, self.question), f"2026-12-26-08-30-{model}-low", 1, folder)
             run = codex(self.answer)
             self.assertEqual(read(run, "gpt-6"), 0)
             self.assertEqual(run.prompt, tool.assignment(self.question))
@@ -189,12 +205,13 @@ class SecondReadingTests(unittest.TestCase):
             self.assertIn("excludeDefaultComponents: true", run.agent)
             self.assertEqual(run.command[run.command.index("--agent") + 1], "ctenar")
             google, openai = tool.load_readings(folder)
+            self.assertEqual([google["beh"], openai["beh"]], ["2026-12-26-08-30-gemini-4-low", "2026-12-26-08-30-gpt-6-low"])
             self.assertEqual([google["nastroj"], openai["nastroj"]], ["agy 4.5.6", "codex 1.2.3"])
             for reading in (google, openai):
                 self.assertEqual(reading["spotreba"], USAGE)
                 # Odpoved zustava presne tak, jak prisla.
                 self.assertEqual({key: reading[key] for key in self.answer}, self.answer)
-                self.assertEqual(tool.pending({NAME: self.question}, [reading], reading["model"], "low"), {})
+                self.assertEqual(tool.pending({NAME: self.question}, [reading], reading["beh"]), {})
             files = sorted((folder / "cteni").iterdir())
             before = [path.read_bytes() for path in files]
             read(antigravity(self.answer), "gemini-4")
@@ -218,10 +235,11 @@ class SecondReadingTests(unittest.TestCase):
                     self.assertEqual([path.read_bytes() for path in files], before)
             with self.assertRaisesRegex(ValueError, "druhým čtenářem být nemůže"):
                 read(codex(self.answer), "claude-opus-5-5")
-            # Po nekolika neuspesich uz dalsi otazky nezkousi.
+            # Po nekolika neuspesich uz dalsi otazky nezkousi a prazdny soubor po sobe nenecha.
             with mock.patch.object(tool, "read", side_effect=ValueError("došla kvóta")) as reading:
-                self.assertEqual(read(codex(None), "gpt-6", [f"otazka{i}" for i in range(20)]), 20)
+                self.assertEqual(read(codex(None), "gpt-7", [f"otazka{i}" for i in range(20)]), 20)
             self.assertEqual(reading.call_count, tool.FAILURES)
+            self.assertEqual(sorted((folder / "cteni").iterdir()), files)
 
     def test_loading(self):
         """Poskozeny nebo rucne upraveny zaznam se nenacte."""
@@ -230,6 +248,10 @@ class SecondReadingTests(unittest.TestCase):
             for name in ("cteni", "posouzeni"):
                 (folder / name).mkdir()
             path = folder / "cteni/gemini-4-high.jsonl"
+            path.touch()
+            with self.assertRaisesRegex(ValueError, "název má být"):
+                tool.load_readings(folder)
+            path = path.rename(folder / "cteni" / f"{RUN}.jsonl")
             for changed in (self.reading("gemini-5"), {key: value for key, value in self.reading().items() if key != "otisk"},
                             self.reading(poznamka="x")):
                 path.write_text(json.dumps(self.reading()) + "\n" + json.dumps(changed) + "\n", encoding="utf-8")
@@ -243,13 +265,16 @@ class SecondReadingTests(unittest.TestCase):
                 tool.load_assessments(folder)
 
     def test_overview(self):
-        other, old = self.reading("gpt-6", trvani=20.4), self.reading("gpt-6", otisk="0" * 64)
+        """Dva behy tehoz modelu maji kazdy svuj radek a mohou se rozejit i mezi sebou."""
+        first, again = self.reading(beh=RUN), "2026-12-26-08-30-gemini-4-high"
+        other = self.reading(beh=again, nastroj="agy 1.7", trvani=20.4)
         other["pripady"][3].update(odpoved="2026-03-02", jistota="sporne")
-        text = tool.overview({NAME: self.question}, [self.reading(), old, other], {NAME: self.computed})
-        self.assertRegex(text, r"gemini-4-high +1/1 +6/6 +0 +1 +– +0\n")
-        self.assertRegex(text, r"gpt-6-high +1/1 +5/6 +1 +1 +20 +1\n")
-        self.assertTrue(text.endswith(f"{NAME}, případ 4: 2026-01-04 (gemini-4-high); 2026-03-02 (gpt-6-high)"))
-        self.assertIn("nikde nerozcházejí", tool.overview({NAME: self.question}, [self.reading()], {NAME: self.computed}))
+        old = self.reading(beh=again, nastroj="agy 1.6", otisk="0" * 64)
+        text = tool.overview({NAME: self.question}, [first, old, other], {NAME: self.computed})
+        self.assertRegex(text, RUN + r" +– +1/1 +6/6 +0 +1 +– +0\n")
+        self.assertRegex(text, again + r" +agy 1\.6, agy 1\.7 +1/1 +5/6 +1 +1 +20 +1\n")
+        self.assertTrue(text.endswith(f"{NAME}, případ 4\n  2026-01-04  {RUN}\n  2026-03-02  {again}"))
+        self.assertIn("nikde nerozcházejí", tool.overview({NAME: self.question}, [first], {NAME: self.computed}))
 
     def test_uncovered(self):
         """Pravidlo s podminkou potrebuje otazku, nebo duvod. Duvod pro zrusene ci uz dotazovane pravidlo neplati."""

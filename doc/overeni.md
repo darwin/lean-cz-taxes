@@ -638,12 +638,13 @@ důvod a jistotu, navíc připíše podmínky, na které se případy neptají. 
 | Část | Co obsahuje | Kdo ji mění |
 | --- | --- | --- |
 | `otazky` | Ustanovení, případy a výraz v Leanu, který každý případ spočítá | My |
-| `cteni` | Pro každý model a důkladnost jeden soubor, na každou otázku řádek s odpovědí, dnem, verzí nástroje, spotřebou a otiskem zadání | Jen nástroj, řádky přidává na konec |
+| `cteni` | Pro každý běh jeden soubor `<začátek>-<model>-<důkladnost>.jsonl`, na každou otázku řádek s odpovědí, dnem, verzí nástroje, spotřebou a otiskem zadání | Jen nástroj, řádky přidává na konec |
 | `posouzeni` | Vysvětlené rozdíly a posouzené podmínky, společné pro všechny modely | My |
 | `vynechana.json` | Pravidla, na která se neptáme, s důvodem | My |
 
-**Nový model** spustíte stejným příkazem s jiným `--model`. Přečte všechny otázky, které v dnešním zadání ještě nečetl,
-a po přerušení nebo vyčerpané kvótě naváže. Potom nástroj vypíše jen to, co ještě nikdo neposoudil:
+**Nový model** spustíte stejným příkazem s jiným `--model`. Po přerušení nebo vyčerpané kvótě příkaz naváže na poslední
+běh téhož modelu a důkladnosti a přečte, co v něm ještě chybí. Nový běh, třeba s jinou verzí nástroje, začne s volbou
+`--znovu`, navazuje se na něj už bez ní. Potom nástroj vypíše jen to, co ještě nikdo neposoudil:
 
 - **odpověď jiná než v Leanu**. Vysvětlení patří do `rozdily`, nejasné znění navíc do [výkladových otázek](otazky.md),
 - **rozhodující ustanovení, které výpočet necituje**. Důvod patří do `ustanoveni`,
@@ -665,8 +666,8 @@ citace. Při psaní otázky dodržte:
 
 Výsledky modelu k případům vypíše `python3 -BEs tools/second_reading.py --vypocet <otázka>`. Do otázky se nezapisují.
 
-Čtenáře mezi sebou srovná `python3 -BEs tools/second_reading.py --prehled`. Ukáže shodu s modelem, počet sporných
-odpovědí a případy, ve kterých se čtenáři rozcházejí.
+Běhy mezi sebou srovná `python3 -BEs tools/second_reading.py --prehled`. U každého ukáže verzi nástroje, shodu s modelem
+a počet sporných odpovědí, pod tabulkou vypíše případy, ve kterých se čtení rozcházejí.
 
 Modely `gemini-…` běží přes přihlášené [Antigravity CLI](https://antigravity.google/docs/cli/reference), které je
 vypíše příkazem `agy models`, modely `gpt-…` přes Codex CLI. Důkladnost určuje `--effort`.
