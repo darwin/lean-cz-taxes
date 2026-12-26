@@ -806,6 +806,12 @@ V tomto příkladu roční mzda stačí k porovnání daně. Pro výpočet odvod
 Při zadání nuly měsíců zdravotního minima model zdravotní pojistné OSVČ **spočítá**. Při vynechání
 skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě pojistná vyplývají z pásma.
 
+**V pořádku** potvrzuje zápis a rozsah údajů pro zvolený účel. Správnost podkladů a nároky posuďte zvlášť.
+U výsledku můžete vidět několik označení zároveň. **Odhad** se týká vstupu nebo parametrů roku.
+**Výklad** označuje použitou hypotézu, **předpoklad** podmínku výpočtu. **Neověřená korekce** znamená,
+že pro dané období chybí ověření konkrétní úpravy podle formuláře. **Neúplné** upozorňuje na chybějící údaje.
+**Mimo pořadí** zůstane i úplný výsledek, pokud jej nelze s ostatními srovnávat.
+
 - `over` přijme částečný výpočet a upozorní na omezení. S `--striktni` skončí kódem `1`, když některý
   výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše
   i při úspěchu. Otazník `?` ve vybraných variantách vždy zastaví výpočet.

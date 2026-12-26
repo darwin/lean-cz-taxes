@@ -309,7 +309,7 @@ def warnings_for(control):
     warnings = list(dict.fromkeys(review.warnings(control)))
     if not control["srovnatelne"]:
         warnings.insert(0, "Porovnání je neúplné. Nelze rozhodnout o shodě všech požadovaných větví.")
-    elif any(n["id"] in ("vstup.odhad", "korekce.neoverena") for n in control["upozorneni"]):
+    elif any(review.notice_label(n) in ("Odhad", "Neověřená korekce") for n in control["upozorneni"]):
         warnings.insert(0, "Výsledky jsou podmíněné odhadem nebo neověřenou korekcí.")
     return warnings
 

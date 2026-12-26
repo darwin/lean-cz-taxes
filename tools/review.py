@@ -171,6 +171,36 @@ def notice_field(control, path):
     return field_path(path, czech=True)
 
 
+def notice_label(note):
+    """Stejne oznaceni u castky i v podrobnem vysvetleni napric vystupy."""
+    code = note["id"]
+    if note["druh"] == "chybi":
+        return "Neúplné"
+    if note["druh"] == "nesrovnatelne":
+        return "Mimo pořadí"
+    if code in ("vstup.odhad", "rok.odhad", "pravidla.odhad"):
+        return "Odhad"
+    if code in ("korekce.neoverena", "korekce"):
+        return "Neověřená korekce"
+    if code.startswith(("foreignCredit.rounding.", "derivatives.grouping.", "derivatives.contracts.")):
+        return "Výklad"
+    if code == "pausalni.uhrada":
+        return "Při řádné úhradě"
+    return "Předpoklad"
+
+
+def statuses(control):
+    """Index rozlisi i spolupracujici osoby a stejne pojmenovane varianty v ruznych letech."""
+    labels = [{} for _ in control["polozky"]]
+    for note in control["upozorneni"]:
+        if note["id"] != "pausalni.uhrada":
+            labels[note["index"]].setdefault(notice_label(note), note["zprava"])
+    return labels
+
+
+CHECK_SCOPE = "Kontrola ověřuje zápis a rozsah údajů pro zvolený účel. Správnost podkladů a nároky posuďte zvlášť."
+
+
 def warnings(review, blocking_only=False, who=None):
     """Upozorneni po variantach. `who` popise skupinu variant najednou, kazde upozorneni pak staci uvest jednou."""
     if not blocking_only:
@@ -181,7 +211,7 @@ def warnings(review, blocking_only=False, who=None):
     for n in review["upozorneni"]:
         if blocking_only and n["druh"] == "predpoklad":
             continue
-        text = f"[{n['id']}, {notice_field(review, n['pole'])}] {n['zprava']}"
+        text = f"{notice_label(n)} · [{n['id']}, {notice_field(review, n['pole'])}] {n['zprava']}"
         if who:
             groups.setdefault(text, []).append(n["nazev"])
         else:

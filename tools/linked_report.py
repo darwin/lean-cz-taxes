@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 import proofs
+import review
 from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
 from model_cli import money_json
 from presentation import HEADLINES, display, signed, unbroken, year_list
@@ -365,7 +366,7 @@ def text(result, command, detail=False):
         lines.append("V pořádku." if result["kontrola"]["srovnatelne"] else "Omezené srovnání.")
     for warning in result["kontrola"]["upozorneni"]:
         field = field_path(warning["pole"], result["subjekty"], czech=True)
-        lines.append(f"{warning['nazev']} · {field} · {warning['zprava']}")
+        lines.append(f"{warning['nazev']} · {review.notice_label(warning)} · {field} · {warning['zprava']}")
     return "\n".join(safe(line) for line in lines)
 
 
@@ -424,7 +425,8 @@ def render(result, html, outcome=None):
     warnings = {}
     for entry in result["kontrola"]["upozorneni"]:
         field = field_path(entry["pole"], result["subjekty"], czech=True)
-        warnings.setdefault(entry["nazev"], []).append(field + " · " + entry["zprava"])
+        line = " · ".join([entry["nazev"], review.notice_label(entry), field, entry["zprava"]])
+        warnings.setdefault(entry["nazev"], []).append(line)
     parts, start = survey_parts(outcome, plans, result["subjekty"][outcome.subject]["nazev"]) if outcome else ({}, None)
     data = dict(plans=plans, matrix=bool(outcome), start=start, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
                 best=list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL, warnings=warnings, docs=result["doklady"],

@@ -149,18 +149,18 @@ def notices(term, control, describe=owners):
     grouped = {}
     series = len({v["rok"] for v in control["polozky"]}) > 1
     for note in control["upozorneni"]:
-        key = (note["id"], review.notice_field(control, note["pole"]), note["zprava"], note["druh"])
+        key = (note["id"], review.notice_field(control, note["pole"]), note["zprava"], review.notice_label(note))
         subject = control["polozky"][note["index"]].get("subjekt")
         grouped.setdefault(key, []).append((str(note["rok"]) if series else note["nazev"], subject))
-    for (code, field, message, kind), entries in grouped.items():
+    for (code, field, message, label), entries in grouped.items():
         who = describe(entries)
         if code == "vstup.odhad":
             lines.append(term.pair("Odhad", f"{field} · {who}", "warn"))
         elif code in ("pausalni.pasmo", "pausalni.uhrada") and "subjekt" not in control["polozky"][0]:
             lines.append(term.pair(who, message, "warn" if code == "pausalni.pasmo" else "accent"))
         else:
-            label = "Předpoklad" if kind == "predpoklad" else "Omezení"
-            lines.append(term.pair(label, f"{who} · {field} · {message}", "warn"))
+            heading = "Omezení" if label == "Neúplné" else label
+            lines.append(term.pair(heading, f"{who} · {field} · {message}", "warn"))
     return "\n".join(lines)
 
 
@@ -223,8 +223,9 @@ def summary_table(term, records, control, totals=None):
     amounts = HEADERS
     combined = target in ("odvody", "tokPoOdvodech")
     keys = [k for k in amounts if k == target or (combined and any(v["castky"].get(k) is not None for v in records))]
-    estimates = {n["index"] for n in control["upozorneni"] if n["id"] in ("vstup.odhad", "rok.odhad")}
-    labeled = series and (estimates or any(v.get("prevzato") for v in records))
+    flags = review.statuses(control)
+    estimates = any("Odhad" in labels for labels in flags)
+    labeled = series and (any(flags) or any(v.get("prevzato") for v in records))
     headers = (["Rok"] if series else []) + (["Varianta"] if not series or labeled else [])
     headers += [amounts[k] for k in keys]
     first = len(headers) - len(keys)
@@ -235,14 +236,11 @@ def summary_table(term, records, control, totals=None):
         return [display(values.get(k)) if complete or k not in ("odvody", "tokPoOdvodech") else "—" for k in keys]
 
     for i, (record, item) in enumerate(zip(records, control["polozky"])):
-        if series:
-            label = record.get("prevzato", {}).get("varianta", "")
-            if i in estimates:
-                label = label + " · odhad" if label else "Odhad"
-                styles[i, 1] = "warn"
-            prefix = [str(record["rok"])] + ([label or "—"] if labeled else [])
-        else:
-            prefix = [item["nazev"]]
+        label = record.get("prevzato", {}).get("varianta", "") if series else item["nazev"]
+        if flags[i]:
+            label = " · ".join(filter(None, (label, *flags[i])))
+            styles[i, first - 1] = "warn"
+        prefix = ([str(record["rok"])] if series else []) + ([label or "—"] if not series or labeled else [])
         values = {**record["castky"], target: item["hodnota"]}
         rows.append(prefix + cells(values, item["uplne"]))
     if series and target in totals:
@@ -327,7 +325,7 @@ def diff(term, computed, comparisons, control, detail):
         if change["srovnatelne"]:
             delta = change["rozdily"][0]
             row.extend(signed(delta[key]) for key in keys)
-            estimate = any(n["id"] in ("vstup.odhad", "rok.odhad") for n in change["upozorneni"])
+            estimate = any(review.notice_label(n) == "Odhad" for n in change["upozorneni"])
             if detail or len(comparisons) <= 3:
                 extra.append(term.line(summary_line(name, base, control["ucel"], delta.get(target), estimate)))
             if "ucast" in delta:

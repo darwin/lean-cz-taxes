@@ -139,6 +139,23 @@ varianta Více z Plán
         record["castky"]["odvody"] = 101
         self.assertEqual(cash_note(record), "")
 
+    def test_result_status(self):
+        future = self.write("rok 2027\nvarianta Plán\n    osvc.zivnost = ~279339")
+        for path, labels in [(future, ["Odhad", "Neověřená korekce"]), (OSVC.with_name("vyklady.md"), ["Výklad"])]:
+            args = (path, "--ucel", "dan", "--striktni")
+            check = self.cli("over", *args)
+            self.assertIn("rozsah údajů", check)
+            table = self.tty("spocitej", *args, columns=120, NO_COLOR="1")[0].split("\n\n")[1]
+            card = self.cli("zprava", *args, "--html").split('<div class="lead">')[1].split("</h2>")[0]
+            for label in labels:
+                self.assertIn(label, check)
+                self.assertIn(label, table)
+                self.assertIn(">" + label.lower() + "</small>", card)
+        incomplete = self.write("rok 2026\nvarianta Práce\n    zamestnani = 600000")
+        self.assertIn("Práce · Neúplné", self.tty("spocitej", incomplete, NO_COLOR="1")[0])
+        self.assertIn("Neúplné", self.cli("over", incomplete))
+        self.assertNotIn("Neúplné", self.cli("over", incomplete, "--ucel", "dan"))
+
     def test_estimates_and_chained_bases(self):
         html = self.cli("zprava", PLAN, "--pripravene", "--ucel", "odvody", "--html")
         self.assertIn("Odhadované vstupy (3 varianty)", html)

@@ -109,7 +109,7 @@ def warnings(control, outcome=None):
     for n in control["upozorneni"]:
         if n["id"] == "vstup.odhad":
             estimates[n["index"]].append(field_path(n["pole"], czech=True))
-        else:
+        elif n["id"] not in ("pausalni.pasmo", "pausalni.uhrada"):
             grouped[n["zprava"], n["id"], field_path(n["pole"], czech=True)].append(n["nazev"])
     for (message, code, field), names in grouped.items():
         who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(outcome.who(names) if outcome else ', '.join(names))}</b> · "
@@ -133,7 +133,12 @@ def warnings(control, outcome=None):
     return f'<aside class="notice"><b>{title}</b><ul>{"".join(lines)}</ul></aside>'
 
 
-def comparison(receipt, order, bases, estimates):
+def flags(labels):
+    return "".join(f' <small class="flag" title="{escape(reason)}">{label.lower()}</small>'
+                   for label, reason in labels.items())
+
+
+def comparison(receipt, order, bases, statuses):
     control, records = receipt["kontrola"], receipt["varianty"]
     items, purpose = control["polozky"], control["ucel"]
     target = review.PURPOSES[purpose][0]
@@ -163,8 +168,8 @@ def comparison(receipt, order, bases, estimates):
     for i in order:
         item = items[i]
         name = escape(item["nazev"])
-        tag = estimates.get(i, "")
-        if not item["srovnatelne"]:
+        tag = flags(statuses[i])
+        if not item["srovnatelne"] and "Mimo pořadí" not in statuses[i]:
             tag += ' <small class="flag">mimo pořadí</small>'
         style = ' class="chosen"' if i == order[0] else ""
         body.append(f'<tr data-index="{i}"{style}><th scope="row"><a href="#result-{i}">{name}</a>{tag}</th>')
@@ -181,7 +186,7 @@ def comparison(receipt, order, bases, estimates):
                 diff = signed(item["hodnota"] - base["hodnota"])
                 if not common:
                     diff += f'<small>vůči „{escape(base["nazev"])}“</small>'
-                if bases[i] in estimates and i not in estimates:
+                if "Odhad" in statuses[bases[i]] and "Odhad" not in statuses[i]:
                     diff += '<small class="flag">rozdíl je odhad</small>'
             body.append(f'<td class="delta">{diff}</td>')
         body.append("</tr>")
@@ -208,7 +213,7 @@ def consultation(receipt, bases, hint="<small>Tabulka výše zachová původní 
         value = item["hodnota"]
         plans.append(dict(name=item["nazev"], base=bases.get(i), notes=notes, amounts=amounts,
                           value=exact(value) if item["srovnatelne"] else None,
-                          estimate=any(n["id"] in ("vstup.odhad", "rok.odhad") for n in alerts)))
+                          estimate=any(review.notice_label(n) == "Odhad" for n in alerts)))
     data = dict(plans=plans, purpose=purpose, label=purpose_label(control), labels=HEADERS,
                 mode=correction_status(receipt), skipped=[v["nazev"] for v in control.get("vynechane", [])])
     return (f'<section id="pair" data-plans="{escape(money_json(data))}" hidden>'
@@ -241,8 +246,11 @@ def survey_switches(outcome):
 def overview(receipt, order, bases, mode, outcome=None):
     control, records = receipt["kontrola"], receipt["varianty"]
     items, purpose = control["polozky"], control["ucel"]
-    estimates = {n["index"]: f' <small class="flag" title="{escape(n["zprava"])}">odhad</small>'
-                 for n in control["upozorneni"] if n["id"] in ("vstup.odhad", "rok.odhad")}
+    statuses = review.statuses(outcome.notices(control) if outcome else control)
+    flat = defaultdict(list)
+    for n in control["upozorneni"]:
+        if n["id"] in ("pausalni.pasmo", "pausalni.uhrada"):
+            flat[n["index"]].append(f'<p>{escape(n["zprava"])}</p>')
     # Dve spolupracujici osoby patri k jedine kombinaci, proto je ukazeme spolecne.
     shown = [i for i in order if items[i]["oddil"] == items[order[0]]["oddil"]] if outcome else order[:1]
     body = [warnings(outcome.notices(control), outcome) + survey_switches(outcome) if outcome else warnings(control),
@@ -261,15 +269,15 @@ def overview(receipt, order, bases, mode, outcome=None):
             note = f'<b>{signed(delta)} Kč</b> vůči variantě „{escape(base["nazev"])}“'
             if purpose == "doplatek":
                 note = "Změna salda " + note
-            if bases[i] in estimates and i not in estimates:
+            if "Odhad" in statuses[bases[i]] and "Odhad" not in statuses[i]:
                 note += " (rozdíl je odhad)"
         elif outcome and outcome.joint and (both := outcome.values.get(outcome.section(i))) is not None:
             note = f"Obě osoby dohromady <b>{display(both)} Kč</b>"
-        tag = estimates.get(i, "")
+        tag = flags(statuses[i])
         hidden = "" if i in shown else " hidden"
         body.append(f'<div class="hero" data-index="{i}"{hidden}><div class="lead">'
                     f'<h2>{escape(item["nazev"])}{tag} <span>· {label}</span></h2>'
-                    f'<strong>{total}</strong><p>{note}</p></div>'
+                    f'<strong>{total}</strong><p>{note}</p>{"".join(flat[i])}</div>'
                     f'{composition(records[i]["castky"], receipt["pokryti"], i, purpose)}</div>')
     if outcome:
         body.extend(refused_cards(outcome))
@@ -278,7 +286,7 @@ def overview(receipt, order, bases, mode, outcome=None):
         body.append(matrix_html.results(outcome, lambda cell: "" if cell.issues else f"#result-{outcome.records[outcome.name(cell)][0]}"))
         body.append(matrix_html.effects(outcome))
     elif len(items) > 1:
-        body.append(comparison(receipt, order, bases, estimates))
+        body.append(comparison(receipt, order, bases, statuses))
     body.append(consultation(receipt, bases, "") if outcome else consultation(receipt, bases))
     return "".join(body)
 

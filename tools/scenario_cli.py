@@ -586,6 +586,8 @@ def main():
         if args.command == "report" and args.out:
             write_private(args.out, output + "\n")
             output = safe(f"Zpráva uložena do {args.out}.")
+        if args.command == "check" and not args.json:
+            output += "\n" + (term.line(review.CHECK_SCOPE, "dim") if term else review.CHECK_SCOPE)
         if term and args.command == "check":
             output += "\n" + term.pair("Výpočet", next_command(args, doc), "dim", "accent")
         if term and args.command == "pending":
