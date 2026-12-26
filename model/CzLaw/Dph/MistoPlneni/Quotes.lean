@@ -9,7 +9,7 @@ def quotes : List Quote := [
     "(2) Místem plnění při poskytnutí služby osobě nepovinné k dani je místo, kde má osoba poskytující službu sídlo. Pokud je však tato služba poskytnuta prostřednictvím provozovny osoby povinné k dani, nacházející se v jiném místě, než kde je její sídlo, je místem plnění místo, kde je tato provozovna umístěna."⟩,
   ⟨.rule, [``place], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_2/oddil_2/par_10/odst_1",
     "(1) Místem plnění při poskytnutí služby vztahující se k nemovité věci, včetně služby znalce, odhadce a realitní kanceláře, služby ubytovací, udělení práv na užívání nemovité věci a služby při přípravě a koordinaci stavebních prací, jako jsou zejména služby architekta a stavebního dozoru, je místo, kde se nemovitá věc nachází."⟩,
-  ⟨.excluded, [``place], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_2/oddil_2/par_10/odst_2",
+  ⟨.input, [``place], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_2/oddil_2/par_10/odst_2",
     "(2) Službou vztahující se k nemovité věci se pro účely stanovení místa plnění rozumí služba, která má dostatečnou přímou souvislost s danou nemovitou věcí podle přímo použitelného předpisu Evropské unie, kterým se stanoví prováděcí opatření ke směrnici o společném systému daně z přidané hodnoty7e)."⟩,
   ⟨.rule, [``place], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_2/oddil_2/par_10a/frag_5896281",
     "Místem plnění při poskytnutí služby přepravy osob je místo, kde se příslušný úsek přepravy uskutečňuje."⟩,

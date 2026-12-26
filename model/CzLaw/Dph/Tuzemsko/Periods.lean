@@ -69,7 +69,7 @@ def deadline (p : Period) : Deadline := .of (p.finish.addDays 25)
 -- MODEL: [vat.claim] jen tuzemska plneni od jineho platce. Dan, kterou priznal prijemce, ma vlastni pravidlo.
 -- U naroku do konce roku 2024 je rozhodna tehdejsi delka zdanovaciho obdobi.
 -- MODEL: [vat.claim-year] konec druheho roku z vikendu ani svatku neposouvame, posun podle § 33 odst. 4 danoveho radu by
--- pridal i posledni obdobi roku. -/
+-- pridal i posledni obdobi roku (doc/otazky.md, otazka 40). -/
 def claimLimit (taxDay : PlainDate) (oldQuarter : Bool) : PlainDate :=
   if taxDay.year.toInt < 2025 then
     lastDay (monthsAfter (containing taxDay oldQuarter).finish 36)

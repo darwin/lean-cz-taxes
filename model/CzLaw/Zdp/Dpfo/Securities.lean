@@ -52,7 +52,7 @@ def InterestSale.longHeld (s : InterestSale) : Bool :=
 
 /-- § 10 odst. 4, 5, 6 a 9: do stropu patri letosni splatka, vydaj vychazi z ceny celeho podilu. -/
 -- MODEL: [interests.instalment] u dlouhodobeho prevodu podle klice KDP prisuzujeme letosni splatce
--- pomernou cast ceny. U kratkodobeho prevodu prijimame jen jednorazovou uhradu.
+-- pomernou cast ceny (doc/otazky.md, otazka 41). U kratkodobeho prevodu prijimame jen jednorazovou uhradu.
 def interestSalesGroup (p : Params) (sales : List InterestSale) : HoldingGroup :=
   let short := sales.filter (!·.longHeld)
   let held := sales.filter (·.longHeld)

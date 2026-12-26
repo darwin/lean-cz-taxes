@@ -36,7 +36,9 @@ structure Supply where
   acting : Bool
   /-- Nuceny prodej obchodniho majetku. -/
   forced : Bool
-  /-- Pisemna dohoda stran o pouziti rezimu u vybraneho zbozi pod hranici. -/
+  /-- § 2 odst. 5 narizeni vlady c. 361/2014 Sb.: pisemna dohoda stran o pouziti rezimu u vybraneho zbozi.
+  -- MODEL: [vat.reverse-agreement] prijimame ji i u zakladu presne 100 000 Kc. Narizeni mluvi o nizsi castce, informace GFR
+  -- o castce, ktera limit neprekroci. -/
   agreed : Bool
   /-- Zaklad dane veskereho vybraneho zbozi v plneni. -/
   total : Rat
@@ -161,7 +163,8 @@ nebo presne za 100 000 Kc jen s pisemnou dohodou. Stavebni prace hranici nemaji.
 theorem limit_examples :
     let s (subject : Subject) (total : Rat) (agreed : Bool) : Supply := ⟨subject, true, true, false, agreed, total⟩
     [s .phones 170000 false, s .computers 90000 false, s .computers 100000 false, s .computers 90000 true,
-      s .construction 500 false].map (obstacle (dayOf 2026 7 1)) = [none, some .limit, some .limit, none, none] := by
+      s .computers 100000 true, s .construction 500 false].map (obstacle (dayOf 2026 7 1)) =
+        [none, some .limit, some .limit, none, none, none] := by
   decide +kernel
 
 /-- Nuceny prodej zdanovane stavby jinemu platci. Do konce roku 2024 dan prizna kupujici, od roku 2025 prodavajici. -/

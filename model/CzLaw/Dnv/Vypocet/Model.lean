@@ -229,7 +229,8 @@ def houseBusinessRate : Rat := 3.5
 /-! ### Vypoctovy list (§ 11b az § 11d) -/
 
 /-- § 146 odst. 3 danoveho radu: vypocet pomoci koeficientu a ukazatelu na dve desetinna mista.
--- MODEL: [property.rounding] radky 219 a 321 priznani a pomer na radku 320 zaokrouhlujeme podle pokynu aritmeticky. -/
+-- MODEL: [property.rounding] radky 219 a 321 priznani a pomer na radku 320 zaokrouhlujeme podle pokynu aritmeticky.
+-- Zvyseni dane za podnikani na radku 319 zaokrouhluji listy na cele koruny nahoru jako EPO, zakon ho neupravuje. -/
 def roundCents (x : Rat) : Rat := (x * 100 + 1 / 2).floor / 100
 
 /-- Udaje spolecne pro cely list. -/

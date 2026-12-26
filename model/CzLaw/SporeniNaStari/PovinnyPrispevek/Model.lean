@@ -60,7 +60,8 @@ structure Claim where
   payer : Nat
   notice : PlainDate
 
-/-- § 4 odst. 1: prvnim rozhodnym obdobim je mesic nasledujici po dni oznameni. -/
+/-- § 4 odst. 1: prvnim rozhodnym obdobim je mesic nasledujici po dni oznameni.
+-- MODEL: [savings.notice] k oznameni podanemu pred ucinnosti zakona neprihlizime (doc/otazky.md, otazka 38). -/
 def Claim.covers (c : Claim) (year month : Nat) : Bool :=
   effective.toEpochDay.val ≤ c.notice.toEpochDay.val && c.notice.toEpochDay.val < (monthDay year month 1).toEpochDay.val
 
