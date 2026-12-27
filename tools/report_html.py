@@ -134,7 +134,7 @@ def warnings(control, outcome=None):
     for n in control["upozorneni"]:
         if n["id"] == "vstup.odhad":
             estimates[n["index"]].append(field_path(n["pole"], czech=True))
-        elif n["id"] not in ("pausalni.pasmo", "pausalni.uhrada"):
+        elif not n["id"].startswith("pausalni."):
             grouped[n["zprava"], n["id"], field_path(n["pole"], czech=True)].append(n["nazev"])
     for (message, code, field), names in grouped.items():
         who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(outcome.who(names) if outcome else ', '.join(names))}</b> · "

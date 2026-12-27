@@ -83,6 +83,43 @@ class PresentationTests(TerminalCase):
         limited = self.write("rok 2026\nvarianta A\nzamestnani = 100000\nvarianta B z A\nzamestnani = 200000")
         self.assertNotIn("zbude", self.tty("porovnej", limited, "--ucel", "tok")[0])
 
+    def test_failed_flat_tax(self):
+        """Pri nesplneni § 7a uvedou vsechny vystupy duvod bezneho zdaneni, ne predpoklad splneni podminek."""
+        variants = """varianta Pásmo
+    osvc.zivnost = 1 500 001
+    pausalniRezim.pasmo = 1
+varianta "Další příjmy" z Pásmo
+    osvc.zivnost = 900 000
+    zamestnani = 1
+    najem.prijmy = 50 001
+"""
+        path = self.write("rok 2026\n" + variants)
+        start = "Paušální daň se nepoužije, varianta se zdaní běžně. Nesplněné podmínky § 7a – "
+        reasons = [start + "příjmy z podnikání nad hranicí pásma.",
+                   start + "příjmy ze zaměstnání, příjmy podle § 8 až 10 nad limitem."]
+        data = json.loads(self.cli("spocitej", path, "--json", "--souhrn", "--ucel", "dan", "--striktni"))
+        self.assertEqual([v["podminky"] for v in data["vysledky"]], [[reason] for reason in reasons])
+        notes = data["kontrola"]["upozorneni"]
+        self.assertEqual([(n["id"], n["pole"], n["zprava"]) for n in notes],
+                         [("pausalni.nesplneno", "pausalniRezim.pasmo", reason) for reason in reasons])
+        for args in (("over",), ("spocitej",), ("zprava",), ("zprava", "--html")):
+            command, *options = args
+            shown = " ".join(self.cli(command, path, "--ucel", "dan", *options).split())
+            for reason in reasons:
+                self.assertIn(reason, shown)
+            self.assertNotIn("předpokládá splnění", shown)
+        self.assertIn(">zdaněno běžně</small>", shown)
+        screen = self.tty("spocitej", path, "--ucel", "dan", NO_COLOR="1", columns=120)[0]
+        self.assertIn("Další příjmy · Zdaněno běžně", screen)
+        # Vyber ke sdileni duvod neprozradi.
+        shared = self.cli("zprava", path, "--ke-sdileni", "--varianta", "Pásmo", "--ucel", "dan")
+        self.assertIn("Zdaněno běžně · Podmínky paušální daně nejsou splněné, výsledek je zdaněný běžně.", shared)
+        self.assertNotIn("hranicí pásma", shared)
+        for amount, message in (("1 000 001", start + "příjmy z podnikání nad limitem."),
+                                ("1 000 000", "Paušální režim předpokládá splnění podmínek vstupu")):
+            earlier = self.write("rok 2022\n" + variants.partition("varianta \"")[0].replace("1 500 001", amount))
+            self.assertIn(message, self.cli("over", earlier))
+
     def test_paid_cash_across_views(self):
         summary = json.loads(self.cli("spocitej", OSVC, "--json", "--souhrn"))["vysledky"][-1]
         note = summary["priRadneUhrade"]

@@ -1064,6 +1064,9 @@ class CommandLineTests(unittest.TestCase):
             if winner == 2:
                 self.assertEqual(result["volby"][1]["odvody"], 200936)
                 self.assertNotIn("1. pásmo", str(result))
+        self.input.write_text(json.dumps({"predchoziRok": {"osvc": trade}, "odhad": {"osvc": {"zivnost": 1500001}, "pojistne": insurance}}))
+        self.assertIn("1. pásmo: 196 020 Kč (+0 Kč) · § 7a nesplněn (příjmy z podnikání nad hranicí pásma), zdaní se běžně",
+                      self.tool("flat_regime.py", self.input))
         write(insurance, jine=1)
         self.assert_error(invoke(sys.executable, ROOT / "tools/flat_regime.py", self.input), 1, "predchoziRok")
         for partial, message in [({}, "zdravotniMinimumMesicu"), ({"duchodoveHlavniMesicu": 12}, "zdravotniMinimumMesicu"),

@@ -24,8 +24,8 @@ Záporné číslo říká, o kolik tyto zálohy převyšují roční částku mo
 těchto platbách zbude.
 
 Řádky běžné DPFO pak mají pomlčku a peněžní tok odečte paušální daň a pojistná. Není-li daň rovna paušální
-dani, tabulka uvede všechna nesplněná písmena § 7a odst. 1 a jejich důvody. Varianta se zdaní běžně. Stejná
-varianta vypočte i roční zdravotní a důchodové pojistné.
+dani, varianta se zdaní běžně. U výsledku stojí `Zdaněno běžně` s důvodem, nesplněná písmena § 7a odst. 1 uvede
+rozpis `spocitej --detail`. Stejná varianta vypočte i roční zdravotní a důchodové pojistné.
 
 Pro důchodové pojištění se bez dalších údajů předpokládá hlavní činnost po dobu uvedenou v `mesicu`. Pokud
 se počet měsíců pro minimum liší nebo OSVČ v přehledu dokládá vedlejší činnost, zadejte odpovídající pole v

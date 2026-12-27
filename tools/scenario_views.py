@@ -154,8 +154,8 @@ def notices(term, control, describe=owners):
         who = describe(entries)
         if code == "vstup.odhad":
             lines.append(term.pair("Odhad", f"{field} · {who}", "warn"))
-        elif code in ("pausalni.pasmo", "pausalni.uhrada") and "subjekt" not in control["polozky"][0]:
-            lines.append(term.pair(who, message, "warn" if code == "pausalni.pasmo" else "accent"))
+        elif code.startswith("pausalni.") and "subjekt" not in control["polozky"][0]:
+            lines.append(term.pair(who, message, "accent" if code == "pausalni.uhrada" else "warn"))
         else:
             heading = "Omezení" if label == "Neúplné" else label
             lines.append(term.pair(heading, f"{who} · {field} · {message}", "warn"))

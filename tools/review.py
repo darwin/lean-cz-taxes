@@ -186,6 +186,8 @@ def notice_label(note):
         return "Výklad"
     if code == "pausalni.uhrada":
         return "Při řádné úhradě"
+    if code == "pausalni.nesplneno":
+        return "Zdaněno běžně"
     return "Předpoklad"
 
 

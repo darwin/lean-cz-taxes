@@ -811,7 +811,9 @@ class ResultTests(MatrixCase):
         best = "Nová zakázka + Druhé pásmo"
         for part in ("| nic z toho | 417 240 | 403 980 | **490 072** | 399 064 |", "| Nejvyšší možná ztráta | 72 832 | 86 092 | 10 208 | 91 008 |",
                      "| První pásmo | +72 832 | 0 až +72 832 |", f'```alenka\nvarianta "{best}" z "Výdajový paušál" + "Nová zakázka" + "Druhé pásmo"\n```',
-                     "- První pásmo; Druhé pásmo · Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma.",
+                     "- První pásmo bez „Nová zakázka“; Druhé pásmo · Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma.",
+                     "- Nová zakázka + První pásmo · Paušální daň se nepoužije, varianta se zdaní běžně. "
+                     "Nesplněné podmínky § 7a – příjmy z podnikání nad hranicí pásma.",
                      "- První pásmo bez „Nová zakázka“ · Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší než roční odvody.",
                      "- Druhé pásmo · Paušální zálohy (200 940 Kč) jsou o 4 Kč vyšší než roční odvody."):
             self.assertIn(f"\n{part}\n", report)

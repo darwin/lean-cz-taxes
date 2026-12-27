@@ -31,6 +31,7 @@ REASONS = {
     "vstup.odhad": "Některé zadané údaje jsou odhady.",
     "rok.odhad": "Výpočet používá odhad parametrů roku.",
     "pravidla.odhad": "Výpočet používá odhad parametrů roku.",
+    "pausalni.nesplneno": "Podmínky paušální daně nejsou splněné, výsledek je zdaněný běžně.",
     "pausalni.pasmo": "Je třeba splnit podmínky vstupu do zvoleného pásma paušálního režimu.",
     "pausalni.uhrada": "Zaplacené paušální zálohy se mohou lišit od ročních odvodů.",
     "dan.mimo": "Část daně je mimo roční přiznání.",

@@ -30,6 +30,8 @@ a model sestavte znovu. [Zápis scénářů](doc/scenare.md#verze-zápisu) zůst
 - Šablony se zaměstnáním pro rok 2020 se ptají také na povinné pojistné z potvrzení zaměstnavatele.
 - Ve [zprávě o průzkumu](doc/nastroje.md#zpráva-o-průzkumu) propojeného plánu vidíte výsledek hned nad přepínači.
   Z voleb přejdete přímo na částky za jednotlivé osoby a firmy. Na úzkém displeji má každá částka vlastní popisek.
+- Když varianta nesplní podmínky paušální daně, výsledek nese označení **Zdaněno běžně**
+  a [vysvětlí proč](doc/vstup/pausalni-rezim.md#paušální-režim).
 
 ### Návrat k plánu po aktualizaci
 

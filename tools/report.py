@@ -49,7 +49,7 @@ def sections(receipt, limits, outcome=None):
     source = outcome.notices(control) if outcome else control
     notes, other = [], []
     for notice in source["upozorneni"]:
-        if notice["id"] in ("pausalni.pasmo", "pausalni.uhrada"):
+        if notice["id"].startswith("pausalni."):
             notes.append((notice["nazev"], notice["zprava"]))
         else:
             other.append(notice)

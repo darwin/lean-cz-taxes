@@ -813,6 +813,7 @@ U výsledku můžete vidět několik označení zároveň. **Odhad** se týká v
 **Výklad** označuje použitou hypotézu, **předpoklad** podmínku výpočtu. **Neověřená korekce** znamená,
 že pro dané období chybí ověření konkrétní úpravy podle formuláře. **Neúplné** upozorňuje na chybějící údaje.
 **Mimo pořadí** zůstane i úplný výsledek, pokud jej nelze s ostatními srovnávat.
+**Zdaněno běžně** říká, že varianta nesplnila podmínky [paušální daně](vstup/pausalni-rezim.md#paušální-režim).
 
 - `over` přijme částečný výpočet a upozorní na omezení. S `--striktni` skončí kódem `1`, když některý
   výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cli_help import CliParser
 from model_cli import annual_options, money_json, run_model, single_person_batch
+from presentation import flat_failures
 
 KEYS = {"rok", "korekce", "predchoziRok", "odhad", "skutecneVydaje"}
 ALLOWED = "pausalni: pripustna pasma § 2a/5"
@@ -145,7 +146,7 @@ def text(result):
              if single else f"Pásma přípustná podle příjmů předchozího roku: {bands}")
     lines = [f"Zdanění odhadu roku {result['rok']}", "", label, ""]
     for e in result["volby"]:
-        state = "" if e.get("danRovnaPausalni", True) else f" · § 7a nesplněn ({e['duvody']}), zdaní se běžně"
+        state = "" if e.get("danRovnaPausalni", True) else f" · § 7a nesplněn ({flat_failures(e['duvody'])}), zdaní se běžně"
         mark = " ← nejnižší odvody" if e["nazev"] == result["nejlepsi"] else f" (+{amount(e['rozdilProtiNejlepsi'])} Kč)"
         lines.append(f"- {e['nazev']}: {amount(e['odvody'])} Kč{mark}{state}")
     lines.append("")

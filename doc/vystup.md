@@ -368,6 +368,8 @@ V [příkladu s prvním pásmem](pribehy.md#1-stejné-podnikání-tři-způsoby-
 činí 109 944 Kč. Pro zůstatek po jejich úhradě použijte v `radky` položku
 `penezni tok pri radne uhrade stejneho pasma`. U čistého toku na rozdíl upozorní i `porovnej` a průzkum.
 V JSON uvádí `pausalni.pasmo` předpoklad vstupu do pásma a `pausalni.uhrada` rozdíl při řádné úhradě.
+Místo nich najdete `pausalni.nesplneno`, když podmínky § 7a splněné nejsou a varianta se zdanila běžně. Důvod je
+ve `zprava`.
 U domácnosti se vysvětlení týká záloh konkrétního člena. Čistý tok v pořadí vychází vždy z ročních odvodů.
 
 Při změně pásma během vypořádání najdete částky obou použitých pásem. Například u živnostníka

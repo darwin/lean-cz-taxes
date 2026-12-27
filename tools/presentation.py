@@ -257,8 +257,20 @@ def advance_gap(note):
     return note[note.index("Paušální zálohy ("):]
 
 
+# Duvody z radku § 7a citelne i bez znalosti tabulky.
+FLAT_FAILURES = {"prijmy nad pasmo": "příjmy z podnikání nad hranicí pásma", "prijmy nad limit": "příjmy z podnikání nad limitem",
+                 "zamestnani": "příjmy ze zaměstnání", "uhrn § 8 az 10": "příjmy podle § 8 až 10 nad limitem"}
+
+
+def flat_failures(reasons):
+    return ", ".join(FLAT_FAILURES.get(reason, reason) for reason in reasons.split(", "))
+
+
 def flat_notices(record, purpose, complete, *, personal=True):
-    if row_cell(record, "pausalni: zvolene pasmo § 2a/1") is not None:
+    if reasons := row_cell(record, "pausalni: duvody § 7a"):
+        yield ("pausalni.nesplneno", "Paušální daň se nepoužije, varianta se zdaní běžně. "
+                                     f"Nesplněné podmínky § 7a – {flat_failures(reasons)}.")
+    elif row_cell(record, "pausalni: dan rovna pausalni § 7a/1") is not None:
         yield "pausalni.pasmo", "Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma."
         if purpose == "tok" and complete and (cash := paid_cash(record, personal=personal)):
             yield "pausalni.uhrada", cash
