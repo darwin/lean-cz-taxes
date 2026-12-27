@@ -12,6 +12,7 @@ from model_cli import MODEL, MODEL_LIBS, ROOT
 
 def documents():
     yield from sorted(ROOT.glob("*.md"))
+    yield from sorted((ROOT / ".github/ISSUE_TEMPLATE").glob("*.md"))
     yield from sorted(MODEL.glob("*.md"))
     for folder in MODEL_LIBS:
         yield from sorted((MODEL / folder).rglob("*.md"))

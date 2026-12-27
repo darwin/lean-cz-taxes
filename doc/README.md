@@ -12,6 +12,7 @@
 | Chci zjistit, proč mi vyšel doplatek | [Rozpis daně a záloh](vystup.md#jak-vznikl-doplatek) a [zpráva v HTML](nastroje.md#zpráva-o-variantách) |
 | Kdy se na výsledek mohu spolehnout? | [Kontrola před rozhodnutím na příkladu nájmu](spolehlivost.md) |
 | Chci upravit existující scénář | [Tahák pro zápis](tahak.md) a [příklady polí](vstup.md#kde-hledat-jednotlivá-pole) |
+| Něco nefunguje | [Řešení problémů](faq.md#řešení-problémů) a [hlášení chyby na smyšleném příkladu](../CONTRIBUTING.md#jak-nahlásit-chybu) |
 
 ## Co mohu spočítat
 

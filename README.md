@@ -135,7 +135,7 @@ jak zaokrouhlení výdajů ovlivní pojistné a co o výsledku dokazuje Lean.
 [Reference JSON](doc/vstup.md) · [Čtení výsledků](doc/vystup.md) · [Změny](CHANGELOG.md)
 
 [Model v Leanu](model/README.md) · [Vývoj](doc/vyvoj.md) · [Rozhodnutí](doc/rozhodnuti/README.md) ·
-[Backlog](BACKLOG.md) · [Pravidla pro přispěvatele](AGENTS.md)
+[Backlog](BACKLOG.md) · [Jak nahlásit chybu nebo přispět](CONTRIBUTING.md)
 
 Jméno má po hrdince knihy *Alenka v říši divů* od Lewise Carrolla. V logu si Alenka nasadila brýle na čtení zákonů.
 Sledovat odkazy z paragrafu na paragraf je jako padat králičí norou.

@@ -76,4 +76,6 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 | Výsledek se překvapivě změnil i jinde | Příkaz `ukaz` dohledá společný zdroj. `porovnej` srovnává s přímým rodičem. Hodnota s `+=` nebo `-=` se posune s každou úpravou základu. Seznam zapsaný pomocí `=` nebo `:` nahradí celý původní. |
 | Chybí měsíční rozpis v řadě let | Přečtěte `poznamky` a ověřte podklady k přehledům včetně `mesicPrehledu`. Roční částka může být známá i bez rozpisu. |
 
+Pokud chyba trvá, [připravte hlášení na smyšleném příkladu](../CONTRIBUTING.md#jak-nahlásit-chybu).
+
 [Pravidla zápisu](scenare.md) · [Rozcestník](README.md)
