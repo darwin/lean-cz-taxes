@@ -44,8 +44,9 @@ Pokud se mezitím změnila i verze Alenky, můžete před úpravou údajů pož�
 o [aktualizaci a přepočet původního zadání](rychly-start.md#aktualizace). Máte-li uložený
 [snímek výpočtu](podklady.md#stručné-porovnání-pro-agenta), začněte jím.
 
-> Po aktualizaci přepočítej `~/moje-dane/snimek-2026.json`. Změnila se roční daň?
-> Porovnej stejnou variantu před aktualizací a po ní. Nic nepřepisuj.
+> Přečti si `skills/cz-taxes/SKILL.md`. Snímek `~/moje-dane/snimek-2026.json` sám neotvírej.
+> Předej jeho cestu přímo Alence a pracuj jen se souhrnem přepočtu. Změnila se po aktualizaci
+> roční daň u stejné varianty? Vysvětli, co se změnilo. Nic nepřepisuj.
 
 Změnu vstupů pak můžete posoudit zvlášť.
 
