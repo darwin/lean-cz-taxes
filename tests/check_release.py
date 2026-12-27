@@ -4,6 +4,7 @@
 import argparse
 from io import BytesIO
 from pathlib import Path
+import re
 import stat
 import subprocess
 import sys
@@ -30,6 +31,21 @@ def release_tag(version):
     return f"v{version}"
 
 
+def unwrapped(text):
+    """GitHub v popisu vydani zachova kazdy konec radku. Pokracovani odstavce a odrazky proto pripojime k zacatku."""
+    result, code, continues = [], False, False
+    for line in text.splitlines():
+        start = line.lstrip()
+        fence = start.startswith(("```", "~~~"))
+        if continues and start and not fence and not re.match(r"[-*+] |\d+\. |[#>|]", start):
+            result[-1] += " " + start
+            continue
+        result.append(line)
+        code ^= fence
+        continues = bool(start) and not code and not fence and start[0] not in "#>|"
+    return "\n".join(result)
+
+
 def release_notes(changelog, version):
     """Odkazy v popisu vydani musi vest na stejne zdroje, i kdyz se main zmeni."""
     tag = release_tag(version)
@@ -41,7 +57,7 @@ def release_notes(changelog, version):
         start = match.start(1) - match.start()
         return match[0][:start] + urljoin(base, target) + ")"
 
-    return LINK.sub(absolute, section)
+    return unwrapped(LINK.sub(absolute, section))
 
 
 def check_archive(archive, tracked, root):

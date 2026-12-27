@@ -215,7 +215,8 @@ Krátce před vydáním [přejděte na aktuální vydání e-Sbírky](../sources
    [Kontrola](../tests/check_release.py) porovná soubory s pracovní kopií, ověří právo spuštění `alenka`
    a hlídá vybrané cesty včetně `report/`, `.tmp/` a `.lake/`. Obsah soukromých údajů nerozpoznává.
    Na chybový výstup vypíše verzi, značku a identifikátor commitu. Na standardní výstup dá text vydání s odkazy
-   na tuto značku. Odkazy začnou fungovat po jejím zveřejnění.
+   na tuto značku. Odkazy začnou fungovat po jejím zveřejnění. Řádky každého odstavce spojí, protože GitHub
+   by v popisu vydání zalomil text na jejich koncích.
 4. **Otevřete další vývoj ve druhém commitu.** Pro další revizi nastavte `2027.2.0-dev` a nad dokončené vydání
    přidejte `## Připravujeme 2027.2`. Znovu spusťte `just update-previews`. [Upozornění](../tests/release_docs.py)
    nabídne dokumentaci a zdroje posledního vydání podle prvního oddílu `## Alenka YYYY.R`.

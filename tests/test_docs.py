@@ -402,6 +402,13 @@ class DocumentationTests(TerminalCase):
             check_release.release_notes(log, "2027.9")
         with self.assertRaisesRegex(ValueError, "chybí popis"):
             check_release.release_notes(log.replace("Připravujeme", "Alenka"), "2027.10")
+        code = "```bash\n./alenka sestav\n./alenka diagnostika\n```"
+        table = "| Rok | Stav |\n| --- | --- |\n| 2027 | ano |"
+        wrapped = f"### Nadpis\n**První** věta\npokračuje.\n\n- Odrážka\n  s [odkazem\n  dál](README.md).\n- Druhá.\n\n{code}\n\n{table}\n"
+        self.assertEqual(check_release.release_notes(f"## Alenka 2027.1\n\n{wrapped}", "2027.1"),
+                         "### Nadpis\n**První** věta pokračuje.\n\n- Odrážka s [odkazem dál]"
+                         "(https://github.com/darwin/lean-cz-taxes/blob/v2027.1/README.md).\n- Druhá."
+                         f"\n\n{code}\n\n{table}")
         with self.assertRaisesRegex(ValueError, "novější"):
             notice("2027.9-dev", log.replace("2027.10", "2027.9"), "README.md")
 
