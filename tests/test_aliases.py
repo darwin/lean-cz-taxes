@@ -85,6 +85,19 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
 
+    def test_snapshot_summary(self):
+        path = self.root / "plan.json"
+        self.cli("snimek", "vytvor", EXAMPLES / "osvc.md", "--ucel", "tok", "--vystup", path)
+        expected = self.cli("snimek", "porovnej", path, "--json", "--souhrn")
+        self.assertEqual(self.cli("compare", path, "--json", "--summary"), expected)
+        self.assertTrue(json.loads(expected)["shodaVysledku"])
+        for flags in [[], ["--json", "--detail"]]:
+            result = subprocess.run([ROOT / "alenka", "snimek", "porovnej", path, "--souhrn", *flags],
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("--souhrn", result.stderr)
+            self.assertNotIn("--vety", result.stderr)
+
     def test_earlier_years(self):
         for year in (2020, 2021, 2022, 2023, 2024):
             self.check_earlier_year(year)

@@ -149,7 +149,7 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 | Částky bez citací | `model/.lake/build/bin/alenka-model --data vstup.json` | Výsledky i rozbalený `vstup` |
 | Vysvětlení | `./alenka spocitej scénář.md --json` nebo `model/.lake/build/bin/alenka-model --json vstup.json` | Roční doklad včetně pravidel |
 | Porovnání výkladů | `./alenka vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
-| Přepočet po aktualizaci | `./alenka snimek porovnej snímek.json --json` | Rozdíly proti uloženému výsledku |
+| Přepočet po aktualizaci | `./alenka snimek porovnej snímek.json --json --souhrn` | [Rozdíly proti uloženému výsledku](podklady.md#stručné-porovnání-pro-agenta) |
 | Čitelný souhrn | `./alenka zprava scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
 
 Bez volby `--ceske-nazvy` (anglicky `--czech-names`) dostane váš skript vždy původní klíče.

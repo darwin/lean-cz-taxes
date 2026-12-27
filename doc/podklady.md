@@ -120,6 +120,7 @@ Při sdílení mezi sousedními adresáři zvolte [nejmenší společný kořen]
 ## Snímek výpočtu
 
 Snímek uchová vstup a výsledek i po změně sdíleného podkladu nebo aktualizaci modelu.
+V `model.verzeAlenky` najdete číslo vydání včetně případné přípony `-dev` i bez Gitu.
 **Obsahuje částky v otevřeném textu.** Ukládejte ho mimo repozitář a zacházejte s ním stejně
 jako s původním scénářem.
 
@@ -138,6 +139,23 @@ pole `chyby` a `kontrola` jako [přísná kontrola](scenare.md#stačí-údaje-pr
 Příkaz `snimek porovnej` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
 Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `./alenka sestav`.
 Při shodě uvidíte zprávu „Výsledek včetně dokladů se shoduje.“ Rozdílná revize může dát shodný výsledek.
+
+### Stručné porovnání pro agenta
+
+Po aktualizaci nejprve ověřte, co se změnilo při stejném zadání. Teprve potom upravujte plán.
+
+```bash
+./alenka snimek porovnej ~/moje-dane/2026/leden.json --json --souhrn
+```
+
+Ve výstupu `cz-tax.snapshot-summary/1` porovnejte `pred.kontrola` a `po.kontrola`. U obou ověřte účel, rok,
+variantu, případně subjekt, srovnatelnost a upozornění. Pole `verzeAlenky` v každé části uvádí verzi, u staršího
+snímku bez čísla vrací `null`.
+
+Změny částek a plateb v jednotlivých výsledcích jsou v `castkyAPlatby`, počty změn podle oblasti v `poctyZmen`.
+Samotné `shodaVysledku: false` může znamenat třeba jen posun důkazu ve zdrojovém kódu. Zkontrolujte také
+`nedostupne`, které uvádí výklady, jež už nelze přepočítat. Podrobnosti získáte bez `--souhrn`.
+Stejné volby fungují i při [porovnání dvou souborů](#co-se-od-ledna-změnilo). Částky i v souhrnu zůstávají soukromé.
 
 ### Co se od ledna změnilo
 

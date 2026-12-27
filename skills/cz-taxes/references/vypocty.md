@@ -127,9 +127,14 @@ V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu, [další v
 
 Chce-li uživatel uložit výsledek pro příští návštěvu, použij `./alenka snimek vytvor CESTA.md --vystup NOVÝ.json`
 se stejnou volbou `--ucel` a případně `--koren`. [Snímek](../../../doc/podklady.md#snímek-výpočtu)
-obsahuje soukromá čísla, patří k uživatelovým souborům. `./alenka snimek porovnej STARÝ.json --json`
-přepočítá původní zadání. Při porovnání `./alenka snimek porovnej STARÝ.json NOVÝ.json --json` čti také
-změny zadání, přenosů, korekcí a pravidel. Příčinu změny částky ověř na řádcích obou dokladů.
+obsahuje soukromá čísla, patří k uživatelovým souborům. Jeho obsah nevypisuj do rozhovoru.
+
+1. Po aktualizaci nejdřív přepočítej původní zadání přes `./alenka snimek porovnej STARÝ.json --json --souhrn`.
+   V [souhrnu](../../../doc/podklady.md#stručné-porovnání-pro-agenta) srovnej `pred.kontrola` a `po.kontrola`
+   pro stejný účel a variantu. Zkontroluj `nedostupne`. Změny v `poctyZmen.vety` samy o sobě nemění částku.
+   Starou verzi při `verzeAlenky: null` nehádej. Původní soubor ponech beze změny.
+2. Změnu plánu posuď zvlášť. Pro dvě uložená zadání použij `./alenka snimek porovnej STARÝ.json NOVÝ.json --json`.
+   Příčinu změny částky ověř na řádcích obou dokladů. Zkontroluj vstupy, přenosy, korekce a pravidla.
 
 ## Soukromé soubory
 

@@ -283,6 +283,7 @@ class ViewTests(ScenarioCase):
         unknown = deepcopy(old)
         unknown["vysledek"]["vetve"][0]["id"] = "historicky"
         self.assertEqual(snapshots.compare(unknown)["nedostupne"], ["historicky"])
+        self.assertEqual(snapshots.compare(unknown, summary=True)["nedostupne"], ["historicky"])
         path = self.write(SAVED.replace('"Y"', '"Upřesnění"'))
         new = self.root / "zmena.json"
         self.cli("snimek", "vytvor", path, "--vyklady", *OPTIONS, "--vystup", new)

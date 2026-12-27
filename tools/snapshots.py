@@ -63,10 +63,11 @@ def repository(files):
 
 def version(*, recheck=False):
     """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
+    from doctor import project_version
     binary = file_digest(MODEL_BIN) if recheck else require_model()
     files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in model_paths()}
     revision, dirty = repository(files)
-    return {"revize": revision, "pracovniZmeny": dirty,
+    return {"verzeAlenky": project_version(), "revize": revision, "pracovniZmeny": dirty,
             "lean": (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip(),
             "program": binary, "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
 
@@ -411,7 +412,7 @@ def scope(control):
     return dict(control, polozky=[{k: v for k, v in item.items() if k != "hodnota"} for item in control["polozky"]])
 
 
-def compare(old, new=None, notify=silent):
+def compare(old, new=None, notify=silent, *, summary=False):
     replay = new is None
     if replay:
         # Ze snimku nikdy nespoustime prikaz ani necitame soubory podkladu.
@@ -459,7 +460,22 @@ def compare(old, new=None, notify=silent):
     reported = ("pravidla", "vety", "vyklady", "vysledky", "prehled", "prenosy", "kontrola")
     if not diff["shodaVysledku"] and not any(diff[k] for k in reported):
         diff["podrobnosti"] = changes(dict(fields(a)), dict(fields(b)))
-    return diff
+    return comparison_summary(old, new, diff) if summary else diff
+
+
+def comparison_summary(old, new, diff):
+    """Zmenu dokladu oddelime od zmeny castek. U obou stran zachovame ucel a omezeni srovnani."""
+    def side(snapshot):
+        return {"verzeAlenky": snapshot["model"].get("verzeAlenky"), "kontrola": snapshot["vysledek"]["kontrola"]}
+
+    counts = {key: len(items) for key, items in diff.items() if isinstance(items, list) and items}
+    keys = ("rok", "nazev", "subjekt", "otazka", "id", "rezim", "stav", "castky", "platby")
+    amounts = [{key: row[key] for key in keys if key in row} for row in diff["vysledky"]
+               if "castky" in row or "platby" in row or "stav" in row]
+    return {"schema": "cz-tax.snapshot-summary/1", "prepocet": diff["prepocet"],
+            "shodaVstupu": diff["shodaVstupu"], "shodaVysledku": diff["shodaVysledku"],
+            "pred": side(old), "po": side(new), "poctyZmen": counts, "castkyAPlatby": amounts,
+            "nedostupne": diff.get("nedostupne", [])}
 
 
 def introduction(diff):
@@ -556,7 +572,7 @@ def execute_snapshot(args, data, files, document, term, notify):
 def execute_compare(args, term, notify):
     notify("Ověřuji snímky")
     try:
-        diff = compare(load(args.file), load(args.other) if args.other else None, notify)
+        diff = compare(load(args.file), load(args.other) if args.other else None, notify, summary=args.souhrn)
     except (KeyError, AttributeError, IndexError, TypeError):
         raise ValueError("Snímek nemá požadovanou strukturu.") from None
     if term:

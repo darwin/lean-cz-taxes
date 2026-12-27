@@ -61,6 +61,7 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 
 Při [návratu k plánu](podklady.md#jak-navázat-s-agentem) přidá `otazky --predani` poslední potvrzená pole.
 Pro roční výsledky je k dispozici [stručný JSON](vystup.md#stručný-výsledek-pro-agenta) přes `spocitej --json --souhrn`.
+Po aktualizaci použijte [stručné porovnání snímků](podklady.md#stručné-porovnání-pro-agenta).
 
 ## Formuláře EPO podle roku
 
@@ -117,7 +118,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
 | `epo over SCÉNÁŘ SOUBOR.xml` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--vystup SOUBOR`, `--json`, `--html` |
 | `snimek vytvor SCÉNÁŘ` | `snapshot` | Snímek v JSON, s `--vystup` potvrzení | `--koren ADRESÁŘ`, `--vystup SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--striktni` |
-| `snimek porovnej SNÍMEK.json [NOVÝ.json]` | `compare` | Rozdíly snímků | `--detail`, `--json` |
+| `snimek porovnej SNÍMEK.json [NOVÝ.json]` | `compare` | Rozdíly snímků | `--detail`, `--souhrn`, `--json` |
 | `sestav` | `build` | Výpis sestavení modelu | — |
 | `diagnostika` | `doctor` | Kontrola instalace | `--json` |
 | `doplnovani {fish,zsh,bash}` | `completion` | Skript pro shell | — |

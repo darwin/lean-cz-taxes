@@ -11,8 +11,8 @@ způsobila rozdíl proti lednu.
 ## Rozhodnutí
 
 [Soukromý snímek](../podklady.md#snímek-výpočtu) uchovává přeložené zadání,
-rozbalené vstupy a tehdejší roční doklady. Eviduje otisky podkladů, modelu
-a použitých znění. [Porovnání](../../tools/snapshots.py) umí odlišit změny zadání
+rozbalené vstupy a tehdejší roční doklady. Eviduje [verzi Alenky](0074-2026-12-27-cislo-vydani.md)
+i otisky podkladů, modelu a použitých znění. [Porovnání](../../tools/snapshots.py) umí odlišit změny zadání
 od změn výsledků. Původní vstup lze znovu spočítat aktuálním modelem bez otevření
 původních souborů.
 
@@ -25,6 +25,8 @@ Uložená tabulka by zase nestačila k přepočtu téhož vstupu.
 
 Při [převzetí roku](../scenare.md#převzetí-roční-varianty) ze snímku se ověří
 jeho otisk a do řady vstoupí uložené zadání. Původní výsledek zůstane ve snímku.
+[Stručné porovnání](../podklady.md#stručné-porovnání-pro-agenta) zachová u obou výsledků účel a upozornění.
+Agent tak může rozlišit změnu částky od změny v dokladu i bez načtení všech citací a důkazů.
 Otisk pomáhá odhalit poškození souboru. Kdo může soubor změnit, může přepočítat i otisk.
 Původní prózu a doklady uchovává uživatel samostatně.
 

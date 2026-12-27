@@ -82,6 +82,25 @@ class EnvironmentTests(ScenarioCase):
                     with self.assertRaisesRegex(ValueError, "lakefile.toml"):
                         check_release.check(None)
 
+    def test_snapshot_after_update(self):
+        """Zmenu vydani pozname i bez Gitu. Stejny vypocet zustane shodny a snimek se neprepise."""
+        plan = self.write('verze 1\nrok 2026\nvarianta Prace\n    zamestnani = 600000')
+        config, saved = self.root / "lakefile.toml", self.root / "plan.json"
+        data, files, _ = snapshots.read_input(plan)
+        with patch("doctor.MODEL", self.root), patch("snapshots.repository", return_value=(None, None)):
+            config.write_text('version = "2027.1.0"\n', encoding="utf-8")
+            snapshots.save(saved, snapshots.create(data, files, "dan", strict=True))
+            original = saved.read_bytes()
+            config.write_text('version = "2027.2.0-dev"\n', encoding="utf-8")
+            result = snapshots.compare(snapshots.load(saved), summary=True)
+        self.assertEqual(result["pred"]["verzeAlenky"], "2027.1")
+        self.assertEqual(result["po"]["verzeAlenky"], "2027.2-dev")
+        self.assertEqual(result["pred"]["kontrola"], result["po"]["kontrola"])
+        self.assertTrue(result["prepocet"] and result["shodaVstupu"] and result["shodaVysledku"])
+        self.assertEqual(result["poctyZmen"], {"model": 1})
+        self.assertEqual(result["castkyAPlatby"], [])
+        self.assertEqual(saved.read_bytes(), original)
+
     def test_archive_version(self):
         """Bez vlastniho Gitu neprebirame revizi z nadrazene slozky ani do snimku."""
         with patch("snapshots.ROOT", self.root), patch("snapshots.model_paths", return_value=[]), \

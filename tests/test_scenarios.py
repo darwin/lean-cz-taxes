@@ -393,6 +393,13 @@ varianta Nabídka z Plán
         diff = json.loads(self.cli("snimek", "porovnej", a, c, "--json"))
         self.assertEqual(diff["vstupy"], [{"pole": "varianty[0].zamestnani", "pred": 600000, "po": 700000}])
         self.assertIn({"pole": "danPoBonusu", "pred": 59160, "po": 74160}, diff["vysledky"][0]["castky"])
+        brief = json.loads(self.cli("snimek", "porovnej", a, c, "--json", "--souhrn"))
+        self.assertEqual(brief["schema"], "cz-tax.snapshot-summary/1")
+        self.assertFalse(brief["prepocet"] or brief["shodaVstupu"] or brief["shodaVysledku"])
+        self.assertEqual(brief["poctyZmen"]["vstupy"], 1)
+        self.assertEqual(brief["castkyAPlatby"][0]["castky"], diff["vysledky"][0]["castky"])
+        for side, path in [("pred", a), ("po", c)]:
+            self.assertEqual(brief[side]["kontrola"], load(path)["vysledek"]["kontrola"])
         self.assertIn("danPoBonusu", self.cli("snimek", "porovnej", a, c))
         self.assertEqual(diff["kontrola"], [])
         # Simulace zmeny verze a citace nad totoznym zadanim.
@@ -406,6 +413,16 @@ varianta Nabídka z Plán
         self.assertTrue(diff["shodaVstupu"])
         self.assertFalse(diff["shodaVysledku"])
         self.assertEqual(diff["vysledky"], [])
+        # Stary snimek bez cisla vydani. Zmena citace nema predstirat zmenu dane.
+        original = load(a)
+        del original["model"]["verzeAlenky"]
+        brief = compare(original, other, summary=True)
+        self.assertIsNone(brief["pred"]["verzeAlenky"])
+        self.assertTrue(brief["shodaVstupu"])
+        self.assertFalse(brief["shodaVysledku"])
+        self.assertEqual(brief["poctyZmen"]["pravidla"], len(diff["pravidla"]))
+        self.assertNotIn("pravidla", brief)
+        self.assertEqual(brief["castkyAPlatby"], [])
 
     def test_snapshot_series_and_json(self):
         from snapshots import compare, explanation, load

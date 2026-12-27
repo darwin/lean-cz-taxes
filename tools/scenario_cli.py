@@ -452,6 +452,7 @@ def command_parser():
     compare.add_argument("file", type=Path, metavar="SNÍMEK.json", help="výchozí snímek")
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
     compare.add_argument("--detail", action="store_true", help="v terminálu vypsat i jednotlivé změny")
+    add_option(compare, "souhrn", action="store_true", help="s --json vrátit obě kontroly, změny částek a počty změn")
     compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     # Puvodni jednoslovne prikazy sdileji i napovedu a volby se stejnou vetvi snimku.
     for alias, child in (("snapshot", snapshot), ("compare", compare)):
@@ -500,8 +501,9 @@ def main():
     if args.command is None:
         parser.print_start()
         return
-    if getattr(args, "souhrn", False) and (not args.json or args.detail or args.vety):
-        commands["run"].error("Pro --souhrn použijte --json bez --detail a --vety.")
+    if getattr(args, "souhrn", False) and (not args.json or args.detail or getattr(args, "vety", False)):
+        excluded = "--detail a --vety" if args.command == "run" else "--detail"
+        commands[args.command].error(f"Pro --souhrn použijte --json bez {excluded}.")
     if getattr(args, "obe_korekce", False) and args.command != "vyklady" and not args.vyklady:
         commands[args.command].error("Pro --obe-korekce zadejte také --vyklady.")
     if getattr(args, "share", False):
