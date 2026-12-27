@@ -7,7 +7,7 @@ Ověřím svůj podíl na odpočtu úroků. Za rok 2020 uvedu do `odpocty.uroky`
 V dalších letech patří do tohoto pole jen úroky za bytovou potřebu obstaranou od roku 2021.
 Pro dříve obstaranou bytovou potřebu pak použiji `odpocty.urokyStare` a `odpocty.urokyStareMesicu`.
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Moje přiznání"

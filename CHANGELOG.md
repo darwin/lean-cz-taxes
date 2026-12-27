@@ -6,6 +6,8 @@
 
 - Příkaz `./berne` se nově jmenuje `./alenka` a výpočetní program `alenka-model`. Po aktualizaci spusťte
   `./alenka sestav` a znovu zapněte [doplňování příkazů](doc/rychly-start.md#doplňování-příkazů).
+- Bloky scénářů mají značku `alenka`. Vaše soubory se značkou `berne` nebo `dane`
+  [fungují dál beze změny](doc/scenare.md#verze-zápisu).
 - [Proč Alenka a co se nemění](doc/rozhodnuti/0073-2026-12-27-alenka.md)
 
 ## 26. prosince 2026

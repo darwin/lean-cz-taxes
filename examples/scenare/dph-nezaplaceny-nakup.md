@@ -5,7 +5,7 @@ Peníze ale chybí, protože velký zákazník platí až na podzim. Jméno, dok
 
 Do kdy musí zaplatit, aby odpočet nevracela? A co se stane, když zaplatí jen část?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

@@ -12,7 +12,7 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   datem a odkazem z přehledu. U změn zápisu dodržuj
   [pravidla verzování scénářů](doc/rozhodnuti/0017-2026-12-15-verze-scenaru.md).
 - **Markdown** zalamuj na 120 znaků podle [.rumdl.toml](.rumdl.toml). Formátuj jen přes `just rumdl-fmt`
-  a projdi diff včetně odkazů, ukázek a bloků `berne`. Výběr dokumentů sdílí rumdl s testy dokumentace.
+  a projdi diff včetně odkazů, ukázek a bloků `alenka`. Výběr dokumentů sdílí rumdl s testy dokumentace.
   Generovaná znění v `sources/esbirka/` ověřuje manifest.
 - **Každé chování má v dokumentaci jeden domov.** Jinde o něm stojí věta s odkazem. Při změně chování uprav domov a
   zkontroluj, že odkazy pořád sedí.
@@ -77,8 +77,8 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   repa, commitů ani reportů se jeho obsah nepropisuje.
 - **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Dědění mezi variantami
   i roky a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
-  V dokumentaci, šablonách, příkladech i nástrojích označuj bloky scénářů `berne`.
-  Starší značku zachovej ve čtečce, testech zpětné kompatibility a původních záznamech zkoušek.
+  V dokumentaci, šablonách, příkladech i nástrojích označuj bloky scénářů `alenka`.
+  Starší značky `berne` a `dane` zachovej ve čtečce, testech zpětné kompatibility a původních záznamech zkoušek.
   Ukázky v `examples/scenare/` a [příběh přes tři roky](examples/denik/README.md) jsou syntetické
   včetně prózy a vložených podkladů. Původ, datum potvrzení a příznak odhadu patří k podkladům.
   Model dostává hodnoty bez těchto doplňků. Neznámý údaj `?` nenahrazuj nulou.

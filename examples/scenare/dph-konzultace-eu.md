@@ -5,7 +5,7 @@ ve Vídni za 30 000 Kč a projekt úpravy jejího pražského bytu za 40 000 Kč
 Která práce se počítá do obratu pro DPH, kde účtuji českou daň a co mám kam nahlásit? Doklady, DIČ
 i kurz 25 Kč za euro jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

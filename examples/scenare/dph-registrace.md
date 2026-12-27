@@ -6,7 +6,7 @@ smyšlené.
 
 Kolik daně dostane zpět, když se stane plátcem od března? A co když si registraci nechá na červenec?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

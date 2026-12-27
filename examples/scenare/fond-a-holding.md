@@ -4,7 +4,7 @@ Všechny firmy jsou běžné české s.r.o. Předpokládáme doložené ostatní
 včetně skutečného vlastnictví příjmu. Závěrku schvalují ve stejný den jako rozdělení zisku.
 Český fond je příjemcem podílu v Mostu. V poslední variantě vyplácí Filipovi dvě plnění.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

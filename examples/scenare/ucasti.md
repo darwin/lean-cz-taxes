@@ -3,7 +3,7 @@
 Podíl Mostu na kapitálu zůstává nad hranicí. V červenci se mění nárok na zisk.
 Druhé rozhodnutí výslovně určuje celé koruny dolů. Nerozdělená koruna zůstane dceři.
 
-```berne
+```alenka
 verze 1
 rok 2026
 osoba hana Hana

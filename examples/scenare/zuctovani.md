@@ -3,7 +3,7 @@
 Do dubna jsem pracovala v pekárně, od září jsem v knihkupectví. U obou jsem podepsala prohlášení a uplatňuji
 slevu i dvě děti. V říjnu jsem si přivydělala 6 000 Kč na dohodu bez prohlášení. Částky jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Zúčtování v práci"

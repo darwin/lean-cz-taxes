@@ -5,7 +5,7 @@ může uplatnit slevu na pojistném za zaměstnance od 55 let, já slevu pracuj�
 mzdy proplatila dva dny zdravotního volna nad rámec zákona, i ty patří do odpracovaných hodin. V poslední variantě
 knihovna oznámila ČSSZ svůj záměr až po splatnosti říjnového pojistného. Částky, hodiny i data jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Bez slev"

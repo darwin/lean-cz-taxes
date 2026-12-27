@@ -27,7 +27,7 @@ obci a koeficient celé obce se navíc na zemědělskou půdu nevztahuje.
 Rozhoduje stav k 1. lednu roku. Údaje najdete na listu vlastnictví, v kupní smlouvě a v prohlášení vlastníka.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2027
 

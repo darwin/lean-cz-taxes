@@ -5,7 +5,7 @@ písemné výzvy neodpověděl. Jména, doklady i částky jsou smyšlené.
 
 Kdy smí studio daň dostat zpět? A co když mu správce konkursu nakonec něco vyplatí?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

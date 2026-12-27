@@ -5,7 +5,7 @@ s daní. Teď zvažuje, co s ním dál. Jméno, doklady i částky jsou smyšlen
 
 Co se stane s odpočtem, když ateliér od října pronajme lékařce bez daně? A co když ho v říjnu prodá?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

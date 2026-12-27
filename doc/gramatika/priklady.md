@@ -11,7 +11,7 @@ Obě částky jsou známé. Výběr způsobu uplatnění výdajů necháme až n
 Komentář za hodnotou končí na konci řádku, znak `#` v uvozovkách je součástí textu.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 
@@ -28,7 +28,7 @@ varianta Skutečné výdaje z Paušál
 **Chyba v modelu.** Podoba příkazu je správná. Při volbě `skutecne` chybí povinná částka.
 
 <!-- chyba: model povinné při volbě skutecne -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Výdaje
@@ -42,7 +42,7 @@ Dvojtečka před hodnotami vytváří seznam. Desetinná čárka v samostatné �
 Výdaj s `~` je odhad. Seznam `osobni.deti` obsahuje dva příznaky.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Příjem z práce"
@@ -56,7 +56,7 @@ varianta "Příjem z práce"
 Výpočet této varianty přes `over` počká na doplnění hodnoty.
 
 <!-- chyba: chybi Doplňte chybějící údaj -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Čekám na banku
@@ -69,7 +69,7 @@ Každému rodiči přiřadíme jiné měsíce. Pokud nárok za všechny měsíce
 `uplatnuje = jan`. Zápis ve skupině má stejný význam jako cesta `deti.klara.uplatnuje.jan` v domácnosti.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 osoba jan Jan
@@ -92,7 +92,7 @@ varianta Dvě pololetí
 července až prosince. Pokud nárok trvá jen první pololetí, doplňte pod dítě `mesice: 1..6`.
 
 <!-- chyba: model nepřiřazené měsíce nároku -->
-```berne
+```alenka
 verze 1
 rok 2026
 osoba jan Jan
@@ -114,7 +114,7 @@ Firma může vyplácet jinou mzdu v každém měsíci. U průzkumu vkládáme do
 pololetní částky jako jeden vnořený seznam. Druhá možnost představuje stejnou mzdu po celý rok.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 
@@ -138,7 +138,7 @@ prozkoumej Odměna z Základ
 Při oddělování položek mezerami nelze použít další mezery uvnitř čísel.
 
 <!-- chyba: zapis Nejasné mezery -->
-```berne
+```alenka
 verze 1
 rok 2026
 osoba jan Jan
@@ -156,7 +156,7 @@ U dohod je `platce` číselná značka. Druhá varianta nahradí obě dohody jed
 U údajů s vlastními zdroji ukáže `ukaz` například cestu `dpp[1].odmeny`.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dvě dohody
@@ -181,7 +181,7 @@ varianta Jen leden z Dvě dohody
 Samotné ID člověka ani prázdný seznam výplat nestačí.
 
 <!-- chyba: model nesmí být prázdné -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Chybí výplata
@@ -195,7 +195,7 @@ Za `kdyby` stojí okolnost, která může nastat, za `volba` možnosti, ze kter�
 slovo `nebo`. [Podrobná pravidla](../scenare.md#průzkum-celých-variant)
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dnes
@@ -217,7 +217,7 @@ prozkoumej Výhled z Dnes
 Výpadek`, nebo změny zapište pomocí `+=` a `-=`.
 
 <!-- chyba: zapis nelze v průzkumu spojit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dnes
@@ -235,7 +235,7 @@ prozkoumej Výhled z Dnes
 Pojmenovaný řádek DPH umožní přepsat pouze cenu. Pole `id` doplní překladač ze jména `servis`.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Nabídka
@@ -256,7 +256,7 @@ varianta Sleva z Nabídka
 **Chyba v zápisu.** Překladač ověří, že datum existuje. Přestupný den lze zadat například `29.2.2024`.
 
 <!-- chyba: zapis platné datum -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Nákup
@@ -269,7 +269,7 @@ Varianta uvádí, o kolik se zděděná hodnota změní. Podíl se počítá z h
 Pole oddělená čárkou dostanou stejnou změnu. [Podrobná pravidla](../scenare.md#změny-proti-základu)
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dnes
@@ -289,7 +289,7 @@ varianta Kratší zakázka z Zakázka
 **Chyba v modelu.** V základu pole chybí. Program nulu nedoplní, první hodnotu zadejte pomocí `=`.
 
 <!-- chyba: model v základu toto pole není -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dnes
@@ -301,7 +301,7 @@ varianta Pronájem z Dnes
 **Chyba v zápisu.** Směr změny určuje operátor. Snížení zapište `osvc.zivnost -= 150 000`.
 
 <!-- chyba: zapis Směr změny určuje -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dnes
@@ -316,7 +316,7 @@ Hranaté závorky vyberou řádky zděděného seznamu, `+:` přidá nový. Mzda
 [Podrobná pravidla](../scenare.md#změny-v-seznamu)
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dvě dohody
@@ -346,7 +346,7 @@ varianta Bez ledna z Tři dohody
 všech řádků použijte `dpp[]`.
 
 <!-- chyba: model odpovídá víc řádků, celkem 2. Doplňte do něj mesic. -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dvě dohody
@@ -367,7 +367,7 @@ varianta Vyšší odměna z Dvě dohody
 `odeber dpp[mesic = 1]`.
 
 <!-- chyba: zapis Řádky odeberte výběrem -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dohoda
@@ -383,7 +383,7 @@ Za `+` přibudou vlastní řádky dalších variant ze stejného základu. Pevn�
 [Podrobná pravidla](../scenare.md#skládání-variant)
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dnes
@@ -408,7 +408,7 @@ varianta Všechno z Dnes + Zakázka + "Školení + kurzy" + Vyšší mzda
 například `osvc.zivnost = 1 450 000`.
 
 <!-- chyba: zapis Varianty 'Zakázka' -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Dnes
@@ -426,7 +426,7 @@ Základ druhého roku je předchozí rok. [Vlastní vstup a přenosy](../scenare
 se vyhodnocují samostatně pro každý rok.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 roky
 rok 2025
@@ -438,7 +438,7 @@ rok 2026 z 2025
 **Nepodporovaná verze.** Číslo za `verze` určuje gramatiku celého souboru. Zdaňovací období patří za `rok`.
 
 <!-- chyba: verze Nepodporovaná verze -->
-```berne
+```alenka
 verze 999
 rok 2026
 varianta Základ

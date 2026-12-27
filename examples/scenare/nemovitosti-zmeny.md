@@ -4,7 +4,7 @@ Na podzim 2026 jsem koupil garáž ve stejném městě, kde mám byt, a prodal c
 Na začátku roku 2027 potřebuji vědět, co kterému úřadu podat a kdy zaplatit.
 Jak se to změní, když katastr zapíše garáž až v březnu? Všechny údaje v tomto příběhu jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2027
 

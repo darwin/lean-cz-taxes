@@ -84,7 +84,7 @@ včetně řádků se třemi zpětnými apostrofy.
 
 Zákazník mi letos zaplatí dalších 200 tisíc. Výdaje se nezmění.
 
-```berne
+```alenka
 varianta "Další zakázka" z "Skutečné výdaje"
     osvc.zivnost, tok.prijato += 200 000 Kč
 ```

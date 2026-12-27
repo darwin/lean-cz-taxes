@@ -105,7 +105,7 @@ class ScenarioTests(ScenarioCase):
 
     def test_missing(self):
         self.refuse("rok 2025\nvarianta A\n    zamestnani = 500 000", "Doplňte pojistne.zdravotniMinimumMesicu")
-        code = self.EXAMPLE.read_text(encoding="utf-8").split("```berne\n")[1].split("```")[0]
+        code = self.EXAMPLE.read_text(encoding="utf-8").split("```alenka\n")[1].split("```")[0]
         self.refuse(code.replace("rok 2025", "rok 2027"), "počítáme za roky 2020 až 2026, ne za rok 2027")
         self.refuse(code, "--subjekt patří jen k propojenému plánu.", "--subjekt", "jan")
         self.assertIn("použijte příkaz roky", self.cli("prehled", EXAMPLES / "roky.md", error=True))

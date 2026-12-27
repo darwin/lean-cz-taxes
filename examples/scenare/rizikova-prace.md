@@ -5,7 +5,7 @@ zátěži teplem do třetí. Porovnávám duben až červen 2026. O povinný př
 náleží mi tedy nejdřív za květen. V poslední variantě mám v květnu jen dvě směny ve třetí kategorii. Částky, hodiny
 i data jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Běžná práce"

@@ -31,7 +31,7 @@ from report import money
 from reserves import amount
 from scenario_cli import command_parser
 from scenario_init import TEMPLATES
-from scenario_reader import FENCE, LEGACY_TAG, SUPPORTED_VERSIONS
+from scenario_reader import FENCE, LEGACY_TAGS, SUPPORTED_VERSIONS
 
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
 
@@ -236,15 +236,16 @@ class DocumentationTests(TerminalCase):
                 continue
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 marker = FENCE.fullmatch(line)
-                if marker and marker[2].split()[:1] == [LEGACY_TAG]:
-                    self.fail(f"{path.relative_to(ROOT)}:{number}: pro blok scénáře použijte berne.")
+                words = marker[2].split() if marker else []
+                if words and words[0] in LEGACY_TAGS:
+                    self.fail(f"{path.relative_to(ROOT)}:{number}: pro blok scénáře použijte alenka.")
 
     def test_example_versions(self):
         headers = {f"verze {version}" for version in SUPPORTED_VERSIONS}
         for _, path in scenario_documents():
             text = path.read_text(encoding="utf-8")
             lines = (line.split("#", 1)[0].strip() for _, lang, body in blocks(text)
-                     if lang == "berne" for line in body.splitlines())
+                     if lang == "alenka" for line in body.splitlines())
             first = next(filter(bool, lines), None)
             if first:
                 self.assertIn(first, headers, str(path))
@@ -343,7 +344,7 @@ class DocumentationTests(TerminalCase):
                                 checked.add(command or line)
                     elif lang == "json":
                         examples.append((path, pending, self.json_example, (command, body)))
-                    elif lang in ("markdown", "berne"):
+                    elif lang in ("markdown", "alenka"):
                         source = body if lang == "markdown" else f"```{lang}\n{body}\n```"
                         examples.append((path, pending, self.scenario, (source,)))
                     elif lang == "lean":
@@ -353,7 +354,7 @@ class DocumentationTests(TerminalCase):
                     checked.add(lang)
                 pending = None
             self.assertIsNone(pending, str(path))
-        self.assertTrue({"bash", "json", "berne", "markdown", "lean", "cil", "skok"} <= checked)
+        self.assertTrue({"bash", "json", "alenka", "markdown", "lean", "cil", "skok"} <= checked)
         # Ukazky na sobe nezavisi, kazda ma vlastni proces a pripadny docasny adresar.
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = [(path, line, pool.submit(example, *args)) for path, line, example, args in examples]
@@ -365,7 +366,7 @@ class DocumentationTests(TerminalCase):
         """Ukazka zmeny i vysledek v README pochazeji z publikovaneho scenare."""
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         scenario = ROOT / "examples/scenare/osvc.md"
-        snippet, = [body for _, lang, body in blocks(readme) if lang == "berne"]
+        snippet, = [body for _, lang, body in blocks(readme) if lang == "alenka"]
         self.assertIn(snippet, scenario.read_text(encoding="utf-8"))
         sample = readme.split("<!-- vysledek: osvc -->\n```text\n", 1)[1].split("```", 1)[0]
         output, _ = self.tty("porovnej", scenario, "--no-color")
@@ -445,7 +446,7 @@ class DocumentationTests(TerminalCase):
         """Zapis pruzkumu i jeho tabulka v navodu pochazeji z publikovaneho scenare."""
         guide = (ROOT / "doc/scenare.md").read_text(encoding="utf-8").split("### Průzkum celých variant\n")[1].split("\n## ")[0]
         example = ROOT / "examples/scenare/pruzkum.md"
-        snippet, = [body for _, lang, body in blocks(guide) if lang == "berne"]
+        snippet, = [body for _, lang, body in blocks(guide) if lang == "alenka"]
         self.assertIn(snippet, example.read_text(encoding="utf-8"))
         sample = guide.split("<!-- vysledek: pruzkum -->\n```text\n")[1].split("```")[0]
         output, _ = self.tty("spocitej", example, "--pruzkum", "Co mě letos čeká", "--no-color", columns=100)
@@ -490,7 +491,7 @@ class DocumentationTests(TerminalCase):
 
     def test_loss_timing(self):
         page = (ROOT / "doc/namety/kdy-uplatnit-ztratu.md").read_text(encoding="utf-8")
-        line, = [body for _, lang, body in blocks(page) if lang == "berne"]
+        line, = [body for _, lang, body in blocks(page) if lang == "alenka"]
 
         def plan(year, claim=None, *, high=False, missed_order=False):
             source = (ROOT / f"examples/scenare/roky-{year}.md").read_text(encoding="utf-8")
@@ -752,10 +753,10 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
                         "python3 -B tools/other.py examples/scenare/osvc.md"):
             with self.assertRaises(ValueError):
                 example_command(command)
-        self.assertEqual(list(blocks("````markdown\n```berne\n```\n````")),
-                         [(1, "markdown", "```berne\n```")])
+        self.assertEqual(list(blocks("````markdown\n```alenka\n```\n````")),
+                         [(1, "markdown", "```alenka\n```")])
         with self.assertRaises(ValueError):
-            list(blocks("~~~berne\nrok 2026"))
+            list(blocks("~~~alenka\nrok 2026"))
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 Jan má prohlášení v Ateliéru. Zahraniční příjem zapíná až v průzkumu.
 Obě firmy rozdělují starší zisk. Živnost je celoroční vedlejší činnost bez zdravotního minima.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

@@ -5,7 +5,7 @@ Počítám s jediným prodejem za rok, který nesplnil časový test, bez divide
 Při více obchodech s různou dobou držby potřebuji podrobnější evidenci.
 Za rok 2020 doplním do varianty také `povinnePojistne` podle potvrzení zaměstnavatele.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

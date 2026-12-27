@@ -6,7 +6,7 @@ za školení chybnou sazbu. Firmy, čísla dokladů i částky jsou smyšlené.
 
 Která hlášení studio podá a co v nich bude? A co se změní, kdyby stejné doklady měl živnostník?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

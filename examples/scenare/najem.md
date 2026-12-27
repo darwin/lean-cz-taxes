@@ -4,7 +4,7 @@ V roce 2026 mám jediný příjem z dlouhodobého nájmu soukromého bytu podle 
 Chci porovnat dva způsoby uplatnění výdajů ve stejném roce. Způsob uplatnění mezi roky neměním.
 Znám uznatelné výdaje, ale pohyby na účtu jsem zatím nesečetl. Příklad je smyšlený.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

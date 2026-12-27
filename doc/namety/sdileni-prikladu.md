@@ -50,7 +50,7 @@ Prodávám soukromé akcie. Je to můj jediný prodej za rok 2026 a nesplňuji �
 Proč mi při vyšší nabídce zůstane po dani méně?
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Nižší cena"

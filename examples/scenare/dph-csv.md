@@ -7,7 +7,7 @@ mají [uplatnění odpočtu](dph/uplatneni.csv). Odvod zapíšeme přímo do sc�
 Druhá varianta používá stejné tabulky. Změny platí jen v ní a zdrojové soubory zůstanou beze změny.
 [Jak připravit tabulky](../../doc/dph.md#doklady-z-csv)
 
-```berne
+```alenka
 verze 1
 rok 2026
 

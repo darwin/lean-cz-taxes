@@ -19,7 +19,7 @@ V měsíční mzdě potvrďte studium pro daný měsíc. U školkovného uveďte
 zvlášť zaplacenou částku za umístění v uznaném zařízení bez stravného. Uplatnit ji může
 jen jeden člen společné domácnosti, v roce 2023 nejvýše 17 300 Kč za dítě.
 
-```berne
+```alenka
 verze 1
 rok 2023
 varianta rodina

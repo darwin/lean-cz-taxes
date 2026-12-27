@@ -7,7 +7,7 @@ Všechny údaje v tomto příběhu jsou smyšlené.
 
 Koeficienty obce a cenu půdy najdete ve [vyhledávači Finanční správy](https://adisspr.mfcr.cz/pmd/vyhledani-koeficientu).
 
-```berne
+```alenka
 verze 1
 rok 2026
 

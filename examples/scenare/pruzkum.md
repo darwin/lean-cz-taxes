@@ -4,7 +4,7 @@ Truhlářská dílna letos možná získá novou zakázku a možná jí zdraží
 ale může mezi výdajovým paušálem, skutečnými výdaji a dvěma pásmy paušálního režimu. [Průzkum](../../doc/scenare.md#průzkum-celých-variant) spočítá všech šestnáct
 kombinací a ukáže, na čem volba závisí.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

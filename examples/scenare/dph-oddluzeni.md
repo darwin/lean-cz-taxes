@@ -6,7 +6,7 @@ jsou smyšlené.
 
 Kdy a kolik z odpočtu vrátí? A co se změní, když správce dodavateli vyplatí víc?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

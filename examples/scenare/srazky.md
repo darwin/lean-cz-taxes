@@ -8,7 +8,7 @@ Srážka 15 EUR je už v [řádku dividendy](rekapitulace/dividendy.csv).
 V [dalších pohybech](srazky/pohyby.csv) mám náhradu dividendy se srážkou 1,50 EUR a úrok se srážkou
 0,30 EUR. Tyto pohyby kontroluji v hotovosti. Jejich daňové posouzení vedu v samostatných rozpisech.
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Srážky

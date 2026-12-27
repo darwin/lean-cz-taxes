@@ -573,7 +573,7 @@ def markdown(outcome):
         yield "\n".join("- " + line for line in lines)
     if headers := outcome.headers(decision):
         yield "Pro další práci s kombinací vložte do scénáře:"
-        yield "\n".join(["```berne", *map(safe, "\n".join(headers).splitlines()), "```"])
+        yield "\n".join(["```alenka", *map(safe, "\n".join(headers).splitlines()), "```"])
     yield from whole
 
 

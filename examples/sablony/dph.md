@@ -4,7 +4,7 @@ Jako plátce chci spočítat DPH z jedné tuzemské služby v běžném režimu 
 Z dokladu opíšu cenu v Kč a uvedu, zda už zahrnuje daň. Data zapíšu ve tvaru DD.MM.RRRR.
 Pro výpočet použiji příkaz `dph`. Platby, nákupy ani odpočty zatím v evidenci nemám.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

@@ -4,7 +4,7 @@ Porovnávám daň při paušálních a skutečných výdajích z nájmu. Počít
 mimo obchodní majetek. Do obou variant patří stejné přijaté nájemné. Pokud mám i jiné příjmy,
 doplním je do první varianty. Pro porovnání zvolím `porovnej` s volbou `--ucel dan`.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

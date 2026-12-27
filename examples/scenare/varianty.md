@@ -5,7 +5,7 @@ hranice se liší [o jedinou korunu](../../doc/scenare.md#změny-proti-základu)
 
 ## Hlavní živnost a změna režimu
 
-```berne
+```alenka
 verze 1
 rok 2026
 
@@ -30,7 +30,7 @@ varianta "OSVC pausalni dan" z "OSVC pausal"
 
 ## Vedlejší činnost a hranice účasti
 
-```berne
+```alenka
 varianta "OSVC vedlejsi" z "OSVC skutecne"
     pojistne.zdravotniMinimumMesicu = 0
     odeber pojistne.duchodoveHlavniMesicu
@@ -49,7 +49,7 @@ varianta "vedlejsi 117 521" z "vedlejsi 117 520"
 
 ## Prodej cenných papírů
 
-```berne
+```alenka
 varianta "CP 100 000"
     zamestnani = 600 000
     ostatni.cpPrijmy = 100 000
@@ -63,7 +63,7 @@ varianta "CP 100 001" z "CP 100 000"
 
 ## Příjem pro bonus na dvě děti
 
-```berne
+```alenka
 varianta "2 deti 134399"
     zamestnani = 134 399
     osobni.deti = [ne, ne]
@@ -76,7 +76,7 @@ varianta "2 deti 134400" z "2 deti 134399"
 
 ## Úroky v paušálním režimu
 
-```berne
+```alenka
 varianta "uroky 50 001"
     osvc.zivnost = 800 000
     kapital.zapujcky = [

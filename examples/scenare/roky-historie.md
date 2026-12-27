@@ -4,7 +4,7 @@ Majitel dílny uplatňuje skutečné výdaje. V roce 2022 měl náklady vyšší
 Následující rok vydělal 50 000 Kč a zbytek ztráty si odečetl v roce 2024. Při hlavní činnosti
 platí zálohy na obě pojistná a přehledy podává v dubnu. Dílna je smyšlená.
 
-```berne
+```alenka
 verze 1
 roky
 korekce = "zadne"

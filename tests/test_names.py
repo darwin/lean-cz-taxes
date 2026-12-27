@@ -161,7 +161,7 @@ class NameTests(ScenarioCase):
 
     def test_missing_model_fields(self):
         simple = "rok 2026\nvarianta A\nzamestnani = 600000\n"
-        example = (EXAMPLES / "srazky.md").read_text(encoding="utf-8").split("```berne\n")[1]
+        example = (EXAMPLES / "srazky.md").read_text(encoding="utf-8").split("```alenka\n")[1]
         for table in ("rekapitulace/dividendy.csv", "srazky/pohyby.csv", "srazky/mezisoucty.csv"):
             (self.root / table).parent.mkdir(exist_ok=True)
             (self.root / table).write_bytes((EXAMPLES / table).read_bytes())

@@ -18,7 +18,7 @@ a procházet podklady i bez připojení k síti. Všechna data jsou smyšlená.
 Živnostník v roce 2026 přijal 1 500 000 Kč a zaplatil 1 000 000 Kč uznatelných výdajů.
 V [jeho scénáři](examples/scenare/osvc.md) stačí k porovnání s výdajovým paušálem dva řádky.
 
-```berne
+```alenka
 varianta "Skutečné výdaje" z "Výdajový paušál"
     osvc.vydaje = "skutecne"
 ```

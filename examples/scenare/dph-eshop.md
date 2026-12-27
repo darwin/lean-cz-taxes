@@ -4,7 +4,7 @@ Prodávám boty přes e-shop a jsem plátce. Zákazníci z EU mi platí v eurech
 účtovat českou DPH a komu potom tu německou a polskou odvedu? Co když si na registraci vzpomenu pozdě? Objednávky, ceny
 i kurz 25 Kč za euro jsou smyšlené, objednávky za únor a za březen jsem sečetl.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

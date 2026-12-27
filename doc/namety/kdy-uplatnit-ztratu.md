@@ -36,7 +36,7 @@ V [příkladu dílny](../../examples/scenare/roky-2024.md) vznikla v roce 2024 z
 Pro rok 2025 jsme porovnali automatické čerpání se dvěma menšími odpočty. Pro odklad celého zůstatku jsme
 pod `rok 2025 z 2024` doplnili tento řádek.
 
-```berne
+```alenka
     drivejsiZtraty = [{"rok": 2024, "zustatek": 80000, "uplatnit": 0}]
 ```
 

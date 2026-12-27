@@ -129,7 +129,7 @@ varianta Odhad z Plán
     def test_incomplete_business_never_wins(self):
         path = self.root / "plan.md"
         text = (EXAMPLES / "osvc.md").read_text(encoding="utf-8")
-        path.write_text(text + '\n```berne\nvarianta "Bez měsíců" z "Výdajový paušál"\n    odeber pojistne\n```\n',
+        path.write_text(text + '\n```alenka\nvarianta "Bez měsíců" z "Výdajový paušál"\n    odeber pojistne\n```\n',
                         encoding="utf-8")
         scope = json.loads(self.cli("over", path, "--json"))["kontrola"]
         self.assertEqual(scope["ucel"], "tok")
@@ -480,7 +480,7 @@ varianta Nabídka z Plán
             with self.subTest(template=path.name, year=year):
                 args = ["zaloz", "--sablona", path.stem, "--rok", str(year)]
                 text = self.cli(*args)
-                self.assertIn("```berne\nverze 1\n", text)
+                self.assertIn("```alenka\nverze 1\n", text)
                 if year == 2026:
                     self.assertEqual(text, path.read_text(encoding="utf-8"))
                 if path.stem == "domacnost":
@@ -789,11 +789,11 @@ rok 2028
         path = self.root / "vstup.md"
         text = '''\ufeffVysvětlení. Toto není vstup.
 ````markdown
-```berne
+```alenka
 odpocty.dary = ?
 ```
 ````
-~~~berne
+~~~alenka
 rok 2026
 korekce = "zadne"
 varianta "Test #1"  # poznámka
@@ -801,7 +801,7 @@ varianta "Test #1"  # poznámka
     ostatni.cpNaklady = 100 000.00
 ~~~
 # Další blok
-```berne
+```alenka
     osobni.deti = [
         {"poradi": 1, "ztpp": false}, # komentář
         true
@@ -831,33 +831,33 @@ varianta "Test #1"  # poznámka
             self.assertEqual(path.read_text(encoding="utf-8"), text)
             return result
 
-        expected = translate("berne", "berne")
+        expected = translate("alenka", "alenka")
         self.assertEqual(json.loads(expected)["varianty"][0]["zamestnani"], 600000)
-        for tags in [("dane", "dane"), ("dane", "berne"), ("berne", "dane")]:
+        for tags in [(first, second) for first in ("alenka", "berne", "dane") for second in ("alenka", "berne", "dane")]:
             with self.subTest(tags=tags):
                 self.assertEqual(translate(*tags), expected)
 
     def test_block_diagnostics(self):
         path = self.root / "plán.md"
-        for tag in ("berne", "dane"):
+        for tag in ("alenka", "berne", "dane"):
             for suffix, message in [(" navíc\n```", f"Za značkou {tag}"), ("\nrok 2026", f"Blok {tag} nemá")]:
                 with self.subTest(tag=tag, suffix=suffix):
                     path.write_text(f"# Plán\n\n```{tag}{suffix}\n", encoding="utf-8")
                     with self.assertRaisesRegex(ScenarioError, f"plán.md:3:1: {message}"):
                         compile_document(path)
         path.write_text("```alenka-model\nrok 2026\n```\n", encoding="utf-8")
-        with self.assertRaisesRegex(ScenarioError, r"Chybí blok berne\.$"):
+        with self.assertRaisesRegex(ScenarioError, r"Chybí blok alenka\.$"):
             compile_document(path)
         # Blok, ktery by se jinak bez upozorneni vynechal. Ukazka v delsi ohradce zustava cizi.
-        valid = "```berne\nrok 2026\nvarianta A\n    zamestnani = 600000\n```\n\n"
-        for tag in ("Berne", "BERNE", "berne,", "{berne}", "{.berne}", "Dane"):
+        valid = "```alenka\nrok 2026\nvarianta A\n    zamestnani = 600000\n```\n\n"
+        for tag in ("Alenka", "ALENKA", "alenka,", "{alenka}", "{.alenka}", "Berne", "{berne}", "Dane"):
             path.write_text(valid + f"```{tag}\nvarianta B z A\n```\n", encoding="utf-8")
-            with self.subTest(tag=tag), self.assertRaisesRegex(ScenarioError, "plán.md:7:1: .*označte přesně berne"):
+            with self.subTest(tag=tag), self.assertRaisesRegex(ScenarioError, "plán.md:7:1: .*označte přesně alenka"):
                 compile_document(path)
-        path.write_text(valid + "- Změna\n\n    ```berne\n    varianta B z A\n    ```\n", encoding="utf-8")
+        path.write_text(valid + "- Změna\n\n    ```alenka\n    varianta B z A\n    ```\n", encoding="utf-8")
         with self.assertRaisesRegex(ScenarioError, "plán.md:9:1: .*nejvýše třemi mezerami"):
             compile_document(path)
-        path.write_text(valid + "~~~~markdown\n```Berne\n    ```berne\n~~~~\n", encoding="utf-8")
+        path.write_text(valid + "~~~~markdown\n```Alenka\n    ```alenka\n~~~~\n", encoding="utf-8")
         self.assertEqual(len(compile_document(path).sections), 1)
 
     def test_header_diagnostics(self):
@@ -925,7 +925,7 @@ varianta "A"
     def test_scenario_version(self):
         annual = 'rok 2026\nvarianta "A"\nzamestnani = 120000'
         legacy = self.write(annual, "stary.md")
-        path = self.write('# Komentář\n\n  verze 1 # Pro celý soubor\n```\nText\n```berne\n' + annual)
+        path = self.write('# Komentář\n\n  verze 1 # Pro celý soubor\n```\nText\n```alenka\n' + annual)
         self.assertEqual(self.cli("preloz", path), self.cli("preloz", legacy))
         self.assertEqual(compile_document(path).site.line, 10)
         for file in (path, legacy):
@@ -938,10 +938,10 @@ varianta "A"
     def test_invalid_scenario_version(self):
         annual = 'rok 2026\nvarianta "A"'
         for header in ("verze", "verze 0", "verze 01", "verze -1", "verze 1.0", "verze 1 2",
-                       "verze = 1", "verze 1\nverze 1", "verze 1\n```\n```berne\nverze 1"):
+                       "verze = 1", "verze 1\nverze 1", "verze 1\n```\n```alenka\nverze 1"):
             with self.subTest(header=header), self.assertRaises(ScenarioError):
                 compile_document(self.write(header + "\n" + annual))
-        for code in ("verze 1", annual + "\nverze 1", 'verze 1\n' + annual + "\n```\n```berne\nverze 1"):
+        for code in ("verze 1", annual + "\nverze 1", 'verze 1\n' + annual + "\n```\n```alenka\nverze 1"):
             with self.subTest(code=code), self.assertRaises(ScenarioError):
                 compile_document(self.write(code))
         path = self.write('  verze 2\n' + annual)
@@ -1014,7 +1014,7 @@ varianta "A"
                      'osobni.deti = [false', "rok 2027", 'zaklad = "A"']:
             with self.subTest(code=code), self.assertRaises(ScenarioError):
                 compile_document(self.write(base + code))
-        for text in ["Pouze próza", "```berne\nrok 2026", "```berne\n```"]:
+        for text in ["Pouze próza", "```alenka\nrok 2026", "```alenka\n```"]:
             path = self.root / "vadny.md"
             path.write_text(text, encoding="utf-8")
             with self.assertRaises(ScenarioError):
@@ -1268,7 +1268,7 @@ varianta "B" z "A"
         starsiZisk = ~200 Kč zdroj "Plán #2"
 ```
 
-```berne
+```alenka
     atelier.vyplataZisku = 200 Kč''')
         doc = compile_document(path)
         a, b = [v["udaje"]["atelier"] for v in doc.data["varianty"]]

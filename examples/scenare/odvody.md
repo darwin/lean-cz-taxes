@@ -5,7 +5,7 @@ Lenka vychovává tři děti a zaměstnavatel jí s výplatou posílá daňový 
 sociálního pojistného omylem sečetla dvě zvlášť zaokrouhlené částky. Každé čtvrtletí platí také zákonné pojištění
 odpovědnosti, první platba vychází ze mzdových základů za říjen až prosinec 2025. Jména, částky i platby jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

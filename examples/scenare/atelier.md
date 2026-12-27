@@ -3,7 +3,7 @@
 Jan v červenci přenese prohlášení do Dílny. Eva začne v Ateliéru v polovině února a skončí v listopadu.
 Částky v krátkých měsících už odpovídají odpracované době. Základní sleva se používá u podepsaného plátce.
 
-```berne
+```alenka
 verze 1
 rok 2026
 pouzij spolecne/novakovi.md

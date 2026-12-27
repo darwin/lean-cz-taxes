@@ -7,7 +7,7 @@ zjistím plochu a podíl na pozemku. Oba koeficienty ověřím pro svůj byt a z
 do skupiny `nemovitosti.jednotky.byt` řádek `zmena = nabyti`, při změně výměry `zmena = uprava`.
 Po doplnění spustím příkaz `nemovitosti` a zkontroluji i údaj o podání přiznání.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

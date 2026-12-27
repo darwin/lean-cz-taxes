@@ -33,7 +33,7 @@ V zápisu `osoba jan "Jan"` je `jan` stálé označení osoby a `"Jan"` jméno d
 | Evina roční mzda | — | `eva.zamestnani = 120 000 Kč` |
 
 Kdyby Jan vedle živnosti pobíral mzdu ze dvou firem, všechny tři příjmy by se sešly v jeho
-jednom ročním výpočtu. Eva by měla vlastní. Dokument používá stejné bloky `berne`.
+jednom ročním výpočtu. Eva by měla vlastní. Dokument používá stejné bloky `alenka`.
 Mezi ně můžete napsat, proč danou variantu zvažujete. Další příklady začínají vždy vlastním zadáním.
 
 ## Kdo uplatní Klárku
@@ -190,7 +190,7 @@ bonus. Když na něj zálohy měsíce nestačí, `zbyvaBonus` sníží další o
 
 Skutečné platby zadejte do `uhrazeneOdvody`. `mesic` je měsíc mzdy, ne den platby:
 
-```berne
+```alenka
 rok 2026
 firma pekarna Pekárna
     rozpisOdvodu = ano
@@ -214,7 +214,7 @@ Co rozpis nezahrnuje, uvádějí [hranice modelu](hranice-modelu.md#propojené-r
 Každý zaměstnavatel platí čtvrtletně zákonné pojištění odpovědnosti za pracovní úrazy a nemoci z povolání. Do nákladu
 firmy ho zahrne `urazovePojisteni` s převažující činností a základem za poslední čtvrtletí předchozího roku:
 
-```berne
+```alenka
 rok 2026
 firma pekarna Pekárna
     urazovePojisteni.okec = "15.81"
@@ -318,7 +318,7 @@ přidají každá 255 000 Kč, ale v B se o zisk dělí i další společníci. 
 
 Takto je zapsaný cíl za poslední variantou plánu.
 
-```berne
+```alenka
 prozkoumej "Výplata" z "Bez výplaty"
     subjekt = ja
     cil = nejnizsiVyplata

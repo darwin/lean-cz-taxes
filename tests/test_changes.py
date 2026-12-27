@@ -336,7 +336,7 @@ varianta C z B
         for part in text.split("\n### Průzkum celých variant\n")[0].split("\n### "):
             found = {kind: body for _, kind, body in blocks(part)}
             path = self.root / "plan.md"
-            path.write_text("```berne\n" + found["berne"] + "\n```\n", encoding="utf-8")
+            path.write_text("```alenka\n" + found["alenka"] + "\n```\n", encoding="utf-8")
             output = [line.strip() for line in self.cli("ukaz", path).splitlines()]
             for line in found["text"].splitlines():
                 self.assertIn(line, output)

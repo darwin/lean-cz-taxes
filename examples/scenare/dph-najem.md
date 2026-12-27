@@ -7,7 +7,7 @@ jsou ordinace a jejich nájem je od daně osvobozený. Za rok 2026 vyfakturovala
 V červnu nechala opravit střechu za 200 000 Kč a 42 000 Kč DPH. Kolik si z daně odečte? A co když v podkroví, tedy ve
 čtvrtině domu, sama bydlí?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

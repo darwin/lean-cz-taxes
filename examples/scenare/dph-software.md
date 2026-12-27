@@ -4,7 +4,7 @@ Za roční licenci od irské společnosti s tamním DIČ platím 10 000 Kč. Fak
 s poznámkou, že ji má přiznat zákazník. Kolik mě software stojí, když nejsem plátce DPH, a co se
 změní po registraci? Doklad i platby v tomto příběhu jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

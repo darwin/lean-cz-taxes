@@ -168,13 +168,15 @@ SEVERAL = re.compile(rf"(odeber\s+)?({FIELD}(?:\s*,\s*{FIELD})+)(?(1)$|(?=\s*[+-
 ITEM = re.compile(r"-[ \t]+(.+)", re.S)
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 INDENTED = re.compile(r"\s+(`{3,}|~{3,})\s*(\S+).*")
-SCENARIO_TAG = "berne"
-LEGACY_TAG = "dane"
+SCENARIO_TAG = "alenka"
+# Znacky podle drivejsich nazvu. Soubory uzivatelu s nimi zustavaji platne.
+LEGACY_TAGS = ("berne", "dane")
+TAGS = (SCENARIO_TAG, *LEGACY_TAGS)
 
 
 def known_tag(word):
     """Preklep ve znacce by jinak cely blok bez upozorneni vynechal."""
-    return re.sub(r"[^a-z]", "", word.casefold()) in (SCENARIO_TAG, LEGACY_TAG)
+    return re.sub(r"[^a-z]", "", word.casefold()) in TAGS
 
 
 def blocks(text, name):
@@ -189,7 +191,7 @@ def blocks(text, name):
                 fence, info = marker.groups()
                 body = []
                 words = info.split(maxsplit=1)
-                if words and words[0] in (SCENARIO_TAG, LEGACY_TAG):
+                if words and words[0] in TAGS:
                     tag = words[0]
                     opened = Source(name, number)
                     if len(words) > 1:

@@ -5,7 +5,7 @@ V říjnu jsem vypsal dvě kupní opce. Všechny prémie mi byly definitivně p�
 jsem žádné pozice nedržel. Podle pravidel trhu odkupem prodejní opce zanikl závazek. Kurz je smyšlený.
 [Události](kontrakty/otevrene.csv) doplňuje samostatný [přehled na konci roku](kontrakty/konec.csv).
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Prosinec

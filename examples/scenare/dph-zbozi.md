@@ -4,7 +4,7 @@ Mám truhlárnu. V březnu mi přišla fréza z Německa za 8 000 EUR, v dubnu k
 rakouské firmě a v červnu židle zákazníkovi do Švýcarska. Kde zaplatím DPH, co z ní dostanu zpět a co mám kam nahlásit?
 Vyplatí se mi být plátcem? Doklady, DIČ i kurz 25 Kč za euro jsou smyšlené.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

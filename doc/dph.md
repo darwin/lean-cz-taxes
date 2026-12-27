@@ -60,7 +60,7 @@ doloží i únor až prosinec předchozího roku. Totéž platí, když do pozd�
   Oprava vychází ze sazby původního plnění.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2024
 varianta Překročení
@@ -90,7 +90,7 @@ V [ručním zápisu](../examples/scenare/dph.md) má prodej jméno `servis` a je
 `zaloha` a `doplatek`. Když se změní den doplatku, v další variantě stačí přepsat jediné pole.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Objednávka
@@ -438,7 +438,7 @@ portálu POHODA ([změny použití](../validation/priklady/pohoda-dph-uprava-odp
 Když zboží, zásoby nebo drobný majetek s odpočtem poprvé použijete k jinému účelu, než jste při nákupu čekali, odpočet
 vyrovnáte v období tohoto použití (§ 77). Stejně se vrací odpočet ze ztráty, zničení nebo krádeže, kterou nedoložíte.
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Chybějící notebooky
@@ -975,7 +975,7 @@ podáte jedno za čtvrtletí českému úřadu a ten daň rozešle.
   v přiznání vlastní řádek s původním obdobím. Opravit lze tři roky od lhůty pro původní přiznání.
 - **Přeplatek v jednom státě daň v jiném nesníží.** Úhrada je v `kUhrade`, vrácená částka v `kVraceni`.
 
-```berne
+```alenka
 verze 1
 rok 2026
 

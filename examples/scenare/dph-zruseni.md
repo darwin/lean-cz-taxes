@@ -6,7 +6,7 @@ Jméno, doklady i částky jsou smyšlené.
 
 Kolik daně vrátí, když plátcovství skončí v květnu? A pomůže jí počkat do prosince, až materiál spotřebuje?
 
-```berne
+```alenka
 verze 1
 rok 2026
 

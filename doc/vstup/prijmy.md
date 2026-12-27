@@ -64,9 +64,9 @@ Za celý rok to vychází obráceně. U stejného plátce pokryje daň sleva na 
 srážky 1 800 Kč mimo přiznání a zaměstnanci zbude o 408 Kč méně. Volba
 [zahrnout srážku](#zahrnutí-srážky-do-přiznání) mění daň, pojistné je v obou volbách stejné.
 
-Následující příklad s DPČ bez sjednané částky uložte jako [přímý JSON](../vstup.md#částky-a-kontrola-vstupu).
-Spustíte ho třeba příkazem `model/.lake/build/bin/alenka-model ~/moje-dane/prace.json`. Blok `berne` v Markdownu hodnotu
-`"sjednano": null` nepřijímá.
+Následující příklad s DPČ bez sjednané částky uložte jako [přímý JSON](../vstup.md#částky-a-kontrola-vstupu). Spustíte ho třeba příkazem
+`model/.lake/build/bin/alenka-model ~/moje-dane/prace.json`. Blok `alenka` v Markdownu hodnotu `"sjednano": null`
+nepřijímá.
 
 <!-- overit -->
 ```json

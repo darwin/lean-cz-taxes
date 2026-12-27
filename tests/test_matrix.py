@@ -54,7 +54,7 @@ def scenario(base, variants, *survey, start="A"):
 
 
 def example_code():
-    code, = (body for _, lang, body in blocks(EXAMPLE.read_text(encoding="utf-8")) if lang == "berne")
+    code, = (body for _, lang, body in blocks(EXAMPLE.read_text(encoding="utf-8")) if lang == "alenka")
     return code
 
 
@@ -632,7 +632,7 @@ class FieldTests(MatrixCase):
 
     def test_incomplete(self):
         """Kdyz nektera volba nema srovnatelny vysledek, nejlepsi neurcime ani mezi zbylymi."""
-        plan, = (body for _, lang, body in blocks((EXAMPLES / "zahranici.md").read_text(encoding="utf-8")) if lang == "berne")
+        plan, = (body for _, lang, body in blocks((EXAMPLES / "zahranici.md").read_text(encoding="utf-8")) if lang == "alenka")
         survey = ('prozkoumej P z "Podklad od správce"\n    fond.klasifikace = [neurcena, podilNaZisku]\n    subjekt = hana\n    cil = nejnizsiDan\n')
         for grouped, message in (
                 ("", "Nejlepší volbu nejde určit. Některým kombinacím chybí úplný a srovnatelný výsledek."),
@@ -810,7 +810,7 @@ class ResultTests(MatrixCase):
         report = self.cli("zprava", EXAMPLE, "--pruzkum", SURVEY)
         best = "Nová zakázka + Druhé pásmo"
         for part in ("| nic z toho | 417 240 | 403 980 | **490 072** | 399 064 |", "| Nejvyšší možná ztráta | 72 832 | 86 092 | 10 208 | 91 008 |",
-                     "| První pásmo | +72 832 | 0 až +72 832 |", f'```berne\nvarianta "{best}" z "Výdajový paušál" + "Nová zakázka" + "Druhé pásmo"\n```',
+                     "| První pásmo | +72 832 | 0 až +72 832 |", f'```alenka\nvarianta "{best}" z "Výdajový paušál" + "Nová zakázka" + "Druhé pásmo"\n```',
                      "- První pásmo; Druhé pásmo · Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma.",
                      "- První pásmo bez „Nová zakázka“ · Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší než roční odvody.",
                      "- Druhé pásmo · Paušální zálohy (200 940 Kč) jsou o 4 Kč vyšší než roční odvody."):

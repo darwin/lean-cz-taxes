@@ -3,7 +3,7 @@
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Příkaz `alenka` přečte označené
-bloky `berne`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
+bloky `alenka`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
 [Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Změny proti základu](#změny-proti-základu) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) · [Příkazy](#příkazy) ·
@@ -43,7 +43,7 @@ Pro vlastní scénář si **mimo repozitář** uložte třeba soubor `2026.md`. 
 
 Chci porovnat roční odvody při stejných tržbách a nákladech.
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta Paušální výdaje
@@ -56,7 +56,7 @@ varianta Paušální výdaje
 
 ## Mám všechny doklady
 
-```berne
+```alenka
 varianta Skutečné výdaje z Paušální výdaje
     osvc.vydaje = skutecne
 ```
@@ -68,10 +68,11 @@ plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-p
 
 ## Verze zápisu
 
-Jako první příkaz v každém souboru uveďte **`verze 1`**. Platí pro všechny jeho bloky `berne`.
+Jako první příkaz v každém souboru uveďte **`verze 1`**. Platí pro všechny jeho bloky `alenka`.
 Před příkazem může být próza, prázdné řádky i komentáře. V dalším bloku už verzi neopakujte.
 Číslo je kladné celé bez teček a úvodních nul. Nyní je podporována verze 1.
-**Starší soubor bez hlavičky má vždy verzi 1.** Můžete ho dál používat beze změny.
+**Starší soubor bez hlavičky má vždy verzi 1.** Můžete ho dál používat beze změny, i když má bloky označené
+dřívější značkou `berne` nebo `dane`.
 
 | Soubor | Co následuje po `verze 1` |
 | --- | --- |
@@ -113,7 +114,7 @@ si zvolíte sami. [Katalog](gramatika/v1.md#názvy-polí-a-voleb) ukáže i dosa
 
 Ve [výsledném JSON pro skripty](vystup.md#co-předat-dalšímu-programu) zůstávají bez této volby původní názvy.
 
-- Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `berne`. Přípustné jsou také vlnovky. Na
+- Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `alenka`. Přípustné jsou také vlnovky. Na
   poslední řádek bloku napište jen tři stejné znaky ohrádky. Ohrádku odsaďte nejvýše třemi mezerami. Blok se čte i
   uvnitř komentáře HTML, vyřazené řádky proto označte `#`. Překladač čte bloky shora dolů. Nový blok pokračuje v
   poslední variantě nebo roce. Odsazení určuje [skupiny polí](#skupiny-polí) a [řádky seznamů](#seznamy-objektů). Za `#` mimo uvozovky je komentář.
@@ -125,7 +126,7 @@ Ve [výsledném JSON pro skripty](vystup.md#co-předat-dalšímu-programu) zůst
   jsou různé volby. [Všech jedenáct variant v Markdownu](../examples/scenare/varianty.md)
 - Za `=` napište jednu hodnotu. Můžete použít i seznam nebo objekt v JSON přes více řádků.
   V objektu se složenými závorkami platí pravidla JSON včetně uvozovek a desetinné tečky.
-  Pro odstranění pole použijte `odeber`. Překladač v bloku `berne` odmítne `null` i uvnitř objektu.
+  Pro odstranění pole použijte `odeber`. Překladač v bloku `alenka` odmítne `null` i uvnitř objektu.
 - Neznámý údaj označte `?` na pravé straně přiřazení, třeba `odpocty.uroky = ?`. `0` je známá nula.
   Vynechané pole se řídí výchozím chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
 - V jednom zadání se nesmí totéž pole objevit dvakrát ani současně s celým nadřazeným objektem.
@@ -201,7 +202,7 @@ Společnou část cesty můžete napsat jednou a zakončit ji dvojtečkou. Např
 v [propojeném plánu](#propojený-plán) lze společně zapsat Janův podíl a mzdy dvou lidí.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 osoba jan Jan
@@ -224,7 +225,7 @@ varianta "Základ"
 
 První skupina znamená `ucast.jan.podilNaKapitalu = 30 %` a `ucast.jan.podilNaZisku = 40 %`.
 Tečky a skupiny můžete libovolně kombinovat. V jedné úrovni zarovnejte pole pod sebe. Každá skupina
-potřebuje alespoň jeden odsazený příkaz. Ukončí ji návrat na úroveň hlavičky nebo konec bloku `berne`.
+potřebuje alespoň jeden odsazený příkaz. Ukončí ji návrat na úroveň hlavičky nebo konec bloku `alenka`.
 Prázdné řádky a komentáře ji neukončí. Hlavičky subjektů, variant a roků mají dosavadní rozsah.
 
 Uvnitř skupiny lze použít i `odeber` a `pouzij`. Vložená pole dostanou stejnou předponu.
@@ -237,7 +238,7 @@ Každý objekt začněte pomlčkou a prvním polem. Další pole zarovnejte s t�
 Uvnitř lze opět použít skupiny a seznamy. Takto jsou v [Ateliéru](../examples/scenare/rucne.md)
 zapsané dvě akce pro klienty.
 
-```berne
+```alenka
 dppo.polozky:
     - id = jaro
       duvod = reprezentace
@@ -254,7 +255,7 @@ Stejný zápis ve variantě nahradí **celý seznam**, včetně všech zdrojů a
 
 ## Odhady a chybějící údaje
 
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Čekám na banku"
@@ -319,7 +320,7 @@ proto se v ní žádný rok nepřeskakuje.
 
 [Domácnost](../examples/scenare/domacnost.md) vkládá [děti](../examples/scenare/spolecne/rodina.md)
 a [hypotéku](../examples/scenare/spolecne/hypoteka.md) příkazem `pouzij "spolecne/hypoteka.md"`.
-Podklad je další Markdown s bloky `berne`. Po [verzi zápisu](#verze-zápisu) následují pole, případně vnořené
+Podklad je další Markdown s bloky `alenka`. Po [verzi zápisu](#verze-zápisu) následují pole, případně vnořené
 `pouzij`. V úvodu [propojeného plánu](#propojený-plán) může podklad deklarovat i subjekty.
 Ve změnách proti základu lze vložit také `odeber`.
 Rok, název varianty a volby výpočtu patří do hlavního souboru.
@@ -355,7 +356,7 @@ Zápis s `=` říká, **na kolik** se hodnota v odvozené variantě změní. Kdy
 Po opravě základu se pak posune i odvozená varianta.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Současný stav"
@@ -409,7 +410,7 @@ Kvůli jednomu měsíci nebo položce nemusíte zděděný seznam opisovat celý
 položky přidejte pomocí `+:` a uberte pomocí `-:`.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 osoba eva Eva
@@ -459,7 +460,7 @@ Každou změnu zapište jako samostatnou variantu ze stejného základu. Jak vyj
 zjistíte bez opisování.
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 rok 2026
 varianta "Současný stav"
@@ -508,7 +509,7 @@ zamestnani = 504 000  (plan.md:16:5, +5 % k 480 000 z plan.md:7:5)
 Když dopředu nevíte, co z toho nastane, nemusíte skládat každou možnost zvlášť. `prozkoumej` spočítá všechny kombinace
 a ukáže, na čem volba závisí. Průzkum zapište za varianty, ze kterých vybírá.
 
-```berne
+```alenka
 prozkoumej "Co mě letos čeká" z "Výdajový paušál"
     kdyby "Nová zakázka", "Dražší materiál"
     volba "Skutečné výdaje" nebo "První pásmo" nebo "Druhé pásmo"
@@ -694,7 +695,7 @@ Pro **pokračování podnikání** uveďte po verzi zápisu příkaz `roky`. Ná
 pro každý jedna varianta jednoho poplatníka. [Úplný příklad s přenosem ztráty](../examples/scenare/roky.md)
 
 <!-- overit -->
-```berne
+```alenka
 verze 1
 roky
 rok 2025
@@ -723,7 +724,7 @@ Vyzkoušejte si [výhled jednoho živnostníka](../examples/denik/README.md) nad
 Máte-li pro jednotlivé roky už hotové scénáře, vyberte z každého jednu variantu.
 V následujícím výhledu je rok 2025 uzavřen ve snímku. Rok 2026 se řídí aktuálním plánem.
 
-```berne
+```alenka
 verze 1
 roky
 rok 2025

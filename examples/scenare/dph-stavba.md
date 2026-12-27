@@ -7,7 +7,7 @@ Firmy, čísla dokladů i částky jsou smyšlené.
 Kolik oprava stojí, když Dům pronajímá kanceláře firmám s DPH? Kolik, když jsou v domě ordinace a nájem je od daně
 osvobozený? A co když Dům vůbec není plátce?
 
-```berne
+```alenka
 verze 1
 rok 2026
 
