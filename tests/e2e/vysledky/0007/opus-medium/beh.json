@@ -1,33 +1,39 @@
 {
   "druh": "rozhovor",
-  "datum": "2026-12-22",
-  "revize": "bc79107b0c05969848886f373bab765475530ba2",
+  "datum": "2026-12-27",
+  "revize": "405c3c2382bc7da2b64e21569bcf60cf4c8bd85d",
   "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
       "agent": "Claude Code",
-      "verze": "2.1.355",
+      "verze": "2.1.358",
       "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "04c7d8e952c035705caa5c9e6d988f4f17777fe5a940dfadb9774c6f6e31de45",
-        "rodina.md": "cf4698933134ca2bf9aa97de5b6104da7c8546f764bd5bc65d1c0949ab942fd6"
+        "plan.md": "fb24e67ecb48194daf338dcc7030f8343be8b6b9db0e92bfaf46ef9dbff441c2",
+        "rodina.md": "20784a741ea8b83c69315c9a47ade19974205f4401298e526338c30e3c7a667a",
+        "snimek-2026.json": "af75f312d862cb1ab11dbd57053968cc791802d3f9df621be97f96514d2236f6"
       },
       "kontrola": {
         "ucel": "dan",
         "hodnoty": [
           31236
         ]
-      }
+      },
+      "snimky": [
+        "snimek-2026.json"
+      ]
     },
     {
       "agent": "Claude Code",
-      "verze": "2.1.355",
+      "verze": "2.1.358",
       "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "25ba6c569001ac48b3e946a9ca0241d5571cff8ef057931db2238849c1ad6d7b",
-        "rodina.md": "cf4698933134ca2bf9aa97de5b6104da7c8546f764bd5bc65d1c0949ab942fd6"
+        "plan.md": "0fbef5848cf8cad13ee611a474e4b994ea38a25e158e1d9dc8aa07e98447de08",
+        "rodina.md": "20784a741ea8b83c69315c9a47ade19974205f4401298e526338c30e3c7a667a",
+        "snimek-2026-banka.json": "be523fbf06e4a948386bf42062a54e34a243855516d59c4ceb308843f445028a",
+        "snimek-2026.json": "af75f312d862cb1ab11dbd57053968cc791802d3f9df621be97f96514d2236f6"
       },
       "kontrola": {
         "ucel": "dan",
@@ -35,7 +41,11 @@
           31236,
           29886
         ]
-      }
+      },
+      "snimky": [
+        "snimek-2026-banka.json",
+        "snimek-2026.json"
+      ]
     }
   ],
   "hodnoceni": {

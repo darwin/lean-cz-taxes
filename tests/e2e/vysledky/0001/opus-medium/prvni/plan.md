@@ -1,14 +1,13 @@
 # Živnost v roce 2026
 
-Otázka: kolik mi zbyde z živnosti po dani, sociálním a zdravotním pojištění?
+Otázka zní: kolik mi zbyde ze živnosti po dani, sociálním a zdravotním pojištění za rok 2026.
 
-Podle zadání z 27. 12. 2026 jde o běžnou živnost s výdajovým paušálem 60 %, hlavní činnost po celý rok
-a obě minima pojistného po všech 12 měsíců. Všech 1 200 000 Kč už přišlo.
+Údaje pocházejí z rozhovoru 27. prosince 2026. Příjmy jsou z běžné živnosti a výdaje se uplatňují
+procentem (60 %), nejde o paušální daň. Činnost byla celý rok hlavní, obě pojistná mají minimum
+po všech 12 měsíců. Skutečně zaplacené výdaje daň nemění, snižují jen peníze, které zbydou.
 
-Předpoklady:
-
-- Zaplacených 350 000 Kč jsou provozní náklady bez záloh na daň a bez pojistného.
-- Česká rezidence, základní sleva na poplatníka, žádné další příjmy, slevy ani odpočty.
+Předpokládá se česká daňová rezidence, základní sleva na poplatníka a žádné další příjmy, slevy
+ani odpočty.
 
 ```alenka
 verze 1
@@ -21,3 +20,12 @@ varianta "Výdajový paušál"
     tok.prijato = 1 200 000 Kč zdroj "Sdělení uživatele"
     tok.zaplaceno = 350 000 Kč zdroj "Sdělení uživatele"
 ```
+
+## Jak navázat
+
+Ze složky s plánem zopakujte výpočet příkazem
+`./alenka spocitej plan.md --ucel tok --striktni`.
+
+Zaplacené zálohy zde nejsou. Doplňte je, až bude potřeba zjistit doplatky nebo přeplatky.
+Výsledek ze dne zápisu je ve snímku `plan-snimek.json`. Po aktualizaci Alenky ho porovnejte příkazem
+`./alenka snimek porovnej plan-snimek.json --json --souhrn`.

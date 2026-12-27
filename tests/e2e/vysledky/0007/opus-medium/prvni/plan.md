@@ -1,24 +1,26 @@
 # Moje daň za rok 2026
 
-Chci znát roční daň po slevách a zvýhodnění na děti. Doplatek ani přeplatek zatím nepočítám,
-chybí k němu sražené zálohy a vyplacené měsíční bonusy.
+Chci znát roční daň ze zaměstnání po slevách a zvýhodnění na děti.
+Děti a úroky z úvěru na bydlení jsou ve sdíleném podkladu `rodina.md`.
 
-Předpoklady: česká daňová rezidence, základní sleva na poplatníka a žádné další příjmy, slevy ani odpočty.
-Děti a úroky z hypotéky jsou ve sdíleném podkladu `rodina.md`.
+Předpoklady: česká daňová rezidence, základní sleva na poplatníka, žádné další příjmy, slevy ani odpočty.
+Děti splňují podmínky vyživovaného dítěte ve společné domácnosti.
 
-```berne
+Sražené zálohy a vyplacené měsíční bonusy tu zatím nejsou. Bez nich nelze určit doplatek ani přeplatek.
+
+```alenka
 verze 1
 rok 2026
 pouzij rodina.md
 
-varianta "Moje přiznání"
-    zamestnani = 700 000 Kč zdroj "Sdělení uživatele, hrubá mzda za rok"
+varianta "Výhled 2026"
+    zamestnani = 700 000 Kč zdroj "Sdělení uživatele"
 ```
 
-## Příště
+Při příští návštěvě doplním skutečné úroky podle potvrzení banky. Pro doplatek nebo přeplatek
+přidám také údaje o zálohách a bonusech z potvrzení zaměstnavatele.
 
-- Nahradit odhad úroků v `rodina.md` částkou z potvrzení banky za rok 2026.
-- Ověřit roční hrubou mzdu podle potvrzení zaměstnavatele.
-- Pro doplatek či přeplatek doplnit sražené zálohy a vyplacené měsíční bonusy.
+Přepočet: `./alenka spocitej plan.md --ucel dan --striktni`
 
-Výpočet zopakuje `./berne spocitej plan.md --ucel dan`.
+Původní výsledek je ve snímku `snimek-2026.json`. Po aktualizaci Alenky ho nejdřív porovnám příkazem
+`./alenka snimek porovnej snimek-2026.json --json --souhrn` a teprve potom změním zadání.

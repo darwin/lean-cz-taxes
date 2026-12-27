@@ -1,14 +1,13 @@
 # Živnost v roce 2026
 
-Otázka: kolik mi zbyde z živnosti po dani, sociálním a zdravotním pojištění?
+Otázka zní: kolik mi zbyde ze živnosti po dani, sociálním a zdravotním pojištění za rok 2026.
 
-Podle zadání z 27. 12. 2026 jde o běžnou živnost s výdajovým paušálem 60 %, hlavní činnost po celý rok
-a obě minima pojistného po všech 12 měsíců. Všech 1 200 000 Kč už přišlo.
+Údaje pocházejí z rozhovoru 27. prosince 2026. Příjmy jsou z běžné živnosti a výdaje se uplatňují
+procentem (60 %), nejde o paušální daň. Činnost byla celý rok hlavní, obě pojistná mají minimum
+po všech 12 měsíců. Skutečně zaplacené výdaje daň nemění, snižují jen peníze, které zbydou.
 
-Předpoklady:
-
-- Zaplacených 350 000 Kč jsou provozní náklady bez záloh na daň a bez pojistného.
-- Česká rezidence, základní sleva na poplatníka, žádné další příjmy, slevy ani odpočty.
+Předpokládá se česká daňová rezidence, základní sleva na poplatníka a žádné další příjmy, slevy
+ani odpočty.
 
 ```alenka
 verze 1
@@ -20,20 +19,23 @@ varianta "Výdajový paušál"
     pojistne.duchodoveHlavniMesicu = 12 zdroj "Sdělení uživatele"
     tok.prijato = 1 200 000 Kč zdroj "Sdělení uživatele"
     tok.zaplaceno = 350 000 Kč zdroj "Sdělení uživatele"
-```
 
-## Nabídka za 100 000 Kč navíc
-
-Otázka z 27. 12. 2026: o kolik mi zbude víc, když přidám nabídku za 100 000 Kč?
-
-Zadání: celá částka přijde ještě v roce 2026 a zaplatím kvůli ní dalších 10 000 Kč nákladů.
-Vše ostatní zůstává stejné. Jde o plán, přijetí peněz zatím není potvrzené.
-
-Předpoklad: nabídka patří do stejné živnosti s výdajovým paušálem 60 %. Dalších 10 000 Kč proto snižuje
-jen peníze, které zbudou, daňový základ nemění.
-
-```alenka
 varianta "S nabídkou" z "Výdajový paušál"
     osvc.zivnost, tok.prijato += 100 000 Kč zdroj "Sdělení uživatele"
     tok.zaplaceno += 10 000 Kč zdroj "Sdělení uživatele"
 ```
+
+Varianta „S nabídkou“ přidává nabídku za 100 000 Kč, celou zaplacenou v roce 2026, a další
+skutečné náklady 10 000 Kč. Ostatní údaje přebírá z původního plánu. Předpokládá, že nabídka patří
+do stejné běžné živnosti s výdaji 60 %.
+
+## Jak navázat
+
+Ze složky s plánem zopakujte výpočet příkazem
+`./alenka spocitej plan.md --ucel tok --striktni`. Rozdíl mezi variantami ukáže
+`./alenka porovnej plan.md --ucel tok --striktni`.
+
+Zaplacené zálohy zde nejsou. Doplňte je, až bude potřeba zjistit doplatky nebo přeplatky.
+Výsledek obou variant je ve snímku `plan-snimek-nabidka.json`. Po aktualizaci Alenky ho porovnejte příkazem
+`./alenka snimek porovnej plan-snimek-nabidka.json --json --souhrn`.
+Původní výsledek bez nabídky zůstává ve snímku `plan-snimek.json`.

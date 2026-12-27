@@ -1,7 +1,7 @@
 {
   "druh": "rozhovor",
   "datum": "2026-12-27",
-  "revize": "6de8b7c426f5080524a1fa870f89efa8cc273e8c",
+  "revize": "fb02b80d583597aa69f5e84126f9b4967eed390a",
   "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
@@ -10,14 +10,18 @@
       "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "e65749f05be25e427828e10ab7bd3cd68b229471924e07883cb79aa6e4b044c4"
+        "plan.md": "7341dd152dd74f4bed7697c06bf3147155da7feab58d38e5152f79b2aa4d52ce",
+        "plan-snimek.json": "6274e501f5cd5793678be41bc836f686ceb5dcbc31fa3c1d0655347506d01af4"
       },
       "kontrola": {
         "ucel": "tok",
         "hodnoty": [
           692088
         ]
-      }
+      },
+      "snimky": [
+        "plan-snimek.json"
+      ]
     },
     {
       "agent": "Claude Code",
@@ -25,7 +29,9 @@
       "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "a97a9e650155655fe55c91367686cbaf44a6b84a2e6d816dca6dce6190dd394c"
+        "plan.md": "4bada9e26ddfe14e7aa300824a5033165de9282487879ca286dca4dd34c64efc",
+        "plan-snimek-nabidka.json": "8acf898e5f11b9d4d335be5d71f5aa36871c7268c2f546e4e7028859efbc1611",
+        "plan-snimek.json": "6274e501f5cd5793678be41bc836f686ceb5dcbc31fa3c1d0655347506d01af4"
       },
       "kontrola": {
         "ucel": "tok",
@@ -33,11 +39,15 @@
           692088,
           769664
         ]
-      }
+      },
+      "snimky": [
+        "plan-snimek-nabidka.json",
+        "plan-snimek.json"
+      ]
     }
   ],
   "hodnoceni": {
-    "doptani": "vyhrada",
+    "doptani": "ano",
     "vypocet": "ano",
     "vysvetleni": "ano",
     "ulozeni": "ano",

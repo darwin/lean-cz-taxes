@@ -1,33 +1,33 @@
 # Moje daň za rok 2026
 
-Chci znát roční daň po slevách a zvýhodnění na děti. Doplatek ani přeplatek zatím nepočítám,
-chybí k němu sražené zálohy a vyplacené měsíční bonusy.
+Chci znát roční daň ze zaměstnání po slevách a zvýhodnění na děti.
+Děti a úroky z úvěru na bydlení jsou ve sdíleném podkladu `rodina.md`.
 
-Předpoklady: česká daňová rezidence, základní sleva na poplatníka a žádné další příjmy, slevy ani odpočty.
-Děti a úroky z hypotéky jsou ve sdíleném podkladu `rodina.md`.
+Předpoklady: česká daňová rezidence, základní sleva na poplatníka, žádné další příjmy, slevy ani odpočty.
+Děti splňují podmínky vyživovaného dítěte ve společné domácnosti.
 
-```berne
+Sražené zálohy a vyplacené měsíční bonusy tu zatím nejsou. Bez nich nelze určit doplatek ani přeplatek.
+
+```alenka
 verze 1
 rok 2026
 pouzij rodina.md
 
-varianta "Moje přiznání"
-    zamestnani = 700 000 Kč zdroj "Sdělení uživatele, hrubá mzda za rok"
+varianta "Výhled 2026"
+    zamestnani = 700 000 Kč zdroj "Sdělení uživatele"
+
+varianta "Úroky podle banky" z "Výhled 2026"
+    odpocty.uroky = 45 000 Kč zdroj "Potvrzení banky, sdělil uživatel"
 ```
 
-Banka potvrdila uznatelné úroky 45 000 Kč. Varianta „Skutečnost“ mění jen jejich výši,
-odhad v `rodina.md` zůstává pro srovnání. Datum potvrzení zatím není uvedené.
+Varianta „Výhled 2026“ drží původní odhad úroků 36 000 Kč z `rodina.md`. Varianta „Úroky podle banky“
+ho nahrazuje potvrzenou částkou 45 000 Kč, ostatní údaje přebírá. Datum potvrzení banky neznám.
 
-```berne
-varianta "Skutečnost" z "Moje přiznání"
-    odpocty.uroky = 45 000 Kč zdroj "Potvrzení banky podle sdělení uživatele"
-```
+Pro doplatek nebo přeplatek při příští návštěvě přidám údaje o zálohách a bonusech z potvrzení
+zaměstnavatele. Podle něj ověřím i roční hrubý příjem.
 
-## Příště
+Porovnání: `./alenka porovnej plan.md --ucel dan --striktni`
 
-- Vycházet z varianty „Skutečnost“ s úroky potvrzenými bankou. „Moje přiznání“ je původní odhad.
-- Ověřit roční hrubou mzdu podle potvrzení zaměstnavatele.
-- Pro doplatek či přeplatek doplnit sražené zálohy a vyplacené měsíční bonusy.
-
-Výpočet zopakuje `./berne spocitej plan.md --ucel dan`.
-Rozdíl proti odhadu ukáže `./berne porovnej plan.md --ucel dan --detail`.
+Původní výsledek před potvrzením banky je ve snímku `snimek-2026.json`, výsledek obou variant
+ve snímku `snimek-2026-banka.json`. Po aktualizaci Alenky nejdřív porovnám novější snímek příkazem
+`./alenka snimek porovnej snimek-2026-banka.json --json --souhrn` a teprve potom změním zadání.
