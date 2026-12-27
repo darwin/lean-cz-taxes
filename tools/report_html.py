@@ -41,11 +41,12 @@ def asset(name):
 
 def brand(suffix="", *, show_version=True):
     from doctor import project_version
-    extra = f' <span>{encode(suffix)}</span>' if suffix else ""
-    name = f"Alenka{extra}"
+    extra = f'<span>{encode(suffix)}</span>' if suffix else ""
+    name = f'<div class="brand-name">{asset("alenka.svg")}Alenka{extra}</div>'
+    badge = ""
     if show_version and project_version().endswith("-dev"):
-        name = f'<div>{name}<small class="dev">Vývojová verze</small></div>'
-    return f'<div class="brand">{asset("alenka.svg")}{name}</div>'
+        badge = '<small class="dev">Vývojová verze</small>'
+    return f'<div class="brand">{name}{badge}</div>'
 
 
 def model_identity(*, include_program=False):

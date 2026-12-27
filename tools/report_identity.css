@@ -1,6 +1,8 @@
-.brand{display:inline-flex;align-items:center;gap:8px;font-weight:710;font-size:20px;letter-spacing:-.05em;white-space:nowrap}
-.brand svg{height:26px;width:26px;flex-shrink:0}
-.brand .dev{display:block;width:fit-content;padding:1px 5px;border-radius:4px;background:#ffebcd;color:#853900;
+.brand{display:inline-flex;flex-direction:column;align-items:center;gap:.1em;font-size:20px;font-weight:710;
+  line-height:1.2;letter-spacing:-.05em;white-space:nowrap}
+.brand-name{display:flex;align-items:center;gap:.3em}
+.brand svg{width:1.6em;height:auto;flex-shrink:0}
+.brand .dev{padding:1px 5px;border-radius:4px;background:#ffebcd;color:#853900;
   font:650 11px/1.3 system-ui,sans-serif;letter-spacing:0}
 .model-id{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 14px;flex-basis:100%;min-width:0;
   color:var(--muted,var(--dim,#52666b));font:13px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;break-inside:avoid}

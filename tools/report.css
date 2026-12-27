@@ -167,7 +167,7 @@ footer a{text-decoration:none}
   h1{font-size:0}
   h1 span{font-size:16px}
   .bar{gap:0 9px}
-  .brand{gap:5px;font-size:18px}
+  .brand{font-size:18px}
   .sheet-tools{gap:5px}
   .sheet-tools button{gap:6px}
   .panel th,.panel td{padding-inline:6px}

@@ -176,9 +176,12 @@ Generovaná znění v `sources/esbirka/` ověřuje [kontrola otisků](../sources
 
 ## Prezentace na GitHubu
 
-[Logo Alenky](../tools/alenka.svg) sdílí README se zprávami. [Náhled pro sdílení](obrazky/alenka.png)
-vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy) ze závěrečného snímku
-[animace](obrazky/porovnani.svg). Na GitHubu k němu patří tento krátký popis a témata.
+[Logo Alenky](../tools/alenka.svg) sdílí README se zprávami. GitHub načítá SVG jako samostatný obrázek,
+takže jeho rozměry v jednotkách `em` závisejí na výchozí velikosti písma v prohlížeči. Ve zprávách a galerii
+se ikona řídí [velikostí písma názvu](../tools/report_identity.css). Štítek vývojové verze má vlastní řádek.
+
+[Náhled pro sdílení](obrazky/alenka.png) vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy)
+ze závěrečného snímku [animace](obrazky/porovnani.svg). Na GitHubu k němu patří tento krátký popis a témata.
 
 > Alenka compares Czech tax and insurance scenarios written in Markdown. Run calculations locally
 > with a Lean 4 model, machine-checked proofs and links to Czech statutes.

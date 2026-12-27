@@ -23,7 +23,7 @@ from fixtures.console import COLOR, OSVC, PLAN, TerminalCase
 from gallery import ARCHIVE, COMMANDS, PAYOUTS, SURVEY
 
 from doctor import project_version
-from report_html import brand
+from report_html import asset, brand
 from terminal import Terminal
 
 DESKTOP = {"width": 1220, "height": 930}
@@ -700,6 +700,18 @@ varianta VYNECHANO z Ukázka
         expect(page.locator("#result-1")).to_be_in_viewport()
         expect(page.locator("article:visible")).to_have_count(3)
 
+    def logo_scale(self, page):
+        """Stred ikony patri k nazvu, stitek verze zustava na vlastnim radku."""
+        name = page.locator(".brand-name")
+        icon = name.locator("svg")
+        expect(icon).to_be_visible()
+        row, box = name.bounding_box(), icon.bounding_box()
+        self.assertAlmostEqual(box["y"] + box["height"] / 2, row["y"] + row["height"] / 2, delta=0.5)
+        badge = page.locator(".brand .dev")
+        if badge.is_visible():
+            self.assertGreaterEqual(badge.bounding_box()["y"], row["y"] + row["height"])
+        return box["width"] / name.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+
     def test_gallery(self):
         """Navstevnik ma jen rozbaleny archiv. Kazdou ukazku otevre, vyzkousi a vrati se na rozcestnik."""
         files = ["index.html", *(name + ".html" for name in COMMANDS)]
@@ -718,6 +730,7 @@ varianta VYNECHANO z Ukázka
         expect(page.locator("nav a")).to_have_count(6)
         development = project_version().endswith("-dev")
         expect(page.locator("header")).to_contain_text(project_version())
+        scale = self.logo_scale(page)
         for theme in ("dark", "light"):
             page.emulate_media(color_scheme=theme)
             self.assertEqual(page.evaluate(CONTRAST), [])
@@ -729,13 +742,14 @@ varianta VYNECHANO z Ukázka
             with self.subTest(page=name):
                 page.locator(f'nav a[href="{name}.html"]').click()
                 expect(page.locator("body")).to_contain_text("Vzorová data")
-                expect(page.locator(".brand svg")).to_be_visible()
+                self.assertAlmostEqual(self.logo_scale(page), scale, delta=0.01)
                 expect(page.locator("footer .model-id")).to_be_visible()
                 self.assertNotIn("Soukromá zpráva", page.title())
                 self.previews[("zprava" if name == "osvc" else name) + ".png"] = page.screenshot()
                 expect(page.locator(".brand .dev")).to_be_visible(visible=development)
                 page.set_viewport_size(MOBILE)
                 expect(page.locator(".brand .dev")).to_be_visible(visible=development)
+                self.assertAlmostEqual(self.logo_scale(page), scale, delta=0.01)
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), MOBILE["width"])
                 if name == "osvc":
                     expect(page.locator(".hero:visible")).to_contain_text("Skutečné výdaje")
@@ -769,12 +783,11 @@ varianta VYNECHANO z Ukázka
         page = self.browser.new_page(viewport={"width": 1280, "height": 640}, reduced_motion="reduce", offline=True)
         self.addCleanup(page.close)
         demo = (PREVIEWS / "porovnani.svg").read_text(encoding="utf-8")
-        page.set_content("""<!doctype html><html lang="cs"><meta charset="utf-8"><style>
+        identity = asset("report_identity.css")
+        page.set_content("""<!doctype html><html lang="cs"><meta charset="utf-8"><style>""" + identity + """
 body{margin:0;background:#103e39;color:white;font:500 32px/1.3 system-ui}
-header,.brand{display:flex;align-items:center;gap:14px}
-header{height:140px;padding:0 62px}
-.brand{color-scheme:dark;font-size:52px;font-weight:700;letter-spacing:-.05em}
-.brand svg{height:56px;width:56px}
+header{display:flex;align-items:center;gap:14px;height:140px;padding:0 62px}
+.brand{color-scheme:dark;font-size:52px;font-weight:700}
 span{margin-left:auto;color:#c4ddd5;letter-spacing:-.025em}
 svg{display:block}
 </style><header>""" + brand(show_version=False) + "<span>České daně a pojistné v Leanu 4</span></header>" + demo)
