@@ -16,6 +16,7 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+import check_release
 import command_reference
 import gallery
 from e2e_index import E2E, render
@@ -384,6 +385,20 @@ class DocumentationTests(TerminalCase):
         version = project_version()
         self.assertEqual(badge.findtext("{*}title"), f"Vývojová verze {version}")
         self.assertEqual([label.text for label in badge.iterfind(".//{*}text")], ["vývoj", version])
+
+    def test_release_notes(self):
+        version = project_version()
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        notes = check_release.release_notes(changelog, version)
+        prefix = f"https://github.com/darwin/lean-cz-taxes/blob/v{version}/"
+        self.assertIn(prefix + "doc/rychly-start.md#instalace", notes)
+        for _, target in links(notes):
+            self.assertTrue(target.startswith(("https://", "http://")), target)
+            if target.startswith(prefix):
+                self.assertIsNone(check_link(ROOT / "CHANGELOG.md", target.removeprefix(prefix)))
+        self.assertNotIn("\n## ", notes)
+        with self.assertRaisesRegex(ValueError, "CHANGELOG.md"):
+            check_release.release_notes(changelog, "0.0.0")
 
     def test_gallery(self):
         """Rozbalene stranky se museji shodovat se soucasnymi vypocty i s prikazy u ukazek."""

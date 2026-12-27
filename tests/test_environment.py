@@ -2,7 +2,7 @@
 """Kontrola instalace a doplnovani v dostupnych shellech."""
 
 from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 import json
 import os
 import shutil
@@ -11,7 +11,9 @@ import sys
 import tarfile
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile, ZipInfo
 
+import check_release
 from fixtures import ROOT
 from fixtures.scenario import ScenarioCase
 
@@ -68,6 +70,39 @@ class EnvironmentTests(ScenarioCase):
             (self.root / ".git").mkdir()
             git.side_effect = ["b" * 40, " M alenka"]
             self.assertIn(" · revize bbbbbbbbbbbb + místní změny · ", doctor.version("a" * 64, "c" * 64))
+
+    def test_release_archive(self):
+        required = {"alenka", "AGENTS.md", "CLAUDE.md"}
+        (self.root / "alenka").write_bytes(b"run")
+        (self.root / "AGENTS.md").write_bytes(b"rules")
+
+        def verify(executable=True, extra=None, missing=None):
+            with ZipFile(BytesIO(), "w") as archive, patch.object(check_release, "REQUIRED", required):
+                command = ZipInfo("alenka")
+                command.external_attr = (0o100755 if executable else 0o100644) << 16
+                archive.writestr(command, b"run")
+                if missing != "AGENTS.md":
+                    archive.writestr("AGENTS.md", b"rules")
+                link = ZipInfo("CLAUDE.md")
+                link.external_attr = 0o120777 << 16
+                archive.writestr(link, b"AGENTS.md")
+                tracked = required.copy()
+                if extra:
+                    archive.writestr(extra, b"")
+                    tracked.add(extra)
+                return check_release.check_archive(archive, tracked, self.root)
+
+        self.assertEqual(verify(), 3)
+        with self.assertRaisesRegex(ValueError, "spuštění"):
+            verify(executable=False)
+        with self.assertRaisesRegex(ValueError, "chybí"):
+            verify(missing="AGENTS.md")
+        for extra in ("report/plan.md", ".tmp/test.json", "model/.lake/build/bin/alenka-model", ".env"):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "nepatří"):
+                verify(extra=extra)
+        (self.root / "alenka").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "liší"):
+            verify()
 
     def test_elan(self):
         """Bez instalace i bez spusteni lean nebo lake. Vsechny tri prikazy zastupuje tentyz soubor."""

@@ -24,6 +24,10 @@ rumdl-fmt:
 check-docs *args: rumdl build
     python3 -BEs tools/run_checks.py dokumentace "$@"
 
+# overi zdroje z HEAD a vypise popis vydani s odkazy na znacku, nic nezverejni
+check-release *args:
+    python3 -BEs tests/check_release.py "$@"
+
 # overi webove odkazy, otisky urednich podkladu a historicke revize
 check-links *args:
     python3 -BEs tests/check_links.py "$@"

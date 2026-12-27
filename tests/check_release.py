@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Overi archiv HEAD bez rozbaleni. Na standardni vystup patri pouze text vydani pro GitHub."""
+
+import argparse
+from io import BytesIO
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+from urllib.parse import urljoin
+from zipfile import BadZipFile, ZipFile
+
+from fixtures import ROOT
+from fixtures.markdown import LINK
+
+from doctor import project_version
+
+REQUIRED = {"alenka", "README.md", "LICENSE", "CHANGELOG.md", "AGENTS.md", "CLAUDE.md", "model/lean-toolchain",
+            "model/lakefile.toml", "model/lake-manifest.json", "model/Main.lean", "tools/scenario_cli.py",
+            "doc/gramatika/katalog-v1.json", "doc/galerie.zip", "sources/manifest.json",
+            "skills/cz-taxes/SKILL.md", "examples/scenare/osvc.md"}
+
+
+def release_notes(changelog, version):
+    """Odkazy v popisu vydani musi vest na stejne zdroje, i kdyz se main zmeni."""
+    section = re.search(r"^## Alenka ([^\n]+)\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
+    if not section or section[1] != version or not section[2].strip():
+        raise ValueError(f"V CHANGELOG.md chybí aktuální oddíl Alenka {version}.")
+    base = f"https://github.com/darwin/lean-cz-taxes/blob/v{version}/CHANGELOG.md"
+
+    def absolute(match):
+        target = match[1].strip("<>")
+        start = match.start(1) - match.start()
+        return match[0][:start] + urljoin(base, target) + ")"
+
+    return LINK.sub(absolute, section[2].strip())
+
+
+def check_archive(archive, tracked, root):
+    """Projdeme i obsah souboru, vynechani nebo zamena pri exportu se musi projevit."""
+    files = {item.filename for item in archive.infolist() if not item.is_dir()}
+    if missing := (REQUIRED | tracked) - files:
+        raise ValueError(f"V archivu chybí {min(missing)}.")
+    if files - tracked:
+        raise ValueError("Archiv obsahuje soubory mimo vybranou revizi.")
+    for name in sorted(files):
+        path = Path(name)
+        if (path.parts[0] == "report" or set(path.parts) & {".lake", ".tmp", ".git", "__pycache__", ".venv"}
+                or path.name in {".env", "alenka-model"} or path.suffix in {".olean", ".pyc", ".o", ".exe"}):
+            raise ValueError(f"Do archivu nepatří {name}.")
+        mode = archive.getinfo(name).external_attr >> 16
+        if name == "alenka" and not mode & stat.S_IXUSR:
+            raise ValueError("Příkaz alenka nemá v Gitu právo spuštění.")
+        if name == "CLAUDE.md":
+            if not stat.S_ISLNK(mode) or archive.read(name) != b"AGENTS.md":
+                raise ValueError("CLAUDE.md má odkazovat na AGENTS.md.")
+        elif stat.S_ISLNK(mode):
+            raise ValueError(f"Neočekávaný symbolický odkaz {name}.")
+        elif archive.read(name) != (root / path).read_bytes():
+            raise ValueError(f"{name} se v archivu liší od místní kopie.")
+    return len(files)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def check(tag):
+    if not (ROOT / ".git").exists():
+        raise ValueError("Kontrolu vydání spusťte v repozitáři s Gitem.")
+    if git("status", "--porcelain"):
+        raise ValueError("Pracovní kopie má místní změny. Zkontrolujte git status --short.")
+    head = git("rev-parse", "HEAD").decode().strip()
+    version = project_version()
+    expected = f"v{version}"
+    if tag is not None and tag != expected:
+        raise ValueError(f"Značka {tag} neodpovídá verzi v model/lakefile.toml. Očekává se {expected}.")
+    if git("tag", "--list", expected):
+        pointed = git("rev-parse", f"refs/tags/{expected}^{{commit}}").decode().strip()
+        if pointed != head:
+            raise ValueError(f"Značka {expected} už označuje jinou revizi.")
+    notes = release_notes((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version)
+    tracked = set(git("ls-files", "-z").decode().split("\0")) - {""}
+    with ZipFile(BytesIO(git("archive", "--format=zip", "-1", head))) as archive:
+        count = check_archive(archive, tracked, ROOT)
+    print(f"Alenka {version} · {expected} · {head} · v archivu ověřeno {count} souborů.", file=sys.stderr)
+    return notes
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tag", nargs="?", help="očekávaná značka vydání v Gitu")
+    try:
+        print(check(parser.parse_args().tag))
+    except (OSError, ValueError, BadZipFile, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

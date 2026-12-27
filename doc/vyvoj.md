@@ -7,7 +7,7 @@ commitů drží [AGENTS.md](../AGENTS.md).
 
 [Architektura](#od-scénáře-k-dokladu) · [Kde začít](#struktura) · [Kontroly](#kontrola-při-vývoji) ·
 [Nové pravidlo](#jak-přidat-pravidlo) · [Další období](#jak-přidat-zdaňovací-období) ·
-[Nový předpis](#jak-přidat-další-předpis) · [e-Sbírka](#zdroj-dat)
+[Nový předpis](#jak-přidat-další-předpis) · [e-Sbírka](#zdroj-dat) · [Vydání](#příprava-vydání)
 
 [Rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) vysvětlují, proč
 [výpočet a důkazy sdílejí stejné funkce](rozhodnuti/0001-2026-12-09-model-v-leanu.md),
@@ -184,6 +184,31 @@ vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy) ze závěreč
 > with a Lean 4 model, machine-checked proofs and links to Czech statutes.
 
 `czech-republic` · `taxes` · `social-insurance` · `vat` · `lean4` · `formal-verification` · `markdown` · `cli`
+
+## Příprava vydání
+
+Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). Číslo projektu určuje
+[`model/lakefile.toml`](../model/lakefile.toml). Například verzi `0.1.0` odpovídá značka `v0.1.0`.
+[Verze zápisu scénářů](rozhodnuti/0017-2026-12-15-verze-scenaru.md) má vlastní pravidla.
+
+1. **Dokončete změny.** Při změně čísla upravte [odznak](obrazky/verze.svg) a přes `just update-previews`
+   obnovte [galerii](galerie.md) s verzí v zápatí. Na začátek [přehledu změn](../CHANGELOG.md) napište
+   oddíl `## Alenka X.Y.Z` s postupem pro nové uživatele, omezeními a případným přechodem ze starší verze.
+   Projděte změny včetně ukázek a příloh. Všechny podklady musí být veřejné nebo smyšlené.
+2. **Ověřte konkrétní commit.** Na čisté pracovní kopii spusťte `just check` a `just check-report`.
+   Projděte také [odkazy a otisky](overeni.md#kontrola-webových-odkazů) přes `just check-links --scope core`
+   a [schémata EPO](overeni.md#kontrola-pracovního-xml) přes `just check-epo`. Při změně instalace vyzkoušejte
+   [první spuštění](rychly-start.md#instalace) bez předchozího sestavení.
+3. **Zkontrolujte zdroje.** `just check-release` vytvoří v paměti ZIP z `HEAD` pomocí `git archive`.
+   [Kontrola](../tests/check_release.py) porovná soubory s pracovní kopií, ověří právo spuštění `alenka`
+   a hlídá vybrané cesty včetně `report/`, `.tmp/` a `.lake/`. Obsah soukromých údajů nerozpoznává.
+   Na chybový výstup vypíše verzi, značku a revizi. Na standardní výstup dá text vydání s odkazy
+   na tuto značku. Odkazy začnou fungovat po jejím zveřejnění.
+4. **Zveřejnění je samostatný krok.** Po úspěšné [kontrole na GitHubu](../.github/workflows/check.yml)
+   pro stejný commit označte právě tuto revizi. Při odeslání značky začínající `v` porovná CI její jméno
+   s verzí projektu a zopakuje kontrolu archivu. Před publikováním vydání zkontrolujte výsledek pro značku
+   a odkazy v popisu. Na GitHubu stačí automatické archivy zdrojů. Zveřejněnou značku nepřesouvejte,
+   opravu vydejte s novým číslem.
 
 ## Místní přenos sestavení při vývoji
 
