@@ -11,7 +11,7 @@
   font: 600 13px/1 Roboto, Arial, sans-serif; text-transform: uppercase; border: 1px solid #e8ab8a;
 }
 #toolbar button:hover, .dialog-top button:hover { background: #fff1ea }
-#toolbar .brand { color: #192f31; font-family: system-ui, sans-serif }
+#toolbar .brand { color: #192f31; color-scheme: light; font-family: system-ui, sans-serif }
 .brand span { color: #52666b; font-size: 17px }
 footer .model-id { justify-content: center }
 .views { display: flex }

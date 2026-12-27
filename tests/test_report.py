@@ -80,7 +80,7 @@ LAYOUT = """() => {
 }"""
 
 
-# Bezny text na plnych podkladech. Graf ma samostatne ciselne popisky.
+# Bezny text a jednobarevne logo na plnych podkladech. Graf ma samostatne ciselne popisky.
 CONTRAST = """() => {
   function luminance(color) {
     const [r, g, b] = color.match(/[0-9]+/g).slice(0, 3).map(n => {
@@ -90,18 +90,19 @@ CONTRAST = """() => {
     return .2126 * r + .7152 * g + .0722 * b;
   }
   const issues = new Set();
-  for (const e of document.querySelectorAll('body *:not(script,style,svg)')) {
-    if (!e.getClientRects().length || e.matches(':disabled') ||
-        ![...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.data.trim())) continue;
+  for (const e of document.querySelectorAll('body *:not(script,style,svg), .brand svg')) {
+    if (!e.getClientRects().length || e.matches(':disabled')) continue;
+    const logo = e.matches('.brand svg');
+    if (!logo && ![...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.data.trim())) continue;
     let bg = e;
     while (bg && getComputedStyle(bg).backgroundColor === "rgba(0, 0, 0, 0)") bg = bg.parentElement;
     if (!bg) continue;
     const style = getComputedStyle(e);
-    const fg = luminance(style.color);
+    const fg = luminance(logo ? style.fill : style.color);
     const paper = luminance(getComputedStyle(bg).backgroundColor);
     const ratio = (Math.max(fg, paper) + .05) / (Math.min(fg, paper) + .05);
-    if (ratio < (parseFloat(style.fontSize) >= 24 ? 3 : 4.5))
-      issues.add(e.tagName + "." + e.className + " " + ratio.toFixed(2));
+    if (ratio < (logo || parseFloat(style.fontSize) >= 24 ? 3 : 4.5))
+      issues.add((logo ? ".brand svg" : e.tagName + "." + e.className) + " " + ratio.toFixed(2));
   }
   return [...issues];
 }"""
@@ -766,7 +767,7 @@ varianta VYNECHANO z Ukázka
 body{margin:0;background:#103e39;color:white;font:500 32px/1.3 system-ui}
 header,.brand{display:flex;align-items:center;gap:14px}
 header{height:140px;padding:0 62px}
-.brand{font-size:52px;font-weight:700;letter-spacing:-.05em}
+.brand{color-scheme:dark;font-size:52px;font-weight:700;letter-spacing:-.05em}
 .brand svg{height:56px;width:56px}
 span{margin-left:auto;color:#c4ddd5;letter-spacing:-.025em}
 svg{display:block}

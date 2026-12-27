@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-  <rect width="32" height="32" rx="8" fill="#08745b"/>
-  <g transform="translate(16 16) scale(.9) translate(-16 -15.9)">
-    <g fill="white">
-      <ellipse cx="12.9" cy="6.9" rx="1.9" ry="4.9" transform="rotate(-13 12.9 6.9)"/>
-      <ellipse cx="19.1" cy="6.9" rx="1.9" ry="4.9" transform="rotate(13 19.1 6.9)"/>
-    </g>
-    <path d="M12.3 4.6l1 4.1M19.7 4.6l-1 4.1" stroke="#08745b" stroke-linecap="round"/>
-    <path d="M19.8 14.1C19.2 12.6 17.8 11.8 16 11.8c-2.2 0-3.7 1.1-3.7 2.7 0 1.6 1.6 2.4 3.7 3.3 2.6 1.1 4.3 2 4.3 3.8 0 1-.8 1.7-2.09 2.09M12.2 26.3C12.8 27.8 14.2 28.6 16 28.6c2.2 0 3.7-1.1 3.7-2.7 0-1.6-1.6-2.4-3.7-3.3-2.6-1.1-4.3-2-4.3-3.8 0-1 .8-1.7 2.09-2.09" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 8 96 96" aria-hidden="true"
+     class="alenka-logo" fill="#096951" fill-rule="evenodd">
+  <style>
+    @media screen {
+      svg:root { color-scheme: light dark }
+      .alenka-logo { fill: light-dark(#096951, #a7f2ce) }
+    }
+  </style>
+  <path d="M5 83C19 63 0 35 35 25C44 22.43 52 23.14 61 25C90 31 80 70 91 82
+    Q79 92 57 88Q70 81 71 69Q77 57 75 50Q73 42 62 32C54 44 31 42 20 51Q19 60 24 68Q29 84 40 89Q17 91 5 83Z
+    M37 75Q46 77 59 74Q50 85 37 75Z"/>
+  <path d="M43 55.8Q48 54.2 53 55.8V60Q48 58.2 43 60Z"/>
+  <path d="M18 47Q26 52 33 52Q42 52 46 56C45 64 43 69 36 69C27 70 24 65 18 47Z
+    M27 56Q36 55 41 59Q41 65 36 65Q30 66 27 56Z
+    M78 47Q70 52 63 52Q54 52 50 56C51 64 53 69 60 69C69 70 72 65 78 47Z
+    M69 56Q60 55 55 59Q55 65 60 65Q66 66 69 56Z"/>
 </svg>

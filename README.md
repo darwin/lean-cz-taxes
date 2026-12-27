@@ -1,4 +1,4 @@
-# ![Logo](tools/alenka.svg) Alenka
+# ![Mikádo a kočičí brýle](tools/alenka.svg) Alenka
 
 [![Vývojová verze](doc/obrazky/verze.svg)](model/lakefile.toml)
 [![Kontrola modelu][ci]][kontroly]
@@ -137,8 +137,10 @@ jak zaokrouhlení výdajů ovlivní pojistné a co o výsledku dokazuje Lean.
 [Model v Leanu](model/README.md) · [Vývoj](doc/vyvoj.md) · [Rozhodnutí](doc/rozhodnuti/README.md) ·
 [Backlog](BACKLOG.md) · [Pravidla pro přispěvatele](AGENTS.md)
 
-Jméno má po hrdince knihy *Alenka v říši divů* od Lewise Carrolla. Číst zákon je totiž jako propadat se králičí norou,
-jeden paragraf odkazuje na druhý. A když si král u soudu vymyslí pravidlo, Alenka ho neuzná. Tady stejně neprojde
+Jméno má po hrdince knihy *Alenka v říši divů* od Lewise Carrolla. V logu si Alenka nasadila brýle na čtení zákonů.
+Sledovat odkazy z paragrafu na paragraf je jako padat králičí norou.
+
+Když král u soudu přečte pravidlo číslo 42, Alenka ho odmítne, protože si ho král právě vymyslel. Tady stejně neprojde
 [citace, která v zákoně není](doc/rozhodnuti/0006-2026-12-09-citace-pravidel.md).
 
 ## English overview
