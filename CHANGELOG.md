@@ -1,5 +1,26 @@
 # Změny pro uživatele
 
+## Alenka 0.1.0
+
+V prvním vývojovém vydání si můžete porovnat třeba dvě varianty výdajů OSVČ, rozdělení zvýhodnění na dítě
+nebo výplatu zisku ze dvou firem. Uvidíte, která změna rozhodla a z jakých pravidel výpočet vychází.
+
+- **Bez instalace** rozbalte v projektu [galerii](doc/galerie.md) ze souboru `doc/galerie.zip`
+  a otevřete `index.html`. Šest smyšlených příkladů funguje i bez připojení.
+- **Pro vlastní výpočty** stáhněte zdroje tohoto vydání. [Instalaci](doc/rychly-start.md#instalace)
+  můžete svěřit [svému agentovi](README.md#s-vlastním-agentem). Potřebujete Python 3.9 nebo novější
+  a `elan`. Alenka se sestaví místně příkazem `./alenka sestav`.
+- **Pro první porovnání** spusťte `./alenka porovnej examples/scenare/osvc.md`. Pro vlastní situaci
+  si [založte scénář](doc/podklady.md#začněte-šablonou) mimo složku projektu. Vlastní plány ani výstupy
+  nezveřejňujte. [Chybu popište na smyšleném příkladu](CONTRIBUTING.md#jak-nahlásit-chybu).
+
+**Rozsah je pro každou oblast jiný.** V [přehledu](README.md#co-model-pokrývá) najdete dostupné výpočty
+i omezení podle roku. Lean ověřuje vlastnosti modelu. Správnost podkladů a použitelnost pravidel na svůj případ
+posuďte zvlášť. [Kdy se na výsledek mohu spolehnout?](doc/spolehlivost.md)
+
+Při [aktualizaci](doc/rychly-start.md#aktualizace) z dřívějšího vývoje přejděte na příkaz `./alenka`
+a model sestavte znovu. [Zápis scénářů](doc/scenare.md#verze-zápisu) zůstává ve verzi 1.
+
 ## 27. prosince 2026
 
 ### Nástroj se jmenuje Alenka

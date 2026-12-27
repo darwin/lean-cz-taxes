@@ -1,6 +1,6 @@
 # ![Mikádo a kočičí brýle](tools/alenka.svg) Alenka
 
-[![Vývojová verze](doc/obrazky/verze.svg)](model/lakefile.toml)
+[![Vývojová verze](doc/obrazky/verze.svg)](CHANGELOG.md)
 [![Kontrola modelu][ci]][kontroly]
 [![Licence MIT](doc/obrazky/mit.svg)](LICENSE)
 
@@ -38,6 +38,8 @@ Alenku sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a termi
 > Pokud už projekt mám, použij ho. Přečti si v něm `skills/cz-taxes/SKILL.md`, pomoz mi doplnit chybějící nástroje
 > a sestav model. Ověř instalaci a na přiložené ukázce OSVČ mi vysvětli rozdíl mezi výdajovým paušálem
 > a skutečnými výdaji. Zatím použij jen smyšlené údaje.
+
+Chcete-li počítat s [konkrétním vydáním](doc/rychly-start.md#instalace), přidejte do zadání jeho označení.
 
 [První vlastní scénář s agentem](doc/s-agentem.md#první-návštěva) · [Aktualizace](doc/rychly-start.md#aktualizace)
 

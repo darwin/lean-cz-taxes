@@ -12,6 +12,9 @@ Při běžné práci s funkčním modelem přejdi rovnou [k rozhodnutí](#začni
 
 1. Najdi [místní projekt](#soukromí-a-místní-výpočet). Pokud ještě chybí, použij
    [zdroje Alenky](https://github.com/darwin/lean-cz-taxes). Existující projekt aktualizuj jen na žádost uživatele.
+   Pokud uvedl konkrétní vydání, použij [zdroje tohoto vydání](../../doc/rychly-start.md#instalace).
+   Ověř označení staženého archivu nebo značku v Gitu. Samotné číslo z `./alenka --version` může mít i větev
+   `main`. Pokud vydání nenajdeš, řekni to uživateli a nepřecházej bez jeho souhlasu na jinou verzi.
    Při [aktualizaci](../../doc/rychly-start.md#aktualizace) zachovej místní změny, vlastní plány i verzi zápisu.
 2. Zjisti systém a ověř `python3 --version`. Případně pomoz doplnit Python 3.9 nebo novější
    podle [návodu pro daný systém](../../doc/rychly-start.md#instalace).

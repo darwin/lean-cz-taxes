@@ -14,16 +14,19 @@ Agent může instalaci ověřit na přiložené ukázce ještě předtím, než 
 **V terminálu** použijte následující postup. Alenku sestavíte ze zdrojů přímo na svém počítači.
 Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `elan`, který zajistí Lean 4 a Lake.
 
-1. Zjistěte, co už máte. V terminálu spusťte `python3 --version`, `git --version` a `elan --version`.
-   Doplňte jen chybějící nástroje.
+1. Zjistěte, co už máte. V terminálu spusťte `python3 --version` a `elan --version`. Pro práci s vývojovou
+   větví ověřte také `git --version`. Doplňte jen chybějící nástroje.
    - **macOS s Homebrew** podporuje `brew install python git elan-init`. [Elan v Homebrew](https://formulae.brew.sh/formula/elan-init)
-   - **Ubuntu 24.04** vyžaduje `sudo apt install python3 git curl ca-certificates`.
+   - **Ubuntu 24.04** podporuje `sudo apt install python3 git curl ca-certificates`.
      Pro `elan` použijte [instalační návod Leanu](https://lean-lang.org/install/manual/).
      V Bashi nebo zsh načtěte prostředí příkazem `source "$HOME/.elan/env"`.
-2. Otevřete existující složku projektu. Pokud ještě žádnou nemáte, stáhněte
-   [zdroje Alenky](https://github.com/darwin/lean-cz-taxes) a přejděte do rozbalené složky.
-   Pro pozdější aktualizace přes Git můžete při první instalaci použít
-   `git clone https://github.com/darwin/lean-cz-taxes.git` a `cd lean-cz-taxes`.
+2. Otevřete existující složku projektu, nebo si vyberte zdroje.
+   - **Konkrétní vydání.** V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
+     zvolte požadovanou verzi a stáhněte `Source code (zip)` nebo `Source code (tar.gz)`.
+     Rozbalte archiv do prázdné složky a přejděte do adresáře s `README.md`. Git k tomu nepotřebujete.
+   - **Průběžný vývoj.** Větev `main` obsahuje i dosud nevydané změny. Vyberte ji na
+     [stránce projektu](https://github.com/darwin/lean-cz-taxes) nebo použijte
+     `git clone https://github.com/darwin/lean-cz-taxes.git` a `cd lean-cz-taxes`.
 3. V kořeni projektu, kde leží soubor `alenka`, spusťte následující příkazy.
 
 ```bash
@@ -156,7 +159,7 @@ připojení a volné místo na disku. Po opravě zopakujte `./alenka sestav` a `
    - **Vývojová větev v Gitu.** Zkontrolujte `git status --short --branch`. Na čisté větvi `main` sledující
      `origin/main` z původního projektu spusťte `git pull --ff-only`. Při místních změnách nebo rozchodu historie
      se před aktualizací zastavte a projděte rozdíly.
-   - **Konkrétní vydání.** Rozbalte archiv se zdroji vybraného vydání do prázdné složky.
+   - **Konkrétní vydání.** [Stáhněte nový archiv](#instalace) a starou složku ponechte stranou.
      Soubory ze dvou vydání nemíchejte.
 3. Zopakujte [sestavení a kontrolu](#instalace) včetně ukázky OSVČ. Přes `./alenka --version` ověřte novou verzi.
    Pokud příkaz selže, pokračujte [kontrolou instalace](#kontrola-instalace).
