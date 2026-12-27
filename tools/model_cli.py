@@ -13,7 +13,7 @@ from private_files import OutsideError
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "model"
 MODEL_LIBS = ("CzLaw", "CzFixes", "CzViews", "CzForms", "CzTax")
-MODEL_BIN = MODEL / ".lake/build/bin/berne-model"
+MODEL_BIN = MODEL / ".lake/build/bin/alenka-model"
 EMPLOYMENT_INPUTS = ("zamestnani", "mzdyPoMesicich", "dpp", "prace")
 
 
@@ -92,21 +92,21 @@ def verified_binary(path, identity):
     inputs = sources()
     current, message = check_record(record(inputs, digest))
     if not current:
-        raise OutsideError(message + " Spusťte ./berne sestav.", "sestaveni")
+        raise OutsideError(message + " Spusťte ./alenka sestav.", "sestaveni")
     return digest, inputs
 
 
 def verified_model():
     """Otisky programu a vstupu sestaveni ze stejne kontroly, kterou vyzaduje vypocet."""
     if not MODEL_BIN.is_file() or not os.access(MODEL_BIN, os.X_OK):
-        raise OutsideError("Chybí spustitelný model. V kořeni repozitáře spusťte ./berne sestav.", "sestaveni")
+        raise OutsideError("Chybí spustitelný model. V kořeni repozitáře spusťte ./alenka sestav.", "sestaveni")
     try:
         info = MODEL_BIN.stat()
         return verified_binary(MODEL_BIN, (info.st_dev, info.st_ino, info.st_ctime_ns, info.st_size))
     except OutsideError:
         raise
     except OSError:
-        raise OutsideError("Nelze načíst program nebo zdroje modelu. Zkontrolujte instalaci a spusťte ./berne sestav.",
+        raise OutsideError("Nelze načíst program nebo zdroje modelu. Zkontrolujte instalaci a spusťte ./alenka sestav.",
                            "sestaveni") from None
 
 
@@ -138,16 +138,16 @@ def amount(cell):
 
 
 def variant_table(variants, year, *, mode="zadne"):
-    """Nacte tabulku berne-model pro porovnani s nezavislymi vypocty ve stejnem poradi variant."""
+    """Nacte tabulku alenka-model pro porovnani s nezavislymi vypocty ve stejnem poradi variant."""
     output = model_output({"rok": year, "korekce": mode, "varianty": variants})
     rows = {}
     for line in table_lines(output):
         label, *cells = (cell.strip() for cell in line.split(" | "))
         if label in rows or len(cells) != len(variants):
-            raise ValueError(f"Neplatný řádek berne-model {label!r}")
+            raise ValueError(f"Neplatný řádek alenka-model {label!r}")
         rows[label] = cells
     if rows["Varianta"] != [f"{i}. {v['nazev']}" for i, v in enumerate(variants, 1)]:
-        raise ValueError("Nesouhlasí názvy nebo pořadí variant berne-model")
+        raise ValueError("Nesouhlasí názvy nebo pořadí variant alenka-model")
     return rows
 
 
@@ -234,12 +234,12 @@ def annual_only(data):
     if not isinstance(data, dict):
         return
     if "roky" in data:
-        raise ValueError("pro řadu let použijte ./berne roky")
+        raise ValueError("pro řadu let použijte ./alenka roky")
     if data.get("druh") == "propojeny":
-        raise ValueError("propojený plán spočítá ./berne spocitej, tento nástroj vyžaduje jednu osobu na variantu")
+        raise ValueError("propojený plán spočítá ./alenka spocitej, tento nástroj vyžaduje jednu osobu na variantu")
     for key, label in (("dph", "evidenci DPH"), ("nemovitosti", "evidenci nemovitostí")):
         if isinstance(data.get("varianty"), list) and any(isinstance(v, dict) and key in v for v in data["varianty"]):
-            raise ValueError(f"{label} spočítá ./berne {key}")
+            raise ValueError(f"{label} spočítá ./alenka {key}")
 
 
 def expand_scenarios(data, computed=None):

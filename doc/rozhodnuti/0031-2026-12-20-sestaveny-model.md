@@ -4,12 +4,12 @@ Datum: 2026-12-20 · Stav: přijato
 
 ## Kontext
 
-Na stroji bez Leanu může Python spustit hotový program `berne-model` a sestavit doklad z místních předpisů.
+Na stroji bez Leanu může Python spustit hotový program `alenka-model` a sestavit doklad z místních předpisů.
 Po změně kódu či katalogu může starší program stále vracet věrohodné výsledky nad jinou verzí pravidel.
 
 ## Rozhodnutí
 
-Po úspěšném `./berne sestav` uloží [nástroj sestavení](../../tools/build_model.py) otisky zdrojů
+Po úspěšném `./alenka sestav` uloží [nástroj sestavení](../../tools/build_model.py) otisky zdrojů
 a programu, operační systém a architekturu. [Kontrola instalace](../../tools/doctor.py) i příkazy
 volající model přes [společné rozhraní](../../tools/model_cli.py) vyžadují shodu se záznamem.
 Otisky ověřujeme při prvním použití programu v příkazu a znovu při výměně programu během dávky.

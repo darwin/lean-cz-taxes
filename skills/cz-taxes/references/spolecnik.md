@@ -14,7 +14,7 @@ Pokud zatím zmínil jen více firem a zahraniční fondy, můžeš začít tře
 
 Pokud chce jen vyzkoušet ovládání, použij [ukázku dvou firem](../../../doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk).
 Samostatné HTML s předpočítanými možnostmi vytvoří
-`./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup NOVÝ.html`. Stránka začne nejlepší
+`./alenka zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup NOVÝ.html`. Stránka začne nejlepší
 nabídkou. Navrhni snížit výplatu z Ateliéru na 500 000 Kč, stisknout **Použít jako základ**, vrátit Ateliéru milion
 a místo něj snížit výplatu z Dílny na 300 000 Kč. Čistý příjem zůstane stejný. Vlastní hodnoty vyžadují nový výpočet.
 
@@ -58,7 +58,7 @@ ID platby a konkrétní důvod. Když chybí smluvní podklady, vyžádej si `sm
 Na zaúčtování se ptej, jen pokud není jasné, zda výsledek firmy už obsahuje přijatý výnos
 (`vynosyZahrnuty`). Přímé náklady držby (`primeNaklady`) řeš u osvobozeného příjmu.
 Po doplnění podkladů ověř novou variantu samostatně přes
-`./berne over PLÁN.md --subjekt ID --varianta NÁZEV --ucel dppo --striktni --json`.
+`./alenka over PLÁN.md --subjekt ID --varianta NÁZEV --ucel dppo --striktni --json`.
 
 ## Když má společník soukromý výpis
 
@@ -85,7 +85,7 @@ Například `{"citatel":847,"jmenovatel":8}` znamená 105,875 Kč. Pokud v odpov
 Při otevřeném výkladu může původní stav chybět v průzkumu výplat. Místo `--pruzkum` vyber oba stavy jménem.
 
 ```bash
-./berne vyklady PLÁN.md --varianta "Před" --varianta "Po" --subjekt ja --ucel tok --obe-korekce --striktni --json
+./alenka vyklady PLÁN.md --varianta "Před" --varianta "Po" --subjekt ja --ucel tok --obe-korekce --striktni --json
 ```
 
 V poli `vetve` spáruj „Před“ a „Po“ podle stejného `id` výkladu a režimu `korekce`. Údaje osoby najdeš
@@ -101,7 +101,7 @@ Ujisti se, že uživatel chce skutečně minimalizovat tuto výplatu. Může mu 
 Pro [cíl výplaty](../../../doc/propojene-scenare.md#změní-výklad-výběr-firmy) ulož obě skupiny a pohyby
 u stejné osoby. V průzkumu vypiš názvy kandidátů a ID firem. Změnu soukromých investic proveď předem
 ve společném základu. Zachovej původní řádky i ID. Pro obě hypotézy použij
-`./berne vyklady PLÁN.md --pruzkum NÁZEV --subjekt ja --ucel tok --obe-korekce --striktni --json`.
+`./alenka vyklady PLÁN.md --pruzkum NÁZEV --subjekt ja --ucel tok --obe-korekce --striktni --json`.
 
 1. Začni odpovědí, zda se výběr změní. V `zavery` ověř každý režim korekcí zvlášť. Odklad rozhodnutí
    o seskupení pro tento plán doporuč jen při stejném `jedinySpolecny` ve všech požadovaných režimech.
@@ -116,16 +116,16 @@ ve společném základu. Zachovej původní řádky i ID. Pro obě hypotézy pou
 
 ## Od plánu k odpovědi
 
-Pro dvě firmy se mzdami ověř nabídku let a použij náhled `./berne zaloz --sablona spolecnik --rok 2026 --json`.
+Pro dvě firmy se mzdami ověř nabídku let a použij náhled `./alenka zaloz --sablona spolecnik --rok 2026 --json`.
 Přizpůsob [propojený plán](../../../doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) skutečnému počtu firem.
 Pro samotné podíly stačí osoba, firmy s účastmi, starší zisky a výplaty. Nevyžaduj kvůli šabloně mzdy
 ani účetní výsledek. Při změně jedné firmy zachovej druhou i původní variantu.
 
 | Co kontroluješ | Příklad pro ID `ja` a `prvni` |
 | --- | --- |
-| Přijaté podíly po srážkách | `./berne spocitej PLÁN.md --subjekt ja --ucel vyplaty --striktni --json` |
-| Osobní tok za celý rok včetně mezd | `./berne spocitej PLÁN.md --subjekt ja --ucel tok --striktni --json` |
-| Výsledek firmy po dani | `./berne spocitej PLÁN.md --subjekt prvni --ucel vysledek --striktni --json` |
+| Přijaté podíly po srážkách | `./alenka spocitej PLÁN.md --subjekt ja --ucel vyplaty --striktni --json` |
+| Osobní tok za celý rok včetně mezd | `./alenka spocitej PLÁN.md --subjekt ja --ucel tok --striktni --json` |
+| Výsledek firmy po dani | `./alenka spocitej PLÁN.md --subjekt prvni --ucel vysledek --striktni --json` |
 
 Čti [výsledky podle ID](../../../doc/vystup.md#výsledky-propojeného-plánu). Ukaž, kolik dostane člověk,
 kolik firma rozdělí všem a kolik z toho připadne ostatním hrubého. Při změně mzdy doplň náklad firmy

@@ -3,8 +3,8 @@
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md)
 
 Nejdřív si ujasněte, na kterou otázku hledáte odpověď. V [terminálu](scenare.md#výstup-v-terminálu)
-má každá varianta nebo spolupracující osoba v přehledu `berne spocitej` vlastní řádek.
-Ve výpisu `--plain` a v tabulce `berne-model` má vlastní sloupec. Částky jsou v Kč.
+má každá varianta nebo spolupracující osoba v přehledu `alenka spocitej` vlastní řádek.
+Ve výpisu `--plain` a v tabulce `alenka-model` má vlastní sloupec. Částky jsou v Kč.
 
 | Otázka | V dokladu hledejte | Jak výsledek číst |
 | --- | --- | --- |
@@ -17,13 +17,13 @@ Ve výpisu `--plain` a v tabulce `berne-model` má vlastní sloupec. Částky js
 | Kolik mi zbude? | `castky.tokPoOdvodech` | Přijaté peníze minus zaplacené peníze a roční odvody plus `prace.vraceno` |
 
 Před porovnáním ověřte [úplnost pro vybranou otázku](scenare.md#stačí-údaje-pro-moji-otázku).
-Například `./berne over doc/vystup.md --ucel doplatek` u první varianty níže upozorní na chybějící zálohy.
+Například `./alenka over doc/vystup.md --ucel doplatek` u první varianty níže upozorní na chybějící zálohy.
 
 ## Stručný výsledek pro agenta
 
 ```bash
-./berne spocitej examples/scenare/osvc.md --ucel tok --striktni --souhrn --json
-./berne spocitej examples/scenare/dite.md --subjekt rodina --ucel dan --souhrn --json
+./alenka spocitej examples/scenare/osvc.md --ucel tok --striktni --souhrn --json
+./alenka spocitej examples/scenare/dite.md --subjekt rodina --ucel dan --souhrn --json
 ```
 
 Volba `--souhrn` s `--json` vrátí `cz-tax.summary/1` pro roční i propojený plán.
@@ -61,9 +61,9 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 
 <!-- overit -->
 ```bash
-./berne spocitej doc/vystup.md --ucel dan --striktni
-./berne spocitej doc/vystup.md --ucel doplatek
-./berne porovnej doc/vystup.md --ucel dan --striktni
+./alenka spocitej doc/vystup.md --ucel dan --striktni
+./alenka spocitej doc/vystup.md --ucel doplatek
+./alenka porovnej doc/vystup.md --ucel dan --striktni
 ```
 
 | Ve výstupu | Jen mzda | Znám sražené zálohy |
@@ -83,7 +83,7 @@ V [uzavřeném plánu živnostníka](../examples/denik/2026/plan.md) vyjde ročn
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --striktni
+./alenka spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --striktni
 ```
 
 V terminálu uvidíte vedle výsledku i rozpis. V [HTML zprávě](nastroje.md#zpráva-o-variantách)
@@ -128,10 +128,10 @@ vratku `prace.vraceno`. Jen přijatá částka zvýší tok. [Co zadat do příj
 
 <!-- overit -->
 ```bash
-./berne over examples/scenare/domacnost.md --ucel dan --striktni
-./berne ukaz examples/scenare/domacnost.md
-./berne porovnej examples/scenare/domacnost.md --ucel dan --striktni
-./berne spocitej examples/scenare/domacnost.md --ucel dan --striktni --json
+./alenka over examples/scenare/domacnost.md --ucel dan --striktni
+./alenka ukaz examples/scenare/domacnost.md
+./alenka porovnej examples/scenare/domacnost.md --ucel dan --striktni
+./alenka spocitej examples/scenare/domacnost.md --ucel dan --striktni --json
 ```
 
 U [prodeje cenných papírů](pribehy.md#2-zaměstnání-děti-hypotéka-a-prodej-cenných-papírů)
@@ -143,18 +143,18 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 
 | Potřebujete | Příkaz | Co dostanete |
 | --- | --- | --- |
-| Zadání | `./berne preloz scénář.md` | Vstupní JSON, včetně odkazů na základy |
-| Zadání k další úpravě v češtině | `./berne preloz scénář.md --ceske-nazvy` | Stejné zadání s českými názvy polí a voleb |
-| Původ vstupu | `./berne ukaz scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
-| Částky bez citací | `model/.lake/build/bin/berne-model --data vstup.json` | Výsledky i rozbalený `vstup` |
-| Vysvětlení | `./berne spocitej scénář.md --json` nebo `model/.lake/build/bin/berne-model --json vstup.json` | Roční doklad včetně pravidel |
-| Porovnání výkladů | `./berne vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
-| Přepočet po aktualizaci | `./berne snimek porovnej snímek.json --json` | Rozdíly proti uloženému výsledku |
-| Čitelný souhrn | `./berne zprava scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
+| Zadání | `./alenka preloz scénář.md` | Vstupní JSON, včetně odkazů na základy |
+| Zadání k další úpravě v češtině | `./alenka preloz scénář.md --ceske-nazvy` | Stejné zadání s českými názvy polí a voleb |
+| Původ vstupu | `./alenka ukaz scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
+| Částky bez citací | `model/.lake/build/bin/alenka-model --data vstup.json` | Výsledky i rozbalený `vstup` |
+| Vysvětlení | `./alenka spocitej scénář.md --json` nebo `model/.lake/build/bin/alenka-model --json vstup.json` | Roční doklad včetně pravidel |
+| Porovnání výkladů | `./alenka vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
+| Přepočet po aktualizaci | `./alenka snimek porovnej snímek.json --json` | Rozdíly proti uloženému výsledku |
+| Čitelný souhrn | `./alenka zprava scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
 
 Bez volby `--ceske-nazvy` (anglicky `--czech-names`) dostane váš skript vždy původní klíče.
 Například `jq '.varianty[0].broker.udalosti | length'` funguje i pro scénář zapsaný s `investicniVypis`.
-V českém překladu použijte `.varianty[0].investicniVypis.udalosti`. Obě podoby přijímá přímo `berne-model`.
+V českém překladu použijte `.varianty[0].investicniVypis.udalosti`. Obě podoby přijímá přímo `alenka-model`.
 
 Příkaz `ukaz` zobrazí českou cestu k hodnotě. V `ukaz --json`, ve snímku i v dokladu hledejte hodnotu
 a její původ pod stejnou [vnitřní cestou](gramatika/v1.md#názvy-polí-a-voleb), například `broker.zaklad`.
@@ -162,14 +162,14 @@ Při chybě můžete v `chyby[].pole` najít vnitřní cestu a v `zadano` odliš
 
 ## Doklad v JSON
 
-Roční doklad získáte příkazem `./berne spocitej examples/scenare/osvc.md --json` nebo pro vstup
-v JSON příkazem `model/.lake/build/bin/berne-model --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
-repozitáře a celý se vypíše na standardní výstup.
+Roční doklad získáte příkazem `./alenka spocitej examples/scenare/osvc.md --json` nebo pro vstup v JSON příkazem
+`model/.lake/build/bin/alenka-model --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory repozitáře a
+celý se vypíše na standardní výstup.
 
-Příkaz `berne spocitej --json` přidává k dokladu modelu [kontrolu rozsahu](scenare.md#stačí-údaje-pro-moji-otázku).
+Příkaz `alenka spocitej --json` přidává k dokladu modelu [kontrolu rozsahu](scenare.md#stačí-údaje-pro-moji-otázku).
 Nejdřív si přečtěte `kontrola.ucel`, `kontrola.srovnatelne` a `kontrola.upozorneni`.
 Součty a rozdíly v dokladu zahrnují jen vypočtené složky. Pro srovnání zvolené veličiny použijte
-`porovnej` se stejným účelem. Přímo volané `berne-model --json` vrací samotný doklad.
+`porovnej` se stejným účelem. Přímo volané `alenka-model --json` vrací samotný doklad.
 
 Zkontrolujte `rok` a vyberte položku z `varianty` podle `nazev`. Každá položka propojuje výsledek
 s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu.
@@ -179,7 +179,7 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 | `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i čistý tok |
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
 | `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy, případný přeplatek a posouzení [slev na pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném). Samotné roční `zamestnani` tento objekt nevytvoří. |
-| `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/berne-model radky`. |
+| `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/alenka-model radky`. |
 | `zaklad`, `rozdilProtiZakladu` | U odvozené varianty název přímého základu a rozdíl odvodů a čistého toku proti němu |
 | `hranice` | [Zákonné hranice](nastroje.md#rezervy-do-zákonných-hranic), jejich hodnota a rezerva varianty |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
@@ -188,7 +188,7 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 | `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
 Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají
-celočíselný `citatel` a `jmenovatel`. Volání `berne-model --data` je vrací jako text z tabulky. U stejného uzlu
+celočíselný `citatel` a `jmenovatel`. Volání `alenka-model --data` je vrací jako text z tabulky. U stejného uzlu
 použitého ve více letech odkazuje doklad na znění účinné pro daný rok. Přechodná ustanovení si ponechávají vlastní
 znění.
 
@@ -232,8 +232,8 @@ věty o dané vrstvě bez přímé vazby na některou z použitých deklarací.
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/scenare/osvc.md --vety
-./berne vyklady examples/scenare/kontrakty.md --ucel dan --vety
+./alenka spocitej examples/scenare/osvc.md --vety
+./alenka vyklady examples/scenare/kontrakty.md --ucel dan --vety
 ```
 
 ### Důkaz výpočtu
@@ -243,7 +243,7 @@ ověřuje [věty modelu](overeni.md#věty).
 
 <!-- overit -->
 ```bash
-./berne dukaz examples/scenare/osvc.md
+./alenka dukaz examples/scenare/osvc.md
 ```
 
 Pro každou roční variantu sestaví větu, že funkce modelu dá pro daný vstup právě výsledek z tabulky. Když jádro některou
@@ -358,8 +358,8 @@ Při přepočtu proto můžete vidět změnu pole `doklad` i při shodě všech 
 
 Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat` a `polozka` odkazují na prvek `zapocetZahranicniDane`
 s indexem od nuly. Každá změna popisuje jediný krok po předchozích úpravách. Celý výpočet bez všech úprav získáte volbou
-[`"zadne"`](vstup.md#korekce-podle-formulářů). Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz `model/.lake/build/bin/berne-model korekce`
-vypíše seznam pravidel, záznamů a ověřených období.
+[`"zadne"`](vstup.md#korekce-podle-formulářů). Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz
+`model/.lake/build/bin/alenka-model korekce` vypíše seznam pravidel, záznamů a ověřených období.
 
 ### Paušální režim a zálohy
 
@@ -391,14 +391,14 @@ jsou ve snímku také podklady ostatních.
 Zahrnuje vybraná roční zadání, přenosy i doklady. Při přepočtu nepotřebujete ani vložené snímky.
 
 [Samostatná evidence DPH](dph.md#doklady-z-csv) má schéma `cz-tax.snapshot/vat/1`. Uložte ji příkazem
-`./berne snimek vytvor evidence.md --vystup evidence.json`. Snímek obsahuje i hodnoty načtené z CSV a otisk každé
-tabulky. Příkaz `./berne snimek porovnej evidence.json` je přepočítá. Snímek vyžaduje
+`./alenka snimek vytvor evidence.md --vystup evidence.json`. Snímek obsahuje i hodnoty načtené z CSV a otisk každé
+tabulky. Příkaz `./alenka snimek porovnej evidence.json` je přepočítá. Snímek vyžaduje
 samotnou evidenci. Obsahuje-li varianta doplňující údaje pro `--formy`, příkaz `snimek vytvor` ji odmítne. Pro snímek
 vyberte samostatnou variantu obsahující jen `dph`. Do řady let lze přes `prevezmi` převzít DPH jako součást propojeného
 plánu.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
-samostatné otisky SHA-256 sestaveného `berne-model`, zdrojů a manifestu. Otisk zdrojů zahrnuje i šablony
+samostatné otisky SHA-256 sestaveného `alenka-model`, zdrojů a manifestu. Otisk zdrojů zahrnuje i šablony
 HTML, styly a skripty zpráv v `tools/`. Změna vzhledu tak může změnit `model.kod` při shodě výsledků.
 V `predpisy` jsou otisky přiložených
 souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.
@@ -465,7 +465,7 @@ srovnání uveďte ID, účel a `--striktni`.
 
 <!-- overit -->
 ```bash
-./berne over examples/scenare/spolecnik.md --json
+./alenka over examples/scenare/spolecnik.md --json
 ```
 
 V tomto příkladu zůstane `kontrola.ucel` rovno `auto`. V `kontrola.polozky` se u `jan` sleduje `tok`,

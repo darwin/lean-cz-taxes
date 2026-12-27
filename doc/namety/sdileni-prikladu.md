@@ -63,7 +63,7 @@ varianta "Vyšší cena" z "Nižší cena"
 ```
 
 Tento soubor lze rovnou spustit příkazem
-`./berne porovnej doc/namety/sdileni-prikladu.md --ucel dan --striktni`.
+`./alenka porovnej doc/namety/sdileni-prikladu.md --ucel dan --striktni`.
 [Kontrola příkladu](../../tests/test_docs.py) porovnává osvobození, dílčí základ i změnu daně.
 Z roční mzdy samotné nelze určit celý čistý příjem zaměstnance.
 

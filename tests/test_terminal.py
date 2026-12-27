@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vystup berne na skutecnem pseudoterminalu i po presmerovani."""
+"""Vystup alenka na skutecnem pseudoterminalu i po presmerovani."""
 
 import io
 import json
@@ -45,8 +45,8 @@ class TerminalTests(TerminalCase):
         narrow, _ = self.tty(columns=44, NO_COLOR="1")
         self.fits(narrow, 44)
         for step in ("sestav", "diagnostika", "porovnej examples/scenare/osvc.md", "zaloz", "--help"):
-            self.assertIn("./berne " + step, plain)
-            self.assertIn("./berne " + step, narrow)
+            self.assertIn("./alenka " + step, plain)
+            self.assertIn("./alenka " + step, narrow)
         self.assertIn("doc/rychly-start.md", plain)
         self.assertEqual(list(self.root.iterdir()), [])
 
@@ -111,7 +111,7 @@ class TerminalTests(TerminalCase):
         status = self.tty("over", OSVC, "--no-color")[0]
         self.assertIn("✓ V pořádku.", status)
         self.assertIn("Čistý tok", status)
-        self.assertIn("berne spocitej", status)
+        self.assertIn("alenka spocitej", status)
         self.assertEqual(self.tty("over", OSVC, stderr=True), ("", plain))
 
     def test_pending_and_location(self):
@@ -152,7 +152,7 @@ class TerminalTests(TerminalCase):
                 (("over", owner, "--subjekt", "jna"), "jan", 1)]:
             error = self.tty(*args, stderr=True, status=status)[0]
             self.assertIn("`" + hint + "`", COLOR.sub("", error))
-        self.assertIn("berne roky", self.tty("spocitej", YEARS, stderr=True, status=1)[0])
+        self.assertIn("alenka roky", self.tty("spocitej", YEARS, stderr=True, status=1)[0])
 
     def test_command_help(self):
         for command, typo, hint in [
@@ -164,7 +164,7 @@ class TerminalTests(TerminalCase):
                 self.assertFalse(output)
                 self.fits(message, 48)
                 self.assertIn("`" + hint + "`", message)
-                self.assertIn("./berne " + " ".join(command[:-1]) + " --help", message)
+                self.assertIn("./alenka " + " ".join(command[:-1]) + " --help", message)
         for spelling, flag in [("verze", "--version"), ("nápověda", "--help")]:
             self.assertIn("`" + flag + "`", self.tty(spelling, stderr=True, status=2)[0])
         # Volba jineho prikazu ani nazev souboru za -- nejsou preklepy ve volbach.
@@ -175,7 +175,7 @@ class TerminalTests(TerminalCase):
         self.assertIn("Nápověda", message)
 
     def test_closed_pipe(self):
-        with subprocess.Popen([ROOT / "berne", "spocitej", OSVC, "--json"], stdout=subprocess.PIPE,
+        with subprocess.Popen([ROOT / "alenka", "spocitej", OSVC, "--json"], stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE) as proc:
             proc.stdout.close()
             self.assertEqual(proc.wait(timeout=30), 0)
@@ -209,7 +209,7 @@ class TerminalTests(TerminalCase):
             self.assertNotIn(str(path.parent), failure)
             error, _ = self.tty(command, path, stderr=True, columns=60, status=1, NO_COLOR="1")
             self.fits(error, 60)
-            self.assertIn("berne " + target, error)
+            self.assertIn("alenka " + target, error)
 
     def test_safe_and_narrow(self):
         path = self.write('rok 2026\nvarianta "Široká 界\\u001b[0m"\nodpocty.dary = ? zdroj "Spolek"\n'

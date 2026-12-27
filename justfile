@@ -6,7 +6,7 @@ bulk := ".tmp/esel/.bulk"
 
 # sestavi model a overi vsechny vety
 build:
-    ./berne sestav
+    ./alenka sestav
 
 # ulozi balicek sestaveneho modelu pro totoznou platformu, vcetne zaznamu o sestaveni
 package-model target: build

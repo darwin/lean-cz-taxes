@@ -47,7 +47,7 @@ varianta "V listopadu přijde opravný doklad" z "Správce v září vyplatí v�
 ```
 
 ```bash
-./berne dph examples/scenare/dph-oddluzeni.md
+./alenka dph examples/scenare/dph-oddluzeni.md
 ```
 
 | Změna odpočtu v přiznání za | Duben | Červenec | Září | Listopad |

@@ -1,4 +1,4 @@
-"""Soukromy adresar scenare a volani berne mimo koren projektu."""
+"""Soukromy adresar scenare a volani alenka mimo koren projektu."""
 
 import json
 import re
@@ -43,7 +43,7 @@ class ScenarioCase(unittest.TestCase):
             shutil.copyfile(path, self.root / path.name)
 
     def cli(self, *args, error=False):
-        result = subprocess.run([ROOT / "berne", *args], cwd=self.root, capture_output=True,
+        result = subprocess.run([ROOT / "alenka", *args], cwd=self.root, capture_output=True,
                                 text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 1 if error else 0, result.stderr)
         self.assertEqual(result.stdout if error else result.stderr, "")

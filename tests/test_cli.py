@@ -1300,7 +1300,7 @@ class CommandLineTests(unittest.TestCase):
                 (dict(osoby=[dict(employee, osobni=5), landlord]), "osoby[0].osobni musí být objekt"),
                 (dict(osoby=[employee, dict(landlord, mzda=1)], deti=[{}, {}]),
                  "žádné rozdělení není přípustné: $.osoby[1].mzda: neznámý klíč\n"),
-                ([], "vstup musí být objekt"), (dict(roky=[]), "./berne roky"),
+                ([], "vstup musí být objekt"), (dict(roky=[]), "./alenka roky"),
                 (dict(osoby=[employee, employee]), "osoby musí mít různé názvy")):
             self.input.write_text(json.dumps(fields), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools/household.py", self.input), 1, message)

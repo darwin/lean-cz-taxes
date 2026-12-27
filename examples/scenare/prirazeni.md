@@ -17,5 +17,5 @@ varianta "Prodej dávky"
     investicniVypis.kontrakty = csv kontrakty/prirazeni.csv
 ```
 
-`./berne vyklady examples/scenare/prirazeni.md --ucel dan --striktni` porovná zdanění téže dávky.
+`./alenka vyklady examples/scenare/prirazeni.md --ucel dan --striktni` porovná zdanění téže dávky.
 Při ceně 190 000 Kč už ve výpočtu nezbývá samostatná prémie. Skutečné pohyby dávají v každé větvi 50 000 Kč.

@@ -267,7 +267,7 @@ class CatalogTests(unittest.TestCase):
                 ("varianta", "prace.vztahy", [rows]), ("varianta", "prace.vztahy[platce = 1, mesic = 7..12].castka", [amount]),
                 ("varianta", "dpp[0].odmeny", [items]), ("varianta", "osobni.mesiceZtpp", [items]), ("firma", "ucast.jan", [rows]),
                 ("firma", "mzda", []), ("firma", "mzda.jan", [amount, months]), ("firma", "mzda.jan[mesic = 7]", [amount])):
-            shown = subprocess.run([ROOT / "berne", "katalog", context, path], capture_output=True, text=True, check=True).stdout
+            shown = subprocess.run([ROOT / "alenka", "katalog", context, path], capture_output=True, text=True, check=True).stdout
             with self.subTest(path=path):
                 self.assertEqual([line for line in shown.splitlines() if re.match("(Zděděnou|Řádek zděd|Položky zděd|Měsíce zděd)", line)],
                                  expected)
@@ -571,7 +571,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_catalog_cli(self):
         def query(*args, expected=0):
-            p = subprocess.run([ROOT / "berne", "katalog", *args, "--json"], cwd=DIRECTORY,
+            p = subprocess.run([ROOT / "alenka", "katalog", *args, "--json"], cwd=DIRECTORY,
                                capture_output=True, text=True)
             self.assertEqual(p.returncode, expected, p.stderr)
             self.assertFalse(p.stdout if expected else p.stderr)

@@ -1,5 +1,13 @@
 # Změny pro uživatele
 
+## 27. prosince 2026
+
+### Nástroj se jmenuje Alenka
+
+- Příkaz `./berne` se nově jmenuje `./alenka` a výpočetní program `alenka-model`. Po aktualizaci spusťte
+  `./alenka sestav` a znovu zapněte [doplňování příkazů](doc/rychly-start.md#doplňování-příkazů).
+- [Proč Alenka a co se nemění](doc/rozhodnuti/0073-2026-12-27-alenka.md)
+
 ## 26. prosince 2026
 
 ### Od první šablony k ověřenému výsledku

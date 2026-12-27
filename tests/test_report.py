@@ -45,7 +45,7 @@ def terminal_page(text):
     return """<!doctype html><meta charset="UTF-8"><style>
 * {margin:0} body{background:#10222b} main{background:#10222b;display:inline-block;padding:31px 38px 35px;color:#deebe9;font:20px/1.5 Menlo,monospace;white-space:pre}
 b{color:#56dbaf} pre{font:inherit;margin-top:18px}</style>
-<main><b>❯</b> ./berne spocitej examples/scenare/osvc.md<pre>""" + body + "</pre></main>"
+<main><b>❯</b> ./alenka spocitej examples/scenare/osvc.md<pre>""" + body + "</pre></main>"
 
 
 # Cely radek muze byt vyssi kvuli nazvu varianty. Merime jen text castky.
@@ -774,7 +774,7 @@ svg{display:block}
         self.assertEqual(page.evaluate("document.getAnimations().length"), 0)
         expect(page.locator("#result")).to_have_css("opacity", "1")
         self.assertEqual(page.evaluate("[document.body.scrollWidth, document.body.scrollHeight]"), [1280, 640])
-        self.previews["berne.png"] = page.screenshot()
+        self.previews["alenka.png"] = page.screenshot()
         page.emulate_media(reduced_motion="no-preference")
         page.evaluate("""() => {
           for (const animation of document.getAnimations()) {

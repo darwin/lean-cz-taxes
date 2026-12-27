@@ -78,7 +78,7 @@ Příkaz `prehled` vypíše řádky tiskopisu, které stačí opsat, a novou zá
 
 <!-- overit -->
 ```bash
-./berne prehled examples/scenare/prehled.md
+./alenka prehled examples/scenare/prehled.md
 ```
 
 [Ukázka](../../examples/scenare/prehled.md) porovnává celý rok s minimem a rok, ve kterém od července začal důchod.

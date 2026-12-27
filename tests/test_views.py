@@ -239,7 +239,7 @@ class ViewTests(ScenarioCase):
             years = self.write(f"roky\nrok 2026\nprevezmi {snap.name} variantu A\nrok 2027\nzamestnani = 250000")
             self.assertIn("výklad", self.cli("roky", years, error=True))
         for command in [("snimek", "vytvor"), ("zprava",)]:
-            wrong = subprocess.run([ROOT / "berne", *command, EXAMPLE, "--obe-korekce"], capture_output=True, text=True)
+            wrong = subprocess.run([ROOT / "alenka", *command, EXAMPLE, "--obe-korekce"], capture_output=True, text=True)
             self.assertEqual((wrong.returncode, wrong.stdout), (2, ""))
             self.assertIn("--vyklady", wrong.stderr)
 

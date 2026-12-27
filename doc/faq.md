@@ -7,8 +7,8 @@
 | Pojem | Význam při zadávání scénáře |
 | --- | --- |
 | DPFO | Daň z příjmů fyzických osob. Roční doklad uvádí zvlášť daň i pojistné. |
-| DPPO | [Daň z příjmů právnických osob](dppo.md). Pro samostatný výpočet firmy použijte `berne-model dppo`. |
-| DPH | Daň z přidané hodnoty. [Evidence dokladů](dph.md) včetně služeb přes hranice má vlastní příkaz `berne dph`. |
+| DPPO | [Daň z příjmů právnických osob](dppo.md). Pro samostatný výpočet firmy použijte `alenka-model dppo`. |
+| DPH | Daň z přidané hodnoty. [Evidence dokladů](dph.md) včetně služeb přes hranice má vlastní příkaz `alenka dph`. |
 | OSVČ | Osoba samostatně výdělečně činná. Pro pojistné záleží také na druhu činnosti a počtu měsíců. |
 | Výdajový paušál | Výdaje určené procentem z příjmu. Pro podnikání zvolte `osvc.vydaje = "pausal"`. |
 | Paušální režim | Volba pásma a měsíčních záloh. Zadejte `pausalniRezim.pasmo` a ověřte [předpoklady](hranice-modelu.md#paušální-režim). |
@@ -51,17 +51,17 @@ vysvětluje, co navíc dokládají citace, věty a porovnání s formuláři.
 
 ## Řešení problémů
 
-Jestli selhává i dodaný příklad, spusťte `./berne diagnostika`. Předávaný výpis
-`./berne --version` určí verzi projektu a konkrétní sestavení bez údajů ze scénáře.
+Jestli selhává i dodaný příklad, spusťte `./alenka diagnostika`. Předávaný výpis
+`./alenka --version` určí verzi projektu a konkrétní sestavení bez údajů ze scénáře.
 [Instalace](rychly-start.md#instalace)
 
-Spusťte `./berne over CESTA.md`. V terminálu hledejte u chyby položku `Místo` se souborem,
+Spusťte `./alenka over CESTA.md`. V terminálu hledejte u chyby položku `Místo` se souborem,
 řádkem a sloupcem. V [původním výpisu](scenare.md#výstup-v-terminálu) jsou na začátku zprávy.
 Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 
 | Co vidíte | Co zkontrolovat |
 | --- | --- |
-| `diagnostika` hlásí změnu zdrojů nebo chybějící záznam | Po [aktualizaci](rychly-start.md#aktualizace) spusťte v kořeni projektu `./berne sestav`. |
+| `diagnostika` hlásí změnu zdrojů nebo chybějící záznam | Po [aktualizaci](rychly-start.md#aktualizace) spusťte v kořeni projektu `./alenka sestav`. |
 | Chybí `lake`, nesedí verze Leanu nebo sestavení selhalo | Podle [kontroly instalace](rychly-start.md#kontrola-instalace) ověřte cestu a verzi nástrojů. |
 | Chybějící údaj, `druh = chybi` | V `otazky --json` zkontrolujte `chybi` a doplňte označená `?` i ve vložených podkladech. U zápočtu může být částka známá, ale v `otevreneVyklady` čeká na [potvrzení celých Kč](vstup/prijmy.md#porovnání-celých-korun). |
 | Nesouhlasí [verze zápisu](scenare.md#verze-zápisu) | Zkontrolujte soubor i odkaz uvedený v chybě. Bez hlavičky platí verze 1. Pro jinou verzi vyhledejte odpovídající vydání nástroje a postup migrace. |
@@ -72,7 +72,7 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 | Pole nelze odebrat | `odeber` vyžaduje skutečně zadané nebo zděděné pole. Výchozí hodnotu modelu v podkladu nenajdete. |
 | Cyklus v podkladech | Sledujte řetěz `pouzij` a odstraňte zpětný odkaz. Společná pole přesuňte do samostatného souboru. |
 | Podklad je mimo kořen | Použijte relativní cestu. Pro `pouzij` je přípona `.md`, pro `prevezmi` také `.json` se snímkem, pro import dokladů `.csv`. Pro sousední složky nastavte `--koren` na jejich společný adresář. Kontroluje se i cíl symbolického odkazu. |
-| Chybí pole nebo nesedí typ | Příkaz `./berne katalog firma mzda.jan --json` ukáže [možné zápisy](gramatika/v1.md) mzdy u firmy. Vynechte ID firmy, ID příjemce ponechte. |
+| Chybí pole nebo nesedí typ | Příkaz `./alenka katalog firma mzda.jan --json` ukáže [možné zápisy](gramatika/v1.md) mzdy u firmy. Vynechte ID firmy, ID příjemce ponechte. |
 | Výsledek se překvapivě změnil i jinde | Příkaz `ukaz` dohledá společný zdroj. `porovnej` srovnává s přímým rodičem. Hodnota s `+=` nebo `-=` se posune s každou úpravou základu. Seznam zapsaný pomocí `=` nebo `:` nahradí celý původní. |
 | Chybí měsíční rozpis v řadě let | Přečtěte `poznamky` a ověřte podklady k přehledům včetně `mesicPrehledu`. Roční částka může být známá i bez rozpisu. |
 

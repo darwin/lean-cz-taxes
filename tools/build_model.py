@@ -1,4 +1,4 @@
-"""Otisk vstupu Lake a prenos sestaveneho berne-model mezi kompatibilnimi stroji."""
+"""Otisk vstupu Lake a prenos sestaveneho alenka-model mezi kompatibilnimi stroji."""
 
 import hashlib
 import json
@@ -53,7 +53,7 @@ def toolchain_status():
         return "jinaVerze", (f"V model/ vybírá elan jinou verzi než {required}. "
                              "Zkontrolujte ELAN_TOOLCHAIN a elan override list.")
     if not installed:
-        return "keStazeni", f"Elan stáhne {required} při prvním ./berne sestav. Je potřeba připojení k síti."
+        return "keStazeni", f"Elan stáhne {required} při prvním ./alenka sestav. Je potřeba připojení k síti."
     return "pripraveno", f"Elan pro model/ vybral nainstalovanou verzi {required}."
 
 
@@ -98,11 +98,11 @@ def build(*targets):
         raise ValueError(message) from None
     if status:
         print(f"Sestavení se nezdařilo (Lake, kód {status}). Zkontrolujte první chybu výše "
-              "a spusťte ./berne diagnostika.", file=sys.stderr)
+              "a spusťte ./alenka diagnostika.", file=sys.stderr)
         return status
     current = sources()
     if inputs and inputs != current:
-        raise ValueError("Vstupy se během sestavení změnily. Zopakujte ./berne sestav.")
+        raise ValueError("Vstupy se během sestavení změnily. Zopakujte ./alenka sestav.")
     data = record(current, file_digest(MODEL_BIN))
     # Nezverejnime rozpracovany soubor soubezne bezicimu doctor.
     tmp = tempfile.NamedTemporaryFile(dir=STAMP.parent, delete=False, mode="w", encoding="utf-8")
@@ -152,7 +152,7 @@ def package(target):
     digest = file_digest(MODEL_BIN)
     ok, message = status(digest)
     if not ok:
-        raise ValueError(message + " Spusťte ./berne sestav.")
+        raise ValueError(message + " Spusťte ./alenka sestav.")
     # Do archivu nepatri cesty, uzivatelske jmeno, cas sestaveni ani ostatni soubory v .lake.
     with target.open("xb") as stream:
         try:

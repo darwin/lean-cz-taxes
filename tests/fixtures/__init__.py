@@ -5,7 +5,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-# Pri primem spusteni testu je na ceste Pythonu jen tests/. Nastroje nacitame stejne jako berne.
+# Pri primem spusteni testu je na ceste Pythonu jen tests/. Nastroje nacitame stejne jako alenka.
 sys.path.insert(0, str(ROOT / "tools"))
 
 

@@ -44,7 +44,7 @@ def verify(source):
             raise OutsideError(f"Jádro Leanu důkaz nedokončilo do {LIMIT} s.", "sestaveni") from None
     output = result.stdout + result.stderr
     if "unknown module prefix" in output or "object file" in output:
-        raise OutsideError("Chybí sestavené knihovny modelu. V kořeni repozitáře spusťte ./berne sestav.", "sestaveni")
+        raise OutsideError("Chybí sestavené knihovny modelu. V kořeni repozitáře spusťte ./alenka sestav.", "sestaveni")
     failed = refuted(source, output)
     return failed or (["soubor"] if result.returncode else []), output
 

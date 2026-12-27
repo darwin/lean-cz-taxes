@@ -505,7 +505,7 @@ class VatTests(unittest.TestCase):
         first, second = [compare(read_business({"rok": y, "dph": evidence})) for y in (2026, 2027)]
         self.assertEqual((first["prijmy"], first["ziskSro"], first["dph"]["penize"]["tok"]), (0, 1000, 0))
         self.assertEqual((second["prijmy"], second["ziskSro"], second["dph"]["penize"]["tok"]), (1000, 0, 1000))
-        rows = json.loads(subprocess.check_output([ROOT / "berne", "dph", ROOT / "examples/scenare/dph.md",
+        rows = json.loads(subprocess.check_output([ROOT / "alenka", "dph", ROOT / "examples/scenare/dph.md",
                                                    "--json", "--formy"]))["varianty"]
         self.assertEqual([x["penize"]["tok"] for x in rows], [6000, 8100])
         for row in rows:
@@ -1336,7 +1336,7 @@ class PartialDeductionTests(StatementCase):
     def test_house_example(self):
         """Tabulka v prikladu domu: odpocet ze strechy v cervnu, prosincove vyporadani a soucet za rok."""
         path = ROOT / "examples/scenare/dph-najem.md"
-        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        found = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         rows = []
         for v in found:
             returns = {p["od"]: p["odpocet"] for p in v["priznani"]}
@@ -1584,7 +1584,7 @@ class RegistrationTests(StatementCase):
     def test_workshop_example(self):
         """Tabulka v prikladu truhlare: odpocet z kazdeho nakupu pri registraci v breznu a v cervenci."""
         path = ROOT / "examples/scenare/dph-registrace.md"
-        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        found = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         rows = [[x["registrace"]["odpocet"] for x in v["nakupy"]] for v in found]
         self.assertEqual(rows, [[8400, 50400, 37800], [0, 0, 37800]])
         totals = [v["priznani"][0]["radky"]["45"]["dan"] for v in found]
@@ -1777,7 +1777,7 @@ class AssetTests(AssetCase):
     def test_studio_example(self):
         """Tabulka v prikladu fotografky: uprava odpoctu a priznani, do ktereho patri."""
         path = ROOT / "examples/scenare/dph-majetek.md"
-        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        found = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         self.assertEqual([self.line(v) for v in found], [{}, {"2026-12-31": -15750}, {"2026-10-31": -504000}, {}])
         self.assertEqual(found[3]["priznani"][9]["vystup"], 840000)
         text = path.read_text()
@@ -1980,7 +1980,7 @@ class ClosingTests(AssetCase):
     def test_workshop_example(self):
         """Tabulka v prikladu truhlarky: co vrati podle dne, kdy platcovstvi skonci."""
         path = ROOT / "examples/scenare/dph-zruseni.md"
-        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        found = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         self.assertNotIn("zruseniRegistrace", found[0])
         rows = [self.cut(v) for v in found[1:]]
         self.assertEqual(rows, [
@@ -2189,7 +2189,7 @@ class GoodsTests(StatementCase):
     def test_workshop_example(self):
         """Tabulky v prikladu truhlarny a v navodu: dan z obou nakupu, hodnoty prodeju a naklady obou variant."""
         path = ROOT / "examples/scenare/dph-zbozi.md"
-        small, full = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        small, full = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         self.assertEqual([r["penize"]["tok"] for r in (small, full)], [-289450, -242000])
         self.assertEqual((small["priznani"], small["nakupy"][1]["dan"], small.get("identifikovanaOsoba")), ([], 9450, None))
         self.assertEqual(self.rows(full), {("2026-03-31", 3): 42000, ("2026-03-31", 43): 42000, ("2026-04-30", 7): 9450,
@@ -2421,7 +2421,7 @@ class ConsumerTests(StatementCase):
     def test_shop_example(self):
         """Tabulky v prikladu e-shopu: prekroceni jednou objednavkou, prihlaska vcas a pozde a vracena cast zbozi."""
         path = ROOT / "examples/scenare/dph-eshop.md"
-        early, late = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        early, late = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         for result in (early, late):
             self.assertEqual(self.rows(result), {("2026-02-28", 1): 21000, ("2026-03-31", 1): 26250, ("2026-04-30", 24): 30000,
                                                  ("2026-05-31", 24): 12500, ("2026-08-31", 24): -2500})
@@ -2602,7 +2602,7 @@ class OverdueTests(DebtCase):
     def test_printer_example(self):
         """Tabulka v prikladu tiskarny: vraceny a obnoveny odpocet podle dne uhrady."""
         path = ROOT / "examples/scenare/dph-nezaplaceny-nakup.md"
-        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        found = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         rows = [{x["datum"]: x["odpocet"] for x in v["nakupy"][0]["neuhrazeno"]["zmeny"]} for v in found]
         self.assertEqual(rows, [{}, {"2026-07-31": -21000, "2026-09-15": 21000}, {"2026-07-31": -10500, "2026-11-10": 10500}, {"2026-07-31": -21000}])
         self.assertEqual(found[1]["priznani"][6]["lhuta"]["den"], "2026-08-25")
@@ -2734,7 +2734,7 @@ class SupplierTests(DebtCase):
     def test_carpenter_example(self):
         """Tabulka v prikladu truhlare v oddluzeni."""
         path = ROOT / "examples/scenare/dph-oddluzeni.md"
-        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        found = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         changes = [{x["datum"][5:7]: x["odpocet"] for x in v["nakupy"][0]["neuhrazeno"]["zmeny"]} for v in found]
         april = {"04": -14700, "07": -6300}
         self.assertEqual(changes, [{"07": -21000}, april, {**april, "09": 6300}, {**april, "09": 6300, "11": 4200}])
@@ -2930,7 +2930,7 @@ class BadDebtTests(StatementCase):
     def test_studio_example(self):
         """Tabulka v prikladu grafickeho studia a den, od ktereho lze malou fakturu opravit."""
         path = ROOT / "examples/scenare/dph-nezaplaceny-prodej.md"
-        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        found = json.loads(subprocess.check_output([ROOT / "alenka", "dph", path, "--json"], text=True))["varianty"]
         months = [[sum(p["vystup"] for p in v["priznani"][a:b]) for a, b in ((0, 2), (4, 5), (9, 10), (11, 12))] for v in found]
         self.assertEqual(months, [[22680, 0, 0, 0], [22680, -21000, 0, -1680], [22680, -21000, 4200, -1680]])
         self.assertEqual(found[0]["prodeje"][1]["nedobytnost"]["moznaOprava"]["od"], "2026-12-01")

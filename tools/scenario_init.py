@@ -30,7 +30,7 @@ def add_command(commands):
     sub = add_cli_command(commands, "init", help="Založit nový scénář podle situace a roku",
                           description="Bez argumentů vás provede výběrem šablony, roku a souboru. "
                                       "Pro náhled zadejte --sablona a --rok bez cílového souboru.",
-                          epilog="Příklad: ./berne zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/plan.md")
+                          epilog="Příklad: ./alenka zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/plan.md")
     add_option(sub, "list", action="store_true", help="vypsat šablony a možné počáteční roky")
     add_option(sub, "sablona", choices=TEMPLATES, metavar="NÁZEV",
                help="název z nabídky zaloz --seznam (" + ", ".join(TEMPLATES) + ")")
@@ -105,7 +105,7 @@ def create(args, term):
         return catalogue(periods, args.json, term)
     interactive = name is None or year is None
     if interactive and (args.json or not sys.stdin.isatty() or not sys.stdout.isatty()):
-        raise ValueError("Zadejte --sablona a --rok. Možnosti ukáže berne zaloz --seznam.")
+        raise ValueError("Zadejte --sablona a --rok. Možnosti ukáže alenka zaloz --seznam.")
     if not name:
         choices = {str(n): key for n, key in enumerate(TEMPLATES, 1)}
         for number, key in choices.items():

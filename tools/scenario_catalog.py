@@ -236,7 +236,7 @@ def output(args):
     if not args.context:
         return "\n".join([f"Katalog polí · verze {VERSION}",
                           *(f"  {k}  {v}" for k, v in catalog["kontexty"].items()),
-                          "Příklad použití  ./berne katalog varianta osvc.vydaje"])
+                          "Příklad použití  ./alenka katalog varianta osvc.vydaje"])
     names = result["nazvoslovi"]
     keys = field_names(catalog, args.context)
     path = leading_name(any_row(args.path), labels(keys, False))
@@ -259,7 +259,7 @@ def output(args):
 
 def add_command(commands):
     parser = add_cli_command(commands, "katalog", help="Najít pole scénáře, jeho typ, volby a výchozí hodnotu",
-                             epilog="Příklad použití  ./berne katalog firma mzda.jan --json")
+                             epilog="Příklad použití  ./alenka katalog firma mzda.jan --json")
     parser.add_argument("context", nargs="?", metavar="KONTEXT", help="např. varianta, osoba, firma nebo evidence")
     parser.add_argument("path", nargs="?", default="", metavar="POLE", help="cesta od zvoleného kontextu")
     parser.add_argument("--json", action="store_true", help="jedno pole, skupina nebo celý katalog v JSON")

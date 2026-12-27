@@ -16,7 +16,7 @@ jak [ověřujeme citace](rozhodnuti/0006-2026-12-09-citace-pravidel.md) a proč
 Při změně překladače ověřte [pravidla verzování](rozhodnuti/0017-2026-12-15-verze-scenaru.md)
 a aktualizujte [návod k zápisu](scenare.md#verze-zápisu), [gramatiku](gramatika/v1.md)
 i [příklady](gramatika/priklady.md). Při změně polí aktualizujte [katalog](gramatika/katalog-v1.json)
-a ověřte přes `just check-docs` i výpis `./berne katalog` pro dotčené cesty.
+a ověřte přes `just check-docs` i výpis `./alenka katalog` pro dotčené cesty.
 
 Katalog čte Python ze souboru a modul [InputNames](../model/CzTax/InputNames.lean) jej vkládá při sestavení.
 Proto je v [nastavení Lake](../model/lakefile.toml) také vstupem knihovny `CzTax`. Samotná změna JSON tak
@@ -26,9 +26,9 @@ obnoví i vloženou kopii. Jejich shodu porovnává [test gramatiky](../tests/te
 
 ```mermaid
 flowchart TD
-    md["Markdown a vložené podklady"] --> compile["berne"]
+    md["Markdown a vložené podklady"] --> compile["alenka"]
     compile --> json["Vstupní JSON"]
-    json -->|roční varianty| cli["berne-model · CzTax.Variants"]
+    json -->|roční varianty| cli["alenka-model · CzTax.Variants"]
     json -->|řada let| years["years.py"]
     years -->|po jednom roce| cli
     json -->|dph| vat["CzTax.Vat"]
@@ -73,18 +73,18 @@ opisují z tiskopisů. Roční výpočet knihovny skládá v [`CzTax`](../model/
 Korekce mohou změnit už základ,
 ze kterého se vypočítá pojistné. [Příklad s důkazem](halere.md)
 
-U DPFO `berne preloz` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
+U DPFO `alenka preloz` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
 U řady let předá `years.py` každému ročnímu výpočtu i použitelné výsledky předchozích let.
 Pro dohledání původu hodnoty použijte `ukaz`, pro vysvětlení výsledku [roční doklad](vystup.md#doklad-v-json).
 
-[Scénář s evidencí DPH](dph.md) čte přímo `berne dph`. Volba `--formy` přidá srovnání OSVČ se s.r.o.
-Příkazy [`berne-model dppo`](dppo.md) a [`berne-model sro`](plany.md#výplata-ze-sro) mají každý vlastní JSON.
+[Scénář s evidencí DPH](dph.md) čte přímo `alenka dph`. Volba `--formy` přidá srovnání OSVČ se s.r.o.
+Příkazy [`alenka-model dppo`](dppo.md) a [`alenka-model sro`](plany.md#výplata-ze-sro) mají každý vlastní JSON.
 Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 ## Struktura
 
-[Projekt Lake](../model/README.md) sídlí v `model/`. Z kořene repozitáře ho sestavíte příkazem `./berne sestav` nebo `just build`. Příkazy
-jako `lake build CzLaw` nebo `lake exe berne-model ../examples/varianty.json` spouštějte přímo v `model/`, aby
+[Projekt Lake](../model/README.md) sídlí v `model/`. Z kořene repozitáře ho sestavíte příkazem `./alenka sestav` nebo `just build`. Příkazy
+jako `lake build CzLaw` nebo `lake exe alenka-model ../examples/varianty.json` spouštějte přímo v `model/`, aby
 [elan vybral verzi Leanu pro tento projekt](rozhodnuti/0030-2026-12-20-projekt-lake.md).
 
 V rozhraní Leanu obsahuje `Other.derivatives` seznam posouzených druhů. Původní úhrn `d` se zapisuje jako
@@ -101,7 +101,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | DPPO a výplata zisku | [Vstup firmy](../model/CzTax/Company.lean), [daň a ztráty](../model/CzLaw/Zdp/Dppo/), [odpisy](../model/CzLaw/Zdp/Odpisy/) |
 | DPH | [Evidence dokladů](../model/CzTax/Vat.lean), [vstupy a přiznání](../model/CzTax/Vat/), [výpočet](../model/CzLaw/Dph/Tuzemsko/), [místo plnění](../model/CzLaw/Dph/MistoPlneni/), služby [ze zahraničí](../model/CzLaw/Dph/PrijateSluzby/) a [do zahraničí](../model/CzLaw/Dph/PoskytnuteSluzby/) |
 | Roční výpočet a výstup | [Sestavení výpočtu](../model/CzTax/Assessment.lean), [řádky](../model/CzTax/Rows.lean), [formát čísel](../model/CzTax/Format.lean), [data dokladu](../model/CzTax/Data.lean) |
-| Příkazy `berne-model` | [Vstupní bod](../model/Main.lean), [samostatné výpočty](../model/CzTax/Commands.lean) |
+| Příkazy `alenka-model` | [Vstupní bod](../model/Main.lean), [samostatné výpočty](../model/CzTax/Commands.lean) |
 | Zobrazení výsledků | [Názvy a jednotky](../tools/presentation.py), [terminál](../tools/scenario_views.py), [HTML](../tools/report_html.py) |
 | Roční parametry a odhady | [Params.lean](../model/CzLaw/Zdp/Dpfo/Params.lean) a [Estimate.lean](../model/CzLaw/Zdp/Dpfo/Estimate.lean) |
 | Pravidlo a jeho důkaz | [Mapa předpisů a témat](../model/CzLaw/README.md#kde-hledat-další-pravidla), [částky a zaokrouhlení](../model/CzLaw/Basic.lean), [citace](../model/CzLaw/Quote.lean) |
@@ -136,7 +136,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   které se nám hodí.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
   Pro tuto kontrolu potřebujete Python 3.11 nebo novější. [Test seznamu programů](../tests/test_run_checks.py)
-  čte `lakefile.toml` pomocí `tomllib`. Pro samotné [spuštění Berně](rychly-start.md#instalace) stačí Python 3.9.
+  čte `lakefile.toml` pomocí `tomllib`. Pro samotné [spuštění Alenky](rychly-start.md#instalace) stačí Python 3.9.
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů, sestavení výstupu a jeho velikost v bajtech.
   Zvlášť měří plný doklad a souhrn pro OSVČ i společníka. Výstupy zůstávají jen v paměti.
@@ -146,8 +146,8 @@ na části. Selhání jednoho kroku ostatní nezastaví a všechna shrne závěr
 `just check --soubezne 1`. [Seznam kroků](../tools/run_checks.py) používá i CI, důvody uvádí
 [rozhodnutí 0059](rozhodnuti/0059-2026-12-25-soubezna-kontrola.md).
 
-`berne-model --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
-`berne` z nich sestaví stejný doklad jako `berne-model --json`. Při hledání hranic se znovu použije výchozí
+`alenka-model --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
+`alenka` z nich sestaví stejný doklad jako `alenka-model --json`. Při hledání hranic se znovu použije výchozí
 výsledek, další body propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý
 rok vybere účinné znění.
 
@@ -176,38 +176,38 @@ Generovaná znění v `sources/esbirka/` ověřuje [kontrola otisků](../sources
 
 ## Prezentace na GitHubu
 
-[Logo Berně](../tools/berne.svg) sdílí README se zprávami. [Náhled pro sdílení](obrazky/berne.png)
+[Logo Alenky](../tools/alenka.svg) sdílí README se zprávami. [Náhled pro sdílení](obrazky/alenka.png)
 vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy) ze závěrečného snímku
 [animace](obrazky/porovnani.svg). Na GitHubu k němu patří tento krátký popis a témata.
 
-> Berně compares Czech tax and insurance scenarios written in Markdown. Run calculations locally
+> Alenka compares Czech tax and insurance scenarios written in Markdown. Run calculations locally
 > with a Lean 4 model, machine-checked proofs and links to Czech statutes.
 
 `czech-republic` · `taxes` · `social-insurance` · `vat` · `lean4` · `formal-verification` · `markdown` · `cli`
 
 ## Místní přenos sestavení při vývoji
 
-Berně [vydáváme ve zdrojové podobě](rozhodnuti/0072-2026-12-26-instalace.md).
+Alenku [vydáváme ve zdrojové podobě](rozhodnuti/0072-2026-12-26-instalace.md).
 Pro vlastní zkoušky na stejném operačním systému a architektuře si můžete přenést místní sestavení.
-Z kořene projektu spusťte `just package-model ~/berne-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
+Z kořene projektu spusťte `just package-model ~/alenka-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
 Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
 
 Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
 a kompatibilní systémové knihovny. Pracujte s vlastním archivem.
 Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
-`shasum -a 256 ~/berne-model.tar.gz`, na Ubuntu `sha256sum ~/berne-model.tar.gz`.
+`shasum -a 256 ~/alenka-model.tar.gz`, na Ubuntu `sha256sum ~/alenka-model.tar.gz`.
 
 V kořeni projektu bez dosavadního sestavení spusťte následující příkazy. Přepínač `-k` chrání
 existující soubory před přepsáním.
 
 ```bash
-tar -xzkf ~/berne-model.tar.gz model/.lake/build/bin/berne-model model/.lake/build/berne-model.build.json
-./berne diagnostika
-./berne over examples/scenare/osvc.md
+tar -xzkf ~/alenka-model.tar.gz model/.lake/build/bin/alenka-model model/.lake/build/alenka-model.build.json
+./alenka diagnostika
+./alenka over examples/scenare/osvc.md
 ```
 
 Při shodě programu a zdrojů můžete počítat i bez Leanu. Při změně zdrojů Leanu nebo
-[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./berne sestav`
+[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./alenka sestav`
 na stroji s Leanem. Stejný příkaz obnoví záznam po přímém `lake build`.
 [Jak kontrola funguje](rozhodnuti/0031-2026-12-20-sestaveny-model.md)
 
@@ -249,7 +249,7 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
   instance `Enacted` a `Params.enacted_cases`. Doplňte citace `.ruleFor` pro nový rok.
 - [ ] **Pravidla.** Projděte změny v každém dotčeném tématu včetně pojistného, dohod, záloh,
   přechodů mezi obdobími a termínů následujícího roku. Zvlášť zkontrolujte větve pro nejnovější
-  rok a výchozí období odhadů. Spusťte `./berne sestav` a opravte věty, které už pro nový rok neplatí. Bývají to ty
+  rok a výchozí období odhadů. Spusťte `./alenka sestav` a opravte věty, které už pro nový rok neplatí. Bývají to ty
   s podmínkou `[p.Enacted]`, protože závisí na číslech jednotlivých let.
 - [ ] **Výstupy.** V `model/Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů ověřte volbu
       roku v `model/CzTax/Commands.lean`, `model/CzTax/Company.lean` a `model/CzTax/Vat.lean`. V `model/CzTax/Vat/`

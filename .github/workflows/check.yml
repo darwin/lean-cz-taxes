@@ -38,7 +38,7 @@ jobs:
           key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('model/lean-toolchain') }}-${{ hashFiles('model/**/*.lean', 'model/lakefile.toml', 'model/lake-manifest.json', 'doc/gramatika/katalog-v1.json') }}
           restore-keys: |
             model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('model/lean-toolchain') }}-
-      - run: ./berne sestav
+      - run: ./alenka sestav
       - name: Uložení sestavení
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

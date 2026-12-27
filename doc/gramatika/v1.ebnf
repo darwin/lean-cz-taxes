@@ -1,4 +1,4 @@
-(* berne, verze 1. Vstupem jsou logicke radky z bloku berne jednoho souboru.
+(* alenka, verze 1. Vstupem jsou logicke radky z bloku alenka jednoho souboru.
    Lexikalni pravidla, odsazeni, priorita oddelovacu a vazby viz v1.md.
    Mezi slovy je mezera, okolo operatoru je nepovinna. *)
 
@@ -110,4 +110,4 @@ retezec            = ? řetězec JSON v dvojitých uvozovkách s platnými znaky
 
 konecRadku         = ? konec logického řádku po odebrání komentářů mimo řetězce ? ;
 odsazeni           = ? sloupec prvního odsazeného řádku za hlavičkou skupiny ? ;
-konecOdsazeni      = ? návrat na úroveň hlavičky nebo výše, případně konec bloku berne ? ;
+konecOdsazeni      = ? návrat na úroveň hlavičky nebo výše, případně konec bloku alenka ? ;

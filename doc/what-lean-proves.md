@@ -3,7 +3,7 @@
 [English overview](../README.md#english-overview) · [Documentation in Czech](README.md) ·
 [Verification](overeni.md) · [Limits of the model](hranice-modelu.md)
 
-Berně models Czech tax and insurance rules as executable functions in Lean 4. The theorems talk about
+Alenka models Czech tax and insurance rules as executable functions in Lean 4. The theorems talk about
 the same functions that compute your result. This page separates what Lean proves from what we check in other ways
 and from what we assume.
 
@@ -100,7 +100,7 @@ example (x : Personal) (noChildren : x.children = []) {e e' : Int} (h0 : 0 ≤ e
 
 ## One result, checked by the kernel
 
-A theorem about a rule does not confirm the amount computed for you. `./berne dukaz` (or `./berne proof`) writes a
+A theorem about a rule does not confirm the amount computed for you. `./alenka dukaz` (or `./alenka proof`) writes a
 Lean file with your input, the call of the model function and the result from the table, and asks the kernel to
 confirm that both sides are equal. It covers annual income tax with credits for foreign tax, the flat-rate regime
 and the annual health and pension insurance of the self-employed. The command lists the parts of your scenario it
@@ -144,8 +144,8 @@ since 2026. The check makes sure that a decision exists, not that it is right.
 - **Corrections after official forms.** By default, annual personal income tax applies [corrections](../model/CzFixes/README.md) observed in
   electronic tax returns. Theorems in `CzLaw` describe the calculation without them. The corrections have their own
   theorems, and a [receipt](vystup.md#věty-k-použitým-pravidlům) marks the scope of each one.
-- **The compiled program.** The kernel checks the definitions. Running them as `berne-model` also relies on the Lean
-  compiler. For annual results you can remove that step with [`./berne proof`](#one-result-checked-by-the-kernel).
+- **The compiled program.** The kernel checks the definitions. Running them as `alenka-model` also relies on the Lean
+  compiler. For annual results you can remove that step with [`./alenka proof`](#one-result-checked-by-the-kernel).
 
 ## What the proofs rest on
 
@@ -171,7 +171,7 @@ libraries and its axioms. The second lists the theorems with their location and 
 checker, the quotation and reference checks, the recorded cases and all other local tests.
 
 ```bash
-./berne build
-model/.lake/build/bin/berne-model vety
+./alenka build
+model/.lake/build/bin/alenka-model vety
 just check
 ```

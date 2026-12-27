@@ -1,11 +1,11 @@
-# Galerie Berně
+# Galerie Alenky
 
 **[Stáhnout šest interaktivních ukázek (ZIP)](galerie.zip?raw=1)** · [První vlastní výpočet](rychly-start.md)
 
 Rozbalte celý archiv a otevřete `index.html` v prohlížeči. Můžete přepínat varianty, procházet podklady
 a sledovat, jak se mění výsledek. Všechna data jsou smyšlená. Ukázky fungují bez instalace a bez připojení k síti.
 
-![Dva řádky přidají skutečné výdaje. Příkaz berne porovnej ukáže změnu odvodů i čistého toku.](obrazky/porovnani.svg)
+![Dva řádky přidají skutečné výdaje. Příkaz alenka porovnej ukáže změnu odvodů i čistého toku.](obrazky/porovnani.svg)
 
 Pokud už máte [sestavený model](rychly-start.md#instalace), můžete si každou zprávu vytvořit i sami.
 Příkazy níže spouštějte z kořene projektu. V domovském adresáři potřebujete volný název souboru.
@@ -18,7 +18,7 @@ Přepněte na druhý řádek a sledujte, jak se v grafu obrátí znaménka u dan
 Tlačítko **Tisk pro konzultaci** připraví stručný přehled pro vybranou dvojici.
 
 ```bash
-./berne zprava examples/scenare/osvc.md --varianta "Výdajový paušál" --varianta "Skutečné výdaje" --html --vystup ~/osvc.html
+./alenka zprava examples/scenare/osvc.md --varianta "Výdajový paušál" --varianta "Skutečné výdaje" --html --vystup ~/osvc.html
 ```
 
 ![Skutečné výdaje proti výdajovému paušálu a rozklad změny čistého toku](obrazky/zprava.png)
@@ -29,7 +29,7 @@ V [průzkumu režimů](../examples/scenare/pruzkum.md) zaškrtněte **Nová zak�
 nejlépe. V tabulce porovnejte, kolik nejvýš ztratíte, když se rozhodnete předem.
 
 ```bash
-./berne zprava examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká" --html --vystup ~/pruzkum.html
+./alenka zprava examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká" --html --vystup ~/pruzkum.html
 ```
 
 ![Přepínače okolností a voleb nad tabulkou všech kombinací](obrazky/pruzkum.png)
@@ -40,7 +40,7 @@ nejlépe. V tabulce porovnejte, kolik nejvýš ztratíte, když se rozhodnete p�
 když Klárku uplatní každý z rodičů. Potom vyberte obě možnosti při vyšší mzdě Evy.
 
 ```bash
-./berne zprava examples/scenare/dite.md --subjekt rodina --ucel dan --html --vystup ~/rodina.html
+./alenka zprava examples/scenare/dite.md --subjekt rodina --ucel dan --html --vystup ~/rodina.html
 ```
 
 ![Daň domácnosti a volba základu pro porovnání](obrazky/rodina.png)
@@ -52,7 +52,7 @@ U Jana porovnejte hrubý podíl, srážku a příjem na účet. U firmy zkontrol
 Pod přepínači uvidíte, která volba vychází lépe a o kolik.
 
 ```bash
-./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/spolecnik.html
+./alenka zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/spolecnik.html
 ```
 
 ![Přepínače mezd a výplat ze dvou firem vedle tabulky nejlepších voleb](obrazky/spolecnik.png)
@@ -64,7 +64,7 @@ Projděte [výklady](vystup.md#jak-číst-porovnání-výkladů) se mzdou a bez 
 Volba `--obe-korekce` ukáže zvlášť vliv formuláře.
 
 ```bash
-./berne zprava examples/scenare/zapocet.md --vyklady --obe-korekce --ucel dan --html --vystup ~/investor.html
+./alenka zprava examples/scenare/zapocet.md --vyklady --obe-korekce --ucel dan --html --vystup ~/investor.html
 ```
 
 ![Srovnání výkladů zápočtu a formulářových korekcí](obrazky/investor.png)
@@ -76,7 +76,7 @@ příjmy. Uvidíte zdroj v plánu i částku ke zkopírování. [Průvodce EPO](
 Podání zůstává na vás.
 
 ```bash
-./berne epo navod examples/denik/2026/plan.md --varianta "Skutečnost" --html --vystup ~/priznani.html
+./alenka epo navod examples/denik/2026/plan.md --varianta "Skutečnost" --html --vystup ~/priznani.html
 ```
 
 ![Pracovní přiznání s vazbami na řádky příloh](obrazky/priznani.png)

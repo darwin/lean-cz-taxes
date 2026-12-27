@@ -1,6 +1,6 @@
 name = "lean-cz-taxes"
 version = "0.1.0"
-defaultTargets = ["CzLaw", "CzFixes", "CzViews", "CzForms", "berne-model"]
+defaultTargets = ["CzLaw", "CzFixes", "CzViews", "CzForms", "alenka-model"]
 
 [[lean_lib]]
 name = "CzLaw"
@@ -24,7 +24,7 @@ name = "CzTax"
 needs = ["@/scenarioCatalog"]
 
 [[lean_exe]]
-name = "berne-model"
+name = "alenka-model"
 root = "Main"
 
 [[lean_exe]]

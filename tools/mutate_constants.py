@@ -82,7 +82,7 @@ def caught(steps, batch=12, parallel=None):
     """Pro kazdou zmenu pravidla pripady, kterym se zmeni nektera porovnavana hodnota, nebo duvod, proc ji nelze sestavit."""
     requests, context = case_requests()
     build_changed_model()
-    # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem berne-model.
+    # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem alenka-model.
     batches = [[[], *([step] for step in steps[i:i + batch])] for i in range(0, len(steps), batch)]
     with tempfile.TemporaryDirectory() as folder:
         (Path(folder) / "pripady.json").write_text(money_json(requests), encoding="utf-8")

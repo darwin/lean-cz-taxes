@@ -13,7 +13,7 @@ Každý soubor JSON zachycuje hodnoty z jednoho nezávislého zdroje, vstupy a d
   Například [daň z příjmů osob](rozsudky/dan-z-prijmu-osob.json) dokládá, že ztráta z minulých let snižuje solidární
   zvýšení daně.
 
-Po `./berne sestav` spusťte z kořene projektu `python3 -BEs tools/external_cases.py`.
+Po `./alenka sestav` spusťte z kořene projektu `python3 -BEs tools/external_cases.py`.
 [Kontrola](../tools/external_cases.py) porovná záznamy s výsledky modelu a ověří doklady korekcí.
 Je součástí `just check`.
 

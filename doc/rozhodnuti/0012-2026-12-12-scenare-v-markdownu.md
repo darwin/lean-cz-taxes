@@ -16,7 +16,7 @@ U ročních variant DPFO využívá [stávající JSON](../vstup.md). Dědění 
 `zaklad` a výpočet rozdílů obstarává [Lean](../../model/CzTax/Inheritance.lean).
 Překladač uchovává vazbu na zdrojové řádky a neobsahuje daňová pravidla.
 
-V nových souborech, ukázkách a šablonách používáme značku `berne` podle [názvu nástroje](0032-2026-12-21-berne.md).
+V nových souborech, ukázkách a šablonách používáme značku `berne`.
 Kvůli zpětné kompatibilitě čte překladač i původní značku. Oba druhy bloků se čtou v pořadí zápisu
 a sdílejí [verzi celého souboru](0017-2026-12-15-verze-scenaru.md). Při načtení se soubor nemění.
 

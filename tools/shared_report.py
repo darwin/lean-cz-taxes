@@ -145,7 +145,7 @@ def generate(document, args):
     mode = "Bez korekcí" if result["korekce"] == "zadne" else "Korekce podle formulářů"
     if args.html:
         return html(title, cards, difference, mode)
-    return markdown(title, cards, difference, f"Berně {project_version()} · {mode} · berne-model SHA-256 {digest}")
+    return markdown(title, cards, difference, f"Alenka {project_version()} · {mode} · alenka-model SHA-256 {digest}")
 
 
 def markdown(title, cards, difference, model):
@@ -166,7 +166,7 @@ def html(title, cards, difference, mode):
     parts = ['<!doctype html><html lang="cs"><head><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
              """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">""",
-             f'<title>{escape(title)} · Berně</title><style>{asset("report_identity.css")}{asset("shared_report.css")}</style></head><body>',
+             f'<title>{escape(title)} · Alenka</title><style>{asset("report_identity.css")}{asset("shared_report.css")}</style></head><body>',
              f'<main><header>{brand()}<span>Ke konzultaci</span></header>', f'<h1>{escape(title)}</h1><p>{PRIVACY}</p><div class="cards">']
     for card in cards:
         parts.append(f'<section><h2>{escape(card.name)}</h2><strong>{escape(card.total)}</strong>')

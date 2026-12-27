@@ -65,7 +65,7 @@ srážky 1 800 Kč mimo přiznání a zaměstnanci zbude o 408 Kč méně. Volba
 [zahrnout srážku](#zahrnutí-srážky-do-přiznání) mění daň, pojistné je v obou volbách stejné.
 
 Následující příklad s DPČ bez sjednané částky uložte jako [přímý JSON](../vstup.md#částky-a-kontrola-vstupu).
-Spustíte ho třeba příkazem `model/.lake/build/bin/berne-model ~/moje-dane/prace.json`. Blok `berne` v Markdownu hodnotu
+Spustíte ho třeba příkazem `model/.lake/build/bin/alenka-model ~/moje-dane/prace.json`. Blok `berne` v Markdownu hodnotu
 `"sjednano": null` nepřijímá.
 
 <!-- overit -->
@@ -383,9 +383,9 @@ Nepředávejte celý původní výpis s čísly účtů. Příklady mají smyšl
 
 <!-- overit -->
 ```bash
-./berne ukaz examples/scenare/broker-csv.md
-./berne spocitej examples/scenare/broker-csv.md --ucel dan --striktni --json
-./berne katalog varianta investicniVypis.udalosti.duben.srazka --json
+./alenka ukaz examples/scenare/broker-csv.md
+./alenka spocitej examples/scenare/broker-csv.md --ucel dan --striktni --json
+./alenka katalog varianta investicniVypis.udalosti.duben.srazka --json
 ```
 
 Zvolte `investicniVypis.metodaKurzu` pro celé období (`denni` nebo `jednotny`). Podle [pravidel přepočtu](#částky-po-přepočtu-měny) doložte kurz u

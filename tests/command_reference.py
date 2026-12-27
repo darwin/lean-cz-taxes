@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tabulky prikazu podle parseru berne a skutecnych behu nad verejnymi scenari."""
+"""Tabulky prikazu podle parseru alenka a skutecnych behu nad verejnymi scenari."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -51,7 +51,7 @@ OUTPUTS = {
 
 def trial(argv):
     """Prikazy z pevne nabidky nic neukladaji, vystup zustava v pameti."""
-    proc = subprocess.run([ROOT / "berne", *argv], cwd=ROOT, text=True, encoding="utf-8",
+    proc = subprocess.run([ROOT / "alenka", *argv], cwd=ROOT, text=True, encoding="utf-8",
                           capture_output=True, timeout=90)
     if proc.returncode == 1 and any(reason in proc.stderr for reason in UNSUPPORTED):
         return "—"

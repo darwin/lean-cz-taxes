@@ -35,7 +35,7 @@ COMMANDS = {
 
 
 def run(*args):
-    return subprocess.check_output([ROOT / "berne", *args], cwd=ROOT, encoding="utf-8", timeout=90)
+    return subprocess.check_output([ROOT / "alenka", *args], cwd=ROOT, encoding="utf-8", timeout=90)
 
 
 def index():
@@ -59,7 +59,7 @@ def index():
 def demo(name):
     """Zpravy zustanou samostatne. Odkaz na rozcestnik patri jen do verejnych ukazek."""
     page = run(*COMMANDS[name], "--html")
-    page = page.replace("Soukromá zpráva · Berně</title>", "Galerie Berně</title>")
+    page = page.replace("Soukromá zpráva · Alenka</title>", "Galerie Alenky</title>")
     link = '<a href="index.html" style="color:inherit">← Galerie</a> · Vzorová data'
     page, count = re.subn(r"<(strong|span)>Soukromá zpráva</\1>", rf"<\1>{link}</\1>", page)
     if count != 1 or str(ROOT) in page or str(Path.home()) + "/" in page:

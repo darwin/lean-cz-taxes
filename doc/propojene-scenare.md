@@ -2,7 +2,7 @@
 
 Z jedné změny v [ročním scénáři](scenare.md#propojený-plán) zjistíte dopad na oba manžele,
 na domácnost i na jednotlivé firmy. Každý příklad má vlastní spustitelný soubor s vymyšlenými údaji
-za rok 2026. Příkazy spouštějte z kořene projektu po `./berne sestav`.
+za rok 2026. Příkazy spouštějte z kořene projektu po `./alenka sestav`.
 
 [Jeden živnostník](#kdy-stačí-jeden-člověk) · [Dítě](#kdo-uplatní-klárku) ·
 [Hypotéka](#co-změní-společná-hypotéka) · [Dvě firmy](#ze-které-firmy-vyplatit-zisk) ·
@@ -20,7 +20,7 @@ i když jeho jméno nikde nestojí. Soubor může dál používat beze změny.
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/osvc.md
+./alenka porovnej examples/scenare/osvc.md
 ```
 
 Co když do plánu přidá Evu? U každé částky potřebujeme vědět, **komu patří**.
@@ -66,7 +66,7 @@ S filtrem uvidíte dopad na celou rodinu, bez něj také obě osoby.
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni
+./alenka porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni
 ```
 
 | Roční mzda Evy | Kdo uplatní Klárku | Jan po bonusu | Eva po bonusu | Rodina celkem |
@@ -101,7 +101,7 @@ má vlastní sloupec.
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině"
+./alenka spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině"
 ```
 
 <!-- vysledek: uroky -->
@@ -259,7 +259,7 @@ a podílů. V posledních dvou přibude živnost. Pak se zaměřte na dopad zvý
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier
+./alenka porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier
 ```
 
 Chcete si výplaty vyzkoušet sami? Následující příkaz vytvoří v novém souboru samostatnou zprávu.
@@ -269,7 +269,7 @@ na 500 000 Kč a stiskněte **Použít jako základ**. Potom vraťte Ateliéru m
 ve druhém pololetí.
 
 ```bash
-./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/vyplaty.html
+./alenka zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/vyplaty.html
 ```
 
 Všech 288 možností připraví Lean předem. Zpráva funguje bez internetu a obsahuje i údaje dalších osob
@@ -309,7 +309,7 @@ tvoří jeden druh příjmu. Pro oba výklady doložil i skutečná inkasa a pla
 
 <!-- overit -->
 ```bash
-./berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni
+./alenka vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni
 ```
 
 **Výplata C vyhrává v obou výkladech i v obou režimech korekcí.** Při společném seskupení činí výchozí tok
@@ -358,14 +358,14 @@ Po přepočtu zápočtu vyšla česká daň vyšší o 2 494 Kč. Celkem zůstal
 Původní CSV i první dvě varianty se zachovaly.
 
 Pokud zatím znáte jen haléřové úhrny za stát, vynechte příslušné `eva.investicniVypis.potvrzeni`.
-Spusťte `./berne vyklady PLÁN.md --subjekt eva --ucel tok --obe-korekce`. Uvidíte dopad
+Spusťte `./alenka vyklady PLÁN.md --subjekt eva --ucel tok --obe-korekce`. Uvidíte dopad
 [převodu na celé Kč](vstup/prijmy.md#porovnání-celých-korun) na zápočet, daň i čistý tok.
 Pohyby na účtu před českou daní zůstávají stejné.
 
 ```bash
-./berne porovnej examples/scenare/investor.md --subjekt eva --ucel tok --striktni --detail
-./berne ukaz examples/scenare/investor.md --json
-./berne katalog osoba tokZVypisu --json
+./alenka porovnej examples/scenare/investor.md --subjekt eva --ucel tok --striktni --detail
+./alenka ukaz examples/scenare/investor.md --json
+./alenka katalog osoba tokZVypisu --json
 ```
 
 **Když skutečné platby nesouhlasí s daňovým přepočtem**, zadejte místo `podleVypisu` celkové přijaté
@@ -393,7 +393,7 @@ U obou ponechte `jan.dalsiTok.zaplaceno = 1 000 000 Kč`. Měňte jen `jan.osvc.
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni
+./alenka porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni
 ```
 
 **Při doložení skutečných výdajů zůstane Janovi o 37 810 Kč víc.** Roční daň klesne o 15 000 Kč,
@@ -413,8 +413,8 @@ ve stejné české společnosti jako v [příkladu výplaty](plany.md#výplata-z
 
 <!-- overit -->
 ```bash
-./berne ukaz examples/scenare/rodinna-firma.md --varianta "Výplata oběma"
-./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --striktni
+./alenka ukaz examples/scenare/rodinna-firma.md --varianta "Výplata oběma"
+./alenka porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --striktni
 ```
 
 | Příjemce | Hrubý podíl | Srážka | Čistý podíl |

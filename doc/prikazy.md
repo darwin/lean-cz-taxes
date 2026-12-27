@@ -2,17 +2,17 @@
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md)
 
-Samotné `./berne` ukáže první kroky a ukázkový příkaz. Všechny příkazy vypíše `./berne --help`.
-Pro volby konkrétního příkazu přidejte `--help` za jeho název, například `./berne porovnej --help`.
+Samotné `./alenka` ukáže první kroky a ukázkový příkaz. Všechny příkazy vypíše `./alenka --help`.
+Pro volby konkrétního příkazu přidejte `--help` za jeho název, například `./alenka porovnej --help`.
 Při překlepu ve volbě vám nástroj nabídne podobný název z možností daného příkazu. Opravu zadejte sami.
 
 České i anglické příkazy a volby mají trvalou podporu. Můžete je kombinovat.
 Následující příkazy vrátí stejný [stručný výsledek](vystup.md#stručný-výsledek-pro-agenta).
 
 ```bash
-./berne spocitej examples/scenare/osvc.md --souhrn --json
-./berne run examples/scenare/osvc.md --summary --json
-./berne run examples/scenare/osvc.md --souhrn --json
+./alenka spocitej examples/scenare/osvc.md --souhrn --json
+./alenka run examples/scenare/osvc.md --summary --json
+./alenka run examples/scenare/osvc.md --souhrn --json
 ```
 
 Nápověda, zprávy i diagnostika jsou česky pro oba zápisy.
@@ -89,7 +89,7 @@ Možné postupy u zápočtu, derivátů a kontraktů porovná `vyklady`. Totéž
 
 ## Všechny příkazy a volby
 
-Před příkaz patří `./berne`. Velká písmena nahraďte vlastní hodnotou. Hranaté závorky označují
+Před příkaz patří `./alenka`. Velká písmena nahraďte vlastní hodnotou. Hranaté závorky označují
 nepovinný argument. Povinné volby jsou v prvním sloupci. Nabídka přepínačů se řídí parserem.
 Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#stačí-údaje-pro-moji-otázku).
 
@@ -127,7 +127,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 - `--json` vybírá strojový výstup. `preloz` vypisuje JSON vždy. U `zprava` získáte Markdown nebo
   s `--html` samostatnou stránku. U `epo navod` a `epo over` se `--html` a `--json` vzájemně vylučují.
 - Pro vlastní data vyberte [nový soukromý soubor](podklady.md). Přesměrování `>` může přepsat starší zprávu.
-- Nápovědu zobrazíte volbou `--help` nebo `-h`. Verzi zjistíte přes `./berne --version`.
+- Nápovědu zobrazíte volbou `--help` nebo `-h`. Verzi zjistíte přes `./alenka --version`.
   [Volby terminálu](scenare.md#výstup-v-terminálu) `--plain`, `--no-color` a `--no-progress`
   můžete zadat před příkazem i za ním.
 

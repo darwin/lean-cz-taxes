@@ -45,7 +45,7 @@ Kolik mu vyjde na důchodovém pojistném? Ve srovnání našeho modelu s česko
 [Lexifiny](https://github.com/lexifina/lean-tax-models) a s projektem [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka)
 stačí koruna tržeb navíc, aby se všechny tři výsledky shodly.
 
-| Tržby za rok 2026 | Berně s korekcí podle EPO | osvc-kalkulacka | Lexifina |
+| Tržby za rok 2026 | Alenka s korekcí podle EPO | osvc-kalkulacka | Lexifina |
 | --- | ---: | ---: | ---: |
 | 293 801 Kč | 0 Kč | 0 Kč | 18 877 Kč |
 | 293 802 Kč | 18 877 Kč | 18 877 Kč | 18 877 Kč |

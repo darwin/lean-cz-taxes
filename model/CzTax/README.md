@@ -3,16 +3,16 @@
 Knihovna [`CzTax`](../CzTax.lean) v Leanu 4 načte [roční vstup](../../doc/vstup.md), rozbalí odvozené
 varianty a pro každou osobu sestaví výpočet z pravidel [`CzLaw`](../CzLaw/README.md). Ve výchozím
 režimu zapojí i [korekce podle formulářů](../CzFixes/README.md). Ze stejného výsledku vzniká
-tabulka příkazu [`berne-model`](../Main.lean) i data pro [doklad s citacemi](../../doc/vystup.md#doklad-v-json).
+tabulka příkazu [`alenka-model`](../Main.lean) i data pro [doklad s citacemi](../../doc/vystup.md#doklad-v-json).
 
 Knihovna také načítá samostatné vstupy pro [DPPO](../../doc/dppo.md), [výplatu zisku](../../doc/plany.md#výplata-ze-sro),
-[DPH](../../doc/dph.md) a [daň z nemovitých věcí](../../doc/nemovitosti.md). Evidence v Markdownu spočítají `berne dph`
-a `berne nemovitosti`. [HealthReport.lean](HealthReport.lean) předává vyplněné řádky přehledu pro zdravotní pojišťovnu
+[DPH](../../doc/dph.md) a [daň z nemovitých věcí](../../doc/nemovitosti.md). Evidence v Markdownu spočítají `alenka dph`
+a `alenka nemovitosti`. [HealthReport.lean](HealthReport.lean) předává vyplněné řádky přehledu pro zdravotní pojišťovnu
 knihovně [`CzForms`](../CzForms/README.md) a k nové záloze přidá částku podle zákona.
 
 ## Propojené subjekty
 
-Příkaz `berne-model propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páruje výsledky podle ID.
+Příkaz `alenka-model propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páruje výsledky podle ID.
 [Inputs.lean](Linked/Inputs.lean) ověří deklarace a odkazy.
 [Households.lean](Linked/Households.lean) rozdělí měsíce nároků a úroky mezi členy domácností.
 [Payments.lean](Linked/Payments.lean) propojí příjemce s plátci a předá výsledek po mzdách do DPPO.
@@ -24,28 +24,28 @@ Příkaz `berne-model propojene` v [Linked.lean](Linked.lean) rozbalí varianty 
 [Accident.lean](Linked/Accident.lean) vybere sazbu úrazového pojištění a sečte čtvrtletní základy zaměstnanců.
 [Survey.lean](Linked/Survey.lean) ověří průzkum a rozvine nabídky nad stejným základem.
 [Decision.lean](Linked/Decision.lean) vybere nejnižší výplaty splňující cíl a dokazuje optimalitu společných vítězů.
-Z kořene repozitáře připravíte vstup příkazem `./berne preloz examples/scenare/spolecnik.md`.
+Z kořene repozitáře připravíte vstup příkazem `./alenka preloz examples/scenare/spolecnik.md`.
 
 ## Jak výpočet spustit
 
 V adresáři `model/` spusťte `lake build`. Máte-li už [JSON s variantami](../../examples/varianty.json),
-předejte ho přímo příkazu `berne-model`. [Scénář v Markdownu](../../examples/scenare/osvc.md) nejprve přeloží
-`berne preloz`. S pomlčkou místo cesty k souboru čte `berne-model` JSON ze standardního vstupu.
+předejte ho přímo příkazu `alenka-model`. [Scénář v Markdownu](../../examples/scenare/osvc.md) nejprve přeloží
+`alenka preloz`. S pomlčkou místo cesty k souboru čte `alenka-model` JSON ze standardního vstupu.
 
 ```bash
-lake exe berne-model ../examples/varianty.json
-../berne preloz ../examples/scenare/osvc.md | .lake/build/bin/berne-model -
+lake exe alenka-model ../examples/varianty.json
+../alenka preloz ../examples/scenare/osvc.md | .lake/build/bin/alenka-model -
 ```
 
 | Co chcete zjistit | Jaký výstup použít |
 | --- | --- |
 | Jak se liší jednotlivé řádky výpočtu? | Bez přepínače dostanete [tabulku](../../examples/varianty.txt) se sloupcem pro každou osobu. |
-| Jaké hodnoty převzala varianta ze základu? | `berne-model --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
-| O která ustanovení se výsledek opírá? | `berne-model --json` vrátí [doklad s citacemi a větami](../../tools/receipt.py). Pro přímý přístup k podkladům slouží `--bundle`. |
-| Které vlastnosti ověřil Lean? | `berne-model vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../../doc/vystup.md#věty-k-použitým-pravidlům). |
+| Jaké hodnoty převzala varianta ze základu? | `alenka-model --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
+| O která ustanovení se výsledek opírá? | `alenka-model --json` vrátí [doklad s citacemi a větami](../../tools/receipt.py). Pro přímý přístup k podkladům slouží `--bundle`. |
+| Které vlastnosti ověřil Lean? | `alenka-model vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../../doc/vystup.md#věty-k-použitým-pravidlům). |
 
 Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
-[`berne over` s volbami `--ucel` a `--striktni`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
+[`alenka over` s volbami `--ucel` a `--striktni`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
 Například pojistné, které model pro daný vstup nepočítal, má v `castky` hodnotu `null`
 a do součtu odvodů nevstoupí.
 
@@ -103,13 +103,13 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Composition.lean`](Composition.lean) | [Skládání variant](../../doc/scenare.md#skládání-variant). Připojí k základu vlastní řádky dalších variant, sečte pevné posuny a rozpor vrátí jako střet, který musí rozhodnout uživatel. |
 | [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. Při neznámém klíči dohledá další překlepy v ročním vstupu podle [katalogu polí](../../doc/gramatika/katalog-v1.json) přiloženého při sestavení. |
 | [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
-| [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe berne-model radky`. |
+| [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe alenka-model radky`. |
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
-| [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. Příkaz `berne-model pripustnost` vrátí chybu každé varianty zvlášť, aby jediná nepřípustná kombinace [průzkumu](../../doc/scenare.md#průzkum-celých-variant) nezastavila ostatní. |
+| [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. Příkaz `alenka-model pripustnost` vrátí chybu každé varianty zvlášť, aby jediná nepřípustná kombinace [průzkumu](../../doc/scenare.md#průzkum-celých-variant) nezastavila ostatní. |
 | [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [rozhodnutí 0027](../../doc/rozhodnuti/0027-2026-12-20-vety-v-dokladu.md). |
 | [`Certificate.lean`](Certificate.lean) | Zdrojový soubor pro [důkaz výpočtu](../../doc/vystup.md#důkaz-výpočtu). Ke vstupu varianty zapíše volání pravidel a výsledek z tabulky. |
-| [`Epo.lean`](Epo.lean) | `berne-model --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |
+| [`Epo.lean`](Epo.lean) | `alenka-model --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
 | [`Remittance.lean`](Remittance.lean) | Druhy mzdových odvodů a jejich splatnost společná pro `terminy` a propojenou firmu. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |

@@ -210,7 +210,7 @@ Zvlášť se spouští zkouška změnou konstant i srovnání s [OECD](#hromadn�
 
 ### Věty
 
-`./berne sestav` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
+`./alenka sestav` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
 [Co model počítá a dokazuje](vysledky.md).
 
 Při každém sestavení [kontrola axiomů](../model/CzTax/Proofs.lean) projde všechny deklarace knihoven
@@ -218,7 +218,7 @@ včetně soukromých pomocných kroků. Povoluje jen tři standardní axiomy Lea
 a `Classical.choice`. Nedokončený důkaz přes `sorry`, vlastní axiom nebo `native_decide`, které spoléhá
 na překladač, sestavení zastaví a vypíše dotčené deklarace.
 
-`model/.lake/build/bin/berne-model vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
+`model/.lake/build/bin/alenka-model vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
 ověří existenci každé věty, shodu vazeb s jejím výrokem a na záporných vzorcích i kontrolu axiomů.
 [Testy dokladu](../tests/test_proofs.py) navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět,
 zachování důkazů ve snímku a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
@@ -344,7 +344,7 @@ U [mapy nástrojů](../tools/README.md) také vyžadují odkaz na každý modul,
 U [rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) ověřujeme jedinečnost čísel
 a shodu přehledu s názvy souborů, daty a titulky v pořadí podle čísla.
 U scénářů a podkladů v `examples/` a `tests/fixtures/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
-Uvedené názvy příkazů a dlouhých voleb `./berne` porovnáváme s parserem CLI také v běžném textu
+Uvedené názvy příkazů a dlouhých voleb `./alenka` porovnáváme s parserem CLI také v běžném textu
 a ukázkách shellu bez jejich spuštění. Nabídku šablon kontrolujeme proti souborům a [návodu](podklady.md).
 
 [Přehled příkazů](prikazy.md) má dvě generované tabulky. [Generátor](../tests/command_reference.py)
@@ -380,7 +380,7 @@ kontrolujeme proti konstantám modelu.
 Testy scénářů založí přes `zaloz` každou [šablonu](podklady.md) pro všechny nabízené roky.
 Ověří otazníky i výpočet po doplnění syntetických částek.
 
-[Testy terminálu](../tests/test_terminal.py) spouštějí `berne` na pseudoterminálu při různých šířkách
+[Testy terminálu](../tests/test_terminal.py) spouštějí `alenka` na pseudoterminálu při různých šířkách
 a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.
 Ukázky v README a rychlém startu se porovnávají s tabulkou při šířce 80 sloupců bez barev.
 
@@ -564,7 +564,7 @@ Roční případy se počítají po dávkách se stejným rokem, odhadem a reži
 ověření změn konstant. Samostatná porovnání s Lexifinou a OECD používají čistý model.
 U [otevřených kalkulaček](#otevřené-kalkulačky-osvč-a-mezd) ověřujeme oba režimy.
 
-Pro každou dvojici pravidla a období z `model/.lake/build/bin/berne-model korekce` vyžaduje `just check` alespoň jeden
+Pro každou dvojici pravidla a období z `model/.lake/build/bin/alenka-model korekce` vyžaduje `just check` alespoň jeden
 běh v uvedeném souboru `validation/formulare/`. Období zdroje a výpočtu se musí shodovat a nesmí jít o odhad. Například
 `"overujeKorekce": {"formular.vydaje-7":"113"}` ověřuje, že doklad uvádí skutečnou změnu výdajů a řádek 113 souhlasí s
 formulářem. Druhý výpočet s vypnutými korekcemi musí na tomtéž řádku dát jinou hodnotu. Ručně zadaná hodnota ani
@@ -776,7 +776,7 @@ Lexifiny. U mzdy, OSVČ, paušálních pásem a prodejů akcií kontroluje odpov
 
 Z kořene projektu spusťte `PYTHONDONTWRITEBYTECODE=1 uv run tools/compare_calculators.py`. Při prvním běhu
 `uv` stáhne Python 3.12 a potřebné balíčky, pokud v systému chybějí. [Skript](../tools/compare_calculators.py)
-sestaví `berne-model` a pro syntetické vstupy získá výsledky obou knihoven v připnutých revizích.
+sestaví `alenka-model` a pro syntetické vstupy získá výsledky obou knihoven v připnutých revizích.
 Se stejnými výsledky porovná nejprve výpočet s [formulářovými korekcemi](../model/CzFixes/README.md)
 (`formulare`) a poté čistý model (`zadne`). S korekcemi vyžaduje úplnou shodu. Bez korekcí kontroluje
 přesnou dvojici hodnot u každé známé odchylky. Nová, změněná i zmizelá odchylka způsobí nenulový návratový kód.

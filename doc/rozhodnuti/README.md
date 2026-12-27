@@ -43,7 +43,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0029 | 2026-12-20 | [Kontrola hotovosti na účtu brokera](0029-2026-12-20-hotovost.md) |
 | 0030 | 2026-12-20 | [Projekt Lake v adresáři model](0030-2026-12-20-projekt-lake.md) |
 | 0031 | 2026-12-20 | [Přenos sestaveného modelu](0031-2026-12-20-sestaveny-model.md) |
-| 0032 | 2026-12-21 | [Berně a rovnocenné názvy příkazů](0032-2026-12-21-berne.md) |
+| 0032 | 2026-12-21 | [Rovnocenné české a anglické názvy příkazů](0032-2026-12-21-nazvy-prikazu.md) |
 | 0033 | 2026-12-21 | [Starší období a zpětná účinnost změn](0033-2026-12-21-starsi-obdobi.md) |
 | 0034 | 2026-12-21 | [Dobové vstupy a přechod mezi roky](0034-2026-12-21-dobove-vstupy.md) |
 | 0035 | 2026-12-21 | [Potvrzené pojistné a měsíce úlev v roce 2020](0035-2026-12-21-rok-2020.md) |
@@ -83,7 +83,8 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0069 | 2026-12-26 | [Výběr výsledků ke sdílení](0069-2026-12-26-sdileni.md) |
 | 0070 | 2026-12-26 | [Veřejná galerie ze syntetických scénářů](0070-2026-12-26-galerie.md) |
 | 0071 | 2026-12-26 | [Obecné věty platí i pro odhad roku](0071-2026-12-26-vety-pro-odhad.md) |
-| 0072 | 2026-12-26 | [Instalace Berně ze zdrojů](0072-2026-12-26-instalace.md) |
+| 0072 | 2026-12-26 | [Instalace Alenky ze zdrojů](0072-2026-12-26-instalace.md) |
+| 0073 | 2026-12-27 | [Nástroj se jmenuje Alenka](0073-2026-12-27-alenka.md) |
 
 ## Kdy zapsat rozhodnutí
 

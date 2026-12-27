@@ -88,7 +88,7 @@ def company_losses():
 
 
 def requests():
-    """Vstupy prikazu berne-model z vnejsich pripadu, prikladu a testovacich scenaru."""
+    """Vstupy prikazu alenka-model z vnejsich pripadu, prikladu a testovacich scenaru."""
     for request in case_requests()[0]:
         if request["prikaz"] != "pausalni-zaloha":
             yield "--data" if request["prikaz"] == "dpfo" else request["prikaz"], request["vstup"]

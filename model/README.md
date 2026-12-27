@@ -13,16 +13,16 @@ Tady je kořen projektu Lake. Jména modulů začínají názvem knihovny. Soubo
 
 ## Sestavení a spuštění
 
-V [kořeni repozitáře](../README.md#jak-to-spustit) spusťte `./berne sestav` nebo `just build`.
+V [kořeni repozitáře](../README.md#jak-to-spustit) spusťte `./alenka sestav` nebo `just build`.
 Pro práci přímo s Leanem přejděte do adresáře `model/`. Odtud můžete sestavit i jednotlivé knihovny.
 
 ```bash
 lake build CzLaw
 lake build
-lake exe berne-model ../examples/varianty.json
+lake exe alenka-model ../examples/varianty.json
 ```
 
-[Main.lean](Main.lean) spouští výpočty příkazu `berne-model`. [ExportQuotes.lean](ExportQuotes.lean) poskytuje
+[Main.lean](Main.lean) spouští výpočty příkazu `alenka-model`. [ExportQuotes.lean](ExportQuotes.lean) poskytuje
 příkaz `lawQuotes` pro [kontrolu citací](../tools/check_quotes.py). [CheckReferences.lean](CheckReferences.lean)
 v příkazu `lawReferences` rozhoduje, zda mají
 [odkazy mezi ustanoveními](../doc/overeni.md#odkazy-mezi-ustanoveními) svůj cíl. Knihovna [RuleChanges](RuleChanges.lean)

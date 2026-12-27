@@ -55,7 +55,7 @@ varianta "Správce konkursu část vyplatí" z "Opraví daň u obou faktur"
 ```
 
 ```bash
-./berne dph examples/scenare/dph-nezaplaceny-prodej.md
+./alenka dph examples/scenare/dph-nezaplaceny-prodej.md
 ```
 
 | Přiznání | Čeká | Opraví daň | Správce část vyplatí |

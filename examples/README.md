@@ -3,7 +3,7 @@
 [Rychlý start](../doc/rychly-start.md) · [Práce s agentem](../doc/s-agentem.md) · [Zápis scénáře](../doc/scenare.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
 
 Všechny osobní příběhy a podklady jsou smyšlené. Hotové scénáře můžete spustit přímo z kořene projektu
-po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).
+po `./alenka sestav`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).
 
 ## Co se změní, když…
 
@@ -60,12 +60,12 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/osvc.md
-./berne porovnej examples/scenare/prace.md
-./berne dph examples/scenare/dph.md
-./berne porovnej examples/scenare/domacnost.md --ucel dan
-./berne otazky examples/denik/2026/plan.md
-./berne roky examples/denik/vyhled.md
+./alenka porovnej examples/scenare/osvc.md
+./alenka porovnej examples/scenare/prace.md
+./alenka dph examples/scenare/dph.md
+./alenka porovnej examples/scenare/domacnost.md --ucel dan
+./alenka otazky examples/denik/2026/plan.md
+./alenka roky examples/denik/vyhled.md
 ```
 
 `porovnej` ukáže rozdíl proti výchozí variantě. `otazky` vypíše otazníky a odhady.
@@ -85,7 +85,7 @@ Pro výpočet hotové části rozpracovaného plánu použijte [`--pripravene`](
 
 ## Začínám s vlastními údaji
 
-[Průvodce `./berne zaloz`](../doc/podklady.md#začněte-šablonou) vytvoří scénář s otazníky `?` pro neznámé údaje.
+[Průvodce `./alenka zaloz`](../doc/podklady.md#začněte-šablonou) vytvoří scénář s otazníky `?` pro neznámé údaje.
 Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestnani.md),
 [vedlejší činnost](sablony/vedlejsi.md),
 [děti a úroky](sablony/domacnost.md), [manžele](sablony/manzele.md),
@@ -102,7 +102,7 @@ postup s přepisy v jednotlivých sloupcích.
 ## Ověřuji model
 
 - Jedenáct variant můžete porovnat jako [Markdown](scenare/varianty.md), [vstupní JSON](varianty.json)
-  a [výstup programu `berne-model`](varianty.txt).
+  a [výstup programu `alenka-model`](varianty.txt).
 - [Vnější případy](../validation/README.md) obsahují řádky formulářů a hodnoty z publikovaných příkladů.
   Jejich [vlastní formát](../doc/overeni.md#formát-záznamu) čte [external_cases.py](../tools/external_cases.py).
 - [Sněmovní tisk](navrhy/tisk-11.json) slouží k [výpočtu dopadu návrhu](../doc/aviza.md).

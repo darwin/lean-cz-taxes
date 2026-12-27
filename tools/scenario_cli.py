@@ -344,13 +344,13 @@ def view_options(parser, standalone=False):
 
 def command_parser():
     parser = ScenarioParser(
-        prog="berne",
+        prog="alenka",
         description="Ze scénáře v Markdownu spočítáte české daně a pojistné. Vstupní soubory zůstanou beze změny.",
-        epilog="Začněte příkazem ./berne porovnej examples/scenare/osvc.md. Návod najdete v doc/rychly-start.md.")
+        epilog="Začněte příkazem ./alenka porovnej examples/scenare/osvc.md. Návod najdete v doc/rychly-start.md.")
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ")
     vat = add_cli_command(commands, "dph", help="Vyčíslit DPH z dokladů a porovnat inkaso",
-                          epilog="Příklad: ./berne dph examples/scenare/dph.md --formy")
+                          epilog="Příklad: ./alenka dph examples/scenare/dph.md --formy")
     vat.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
     add_option(vat, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     add_option(vat, "formy", action="store_true", help="porovnat OSVČ a s.r.o. ze stejné evidence")
@@ -358,14 +358,14 @@ def command_parser():
     add_option(vat, "subjekt", action="append", default=[], metavar="ID", help="plátce v propojeném plánu")
     selection(vat)
     homes = add_cli_command(commands, "nemovitosti", help="Spočítat daň z nemovitých věcí a řádky přiznání",
-                            epilog="Příklad: ./berne nemovitosti examples/scenare/nemovitosti.md")
+                            epilog="Příklad: ./alenka nemovitosti examples/scenare/nemovitosti.md")
     homes.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
     add_option(homes, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     homes.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     selection(homes)
     health = add_cli_command(commands, "prehled", help="Vypsat řádky přehledu pro zdravotní pojišťovnu",
                              description="Řádky přehledu OSVČ pro zdravotní pojišťovnu z roční varianty. Nic neodesílá.",
-                             epilog="Příklad: ./berne prehled examples/scenare/osvc.md")
+                             epilog="Příklad: ./alenka prehled examples/scenare/osvc.md")
     health.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
     add_option(health, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     add_option(health, "subjekt", action="append", default=[], metavar="ID", help="jen osoba v propojeném plánu, lze opakovat")
@@ -387,7 +387,7 @@ def command_parser():
         sample = {"years": "roky", "vyklady": "vyklady"}.get(name, "osvc")
         options = " --ucel dan --obe-korekce" if name == "vyklady" else ""
         sub = add_cli_command(commands, name, help=description, description=description,
-                              epilog=f"Příklad: ./berne {COMMANDS[name][0]} examples/scenare/{sample}.md{options}")
+                              epilog=f"Příklad: ./alenka {COMMANDS[name][0]} examples/scenare/{sample}.md{options}")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
         add_option(sub, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
         if name in ("run", "diff", "years", "vyklady"):
@@ -429,17 +429,17 @@ def command_parser():
     inspect.add_argument("--json", action="store_true", help="pohyby podle ID včetně původu polí")
     proof = add_cli_command(commands, "dukaz", help="Ověřit výsledky ročních variant jádrem Leanu",
                             description="Ke každé roční variantě sestaví větu o jejím výsledku a nechá ji ověřit jádrem Leanu.",
-                            epilog="Příklad: ./berne dukaz examples/scenare/osvc.md")
+                            epilog="Příklad: ./alenka dukaz examples/scenare/osvc.md")
     proof.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
     add_option(proof, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     add_option(proof, "out", type=Path, metavar="SOUBOR.lean", help="uložit ověřený důkaz do nového soukromého souboru")
     proof.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     selection(proof)
     group = commands.add_parser("snimek", help="Vytvořit nebo porovnat snímky (snapshot, compare)",
-                                epilog="Anglicky použijte přímo berne snapshot nebo berne compare.")
+                                epilog="Anglicky použijte přímo alenka snapshot nebo alenka compare.")
     actions = group.add_subparsers(title="Snímky výpočtu", metavar="PŘÍKAZ", required=True)
     snapshot = actions.add_parser("vytvor", help="Uložit soukromý snímek vstupu, dokladů a verze modelu",
-                                  epilog="Příklad: ./berne snimek vytvor examples/scenare/osvc.md --vystup ~/plan.json")
+                                  epilog="Příklad: ./alenka snimek vytvor examples/scenare/osvc.md --vystup ~/plan.json")
     snapshot.add_argument("file", type=Path, metavar="SCÉNÁŘ", help="Markdown nebo vstupní JSON, roční i víceletý")
     add_option(snapshot, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     add_option(snapshot, "out", type=Path, metavar="SNÍMEK.json", help="nový soukromý soubor, jinak standardní výstup")
@@ -448,7 +448,7 @@ def command_parser():
     view_options(snapshot)
     review.add_options(snapshot, linked=True)
     compare = actions.add_parser("porovnej", help="Přepočítat uložené zadání nebo porovnat dva snímky",
-                                 epilog="Příklad: ./berne snimek porovnej ~/plan.json")
+                                 epilog="Příklad: ./alenka snimek porovnej ~/plan.json")
     compare.add_argument("file", type=Path, metavar="SNÍMEK.json", help="výchozí snímek")
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
     compare.add_argument("--detail", action="store_true", help="v terminálu vypsat i jednotlivé změny")

@@ -39,7 +39,7 @@ def digest(value):
 
 
 def model_paths():
-    paths = [ROOT / "berne", *source_paths()]
+    paths = [ROOT / "alenka", *source_paths()]
     paths.extend(path for path in (ROOT / "tools").iterdir()
                  if path.suffix in {".py", ".css", ".js", ".html", ".svg"} and path.is_file())
     return paths

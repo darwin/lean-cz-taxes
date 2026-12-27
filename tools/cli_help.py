@@ -201,11 +201,11 @@ class ScenarioParser(CliParser):
         from terminal import Terminal
         term = self.output(sys.stdout) or Terminal(80, False)
         steps = [
-            ("Sestavit model", "./berne sestav"),
-            ("Ověřit instalaci", "./berne diagnostika"),
-            ("Porovnat ukázkové varianty", "./berne porovnej examples/scenare/osvc.md"),
-            ("Vybrat šablonu a rok", "./berne zaloz"),
-            ("Zobrazit všechny příkazy", "./berne --help"),
+            ("Sestavit model", "./alenka sestav"),
+            ("Ověřit instalaci", "./alenka diagnostika"),
+            ("Porovnat ukázkové varianty", "./alenka porovnej examples/scenare/osvc.md"),
+            ("Vybrat šablonu a rok", "./alenka zaloz"),
+            ("Zobrazit všechny příkazy", "./alenka --help"),
         ]
 
         def narrow():
@@ -213,7 +213,7 @@ class ScenarioParser(CliParser):
             lines.extend(term.line(label) + "\n" + term.line(command, "accent") for label, command in steps)
             return "\n\n".join(lines)
 
-        print(term.line("Berně  ·  České daně a pojistné ze scénáře v Markdownu", "bold"))
+        print(term.line("Alenka  ·  České daně a pojistné ze scénáře v Markdownu", "bold"))
         print()
         print(term.table(("Co chcete udělat", "Příkaz v kořeni projektu"), steps, focus=1, narrow=narrow))
         print()
@@ -227,7 +227,7 @@ class ScenarioParser(CliParser):
         for line in self.format_help().splitlines():
             if line.endswith(":") or line.startswith("Použití:"):
                 print(term.line(line, "bold"), file=file)
-            elif "./berne" in line:
+            elif "./alenka" in line:
                 print(term.line(line, "ok"), file=file)
             else:
                 print(re.sub(r"(?<!\w)--?[a-z][-a-z]*|^    [a-z]+\b",

@@ -2,10 +2,10 @@
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md)
 
-Nejjednodušší cestou k JSON je [scénář v Markdownu](scenare.md). Příkaz `./berne preloz examples/scenare/osvc.md` ukáže jeho
-překlad. Po sestavení modelu pomocí `./berne sestav` spustíte hotový JSON příkazem
-`model/.lake/build/bin/berne-model examples/varianty.json`. Přehled příkazů a voleb zobrazíte pomocí
-`model/.lake/build/bin/berne-model --help`. [Vstup jedenácti variant](../examples/varianty.json) · [Celá tabulka](../examples/varianty.txt)
+Nejjednodušší cestou k JSON je [scénář v Markdownu](scenare.md). Příkaz `./alenka preloz examples/scenare/osvc.md` ukáže jeho
+překlad. Po sestavení modelu pomocí `./alenka sestav` spustíte hotový JSON příkazem
+`model/.lake/build/bin/alenka-model examples/varianty.json`. Přehled příkazů a voleb zobrazíte pomocí
+`model/.lake/build/bin/alenka-model --help`. [Vstup jedenácti variant](../examples/varianty.json) · [Celá tabulka](../examples/varianty.txt)
 
 Soubor se skutečnými částkami držte mimo repozitář. V Markdownu i JSON můžete použít
 [stejné názvy polí](#české-názvy-v-json). Příkaz `preloz` ve výchozím nastavení vypíše dosavadní názvy.
@@ -22,8 +22,8 @@ První příkaz vypíše vstup, druhý ho rovnou předá modelu. Zkuste v překl
 
 <!-- overit -->
 ```bash
-./berne preloz examples/scenare/hotovost.md --ceske-nazvy
-./berne preloz examples/scenare/hotovost.md --ceske-nazvy | model/.lake/build/bin/berne-model -
+./alenka preloz examples/scenare/hotovost.md --ceske-nazvy
+./alenka preloz examples/scenare/hotovost.md --ceske-nazvy | model/.lake/build/bin/alenka-model -
 ```
 
 [Přehled názvů](gramatika/v1.md#názvy-polí-a-voleb) platí i uvnitř objektu vloženého do Markdownu.
@@ -59,7 +59,7 @@ variantě změnit `investicniVypis.udalosti.duben.srazka`. Příklad používá 
 Z [plánu v Markdownu](scenare.md#propojený-plán) vytvoříte JSON i přímo pro Lean.
 
 ```bash
-./berne preloz examples/scenare/dite.md | model/.lake/build/bin/berne-model propojene -
+./alenka preloz examples/scenare/dite.md | model/.lake/build/bin/alenka-model propojene -
 ```
 
 Kořen vyžaduje `druh` s hodnotou `"propojeny"`, `rok`, slovník `subjekty` a neprázdný seznam `varianty`.
@@ -108,7 +108,7 @@ a pro den srážky `zaverkaDne`. Datum má tvar `"2026-08-11"`. U matky vyžaduj
 
 Volitelný seznam `pruzkumy` obsahuje objekty `nazev`, `zaklad`, `subjekt`, `cil`, případné `seskupitPodle`
 a `volby`. Každá volba má `pole` s cestou od ID a seznam `hodnoty`. Kořenové `pruzkum` vybere název
-pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `berne-model propojene`.
+pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `alenka-model propojene`.
 [Průzkum celých variant](scenare.md#průzkum-celých-variant) vlastní zápis v JSON nemá. Hotové kombinace vypíše
 `preloz --pruzkum NÁZEV` jako běžné varianty.
 
@@ -254,7 +254,7 @@ varianty. Výstup `--data` uvádí u varianty `zaklad` a `rozdilProtiZakladu` a 
 vstup po rozbalení. Odkaz na neznámou nebo pozdější variantu a název, který má víc dřívějších variant,
 skončí chybou s cestou k poli.
 
-Samotné dědění lze spustit příkazem `model/.lake/build/bin/berne-model rozbal SOUBOR.json`. Přijímá objekt s jediným
+Samotné dědění lze spustit příkazem `model/.lake/build/bin/alenka-model rozbal SOUBOR.json`. Přijímá objekt s jediným
 polem `varianty` jako v příkladu výše. Potřebuje jedinečné názvy a vrací seznam rozbalených variant.
 Překladač tak může vybrat i dokončenou variantu odvozenou z rozpracované. Částky a přípustnost
 vstupů ověří až běžný výpočet.

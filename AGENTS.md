@@ -73,7 +73,7 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   [doc/overeni.md](doc/overeni.md#formát-záznamu), přehled v něm obnoví
   `python3 -BEs tools/external_cases.py --write-doc`.
 - **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se skutečnými
-  částkami drží uživatel mimo repo a nástroji ho předává cestou (`model/.lake/build/bin/berne-model <soubor.json>`); do
+  částkami drží uživatel mimo repo a nástroji ho předává cestou (`model/.lake/build/bin/alenka-model <soubor.json>`); do
   repa, commitů ani reportů se jeho obsah nepropisuje.
 - **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Dědění mezi variantami
   i roky a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
@@ -84,12 +84,12 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Model dostává hodnoty bez těchto doplňků. Neznámý údaj `?` nenahrazuj nulou.
 - **[Gramatiku scénářů](doc/gramatika/v1.md)** udržuj při změně zápisu v [EBNF](doc/gramatika/v1.ebnf).
   Při změně vstupů aktualizuj [katalog polí](doc/gramatika/katalog-v1.json) včetně výchozích hodnot a vazeb.
-  Pole lze vyhledat přes `./berne katalog varianta osvc.vydaje --json`. Ověř `just check-docs`.
+  Pole lze vyhledat přes `./alenka katalog varianta osvc.vydaje --json`. Ověř `just check-docs`.
 - **[Názvy vstupů](doc/rozhodnuti/0036-2026-12-22-nazvy-scenaru.md)** a pojmenované volby piš zavedenými
   českými výrazy bez diakritiky v `camelCase`. Další zápisy patří do `nazvoslovi` v katalogu.
   V návodech a příkladech používej doporučené názvy. Zachovej čtení starých názvů a výchozí výstup `preloz`.
-- **[Příkazy nástroje](doc/rozhodnuti/0032-2026-12-21-berne.md)** mají trvale rovnocenné české a anglické názvy.
-  Ve skriptech a testech repozitáře volej `berne` s českými příkazy a volbami.
+- **[Příkazy nástroje](doc/rozhodnuti/0032-2026-12-21-nazvy-prikazu.md)** mají trvale rovnocenné české a anglické názvy.
+  Ve skriptech a testech repozitáře volej `alenka` s českými příkazy a volbami.
   Anglické názvy používej v testech, které přímo ověřují jejich podporu.
   Při změně rozhraní udržuj oba tvary na stejném parseru, rozšiř [testy shody](tests/test_aliases.py)
   a obnov přehled přes `just cli-reference`.
@@ -132,7 +132,7 @@ Scope je oblast repa, ne typ změny.
   | `sporeni` | povinný příspěvek zaměstnavatele v `model/CzLaw/SporeniNaStari/` |
   | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Comparison.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` a zdaňovací období doplněná napříč předpisy |
   | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, řádky formulářů v `model/CzForms/`, jejich doklady a ověření |
-  | `cli` | uživatelské rozhraní příkazů `berne` a `berne-model`, vstup, diagnostika a výstup |
+  | `cli` | uživatelské rozhraní příkazů `alenka` a `alenka-model`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
   | `tests` | společné vybavení testů a zkoušky s agenty v `tests/` |
   | `sources` | texty předpisů v `sources/esbirka/` |
@@ -166,13 +166,13 @@ Scope je oblast repa, ne typ změny.
 Příkazy níže spouštěj z kořene repozitáře. Pro přímé volání `lake` přejdi do [model/](model/README.md),
 aby `elan` použil správnou verzi Leanu.
 
-- `./berne sestav` nebo `just build` — sestaví model a ověří všechny věty.
-- `./berne zaloz --seznam --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
-- `./berne over examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
-- `./berne dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
-- `./berne nemovitosti examples/scenare/nemovitosti.md` — spočítá daň z nemovitých věcí podle listů přiznání.
-- `./berne prehled examples/scenare/prehled.md` — vypíše řádky přehledu pro zdravotní pojišťovnu.
-- `model/.lake/build/bin/berne-model dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
+- `./alenka sestav` nebo `just build` — sestaví model a ověří všechny věty.
+- `./alenka zaloz --seznam --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
+- `./alenka over examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
+- `./alenka dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
+- `./alenka nemovitosti examples/scenare/nemovitosti.md` — spočítá daň z nemovitých věcí podle listů přiznání.
+- `./alenka prehled examples/scenare/prehled.md` — vypíše řádky přehledu pro zdravotní pojišťovnu.
+- `model/.lake/build/bin/alenka-model dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
 - `just check-fast` po malé změně, `just check-docs` po úpravě dokumentace nebo ukázek, `just check` před
   dokončením úkolu.
 - `just rumdl-fmt` zalomí dlouhé odstavce, `just cli-reference` po změně parseru obnoví [příkazy a volby](doc/prikazy.md).

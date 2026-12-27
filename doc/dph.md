@@ -7,9 +7,9 @@
 
 <!-- overit -->
 ```bash
-model/.lake/build/bin/berne-model dph examples/dph.json
-./berne dph examples/scenare/dph.md
-./berne dph examples/scenare/dph.md --formy --json
+model/.lake/build/bin/alenka-model dph examples/dph.json
+./alenka dph examples/scenare/dph.md
+./alenka dph examples/scenare/dph.md --formy --json
 ```
 
 První příkaz vrátí JSON za rok 2026. Plátce začíná 15. února, do konce měsíce prodá služby
@@ -134,9 +134,9 @@ Druhá mění jen vybraná pole. Žádný příkaz do tabulek nezapisuje.
 
 <!-- overit -->
 ```bash
-./berne over examples/scenare/dph-csv.md
-./berne ukaz examples/scenare/dph-csv.md
-./berne dph examples/scenare/dph-csv.md --json
+./alenka over examples/scenare/dph-csv.md
+./alenka ukaz examples/scenare/dph-csv.md
+./alenka dph examples/scenare/dph-csv.md --json
 ```
 
 Každý řádek má `id` se stejnými pravidly jako jméno v Markdownu. Platby se přiřadí podle sloupce `prodej`, u služby ze
@@ -179,7 +179,7 @@ V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod n
 
 ## Jeden doklad
 
-Příkaz `model/.lake/build/bin/berne-model dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
+Příkaz `model/.lake/build/bin/alenka-model dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
 výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2020 do 2027.
 Přímo v JSON jsou částky v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
 
@@ -287,7 +287,7 @@ prosinec může přijít v lednu. U přiznání je přiřazená prosinci, v toku
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-najem.md
+./alenka dph examples/scenare/dph-najem.md
 ```
 
 Kdo má zdaněná i osvobozená plnění, například nájem kanceláří a ordinací, neodečte ze společných nákupů celou daň.
@@ -342,7 +342,7 @@ Výpočet odpovídá [příkladům Finanční správy](../validation/priklady/fs
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-registrace.md
+./alenka dph examples/scenare/dph-registrace.md
 ```
 
 Kdo se stane plátcem, odečte i daň z věcí, které koupil dřív a ke dni registrace je má v obchodním majetku (§ 79).
@@ -400,7 +400,7 @@ Výpočet odpovídá [příkladům Generálního finančního ředitelství](../
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-majetek.md
+./alenka dph examples/scenare/dph-majetek.md
 ```
 
 Odpočet z dlouhodobého majetku se sleduje pět let, u nemovité věci deset. Rok pořízení se počítá. Když ho za tu dobu
@@ -477,7 +477,7 @@ Výpočet odpovídá příkladům
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-nezaplaceny-nakup.md
+./alenka dph examples/scenare/dph-nezaplaceny-nakup.md
 ```
 
 Kdo si z faktury odečetl daň a nezaplatí ji, musí odpočet po čase vrátit (§ 74b). Jakmile zaplatí, zase si ho zvýší.
@@ -522,7 +522,7 @@ Pravidlo se netýká nákupů, ze kterých daň přiznáváte sami. Výpočet od
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-oddluzeni.md
+./alenka dph examples/scenare/dph-oddluzeni.md
 ```
 
 Dodavatel si smí [svou daň snížit](#nezaplacený-prodej), třeba když vám soud schválí oddlužení nebo prohlásí konkurs. Vy
@@ -559,7 +559,7 @@ Změny jsou v `neuhrazeno.zmeny` s příznakem `podleDodavatele`. Výpočet odpo
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-nezaplaceny-prodej.md
+./alenka dph examples/scenare/dph-nezaplaceny-prodej.md
 ```
 
 Když vám odběratel nezaplatí, smíte odvedenou daň po splnění podmínek snížit (§ 46). Potřebujete zákonný důvod a
@@ -633,7 +633,7 @@ dvou výzvách opravit. Výpočet odpovídá deseti příkladům
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-zruseni.md
+./alenka dph examples/scenare/dph-zruseni.md
 ```
 
 Kdo přestane být plátcem, vrátí v posledním přiznání část daně, kterou si odečetl z věcí, jež mu zůstaly (§ 79a).
@@ -669,7 +669,7 @@ Výpočet odpovídá příkladům portálů [POHODA](../validation/priklady/poho
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-stavba.md
+./alenka dph examples/scenare/dph-stavba.md
 ```
 
 U stavebních prací a dalších vybraných plnění mezi dvěma plátci přiznává daň odběratel (§ 92a). Dodavatel ji neúčtuje
@@ -724,7 +724,7 @@ daň odvede a odpočet nemá. Plátce daň v témže přiznání zpravidla přiz
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-software.md
+./alenka dph examples/scenare/dph-software.md
 ```
 
 [Příklad](../examples/scenare/dph-software.md) počítá stejnou licenci za 10 000 Kč s datem 12. května 2026.
@@ -776,7 +776,7 @@ uvede v souhrnném hlášení.
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-konzultace-eu.md
+./alenka dph examples/scenare/dph-konzultace-eu.md
 ```
 
 [Příklad](../examples/scenare/dph-konzultace-eu.md) ukazuje tři květnové služby pro tutéž rakouskou firmu.
@@ -855,7 +855,7 @@ Další výjimky platí jen pro prodej s `odberatel = spotrebitel`.
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-zbozi.md
+./alenka dph examples/scenare/dph-zbozi.md
 ```
 
 U zboží nerozhoduje jen to, odkud je obchodní partner, ale hlavně odkud a kam zboží putovalo. [Příklad](../examples/scenare/dph-zbozi.md) sleduje
@@ -920,7 +920,7 @@ U prodeje s `druh = zbozi` doplňte [`odberatel`](#služby-do-zahraničí) a `ka
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-eshop.md
+./alenka dph examples/scenare/dph-eshop.md
 ```
 
 Posíláte zboží zákazníkům v jiných státech EU nebo jim prodáváte aplikaci? Do 10 000 EUR ročně účtujete českou daň, nad
@@ -1089,7 +1089,7 @@ snižují `penize.inkaso`. Položka `penize.vraceno` patří k vypořádání s 
 
 <!-- overit -->
 ```bash
-./berne dph examples/scenare/dph-kontrolni-hlaseni.md
+./alenka dph examples/scenare/dph-kontrolni-hlaseni.md
 ```
 
 [Příklad](../examples/scenare/dph-kontrolni-hlaseni.md) dává firmě a živnostníkovi stejné doklady a čtvrtletní přiznání.
@@ -1148,7 +1148,7 @@ V [příkladu prosincové služby](../examples/scenare/obchod.md) otevřete obě
 jediného plátce. Pro porovnání s vlastním rozpisem použijte `--json` a `varianty[].platci.<id>`.
 
 ```sh
-./berne dph examples/scenare/obchod.md --subjekt atelier --subjekt dilna
+./alenka dph examples/scenare/obchod.md --subjekt atelier --subjekt dilna
 ```
 
 - Každá firma nebo osoba zadá vlastní `dph`. Evidenci chybějící u vybraného ID označí `null`.
@@ -1170,12 +1170,12 @@ inkaso 12 100 Kč i odpovídající výdaj z ledna do prosince. Výsledek firmy 
 
 ## Porovnání s podnikáním
 
-`./berne dph --formy` a [porovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro) používají stejnou evidenci.
+`./alenka dph --formy` a [porovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro) používají stejnou evidenci.
 V JSON pro `tools/legal_form.py` ponechte rok nahoře a místo `prijmy` a `vydaje` zadejte objekt
 `dph` s evidencí bez vlastního roku. Variantu bez DPH lze zadat jako dřív. Pro jinou cenovou politiku
 změňte konkrétní doklady a skutečné platby. Vyhledávání hranice podle pouhého ročního součtu
 není pro doklady dostupné. Srovnání přijme prodeje v režimu `zdanitelne` a [služby do zahraničí](#služby-do-zahraničí).
-Ve výstupu `berne dph --formy --json` je výsledek za každou variantu v `varianty[].srovnani`.
+Ve výstupu `alenka dph --formy --json` je výsledek za každou variantu v `varianty[].srovnani`.
 U variant s [dalšími poli](gramatika/v1.md) jako `nakladySro` použijte přímo `dph --formy`.
 Samostatné `over`, `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci v `dph`.
 V propojeném plánu vybírejte plátce přes `dph --subjekt ID`. Volba `--formy` patří k samostatné evidenci.

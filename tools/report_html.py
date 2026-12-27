@@ -41,7 +41,7 @@ def asset(name):
 
 def brand(suffix=""):
     extra = f'<span>{encode(suffix)}</span>' if suffix else ""
-    return f'<div class="brand">{asset("berne.svg")}Berně{extra}</div>'
+    return f'<div class="brand">{asset("alenka.svg")}Alenka{extra}</div>'
 
 
 def model_identity(*, include_program=False):
@@ -49,9 +49,9 @@ def model_identity(*, include_program=False):
     from doctor import project_version
     from model_cli import verified_model
     program, inputs = verified_model()
-    parts = [f'<b>Berně {encode(project_version())}</b>', f'<span>Zdroje modelu SHA-256 <code>{inputs}</code></span>']
+    parts = [f'<b>Alenka {encode(project_version())}</b>', f'<span>Zdroje modelu SHA-256 <code>{inputs}</code></span>']
     if include_program:
-        parts.append(f'<span>berne-model SHA-256 <code>{program}</code></span>')
+        parts.append(f'<span>alenka-model SHA-256 <code>{program}</code></span>')
     return '<div class="model-id">' + "".join(parts) + '</div>'
 
 
@@ -537,5 +537,5 @@ def html(receipt, parts, outcome=None):
                 f'<a href="#top">Nahoru ↑</a>{model_identity()}</footer>')
     return (f'<!DOCTYPE html>\n<html lang="cs"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f'<title>Daňový přehled za rok {year} · Berně</title>\n<style>{css}</style></head>\n<body id="top">\n'
+            f'<title>Daňový přehled za rok {year} · Alenka</title>\n<style>{css}</style></head>\n<body id="top">\n'
             + "\n".join(body) + f'\n<script>{script}</script>\n</body></html>\n')

@@ -104,7 +104,7 @@ varianta "V květnu převede dílnu do s. r. o." z "Zůstane plátcem"
 ```
 
 ```bash
-./berne dph examples/scenare/dph-zruseni.md
+./alenka dph examples/scenare/dph-zruseni.md
 ```
 
 | Co vrátí v posledním přiznání | Skončí v květnu | Skončí v prosinci | Převede dílnu do s. r. o. |

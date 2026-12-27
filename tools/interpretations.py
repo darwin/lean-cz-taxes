@@ -407,7 +407,7 @@ def render(result, style="text", detail=True):
         css = styles()
         lines = ['<!doctype html><html lang="cs"><meta charset="utf-8">',
                  '<meta name="viewport" content="width=device-width, initial-scale=1">',
-                 f'<title>{title} · Berně</title><style>{css}</style><body><header><div class="bar">',
+                 f'<title>{title} · Alenka</title><style>{css}</style><body><header><div class="bar">',
                  f'{brand()}<h1><span>{title}</span></h1>{TOOLBAR}</div></header><main>', PRIVATE]
         for heading, items in surveys:
             lines.append(f"<section><h2>{escape(heading)}</h2>{listing(items)}</section>")

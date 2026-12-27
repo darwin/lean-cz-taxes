@@ -108,7 +108,7 @@ class CertificateTests(ScenarioCase):
                 self.assertRaisesRegex(OutsideError, "nedokončilo"):
             certificate.verify("")
         missing = subprocess.CompletedProcess([], 1, "", "error: unknown module prefix 'CzLaw'")
-        with patch("certificate.run_lake", return_value=missing), self.assertRaisesRegex(OutsideError, "./berne sestav"):
+        with patch("certificate.run_lake", return_value=missing), self.assertRaisesRegex(OutsideError, "./alenka sestav"):
             certificate.verify("")
 
     def test_command(self):

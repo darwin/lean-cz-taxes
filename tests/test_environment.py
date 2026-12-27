@@ -23,7 +23,7 @@ from scenario_cli import command_parser, main
 class EnvironmentTests(ScenarioCase):
     def test_build(self):
         def build():
-            return subprocess.run([sys.executable, ROOT / "berne", "sestav"], cwd=self.root,
+            return subprocess.run([sys.executable, ROOT / "alenka", "sestav"], cwd=self.root,
                                   env={"PATH": str(self.root)}, capture_output=True, text=True)
 
         missing = build()
@@ -38,12 +38,12 @@ class EnvironmentTests(ScenarioCase):
         self.assertEqual(result.returncode, 17)
         self.assertEqual(result.stdout.splitlines(), [str(ROOT / "model"), "build"])
         self.assertTrue(result.stderr.startswith("chyba\n"))
-        self.assertIn("./berne diagnostika", result.stderr)
+        self.assertIn("./alenka diagnostika", result.stderr)
 
     def test_doctor(self):
         version = self.cli("--version").strip()
-        self.assertIn("berne ", version)
-        self.assertIn("berne-model SHA-256", version)
+        self.assertIn("alenka ", version)
+        self.assertIn("alenka-model SHA-256", version)
         self.assertIn("zdroje modelu SHA-256 " + build_model.sources()[:12], version)
         result = json.loads(self.cli("diagnostika", "--json"))
         self.assertTrue(result["ok"], result)
@@ -53,7 +53,7 @@ class EnvironmentTests(ScenarioCase):
             failed = doctor.inspect()
         self.assertFalse(failed["ok"])
         self.assertEqual([c["stav"] for c in failed["kontroly"] if "stav" in c], ["chybi"])
-        self.assertIn("./berne sestav", failed["kontroly"][-1]["zprava"])
+        self.assertIn("./alenka sestav", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
 
     def test_elan(self):
@@ -84,7 +84,7 @@ class EnvironmentTests(ScenarioCase):
                 self.assertEqual([c["stav"] for c in result["kontroly"] if "stav" in c], [expected])
                 self.assertIn(required, str(result))
                 self.assertNotIn(str(self.root), str(result))
-        conflict = subprocess.run([sys.executable, ROOT / "berne", "sestav"], cwd=self.root,
+        conflict = subprocess.run([sys.executable, ROOT / "alenka", "sestav"], cwd=self.root,
                                   env=environment("other", [required]), capture_output=True, text=True)
         self.assertNotEqual(conflict.returncode, 0)
         self.assertIn("ELAN_TOOLCHAIN", conflict.stderr)
@@ -102,7 +102,7 @@ class EnvironmentTests(ScenarioCase):
         with patch("build_model.sources", return_value="changed"), patch("doctor.with_quotes") as run:
             report = doctor.inspect()
             self.assertFalse(report["ok"])
-            self.assertIn("./berne sestav", str(report["kontroly"]))
+            self.assertIn("./alenka sestav", str(report["kontroly"]))
             run.assert_not_called()
         with patch("build_model.STAMP", self.root / "missing"):
             self.assertFalse(doctor.inspect()["ok"])
@@ -118,7 +118,7 @@ class EnvironmentTests(ScenarioCase):
         for args in (["spocitej", source], ["porovnej", source], ["epo", "navod", source, "--varianta", "Skutečné výdaje"],
                      ["snimek", "vytvor", source, "--vystup", str(target)]):
             with self.subTest(args=args), patch("build_model.sources", return_value="changed"), \
-                    patch("sys.argv", ["berne", *args, "--json"]), redirect_stdout(StringIO()) as out, \
+                    patch("sys.argv", ["alenka", *args, "--json"]), redirect_stdout(StringIO()) as out, \
                     redirect_stderr(StringIO()) as err:
                 with self.assertRaises(SystemExit) as stop:
                     main()
@@ -127,7 +127,7 @@ class EnvironmentTests(ScenarioCase):
                 issue, = json.loads(err.getvalue())["chyby"]
                 self.assertEqual(issue["druh"], "sestaveni")
                 self.assertIn("zdroje modelu", issue["zprava"])
-                self.assertIn("./berne sestav", issue["zprava"])
+                self.assertIn("./alenka sestav", issue["zprava"])
                 self.assertFalse(target.exists())
 
     def test_build_identity(self):
@@ -154,18 +154,18 @@ class EnvironmentTests(ScenarioCase):
     def test_check_once_per_command(self):
         with patch("build_model.sources", wraps=build_model.sources) as sources, redirect_stdout(StringIO()):
             for command in ["spocitej", "porovnej"]:
-                with patch("sys.argv", ["berne", command, str(ROOT / "examples/scenare/osvc.md"), "--plain"]):
+                with patch("sys.argv", ["alenka", command, str(ROOT / "examples/scenare/osvc.md"), "--plain"]):
                     main()
             self.assertEqual(sources.call_count, 2)
-            with patch("sys.argv", ["berne", "zprava", str(ROOT / "examples/scenare/osvc.md"), "--html"]):
+            with patch("sys.argv", ["alenka", "zprava", str(ROOT / "examples/scenare/osvc.md"), "--html"]):
                 main()
             self.assertEqual(sources.call_count, 3)
 
     def test_transfer(self):
-        model = self.root / "model/.lake/build/bin/berne-model"
+        model = self.root / "model/.lake/build/bin/alenka-model"
         model.parent.mkdir(parents=True)
         model.write_bytes(b"synthetic executable")
-        stamp = model.parent.parent / "berne-model.build.json"
+        stamp = model.parent.parent / "alenka-model.build.json"
         source = self.root / "model/Main.lean"
         source.write_text("test")
         target = self.root / "test.tar.gz"
@@ -175,8 +175,8 @@ class EnvironmentTests(ScenarioCase):
             stamp.write_text(json.dumps(build_model.record(build_model.sources(), digest)))
             build_model.package(target)
             with tarfile.open(target) as archive:
-                self.assertEqual(archive.getnames(), ["model/.lake/build/bin/berne-model",
-                                                      "model/.lake/build/berne-model.build.json"])
+                self.assertEqual(archive.getnames(), ["model/.lake/build/bin/alenka-model",
+                                                      "model/.lake/build/alenka-model.build.json"])
                 info = archive.getmembers()[0]
                 self.assertEqual((info.mode, info.mtime, info.uname), (0o755, 0, ""))
                 self.assertEqual(archive.extractfile(info).read(), model.read_bytes())
@@ -194,7 +194,7 @@ class EnvironmentTests(ScenarioCase):
         link.symlink_to(project, target_is_directory=True)
         for folder, flag in [(self.root, ""), (link, ""), (project, "--json")]:
             target = folder / ("plan-json.md" if flag else "plan.md")
-            args = ["berne", "zaloz", "--sablona", "osvc", "--rok", "2026", "--vystup", str(target)]
+            args = ["alenka", "zaloz", "--sablona", "osvc", "--rok", "2026", "--vystup", str(target)]
             with patch("private_files.PROJECT", project.resolve()), patch.object(sys, "argv", args + ([flag] if flag else [])):
                 with redirect_stdout(StringIO()) as output, self.assertRaises(SystemExit) as result:
                     main()
@@ -248,9 +248,9 @@ class EnvironmentTests(ScenarioCase):
 
     def test_options(self):
         examples = {
-            "fish": ('--no-config', 'complete -C "./berne {args}"'),
-            "bash": ('--noprofile', 'COMP_WORDS=(berne {args}); COMP_CWORD=3; _berne; printf "%s\\n" "${{COMPREPLY[@]}}"'),
-            "zsh": ('-f', 'words=(berne {args}); CURRENT=4; _berne'),
+            "fish": ('--no-config', 'complete -C "./alenka {args}"'),
+            "bash": ('--noprofile', 'COMP_WORDS=(alenka {args}); COMP_CWORD=3; _alenka; printf "%s\\n" "${{COMPREPLY[@]}}"'),
+            "zsh": ('-f', 'words=(alenka {args}); CURRENT=4; _alenka'),
         }
         for shell, (flag, command) in examples.items():
             if not shutil.which(shell):

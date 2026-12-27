@@ -123,7 +123,7 @@ def outside (r : Assessment) : List String :=
 private def header (p : Params) : String :=
   s!"import CzLaw\nimport CzFixes\n\n/-!\n# Důkaz výpočtu za rok {p.year}\n\n" ++
   "U každého výsledku stojí vstup, volání funkce modelu a hodnota z tabulky. Rovnost obou stran spočítá jádro Leanu znovu,\n" ++
-  "potvrzená částka proto nestojí na přeloženém programu `berne-model`. Důkaz začíná u vstupu zapsaného v Leanu.\n" ++
+  "potvrzená částka proto nestojí na přeloženém programu `alenka-model`. Důkaz začíná u vstupu zapsaného v Leanu.\n" ++
   "Neříká, že vstup odpovídá skutečnosti ani že model čte zákon správně.\n\n" ++
   "Soubor obsahuje částky ze scénáře. Ověříte ho v adresáři `model/` příkazem `lake env lean SOUBOR.lean`.\n-/\n\n" ++
   "open CzLaw.Zdp.Dpfo\n" ++

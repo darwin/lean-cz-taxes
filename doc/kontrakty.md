@@ -10,8 +10,8 @@ spojit, podle čeho a jaký byl jejich skutečný tok. K této kontrole nepotře
 
 <!-- overit -->
 ```bash
-./berne kontrakty examples/scenare/kontrakty.md --json
-./berne kontrakty examples/scenare/kontrakty.md --striktni
+./alenka kontrakty examples/scenare/kontrakty.md --json
+./alenka kontrakty examples/scenare/kontrakty.md --striktni
 ```
 
 V JSON vyberte položku z `varianty` podle roku, názvu a subjektu. V `pozice` najdete ID otevření a uzavření.
@@ -30,7 +30,7 @@ Samotné spárování kontraktů nezachytí vynechanou celou pozici ani chyběj�
 
 <!-- overit -->
 ```bash
-./berne kontrakty examples/scenare/hotovost.md --striktni --json
+./alenka kontrakty examples/scenare/hotovost.md --striktni --json
 ```
 
 V `investicniVypis.zustatky` zadejte [jeden řádek](../examples/scenare/kontrakty/zustatky.csv) za účet a měnu.
@@ -163,7 +163,7 @@ Při ručním zápisu použijte například
 
 <!-- overit -->
 ```bash
-./berne kontrakty examples/scenare/otevrene.md --striktni
+./alenka kontrakty examples/scenare/otevrene.md --striktni
 ```
 
 Údaj o počtu převezměte z výpisu. Pokud chybí uzávěrka i doložený zůstatek, zůstane kontrakt stranou.
@@ -191,7 +191,7 @@ příslušnou uzávěrku. Samotné `@` na konci označuje otevřený zbytek. Pol
 
 <!-- overit -->
 ```bash
-./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --striktni
+./alenka vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --striktni
 ```
 
 K výpisu doložte ještě `investicniVypis.dalsiZbytkove.prijmy` a `investicniVypis.dalsiZbytkove.vydaje` za ostatní plnění
@@ -267,10 +267,10 @@ hypotéze. Z výsledku nelze určit, co už bylo přiznáno ani zda je potřeba 
 
 <!-- overit -->
 ```bash
-./berne kontrakty examples/scenare/premie.md --striktni
-./berne roky examples/scenare/premie.md --ucel dan
-./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni
-./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html
+./alenka kontrakty examples/scenare/premie.md --striktni
+./alenka roky examples/scenare/premie.md --ucel dan
+./alenka porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni
+./alenka zprava examples/scenare/premie.md --vyklady --ucel dan --html
 ```
 
 Příkaz `vyklady` dává stejné porovnání jako `porovnej --vyklady`. Každý výklad počítá samostatnou řadu
@@ -295,7 +295,7 @@ Nerozhoduje o přípustnosti ani lhůtě opravy. U futures porovnejte definitivn
 
 <!-- overit -->
 ```bash
-./berne vyklady examples/scenare/prirazeni.md --ucel dan --striktni
+./alenka vyklady examples/scenare/prirazeni.md --ucel dan --striktni
 ```
 
 Při [přiřazení vypsané prodejní opce](../examples/scenare/prirazeni.md) bylo za akcie zaplaceno 200 000 Kč.

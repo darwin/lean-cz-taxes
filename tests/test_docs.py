@@ -66,48 +66,48 @@ def check_link(path, link):
 
 def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
-    if re.fullmatch(r"model/\.lake/build/bin/berne-model (dppo|dph) examples/\1\.json", line):
+    if re.fullmatch(r"model/\.lake/build/bin/alenka-model (dppo|dph) examples/\1\.json", line):
         return line.split()
     if line == "python3 -B tools/payment_calendar.py examples/dppo.json --dppo":
         return [sys.executable, *line.split()[1:]]
-    if re.fullmatch(r"\./berne (dph|nemovitosti|prehled) examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
-        return [ROOT / "berne", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./berne katalog(?: [A-Za-z][A-Za-z0-9_]*(?: [A-Za-z][A-Za-z0-9_.]*)?)?( --json)?", line):
-        return [ROOT / "berne", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./berne zaloz (--seznam|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
-        return [ROOT / "berne", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./berne preloz examples/scenare/[\w-]+\.md --ceske-nazvy", line):
-        return [ROOT / "berne", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./berne (otazky|over|preloz|ukaz|porovnej|spocitej|roky|zprava|epo navod|kontrakty) "
+    if re.fullmatch(r"\./alenka (dph|nemovitosti|prehled) examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
+        return [ROOT / "alenka", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./alenka katalog(?: [A-Za-z][A-Za-z0-9_]*(?: [A-Za-z][A-Za-z0-9_.]*)?)?( --json)?", line):
+        return [ROOT / "alenka", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./alenka zaloz (--seznam|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
+        return [ROOT / "alenka", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./alenka preloz examples/scenare/[\w-]+\.md --ceske-nazvy", line):
+        return [ROOT / "alenka", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./alenka (otazky|over|preloz|ukaz|porovnej|spocitej|roky|zprava|epo navod|kontrakty) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --pripravene| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --striktni)?( --json)?"
                     r"( --(detail|no-color|no-progress|plain|vety))?", line):
-        return [ROOT / "berne", *shlex.split(line)[1:]]
+        return [ROOT / "alenka", *shlex.split(line)[1:]]
     if line in {
-            "./berne dukaz examples/scenare/osvc.md",
-            "./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --striktni",
-            "./berne vyklady examples/scenare/kontrakty.md --ucel dan --vety",
-            "./berne vyklady examples/scenare/prirazeni.md --ucel dan --striktni",
-            "./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni",
-            "./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html",
-            "./berne vyklady examples/scenare/vyklady.md --ucel dan --striktni --obe-korekce",
-            "./berne vyklady examples/scenare/zapocet.md --ucel dan --striktni --obe-korekce",
-            './berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni',
-            "./berne zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
-            "./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni",
-            './berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině"',
-            './berne spocitej examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká"',
-            './berne porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
-            './berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni',
-            "./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --striktni",
-            "./berne porovnej examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail",
-            "./berne porovnej examples/scenare/holding.md --subjekt hana --ucel vyplaty",
-            "./berne spocitej examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty",
-            './berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --striktni',
-            "./berne spocitej examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty"}:
-        return [ROOT / "berne", *shlex.split(line)[1:]]
+            "./alenka dukaz examples/scenare/osvc.md",
+            "./alenka vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --striktni",
+            "./alenka vyklady examples/scenare/kontrakty.md --ucel dan --vety",
+            "./alenka vyklady examples/scenare/prirazeni.md --ucel dan --striktni",
+            "./alenka porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni",
+            "./alenka zprava examples/scenare/premie.md --vyklady --ucel dan --html",
+            "./alenka vyklady examples/scenare/vyklady.md --ucel dan --striktni --obe-korekce",
+            "./alenka vyklady examples/scenare/zapocet.md --ucel dan --striktni --obe-korekce",
+            './alenka vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni',
+            "./alenka zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
+            "./alenka porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni",
+            './alenka spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině"',
+            './alenka spocitej examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká"',
+            './alenka porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
+            './alenka porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni',
+            "./alenka porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --striktni",
+            "./alenka porovnej examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail",
+            "./alenka porovnej examples/scenare/holding.md --subjekt hana --ucel vyplaty",
+            "./alenka spocitej examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty",
+            './alenka spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --striktni',
+            "./alenka spocitej examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty"}:
+        return [ROOT / "alenka", *shlex.split(line)[1:]]
     if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
                     r"examples/scenare/[\w-]+\.md(?: --[a-z-]+ [\w.]+)*", line):
         return [sys.executable, *line.split()[1:]]
@@ -126,7 +126,7 @@ class DocumentationTests(TerminalCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "scenar.md"
             path.write_text(text, encoding="utf-8")
-            return self.execute([ROOT / "berne", command, path, *args])
+            return self.execute([ROOT / "alenka", command, path, *args])
 
     def test_documented_options(self):
         """V ukazkach i v proze porovname nazvy voleb s CLI bez spousteni prikazu."""
@@ -143,8 +143,8 @@ class DocumentationTests(TerminalCase):
                 else:
                     continue
                 for snippet in snippets:
-                    # Ulozene rozhovory volaji nastroj jeste zrusenym jmenem cz-tax.
-                    if not snippet.startswith(("./berne ", "./cz-tax ")):
+                    # Zaznamy zkousek a starsi historie zmen volaji nastroj jeste zrusenymi jmeny.
+                    if not snippet.startswith(("./alenka ", "./berne ", "./cz-tax ")):
                         continue
                     with self.subTest(path=path.relative_to(ROOT), line=number, example=snippet):
                         args = shlex.split(snippet)[1:]
@@ -159,6 +159,14 @@ class DocumentationTests(TerminalCase):
                         for flag in args:
                             if flag.startswith("--"):
                                 self.assertIn(flag.partition("=")[0], current._option_string_actions)
+
+    def test_former_name(self):
+        """Kontrola voleb prijima kvuli zaznamum i zrusene prikazy. V navodu ani v hlaseni nastroje uz byt nesmi."""
+        records = {ROOT / "CHANGELOG.md", ROOT / "doc/rozhodnuti/0073-2026-12-27-alenka.md"}
+        pages = [path for path in documents() if path not in records and not path.is_relative_to(E2E / "vysledky")]
+        for path in [*pages, *(path for path in (ROOT / "tools").iterdir() if path.suffix in {".py", ".html"})]:
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                self.assertNotRegex(line, r"\./(berne|cz-tax)\b|\bberne-model\b|Berně", f"{path.relative_to(ROOT)}:{number}")
 
     def test_template_index(self):
         page = (ROOT / "doc/podklady.md").read_text(encoding="utf-8")
@@ -277,7 +285,7 @@ class DocumentationTests(TerminalCase):
                 self.execute([sys.executable, "-B", ROOT / "tools" / f"{command}.py", path])
 
     def command_example(self, line, check, text):
-        if line == "./berne preloz examples/scenare/hotovost.md --ceske-nazvy | model/.lake/build/bin/berne-model -":
+        if line == "./alenka preloz examples/scenare/hotovost.md --ceske-nazvy | model/.lake/build/bin/alenka-model -":
             source = self.execute(example_command(line.partition(" | ")[0]))
             variant, = json.loads(source)["varianty"]
             self.assertEqual(variant["investicniVypis"]["kontrakty"]["koupe"]["nastroj"], "kupniOpce")
@@ -285,7 +293,7 @@ class DocumentationTests(TerminalCase):
             self.assertIn("derivatives.contracts.mechanism", self.execute([MODEL_BIN, "-"], source))
             return
         output = self.execute(example_command(line))
-        if line == "./berne over examples/scenare/spolecnik.md --json":
+        if line == "./alenka over examples/scenare/spolecnik.md --json":
             control = json.loads(output)["kontrola"]
             self.assertEqual(control["ucel"], "auto")
             self.assertEqual({(item["subjekt"], item["ucel"]) for item in control["polozky"]},
@@ -366,7 +374,7 @@ class DocumentationTests(TerminalCase):
         self.assertIn("o 31 896 Kč víc", readme)
         demo = ElementTree.parse(ROOT / "doc/obrazky/porovnani.svg")
         lines = ["".join(el.itertext()) for el in demo.iterfind(".//{*}text[@clip-path]")]
-        self.assertEqual(lines, [*snippet.splitlines(), f"./berne porovnej {scenario.relative_to(ROOT)}"])
+        self.assertEqual(lines, [*snippet.splitlines(), f"./alenka porovnej {scenario.relative_to(ROOT)}"])
         amounts = [el.text for el in demo.iterfind(".//{*}text") if "amount" in el.get("class", "").split()]
         self.assertEqual(amounts, [change + " Kč" for change in re.split(r"  +", sample.splitlines()[2])[-2:]])
 
@@ -383,7 +391,7 @@ class DocumentationTests(TerminalCase):
         expected = []
         for name, args in gallery.COMMANDS.items():
             arguments = [arg.relative_to(ROOT).as_posix() if isinstance(arg, Path) else arg for arg in args]
-            expected.append(["./berne", *arguments, "--html", "--vystup", f"~/{name}.html"])
+            expected.append(["./alenka", *arguments, "--html", "--vystup", f"~/{name}.html"])
         self.assertEqual(commands, expected)
         pages = gallery.pages()
         inputs = sources()
@@ -392,9 +400,9 @@ class DocumentationTests(TerminalCase):
             for name, body in pages.items():
                 with self.subTest(page=name):
                     if name != "index.html":
-                        self.assertIn(f"Berně {project_version()}", body)
+                        self.assertIn(f"Alenka {project_version()}", body)
                         self.assertIn(f"Zdroje modelu SHA-256 <code>{inputs}</code>", body)
-                        self.assertNotIn("berne-model SHA-256", body)
+                        self.assertNotIn("alenka-model SHA-256", body)
                     self.assertTrue(archive.read(name) == body.encode("utf-8"),
                                     f"{name} v doc/galerie.zip je zastaralý. Spusťte just update-gallery.")
 
@@ -467,7 +475,7 @@ class DocumentationTests(TerminalCase):
 
     def test_article_results(self):
         def annual(page):
-            data = self.execute([ROOT / "berne", "spocitej", f"doc/{page}.md", "--json"])
+            data = self.execute([ROOT / "alenka", "spocitej", f"doc/{page}.md", "--json"])
             return json.loads(data)["varianty"]
 
         a, b = annual("vystup")
@@ -521,7 +529,7 @@ class DocumentationTests(TerminalCase):
 
     def test_uncertain_interest(self):
         page = (ROOT / "doc/namety/nezname-udaje.md").read_text(encoding="utf-8")
-        data = json.loads(self.execute([ROOT / "berne", "ukaz", "examples/scenare/domacnost.md",
+        data = json.loads(self.execute([ROOT / "alenka", "ukaz", "examples/scenare/domacnost.md",
                                         "--ucel", "dan", "--striktni", "--json"]))
         inputs = [row["vstup"] for row in data["varianty"]]
         amounts = range(48000, 48101)
@@ -541,7 +549,7 @@ class DocumentationTests(TerminalCase):
     def test_shared_example(self):
         page = (ROOT / "doc/namety/sdileni-prikladu.md").read_text(encoding="utf-8")
         options = ("--ucel", "dan", "--striktni", "--json")
-        original = self.execute([ROOT / "berne", "spocitej", "examples/scenare/domacnost.md", *options])
+        original = self.execute([ROOT / "alenka", "spocitej", "examples/scenare/domacnost.md", *options])
 
         def effect(output, shared=False):
             pair = json.loads(output)["varianty"]
@@ -568,7 +576,7 @@ class DocumentationTests(TerminalCase):
 
     def test_linked_tables(self):
         def scenarios(name):
-            output = self.execute([ROOT / "berne", "ukaz", f"examples/scenare/{name}.md", "--json"])
+            output = self.execute([ROOT / "alenka", "ukaz", f"examples/scenare/{name}.md", "--json"])
             return json.loads(output)["varianty"]
 
         def verify(article, label, *values):
@@ -582,7 +590,7 @@ class DocumentationTests(TerminalCase):
             verify(family, money(people["eva"]["hrubaMzda"]) + " | " + parent,
                    people["jan"]["danPoBonusu"], people["eva"]["danPoBonusu"],
                    row["domacnosti"]["rodina"]["danPoBonusu"])
-        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/uroky.md", "--pruzkum", "Rozdělení v rodině", "--json"])
+        output = self.execute([ROOT / "alenka", "spocitej", "examples/scenare/uroky.md", "--pruzkum", "Rozdělení v rodině", "--json"])
         taxes = {tuple(row["volby"][k] for k in ("eva.zamestnani", "rodina.deti.klara.uplatnuje", "dum.uplatnuje")):
                  row["domacnosti"]["rodina"]["danPoBonusu"] for row in json.loads(output)["varianty"]}
         for parent in ("jan", "eva"):
@@ -596,7 +604,7 @@ class DocumentationTests(TerminalCase):
             jan = row["osoby"]["jan"]
             others = sum(company["ostatnimHrube"] for company in row["firmy"].values())
             verify(family, row["nazev"], jan["vyplaty"], others, jan["tokPoOdvodech"])
-        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty", "--json", "--souhrn"])
+        output = self.execute([ROOT / "alenka", "spocitej", "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty", "--json", "--souhrn"])
         survey = json.loads(output)["matice"]
         dividend, = [item for item in survey["prispevky"] if item["zmena"].startswith("jan.zahranicniDividenda")]
         self.assertEqual({dividend["sama"], dividend["nejmene"]["hodnota"], dividend["nejvice"]["hodnota"]}, {85000})
@@ -666,7 +674,7 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
 
     def test_payroll_table(self):
         article = (ROOT / "doc/vstup/prijmy.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/prace.md", "--json"])
+        output = self.execute([ROOT / "alenka", "spocitej", "examples/scenare/prace.md", "--json"])
         same, different = json.loads(output)["varianty"]
         for label, variant in (("U stejného plátce", same), ("U dvou plátců", different)):
             # Platce 1 vyplaci beznou mzdu, ostatni dohody.
@@ -680,7 +688,7 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
 
     def test_settlement_table(self):
         article = (ROOT / "doc/vstup/platby.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/zuctovani.md", "--json"])
+        output = self.execute([ROOT / "alenka", "spocitej", "examples/scenare/zuctovani.md", "--json"])
         for row in json.loads(output)["varianty"]:
             cells = (row["rocniZuctovani"]["vyplaceno"], row["castky"]["danPoBonusu"], row["castky"]["tokPoOdvodech"])
             line = " | ".join([row["nazev"], *(money(n).replace("-", "−") for n in cells)])
@@ -688,7 +696,7 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
 
     def test_premium_discount_table(self):
         article = (ROOT / "doc/vstup/prijmy.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/slevy.md", "--json"])
+        output = self.execute([ROOT / "alenka", "spocitej", "examples/scenare/slevy.md", "--json"])
         for row in json.loads(output)["varianty"]:
             def total(key):
                 return sum(slip.get(key, 0) for slip in row["prace"]["vyplaty"])
@@ -697,7 +705,7 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
 
     def test_hazardous_work_table(self):
         article = (ROOT / "doc/vstup/prijmy.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/rizikova-prace.md", "--json"])
+        output = self.execute([ROOT / "alenka", "spocitej", "examples/scenare/rizikova-prace.md", "--json"])
         rows = json.loads(output)["varianty"]
         net = {row["prace"]["zamestnavatele"][0]["ciste"] for row in rows}
         self.assertEqual(len(net), 1)
@@ -709,7 +717,7 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
 
     def test_vat_table(self):
         article = (ROOT / "doc/dph.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "berne", "dph", "examples/scenare/dph.md", "--json"])
+        output = self.execute([ROOT / "alenka", "dph", "examples/scenare/dph.md", "--json"])
         first, second = json.loads(output)["varianty"]
         for label, variant in (("Zachovám koncovou cenu", first), ("Zachovám cenu bez daně", second)):
             cash = variant["penize"]
@@ -735,11 +743,11 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
         for link in ("#neexistuje", "chybi.md", "vstup.md#L999999", "../.."):
             with self.assertRaises(ValueError):
                 check_link(path, link)
-        self.assertEqual(example_command('./berne otazky examples/denik/2026/plan.md --varianta "Čekám na dar"')[-1],
+        self.assertEqual(example_command('./alenka otazky examples/denik/2026/plan.md --varianta "Čekám na dar"')[-1],
                          "Čekám na dar")
-        for command in ("rm -rf .", "./berne spocitej /tmp/test.md", "./berne spocitej examples/scenare/a.md; id",
-                        "./berne dph ../vlastni.md --formy", "lake exe berne-model dppo ../vlastni.json",
-                        './berne otazky examples/denik/2026/plan.md --varianta "$(id)"',
+        for command in ("rm -rf .", "./alenka spocitej /tmp/test.md", "./alenka spocitej examples/scenare/a.md; id",
+                        "./alenka dph ../vlastni.md --formy", "lake exe alenka-model dppo ../vlastni.json",
+                        './alenka otazky examples/denik/2026/plan.md --varianta "$(id)"',
                         "python3 -B tools/goal_seek.py ../vlastni.md --cil 100",
                         "python3 -B tools/other.py examples/scenare/osvc.md"):
             with self.assertRaises(ValueError):

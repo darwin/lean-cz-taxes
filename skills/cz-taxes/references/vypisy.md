@@ -1,6 +1,6 @@
 # Místní převod výpisu brokera
 
-Příkaz `berne` čte [tabulky projektu](../../../doc/vstup/prijmy.md#výpis-brokera).
+Příkaz `alenka` čte [tabulky projektu](../../../doc/vstup/prijmy.md#výpis-brokera).
 Pro jiný formát připrav jednorázový převod u uživatele. Ukaž, co se podařilo přiřadit,
 co se liší od rekapitulace a co ještě vyžaduje rozhodnutí uživatele.
 
@@ -58,8 +58,8 @@ a potvrzených nulových úhrnů mimo výpis. Při zkoušce vlastního převodu 
 ke svým třem CSV. Příkazy nad přiloženými tabulkami dávají kontrolní výsledek.
 
 ```bash
-./berne kontrakty examples/scenare/hotovost.md --striktni --json
-./berne vyklady examples/scenare/hotovost.md --ucel dan --obe-korekce --striktni
+./alenka kontrakty examples/scenare/hotovost.md --striktni --json
+./alenka vyklady examples/scenare/hotovost.md --ucel dan --obe-korekce --striktni
 ```
 
 Očekávej 1 000 + 4 800 − 796 − 4 = 5 000 EUR a 200 000 + 60 000 − 100 000 = 160 000 CZK.

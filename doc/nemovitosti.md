@@ -8,7 +8,7 @@ až 2027 a rozdělí nemovitosti na výpočtové listy i s čísly řádků.
 
 <!-- overit -->
 ```bash
-./berne nemovitosti examples/scenare/nemovitosti.md
+./alenka nemovitosti examples/scenare/nemovitosti.md
 ```
 
 Scénář popisuje byt 80 m², garáž ve stejném domě a třetinu zahrady ve vedlejší obci. V druhé variantě zvýší město místní
@@ -91,7 +91,7 @@ varianta Dům se zahradou
   garáže, sklepa nebo komory (§ 10a odst. 4).
 - **Rekreace.** Rodinný dům, který užíváte k rodinné rekreaci, zadejte jako `rekreace` (§ 1a odst. 1 písm. b)).
 
-Všechna pole vypíše `./berne katalog evidenceNemovitosti nemovitosti.stavby.dum`.
+Všechna pole vypíše `./alenka katalog evidenceNemovitosti nemovitosti.stavby.dum`.
 
 ## Koeficienty
 
@@ -136,7 +136,7 @@ posuzuje zvlášť.
 
 <!-- overit -->
 ```bash
-./berne nemovitosti examples/scenare/nemovitosti-zmeny.md
+./alenka nemovitosti examples/scenare/nemovitosti-zmeny.md
 ```
 
 V ukázce jste koupili garáž ve městě, kde už máte byt, a prodali jedinou chatu v jiném kraji. Nejpozději 1. února 2027

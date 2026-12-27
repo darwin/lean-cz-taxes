@@ -2,7 +2,7 @@
 
 [Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#pokrytí-podle-roku)
 
-Příkazy `berne epo` podporují přiznání fyzických osob za roky **2020 až 2026**.
+Příkazy `alenka epo` podporují přiznání fyzických osob za roky **2020 až 2026**.
 Verzi plného přiznání vybírají [podle roku scénáře](prikazy.md#formuláře-epo-podle-roku).
 U [daně firmy](dppo.md) a [DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
@@ -21,7 +21,7 @@ Ukažme si [živnostníka s dítětem, úroky a darem](../examples/denik/2026/pl
 
 <!-- overit -->
 ```bash
-./berne epo navod examples/denik/2026/plan.md --varianta "Skutečnost"
+./alenka epo navod examples/denik/2026/plan.md --varianta "Skutečnost"
 ```
 
 Začněte přílohou 1. V oddílu B vyberte výdaje procentem, zadejte příjem **1 320 000 Kč**
@@ -29,7 +29,7 @@ a sazbu **60 %**. Po přepočtu má být na ř. 102 částka 792 000 Kč a na ř
 Návod pokračuje na hlavním listu až k doplatku **5 583 Kč** na ř. 91.
 
 ```bash
-./berne epo navod examples/denik/2026/plan.md --varianta "Skutečnost" --html --vystup ~/navod-epo.html
+./alenka epo navod examples/denik/2026/plan.md --varianta "Skutečnost" --html --vystup ~/navod-epo.html
 ```
 
 U [podrobného rozpisu práce](vstup/prijmy.md#více-vztahů-a-dpč) vede odkaz u příjmů ze zaměstnání
@@ -62,8 +62,8 @@ Připravte nový soubor nebo doplňte kopii již rozepsaného přiznání. U ná
 nahraďte cesty a název varianty svými. U jediné varianty můžete `--varianta` vynechat.
 
 ```bash
-./berne epo export ~/plan.md --varianta "Skutečnost" --vystup ~/navrh.xml
-./berne epo export ~/plan.md --varianta "Skutečnost" --zaklad ~/rozpracovane.xml --vystup ~/doplneno.xml
+./alenka epo export ~/plan.md --varianta "Skutečnost" --vystup ~/navrh.xml
+./alenka epo export ~/plan.md --varianta "Skutečnost" --zaklad ~/rozpracovane.xml --vystup ~/doplneno.xml
 ```
 
 - **Nové přiznání** vychází z řádného přiznání bez poradce a povinného auditu. Zkontrolujte hlavičku.
@@ -86,8 +86,8 @@ ověří jen přenos hodnot. Až uložený přepočet ukáže, co s nimi udělal
 ## Kontrola XML
 
 ```bash
-./berne epo over ~/plan.md ~/priznani.xml --varianta "Skutečnost"
-./berne epo over ~/plan.md ~/priznani.xml --varianta "Skutečnost" --html --vystup ~/kontrola.html
+./alenka epo over ~/plan.md ~/priznani.xml --varianta "Skutečnost"
+./alenka epo over ~/plan.md ~/priznani.xml --varianta "Skutečnost" --html --vystup ~/kontrola.html
 ```
 
 Například [zaměstnanec s potvrzením](vystup.md#proč-přeplatek-nesnižuje-roční-daň) má při mzdě
@@ -131,7 +131,7 @@ U zjednodušeného přiznání jde o řádky 52 a 55.
 U [rodičů](../examples/scenare/dite.md) zadejte u všech tří příkazů právě jednou ID osoby a název varianty.
 
 ```sh
-./berne epo navod examples/scenare/dite.md --subjekt jan --varianta "Klárku uplatňuje Eva"
+./alenka epo navod examples/scenare/dite.md --subjekt jan --varianta "Klárku uplatňuje Eva"
 ```
 
 Příkaz vezme řádky z Janova ročního dokladu po rozdělení nároků a spojení zaměstnání. Do nového XML

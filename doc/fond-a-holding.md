@@ -2,7 +2,7 @@
 
 [Propojené scénáře](propojene-scenare.md) sledují také převody mezi českými firmami,
 svěřenským fondem a lidmi. Ve všech třech příbězích porovnáváme výplaty smyšlených českých rezidentů
-v roce 2026. Příkazy spusťte po `./berne sestav`. [Rozsah a předpoklady](hranice-modelu.md#propojené-roční-plány)
+v roce 2026. Příkazy spusťte po `./alenka sestav`. [Rozsah a předpoklady](hranice-modelu.md#propojené-roční-plány)
 
 [Svěřenský fond](#kdo-dostane-první-plnění) · [Holding](#kolik-z-holdingu-dostane-hana) ·
 [Od dcer k matce](#kolik-může-most-znovu-investovat) ·
@@ -28,7 +28,7 @@ V [plánu fondu Studium](../examples/scenare/fond.md) má každé plnění vlast
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail
+./alenka porovnej examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail
 ```
 
 Mezi oběma výplatami se kromě prvního plnění nic dalšího nezmění. Pro daňové účely se nejdřív
@@ -72,8 +72,8 @@ a `ucast.most.podilNaZisku` v Ateliéru. Nejprve porovnejte Hanu, potom vyberte 
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/holding.md --subjekt hana --ucel vyplaty
-./berne spocitej examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty
+./alenka porovnej examples/scenare/holding.md --subjekt hana --ucel vyplaty
+./alenka spocitej examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty
 ```
 
 U každé společnosti předpokládáme dostatek peněz, doložené zdroje a splnění podmínek
@@ -163,7 +163,7 @@ Po [zaokrouhlení a zdanění 21 %](../sources/esbirka/sb-1992-586/2026-08-01.md
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --striktni
+./alenka spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --striktni
 ```
 
 ## Když je podíl v holdingu v majetku fondu
@@ -178,7 +178,7 @@ Zkuste si vybrat fond a Hanu současně.
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty
+./alenka spocitej examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty
 ```
 
 Když Most rozdělí 200 000 Kč, přehled je přiřadí fondu v hrubé výši. I svěřenský fond může splnit

@@ -125,15 +125,15 @@ na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový
 ## Zpráva o variantách
 
 `python3 tools/report.py examples/scenare/osvc.md` sestaví z dokladu srovnání variant v Markdownu.
-Stejný výstup pro Markdown dává `./berne zprava examples/scenare/osvc.md`. S přepínačem
+Stejný výstup pro Markdown dává `./alenka zprava examples/scenare/osvc.md`. S přepínačem
 `--html` dostanete samostatnou stránku pro prohlížeč. Zvolte nový soubor mimo repozitář.
 Volba `--vystup` uloží zprávu do nového souboru v existující složce. Odmítne i existující symbolický odkaz.
 Bez této volby se výsledek vypíše na standardní výstup. Přesměrování `>` může přepsat starší zprávu
 ještě před kontrolou vstupu.
 
 ```bash
-./berne zprava examples/scenare/osvc.md --html --vystup ~/srovnani.html
-./berne zprava examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html --vystup ~/doplatek.html
+./alenka zprava examples/scenare/osvc.md --html --vystup ~/srovnani.html
+./alenka zprava examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html --vystup ~/doplatek.html
 ```
 
 V [galerii](galerie.md) uvidíte výběr dvou variant pomocí opakované volby `--varianta`.
@@ -189,11 +189,11 @@ včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo re
 
 ### Jak poznat verzi modelu
 
-V zápatí HTML zpráv, včetně návodu a kontroly EPO, najdete verzi Berně a **otisk zdrojů modelu**.
-Porovnejte jeho začátek s údajem `zdroje modelu SHA-256` ve výstupu `./berne --version`.
+V zápatí HTML zpráv, včetně návodu a kontroly EPO, najdete verzi Alenky a **otisk zdrojů modelu**.
+Porovnejte jeho začátek s údajem `zdroje modelu SHA-256` ve výstupu `./alenka --version`.
 Otisk zahrnuje kód v Leanu, nastavení sestavení, verzi Leanu a katalog polí. Při shodných zdrojích
 je stejný i na jiném počítači. [Výběr ke sdílení](#výběr-ke-sdílení) uvádí také otisk spustitelného
-programu `berne-model`, který se může mezi počítači lišit.
+programu `alenka-model`, který se může mezi počítači lišit.
 
 Shoda zdrojů modelu sama o sobě neověří vstupní částky, použité volby ani nástroje v Pythonu.
 Pro opakování konkrétního výpočtu uložte [snímek](vystup.md#co-obsahuje-snímek).
@@ -205,9 +205,9 @@ statická stránka k vytištění. **Výstup obsahuje částky a názvy vybraný
 zkontrolujte i názvy. Mohou prozradit, komu výpočet patří.
 
 ```bash
-./berne zprava examples/denik/2026/plan.md --varianta Skutečnost --ke-sdileni --html --vystup ~/konzultace.html
-./berne zprava examples/scenare/osvc.md --varianta "První pásmo" --varianta "Skutečné výdaje" --ke-sdileni
-./berne zprava examples/scenare/spolecnik.md --varianta "Současný stav" --subjekt jan --ke-sdileni
+./alenka zprava examples/denik/2026/plan.md --varianta Skutečnost --ke-sdileni --html --vystup ~/konzultace.html
+./alenka zprava examples/scenare/osvc.md --varianta "První pásmo" --varianta "Skutečné výdaje" --ke-sdileni
+./alenka zprava examples/scenare/spolecnik.md --varianta "Současný stav" --subjekt jan --ke-sdileni
 ```
 
 První `--varianta` určuje hlavní výsledek. Druhá je volitelný základ porovnání. Rozdíl je první částka
@@ -224,7 +224,7 @@ jsou výsledky dva. Pro průzkum nebo porovnání výkladů nejprve zapište vyb
 U [průzkumu](scenare.md#průzkum-celých-variant) nahradí seznam variant přepínače. Každé zkoušené pole má vlastní řádek.
 
 ```bash
-./berne zprava examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká" --html --vystup ~/pruzkum.html
+./alenka zprava examples/scenare/pruzkum.md --pruzkum "Co mě letos čeká" --html --vystup ~/pruzkum.html
 ```
 
 ![Přepínače okolností a voleb nad výsledkem a tabulkou všech kombinací](obrazky/pruzkum.png)
@@ -299,7 +299,7 @@ pojistného uvádí k 11. červnu. **Částka 59 160 Kč k 3. květnu je celá r
 Pro určení doplatku chybějí [údaje o zaplacených zálohách](vstup/platby.md#zaplacené-zálohy).
 Stejně tak u obou pojistných vidíte roční částky před odečtením záloh.
 
-Samotné lhůty bez částek vypíše `model/.lake/build/bin/berne-model terminy soubor.json` se vstupem
+Samotné lhůty bez částek vypíše `model/.lake/build/bin/alenka-model terminy soubor.json` se vstupem
 `{"rok":2026,"lhutaPriznani":4}`. Samotný příkaz `terminy` přijme i [odhad roku](vstup/roky.md#rok-bez-vyhlášených-parametrů). Platební kalendář potřebuje rok s
 vyhlášenými parametry. [Předpoklady](hranice-modelu.md#lhůty-a-splatnost)
 
@@ -329,6 +329,6 @@ zákona č. 90/2026 Sb. [Předpoklady](hranice-modelu.md#rok-bez-vyhlášených-
 - `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků.
   S volbou `--vety` místo profilů zjistí, [které věty by přestaly platit](aviza.md#které-věty-by-přestaly-platit).
   [Výběr tisku a čtení avíza](aviza.md)
-- `model/.lake/build/bin/berne-model radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním
+- `model/.lake/build/bin/alenka-model radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním
   zástupcem za měsíc, plátce, rok ztráty a nemovitou věc. Z něj se počítá, které řádky porovnává některý
   [vnější případ](overeni.md#přehled-a-pokrytí).

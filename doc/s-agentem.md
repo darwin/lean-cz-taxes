@@ -40,7 +40,7 @@ Agent má zjistit předpoklady pro požadovaný rok a uvést je u výsledku.
 
 ## Změna plánu
 
-Pokud se mezitím změnila i verze Berně, můžete před úpravou údajů požádat agenta
+Pokud se mezitím změnila i verze Alenky, můžete před úpravou údajů požádat agenta
 o [aktualizaci a přepočet původního zadání](rychly-start.md#aktualizace).
 
 > Vrať se k `~/moje-dane/2026.md`. Vedle původního plánu přidej variantu s další zakázkou.

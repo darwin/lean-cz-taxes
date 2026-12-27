@@ -1,9 +1,9 @@
 import CzTax
 
 /-!
-# berne-model — vypocet dani, pojistneho a lhut ze souboru JSON
+# alenka-model — vypocet dani, pojistneho a lhut ze souboru JSON
 
-Pouziti: `lake exe berne-model <soubor.json>`
+Pouziti: `lake exe alenka-model <soubor.json>`
 
 Soubor nese seznam variant; kazda varianta je jeden poplatnik za zvoleny rok. Vystup je
 tabulka radku vypoctu (sloupec = varianta). Varianta, ktera uvede pocet mesicu s minimalnim
@@ -47,18 +47,18 @@ def readJsonFile (path : String) : IO (Except String Json) := do
 
 /-- Stejna napoveda pri chybe pouziti i na vyslovnou zadost. -/
 def usage : String := "\
-Použití: lake exe berne-model [--json | --data] SOUBOR.json
-         lake exe berne-model PŘÍKAZ [ARGUMENTY]
+Použití: lake exe alenka-model [--json | --data] SOUBOR.json
+         lake exe alenka-model PŘÍKAZ [ARGUMENTY]
 
 Roční výpočet
   Bez volby vypíše tabulku. Místo souboru lze uvést - pro standardní vstup.
   --json  Doklad s částkami, použitými pravidly, citacemi, větami a korekcemi
   --data  Částky a rozbalený vstup bez citací
-  --epo  Podklady pro mapování formulářů v berne epo
-  --views Porovnání výkladů pro berne vyklady
+  --epo  Podklady pro mapování formulářů v alenka epo
+  --views Porovnání výkladů pro alenka vyklady
   kontrakty SOUBOR.json    Kontrola průběhu opcí a futures
-  --bundle  Data a citace pro sestavení dokladu v berne
-  dukaz SOUBOR.json        Zdroj pro Lean, kterým jádro výsledky znovu ověří (pro berne dukaz)
+  --bundle  Data a citace pro sestavení dokladu v alenka
+  dukaz SOUBOR.json        Zdroj pro Lean, kterým jádro výsledky znovu ověří (pro alenka dukaz)
   rozbal SOUBOR.json       Jen dědění variant nebo let bez kontroly částek
 
 Další výpočty
@@ -78,8 +78,8 @@ Další výpočty
   korekce                  Přehled korekcí a ověřených období
   -h, --help               Tato nápověda
 
-V adresáři model/: lake exe berne-model ../examples/varianty.json
-Pro Markdown použijte ../berne --help. Popis polí najdete v ../doc/vstup.md."
+V adresáři model/: lake exe alenka-model ../examples/varianty.json
+Pro Markdown použijte ../alenka --help. Popis polí najdete v ../doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
   let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "prehled", "dph", "nemovitosti", "rozbal", "kontrakty", "dukaz", "hranice-zivnost",

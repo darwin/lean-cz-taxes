@@ -34,7 +34,7 @@ už při výpočtu výdajů.
 Ve [vstupním JSON](../../doc/vstup.md#korekce-podle-formulářů) k tomu místo výchozí volby
 `"korekce": "formulare"` zadejte `"korekce": "zadne"`.
 V [dokladu JSON](../../doc/vystup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
-důvod a odkaz na zdroj. Příkaz `lake exe berne-model korekce` vypíše [všechny korekce](Formulare/Zdp/Dpfo.lean)
+důvod a odkaz na zdroj. Příkaz `lake exe alenka-model korekce` vypíše [všechny korekce](Formulare/Zdp/Dpfo.lean)
 a období, pro která jsou doložené. Zatím jde o roky 2020 až 2026. Pro další roky a odhady výstup označí
 použité korekce jako neověřené. Kdy se jednotlivé korekce uplatní, popisují
 [Hranice modelu](../../doc/hranice-modelu.md#korekce-podle-formulářů).

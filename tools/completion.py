@@ -20,7 +20,7 @@ def branches(commands):
 
 def fish(parser, commands):
     names = " ".join(commands)
-    root = f"complete -c berne -n 'not __fish_seen_subcommand_from {names}'"
+    root = f"complete -c alenka -n 'not __fish_seen_subcommand_from {names}'"
     lines = [f"{root} -f -a '{names}'"]
     lines.extend(f"{root} -l {flag[2:]}" for flag in options(parser))
     nested = [name.split(":")[0] for name, _ in branches(commands) if ":" in name]
@@ -29,7 +29,7 @@ def fish(parser, commands):
         condition = " && ".join(f"__fish_seen_subcommand_from {part}" for part in path)
         if len(path) == 1 and path[0] not in nested and nested:
             condition += " && not __fish_seen_subcommand_from " + " ".join(dict.fromkeys(nested))
-        prefix = f"complete -c berne -n '{condition}'"
+        prefix = f"complete -c alenka -n '{condition}'"
         for action in child._actions:
             if action.choices and not action.option_strings:
                 lines.append(f"{prefix} -f -a '{' '.join(action.choices)}'")
@@ -68,12 +68,12 @@ def script(shell, parser, commands):
              '  local current=$words[CURRENT] previous=$words[CURRENT-1]')
     end = ('''  COMPREPLY=( $(compgen -W "$candidates" -- "$current") )
 }
-complete -o default -F _berne berne ./berne''' if shell == "bash" else
+complete -o default -F _alenka alenka ./alenka''' if shell == "bash" else
            '''  compadd -- ${=candidates} || _files
 }
-compdef _berne berne ./berne''')
+compdef _alenka alenka ./alenka''')
     return "\n".join([
-        "_berne() {", start, "  local arg command_name=''",
+        "_alenka() {", start, "  local arg command_name=''",
         f'  local candidates="{names} {" ".join(options(parser))}"',
         '  for arg in "${words[@]}"; do',
         '    case "$command_name:$arg" in', *nested,

@@ -104,7 +104,7 @@ class AliasTests(ScenarioCase):
 
     def test_errors(self):
         def error(*args):
-            result = subprocess.run([ROOT / "berne", *args, "--json"], cwd=self.root, capture_output=True, text=True)
+            result = subprocess.run([ROOT / "alenka", *args, "--json"], cwd=self.root, capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))
             self.assertEqual(json.loads(result.stderr)["chyby"][0]["druh"], "prikaz")
             return result.stderr
@@ -155,7 +155,7 @@ class AliasTests(ScenarioCase):
         for args in [("kontrakty", source, "--prisne"), ("over", "--prisne", source, "--json"),
                      ("snimek", "vytvor", source, "--prisne", "--json")]:
             with self.subTest(args=args):
-                result = subprocess.run([ROOT / "berne", *args], cwd=self.root, capture_output=True, text=True)
+                result = subprocess.run([ROOT / "alenka", *args], cwd=self.root, capture_output=True, text=True)
                 self.assertEqual((result.returncode, result.stdout), (2, ""))
                 message = result.stderr
                 if "--json" in args:

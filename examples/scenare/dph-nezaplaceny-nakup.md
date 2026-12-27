@@ -44,7 +44,7 @@ varianta "Letos nezaplatí" z "Zaplatí v červenci"
 ```
 
 ```bash
-./berne dph examples/scenare/dph-nezaplaceny-nakup.md
+./alenka dph examples/scenare/dph-nezaplaceny-nakup.md
 ```
 
 | Kdy zaplatí | Vrátí v červencovém přiznání | Dostane zpět |

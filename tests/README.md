@@ -8,7 +8,7 @@ včetně sestavení modelu, kontroly citací a porovnání s vnějšími přípa
 [Stejný seznam kroků](../tools/run_checks.py) používá i [CI](../.github/workflows/check.yml). Novou sadu do něj doplňte,
 jinak kontrola selže.
 
-Po `./berne sestav` můžete spustit jednu sadu nebo jediný test.
+Po `./alenka sestav` můžete spustit jednu sadu nebo jediný test.
 
 ```bash
 just check-e2e
@@ -41,7 +41,7 @@ a zprávy v Chromu mají vlastní příkazy, protože potřebují síť nebo dal
 
 - [Společné nastavení](fixtures/__init__.py) zpřístupní moduly z `tools/` při přímém spuštění testů
   a zajistí úklid dočasných adresářů. Test CLI běží samostatně v izolovaném režimu Pythonu.
-- [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `berne`.
+- [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `alenka`.
   [Dvojice zápisů](fixtures/names.py) ověřují slovník nezávisle na katalogu.
   [Pseudoterminál](fixtures/console.py) umožňuje otestovat barvy, šířku výstupu i odpovědi na dotazy.
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).

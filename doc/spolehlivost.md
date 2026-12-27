@@ -12,9 +12,9 @@ Pronajímatel nemá další příjmy. Vyzkoušejte si z kořene projektu, co z t
 
 <!-- overit -->
 ```bash
-./berne otazky examples/scenare/najem.md
-./berne porovnej examples/scenare/najem.md --ucel dan --striktni
-./berne over examples/scenare/najem.md --ucel tok
+./alenka otazky examples/scenare/najem.md
+./alenka porovnej examples/scenare/najem.md --ucel dan --striktni
+./alenka over examples/scenare/najem.md --ucel tok
 ```
 
 - **Co ještě čeká na doplnění?** Ve scénáři nejsou otazníky ani označené odhady.

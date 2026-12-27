@@ -34,7 +34,7 @@ def version(digest=None, inputs=None):
         model = "SHA-256 " + (inputs or sources())[:12]
     except OSError:
         model = "nedostupné"
-    return f"berne {project_version()} · revize {source} · zdroje modelu {model} · {MODEL_BIN.name} {binary}"
+    return f"alenka {project_version()} · revize {source} · zdroje modelu {model} · {MODEL_BIN.name} {binary}"
 
 
 class Version(argparse.Action):
@@ -61,7 +61,7 @@ def inspect():
     check("Lean a Lake", state in ("pripraveno", "keStazeni", "neovereno") or
           (executable and state != "neuplnyProjekt"), message, stav=state)
     if not executable:
-        check("berne-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./berne sestav.")
+        check("alenka-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./alenka sestav.")
     else:
         try:
             digest, inputs = verified_model()
@@ -69,11 +69,11 @@ def inspect():
             # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
             data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
             proof = build_receipt(data, quotes)
-            check("berne-model a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
+            check("alenka-model a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
         except OutsideError as exc:
             check("Sestavení", False, str(exc))
         except (ValueError, KeyError, TypeError, OSError) as exc:
-            check("berne-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./berne sestav.")
+            check("alenka-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./alenka sestav.")
     return {"ok": all(c["ok"] for c in checks), "verze": version(digest, inputs), "kontroly": checks}
 
 

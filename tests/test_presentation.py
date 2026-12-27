@@ -152,7 +152,7 @@ varianta Čekám
                 self.assertIn(sources(), output)
             self.assertIn("Výběr", output)
             self.assertIn("Odhad", output)
-            self.assertIn("berne-model SHA-256", output)
+            self.assertIn("alenka-model SHA-256", output)
         path = self.root / "konzultace.html"
         self.cli("zprava", source, "--ke-sdileni", "--varianta", "Výběr", "--ucel", "dan", "--html", "--vystup", path)
         self.assertEqual(path.read_text(encoding="utf-8"), output)

@@ -27,8 +27,8 @@ varianta S darem z Bez daru
 V kořeni projektu spusťte oba příkazy. Cestu přizpůsobte umístění souboru.
 
 ```bash
-./berne spocitej ~/moje-dane/plan.md --ucel doplatek --striktni
-./berne porovnej ~/moje-dane/plan.md --ucel doplatek --striktni
+./alenka spocitej ~/moje-dane/plan.md --ucel doplatek --striktni
+./alenka porovnej ~/moje-dane/plan.md --ucel doplatek --striktni
 ```
 
 `spocitej` ukáže [saldo daně](vystup.md#proč-přeplatek-nesnižuje-roční-daň) každé varianty.
@@ -69,8 +69,8 @@ Vnořený objekt se doplňuje po polích. Seznam zapsaný pomocí `=` nebo `:` s
 
 ## Který příkaz potřebuji
 
-[Průvodce `./berne zaloz`](podklady.md#začněte-šablonou) založí nový dokument.
-Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
+[Průvodce `./alenka zaloz`](podklady.md#začněte-šablonou) založí nový dokument.
+Pro práci s ním za `./alenka` uveďte příkaz, cestu a případné volby.
 
 | Potřebuji | Příkaz | Užitečná volba |
 | --- | --- | --- |

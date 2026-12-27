@@ -20,7 +20,7 @@ CASES = [
 
 def measure(args):
     start = perf_counter()
-    run = subprocess.run([ROOT / "berne", *args], cwd=ROOT, stdin=subprocess.DEVNULL,
+    run = subprocess.run([ROOT / "alenka", *args], cwd=ROOT, stdin=subprocess.DEVNULL,
                          stdout=subprocess.PIPE, check=True)
     return perf_counter() - start, len(run.stdout)
 
@@ -29,4 +29,4 @@ if __name__ == "__main__":
     print("Medián ze tří spuštění včetně startu procesu")
     for args in CASES:
         times, sizes = zip(*(measure(args) for _ in range(3)))
-        print(f"{round(1000 * median(times)):>6} ms  {int(median(sizes)):>9} B  berne {' '.join(args)}", flush=True)
+        print(f"{round(1000 * median(times)):>6} ms  {int(median(sizes)):>9} B  alenka {' '.join(args)}", flush=True)

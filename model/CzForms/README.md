@@ -17,7 +17,7 @@ poslední vydaný tiskopis s měsíčním minimem, které jeho poučení pro rok
 | `newAdvance_law` | Nová záloha s minimem se rovná záloze podle § 8 odst. 2. |
 | `newAdvance_without_minimum` | Bez minima vyšla v přehledech za roky 2020 až 2024 záloha nejvýš stejná jako podle zákona. Rovnala se jí, když vyměřovací základ neurčilo minimum. |
 
-Přehled ze scénáře sestaví [`berne prehled`](../../doc/vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu). Rozdíly
+Přehled ze scénáře sestaví [`alenka prehled`](../../doc/vstup/pojistne.md#přehled-pro-zdravotní-pojišťovnu). Rozdíly
 proti zákonu popisují [hranice modelu](../../doc/hranice-modelu.md#zdravotní-pojistné-osvč).
 
 ## Jak přidat formulář

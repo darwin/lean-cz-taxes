@@ -102,6 +102,8 @@ class EpoTests(TerminalCase):
                     xml, _ = export(plan, None, "451", codes)
                     out = self.root / "export.xml"
                     out.write_text(xml, encoding="utf-8")
+                    # Nazev v podani se s nastrojem neprejmenovava.
+                    self.assertIn('nazevSW="lean-cz-taxes"', xml)
                     if XSD:
                         self.validate(plan, out)
                     covered.add((year, plan.form))
@@ -115,7 +117,7 @@ class EpoTests(TerminalCase):
         self.assertEqual(covered, {(year, form) for year, forms in FORMS_BY_YEAR.items() for form in forms})
 
     def mismatch(self, scenario, xml, *params):
-        proc = subprocess.run([ROOT / "berne", "epo", "over", scenario, xml, *params, "--json"],
+        proc = subprocess.run([ROOT / "alenka", "epo", "over", scenario, xml, *params, "--json"],
                               cwd=self.root, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual((proc.returncode, proc.stderr), (1, ""))
         result = json.loads(proc.stdout)

@@ -76,7 +76,7 @@ def render(data):
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{report} · {title} · Berně</title><style>{asset('report_identity.css')}{asset('epo.css')}{asset('epo_form.css')}</style></head>
+<title>{report} · {title} · Alenka</title><style>{asset('report_identity.css')}{asset('epo.css')}{asset('epo_form.css')}</style></head>
 <body><div id="toolbar" hidden>
 {brand("/ EPO")}
 <div class="views" role="group" aria-label="Zobrazení">
@@ -91,7 +91,7 @@ def render(data):
 <div class="key"><b>{headline}</b><p>{summary}</p><p>{tip}</p>
 <p>Prázdná pole slouží k orientaci. Otazník označuje údaj k ručnímu ověření.</p>{remark}</div></nav>
 <div class="document"><div class="form-title"><h1>{form_title}</h1><span>Pracovní náhled · {data['rok']}</span></div>
-<div class="print-title">Berně · {report} · {title}</div>
+<div class="print-title">Alenka · {report} · {title}</div>
 <div id="warnings">{notes}</div>
 <div class="paper {form_class}">{sheet}</div></div></div>
 <div id="list"><header><div class="kicker">{title}</div>

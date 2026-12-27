@@ -1,4 +1,4 @@
-"""Terminalove prehledy pro berne nad stejnymi daty jako strojove vystupy."""
+"""Terminalove prehledy pro alenka nad stejnymi daty jako strojove vystupy."""
 
 from collections import Counter
 

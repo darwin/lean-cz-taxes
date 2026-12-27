@@ -2,7 +2,7 @@
 
 <!-- overit -->
 ```bash
-model/.lake/build/bin/berne-model dppo examples/dppo.json
+model/.lake/build/bin/alenka-model dppo examples/dppo.json
 python3 -B tools/payment_calendar.py examples/dppo.json --dppo
 ```
 

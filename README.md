@@ -1,11 +1,11 @@
-# ![Logo](tools/berne.svg) Berně
+# ![Logo](tools/alenka.svg) Alenka
 
 [![Vývojová verze](doc/obrazky/verze.svg)](model/lakefile.toml)
 [![Kontrola modelu][ci]][kontroly]
 [![Licence MIT](doc/obrazky/mit.svg)](LICENSE)
 
 **Kolik mi po dani a pojistném zbude?** V Markdownu popíšete svou situaci a přidáte variantu.
-Berně porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
+Alenka porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
 
 **[Stáhnout galerii bez instalace (ZIP)](doc/galerie.zip?raw=1)** · [První vlastní výpočet](doc/rychly-start.md) ·
 [Instalace s agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
@@ -32,9 +32,9 @@ Změnilo se, kolik si živnostník mohl odečíst při výpočtu daně a pojistn
 
 ### S vlastním agentem
 
-Berně sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a terminálu můžete zadat celý úkol najednou.
+Alenku sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a terminálu můžete zadat celý úkol najednou.
 
-> Připrav mi na tomto počítači Berně z <https://github.com/darwin/lean-cz-taxes>.
+> Připrav mi na tomto počítači Alenku z <https://github.com/darwin/lean-cz-taxes>.
 > Pokud už projekt mám, použij ho. Přečti si v něm `skills/cz-taxes/SKILL.md`, pomoz mi doplnit chybějící nástroje
 > a sestav model. Ověř instalaci a na přiložené ukázce OSVČ mi vysvětli rozdíl mezi výdajovým paušálem
 > a skutečnými výdaji. Zatím použij jen smyšlené údaje.
@@ -47,9 +47,9 @@ Pro [instalaci na macOS nebo Ubuntu](doc/rychly-start.md#instalace) potřebujete
 a správce verzí Leanu `elan`. Z kořene repozitáře `lean-cz-taxes` spusťte tyto příkazy.
 
 ```bash
-./berne sestav
-./berne diagnostika
-./berne porovnej examples/scenare/osvc.md
+./alenka sestav
+./alenka diagnostika
+./alenka porovnej examples/scenare/osvc.md
 ```
 
 Terminál ukáže rozdíly v Kč proti výdajovému paušálu. [Celý scénář](doc/pribehy.md#1-stejné-podnikání-tři-způsoby-výpočtu)
@@ -63,13 +63,13 @@ Skutečné výdaje  Výdajový paušál   −31 896      +31 896
 První pásmo      Výdajový paušál   −86 092      +86 092
 ```
 
-Příkaz `./berne spocitej examples/scenare/osvc.md` zobrazí částky. [Zprávu v prohlížeči](doc/nastroje.md#zpráva-o-variantách)
-vytvoříte pomocí `./berne zprava`. [Příkazy a volby](doc/prikazy.md) můžete zadávat i anglicky.
+Příkaz `./alenka spocitej examples/scenare/osvc.md` zobrazí částky. [Zprávu v prohlížeči](doc/nastroje.md#zpráva-o-variantách)
+vytvoříte pomocí `./alenka zprava`. [Příkazy a volby](doc/prikazy.md) můžete zadávat i anglicky.
 
 ### Vlastní scénář
 
-Spusťte `./berne zaloz`, vyberte si [šablonu a rok](doc/podklady.md#začněte-šablonou) a doplňte údaje.
-Příkaz `./berne otazky CESTA.md` ukáže, co chybí. V [rychlém startu](doc/rychly-start.md)
+Spusťte `./alenka zaloz`, vyberte si [šablonu a rok](doc/podklady.md#začněte-šablonou) a doplňte údaje.
+Příkaz `./alenka otazky CESTA.md` ukáže, co chybí. V [rychlém startu](doc/rychly-start.md)
 si můžete nejprve vyzkoušet přidání zakázky za 200 000 Kč.
 
 **Vlastní soubory ukládejte mimo repozitář.** Běžná HTML zpráva obsahuje i skryté podklady a další varianty.
@@ -137,17 +137,19 @@ jak zaokrouhlení výdajů ovlivní pojistné a co o výsledku dokazuje Lean.
 [Model v Leanu](model/README.md) · [Vývoj](doc/vyvoj.md) · [Rozhodnutí](doc/rozhodnuti/README.md) ·
 [Backlog](BACKLOG.md) · [Pravidla pro přispěvatele](AGENTS.md)
 
-[Berně](https://ssjc.ujc.cas.cz/search.php?heslo=bern%C4%9B&hsubstr=no) je starší výraz pro daň.
-Odtud pochází i dnešní [„berňák“](https://statistikaamy.csu.gov.cz/berni-rula-zavedla-poradek).
+Jméno má po hrdince knihy *Alenka v říši divů* od Lewise Carrolla. Číst zákon je totiž jako propadat se králičí norou,
+jeden paragraf odkazuje na druhý. A když si král u soudu vymyslí pravidlo, Alenka ho neuzná. Tady stejně neprojde
+[citace, která v zákoně není](doc/rozhodnuti/0006-2026-12-09-citace-pravidel.md).
 
 ## English overview
 
-Berně compares Czech tax and insurance scenarios for 2020–2027. [Download the interactive examples](doc/galerie.zip?raw=1),
+Alenka is the Czech name of Alice, who fell down the rabbit hole in *Alice in Wonderland* by Lewis Carroll.
+The tool compares Czech tax and insurance scenarios for 2020–2027. [Download the interactive examples](doc/galerie.zip?raw=1),
 unzip the archive and open `index.html` in your browser. The examples use fictional data and work offline.
 
 To run the [Markdown example](examples/scenare/osvc.md) locally, install Python 3.9 or later and
-[elan](https://lean-lang.org/install/manual/). From the repository root, run `./berne build` and
-`./berne diff examples/scenare/osvc.md`. Separate commands cover [corporate income tax](doc/dppo.md),
+[elan](https://lean-lang.org/install/manual/). From the repository root, run `./alenka build` and
+`./alenka diff examples/scenare/osvc.md`. Separate commands cover [corporate income tax](doc/dppo.md),
 [real estate tax](doc/nemovitosti.md) and [VAT](doc/dph.md). [What Lean proves](doc/what-lean-proves.md)
 explains the model, its assumptions and how we check the results.
 

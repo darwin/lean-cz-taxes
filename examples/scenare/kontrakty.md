@@ -19,5 +19,5 @@ varianta "Výpis"
     investicniVypis.nakladyKontraktu = csv kontrakty/poplatky.csv
 ```
 
-Příkaz `./berne kontrakty examples/scenare/kontrakty.md --striktni` přiřadí platby k pozicím.
+Příkaz `./alenka kontrakty examples/scenare/kontrakty.md --striktni` přiřadí platby k pozicím.
 Opce přidá 100 000 Kč, futures ubere 40 000 Kč. Celkem před daní přibylo 60 000 Kč.

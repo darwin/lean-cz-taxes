@@ -43,7 +43,7 @@ class ScenarioTests(ScenarioCase):
         strict = self.cli("spocitej", unknown, "--ucel", "doplatek", "--json", "--souhrn", "--striktni", error=True)
         self.assertEqual(json.loads(strict)["chyby"][0]["id"], "dan.zalohy")
         for flags in [[], ["--json", "--vety"], ["--json", "--detail"]]:
-            proc = subprocess.run([ROOT / "berne", "spocitej", path, "--souhrn", *flags], capture_output=True)
+            proc = subprocess.run([ROOT / "alenka", "spocitej", path, "--souhrn", *flags], capture_output=True)
             self.assertEqual(proc.returncode, 2)
             self.assertIn(b"--souhrn", proc.stderr)
 
@@ -72,13 +72,13 @@ varianta Odhad z Plán
         for command in ["over", "porovnej", "ukaz", "spocitej", "roky", "preloz", "zprava"]:
             help_text = self.cli(command, "--help")
             self.assertEqual(help_text.count("Použití:"), 1)
-            self.assertIn(f"./berne {command} examples/scenare/", help_text)
+            self.assertIn(f"./alenka {command} examples/scenare/", help_text)
             self.assertIn("--koren", help_text)
             self.assertIn("--root", help_text)
             self.assertIn("--html" if command == "zprava" else "--json", help_text)
         self.assertIn("doc/rychly-start.md", self.cli("-h"))
         for args in [["preklep"], ["spocitej"], ["porovnej", "soubor.md", "--koren"]]:
-            p = subprocess.run([ROOT / "berne", *args], cwd=self.root, capture_output=True, text=True)
+            p = subprocess.run([ROOT / "alenka", *args], cwd=self.root, capture_output=True, text=True)
             self.assertEqual((p.returncode, p.stdout), (2, ""))
             self.assertIn("chyba:", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
@@ -103,9 +103,9 @@ varianta Odhad z Plán
         """Samostatny nastroj poradi spravny prikaz nebo pole. Vnitrni klice a opakovane radky nevypise."""
         for name, source, options, message in [
                 ("sensitivity", "osvc.md", ["--pole", "osvc.neni"], "varianta nemá pole osvc.neni"),
-                ("sensitivity", "roky.md", ["--pole", "osvc.zivnost"], "./berne roky"),
-                ("sensitivity", "vyplata.md", ["--pole", "ja.zamestnani"], "./berne spocitej"),
-                ("report", "roky.md", [], "./berne roky"), ("report", "dph.md", [], "./berne dph"),
+                ("sensitivity", "roky.md", ["--pole", "osvc.zivnost"], "./alenka roky"),
+                ("sensitivity", "vyplata.md", ["--pole", "ja.zamestnani"], "./alenka spocitej"),
+                ("report", "roky.md", [], "./alenka roky"), ("report", "dph.md", [], "./alenka dph"),
                 ("goal_seek", "osvc.md", ["--pole", "osvc.neni", "--cil", "10", "--do", "3000"],
                  "$.varianty[0].osvc.neni: neznámý klíč"),
                 ("years", "roky.md", ["--presun", "osvc.neni", "100"], "není co přesunout")]:
@@ -281,7 +281,7 @@ varianta Nabídka z Plán
         self.assertTrue({"doc/gramatika/katalog-v1.json", "model/lean-toolchain", "model/lakefile.toml",
                          "model/lake-manifest.json", "model/Main.lean", "model/CzLaw.lean",
                          "model/CzTax/Variants.lean", "tools/matrix_report.css", "tools/matrix_report.js",
-                         "tools/linked_report.html", "tools/berne.svg"} <= paths)
+                         "tools/linked_report.html", "tools/alenka.svg"} <= paths)
         self.assertFalse(any(path.startswith("model/.lake/") for path in paths))
         main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')
         child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")
@@ -347,13 +347,13 @@ varianta Nabídka z Plán
                      ["dph", EXAMPLES / "dph.md"], ["spocitej", linked], ["snimek", "vytvor", main],
                      ["epo", "navod", main, "--formular", "DPFDP7"]):
             with self.subTest(args=args[0]), patch("model_cli.MODEL_BIN", self.root / "chybi"), \
-                    patch("sys.argv", ["berne", *map(str, args), "--json"]), redirect_stdout(StringIO()), \
+                    patch("sys.argv", ["alenka", *map(str, args), "--json"]), redirect_stdout(StringIO()), \
                     redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as stop:
                 scenario_cli.main()
             self.assertEqual(stop.exception.code, 1)
             issue, = json.loads(stderr.getvalue())["chyby"]
             self.assertEqual(issue["druh"], "sestaveni")
-            self.assertIn("./berne sestav", issue["zprava"])
+            self.assertIn("./alenka sestav", issue["zprava"])
 
     def test_snapshot_report_assets(self):
         from snapshots import compare, load, version
@@ -363,7 +363,7 @@ varianta Nabídka z Plán
         # Novou sablonu zkusime mimo projekt, vypocet a otisk programu zustanou stejne.
         tools = self.root / "tools"
         tools.mkdir()
-        (self.root / "berne").touch()
+        (self.root / "alenka").touch()
         with patch("snapshots.ROOT", self.root), patch("snapshots.source_paths", return_value=[]), \
                 patch("snapshots.repository", return_value=(None, None)):
             (self.root / "sources").mkdir()
@@ -547,7 +547,7 @@ varianta Nabídka z Plán
             self.assertEqual(error["chyby"][0]["druh"], "init")
         self.assertIn("zaloz --seznam", self.cli("zaloz", error=True))
         for args, hint in [(["--sablona", "../cizí"], "--sablona"), (["a.md", "--vystup", "b.md"], "zároveň")]:
-            result = subprocess.run([ROOT / "berne", "zaloz", *args, "--json"], cwd=self.root,
+            result = subprocess.run([ROOT / "alenka", "zaloz", *args, "--json"], cwd=self.root,
                                     capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))
             issue = json.loads(result.stderr)["chyby"][0]
@@ -845,7 +845,7 @@ varianta "Test #1"  # poznámka
                     path.write_text(f"# Plán\n\n```{tag}{suffix}\n", encoding="utf-8")
                     with self.assertRaisesRegex(ScenarioError, f"plán.md:3:1: {message}"):
                         compile_document(path)
-        path.write_text("```berne-model\nrok 2026\n```\n", encoding="utf-8")
+        path.write_text("```alenka-model\nrok 2026\n```\n", encoding="utf-8")
         with self.assertRaisesRegex(ScenarioError, r"Chybí blok berne\.$"):
             compile_document(path)
         # Blok, ktery by se jinak bez upozorneni vynechal. Ukazka v delsi ohradce zustava cizi.

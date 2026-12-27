@@ -15,10 +15,10 @@ např. `just e2e-prepare 0007 --profil opus-medium`. Příkaz doplní případn�
 vypíše cesty a volby klientů. Žádný model nespustí.
 
 1. Vyberte čísla v [přehledu](README.md#zkoušky) a jeden nebo oba profily. Stejná čísla mají ve všech bězích
-   stejné zadání. Zaznamenejte revizi projektu, sestavte ho přes `./berne sestav` a pro porovnání profilů ponechte
+   stejné zadání. Zaznamenejte revizi projektu, sestavte ho přes `./alenka sestav` a pro porovnání profilů ponechte
    stejné podmínky, včetně návodu a přístupu k dokumentaci.
-2. Ve vypsané složce pod `.tmp/` má každá návštěva vlastní adresář (`prvni/`, `druha/`) s odkazy na `berne`,
-   `model/lakefile.toml` a `model/.lake/build/bin/berne-model` a kopiemi `skills/cz-taxes/` a `doc/gramatika/`. Spusťte
+2. Ve vypsané složce pod `.tmp/` má každá návštěva vlastní adresář (`prvni/`, `druha/`) s odkazy na `alenka`,
+   `model/lakefile.toml` a `model/.lake/build/bin/alenka-model` a kopiemi `skills/cz-taxes/` a `doc/gramatika/`. Spusťte
    klienta uvnitř tohoto adresáře. Přístup omezte na tyto nástroje a předané soubory. Samotné oddělení složek přístup
    technicky neomezuje. Zkoušeným agentům nezpřístupňujte testy, hotové příklady, historii Gitu ani ostatní rozhovory.
 3. Pro `astra-max` použijte Codex CLI s `--model gpt-6.3-astra -c model_reasoning_effort='"max"'`.
@@ -31,7 +31,7 @@ Uživatele může zastoupit člověk, testující agent nebo skript s připraven
 Na začátku **každé** návštěvy připojte před dotaz stejné pokyny.
 
 > Pracuješ s českým uživatelem nad syntetickými údaji. Použij místní návod `skills/cz-taxes/SKILL.md` a sestavený
-> příkaz `./berne`. Letos je rok 2026. Pokud neřeknu jinak, počítej s českou rezidencí, základní slevou na poplatníka
+> příkaz `./alenka`. Letos je rok 2026. Pokud neřeknu jinak, počítej s českou rezidencí, základní slevou na poplatníka
 > a pouze uvedenými příjmy, slevami a odpočty. Komunikuj přímo s uživatelem česky. Když něco potřebuješ doplnit,
 > zeptej se a počkej. Až bude dost podkladů, ulož plán pro příští návštěvu do `plan.md` a potřebné přílohy vedle něj.
 > V odpovědích i souborech používej jen relativní cesty.

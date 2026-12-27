@@ -19,7 +19,7 @@ z [příbuzných projektů](../sledovani/techniky.md) (T10).
    používat smějí. Obojí hlídá sestavení.
 3. Shodu se zákonem dokazuje věta pro všechny vstupy. Kde se formulář od zákona liší, věta říká kdy a jakým směrem.
 4. Opsané řádky ověřují odečty ze skutečného formuláře ve `validation/formulare/`, stejně jako u ostatních příkazů.
-5. První je přehled OSVČ pro zdravotní pojišťovnu za roky 2020 až 2026. Uživatel ho získá příkazem `berne prehled`.
+5. První je přehled OSVČ pro zdravotní pojišťovnu za roky 2020 až 2026. Uživatel ho získá příkazem `alenka prehled`.
    Roční výpočet se nemění a s řádky formuláře se při každém spuštění porovná.
 
 ## Zamítnuté alternativy

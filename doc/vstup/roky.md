@@ -84,7 +84,7 @@ vypíše změnu odvodů v obou letech i celkem. Bez `--z-roku` přesouvá z prvn
 
 ## Přenosy podle ID
 
-Pro [propojenou řadu](../scenare.md#propojená-řada-let) použijte `./berne roky`. V překladu má řada
+Pro [propojenou řadu](../scenare.md#propojená-řada-let) použijte `./alenka roky`. V překladu má řada
 `druh = "propojeny"` a každá položka `roky` nese `varianta` s poli `nazev`, `subjekty` a `udaje`.
 [Přenosy](../../tools/linked_years.py) se týkají sousedních roků. Pokud subjekt v jednom roce chybí,
 návaznost skončí a v `poznamky` najdete upozornění. Při jeho návratu zadejte počáteční stav znovu.
@@ -92,7 +92,7 @@ návaznost skončí a v `poznamky` najdete upozornění. Při jeho návratu zade
 V [plánu firmy Jeřáb od Astry](../../examples/rozhovory.md#0019--tři-roky-jedné-firmy) se pro rok 2026 přenese
 `starsiZisk` z roku 2025. Samostatnému vstupu roku 2026 by tato povinná hodnota chyběla.
 Takový plán kontrolujte přes `over` a `roky` nad celou řadou. Pro samostatný výpočet použijte
-úplný vstup po přenosech z `roky[].vstup` s `model/.lake/build/bin/berne-model propojene SOUBOR.json`.
+úplný vstup po přenosech z `roky[].vstup` s `model/.lake/build/bin/alenka-model propojene SOUBOR.json`.
 Pouhé doplnění staršího zisku do ročního souboru by ještě nezohlednilo dřívější daňovou ztrátu.
 
 - **Osoba** přebírá ztráty, předpokládané zálohy na daň a podklady pro přehledy jako u jednoho
@@ -152,6 +152,6 @@ Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` 
 vyhlášených hodnot, které předpoklad nahradil, a vyjmenuje je v `odhad.nahrazeneDeklarace`.
 
 Odhad s nulovým růstem má stejné parametry jako poslední vyhlášený rok. Víceletý výpočet přijme `odhad` u
-kteréhokoli roku a označí ho jako odhad. V terminálu `berne roky` označí i součet s odhadem.
+kteréhokoli roku a označí ho jako odhad. V terminálu `alenka roky` označí i součet s odhadem.
 
 [Předpoklady](../hranice-modelu.md#rok-bez-vyhlášených-parametrů) · [Zpětná zkouška odhadu](../nastroje.md#zpětná-zkouška-odhadu)

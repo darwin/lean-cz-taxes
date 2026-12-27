@@ -8,7 +8,7 @@ a výsledky mějte mimo jeho adresář. [Co může vidět váš agent](s-agentem
 
 ## Začněte šablonou
 
-Spusťte v terminálu **`./berne zaloz`**. Vyberete situaci a rok, pak potvrdíte nebo změníte
+Spusťte v terminálu **`./alenka zaloz`**. Vyberete situaci a rok, pak potvrdíte nebo změníte
 nabídnutou cestu mimo repozitář. Příkaz vytvoří chybějící adresáře a nový soubor s oprávněním
 jen pro vás. Existující soubor ani symbolický odkaz nepřepíše. K založení scénáře stačí Python.
 Šablony už obsahují [`verze 1`](scenare.md#verze-zápisu). Při přidání dalšího roku měňte `rok`,
@@ -38,15 +38,15 @@ Když zadáte šablonu i rok bez cesty, dostanete pouze náhled Markdownu.
 
 <!-- overit -->
 ```bash
-./berne zaloz --seznam
-./berne zaloz --sablona osvc --rok 2026
+./alenka zaloz --seznam
+./alenka zaloz --sablona osvc --rok 2026
 ```
 
 ### Uložte vlastní plán
 
 ```bash
-./berne zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/2026/zivnost.md
-./berne otazky ~/moje-dane/2026/zivnost.md
+./alenka zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/2026/zivnost.md
+./alenka otazky ~/moje-dane/2026/zivnost.md
 ```
 
 V tomto plánu čeká na doplnění šest údajů. `otazky` je ukáže u obou variant, protože
@@ -57,8 +57,8 @@ jako `0`. Než celou část vynecháte, zkontrolujte [výchozí chování](vstup
 Po doplnění a [sestavení modelu](rychly-start.md#instalace) ověřte, zda lze porovnat čistý tok.
 
 ```bash
-./berne over ~/moje-dane/2026/zivnost.md --ucel tok --striktni
-./berne porovnej ~/moje-dane/2026/zivnost.md --ucel tok
+./alenka over ~/moje-dane/2026/zivnost.md --ucel tok --striktni
+./alenka porovnej ~/moje-dane/2026/zivnost.md --ucel tok
 ```
 
 [Když kontrola neprojde](faq.md#řešení-problémů) · [Založení scénáře pro agenta](scenare.md#příkazy)
@@ -125,18 +125,18 @@ jako s původním scénářem.
 
 ```bash
 mkdir -p ~/moje-dane/2026
-./berne snimek vytvor examples/scenare/osvc.md --ucel tok --striktni --vystup ~/moje-dane/2026/leden.json
-./berne snimek porovnej ~/moje-dane/2026/leden.json
+./alenka snimek vytvor examples/scenare/osvc.md --ucel tok --striktni --vystup ~/moje-dane/2026/leden.json
+./alenka snimek porovnej ~/moje-dane/2026/leden.json
 ```
 
-První příkaz `berne` vytvoří nový soubor s přístupem jen pro vlastníka. Existující soubor
+První příkaz `alenka` vytvoří nový soubor s přístupem jen pro vlastníka. Existující soubor
 nepřepíše. Bez `--vystup` vypíše celý snímek na standardní výstup. Přijímá i roční nebo víceletý
 vstupní JSON. U Markdownu použijte případně [volbu `--koren`](scenare.md#sdílené-podklady-a-odvozené-varianty).
 Při neúplných údajích pro zvolený účel `snimek vytvor --striktni --json` vrátí na chybovém výstupu stejná
 pole `chyby` a `kontrola` jako [přísná kontrola](scenare.md#stačí-údaje-pro-moji-otázku). Snímek nevznikne.
 
 Příkaz `snimek porovnej` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
-Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `./berne sestav`.
+Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `./alenka sestav`.
 Při shodě uvidíte zprávu „Výsledek včetně dokladů se shoduje.“ Rozdílná revize může dát shodný výsledek.
 
 ### Co se od ledna změnilo
@@ -145,8 +145,8 @@ Pro porovnání dvou uložených stavů připravte nový snímek, například z 
 Dva soubory porovnáte i bez sestaveného modelu.
 
 ```bash
-./berne snimek vytvor ~/moje-dane/2026/plan.md --ucel tok --vystup ~/moje-dane/2026/unor.json
-./berne snimek porovnej ~/moje-dane/2026/leden.json ~/moje-dane/2026/unor.json
+./alenka snimek vytvor ~/moje-dane/2026/plan.md --ucel tok --vystup ~/moje-dane/2026/unor.json
+./alenka snimek porovnej ~/moje-dane/2026/leden.json ~/moje-dane/2026/unor.json
 ```
 
 - **Změnila se jen próza?** `podklady` sledují SHA-256 skutečně načtených souborů včetně vnořených
@@ -170,8 +170,8 @@ Snímek [porovnání výkladů](scenare.md#porovnání-výkladů) uchová všech
 příkazy předpokládají existující soukromý adresář.
 
 ```bash
-./berne snimek vytvor examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --striktni --vystup ~/moje-dane/vyklady.json
-./berne snimek porovnej ~/moje-dane/vyklady.json --detail
+./alenka snimek vytvor examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --striktni --vystup ~/moje-dane/vyklady.json
+./alenka snimek porovnej ~/moje-dane/vyklady.json --detail
 ```
 
 Formát `cz-tax.snapshot/views/1` uchová zadání, podklady, [větve a doklady](vystup.md#jak-číst-porovnání-výkladů).
@@ -196,7 +196,7 @@ V [ukázkové složce jednoho živnostníka](../examples/denik/README.md) stač�
 k celému plánu se v něm mohou objevit i staré odhady a otázky z dřívějších variant.
 
 ```bash
-./berne otazky examples/denik/vyhled.md --predani
+./alenka otazky examples/denik/vyhled.md --predani
 ```
 
 Volba `--predani` přidá pro každý vybraný oddíl pole s nejnovějším datem `potvrzeno`.

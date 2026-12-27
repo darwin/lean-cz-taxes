@@ -178,8 +178,8 @@ def main():
     source.add_argument("--zive", action="store_true", help="vybere tisky ze čtyř zákonů z API Hlídače zákonů")
     source.add_argument("--udalosti", type=Path, help="uložená odpověď API s polem tisky")
     parser.add_argument("--od", type=date.fromisoformat, help="filtr poslední změny při živém dotazu")
-    parser.add_argument("--model-navrhu", type=Path, help="lokálně sestavené berne-model s novou logikou pro jednu předlohu")
-    parser.add_argument("--model-pred", type=Path, help="dřívější lokálně sestavené berne-model při zpětném porovnání")
+    parser.add_argument("--model-navrhu", type=Path, help="lokálně sestavené alenka-model s novou logikou pro jednu předlohu")
+    parser.add_argument("--model-pred", type=Path, help="dřívější lokálně sestavené alenka-model při zpětném porovnání")
     args = parser.parse_args()
     if args.vety == bool(args.profily):
         parser.error("zadejte profily, nebo volbu --vety")

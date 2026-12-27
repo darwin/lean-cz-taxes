@@ -165,11 +165,11 @@ def compare(samples, executable):
             if local != external:
                 observed[key] = (local, external)
             if key in case.differences or local != external:
-                print(f"{case.name} | {label} | berne-model {local} | Lexifina {external}")
+                print(f"{case.name} | {label} | alenka-model {local} | Lexifina {external}")
         if case.name.startswith("hranice-") and observed:
             first = next(iter(observed))
             local_pension = amount(rows["duchodove: pojistne OSVC § 7/1"][i])
-            print(f"{case.name} | první rozdíl {first} | rozdíl pojistného Lexifina − berne-model "
+            print(f"{case.name} | první rozdíl {first} | rozdíl pojistného Lexifina − alenka-model "
                   f"{values['social_socialniPojisteni'] - local_pension} Kč")
         if observed != case.differences:
             print(f"{case.name} vyžaduje revizi. Očekávané rozdíly {case.differences}", file=sys.stderr)

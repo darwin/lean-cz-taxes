@@ -4,14 +4,15 @@ Pravidla a pole popisuje [návod k DPH](../../../doc/dph.md).
 
 ## Výpočet
 
-Ověř otazníky příkazem `./berne otazky CESTA.md --json`. Evidenci zpracuj přímo přes `./berne dph CESTA.md --json`. Pro
-porovnání OSVČ a s.r.o. přidej `--formy`. Při dodatečných polích jako `nakladySro` použij rovnou `dph --formy`. Příkazy
-`over`, `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci. Rozlišuj přiznanou daň a skutečné platby.
+Ověř otazníky příkazem `./alenka otazky CESTA.md --json`. Evidenci zpracuj přímo přes `./alenka dph CESTA.md --json`.
+Pro porovnání OSVČ a s.r.o. přidej `--formy`. Při dodatečných polích jako `nakladySro` použij rovnou `dph --formy`.
+Příkazy `over`, `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci. Rozlišuj přiznanou daň a skutečné
+platby.
 
 ## Zápis dokladů
 
 Pro ruční zápis používej [pojmenované doklady](../../../examples/scenare/dph.md) a v odvozené variantě měň jen dotčená pole. Pro [místní CSV](../../../doc/dph.md#doklady-z-csv) ověř ID
-dokladů a vazby plateb a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./berne ukaz CESTA.md --json`.
+dokladů a vazby plateb a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./alenka ukaz CESTA.md --json`.
 
 ## Služba od zahraniční firmy
 

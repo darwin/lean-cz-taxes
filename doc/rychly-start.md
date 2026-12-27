@@ -11,7 +11,7 @@ Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použi
 **S agentem** stačí zkopírovat [zadání pro první spuštění](../README.md#s-vlastním-agentem).
 Agent může instalaci ověřit na přiložené ukázce ještě předtím, než mu svěříte vlastní údaje.
 
-**V terminálu** použijte následující postup. Berně sestavíte ze zdrojů přímo na svém počítači.
+**V terminálu** použijte následující postup. Alenku sestavíte ze zdrojů přímo na svém počítači.
 Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `elan`, který zajistí Lean 4 a Lake.
 
 1. Zjistěte, co už máte. V terminálu spusťte `python3 --version`, `git --version` a `elan --version`.
@@ -21,51 +21,51 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
      Pro `elan` použijte [instalační návod Leanu](https://lean-lang.org/install/manual/).
      V Bashi nebo zsh načtěte prostředí příkazem `source "$HOME/.elan/env"`.
 2. Otevřete existující složku projektu. Pokud ještě žádnou nemáte, stáhněte
-   [zdroje Berně](https://github.com/darwin/lean-cz-taxes) a přejděte do rozbalené složky.
+   [zdroje Alenky](https://github.com/darwin/lean-cz-taxes) a přejděte do rozbalené složky.
    Pro pozdější aktualizace přes Git můžete při první instalaci použít
    `git clone https://github.com/darwin/lean-cz-taxes.git` a `cd lean-cz-taxes`.
-3. V kořeni projektu, kde leží soubor `berne`, spusťte následující příkazy.
+3. V kořeni projektu, kde leží soubor `alenka`, spusťte následující příkazy.
 
 ```bash
-./berne sestav
-./berne diagnostika
-./berne over examples/scenare/osvc.md
+./alenka sestav
+./alenka diagnostika
+./alenka over examples/scenare/osvc.md
 ```
 
 Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění si `elan`
 stáhne verzi Leanu určenou v [model/lean-toolchain](../model/lean-toolchain), pokud ji ještě nemáte.
 Lean při překladu ověří i důkazy. [Diagnostika](#kontrola-instalace) ověří sestavení a zkušební výpočet.
-Příkaz `./berne --version` funguje i před sestavením. Ukáže verzi projektu, dostupnou revizi Gitu
+Příkaz `./alenka --version` funguje i před sestavením. Ukáže verzi projektu, dostupnou revizi Gitu
 a začátky [otisků zdrojů modelu a programu](nastroje.md#jak-poznat-verzi-modelu).
 
 U ukázky OSVČ má `over` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).
 Při změně roku nebo přidání varianty jej ponechte beze změny.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
-Při dalších úpravách scénáře stačí spouštět `berne`. Po změně zdrojů Leanu zopakujte `./berne sestav`.
-Příkazy `berne` před výpočtem ověří sestavení stejně jako `diagnostika`. Při neshodě výpočet zastaví.
-Po přímém `lake build` obnovte záznam příkazem `./berne sestav`. Samotná binárka `berne-model` tuto kontrolu nedělá.
+Při dalších úpravách scénáře stačí spouštět `alenka`. Po změně zdrojů Leanu zopakujte `./alenka sestav`.
+Příkazy `alenka` před výpočtem ověří sestavení stejně jako `diagnostika`. Při neshodě výpočet zastaví.
+Po přímém `lake build` obnovte záznam příkazem `./alenka sestav`. Samotná binárka `alenka-model` tuto kontrolu nedělá.
 V terminálu si můžete zapnout [doplňování příkazů](#doplňování-příkazů).
 
 ## 1. Porovnejte tři varianty
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/osvc.md
+./alenka porovnej examples/scenare/osvc.md
 ```
 
 První srovnání mění způsob uplatnění výdajů. Při stejných tržbách a nákladech vycházejí
 skutečné výdaje o **31 896 Kč** lépe. Druhé srovnání předpokládá první pásmo paušálního
 režimu už od ledna. [Co jsme o živnostníkovi předpokládali](pribehy.md)
 
-Celé částky zobrazí `./berne spocitej examples/scenare/osvc.md`.
+Celé částky zobrazí `./alenka spocitej examples/scenare/osvc.md`.
 
 ![Terminál s roční daní, oběma pojistnými, odvody a čistým tokem](obrazky/terminal.png)
 
 ## 2. Uložte vlastní kopii
 
 Pokračujeme s vyplněnou ukázkou. Pro vlastní údaje můžete kdykoli spustit
-[`./berne zaloz`](podklady.md#začněte-šablonou) a získat scénář s otazníky.
+[`./alenka zaloz`](podklady.md#začněte-šablonou) a získat scénář s otazníky.
 
 Vytvořte si soukromou složku mimo projekt. Pokud v ní soubor `plan.md` už máte,
 vyberte jiné jméno. Příkaz `cp -n` existující soubor zachová.
@@ -98,8 +98,8 @@ Kdybyste znali rovnou nový roční součet, napíšete `osvc.zivnost = 1 700 00
 ## 3. Ověřte změnu
 
 ```bash
-./berne over ~/moje-dane/2026/plan.md --ucel tok --striktni
-./berne porovnej ~/moje-dane/2026/plan.md --ucel tok --striktni
+./alenka over ~/moje-dane/2026/plan.md --ucel tok --striktni
+./alenka porovnej ~/moje-dane/2026/plan.md --ucel tok --striktni
 ```
 
 Ptáme se, kolik peněz zbude, proto v obou příkazech vybíráme čistý tok. Volba `--striktni` zastaví
@@ -118,37 +118,37 @@ Další zakázka    Skutečné výdaje   +69 706     +130 294
 ```
 
 Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 Kč navíc**.
-Pokud se částka liší, ověřte přes `./berne ukaz ~/moje-dane/2026/plan.md`, odkud se převzaly
+Pokud se částka liší, ověřte přes `./alenka ukaz ~/moje-dane/2026/plan.md`, odkud se převzaly
 příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých polí a u `spocitej` mezivýsledky.
 
 ## Kontrola instalace
 
-Příkaz `./berne diagnostika` zkontroluje Python, Lean a Lake, shodu programu se zdroji a zkušební doklad s citacemi.
+Příkaz `./alenka diagnostika` zkontroluje Python, Lean a Lake, shodu programu se zdroji a zkušební doklad s citacemi.
 Nic nestahuje a nečte vaše scénáře. Před prvním sestavením je hlášení o chybějícím modelu v pořádku.
-Jestli při spouštění `./berne` z rozbaleného archivu dostanete hlášení `Permission denied`,
-obnovte právo spouštět soubor příkazem `chmod u+x berne`.
+Jestli při spouštění `./alenka` z rozbaleného archivu dostanete hlášení `Permission denied`,
+obnovte právo spouštět soubor příkazem `chmod u+x alenka`.
 
-V `./berne diagnostika --json` znamená celkové `ok`, že lze počítat. Případné upozornění na nástroje pro příští
+V `./alenka diagnostika --json` znamená celkové `ok`, že lze počítat. Případné upozornění na nástroje pro příští
 sestavení tomu nebrání. V poli `kontroly` najdete u položky „Lean a Lake“ také `stav`.
 
 | Stav | Jak pokračovat |
 | --- | --- |
-| `chybi` | Zkontrolujte `command -v lean` a `command -v lake` ve stejném terminálu jako Berně. Doplňte [nástroje nebo jejich cestu](#instalace). |
-| `keStazeni` | Spusťte `./berne sestav` s připojením k internetu. Elan si potřebnou verzi stáhne sám. |
-| `pripraveno` | Elan vybral nainstalovanou verzi. Pokud program chybí nebo je zastaralý, spusťte `./berne sestav`. |
+| `chybi` | Zkontrolujte `command -v lean` a `command -v lake` v terminálu, kde spouštíte Alenku. Doplňte [nástroje nebo jejich cestu](#instalace). |
+| `keStazeni` | Spusťte `./alenka sestav` s připojením k internetu. Elan si potřebnou verzi stáhne sám. |
+| `pripraveno` | Elan vybral nainstalovanou verzi. Pokud program chybí nebo je zastaralý, spusťte `./alenka sestav`. |
 | `jinaVerze` | Sestavení se zastaví. Prověřte proměnnou `ELAN_TOOLCHAIN` a `elan override list`. Zachovejte verzi v [model/lean-toolchain](../model/lean-toolchain). |
 | `neovereno` | Výběr verze se nepodařilo zjistit místně. V adresáři `model/` spusťte `lake --version` a porovnejte verzi Leanu se souborem `lean-toolchain`. Tento krok už může vyvolat stažení. |
 | `neuplnyProjekt` | Obnovte chybějící nebo nečitelný `model/lean-toolchain` ze stejné revize projektu. |
 
 Pokud Lake skončí chybou, hledejte první chybové hlášení v jeho výpisu. Při přerušeném stahování zkontrolujte
-připojení a volné místo na disku. Po opravě zopakujte `./berne sestav` a `./berne diagnostika`.
+připojení a volné místo na disku. Po opravě zopakujte `./alenka sestav` a `./alenka diagnostika`.
 
 ## Aktualizace
 
-> Aktualizuj mi Berně podle `doc/rychly-start.md`. Zachovej místní změny a soukromé soubory.
+> Aktualizuj mi Alenku podle `doc/rychly-start.md`. Zachovej místní změny a soukromé soubory.
 > Ověř nové sestavení na ukázce OSVČ a řekni mi, kterou verzi teď používám.
 
-1. Před aktualizací si poznamenejte `./berne --version` a projděte [změny](../CHANGELOG.md).
+1. Před aktualizací si poznamenejte `./alenka --version` a projděte [změny](../CHANGELOG.md).
    Vlastní scénáře a výstupy mějte [mimo projekt](podklady.md). Chcete-li později porovnat výsledek,
    uložte ještě ve staré verzi [snímek výpočtu](podklady.md#snímek-výpočtu).
 2. Vyberte zdroje, se kterými chcete počítat.
@@ -157,10 +157,10 @@ připojení a volné místo na disku. Po opravě zopakujte `./berne sestav` a `.
      se před aktualizací zastavte a projděte rozdíly.
    - **Konkrétní vydání.** Rozbalte archiv se zdroji vybraného vydání do prázdné složky.
      Soubory ze dvou vydání nemíchejte.
-3. Zopakujte [sestavení a kontrolu](#instalace) včetně ukázky OSVČ. Přes `./berne --version` ověřte novou verzi.
+3. Zopakujte [sestavení a kontrolu](#instalace) včetně ukázky OSVČ. Přes `./alenka --version` ověřte novou verzi.
    Pokud příkaz selže, pokračujte [kontrolou instalace](#kontrola-instalace).
-4. Vlastní scénář můžete ověřit beze změny souboru příkazem `./berne over ~/moje-dane/2026/plan.md`.
-   [Verze zápisu](scenare.md#verze-zápisu) je nezávislá na vydání Berně. Při hlášení o neslučitelnosti
+4. Vlastní scénář můžete ověřit beze změny souboru příkazem `./alenka over ~/moje-dane/2026/plan.md`.
+   [Verze zápisu](scenare.md#verze-zápisu) je nezávislá na vydání Alenky. Při hlášení o neslučitelnosti
    nejprve projděte dotčené soubory a dopady převodu. Máte-li snímek, přepočítejte původní zadání
    [bez změny vstupů](podklady.md#co-se-od-ledna-změnilo).
 
@@ -170,13 +170,13 @@ Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte ř�
 
 | Shell | Příkaz |
 | --- | --- |
-| fish | `./berne doplnovani fish \| source` |
-| zsh se zapnutým doplňováním (`compinit`) | `source <(./berne doplnovani zsh)` |
-| Bash | `eval "$(./berne doplnovani bash)"` |
+| fish | `./alenka doplnovani fish \| source` |
+| zsh se zapnutým doplňováním (`compinit`) | `source <(./alenka doplnovani zsh)` |
+| Bash | `eval "$(./alenka doplnovani bash)"` |
 
 Skript nabízí [české a anglické názvy](prikazy.md).
-Po `./berne spocitej examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
-Podobně `./berne zaloz --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
+Po `./alenka spocitej examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
+Podobně `./alenka zaloz --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
 
 ## Další kroky
 

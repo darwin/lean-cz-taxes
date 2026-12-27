@@ -31,7 +31,7 @@ platí a s čím počítá. V [příkladu živnostníka](../../examples/scenare/
 
 Odkaz by všem otevřel stejný vzorový příklad ve stejné verzi modelu. Vlastní částky by zůstaly v prohlížeči. Stránka by
 je nevkládala do odkazu ani neposílala na server. Překlad do WebAssembly (WASM) by umožnil spouštět v prohlížeči stejný
-výpočet v Leanu jako v příkazu `berne-model`. Daňová pravidla bychom udržovali na jednom místě.
+výpočet v Leanu jako v příkazu `alenka-model`. Daňová pravidla bychom udržovali na jednom místě.
 
 ## Co jsme vyzkoušeli
 
