@@ -46,6 +46,10 @@ def model_paths():
 
 
 def repository(files):
+    # Rozbaleny archiv muze lezet uvnitr jineho repozitare. Jeho revize Alence nepatri.
+    if not (ROOT / ".git").exists():
+        return None, None
+
     def git(*args):
         return subprocess.check_output(["git", "-C", ROOT, *args], stderr=subprocess.DEVNULL,
                                        text=True, timeout=10).strip()

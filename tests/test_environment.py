@@ -17,6 +17,7 @@ from fixtures.scenario import ScenarioCase
 
 import build_model
 import doctor
+import snapshots
 from scenario_cli import command_parser, main
 
 
@@ -55,6 +56,18 @@ class EnvironmentTests(ScenarioCase):
         self.assertEqual([c["stav"] for c in failed["kontroly"] if "stav" in c], ["chybi"])
         self.assertIn("./alenka sestav", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
+
+    def test_archive_version(self):
+        """Bez vlastniho Gitu neprebirame revizi z nadrazene slozky ani do snimku."""
+        with patch("snapshots.ROOT", self.root), patch("snapshots.model_paths", return_value=[]), \
+                patch("snapshots.subprocess.check_output") as git:
+            git.return_value = "b" * 40
+            self.assertEqual(snapshots.repository([]), (None, None))
+            self.assertIn(" · bez revize Git · ", doctor.version("a" * 64, "c" * 64))
+            git.assert_not_called()
+            (self.root / ".git").mkdir()
+            git.side_effect = ["b" * 40, " M alenka"]
+            self.assertIn(" · revize bbbbbbbbbbbb + místní změny · ", doctor.version("a" * 64, "c" * 64))
 
     def test_elan(self):
         """Bez instalace i bez spusteni lean nebo lake. Vsechny tri prikazy zastupuje tentyz soubor."""

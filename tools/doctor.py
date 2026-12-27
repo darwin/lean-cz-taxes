@@ -23,7 +23,7 @@ def project_version():
 def version(digest=None, inputs=None):
     from snapshots import file_digest, model_paths, repository
     revision, dirty = repository([p.relative_to(ROOT).as_posix() for p in model_paths()])
-    source = revision[:12] if revision else "bez revize Git"
+    source = f"revize {revision[:12]}" if revision else "bez revize Git"
     if dirty:
         source += " + místní změny"
     try:
@@ -34,7 +34,7 @@ def version(digest=None, inputs=None):
         model = "SHA-256 " + (inputs or sources())[:12]
     except OSError:
         model = "nedostupné"
-    return f"alenka {project_version()} · revize {source} · zdroje modelu {model} · {MODEL_BIN.name} {binary}"
+    return f"alenka {project_version()} · {source} · zdroje modelu {model} · {MODEL_BIN.name} {binary}"
 
 
 class Version(argparse.Action):

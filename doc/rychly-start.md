@@ -36,7 +36,8 @@ Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při p
 stáhne verzi Leanu určenou v [model/lean-toolchain](../model/lean-toolchain), pokud ji ještě nemáte.
 Lean při překladu ověří i důkazy. [Diagnostika](#kontrola-instalace) ověří sestavení a zkušební výpočet.
 Příkaz `./alenka --version` funguje i před sestavením. Ukáže verzi projektu, dostupnou revizi Gitu
-a začátky [otisků zdrojů modelu a programu](nastroje.md#jak-poznat-verzi-modelu).
+a začátky [otisků zdrojů modelu a programu](nastroje.md#jak-poznat-verzi-modelu). U rozbaleného archivu
+je údaj `bez revize Git` v pořádku, i když je složka součástí jiného repozitáře.
 
 U ukázky OSVČ má `over` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).
