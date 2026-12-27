@@ -231,7 +231,8 @@ def annualParams (root : InputObj) : Except String (Params × Bool) := do
   let p ← match root.fields.get? "odhad", Params.ofYear? year with
     | some estimate, _ => parseEstimate estimate year
     | none, some p => pure p
-    | none, none => throw s!"nepodporované období {year} pro roční DPFO"
+    | none, none => throw (s!"nepodporované období {year} pro roční DPFO" ++
+        if p2027.year < year then ". Pro pozdější roky doplňte odhad.prumernaMzda a odhad.minimalniMzda." else "")
   return (p, forms)
 
 def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) (mode : ViewInput.Mode)

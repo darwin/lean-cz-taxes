@@ -636,6 +636,7 @@ class Document:
         site = self.site
         root = self.options.positions()
         year = re.match(r"rok (\d+): ", message)
+        prefix = year[0] if year else ""
         survey = re.search(r"\.pruzkumy\[(\d+)\](?:\.(\w+)(?:\[(\d+)\])?)?", message)
         index = re.search(r"\.varianty\[(\d+)\]|roky\[(\d+)\]", message)
         if year:
@@ -674,7 +675,6 @@ class Document:
                     key = logical
             subjects = section.subjects if section and section.subjects else self.data.get("subjekty")
             site = model_source(key, root, site, subjects, detached=bool(section and section.name in self.detached))
-            prefix = year[0] if year else ""
             message = prefix + message.removeprefix(prefix + match[0]).lstrip(": ")
         # Lean vraci navrh neznameho klice jako soucast chyby inputObj.
         issue = site.issue(message, path, "model")

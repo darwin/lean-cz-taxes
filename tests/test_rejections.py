@@ -342,6 +342,8 @@ class RejectionTests(unittest.TestCase):
             "popis musí být text": annual({}, popis=1),
             "korekce musí být formulare nebo zadne": annual({}, korekce="jine") + annual({}, korekce=1),
             "nepodporované období 2019 pro roční DPFO": annual({}, year=2019),
+            "nepodporované období 2028 pro roční DPFO. Pro pozdější roky doplňte odhad.prumernaMzda a odhad.minimalniMzda.":
+                annual({}, year=2028),
             "přesahují zdanitelné příjmy § 7 až 10": annual(
                 {"zapocetZahranicniDane": [credit]}, foreign(dict(prijem10=1, dan10=0)),
                 {"ostatni": {"prilezitostne": 100000}, "zapocetZahranicniDane": [credit]}),

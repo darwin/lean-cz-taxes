@@ -960,6 +960,14 @@ varianta "A"
         self.assertIn("plán.md:8:1", self.cli("roky", path, error=True))
         path = self.write("roky\nrok 2025\nrok 2026 z 2025\nmesicPrehledu = true")
         self.assertIn("plán.md:7:1", self.cli("roky", path, error=True))
+        # Chyba bez cesty k poli patri k roku, ve kterem vznikla.
+        for code, line in [('rok 2028\nvarianta "A"\nzamestnani = 1', 4),
+                           ("roky\nrok 2027\nzamestnani = 1\nrok 2028 z 2027", 7)]:
+            issue, = json.loads(self.cli("over", self.write(code), "--json", error=True))["chyby"]
+            self.assertEqual((issue["radek"], issue["sloupec"], issue["druh"]), (line, 1, "model"))
+            self.assertRegex(issue["zprava"], "nepodporované období 2028 .*doplňte odhad.prumernaMzda")
+        self.assertIn("plán.md:4:1: nepodporované období 2019 pro roční DPFO\n",
+                      self.cli("spocitej", self.write('rok 2019\nvarianta "A"\nzamestnani = 1'), error=True))
 
     def test_unknown_investment_keys(self):
         path = self.write('rok 2026\nvarianta "A"\n  ostatni.futures = 500000\n  ostatni.cpPrijm = 200000\n'
