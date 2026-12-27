@@ -244,8 +244,9 @@ U [průzkumu](scenare.md#průzkum-celých-variant) nahradí seznam variant přep
 
 Když je voleb víc než 40, tabulka obsahuje jen ty nejlepší a celou rozbalíte pod ní.
 
-V Markdownu zpráva začíná stejnou tabulkou i závěry. V [propojeném plánu](scenare.md#propojený-plán) najdete přepínače
-v postranním panelu a tabulka patří subjektu průzkumu.
+V Markdownu zpráva začíná stejnou tabulkou i závěry. V [propojeném plánu](scenare.md#propojený-plán) patří tabulka
+subjektu průzkumu. V HTML uvidíte jeho výsledek hned nad přepínači. Odkaz **Výsledek ↓** vás přenese k částkám
+za jednotlivé osoby a firmy. Přes **Zpět k volbě ↑** můžete výběr upravit.
 
 ## Platební kalendář
 

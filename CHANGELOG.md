@@ -23,6 +23,14 @@ a model sestavte znovu. [Zápis scénářů](doc/scenare.md#verze-zápisu) zůst
 
 ## 27. prosince 2026
 
+### Od šablony k výsledku
+
+- Agent si může [ověřit verzi Alenky](doc/rychly-start.md#kontrola-instalace) už před sestavením modelu.
+  Po [kontrole scénáře](doc/scenare.md#příkazy) najde v JSON i název příkazu pro navazující výpočet.
+- Šablony se zaměstnáním pro rok 2020 se ptají také na povinné pojistné z potvrzení zaměstnavatele.
+- Ve [zprávě o průzkumu](doc/nastroje.md#zpráva-o-průzkumu) propojeného plánu vidíte výsledek hned nad přepínači.
+  Z voleb přejdete přímo na částky za jednotlivé osoby a firmy. Na úzkém displeji má každá částka vlastní popisek.
+
 ### Návrat k plánu po aktualizaci
 
 - [Agentovi můžete zadat přepočet původního snímku](doc/s-agentem.md#změna-plánu).

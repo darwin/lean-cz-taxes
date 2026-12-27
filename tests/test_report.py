@@ -51,10 +51,10 @@ b{color:#56dbaf} pre{font:inherit;margin-top:18px}</style>
 # Cely radek muze byt vyssi kvuli nazvu varianty. Merime jen text castky.
 LAYOUT = """() => {
   const issues = [];
-  for (const el of document.querySelectorAll("body,header,.hero,.panel,details,table")) {
+  for (const el of document.querySelectorAll("body,header,.hero,.panel,.amounts,details,table")) {
     if (el.scrollWidth > el.clientWidth + 1) issues.push(el.tagName + "." + el.className);
   }
-  for (const cell of document.querySelectorAll(".panel td, .matrix td")) {
+  for (const cell of document.querySelectorAll(".panel td, .matrix td, .amounts td")) {
     if (!cell.getClientRects().length || cell.firstChild?.nodeType !== Node.TEXT_NODE) continue;
     const range = new Range();
     range.selectNodeContents(cell.firstChild);
@@ -191,6 +191,33 @@ class ReportTests(TerminalCase):
         expect(single.locator("#more")).to_contain_text("derivatives.grouping.separate")
         expect(single.locator("#more")).to_contain_text("CzTax.Linked.Decision.common_optimal")
 
+    def test_linked_navigation(self):
+        """Vysledek je dostupny z klavesnice i na uzkem displeji se zvetsenym pismem."""
+        page = self.visit("linked", *PAYOUTS)
+        row = page.locator("#cards article").first.locator("tbody tr").first
+        amounts = row.locator("td")
+        for width, scale in ((390, 100), (320, 150)):
+            with self.subTest(width=width, scale=scale):
+                page.set_viewport_size(dict(MOBILE, width=width))
+                page.evaluate("scale => document.documentElement.style.fontSize = scale", f"{scale}%")
+                expect(page.locator("#verdict strong")).to_be_in_viewport()
+                page.locator('a[href="#current"]').focus()
+                page.keyboard.press("Enter")
+                expect(page.locator("#current")).to_be_focused()
+                expect(row).to_be_in_viewport(ratio=1)
+                expect(amounts).to_have_text(["823 560", "2 016 024", "+1 192 464"])
+                self.assertEqual(amounts.evaluate_all("cells => cells.map(c => c.dataset.column)"),
+                                 ["Základ", "Varianta", "Rozdíl"])
+                self.assertEqual(page.evaluate(LAYOUT), [])
+                page.keyboard.press("Tab")
+                expect(page.locator('a[href="#choices"]')).to_be_focused()
+                page.keyboard.press("Enter")
+                expect(page.locator("#choices")).to_be_focused()
+                expect(page.locator("#choices")).to_be_in_viewport()
+        page.emulate_media(media="print")
+        expect(page.locator(".jump:visible")).to_have_count(0)
+        expect(row).to_have_css("display", "table-row")
+
     def test_linked(self):
         """Kazde pole pruzkumu ma vlastni prepinac. Dlouhou tabulku nahradi nejlepsi volby, cela zustane sbalena."""
         page = self.visit("linked", *PAYOUTS)
@@ -207,7 +234,8 @@ class ReportTests(TerminalCase):
         option("atelier.vyplataZisku", "500 000").check()
         expect(amounts).to_have_text(["823 560", "1 888 524", "+1 064 964"])
         expect(chosen).to_have_text("1 888 524")
-        expect(verdict).to_have_text("Čistý tok 1 888 524 Kč. O 127 500 Kč lépe vychází v této situaci „atelier.vyplataZisku = 1 000 000“.")
+        expect(verdict.locator("strong")).to_have_text("Čistý tok 1 888 524 Kč")
+        expect(verdict).to_contain_text("O 127 500 Kč lépe vychází v této situaci „atelier.vyplataZisku = 1 000 000“.")
         page.locator("#pin").focus()
         page.keyboard.press("Enter")
         expect(base.locator("option:checked")).to_have_text("Výplaty 281 · 120 000 · 50 000 · 500 000 · 600 000 · ne")

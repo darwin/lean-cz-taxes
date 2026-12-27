@@ -52,7 +52,13 @@ function surveyPanel(show) {
       const grid = place.closest(".grid"), left = place.offsetLeft - place.parentElement.cells[0].offsetWidth;
       grid.scrollLeft = Math.max(place.offsetLeft + place.offsetWidth - grid.clientWidth, Math.min(left, grid.scrollLeft));
     }
-    panel.querySelector("#verdict").textContent = cells[key]?.note ?? "";
+    const verdict = panel.querySelector("#verdict"), amount = cells[key]?.amount;
+    verdict.textContent = cells[key]?.note ?? "";
+    if (amount) {
+      const title = document.createElement("strong");
+      title.textContent = amount;
+      verdict.prepend(title, " ");
+    }
     const code = cells[key]?.header ?? "";
     paste.hidden = !code;
     // Pevne mezery by se zkopirovaly do scenare, castky proto drzi pohromade styl.

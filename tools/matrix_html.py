@@ -48,10 +48,10 @@ def switches(outcome, plans):
     cells = {}
     for cell in outcome.matrix.cells:
         note, value = outcome.verdict(cell), outcome.value(cell)
+        cells[key(cell.picks)] = entry = dict(plans=plans(cell), note=unbroken(note))
         if outcome.subject and value is not None:
             # Karty s castkami subjektu jsou v propojenem planu az pod tabulkou.
-            note = f"{purpose_text(outcome)} {display(value)} Kč. {note}".rstrip()
-        cells[key(cell.picks)] = entry = dict(plans=plans(cell), note=unbroken(note))
+            entry["amount"] = unbroken(f"{purpose_text(outcome)} {display(value)} Kč")
         if not cell.issues and outcome.fresh([cell]):
             entry["header"] = outcome.matrix.header(cell)
     groups = []
