@@ -25,5 +25,5 @@ Pokud potřebujete pomoc agenta, můžete mu zadat následující úkol.
   [pravidel projektu](AGENTS.md) doplňte [test](tests/README.md), na kterém je chyba vidět.
 - Při změně výpočtu uveďte období a dotčené pravidlo. Pokud se liší zákonný výpočet a úřední formulář,
   zachovejte [oba výsledky](model/CzFixes/README.md). Podklady do repozitáře patří jen pro smyšlené vstupy.
-- Aktualizujte příslušný návod. Změnu viditelnou pro uživatele popište v [přehledu změn](CHANGELOG.md).
+- Aktualizujte příslušný návod. Změnu viditelnou pro uživatele popište v prvním oddílu [přehledu změn](CHANGELOG.md).
   V návrhu opravy uveďte, co se změnilo a které [kontroly](doc/vyvoj.md#kontrola-při-vývoji) jste spustili.

@@ -143,7 +143,7 @@ class DocumentationTests(TerminalCase):
                 else:
                     continue
                 for snippet in snippets:
-                    # Zaznamy zkousek a starsi historie zmen volaji nastroj jeste zrusenymi jmeny.
+                    # Zaznamy zkousek volaji nastroj jeste zrusenymi jmeny.
                     if not snippet.startswith(("./alenka ", "./berne ", "./cz-tax ")):
                         continue
                     with self.subTest(path=path.relative_to(ROOT), line=number, example=snippet):
@@ -162,8 +162,8 @@ class DocumentationTests(TerminalCase):
 
     def test_former_name(self):
         """Kontrola voleb prijima kvuli zaznamum i zrusene prikazy. V navodu ani v hlaseni nastroje uz byt nesmi."""
-        records = {ROOT / "CHANGELOG.md", ROOT / "doc/rozhodnuti/0073-2026-12-27-alenka.md"}
-        pages = [path for path in documents() if path not in records and not path.is_relative_to(E2E / "vysledky")]
+        record = ROOT / "doc/rozhodnuti/0073-2026-12-27-alenka.md"
+        pages = [path for path in documents() if path != record and not path.is_relative_to(E2E / "vysledky")]
         for path in [*pages, *(path for path in (ROOT / "tools").iterdir() if path.suffix in {".py", ".html"})]:
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 self.assertNotRegex(line, r"\./(berne|cz-tax)\b|\bberne-model\b|Berně", f"{path.relative_to(ROOT)}:{number}")
