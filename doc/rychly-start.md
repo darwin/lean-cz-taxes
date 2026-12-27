@@ -174,7 +174,7 @@ připojení a volné místo na disku. Po opravě zopakujte `./alenka sestav` a `
 4. Vlastní scénář můžete ověřit beze změny souboru příkazem `./alenka over ~/moje-dane/2026/plan.md`.
    [Verze zápisu](scenare.md#verze-zápisu) je nezávislá na vydání Alenky. Při hlášení o neslučitelnosti
    nejprve projděte dotčené soubory a dopady převodu. Máte-li snímek, přepočítejte původní zadání
-   [bez změny vstupů](podklady.md#co-se-od-ledna-změnilo).
+   [bez změny vstupů](podklady.md#stručné-porovnání-pro-agenta).
 
 ## Doplňování příkazů
 

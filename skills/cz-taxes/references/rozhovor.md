@@ -30,10 +30,14 @@ Příklady rozhovorů s ověřenými syntetickými částkami jsou v `doc/pribeh
 
 ## Podnikání
 
-„Paušál“ může být výdajový paušál v běžném přiznání nebo zvolené pásmo paušálního režimu.
-Zjisti druh činnosti, tržby, daňové výdaje a rozhodné měsíce. Skutečné daňové výdaje a zaplacené peníze
-vedeme odděleně. Při změně tržeb měň i `tok.prijato`, jen pokud se změnil skutečný příjem peněz.
-Zkontroluj, zda nová zakázka změnila i náklady.
+Když se uživatel ptá, kolik mu zůstane po odvodech, vyber jen chybějící údaje. Související otázky spoj.
+
+- Jakou činnost děláte a co myslíte paušálem? Uplatňujete výdaje procentem, nebo platíte paušální daň v určitém pásmu?
+- Kolik vám skutečně přišlo a kolik jste za podnikání zaplatili bez daně a pojistného?
+- Šlo celý rok o hlavní činnost? Pokud ne, ve kterých měsících byl souběh nebo výjimka?
+
+Daňové výdaje a zaplacené peníze veď odděleně. Při změně tržeb měň `tok.prijato`, jen pokud se změnil
+skutečný příjem peněz. Zkontroluj, zda nová zakázka změnila i náklady.
 
 U pojistného rozlišuj měsíce hlavní a vedlejší činnosti, doby bez minima a výjimky.
 Vynechané skupiny pojistného mohou znamenat, že se příslušné pojistné vůbec nespočítalo.

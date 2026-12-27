@@ -66,8 +66,13 @@ bez `--json`, uvede nejlepší volby i závěr. JSON vypíše všechny.
 Důvody nepřípustných kombinací najdeš v `matice.kombinace[].chyba`, nedoložené zahraniční převody
 v `kontrola.upozorneni` a bez `--souhrn` i v `prevody`.
 Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
+Cíl `nejvyssiCistyPrijem` vyžaduje `tokPoOdvodech` i při úspěšné kontrole samotných výplat.
 Pro [nejnižší hrubou výplatu při zvýšení toku](spolecnik.md#když-je-otevřené-seskupení-opcí)
-čti `rozhodnuti` v každém plánu a při porovnání výkladů `zavery` za každý režim korekcí.
+(`nejnizsiVyplata`) čti `rozhodnuti` v každém plánu a při porovnání výkladů `zavery` za každý režim korekcí.
+
+Začni tím, zda výklad mění volbu. Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody.
+DPH ověř přes `./alenka dph CESTA.md --subjekt ID`. Zjisti, co je už ve výsledku či v příjmech živnosti.
+Pro EPO vyber jediného poplatníka přes `--subjekt ID --varianta NÁZEV` a ověř úplnost včetně záloh.
 
 ## Samostatné vstupy
 
@@ -111,6 +116,8 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 Hotové roční scénáře propoj v řadě pomocí `prevezmi "2026/plan.md" variantu "Skutečnost"`. Pro uzavřený rok můžeš použít
 soukromý roční snímek, pokud chce uživatel zachovat tehdejší vstupy. Ověř v `roky[].prevzato` vybraný soubor a variantu.
 Výpočet vždy používá dnešní model a přenosy řady.
+U [propojené řady](../../../doc/scenare.md#propojená-řada-let) vyber přes `prevezmi` variantu pro každý rok.
+Spusť `./alenka roky CESTA.md --subjekt ID --json` a ověř `prenosy`, účetní stavy a otevřené kontroly držby.
 
 U jednotlivce je skutečné čerpání ztráty v `roky[].ztraty[].uplatneno`, zadání `uplatnit` může být vyšší. U firmy ověř
 [přenosy podle ID](../../../doc/vstup/roky.md#přenosy-podle-id) a `evidenceZtrat.drivejsi` v ročním výsledku firmy. Když roční soubor spoléhá na přenos z

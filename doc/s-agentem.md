@@ -41,7 +41,13 @@ Agent má zjistit předpoklady pro požadovaný rok a uvést je u výsledku.
 ## Změna plánu
 
 Pokud se mezitím změnila i verze Alenky, můžete před úpravou údajů požádat agenta
-o [aktualizaci a přepočet původního zadání](rychly-start.md#aktualizace).
+o [aktualizaci a přepočet původního zadání](rychly-start.md#aktualizace). Máte-li uložený
+[snímek výpočtu](podklady.md#stručné-porovnání-pro-agenta), začněte jím.
+
+> Po aktualizaci přepočítej `~/moje-dane/snimek-2026.json`. Změnila se roční daň?
+> Porovnej stejnou variantu před aktualizací a po ní. Nic nepřepisuj.
+
+Změnu vstupů pak můžete posoudit zvlášť.
 
 > Vrať se k `~/moje-dane/2026.md`. Vedle původního plánu přidej variantu s další zakázkou.
 > Za stejnou činnost bych ještě letos dostal 200 tisíc Kč navíc, výdaje se nezmění.
