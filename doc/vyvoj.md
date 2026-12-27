@@ -188,6 +188,11 @@ ze závěrečného snímku [animace](obrazky/porovnani.svg). Na GitHubu k němu 
 
 `czech-republic` · `taxes` · `social-insurance` · `vat` · `lean4` · `formal-verification` · `markdown` · `cli`
 
+Změněný náhled je potřeba nahrát ručně v nastavení repozitáře. Wiki a Projects jsou vypnuté, návody
+i [backlog](../BACKLOG.md) máme v repozitáři. [Pravidla na GitHubu](https://github.com/darwin/lean-cz-taxes/rules)
+nedovolí přepsat historii větve `main` ani přesunout nebo smazat značku `v*`.
+Bezpečnostní chyby lze [hlásit soukromě](../CONTRIBUTING.md#jak-nahlásit-chybu).
+
 ## Příprava vydání
 
 Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). Na `main` má [verze Alenky](rozhodnuti/0074-2026-12-27-cislo-vydani.md)

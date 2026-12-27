@@ -2,7 +2,9 @@
 
 ## Jak nahlásit chybu
 
-**Hlášení na GitHubu je veřejné.** Použijte některý ze [smyšlených příkladů](examples/README.md)
+**Hlášení na GitHubu je veřejné.** Bezpečnostní chybu proto pošlete
+[soukromě](https://github.com/darwin/lean-cz-taxes/security) tlačítkem *Report a vulnerability*.
+U ostatních chyb použijte některý ze [smyšlených příkladů](examples/README.md)
 nebo vytvořte stejně malý scénář s vymyšlenými údaji. Ověřte, že se na něm chyba stále projevuje.
 Pokud potřebujete pomoc agenta, můžete mu zadat následující úkol.
 
