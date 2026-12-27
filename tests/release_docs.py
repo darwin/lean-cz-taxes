@@ -50,7 +50,8 @@ def notice(version, changelog, page):
     text = f"> [!WARNING]\n> **Vývojová verze {version}**\n>\n"
     previous = re.search(r"^## Alenka ([1-9][0-9]{3}\.[1-9][0-9]*)$", changelog, re.M)
     if not previous:
-        return text + "> První stabilní vydání teprve připravujeme. Dokumentace i chování Alenky se mohou změnit.\n"
+        return (text + "> První stabilní vydání teprve připravujeme. Do té doby použijte větev `main`.\n"
+                "> Dokumentace i chování Alenky se mohou změnit.\n")
     stable = previous[1]
     if tuple(map(int, stable.split("."))) >= tuple(map(int, version.removesuffix("-dev").split("."))):
         raise ValueError(f"Připravovaná verze musí být novější než poslední vydání {stable}.")

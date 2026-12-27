@@ -8,7 +8,8 @@
 > [!WARNING]
 > **Vývojová verze 2027.1-dev**
 >
-> První stabilní vydání teprve připravujeme. Dokumentace i chování Alenky se mohou změnit.
+> První stabilní vydání teprve připravujeme. Do té doby použijte větev `main`.
+> Dokumentace i chování Alenky se mohou změnit.
 <!-- /verze -->
 
 **Kolik mi po dani a pojistném zbude?** V Markdownu popíšete svou situaci a přidáte variantu.
@@ -40,7 +41,6 @@ Alenku sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a termi
 
 > Připrav mi na tomto počítači Alenku z <https://github.com/darwin/lean-cz-taxes>.
 > Pokud už projekt mám, použij ho. Pro novou instalaci vyber poslední stabilní vydání.
-> Pouze pokud první stabilní vydání ještě nevyšlo, chci vyzkoušet vývojovou větev `main`.
 > Přečti si v projektu `skills/cz-taxes/SKILL.md`, pomoz mi doplnit chybějící nástroje a sestav model.
 > Sděl mi používanou verzi, ověř instalaci a na přiložené ukázce OSVČ mi vysvětli rozdíl mezi výdajovým
 > paušálem a skutečnými výdaji. Zatím použij jen smyšlené údaje.
@@ -155,7 +155,7 @@ Když král u soudu přečte pravidlo číslo 42, Alenka ho odmítne, protože s
 ## English overview
 
 The `-dev` suffix on the [version badge](doc/obrazky/verze.svg) marks a development build.
-For routine use, choose a [stable source release](https://github.com/darwin/lean-cz-taxes/releases) once available.
+For routine use, prefer a [stable source release](https://github.com/darwin/lean-cz-taxes/releases).
 
 Alenka is the Czech name of Alice, who fell down the rabbit hole in *Alice in Wonderland* by Lewis Carroll.
 The tool compares Czech tax and insurance scenarios for 2020–2027. The [gallery](doc/galerie.md) shows six reports

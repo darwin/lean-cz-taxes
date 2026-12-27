@@ -4,7 +4,8 @@
 > [!WARNING]
 > **Vývojová verze 2027.1-dev**
 >
-> První stabilní vydání teprve připravujeme. Dokumentace i chování Alenky se mohou změnit.
+> První stabilní vydání teprve připravujeme. Do té doby použijte větev `main`.
+> Dokumentace i chování Alenky se mohou změnit.
 <!-- /verze -->
 
 U každé ze šesti otázek najdete snímek zprávy a příkaz, kterým si ji můžete vytvořit. Všechna data jsou smyšlená.
