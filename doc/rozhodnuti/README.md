@@ -85,6 +85,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0071 | 2026-12-26 | [Obecné věty platí i pro odhad roku](0071-2026-12-26-vety-pro-odhad.md) |
 | 0072 | 2026-12-26 | [Instalace Alenky ze zdrojů](0072-2026-12-26-instalace.md) |
 | 0073 | 2026-12-27 | [Nástroj se jmenuje Alenka](0073-2026-12-27-alenka.md) |
+| 0074 | 2026-12-27 | [Číslo vydání podle roku a revize](0074-2026-12-27-cislo-vydani.md) |
 
 ## Kdy zapsat rozhodnutí
 

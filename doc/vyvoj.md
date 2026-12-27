@@ -187,13 +187,14 @@ vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy) ze závěreč
 
 ## Příprava vydání
 
-Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). Číslo projektu určuje
-[`model/lakefile.toml`](../model/lakefile.toml). Například verzi `0.1.0` odpovídá značka `v0.1.0`.
+Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). [Číslo vydání](rozhodnuti/0074-2026-12-27-cislo-vydani.md)
+má tvar `YYYY.R`. Pro vydání `2027.1` zadejte v [nastavení Lake](../model/lakefile.toml) `version = "2027.1.0"`
+a v Gitu použijte značku `v2027.1`. Koncová nula patří jen do nastavení Lake.
 [Verze zápisu scénářů](rozhodnuti/0017-2026-12-15-verze-scenaru.md) má vlastní pravidla.
 
 1. **Dokončete změny.** Při změně čísla upravte [odznak](obrazky/verze.svg) a přes `just update-previews`
    obnovte [galerii](galerie.md) s verzí v zápatí. Na začátek [přehledu změn](../CHANGELOG.md) napište
-   oddíl `## Alenka X.Y.Z` s postupem pro nové uživatele, omezeními a případným přechodem ze starší verze.
+   oddíl `## Alenka YYYY.R` s postupem pro nové uživatele, omezeními a případným přechodem ze starší verze.
    Projděte změny včetně ukázek a příloh. Všechny podklady musí být veřejné nebo smyšlené.
 2. **Ověřte konkrétní commit.** Na čisté pracovní kopii spusťte `just check` a `just check-report`.
    Projděte také [odkazy a otisky](overeni.md#kontrola-webových-odkazů) přes `just check-links --scope core`
@@ -202,7 +203,7 @@ Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). Číslo projektu u
 3. **Zkontrolujte zdroje.** `just check-release` vytvoří v paměti ZIP z `HEAD` pomocí `git archive`.
    [Kontrola](../tests/check_release.py) porovná soubory s pracovní kopií, ověří právo spuštění `alenka`
    a hlídá vybrané cesty včetně `report/`, `.tmp/` a `.lake/`. Obsah soukromých údajů nerozpoznává.
-   Na chybový výstup vypíše verzi, značku a revizi. Na standardní výstup dá text vydání s odkazy
+   Na chybový výstup vypíše verzi, značku a identifikátor commitu. Na standardní výstup dá text vydání s odkazy
    na tuto značku. Odkazy začnou fungovat po jejím zveřejnění.
 4. **Zveřejnění je samostatný krok.** Po úspěšné [kontrole na GitHubu](../.github/workflows/check.yml)
    pro stejný commit označte právě tuto revizi. Při odeslání značky začínající `v` porovná CI její jméno

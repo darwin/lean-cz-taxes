@@ -12,11 +12,12 @@ from private_files import OutsideError
 
 
 def project_version():
+    """Ze zapisu YYYY.R.0 pro Lake cteme verejne cislo vydani YYYY.R."""
     try:
         config = (MODEL / "lakefile.toml").read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return "?"
-    number = re.search(r'^version\s*=\s*"([^"]+)"', config, re.M)
+    number = re.search(r'^version\s*=\s*"([1-9][0-9]{3}\.[1-9][0-9]*)\.0"', config, re.M)
     return number[1] if number else "?"
 
 

@@ -73,6 +73,8 @@ def check(tag):
         raise ValueError("Pracovní kopie má místní změny. Zkontrolujte git status --short.")
     head = git("rev-parse", "HEAD").decode().strip()
     version = project_version()
+    if version == "?":
+        raise ValueError("V model/lakefile.toml nastavte verzi YYYY.R.0 s číslem revize od 1.")
     expected = f"v{version}"
     if tag is not None and tag != expected:
         raise ValueError(f"Značka {tag} neodpovídá verzi v model/lakefile.toml. Očekává se {expected}.")

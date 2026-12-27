@@ -1,6 +1,6 @@
 # Změny pro uživatele
 
-## Alenka 0.1.0
+## Alenka 2027.1
 
 V prvním vývojovém vydání si můžete porovnat třeba dvě varianty výdajů OSVČ, rozdělení zvýhodnění na dítě
 nebo výplatu zisku ze dvou firem. Uvidíte, která změna rozhodla a z jakých pravidel výpočet vychází.

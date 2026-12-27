@@ -45,7 +45,7 @@ class EnvironmentTests(ScenarioCase):
 
     def test_doctor(self):
         version = self.cli("--version").strip()
-        self.assertIn("alenka ", version)
+        self.assertRegex(version, r"^alenka [1-9][0-9]{3}\.[1-9][0-9]* · ")
         self.assertIn("alenka-model SHA-256", version)
         self.assertIn("zdroje modelu SHA-256 " + build_model.sources()[:12], version)
         result = json.loads(self.cli("diagnostika", "--json"))
@@ -58,6 +58,19 @@ class EnvironmentTests(ScenarioCase):
         self.assertEqual([c["stav"] for c in failed["kontroly"] if "stav" in c], ["chybi"])
         self.assertIn("./alenka sestav", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
+
+    def test_release_version(self):
+        """Koncova nula patri jen Lake. Vicemistnou revizi zachovame celou."""
+        config = self.root / "lakefile.toml"
+        with patch("doctor.MODEL", self.root):
+            for value in ("2027.1", "2027.2", "2027.10", "2028.1"):
+                with self.subTest(version=value):
+                    config.write_text(f'version = "{value}.0"\n', encoding="utf-8")
+                    self.assertEqual(doctor.project_version(), value)
+            for value in ("27.1.0", "2027.0.0", "2027.01.0", "2027.1", "2027.1.1", "2027.1.0-rc"):
+                with self.subTest(invalid=value):
+                    config.write_text(f'version = "{value}"\n', encoding="utf-8")
+                    self.assertEqual(doctor.project_version(), "?")
 
     def test_archive_version(self):
         """Bez vlastniho Gitu neprebirame revizi z nadrazene slozky ani do snimku."""
