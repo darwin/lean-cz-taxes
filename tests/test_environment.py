@@ -104,6 +104,40 @@ class EnvironmentTests(ScenarioCase):
                     with self.assertRaisesRegex(ValueError, "lakefile.toml"):
                         check_release.check(None)
 
+    def test_release_preview(self):
+        """Vyvojova verze projde kontrolou zdroju, popis vydani smi vratit jen stabilni."""
+        with patch("check_release.project_version", return_value="2027.10-dev") as version, \
+                patch("check_release.check_documents") as documents, \
+                patch("check_release.check_sources", return_value=("abcdef", 42)) as sources, \
+                patch("check_release.release_notes") as notes, redirect_stderr(StringIO()) as log:
+            with self.assertRaisesRegex(ValueError, "bez značky"):
+                check_release.check("v2027.10", preview=True)
+            self.assertIsNone(check_release.check(None, preview=True))
+            documents.assert_called_once_with("2027.10-dev")
+            sources.assert_called_once_with("v2027.10", preview=True)
+            notes.assert_not_called()
+            self.assertIn("2027.10-dev · zkouška zdrojů · abcdef", log.getvalue())
+            version.return_value = "2027.10"
+            with self.assertRaisesRegex(ValueError, "příponou -dev"):
+                check_release.check(None, preview=True)
+            with self.assertRaisesRegex(ValueError, "Očekává se v2027.10"):
+                check_release.check("v2027.1")
+            self.assertIs(check_release.check("v2027.10"), notes.return_value)
+            sources.assert_called_with("v2027.10", preview=False)
+
+    def test_release_sources(self):
+        (self.root / ".git").mkdir()
+        with patch("check_release.ROOT", self.root), patch("check_release.git") as git:
+            git.return_value = b" M README.md"
+            with self.assertRaisesRegex(ValueError, "místní změny"):
+                check_release.check_sources("v2027.1", preview=True)
+            git.side_effect = [b"", b"abcdef", b"v2027.1"]
+            with self.assertRaisesRegex(ValueError, "v2027.1 už existuje"):
+                check_release.check_sources("v2027.1", preview=True)
+            git.side_effect = [b"", b"abcdef", b"v2027.1", b"123456"]
+            with self.assertRaisesRegex(ValueError, "jinou revizi"):
+                check_release.check_sources("v2027.1", preview=False)
+
     def test_snapshot_after_update(self):
         """Zmenu vydani pozname i bez Gitu. Stejny vypocet zustane shodny a snimek se neprepise."""
         plan = self.write('verze 1\nrok 2026\nvarianta Prace\n    zamestnani = 600000')

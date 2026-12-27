@@ -12,7 +12,7 @@ from zipfile import BadZipFile, ZipFile
 
 from fixtures import ROOT
 from fixtures.markdown import LINK
-from release_docs import REPOSITORY, current_section
+from release_docs import REPOSITORY, check_documents, current_section, planned_version
 
 from doctor import project_version
 
@@ -73,32 +73,46 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def check(tag):
-    version = project_version()
-    expected = release_tag(version)
+def check_sources(expected, *, preview):
     if not (ROOT / ".git").exists():
         raise ValueError("Kontrolu vydání spusťte v repozitáři s Gitem.")
     if git("status", "--porcelain"):
         raise ValueError("Pracovní kopie má místní změny. Zkontrolujte git status --short.")
     head = git("rev-parse", "HEAD").decode().strip()
-    if tag is not None and tag != expected:
-        raise ValueError(f"Značka {tag} neodpovídá verzi v model/lakefile.toml. Očekává se {expected}.")
     if git("tag", "--list", expected):
+        if preview:
+            raise ValueError(f"Značka {expected} už existuje. Pro vývoj použijte novější číslo vydání.")
         pointed = git("rev-parse", f"refs/tags/{expected}^{{commit}}").decode().strip()
         if pointed != head:
             raise ValueError(f"Značka {expected} už označuje jinou revizi.")
-    notes = release_notes((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version)
     tracked = set(git("ls-files", "-z").decode().split("\0")) - {""}
     with ZipFile(BytesIO(git("archive", "--format=zip", "-1", head))) as archive:
-        count = check_archive(archive, tracked, ROOT)
-    print(f"Alenka {version} · {expected} · {head} · v archivu ověřeno {count} souborů.", file=sys.stderr)
-    return notes
+        return head, check_archive(archive, tracked, ROOT)
+
+
+def check(tag, *, preview=False):
+    version = project_version()
+    if preview and tag is not None:
+        raise ValueError("Zkoušku --preview spusťte bez značky vydání.")
+    expected = release_tag(planned_version(version) if preview else version)
+    if tag is not None and tag != expected:
+        raise ValueError(f"Značka {tag} neodpovídá verzi v model/lakefile.toml. Očekává se {expected}.")
+    check_documents(version)
+    head, count = check_sources(expected, preview=preview)
+    label = "zkouška zdrojů" if preview else expected
+    print(f"Alenka {version} · {label} · {head} · v archivu ověřeno {count} souborů.", file=sys.stderr)
+    if not preview:
+        return release_notes((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag", nargs="?", help="očekávaná značka vydání v Gitu")
+    parser.add_argument("--preview", action="store_true", help="zkouška vývojové verze bez výpisu textu vydání")
+    args = parser.parse_args()
     try:
-        print(check(parser.parse_args().tag))
+        notes = check(args.tag, preview=args.preview)
+        if notes is not None:
+            print(notes)
     except (OSError, ValueError, BadZipFile, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

@@ -380,10 +380,7 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(amounts, [change + " Kč" for change in re.split(r"  +", sample.splitlines()[2])[-2:]])
 
     def test_version_badge(self):
-        version = project_version()
-        for path, content in release_docs.documents(version).items():
-            with self.subTest(page=path.name):
-                self.assertTrue(path.read_text(encoding="utf-8") == content, "Spusťte just update-previews.")
+        release_docs.check_documents(project_version())
         for sample, label, title in [("2027.10-dev", "vývoj", "Vývojová verze"), ("2027.10", "stable", "Stabilní vydání")]:
             badge = ElementTree.fromstring(release_docs.badge(sample))
             self.assertEqual(badge.findtext("{*}title"), f"{title} {sample}")

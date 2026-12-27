@@ -75,6 +75,18 @@ def documents(version):
     return result
 
 
+def check_documents(version):
+    for path, content in documents(version).items():
+        if path.read_text(encoding="utf-8") != content:
+            raise ValueError(f"V {path.relative_to(ROOT)} nesedí označení verze. Spusťte just update-previews.")
+
+
+def planned_version(version):
+    if not version.endswith("-dev"):
+        raise ValueError(f"Na větvi main očekávám vývojovou verzi s příponou -dev. Nalezena verze {version}.")
+    return version.removesuffix("-dev")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -82,12 +94,13 @@ if __name__ == "__main__":
     mode.add_argument("--main", action="store_true", help="Ověří vývojovou verzi na hlavní větvi.")
     args = parser.parse_args()
     current = project_version()
-    if args.main and not current.endswith("-dev"):
-        sys.exit(f"Na větvi main očekávám vývojovou verzi s příponou -dev. Nalezena verze {current}.")
-    if args.write:
-        try:
+    try:
+        if args.main:
+            planned_version(current)
+            check_documents(current)
+        else:
             for path, content in documents(current).items():
                 if path.read_text(encoding="utf-8") != content:
                     path.write_text(content, encoding="utf-8")
-        except ValueError as error:
-            sys.exit(str(error))
+    except ValueError as error:
+        sys.exit(str(error))

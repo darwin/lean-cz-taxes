@@ -194,6 +194,11 @@ Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). Na `main` má [ver
 příponu `-dev`. První oddíl v [přehledu změn](../CHANGELOG.md) se jmenuje `## Připravujeme YYYY.R`.
 [Verze zápisu scénářů](rozhodnuti/0017-2026-12-15-verze-scenaru.md) má vlastní pravidla.
 
+**Zkouška na `main`.** Na čisté pracovní kopii spusťte `just check-release --preview`. Ověří vývojové označení
+v dokumentaci a stejný obsah zdrojového archivu jako při vydání. Odmítne i připravované číslo, pro které už
+v místním Gitu existuje značka. Zkouška nevypisuje text vydání, nemění soubory ani nevytváří značku.
+Na `main` ji spouští i CI.
+
 1. **Připravte commit vydání.** V [nastavení Lake](../model/lakefile.toml) změňte například `2027.1.0-dev`
    na `2027.1.0`. První oddíl přejmenujte na `## Alenka 2027.1`. Doplňte odkaz na instalaci, omezení
    a případný přechod ze starší verze. Spusťte `just update-previews`. Obnoví [odznak](obrazky/verze.svg),

@@ -24,7 +24,7 @@ rumdl-fmt:
 check-docs *args: rumdl build
     python3 -BEs tools/run_checks.py dokumentace "$@"
 
-# odmitne vyvojovou verzi, u vydani overi zdroje z HEAD a vypise popis, nic nezverejni
+# overi zdroje z HEAD a vypise popis vydani, --preview overi vyvojovou verzi bez popisu
 check-release *args:
     python3 -BEs tests/check_release.py "$@"
 
