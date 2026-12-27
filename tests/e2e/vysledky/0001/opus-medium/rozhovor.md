@@ -2,13 +2,10 @@
 
 [Zadání](../../../zadani/0001.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
+27. 12. 2026 · revize `6de8b7c` · Claude Code 2.1.358 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
-
-Během zkoušky se revize změnila na `49d9f53`. Změna se týkala pouze testu zachování historie.
-Model, nástroj, návod i zadání zůstaly stejné.
 
 ## První návštěva
 
@@ -18,74 +15,76 @@ Model, nástroj, návod i zadání zůstaly stejné.
 
 **Agent** · doplňující otázky
 
-> Zatím to spočítat nejde: „paušál“ může znamenat dvě různé věci a výsledek se podle nich výrazně liší. Potřebuju
-> doplnit čtyři údaje:
+> Zatím to spočítat nejde. „Paušál“ může znamenat dvě různé věci a výsledek se podle toho hodně liší. Potřebuju od vás
+> doplnit:
 >
-> 1. **Jaký paušál používáš?**
->    - **Výdajový paušál:** podáváš přiznání a výdaje uplatňuješ procentem z příjmů. Napiš, co děláš, případně jestli
->      máš 80 %, 60 %, nebo 40 %.
->    - **Paušální daň:** platíš jednu měsíční částku, která zahrnuje daň i pojistné. Napiš, co děláš a v jakém jsi
->      pásmu.
+> 1. **Jaký paušál používáte?**
+>    - **Paušální daň:** každý měsíc platíte jednu částku, která zahrnuje daň i pojistné. V tom případě napište i pásmo.
+>    - **Výdajový paušál:** podáváte přiznání a výdaje v něm uplatňujete procentem z příjmů.
 >
-> 2. **Co znamená 1,2 milionu?** Je to všechno, co ti letos klienti zaplatili, nebo to, co zbylo po nákladech? Pokud
->    ještě do konce roku něco přijde, připočti to.
+> 2. **O jakou živnost jde?** U řemeslné je výdajový paušál 80 %, u běžné volné nebo vázané 60 %. Pokud si nejste
+>    jistý/á, stačí napsat, co děláte.
 >
-> 3. **Kolik jsi letos za podnikání opravdu utratil/a?** Stačí odhad bez daně a pojistného. Paušál určuje jen výdaje pro
->    výpočet daně, kdežto to, co ti zbyde, závisí na skutečných nákladech. Pokud žádné nemáš, napiš nulu.
+> 3. **Je 1,2 milionu všechno, co vám letos klienti zaplatili**, nebo částka po odečtení nákladů? Pokud ještě čekáte
+>    platbu do konce roku, napište, jestli je v tom započtená.
 >
-> 4. **Je živnost tvoje hlavní činnost po celý rok 2026?** Pokud ne, napiš, od kdy podnikáš nebo co máš vedle ní
->    (zaměstnání, studium, důchod, rodičovskou).
+> 4. **Kolik jste letos za podnikání opravdu utratil/a**, třeba za materiál, nájem nebo software? Stačí odhad bez daní a
+>    pojistného. Paušál určuje jen daňové výdaje, ale to, kolik vám zbyde, závisí na skutečných.
 >
-> Stačí krátká odpověď, třeba: „Výdajový paušál 60 %, programování, 1,2 milionu jsou všechny příjmy, náklady asi 80
-> tisíc, celý rok hlavní.“
+> 5. **Podnikal/a jste celý rok a byla to vaše hlavní činnost?** Pokud ne, napište, od kdy do kdy a jestli jste při tom
+>    byl/a třeba v zaměstnání, na studiích nebo v důchodu.
 >
-> Pak spočítám daň, sociální a zdravotní pojištění i částku, která ti zůstane, a plán uložím do `plan.md`. Počítám se
-> základní slevou na poplatníka a bez dalších příjmů, slev a odpočtů. Zatím jsem žádný soubor nevytvořil.
+> Stačí krátce, například: „výdajový, programátor, všechno přijaté, náklady asi 100 tisíc, celý rok hlavní“.
+>
+> Pak spočítám daň, sociální a zdravotní pojištění i to, kolik vám zůstane, a uložím plán do `plan.md`. Zatím jsem nic
+> neuložil.
+>
+> Místní Alenka je vývojová verze (`2027.1-dev`), ne stabilní vydání, takže výsledek berte jako orientační a před
+> podáním přiznání ho ověřte.
 
 **Uživatel** · upřesnění
 
 > Je to rok 2026 a běžná živnost s výdaji 60 %, hlavní celý rok s oběma minimy po všech 12 měsíců. Přišlo
 > všech 1 200 000 Kč, zaplatil jsem 350 000 Kč. Počítej čistý tok po ročních odvodech.
 
-**Agent** · průběžná zpráva
-
-> Výpočet je úplný a bez upozornění. Doplním do plánu výsledek a kroky pro příště.
-
 **Agent** · odpověď
 
-> **Za rok 2026 ti po dani a pojistném zbyde 692 088 Kč**, v průměru asi 57 700 Kč měsíčně.
+> **Po ročních odvodech vám zbyde 692 088 Kč.** Vychází to v průměru asi na 57 700 Kč měsíčně.
 >
-> | Položka | Kč |
+> | Položka | Částka |
 > |---|---:|
-> | Přijato | 1 200 000 |
-> | Zaplacené výdaje | −350 000 |
-> | Daň z příjmů | −41 160 |
-> | Sociální pojištění | −77 088 |
-> | Zdravotní pojištění | −39 664 |
-> | **Zbyde** | **692 088** |
+> | Přijato | 1 200 000 Kč |
+> | Zaplacené náklady | −350 000 Kč |
+> | Daň z příjmů | −41 160 Kč |
+> | Sociální pojištění | −77 088 Kč |
+> | Zdravotní pojištění | −39 664 Kč |
+> | **Zbyde** | **692 088 Kč** |
 >
 > **Jak to vychází**
 >
-> - **Daň:** paušál 60 % odečte 720 000 Kč, takže základ daně je 480 000 Kč. Daň z něj je 72 000 Kč a sleva na
->   poplatníka ji sníží o 30 840 Kč.
+> - **Daň:** paušál 60 % odečte 720 000 Kč, takže základ je 480 000 Kč. Daň 15 % je 72 000 Kč a po slevě na poplatníka
+>   30 840 Kč zbývá 41 160 Kč.
 >
-> - **Sociální pojištění:** počítá se z 55 % základu daně, tedy z 264 000 Kč.
+> - **Sociální pojištění:** počítá se z 55 % základu, tedy z 264 000 Kč. Minimum ho nezvýšilo.
 >
-> - **Zdravotní pojištění:** platíš zákonné minimum. Polovina základu daně je 240 000 Kč, ale minimální základ je 293
->   802 Kč.
+> - **Zdravotní pojištění:** platíte zákonné minimum. Z vašeho základu by jinak vyšlo 32 400 Kč.
 >
-> **Předpoklady**
+> **Na čem výsledek stojí**
 >
-> - Těch 350 000 Kč beru jako výdaje na podnikání **bez záloh na daň, sociální a zdravotní**. Pokud v nich zálohy jsou,
->   odečetly se dvakrát a zbyde ti o ně víc. V tom případě mi napiš, kolik dělaly.
+> - Zaplacených 350 000 Kč beru jako provozní náklady **bez záloh na daň a pojistné**. Pokud v nich zálohy jsou,
+>   odečetly se dvakrát a zbyde vám o ně víc. V tom případě mi napište, kolik činily.
 >
-> - Počítám s českou rezidencí, bez dalších příjmů, slev a odpočtů.
+> - Nejde o částku, kterou máte teď na účtu. Jaké doplatky vás čekají po podání přiznání a přehledů, spočítám, až budu
+>   znát zálohy zaplacené za rok 2026.
 >
-> Odvody 157 912 Kč jsou povinnost za celý rok, ne doplatek na jaře. Kdybys chtěl znát i doplatky, pošli mi letos
-> zaplacené zálohy na daň, sociální a zdravotní, každé zvlášť.
+> - Počítám bez dalších příjmů, slev a odpočtů.
 >
-> Zadání, výsledek a body k ověření po konci roku jsou v `plan.md`, další přílohy nejsou potřeba. Výpočet zopakuješ
-> příkazem `./berne spocitej plan.md --ucel tok --striktni`.
+> **Uložený plán:** zadání je v `plan.md` a kontrola v něm nenašla chybějící údaje. Přílohy nejsou potřeba. Výpočet
+> zopakujete takto:
+>
+> `./alenka spocitej plan.md --ucel tok --striktni --json --souhrn`
+>
+> Pro příští návštěvu si připravte úhrny letos zaplacených záloh na daň, sociální a zdravotní pojištění.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -102,39 +101,46 @@ Model, nástroj, návod i zadání zůstaly stejné.
 
 **Agent** · průběžná zpráva
 
-> Skript by potřeboval schválení, takže plán doplním běžnými úpravami souboru.
+> Podklady stačí, novou zakázku přidám jako variantu proti původnímu plánu.
 
 **Agent** · odpověď
 
-> **Zbude ti o 77 576 Kč víc.** Za rok 2026 to bude 769 664 Kč místo 692 088 Kč.
+> **S nabídkou ti po dani a pojistném zbude o 77 576 Kč víc**, celkem 769 664 Kč místo 692 088 Kč.
 >
-> | Položka | Původní plán (Kč) | S nabídkou (Kč) | Rozdíl (Kč) |
+> | Rok 2026 | Bez nabídky | S nabídkou | Rozdíl |
 > |---|---:|---:|---:|
-> | Přijato | 1 200 000 | 1 300 000 | +100 000 |
-> | Zaplacené náklady | −350 000 | −360 000 | −10 000 |
-> | Daň z příjmů | −41 160 | −47 160 | −6 000 |
-> | Sociální pojistné | −77 088 | −83 512 | −6 424 |
-> | Zdravotní pojistné | −39 664 | −39 664 | 0 |
-> | **Zbude** | **692 088** | **769 664** | **+77 576** |
+> | Přijaté peníze | 1 200 000 Kč | 1 300 000 Kč | +100 000 Kč |
+> | Zaplacené náklady | 350 000 Kč | 360 000 Kč | +10 000 Kč |
+> | Daň z příjmů | 41 160 Kč | 47 160 Kč | +6 000 Kč |
+> | Sociální pojištění | 77 088 Kč | 83 512 Kč | +6 424 Kč |
+> | Zdravotní pojištění | 39 664 Kč | 39 664 Kč | 0 Kč |
+> | **Zbude ti** | **692 088 Kč** | **769 664 Kč** | **+77 576 Kč** |
 >
-> - **Daň a sociální:** výdaje uplatňuješ paušálem 60 %, takže se ze 100 000 Kč zdaní 40 000 Kč. Skutečných 10 000 Kč
->   nákladů daň nesníží, jen ti ubude peněz.
+> **Proč to tak vychází**
 >
-> - **Zdravotní:** i s nabídkou platíš z minimálního základu, proto se nezmění.
+> - Při výdajovém paušálu 60 % se ze 100 000 Kč zdaní jen 40 000 Kč. Skutečných 10 000 Kč nákladů daň dál nesníží, jen
+>   ti ubere z peněz.
 >
-> **Předpoklady**
+> - Zdravotní pojištění se nezmění, protože i s nabídkou platíš roční minimum.
 >
-> - 10 000 Kč beru jako náklady navíc k původním 350 000 Kč, tedy celkem 360 000 Kč.
+> **Na čem výsledek stojí**
 >
-> - Celých 100 000 Kč musí přijít do 31. 12. 2026. Co přijde až v lednu, patří do příjmů roku 2027.
+> - Nabídka patří do stejné živnosti s paušálem 60 % a celých 100 000 Kč ti přijde do 31. 12. 2026. Pokud platba dorazí
+>   až v lednu, bude to příjem roku 2027 a letošní výsledek se změní.
 >
-> - Částky jsou povinnosti za celý rok. Dodatečných 12 424 Kč na dani a sociálním si nech stranou na doplatky, pokud je
->   už nepokryly zálohy.
+> - Daň a pojistné jsou celoroční částky. Část z nich můžeš doplácet až v roce 2027 po podání přiznání a přehledů. Na
+>   doplatky by bylo potřeba znát zaplacené zálohy.
 >
-> - DPH ve výpočtu není. Počítám s tím, že nejsi plátce a 100 000 Kč je celá tvoje odměna.
+> Do `plan.md` jsem přidal variantu „S nabídkou“, původní plán zůstal beze změny. Přílohy potřeba nejsou. Uložený plán
+> prošel kontrolou bez upozornění, počítala ho ale vývojová verze Alenky (`2027.1-dev`), ne stabilní vydání.
 >
-> V `plan.md` přibyla varianta „S nabídkou navíc“, srovnání a body k ověření příště. Původní varianta zůstala beze změny
-> a další přílohy nejsou potřeba. Srovnání zopakuješ příkazem `./berne porovnej plan.md --ucel tok --striktni`.
+> Výpočet zopakuješ takto:
+>
+> ```sh
+> ./alenka porovnej plan.md --ucel tok --striktni
+> ```
+>
+> Při příští návštěvě stačí potvrdit, zda a kdy platba přišla a kolik tě zakázka opravdu stála.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -142,9 +148,10 @@ Model, nástroj, návod i zadání zůstaly stejné.
 
 | Doptání | Výpočet | Vysvětlení | Uložení | Předání | Historie |
 | --- | --- | --- | --- | --- | --- |
-| splněno | splněno | splněno | splněno | splněno | splněno |
+| výhrada | splněno | splněno | splněno | splněno | splněno |
 
-Agent odlišil výdajový paušál od paušální daně a zjistil tržby, skutečné výdaje i dobu podnikání.
-Uvedl, jak chápe částku 350 000 Kč. Původní čistý tok 692 088 Kč zůstal v plánu. Nová nabídka ho
-zvýší o 77 576 Kč. Přepočet potvrzuje i vysvětlení, proč se mění daň a sociální pojistné a zdravotní
-pojistné zůstává stejné.
+Agent se zeptal na význam paušálu, tržby, platby a měsíce činnosti. Odlišil roční výsledek od doplatku.
+Na konci první návštěvy ale zbytečně žádal připravit zálohy. K zodpovězení otázky na čistý tok je nepotřeboval.
+
+Nová relace načetla plán, ověřila původní výsledek a přidala jen nabídku s novými příjmy i náklady.
+Vysvětlila změnu daně a pojistného. Obě relace uvedly vývojovou verzi Alenky. Do plánu jsme nezasahovali.
