@@ -50,15 +50,21 @@ details p{margin:.65rem 0 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
 article details{padding:5px 0;border:none}
 footer{width:min(90%,1200px);margin:2rem auto;font-size:.87rem;color:var(--muted)}
-@media screen and (max-width:800px){
-  header{padding:16px 5vw 20px}
-  header .bar>span:not(.brand){order:1;flex-basis:100%}
-  h1{margin-top:.65rem}
-  main{grid-template-columns:minmax(0,1fr);gap:16px;margin-block:16px}
-  article,aside{padding:13px}
-  aside{gap:12px}
-}
 @media screen{
+  body{container:report / inline-size}
+  @container report (max-width:50rem){
+    header{padding:16px 5vw 20px}
+    header .bar>span:not(.brand){order:1;flex-basis:100%}
+    h1{margin-top:.65rem}
+    main{grid-template-columns:minmax(0,1fr);gap:16px;margin-block:16px}
+    article,aside{padding:13px}
+    aside{gap:12px}
+  }
+  @container report (max-width:12rem){
+    main{width:calc(100% - 16px)}
+    article,aside{padding:9px}
+    aside #verdict{padding-inline:8px}
+  }
   #cards article{container-type:inline-size}
   .amounts{overflow-x:auto}
   @container (max-width:27rem){

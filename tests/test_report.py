@@ -196,7 +196,7 @@ class ReportTests(TerminalCase):
         page = self.visit("linked", *PAYOUTS)
         row = page.locator("#cards article").first.locator("tbody tr").first
         amounts = row.locator("td")
-        for width, scale in ((390, 100), (320, 150)):
+        for width, scale in ((390, 100), (320, 150), (801, 150), (320, 200)):
             with self.subTest(width=width, scale=scale):
                 page.set_viewport_size(dict(MOBILE, width=width))
                 page.evaluate("scale => document.documentElement.style.fontSize = scale", f"{scale}%")
