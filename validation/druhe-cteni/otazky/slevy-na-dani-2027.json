@@ -1,0 +1,100 @@
+{
+  "pravidla": [
+    "CzLaw.Zdp.Dpfo.salesRegistrationCredit",
+    "CzLaw.Zdp.Dpfo.preschoolMaximum"
+  ],
+  "zneni": [
+    {
+      "soubor": "sb-1992-586/2027-01-01",
+      "ustanoveni": [
+        "par_35ba/odst_1",
+        "par_35ba/odst_3",
+        "par_35bc",
+        "par_35bd",
+        "par_35be"
+      ]
+    },
+    {
+      "soubor": "sb-2026-180/2027-01-01",
+      "ustanoveni": [
+        "par_31/bod_4"
+      ]
+    }
+  ],
+  "otazka": "Poplatník je fyzická osoba, český daňový rezident. Zdaňovacím obdobím je kalendářní rok 2027, není-li uvedeno jinak. Každý případ začíná názvem slevy na dani. Urči, v jaké výši ji poplatník může za toto období uplatnit, a není-li nárok, uveď 0. Neposuzuj, zda daň k odečtení slevy stačí. Podmínky, které případ nezmiňuje, jsou splněné. Minimální mzda k 1. lednu 2027 činí 24 900 Kč.",
+  "odpovedi": "celé Kč jen číslicemi bez mezer",
+  "pripady": [
+    {
+      "zadani": "Sleva na evidenci tržeb. V roce 2027 poprvé zaevidoval tržbu, kterou má povinnost evidovat. Dílčí základ daně ze samostatné činnosti je 205 600 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { selfEmployed := { trade := 205600, mode := .actual, firstRegisteredSale := true } })"
+    },
+    {
+      "zadani": "Sleva na evidenci tržeb. V roce 2027 poprvé zaevidoval tržbu, kterou má povinnost evidovat. Dílčí základ daně ze samostatné činnosti je 220 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { selfEmployed := { trade := 220000, mode := .actual, firstRegisteredSale := true } })"
+    },
+    {
+      "zadani": "Sleva na evidenci tržeb. V roce 2027 poprvé zaevidoval tržbu, kterou má povinnost evidovat. Dílčí základ daně ze samostatné činnosti je 238 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { selfEmployed := { trade := 238000, mode := .actual, firstRegisteredSale := true } })"
+    },
+    {
+      "zadani": "Sleva na evidenci tržeb. V roce 2027 poprvé zaevidoval tržbu, kterou má povinnost evidovat. Dílčí základ daně ze samostatné činnosti je 240 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { selfEmployed := { trade := 240000, mode := .actual, firstRegisteredSale := true } })"
+    },
+    {
+      "zadani": "Sleva na evidenci tržeb. Samostatnou činnost zahájil v říjnu 2027 a hned zaevidoval první tržbu, kterou má povinnost evidovat. Dílčí základ daně ze samostatné činnosti za rok 2027 je 220 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { selfEmployed := { trade := 220000, mode := .actual, firstRegisteredSale := true } })"
+    },
+    {
+      "zadani": "Sleva na evidenci tržeb. V roce 2027 poprvé zaevidoval tržbu, kterou má povinnost evidovat. Dílčí základ daně ze závislé činnosti je 600 000 Kč a ze samostatné činnosti 100 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { employment := 600000, selfEmployed := { trade := 100000, mode := .actual, firstRegisteredSale := true } })"
+    },
+    {
+      "zadani": "Sleva na evidenci tržeb. V letech 2018 a 2019 evidoval tržby podle zákona č. 112/2016 Sb. Podle zákona č. 180/2026 Sb. zaevidoval první tržbu v březnu 2027. Dílčí základ daně ze samostatné činnosti je 400 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { selfEmployed := { trade := 400000, mode := .actual, firstRegisteredSale := true } })"
+    },
+    {
+      "zadani": "Sleva na evidenci tržeb za rok 2028, znění i částky zůstaly stejné jako v roce 2027. Podle zákona č. 180/2026 Sb. zaevidoval první tržbu v březnu 2027 a eviduje dál i v roce 2028. Dílčí základ daně ze samostatné činnosti je v roce 2028 400 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.salesRegistrationCredit Zdp.Dpfo.p2027 { selfEmployed := { trade := 400000, mode := .actual } })"
+    },
+    {
+      "zadani": "Sleva za umístění dítěte. Dítě žije jen v jedné společně hospodařící domácnosti s oběma rodiči a druhý rodič slevu neuplatňuje. Poplatník za umístění v mateřské škole zaplatil 30 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.preschoolCredit Zdp.Dpfo.p2027 { preschool := [{ expenses := 30000 }] })"
+    },
+    {
+      "zadani": "Sleva za umístění dítěte, úhrn za obě děti. Obě žijí jen v domácnosti poplatníka. Za umístění prvního v mateřské škole zaplatil 30 000 Kč, za umístění druhého 8 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.preschoolCredit Zdp.Dpfo.p2027 { preschool := [{ expenses := 30000 }, { expenses := 8000 }] })"
+    },
+    {
+      "zadani": "Sleva za umístění dítěte. Dítě žije střídavě ve dvou společně hospodařících domácnostech, u poplatníka a u druhého rodiče. Písemnou dohodu neuzavřeli. Poplatník zaplatil 20 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.preschoolCredit Zdp.Dpfo.p2027 { preschool := [{ expenses := 20000, households := 2 }] })"
+    },
+    {
+      "zadani": "Sleva za umístění dítěte. Dítě žije střídavě ve dvou společně hospodařících domácnostech, u poplatníka a u druhého rodiče. Písemnou dohodu neuzavřeli. Poplatník zaplatil 10 000 Kč, druhý rodič 14 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.preschoolCredit Zdp.Dpfo.p2027 { preschool := [{ expenses := 10000, households := 2 }] })"
+    },
+    {
+      "zadani": "Sleva za umístění dítěte. Pro tento případ předpokládejte minimální mzdu 24 901 Kč. Dítě žije střídavě ve dvou společně hospodařících domácnostech, písemná dohoda není. Poplatník zaplatil 20 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.preschoolCredit { Zdp.Dpfo.p2027 with assumed := some { year := 2028, averageWage := 51663, minimumWage := 24901, agreementThreshold := 12500 } } { preschool := [{ expenses := 20000, households := 2 }] })"
+    },
+    {
+      "zadani": "Sleva za umístění dítěte. Dítě žije střídavě ve dvou společně hospodařících domácnostech. Rodiče se písemně dohodli na nejvyšší slevě 17 430 Kč pro poplatníka a 7 470 Kč pro druhého rodiče. Poplatník zaplatil 20 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.preschoolCredit Zdp.Dpfo.p2027 { preschool := [{ expenses := 20000, agreedMaximum := some 17430 }] })"
+    },
+    {
+      "zadani": "Sleva za umístění dítěte. Dítě žije střídavě ve dvou společně hospodařících domácnostech. Rodiče se písemně dohodli na nejvyšší slevě 24 900 Kč pro poplatníka a 0 Kč pro druhého rodiče. Poplatník zaplatil 20 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.preschoolCredit Zdp.Dpfo.p2027 { preschool := [{ expenses := 20000, agreedMaximum := some 24900 }] })"
+    },
+    {
+      "zadani": "Sleva na studenta. Poplatníkovi je po celý rok 22 let. Na počátku ledna až června se soustavně připravoval na budoucí povolání studiem, na počátku dalších měsíců už ne.",
+      "lean": "toString (Zdp.Dpfo.studentCredit Zdp.Dpfo.p2027 { studentMonths := some [0, 1, 2, 3, 4, 5] })"
+    },
+    {
+      "zadani": "Sleva na studenta. Poplatník po celý rok studuje v prezenčním magisterském programu a 10. dubna 2027 dovršil věk 26 let.",
+      "lean": "toString (Zdp.Dpfo.studentCredit Zdp.Dpfo.p2027 { studentMonths := some [0, 1, 2, 3] })"
+    },
+    {
+      "zadani": "Úhrn všech slev na dani podle § 35ba. Poplatníkovi je po celý rok 22 let a soustavně se připravuje na budoucí povolání studiem. V roce 2027 poprvé zaevidoval tržbu, kterou má povinnost evidovat, a dílčí základ daně ze samostatné činnosti je 240 000 Kč. Za umístění svého jediného dítěte, které žije jen v jeho domácnosti, zaplatil mateřské škole 30 000 Kč.",
+      "lean": "toString (Zdp.Dpfo.credits35ba Zdp.Dpfo.p2027 { selfEmployed := { trade := 240000, mode := .actual, firstRegisteredSale := true }, personal := { studentMonths := none, preschool := [{ expenses := 30000 }] } })"
+    }
+  ]
+}

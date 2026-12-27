@@ -41,6 +41,11 @@ def Period.from2027 : Period → Bool
   | .tax2027 => true
   | .tax2020 | .tax2021 | .tax2022 | .tax2023 | .tax2024 | .tax2025 | .tax2026 => false
 
+/-- Obdobi se slevou na studenta a se slevou za umisteni ditete. V letech 2024 az 2026 je zakon neznal. -/
+def Period.studyAndPreschool : Period → Bool
+  | .tax2024 | .tax2025 | .tax2026 => false
+  | .tax2020 | .tax2021 | .tax2022 | .tax2023 | .tax2027 => true
+
 /-- Predpoklad pro rok, jehoz parametry vyhlaseny nejsou. Neni pravidlem, zadna jeho hodnota proto nenese
 `law_rule` ani citaci. Castky jsou nezaporne uz podle typu, takze obecne vety plati i pro vypocet s predpokladem. -/
 -- MODEL: [estimate.assumption] rok bez vyhlasenych parametru se pocita podle pravidel posledniho zavedeneho obdobi a zadanych mezd.
@@ -354,10 +359,7 @@ def retirementCap : Int := 48000
 /-- § 15 odst. 5 a 6 do konce roku 2023: samostatny strop pro kazdy ze dvou odpoctu. -/
 def individualSavingsCap : Int := 24000
 
-/-- § 35ba odst. 1 pism. f) do konce roku 2023: sleva na studenta. -/
-def creditStudent : Int := 4020
-
-/-! ## § 35ba, § 35bb — slevy na dani -/
+/-! ## § 35ba az 35be — slevy na dani -/
 
 /-- § 35ba odst. 1 pism. a): zakladni sleva na poplatnika. -/
 def creditTaxpayer : Int := 30840
@@ -389,6 +391,12 @@ def creditInvalidity12 : Int := 2520
 def creditInvalidity3 : Int := 5040
 /-- § 35ba odst. 1 pism. e): sleva na drzitele prukazu ZTP/P. -/
 def creditZtpp : Int := 16140
+/-- § 35bc odst. 1 od roku 2027, § 35ba odst. 1 pism. f) do konce roku 2023: sleva na studenta. -/
+def creditStudent : Int := 4020
+/-- § 35be odst. 1 pism. a): nejvyssi sleva na evidenci trzeb. -/
+def creditSalesRegistration : Int := 5000
+/-- § 35be odst. 1 pism. b) a c): cast dilciho zakladu § 7, ktera musi presahnout zakladni slevu na poplatnika. -/
+def salesRegistrationPct : Int := 15
 
 /-! ## § 35c — danove zvyhodneni na dite -/
 
@@ -428,7 +436,7 @@ attribute [law_rule]
   bonusIncomeMultiple bonusMin childFirst creditInvalidity12 creditInvalidity3 creditSpouse
   creditTaxpayer creditTaxpayer2020 creditTaxpayer2021 taxpayerCredit solidarityRate annualBonusMaximum earlierSecond earlierThird creditZtpp cryptoExemptLimit flatBizRentPct flatCraftPct flatOtherPct
   flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2020 p2021 p2022 p2023 p2024 p2025 p2026 p2027
-  rateBasic rateHigh individualSavingsCap creditStudent retirementCap securitiesExemptLimit spouseIncomeLimit
+  rateBasic rateHigh individualSavingsCap creditStudent creditSalesRegistration salesRegistrationPct retirementCap securitiesExemptLimit spouseIncomeLimit
 
 attribute [law_rule] rateThresholdMultiple rateThreshold flatCraftCap flatTradeCap flatBizRentCap
   flatOtherCap flatRentCap giftMinPct giftMinAmount childSecond childThird bonusIncomeThreshold

@@ -1148,8 +1148,15 @@ Vstupy · [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Z
   předchozího roku do 1 000 000 Kč, včasné oznámení), přihlášení během roku ani odhlášení (§ 38lda) neposuzuje
   (`flat-surcharge.registration`). Roční varianta vyžaduje zvolené první pásmo. Při nesplnění § 7a zvýší přirážka běžně
   vypočtenou daň a nejdřív sníží daňový bonus (§ 16ab odst. 4 až 6). Meze podle § 38b posuzujeme až u zvýšené daně.
-- Slevy zavedené od roku 2027, tedy na studenta, za umístění dítěte a na evidenci tržeb (§ 35ba odst. 1 písm. f) až h),
-  § 35bc až § 35be), model nepočítá v ročním výpočtu ani v měsíčních zálohách (§ 35d a § 38k).
+- Slevu na studenta (§ 35bc) počítá roční výpočet i měsíční záloha (§ 35d odst. 1 a 2), slevu za umístění dítěte
+  (§ 35bd) jen roční výpočet. Studium, věk, uznané zařízení, společnou domácnost ani to, že výdaj zároveň nesnížil
+  základ daně, neposuzujeme (`personal.entitlement`, `preschool.eligibility`).
+- Žije-li dítě ve více domácnostech, dělíme strop zadaným počtem, nebo použijeme částku z písemné dohody
+  (§ 35bd odst. 2). Zda částky všech rodičů dají dohromady minimální mzdu, neověřujeme (`preschool.agreement`).
+- U slevy na evidenci tržeb (§ 35be) přebíráme ze vstupu, že poplatník v tomto roce poprvé zaevidoval tržbu, kterou
+  evidovat musel (`sales-registration.first`). Slevu zaokrouhlujeme na celé koruny dolů. Zákon zaokrouhlení neurčuje,
+  daň ale vyjde stejně, jako kdyby se přesná sleva odečetla a zaokrouhlila až výsledná daň
+  ([`sales_registration_rounding`](../model/CzLaw/Zdp/Dpfo/Theorems.lean), `sales-registration.rounding`).
 
 ## Rok bez vyhlášených parametrů
 

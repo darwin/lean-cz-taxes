@@ -38,7 +38,7 @@ structure Payslip where
 def payslip (p : Params) (wage : Int) (signed : Bool) (personal : Personal) (employerPremium : Int := 0) : Payslip :=
   let gross := grossAdvance p wage employerPremium
   if !signed then ⟨gross, gross, 0⟩ else
-    let after := pos (gross - (credits35ba personal p - spouseCredit personal - preschoolCredit p personal) / 12)
+    let after := pos (gross - (personalCredits personal p - spouseCredit personal - preschoolCredit p personal) / 12)
     -- Cl. IV bod 1 zakona c. 285/2021 Sb.: rocni zvyseni se nepouzije u mesicnich zaloh za rok 2021.
     let earlier : Bool := p.period.year ≤ 2021
     let benefit := childBenefit personal earlier / 12
@@ -70,7 +70,14 @@ theorem payslip_examples :
     [slip 11199 true child, slip 11200 true child, slip 25200 true child, slip 25300 true child] =
       [(1680, 0, 0), (1680, 0, 1267), (3780, 0, 57), (3795, 0, 0)] ∧
     slip 30000 true { claimSpouse := true } = (4500, 1930, 0) ∧
-    (payslip p2023 30000 true { preschool := [10000] }).advance = 1930 := by decide +kernel
+    (payslip p2023 30000 true { preschool := [{ expenses := 10000 }] }).advance = 1930 := by decide +kernel
+
+/-- § 35d odst. 1 a 2: sleva na studenta snizi mesicni zalohu o 335 Kc, jen v letech 2024 az 2026 ne. Slevu za umisteni
+ditete mesicni zaloha nezna ani v roce 2027. -/
+theorem payslip_student :
+    Params.all.map (fun p => (payslip p 30000 true {}).advance - (payslip p 30000 true { studentMonths := none }).advance) =
+      [335, 335, 335, 335, 0, 0, 0, 335] ∧
+    (payslip p2027 30000 true { preschool := [{ expenses := 10000 }] }).advance = 1930 := by decide +kernel
 
 /-- § 35d odst. 4 a cl. IV body 1 a 2 zakona c. 285/2021 Sb.: v roce 2021 plati u mezd starsi castky na deti a strop
 5 025 Kc, od roku 2022 vyssi castky bez stropu. Bonus presne 50 Kc se vyplati. -/

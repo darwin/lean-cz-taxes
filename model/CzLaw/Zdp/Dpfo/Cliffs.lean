@@ -85,7 +85,7 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
   have baseline : securitiesCash 100000 = 640840 := by decide +kernel
   rw [baseline]
   change 600000 + p - 0 - (compute p2026 t).annualNet < 640840
-  have credits : credits35ba t.personal = 30840 := rfl
+  have credits : credits35ba p2026 t = 30840 := rfl
   have children : childBenefit t.personal = 0 := rfl
   have high : ¬ taxableIncome t ≤ (unassessedIncomeLimit : Rat) := by change ¬ _ ≤ (50000 : Rat); grind
   simp only [compute, incomeTax, solidarity, cappedBonus, show p2026.superGross = false by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero,
@@ -156,7 +156,7 @@ theorem one_kid_drops {e : Int} (h0 : 0 < e) (low : e ≤ rateThreshold p2026) :
         if e = 306300 then 113 else if 306300 < e ∧ e < 307000 then -1 else if e = 307000 then 5 else 14
       else if e = bonusIncomeThreshold p2026 then -15205 else -1 := by
   rw [parent_cash (by omega : 0 ≤ e - 1), parent_cash (by omega : 0 ≤ e),
-    show credits35ba { children := kids [false] } = 30840 by decide +kernel,
+    show personalCredits { children := kids [false] } = 30840 by decide +kernel,
     show childBenefit { children := kids [false] } = 15204 by decide +kernel]
   have n : roundDown100 e = 100 * (e / 100) := by simp only [roundDown100]; omega
   have n' : roundDown100 (e - 1) = 100 * ((e - 1) / 100) := by simp only [roundDown100]; omega
@@ -276,9 +276,9 @@ theorem flat_expense_rates_and_caps :
 /-- Slevy § 35ba odst. 1 pism. c) az e) vedle zakladni slevy 30 840 Kc a zvyhodneni na tri deti
 a na ctvrte dite s prukazem ZTP/P (§ 35c odst. 1 a 7). -/
 theorem personal_credit_amounts :
-    credits35ba { invalidity := .firstOrSecond } = 33360 ∧
-    credits35ba { invalidity := .third } = 35880 ∧
-    credits35ba { ztpp := true } = 46980 ∧
+    personalCredits { invalidity := .firstOrSecond } = 33360 ∧
+    personalCredits { invalidity := .third } = 35880 ∧
+    personalCredits { ztpp := true } = 46980 ∧
     childBenefit { children := kids [false, false, false] } = 65364 ∧
     childBenefit { children := kids [false, false, false, true] } = 121044 := by decide +kernel
 

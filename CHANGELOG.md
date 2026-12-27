@@ -23,6 +23,13 @@ a model sestavte znovu. [Zápis scénářů](doc/scenare.md#verze-zápisu) zůst
 
 ## 27. prosince 2026
 
+### Slevy od roku 2027
+
+- Pro rok 2027 spočítáte [slevu na studenta a školkovné](doc/vstup/rodina.md#rok-2027), také když dítě žije ve dvou
+  domácnostech nebo se rodiče písemně dohodli na rozdělení. Sleva na studenta sníží i měsíční zálohu ze mzdy.
+- Podnikatel může uplatnit jednorázovou [slevu na evidenci tržeb](doc/vstup/prijmy.md#sleva-na-evidenci-tržeb)
+  za rok, ve kterém tržbu podle nového zákona zaevidoval poprvé.
+
 ### Od šablony k výsledku
 
 - Agent si může [ověřit verzi Alenky](doc/rychly-start.md#kontrola-instalace) už před sestavením modelu.

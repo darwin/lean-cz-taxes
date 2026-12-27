@@ -73,7 +73,7 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
   let rb := reducedBase t p
   let d16 := incomeTax p t
   let generalCredit := foreignCredit (beforeCredit p t) (taxBase t p) general generalRatio
-  let c := credits35ba t.personal p
+  let c := credits35ba p t
   let before := (beforeCredit p t - generalCredit).ceil
   let applied := min c before
   let after := pos (before - c)

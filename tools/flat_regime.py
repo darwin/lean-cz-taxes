@@ -33,7 +33,7 @@ def read_plan(data):
 
 def admissible(plan, previous):
     """§ 2a odst. 1 pism. b) a odst. 4: pasma, jejichz rozhodne prijmy predchozi rok neprekrocil."""
-    incomes = {k: v for k, v in previous["osvc"].items() if k not in ("vydaje", "skutecneVydaje", "prechod")}
+    incomes = {k: v for k, v in previous["osvc"].items() if k not in ("vydaje", "skutecneVydaje", "prechod", "prvniEvidenceTrzeb")}
     single = plan.get("rok", 2026) < 2023
     probe = {**previous, "osvc": incomes, "pausalniRezim": {"pasmo": 1 if single else 3}}
     rows = run_model(dict(annual_options(plan), varianty=[probe]))["varianty"][0]["radky"]

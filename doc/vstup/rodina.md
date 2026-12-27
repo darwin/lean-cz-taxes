@@ -6,7 +6,42 @@
 [Rozdělení mezi manžele](../plany.md#rozdělení-v-domácnosti) ·
 [Hranice modelu](../hranice-modelu.md#slevy-a-zvýhodnění-na-děti)
 
-[Odpočty](#odpočty) · [Manžel a děti](#manžel-a-děti)
+[Odpočty](#odpočty) · [Manžel a děti](#manžel-a-děti) · [Student a školkovné od roku 2027](#rok-2027)
+
+## Rok 2027
+
+Od roku 2027 lze znovu uplatnit slevu na studenta (§ 35bc) a slevu za umístění dítěte (§ 35bd). Pole jsou stejná jako
+[do roku 2023](#rok-2023). Pro roky 2024 až 2026 je model odmítne, protože tehdy zákon tyto slevy neznal.
+
+`osobni.student` potvrzuje, že se poplatník soustavně připravuje na budoucí povolání, nejdéle do dovršení 26 let.
+U prezenčního doktorského studia je to do 28 let. Do `osobni.mesiceStudia` patří měsíce, na jejichž začátku podmínky
+platily. Kdo 10. dubna dovrší 26 let, uvede leden až duben.
+
+Do `osobni.skolkovne` zapište za každé dítě výdaje za umístění v uznaném zařízení. Sleva na jedno dítě je nejvýše
+minimální mzda. V jedné domácnosti ji za dítě uplatní jen jeden z rodičů. Když dítě žije ve více domácnostech, strop se
+mezi ně rozdělí:
+
+- `pocetDomacnosti` vydělí strop počtem domácností,
+- `dohodnuteMaximum` je vaše částka z písemné dohody. Částky všech rodičů musí dát dohromady minimální mzdu.
+
+```alenka
+verze 1
+rok 2027
+varianta "Dvě děti, starší ve střídavé péči"
+    zamestnani = 800 000
+    osobni.skolkovne:
+        - vydaje = 20 000
+          pocetDomacnosti = 2
+        - vydaje = 18 000
+varianta "S písemnou dohodou" z "Dvě děti, starší ve střídavé péči"
+    osobni.skolkovne:
+        - vydaje = 20 000
+          dohodnuteMaximum = 17 430
+        - vydaje = 18 000
+```
+
+Slevu na studenta lze uplatnit i u zaměstnavatele, `student` proto patří také do měsíční mzdy. Školkovné se uplatní až
+za celý rok. [Slevu na evidenci tržeb](prijmy.md#sleva-na-evidenci-tržeb) najdete u samostatné činnosti.
 
 ## Rok 2023
 

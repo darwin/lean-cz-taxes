@@ -26,7 +26,7 @@ def netAt (income after benefit : Int) : Int :=
 
 /-- Bezne odvody rozepsane bez celeho priznani: dan po slevach a obe pojistna ze stejneho zisku. -/
 theorem ordinaryLevy_eq (r z : Int) (x : Personal) :
-    ordinaryLevy r z x = netAt r (pos (tax16 p2026 (roundDown100 (pos z)) - credits35ba x)) (childBenefit x) +
+    ordinaryLevy r z x = netAt r (pos (tax16 p2026 (roundDown100 (pos z)) - personalCredits x)) (childBenefit x) +
       ZdravotniPojistne.Osvc.premiumFor p2026 12 z + SocialniPojistne.Osvc.premiumFor p2026 .main 12 z := by
   let t := soleTrader r z x
   have hp : partial7 t = (z : Rat) := by
@@ -63,7 +63,7 @@ theorem ordinaryLevy_eq (r z : Int) (x : Personal) :
   change (Dpfo.compute p2026 t).annualNet + ZdravotniPojistne.Osvc.premiumFor p2026 12 (partial7 t) +
     SocialniPojistne.Osvc.premiumFor p2026 .main 12 (partial7 t) = _
   simp only [Dpfo.compute, Dpfo.dueTax, incomeTax, solidarity, cappedBonus, show p2026.superGross = false by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero,
-    Bool.false_eq_true, ite_false, hr, hp, hi, hbi, Rat.intCast_le_intCast]
+    Bool.false_eq_true, ite_false, hr, hp, hi, hbi, credits35ba_personal p2026 t rfl, Rat.intCast_le_intCast]
   rfl
 
 private theorem netAt_mono (r c : Int) {a b : Int} (h : a ≤ b) : netAt r a c ≤ netAt r b c := by
@@ -75,8 +75,8 @@ theorem ordinaryLevy_mono (r : Int) (x : Personal) {z z' : Int} (h : z ≤ z') :
     ordinaryLevy r z x ≤ ordinaryLevy r z' x := by
   rw [ordinaryLevy_eq, ordinaryLevy_eq]
   have ht := tax16_mono p2026 (roundDown100_mono (show pos z ≤ pos z' by unfold pos; omega))
-  have hd := netAt_mono r (childBenefit x) (show pos (tax16 p2026 (roundDown100 (pos z)) - credits35ba x) ≤
-      pos (tax16 p2026 (roundDown100 (pos z')) - credits35ba x) by
+  have hd := netAt_mono r (childBenefit x) (show pos (tax16 p2026 (roundDown100 (pos z)) - personalCredits x) ≤
+      pos (tax16 p2026 (roundDown100 (pos z')) - personalCredits x) by
     unfold pos at *; omega)
   have hz := Rat.intCast_le_intCast.mpr h
   have hh := ZdravotniPojistne.Osvc.premiumFor_mono p2026 12 hz
@@ -96,8 +96,8 @@ theorem ordinaryLevy_step (r : Int) (x : Personal) {z z' : Int} (h : z ≤ z') (
   have hz := Rat.intCast_le_intCast.mpr h
   have ht := tax16_marginal p2026 (roundDown100_mono (show pos z ≤ pos z' by unfold pos; omega))
   have hm := tax16_mono p2026 (roundDown100_mono (show pos z ≤ pos z' by unfold pos; omega))
-  have hd := netAt_step r (childBenefit x) (show pos (tax16 p2026 (roundDown100 (pos z)) - credits35ba x) ≤
-      pos (tax16 p2026 (roundDown100 (pos z')) - credits35ba x) by unfold pos at *; omega) (pos_nonneg _) (childBenefit_nonneg x)
+  have hd := netAt_step r (childBenefit x) (show pos (tax16 p2026 (roundDown100 (pos z)) - personalCredits x) ≤
+      pos (tax16 p2026 (roundDown100 (pos z')) - personalCredits x) by unfold pos at *; omega) (pos_nonneg _) (childBenefit_nonneg x)
   have hh : ZdravotniPojistne.Osvc.premiumFor p2026 12 z' - ZdravotniPojistne.Osvc.premiumFor p2026 12 z ≤ (675 * (z' - z) + 9999) / 10000 := by
     refine Int.le_trans (ZdravotniPojistne.Osvc.premiumFor_marginal p2026 12 hz) ?_
     apply Rat.ceil_le_iff.mpr
@@ -151,7 +151,7 @@ theorem sufficient_income {r : Int} (h : 134400 ≤ r) (z : Int) (x : Personal) 
     Rat.intCast_le_intCast, show ¬ r ≤ 50000 by omega, show ¬ (134400 : Int) ≤ 50000 by decide, true_and, or_false]
 
 private theorem levy_cut (b : Band) (paid : Bool) (x : Personal) (k : Int)
-    (hc : 30840 ≤ credits35ba x) (hk : 134400 < k)
+    (hc : 30840 ≤ personalCredits x) (hk : 134400 < k)
     (below : ordinaryLevy 134400 (k - 1) x ≤ bandCost b paid)
     (above : bandCost b paid < ordinaryLevy 134400 k x)
     (r z : Int) (expenses : z ≤ r) :
@@ -171,7 +171,7 @@ private theorem levy_cut (b : Band) (paid : Bool) (x : Personal) (k : Int)
     have cheap : ordinaryLevy r 134400 x ≤ bandCost b paid := by
       rw [ordinaryLevy_eq]
       have ht : tax16 p2026 (roundDown100 (pos 134400)) = 20160 := by decide +kernel
-      rw [ht, show pos (20160 - credits35ba x) = 0 by unfold pos; omega]
+      rw [ht, show pos (20160 - personalCredits x) = 0 by unfold pos; omega]
       have hn := childBenefit_nonneg x
       have hall : netAt r 0 (childBenefit x) = 0 := by
         simp only [netAt, assessedTax, show ¬ p2026.period.year < 2023 by decide, Bool.false_eq_true, ite_false, unassessedTaxLimit,

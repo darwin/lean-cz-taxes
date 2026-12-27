@@ -86,7 +86,7 @@ example (wage increase : Int) (lo : 0 ≤ wage) (hi : wage ≤ 1800000) :
     (0 < change ↔ 1773000 ≤ wage) ∧ change ≤ 271 ∧
     proposedTax wage 371 ≤ original ∧
     (wage = 1800000 → increase < 371 → original < proposedTax wage increase) := by
-  rw [employee_net wage {} rfl, show credits35ba {} = creditTaxpayer by rfl]
+  rw [employee_net wage {} rfl, show personalCredits {} = creditTaxpayer by rfl]
   simp only [proposedTax, tax16, tax16Halere, show p2026.superGross = false by rfl,
     Bool.false_eq_true, ite_false, DanovyRad.Rounding.roundUpFromHalere, rateBasic,
     rateHigh, rateThreshold2026, creditTaxpayer, pos, roundDown100]

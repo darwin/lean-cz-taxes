@@ -1,0 +1,46 @@
+{
+  "rozdily": [],
+  "ustanoveni": [
+    {
+      "ustanoveni": "586/1992 par_35ba/odst_3",
+      "posouzeni": "Na dvanáctiny se krátí jen slevy podle písmen b) až f). Základní sleva na poplatníka ani sleva na evidenci tržeb mezi ně nepatří, výpočet proto odstavec nepotřebuje a vychází stejně."
+    }
+  ],
+  "podminky": [
+    {
+      "vec": "Školkovné uplatněné jako výdaj",
+      "posouzeni": "Model přebírá částky z pole `skolkovne`, splnění podmínek neposuzuje (doc/hranice-modelu.md, oddíl Rok 2027).",
+      "cteni": [
+        "c41940c2"
+      ]
+    },
+    {
+      "vec": "Společná domácnost s dítětem",
+      "posouzeni": "Potvrzuje ji zadavatel, model ji neposuzuje (doc/hranice-modelu.md, oddíl Rok 2027).",
+      "cteni": [
+        "2a95a7e4"
+      ]
+    },
+    {
+      "vec": "Vnuk místo dítěte",
+      "posouzeni": "Že jde o vyživované dítě, potvrzuje zadavatel (doc/hranice-modelu.md, oddíl Rok 2027).",
+      "cteni": [
+        "44daeba3"
+      ]
+    },
+    {
+      "vec": "Uznané předškolní zařízení",
+      "posouzeni": "Do pole `skolkovne` patří jen výdaje za umístění v uznaném zařízení (doc/vstup/rodina.md, Rok 2027).",
+      "cteni": [
+        "50ed814a"
+      ]
+    },
+    {
+      "vec": "Doktorské studium do 28 let",
+      "posouzeni": "Pole `student` potvrzuje splnění podmínek studia, věk model nezná (doc/vstup/rodina.md, Rok 2027).",
+      "cteni": [
+        "7ebc7790"
+      ]
+    }
+  ]
+}

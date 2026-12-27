@@ -31,7 +31,7 @@ Formulář DPH jen sečte zadané základy a daně. Výběr sazby, období a mí
 [testy DPH](../tests/test_vat.py), zařazení do kontrolního hlášení
 [odpovědi Finanční správy](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json). Odpisy, ztráty a vyúčtování firmy mají [vlastní testy](../tests/test_business.py).
 
-[Rok 2027](hranice-modelu.md#rok-2027) má například vlastní limity, některé nové slevy model vynechává.
+[Rok 2027](hranice-modelu.md#rok-2027) má například vlastní limity a nové slevy.
 U [odhadu dalšího období](vstup/roky.md#rok-bez-vyhlášených-parametrů) zkontrolujte použitý rok pravidel
 a nahrazené parametry. Každá použitá korekce v odhadu je označena jako neověřená.
 
@@ -60,14 +60,14 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | formulář | 28 | 206 | 1671 | 1325 | 37 | 4 |
 | úřední příklad | 39 | 287 | 767 | 700 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 38 | 106 | 486 | 471 | 25 | 10 |
+| výuka | 40 | 114 | 500 | 485 | 25 | 10 |
 | soudní rozhodnutí | 7 | 40 | 88 | 76 | 2 | 3 |
-| **celkem** | **117** | **656** | **3078** | **2636** | **71** | **53** |
+| **celkem** | **119** | **664** | **3092** | **2650** | **71** | **53** |
 
 Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 23×, převzal bez sporu 11×.
 
-Z 829 deklarací s oporou pravidla se varianty vnějších případů dotknou 582.
-Z 193 druhů řádků tabulky porovnávají případy 116.
+Z 834 deklarací s oporou pravidla se varianty vnějších případů dotknou 587.
+Z 196 druhů řádků tabulky porovnávají případy 119.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -158,9 +158,11 @@ Z 193 druhů řádků tabulky porovnávají případy 116.
 | [Kooperativa, převodník kódů OKEČ a CZ-NACE se sazbami zákonného pojištění](https://www.koop.cz/file/edee/2026/03/OkecPrevodnikPDF.pdf) | výuka | `propojene` | 1 | 137 | 5 | [koop-sazby-okec.json](../validation/priklady/koop-sazby-okec.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../validation/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
 | [Matidal, článek Daňové změny 2027 (12. 10. 2026), lhůta tří měsíců](https://www.matidal.cz/danove-zmeny-2027-nejen-eet-ale-take-dulezite-novinky-v-dph) | výuka | `dph` | 2 | 4 | 0 | [matidal-dph-nezaplaceny-nakup.json](../validation/priklady/matidal-dph-nezaplaceny-nakup.json) |
+| [Forvis Mazars, Payroll newsletter 2026, návrat slevy na studenta a školkovného od roku 2027](https://www.forvismazars.com/cz/cs/prehledy/newslettery/newslettery-ze-mzdove-oblasti/payroll-newslettery-2026/payroll-newsletter-archiv-2026/navrat-slevy-na-studenta-a-skolkovneho) | výuka | `dpfo` | 2 | 2 | 0 | [mazars-slevy-2027.json](../validation/priklady/mazars-slevy-2027.json) |
 | [Money.cz, návod Správné propsání opravy odpočteného DPH](https://money.cz/navod/spravne-propsani-opravy-odpocteneho-dph/) | výuka | `dph` | 1 | 3 | 0 | [money-dph-nezaplaceny-nakup.json](../validation/priklady/money-dph-nezaplaceny-nakup.json) |
 | [Money.cz, článek DPH za poslední zdaňovací období roku 2020, 2. díl](https://money.cz/novinky-a-tipy/dane/dph-za-posledni-zdanovaci-obdobi-roku-2020-2-dil/) | výuka | `dph` | 3 | 3 | 0 | [money-dph-uprava-odpoctu.json](../validation/priklady/money-dph-uprava-odpoctu.json) |
 | [MPSV, otázky a odpovědi k povinnému příspěvku na produkty spoření na stáří](https://www.mpsv.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf) | úřední příklad | `propojene` | 7 | 16 | 0 | [mpsv-prispevek-na-sporeni.json](../validation/priklady/mpsv-prispevek-na-sporeni.json) |
+| [Norman, změny pro OSVČ v roce 2027, příklady výpočtu (právní stav k 23. 12. 2026)](https://norman.finance/cz/blog/zmeny-2027-osvc) | výuka | `dpfo` | 6 | 12 | 0 | [norman-osvc-2027.json](../validation/priklady/norman-osvc-2027.json) |
 | [Podvojné účetnictví v praxi, oddíly 10.3 a 10.4, výplata celého zisku majiteli](https://pfinvize.cz/edu/ucetnictvi#:~:text=Z%201%20000%20000%20K%C4%8D%20zisku) | výuka | `sro` | 1 | 5 | 0 | [pfinvize-zisk.json](../validation/priklady/pfinvize-zisk.json) |
 | [Podnikatel.cz, článek o místním koeficientu v Říčanech (24. 6. 2026)](https://www.podnikatel.cz/clanky/ricany-letos-omylem-zvysily-dan-z-nemovitosti-pro-rok-2027-schvalily-vyrazne-snizeni/) | výuka | `nemovitosti` | 3 | 3 | 1 | [podnikatel-ricany-nemovitosti.json](../validation/priklady/podnikatel-ricany-nemovitosti.json) |
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../validation/priklady/podnikmag-fond.json) |
@@ -319,9 +321,9 @@ Pole `stav` u paragrafu říká, proč citace chybí:
 {
   "predpis": "586/1992 Sb.",
   "stav": "omezeni",
-  "hranice": "Rok 2027",
-  "ustanoveni": ["§ 35bc", "§ 35bd", "§ 35be"],
-  "duvod": "Slevy zavedené od roku 2027 zatím nepočítáme."
+  "hranice": "Slevy a zvýhodnění na děti",
+  "ustanoveni": ["§ 35", "§ 35a", "§ 35b"],
+  "duvod": "Slevy za zaměstnance se zdravotním postižením a investiční pobídky nepočítáme."
 }
 ```
 

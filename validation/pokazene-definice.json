@@ -318,8 +318,8 @@
       },
       {
         "deklarace": "CzLaw.Zdp.Dpfo.preschoolCredit",
-        "pred": "CzLaw.pos fee",
-        "po": "fee",
+        "pred": "CzLaw.pos c.expenses",
+        "po": "c.expenses",
         "duvod": "Vstup záporný výdaj za umístění dítěte nepřijme."
       },
       {

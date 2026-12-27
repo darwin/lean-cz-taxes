@@ -419,6 +419,7 @@ class CatalogTests(unittest.TestCase):
                 ("skupinaDerivatu", "ViewInput", 'inputObj (path ++ "." ++ id) data'),
                 ("vyporadani", "Vat/Returns", "a.entries table"),
                 ("odhad", "Input", 'inputObj "$.odhad"'), ("dite", "Input", "inputObj path v"),
+                ("umisteniDitete", "Input", "inputObj path placement"),
                 ("ztrataOsoby", "Input", '.drivejsiZtraty[{i}]" value'),
                 ("dar", "Input", '.prijateDary[{i}]" value'), ("akcie", "Input", '.akcie[{i}]" value'),
                 ("prodejPodilu", "Input", '.podily[{i}]" value'), ("nemovitost", "Input", '.nemovitosti[{i}]" value'),

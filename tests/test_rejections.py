@@ -46,6 +46,11 @@ def personal(**fields):
     return {"osobni": fields}
 
 
+def child(**fields):
+    """Umisteni jednoho ditete. Zakladem jsou vydaje, odchylka pole pridava nebo odebere."""
+    return personal(skolkovne=[edit({"vydaje": 1}, **fields)])
+
+
 JOB = dict(platce=1, vztah=1, mesic=1, druh="pomer", sjednano=30000, prohlaseni=True, castka=30000)
 UNSIGNED = dict(prohlaseni=False, slevy=False)
 FLAT = {"pausalniRezim": {"pasmo": 1}}
@@ -231,15 +236,25 @@ class RejectionTests(unittest.TestCase):
             "mesiceManzela musí být seznam měsíců": annual(personal(mesiceManzela=5)),
             "mesiceManzela musí obsahovat měsíce 1 až 12": annual(*(personal(mesiceManzela=[x]) for x in (0, 13, "1"))),
             "mesiceManzela: měsíc se opakuje": annual(personal(mesiceManzela=[1, 1])),
-            "patří jen do roku 2023": annual(*(personal(**{key: True}) for key in ("manzel", "student", "mesiceStudia", "skolkovne")),
-                                             deductions(penze=1), deductions(zivotniPojisteni=1)),
+            "patří jen do roku 2023": annual(personal(manzel=True), deductions(penze=1), deductions(zivotniPojisteni=1)),
+            "slevu zákon zná do roku 2023 a znovu od roku 2027": annual(
+                personal(student=True), personal(mesiceStudia=[1]), personal(skolkovne=[1])),
             "uveďte jen jeden příznak nároku na manžela": annual(personal(manzel=True, manzelSDitetemDo3=True), year=2023),
             "školkovné a slevu na manžela uplatněte za rok": annual(monthly(manzel=True), monthly(skolkovne=[1]), year=2023),
             "mesiceStudia vyžadují student = ano": annual(personal(mesiceStudia=[1]), year=2023),
             "mesiceInvalidity vyžadují invalidita 1-2 nebo 3": annual(personal(mesiceInvalidity=[1])),
             "mesiceZtpp vyžadují ztpp = ano": annual(personal(mesiceZtpp=[1]), personal(ztpp=False, mesiceZtpp=[1])),
-            "skolkovne musí být seznam částek za děti": annual(personal(skolkovne=1), year=2023),
-            "skolkovne: očekávám nezápornou částku v celých Kč za každé dítě": annual(personal(skolkovne=[-1]), year=2023),
+            "skolkovne musí být seznam s položkou za každé dítě": annual(personal(skolkovne=1), year=2023),
+            "skolkovne[1]: očekávám nezápornou částku v celých Kč nebo objekt s polem vydaje": annual(
+                *(personal(skolkovne=[1, x]) for x in (-1, "1", 1.5)), year=2027),
+            "skolkovne[0].vydaje je povinné": annual(child(vydaje=...), year=2027),
+            "skolkovne[0].pocetDomacnosti lze zadat od roku 2027": annual(child(pocetDomacnosti=2), year=2023),
+            "skolkovne[0].dohodnuteMaximum lze zadat od roku 2027": annual(child(dohodnuteMaximum=1), year=2023),
+            "uveďte jen jedno z polí pocetDomacnosti a dohodnuteMaximum": annual(
+                child(pocetDomacnosti=2, dohodnuteMaximum=1), year=2027),
+            "skolkovne[0].pocetDomacnosti musí být kladné celé číslo": annual(child(pocetDomacnosti=0), year=2027),
+            "skolkovne[0].dohodnuteMaximum nesmí přesáhnout minimální mzdu 24 900 Kč": annual(child(dohodnuteMaximum=24901), year=2027),
+            "osvc.prvniEvidenceTrzeb je dostupná od roku 2027": annual({"osvc": {"zivnost": 1, "prvniEvidenceTrzeb": True}}),
             "invalidita musí být zadna, 1-2 nebo 3": annual(personal(invalidita="4"), personal(invalidita=3)),
             "deti musí být seznam": annual(personal(deti=1)),
             "poradi musí být kladné celé číslo": annual(personal(deti=[{"poradi": 0}])),

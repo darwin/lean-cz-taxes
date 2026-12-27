@@ -417,7 +417,7 @@ theorem signed_later :
   decide +kernel
 
 deriving instance DecidableEq for Transition, SelfEmployed, CapitalPayment, Capital, Rent, Transfers, PropertyIncome, DerivativeIncome,
-  ReceivedGift, Other, Deductions, PriorLoss, Child, Personal, Taxpayer
+  ReceivedGift, Other, Deductions, PriorLoss, Child, PreschoolPlacement, Personal, Taxpayer
 
 /-- § 38ch odst. 4 a § 35d odst. 6: zuctovani vidi jen mzdu, nezdanitelne casti a osobni udaje. Dalsi prijmy ani ztraty do nej
 nevstoupi. -/

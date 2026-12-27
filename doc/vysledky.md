@@ -101,6 +101,10 @@ Bez sražené zálohy přibude skok v místě, kde daň přesáhne [200 Kč podl
 Vlastní variantu projde [průběh přes rozsah příjmu](nastroje.md#průběh-odvodů-přes-rozsah-příjmu), nejbližší zánik bonusu
 ukážou [rezervy](nastroje.md#rezervy-do-zákonných-hranic).
 
+Podnikateli, který v roce 2027 poprvé zaeviduje tržbu a uplatní jen základní slevu, vyjde nulová daň až do zisku
+238 999 Kč ([`sales_registration_zero_tax`](../model/CzLaw/Zdp/Dpfo/Theorems.lean)). Bez
+[slevy na evidenci tržeb](vstup/prijmy.md#sleva-na-evidenci-tržeb) je to do 205 699 Kč.
+
 ## Zápočet zahraniční daně a volba základu
 
 V [modulu pro § 38f](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean) věta `simpleCredit_bounds` omezuje zápočet za stát

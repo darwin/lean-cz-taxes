@@ -58,6 +58,9 @@ structure SelfEmployed where
   sharedExpenses : Rat := 0
   /-- § 23 odst. 8: stavy pro upravu zakladu pred zmenou zpusobu uplatnovani vydaju. -/
   transition : Option Transition := none
+  /-- § 35be odst. 2: v tomto roce poplatnik poprve zaevidoval trzbu, kterou ma povinnost evidovat. -/
+  -- MODEL: [sales-registration.first] prvni evidenci potvrzuje vstup. Trzby evidovane podle zakona c. 112/2016 Sb. se nepocitaji.
+  firstRegisteredSale : Bool := false
   deriving Repr
 
 /-- Jedna zapujcka, splaceny cenny papir nebo zdanitelne zahranicni plneni podle § 8 odst. 2, 5 a 6. -/
@@ -220,6 +223,17 @@ def kidsFrom (i : Nat) : List Bool → List Child
 
 def kids (ks : List Bool) : List Child := kidsFrom 0 ks
 
+/-- § 35bd, do konce roku 2023 § 35bb: vydaje poplatnika za umisteni jednoho ditete a udaje pro jeho nejvyssi slevu. -/
+-- MODEL: [preschool.eligibility] ze jde o uznane zarizeni a vyzivovane dite a ze za domacnost uplatnuje slevu jediny
+-- poplatnik, potvrzuje vstup.
+structure PreschoolPlacement where
+  expenses : Int
+  /-- § 35bd odst. 2 veta prvni: pocet spolecne hospodaricich domacnosti, ve kterych dite zije. -/
+  households : Nat := 1
+  /-- § 35bd odst. 2 veta druha: nejvyssi sleva poplatnika podle pisemne dohody. -/
+  agreedMaximum : Option Nat := none
+  deriving Repr
+
 /-- Udaje pro slevy a zvyhodneni podle § 35ba az 35c. -/
 -- MODEL: [personal.entitlement] vztah, bydliste a splneni podminek v zadanych mesicich potvrzuje vstup.
 structure Personal where
@@ -229,9 +243,9 @@ structure Personal where
   spouseIncome : Int := 0
   spouseZtpp : Bool := false
   spouseMonths : ClaimMonths := none
-  /-- § 35ba odst. 1 pism. f) a § 35bb do konce roku 2023. -/
+  /-- § 35bc odst. 2 od roku 2027, § 35ba odst. 1 pism. f) do konce roku 2023: mesice, na jejichz pocatku trvalo studium. -/
   studentMonths : ClaimMonths := some []
-  preschool : List Int := []
+  preschool : List PreschoolPlacement := []
   invalidity : Invalidity := .none
   invalidityMonths : ClaimMonths := none
   ztpp : Bool := false
@@ -505,14 +519,24 @@ def spouseCredit (x : Personal) : Int :=
     prorate (if x.spouseZtpp then 2 * creditSpouse else creditSpouse) x.spouseMonths
   else 0
 
-/-- § 35ba odst. 1 pism. f) a odst. 3 do konce roku 2023: mesice studia potvrzuje vstup. -/
+/-- § 35ba odst. 1 pism. f) a odst. 3, od roku 2027 i § 35bc: sleva na studenta za mesice studia. -/
 def studentCredit (p : Params) (x : Personal) : Int :=
-  if p.period.year ≤ 2023 then prorate creditStudent x.studentMonths else 0
+  if p.period.studyAndPreschool then prorate creditStudent x.studentMonths else 0
 
-/-- § 35bb odst. 1 az 5 do konce roku 2023: rocni sleva omezena za kazde dite zvlast. -/
--- MODEL: [preschool.eligibility] vstup doklada naklady za jednotlive deti a jedineho uplatnujiciho.
+/-- § 35bd odst. 1 a 2: nejvyssi sleva poplatnika na jedno dite. Zije-li dite ve vice domacnostech, vydeli se minimalni
+mzda jejich poctem a zaokrouhli na cele Kc dolu, nebo plati pisemna dohoda. Do konce roku 2023 podle § 35bb odst. 4 vzdy
+cela minimalni mzda. -/
+-- MODEL: [preschool.agreement] ze dohodnute castky vsech poplatniku daji dohromady minimalni mzdu, potvrzuje vstup.
+def preschoolMaximum (p : Params) (x : PreschoolPlacement) : Int :=
+  if p.period.from2027 then
+    match x.agreedMaximum with
+    | some amount => min amount p.minimumWage
+    | none => p.minimumWage / x.households
+  else p.minimumWage
+
+/-- § 35ba odst. 1 pism. g), § 35bd od roku 2027 a § 35bb do konce roku 2023: sleva se omezi za kazde dite zvlast. -/
 def preschoolCredit (p : Params) (x : Personal) : Int :=
-  if p.period.year ≤ 2023 then (x.preschool.map fun fee => min (pos fee) p.minimumWage).sum else 0
+  if p.period.studyAndPreschool then (x.preschool.map fun c => min (pos c.expenses) (preschoolMaximum p c)).sum else 0
 
 /-- § 35ba odst. 1 pism. c) a d) a odst. 3: sleva na invaliditu za mesice, na jejichz pocatku byl duchod priznan.
 -- MODEL: [personal.invalidity] za jeden rok pocitame jediny stupen. Pri zmene mezi druhym a tretim stupnem behem roku by
@@ -526,9 +550,21 @@ def invalidityCredit (x : Personal) : Int :=
 /-- § 35ba odst. 1 pism. e) a odst. 3: sleva na drzitele prukazu ZTP/P. -/
 def ztppCredit (x : Personal) : Int := if x.ztpp then prorate creditZtpp x.ztppMonths else 0
 
-/-- § 35ba odst. 1: soucet slev na dani. -/
-def credits35ba (x : Personal) (p : Params := p2026) : Int :=
+/-- § 35ba odst. 1 pism. a) az g): slevy podle osobnich pomeru. Na prijmech poplatnika nezavisi. -/
+def personalCredits (x : Personal) (p : Params := p2026) : Int :=
   taxpayerCredit p + spouseCredit x + invalidityCredit x + ztppCredit x + studentCredit p x + preschoolCredit p x
+
+/-- § 35ba odst. 1 pism. h) a § 35be od roku 2027: o co 15 % dilciho zakladu § 7 presahuje zakladni slevu na poplatnika,
+nejvyse 5 000 Kc. -/
+-- MODEL: [sales-registration.rounding] zaokrouhleni slevy zakon neurcuje. Cele Kc dolu daji stejnou dan jako presna sleva
+-- a dan zaokrouhlena az nakonec nahoru podle § 146 danoveho radu, viz `sales_registration_rounding`.
+def salesRegistrationCredit (p : Params) (t : Taxpayer) : Int :=
+  if p.period.from2027 && t.selfEmployed.firstRegisteredSale then
+    min creditSalesRegistration (pos (percent salesRegistrationPct (partial7 t) - taxpayerCredit p).floor)
+  else 0
+
+/-- § 35ba odst. 1: soucet slev na dani. -/
+def credits35ba (p : Params) (t : Taxpayer) : Int := personalCredits t.personal p + salesRegistrationCredit p t
 
 /-- § 35c odst. 1 a 7: castka zvyhodneni na dite podle poradi v domacnosti (1 = prvni). -/
 def childAmount (c : Child) (earlier : Bool := false) : Int :=
@@ -622,7 +658,7 @@ def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : 
   -- MODEL: [ordinary.deductions] bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
   let rb := reducedBase t p
   let d16 := incomeTax p t
-  let c := credits35ba t.personal p
+  let c := credits35ba p t
   -- MODEL: [ordinary.credits] slevy § 35ba snizuji dan nejvyse na nulu (§ 35c odst. 2 a 3, pokyny k radku 71)
   let applied := min c d16
   let after := pos (d16 - c)
@@ -686,11 +722,11 @@ attribute [law_rule]
   DerivativeIncome DerivativeIncome.gain DerivativeIncome.afterExemption Transfers.withTaxable Other Other.occasional Personal Personal.children Personal.invalidity Personal.spouseIncome
   Rent Rent.expenses Result.annualBonus SelfEmployed SelfEmployed.expenses
   SelfEmployed.flatExpenses SelfEmployed.other Transfers.cost Transfers.excludedProceeds
-  Transfers.gain assessedTax dueTax bonusIncome childAmount childBenefit compute credits35ba exemptUpTo
+  Transfers.gain assessedTax dueTax bonusIncome childAmount childBenefit compute credits35ba personalCredits exemptUpTo
   giftDeduction mortgageCap otherTaxableIncome partial10 reducedBase spouseCredit tax16 taxBase unusedLoss
 
 attribute [law_rule] Transition SelfEmployed.transitionAdjustment PropertyIncome PropertyIncome.gain
-attribute [law_rule] invalidityCredit ztppCredit studentCredit preschoolCredit Deductions.savings
+attribute [law_rule] invalidityCredit ztppCredit studentCredit preschoolMaximum preschoolCredit salesRegistrationCredit Deductions.savings
 
 attribute [law_rule] Capital.redemptionIncome Capital.income partial6 partial7 partial8 partial9 deductions Deductions.gifts taxableIncome Result.taxComputed
   Result.taxDue Transfers.withinLimit SelfEmployed.income childrenBenefit

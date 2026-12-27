@@ -39,7 +39,7 @@ def unusedWage := pos ((taxpayerCredit p) - wageTax p c)
 def unusedCombined := pos ((taxpayerCredit p) - (combinedTax p c - generalSaving p c))
 
 private theorem noChildren (valid : p.superGross = false) (t : Taxpayer) (s : Option Int) (g z : List ForeignIncome)
-    (h : t.personal = {}) (assessed : (computeCredited p t s g z).result.taxDue =
+    (h : t.personal = {}) (first : t.selfEmployed.firstRegisteredSale = false) (assessed : (computeCredited p t s g z).result.taxDue =
       (computeCredited p t s g z).result.taxComputed) :
     (computeCredited p t s g z).result.annualNet =
       pos ((((incomeTax p t) : Rat) - foreignCredit (incomeTax p t) (taxBase t p) g).ceil -
@@ -50,15 +50,16 @@ private theorem noChildren (valid : p.superGross = false) (t : Taxpayer) (s : Op
   change (computeCredited p t s g z).result.taxDue - (computeCredited p t s g z).result.annualBonus = _
   rw [assessed]
   have zero : childBenefit {} p.superGross = 0 := rfl
-  cases s <;> simp only [computeCredited, beforeCredit_later p t valid, h, zero, credits35ba_empty, offsetSeparate] <;>
+  have credits : credits35ba p { t with personal := t.personal } = _ := h.symm ▸ credits35ba_empty p t first
+  cases s <;> simp only [computeCredited, beforeCredit_later p t valid, credits, h, zero, offsetSeparate] <;>
     split <;> simp only [pos, bonusMin, cappedBonus, annualBonusMaximum] at * <;> omega
 
 /-- Rozdil v rocni dani, kladne znamena drazsi samostatny zaklad. -/
 theorem difference_eq (ha : Assessed p c) (valid : p.superGross = false) :
     difference p c = separateTax c.dividend.income - increment p c +
       generalSaving p c - separateSaving p c + unusedWage p c - unusedCombined p c := by
-  have g := noChildren p valid (c.taxpayer c.dividend.income) none [c.dividend] [] rfl ha.1
-  have s := noChildren p valid (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl ha.2
+  have g := noChildren p valid (c.taxpayer c.dividend.income) none [c.dividend] [] rfl rfl ha.1
+  have s := noChildren p valid (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl rfl ha.2
   have whole : ∀ i : Int, ((i : Rat) - foreignCredit i (taxBase (c.taxpayer 0) p) []).ceil = i := by
     intro i
     rw [foreignCredit, show (i : Rat) - 0 = i by grind, Rat.ceil_intCast]

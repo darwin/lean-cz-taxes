@@ -47,7 +47,7 @@ private theorem trade_levy_eq (p : Params) (valid : p.superGross = false) (r : I
   change (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premiumFor p 12 (ZdravotniPojistne.Osvc.incomeBase p t) +
     SocialniPojistne.Osvc.premiumFor p .main 12 (partial7 t) = _
   rw [ZdravotniPojistne.Osvc.incomeBase_eq_partial7 p t rfl]
-  have credits : credits35ba t.personal p = taxpayerCredit p := credits35ba_empty p
+  have credits : credits35ba p t = taxpayerCredit p := credits35ba_empty p t rfl
   have children : childBenefit t.personal = 0 := by rfl
   have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))
   simp only [Dpfo.compute, Dpfo.dueTax, incomeTax, solidarity, valid, Bool.false_eq_true, ite_false,

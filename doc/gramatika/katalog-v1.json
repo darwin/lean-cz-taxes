@@ -77,7 +77,7 @@
     "promile": {"json": "number", "minimum": 0, "jednotka": "‰", "desetinnychMist": 2, "zmena": ["cislo"]}
   },
   "znakProcenta": ["koeficientUplatneni", "podilNaKapitalu", "podilNaZisku", "podilProcent", "pomer", "sazba", "sazbaSmlouvy", "skutecnyPomer", "spravnaSazba", "zalohovyKoeficient", "zahranicniSazba"],
-  "neprenasiSe": ["povinnePojistne", "pojistne.ulevaHlavniMesicu", "pojistne.ulevaVedlejsiMesicu", "pojistne.ulevaZdravotniMesicu", "broker", "drivejsiZtraty", "platbyDane", "rocniZuctovani", "tok", "osvc.prechod", "kapital.splaceni", "ostatni.derivaty", "ostatni.skupinyDerivatu", "ostatni.akcie", "ostatni.podily", "ostatni.nemovitosti", "ostatni.kryptoPrevody", "ostatni.prijateDary", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
+  "neprenasiSe": ["povinnePojistne", "pojistne.ulevaHlavniMesicu", "pojistne.ulevaVedlejsiMesicu", "pojistne.ulevaZdravotniMesicu", "broker", "drivejsiZtraty", "platbyDane", "rocniZuctovani", "tok", "osvc.prechod", "osvc.prvniEvidenceTrzeb", "kapital.splaceni", "ostatni.derivaty", "ostatni.skupinyDerivatu", "ostatni.akcie", "ostatni.podily", "ostatni.nemovitosti", "ostatni.kryptoPrevody", "ostatni.prijateDary", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
   "csv": {
     "konecnePozice": {"povinne": ["id"], "sloupce": ["mnozstvi", "doklad"]},
     "zustatky": {"povinne": ["id"], "sloupce": ["ucet", "mena", "pocatek", "konec", "prijmy", "vydaje", "pocet"]},
@@ -207,7 +207,8 @@
         "jine": {"typ": "kc", "vychozi": 0, "popis": "Roční příjmy dané činnosti."},
         "vydaje": {"typ": "text", "hodnoty": ["pausal", "skutecne"], "vychozi": "pausal", "popis": "Při skutecne vyplňte skutecneVydaje."},
         "skutecneVydaje": {"typ": "kc", "vychozi": 0, "povinneKdyz": {"vydaje": "skutecne"}},
-        "prechod": {"typ": "prechod", "priVynechani": "Bez úpravy při změně výdajů."}
+        "prechod": {"typ": "prechod", "priVynechani": "Bez úpravy při změně výdajů."},
+        "prvniEvidenceTrzeb": {"typ": "priznak", "vychozi": false, "popis": "Od roku 2027. První rok, ve kterém podnikatel zaevidoval tržbu podle zákona č. 180/2026 Sb. Evidence podle dřívějšího zákona nerozhoduje."}
       }
     },
     "prechod": {
@@ -474,9 +475,9 @@
       "pole": {
         "manzel": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzelSDitetemDo3"], "popis": "Jen roční nárok do roku 2023 bez podmínky dítěte."},
         "manzelSDitetemDo3": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzel"]},
-        "student": {"typ": "priznak", "vychozi": false, "popis": "Do roku 2023. Potvrzený nárok na slevu na studenta."},
-        "mesiceStudia": {"typ": {"seznam": "mesic"}, "jedinecne": true, "priVynechani": "Při student = ano všech dvanáct měsíců, jinak žádný.", "popis": "Jen v ročním zadání do roku 2023 se student = ano."},
-        "skolkovne": {"typ": {"seznam": "kc"}, "vychozi": [], "popis": "Jen roční zadání do roku 2023. Jedna částka za každé dítě před omezením."},
+        "student": {"typ": "priznak", "vychozi": false, "popis": "Do roku 2023 a od roku 2027. Potvrzený nárok na slevu na studenta."},
+        "mesiceStudia": {"typ": {"seznam": "mesic"}, "jedinecne": true, "priVynechani": "Při student = ano všech dvanáct měsíců, jinak žádný.", "popis": "Jen v ročním zadání se student = ano."},
+        "skolkovne": {"typ": {"seznam": ["kc", "umisteniDitete"]}, "vychozi": [], "popis": "Jen roční zadání do roku 2023 a od roku 2027. Za každé dítě částka před omezením, nebo objekt."},
         "manzelZtpp": {"typ": "priznak", "vychozi": false},
         "ztpp": {"typ": "priznak", "vychozi": false},
         "mesiceZtpp": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "vyzaduje": ["ztpp"], "popis": "Pouze v ročním zadání. Měsíce, na jejichž počátku měl poplatník nárok na průkaz.", "jedinecne": true},
@@ -485,6 +486,15 @@
         "invalidita": {"typ": "text", "hodnoty": ["zadna", "1-2", "3"], "vychozi": "zadna", "popis": "Číselné kódy jsou text v uvozovkách."},
         "mesiceInvalidity": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "vyzaduje": ["invalidita"], "popis": "Pouze v ročním zadání. Měsíce, na jejichž počátku trval nárok.", "jedinecne": true},
         "deti": {"typ": {"seznam": ["priznak", "dite"]}, "vychozi": [], "popis": "Příznak ZTP/P s pořadím podle pozice nebo objekt s pořadím. Nekombinujte se společným zadáním dětí domácnosti."}
+      }
+    },
+    "umisteniDitete": {
+      "zdroj": "model/CzTax/Input.lean",
+      "pravidlo": "Počet domácností a dohodnuté maximum lze zadat od roku 2027.",
+      "pole": {
+        "vydaje": {"typ": "kc", "povinne": true, "popis": "Zaplacené výdaje za umístění jednoho dítěte před omezením."},
+        "pocetDomacnosti": {"typ": "kladne", "vychozi": 1, "vylucuje": ["dohodnuteMaximum"], "popis": "Počet domácností, ve kterých dítě žije. Dělí se jím minimální mzda."},
+        "dohodnuteMaximum": {"typ": "kc", "priVynechani": "Podle počtu domácností.", "vylucuje": ["pocetDomacnosti"], "popis": "Vlastní nejvyšší sleva z písemné dohody poplatníků, nejvýš minimální mzda."}
       }
     },
     "dite": {

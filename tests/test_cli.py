@@ -2754,6 +2754,40 @@ class CommandLineTests(unittest.TestCase):
                 (2023, dict(odpocty=dict(sporeni=0)), "penze")]:
             self.assert_error(self.calculate(dict(rok=year, varianty=[bad])), 1, error)
 
+    def test_2027_credits(self):
+        """Student, skolkovne ve vice domacnostech a evidence trzeb vcetne hranic, na kterych sleva zacina a prestava rust."""
+        def business(base, **fields):
+            return dict(osvc=dict(zivnost=base, vydaje="skutecne", skutecneVydaje=0, **fields))
+        first = [business(base, prvniEvidenceTrzeb=True) for base in (205600, 205607, 238933, 238934)]
+        rows = self.table(*first, business(300000), dict(first[3], zamestnani=600000), year=2027)
+        self.assertEqual(rows["sleva na evidenci trzeb § 35be"], ["0", "1", "4 999", "5 000", "0", "5 000"])
+        self.assertEqual(rows["narok na slevy § 35ba"], ["30 840", "30 841", "35 839", "35 840", "30 840", "35 840"])
+        self.assertFalse({"sleva na studenta § 35bc", "skolkovne § 35bd"} & set(rows))
+        places = [30000, dict(vydaje=20000, pocetDomacnosti=2), dict(vydaje=20000, dohodnuteMaximum=17430), dict(vydaje=8000)]
+        family = dict(zamestnani=1000000, osobni=dict(student=True, mesiceStudia=[1, 2, 3, 4], skolkovne=places))
+        rows = self.table(family, dict(zamestnani=1000000), year=2027)
+        self.assertEqual(rows["sleva na studenta § 35bc"], ["1 340", "0"])
+        self.assertEqual(rows["skolkovne § 35bd"], ["62 780", "0"])
+        self.assertNotIn("sleva na evidenci trzeb § 35be", rows)
+        receipt = self.form_receipt(dict(family, **first[3]), rok=2027)
+        limits = {b["id"]: (b["mez"], b["ustanoveni"], b["pole"]) for b in receipt["varianty"][0]["hranice"] if b["id"].startswith("skolkovne")}
+        self.assertEqual(limits, {
+            "skolkovne1": (24900, "§ 35bd odst. 1", ["osobni.skolkovne[0]"]),
+            "skolkovne2": (12450, "§ 35bd odst. 2", ["osobni.skolkovne[1].vydaje"]),
+            "skolkovne3": (17430, "§ 35bd odst. 2", ["osobni.skolkovne[2].vydaje"]),
+            "skolkovne4": (24900, "§ 35bd odst. 1", ["osobni.skolkovne[3].vydaje"])})
+        for key in ["studentCredit", "preschoolMaximum", "salesRegistrationCredit"]:
+            self.assertIn("CzLaw.Zdp.Dpfo." + key, receipt["pravidla"])
+        wages = [dict(mzdyPoMesicich=[dict(mesic=1, hrubaMzda=30000, osobni=dict(student=flag))]) for flag in (False, True)]
+        self.assertEqual(self.table(*wages, year=2027)["mzda 1: zaloha po slevach"], ["1 930", "1 595"])
+
+    def test_first_registration_is_not_carried_over(self):
+        """Slevu lze uplatnit jen v prvnim roce, priznak proto dalsi rok nezdedi. Skolkovne a studium ano."""
+        first = dict(osvc=dict(zivnost=900000, prvniEvidenceTrzeb=True), osobni=dict(student=True, skolkovne=[10000]))
+        years = self.years_result({"rok": 2027, "varianta": first}, {"rok": 2028, "zmeny": {}, "odhad": {"rustPrumerneMzdy": 0, "rustMinimalniMzdy": 0}})
+        # 54 000 Kc pred slevami, z toho zakladni sleva 30 840, student 4 020, skolkovne 10 000 a jen poprve evidence 5 000 Kc.
+        self.assertEqual([year["castky"]["danPoBonusu"] for year in years], [4140, 9140])
+
     def test_2023_other(self):
         def scenario(income, gift):
             return dict(ostatni=dict(prilezitostne=income,

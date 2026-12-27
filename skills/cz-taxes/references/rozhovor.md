@@ -110,6 +110,10 @@ Seznam `osobni.deti` obsahuje
 u jednoduchých hodnot příznak ZTP/P, takže `[ne, ne]` označuje dvě děti. Ověř pořadí,
 měsíce a rozdělení mezi rodiče.
 
+Od roku 2027 se zeptej i na [studium a školkovné](../../../doc/vstup/rodina.md#rok-2027). U dítěte ve více domácnostech
+zjisti jejich počet nebo částku z písemné dohody. Podnikatele se zeptej, zda v tomto roce
+[poprvé zaevidoval tržbu](../../../doc/vstup/prijmy.md#sleva-na-evidenci-tržeb).
+
 U úroků ověř režim úvěru, období, podíl domácnosti a způsobilou část úroků podle podkladu uživatele.
 U prodeje se ptej na celoroční úhrny, délku držby a pořizovací náklady. Prodejní cena a zisk jsou různé údaje.
 Při skoku ve výsledku se podívej na řádky osvobození a základu, které změnu způsobily.

@@ -310,6 +310,16 @@ Přiznání za rok před změnou už bývá podané, úprava pak patří do doda
 den, kdy máte podat přiznání za rok změny, v prodlení nejste (§ 23 odst. 8). Tuto lhůtu model nehlídá.
 [Předpoklady](../hranice-modelu.md#poplatník-a-příjmy)
 
+### Sleva na evidenci tržeb
+
+Příznakem `"osvc":{"zivnost":800000,"prvniEvidenceTrzeb":true}` potvrdíte, že jste v daném roce poprvé zaevidovali
+tržbu, kterou musíte evidovat podle zákona č. 180/2026 Sb. Na tržby evidované do roku 2022 podle zákona č. 112/2016 Sb.
+se nehledí. Slevu lze uplatnit jen jednou, nejdřív za rok 2027 (§ 35be odst. 2), proto se příznak do dalšího roku
+nepřenáší.
+
+Výši počítá model: o kolik 15 % dílčího základu § 7 převyšuje základní slevu na poplatníka, nejvýše však 5 000 Kč.
+Kdo má daň z podnikání celou pokrytou základní slevou, nezíská nic, ani když má vedle toho mzdu.
+
 ### Spolupráce manželů
 
 Spolupracuje-li výhradně manžel, lze zadat původní činnost do `osvc` a připojit např.

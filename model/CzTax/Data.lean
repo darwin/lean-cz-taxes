@@ -40,6 +40,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("personal", ordinary && has v.input "osobni"), ("children", !children.isEmpty),
     ("student", credits.any (·.studentMonths != some [])),
     ("preschool", ordinary && !t.personal.preschool.isEmpty),
+    ("sales-registration", ordinary && t.selfEmployed.firstRegisteredSale),
     ("individual-savings", ordinary && (t.deductions.pensionSaving > 0 || t.deductions.lifeInsurance > 0)),
     ("spouse-test", ordinary && t.personal.claimSpouse),
     ("spouse-credit", ordinary && t.personal.claimSpouse && t.personal.spouseIncome ≤ spouseIncomeLimit),
@@ -190,9 +191,13 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
         ("zivotniPojisteni", d.lifeInsurance, "§ 15 odst. 6")] do
       if value > 0 then
         result := result ++ [⟨name, ``individualSavingsCap, provision, "strop", value, individualSavingsCap, [s!"odpocty.{name}"]⟩]
-    for (fee, i) in t.personal.preschool.zipIdx do
-      result := result ++ [⟨s!"skolkovne{i + 1}", ``preschoolCredit, "§ 35bb odst. 4", "strop",
-        fee, p.minimumWage, [s!"osobni.skolkovne[{i}]"]⟩]
+    for (child, i) in t.personal.preschool.zipIdx do
+      let shared := child.households > 1 || child.agreedMaximum.isSome
+      let entry := s!"osobni.skolkovne[{i}]"
+      let detailed := (((v.input.getObjVal? "osobni").bind (·.getObjVal? "skolkovne")).bind (·.getArrVal? i)).bind (·.getObj?) |>.isOk
+      result := result ++ [⟨s!"skolkovne{i + 1}", ``preschoolMaximum,
+        if p.period.year ≤ 2023 then "§ 35bb odst. 4" else if shared then "§ 35bd odst. 2" else "§ 35bd odst. 1", "strop",
+        child.expenses, preschoolMaximum p child, [if detailed then entry ++ ".vydaje" else entry]⟩]
     if d.retirement > 0 then
       result := result ++ [⟨"sporeni", ``retirementCap,
         if p.period.year < 2026 then "§ 15 odst. 5" else "§ 15 odst. 6", "strop",

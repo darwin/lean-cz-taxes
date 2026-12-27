@@ -32,7 +32,7 @@ theorem companyLevy_mono {x y : Int} (h : x ≤ y) (lo : 0 ≤ x) : companyLevy 
 
 /-- Bezne odvody zivnosti rozepsane bez celeho danoveho priznani. Jadro je spocita petkrat rychleji. -/
 private def trader (z : Int) : Int :=
-  netAt 134400 (pos (tax16 p2026 (roundDown100 (pos z)) - credits35ba {})) (childBenefit {}) +
+  netAt 134400 (pos (tax16 p2026 (roundDown100 (pos z)) - personalCredits {})) (childBenefit {}) +
     ZdravotniPojistne.Osvc.premiumFor p2026 12 z + SocialniPojistne.Osvc.premiumFor p2026 .main 12 z
 
 private theorem trader_eq (z : Int) : ordinaryLevy 134400 z {} = trader z := ordinaryLevy_eq 134400 z {}

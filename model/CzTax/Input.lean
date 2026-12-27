@@ -3,6 +3,7 @@ import Lean.Data.EditDistance
 import Std.Time.Format
 import CzLaw
 import CzFixes
+import CzTax.Format
 
 /-! Cteni typu, castek, prijmu a osobnich udaju z JSON. -/
 
@@ -330,22 +331,39 @@ def claimMonths (object : InputObj) (key : String) (monthly : Bool) : Except Str
     else throw s!"{object.path}.{key} musí obsahovat měsíce 1 až 12"
   return some result
 
+/-- § 35bd odst. 1 a 2: vydaje za jedno dite. Zije-li ve vice domacnostech, i jejich pocet nebo dohodnute maximum. -/
+def parsePreschool (params : Params) (path : String) (placement : Json) : Except String PreschoolPlacement := do
+  if let some amount := natValue placement then return { expenses := amount }
+  if placement.getObj?.toOption.isNone then
+    throw s!"{path}: očekávám nezápornou částku v celých Kč nebo objekt s polem vydaje"
+  let o ← inputObj path placement ["vydaje", "pocetDomacnosti", "dohodnuteMaximum"]
+  let has (key : String) := o.fields.contains key
+  for key in ["pocetDomacnosti", "dohodnuteMaximum"] do
+    if has key && !params.period.from2027 then throw s!"{path}.{key} lze zadat od roku 2027"
+  if has "pocetDomacnosti" && has "dohodnuteMaximum" then
+    throw s!"{path}: uveďte jen jedno z polí pocetDomacnosti a dohodnuteMaximum"
+  let households ← if has "pocetDomacnosti" then num o "pocetDomacnosti" else pure 1
+  if households == 0 then throw s!"{path}.pocetDomacnosti musí být kladné celé číslo"
+  let agreed ← optionalAmount o "dohodnuteMaximum"
+  if agreed.any (params.minimumWage < ·) then
+    throw s!"{path}.dohodnuteMaximum nesmí přesáhnout minimální mzdu {fmt params.minimumWage} Kč"
+  return { expenses := ← requiredAmount o "vydaje", households := households.toNat, agreedMaximum := agreed.map Int.toNat }
+
 def parsePersonal (params : Params) (j : InputObj) (monthly : Bool := false) : Except String Personal := do
   let p ← j.object "osobni" ["manzelSDitetemDo3", "prijemManzela", "manzelZtpp", "mesiceManzela",
     "invalidita", "mesiceInvalidity", "ztpp", "mesiceZtpp", "deti", "manzel", "student", "mesiceStudia", "skolkovne"]
-  for k in ["manzel", "student", "mesiceStudia", "skolkovne"] do
-    if params.period.year > 2023 && p.fields.contains k then
-      throw s!"{p.path}.{k} patří jen do roku 2023"
+  if params.period.year > 2023 && p.fields.contains "manzel" then throw s!"{p.path}.manzel patří jen do roku 2023"
+  for k in ["student", "mesiceStudia", "skolkovne"] do
+    if p.fields.contains k && !params.period.studyAndPreschool then
+      throw s!"{p.path}.{k}: slevu zákon zná do roku 2023 a znovu od roku 2027"
   if p.fields.contains "manzel" && p.fields.contains "manzelSDitetemDo3" then
     throw s!"{p.path}: uveďte jen jeden příznak nároku na manžela"
   if monthly && (p.fields.contains "skolkovne" || p.fields.contains "manzel") then
     throw s!"{p.path}: školkovné a slevu na manžela uplatněte za rok"
   let student ← flag p "student"
   if !student && p.fields.contains "mesiceStudia" then throw s!"{p.path}.mesiceStudia vyžadují student = ano"
-  let .arr fees := p.field "skolkovne" (.arr #[]) | throw s!"{p.path}.skolkovne musí být seznam částek za děti"
-  let preschool ← fees.toList.mapM fun v => do
-    let some n := natValue v | throw s!"{p.path}.skolkovne: očekávám nezápornou částku v celých Kč za každé dítě"
-    pure (n : Int)
+  let .arr placements := p.field "skolkovne" (.arr #[]) | throw s!"{p.path}.skolkovne musí být seznam s položkou za každé dítě"
+  let preschool ← placements.toList.zipIdx.mapM fun (v, i) => parsePreschool params s!"{p.path}.skolkovne[{i}]" v
   let inv ← match p.field "invalidita" (.str "zadna") with
     | .str "zadna" => pure Invalidity.none
     | .str "1-2" => pure .firstOrSecond
@@ -415,7 +433,10 @@ def derivativeAmount (a : InputObj) : Except String DerivativeIncome := do
   return { proceeds := ← centAmount a "prijmy", cost := ← centAmount a "vydaje" }
 
 def parseTaxpayer (p : Params) (j : InputObj) (grouped := false) : Except String Taxpayer := do
-  let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje", "prechod"]
+  let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje", "prechod",
+    "prvniEvidenceTrzeb"]
+  let firstRegisteredSale ← flag o "prvniEvidenceTrzeb"
+  if firstRegisteredSale && !p.period.from2027 then throw s!"{o.path}.prvniEvidenceTrzeb je dostupná od roku 2027"
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
@@ -453,7 +474,7 @@ def parseTaxpayer (p : Params) (j : InputObj) (grouped := false) : Except String
       trade := (← num o "zivnost")
       bizRent := (← num o "najemObchodni")
       other := (← num o "jine")
-      mode, actualExpenses, transition }
+      mode, actualExpenses, transition, firstRegisteredSale }
     rent := { income := (← num rj "prijmy"), mode := rentMode, actualExpenses := rentExpenses }
     other := {
       securities, crypto, interests, derivatives

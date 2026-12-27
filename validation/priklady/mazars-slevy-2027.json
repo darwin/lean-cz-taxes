@@ -1,0 +1,35 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Forvis Mazars, Payroll newsletter 2026, návrat slevy na studenta a školkovného od roku 2027",
+    "url": "https://www.forvismazars.com/cz/cs/prehledy/newslettery/newslettery-ze-mzdove-oblasti/payroll-newslettery-2026/payroll-newsletter-archiv-2026/navrat-slevy-na-studenta-a-skolkovneho"
+  },
+  "radky": {
+    "mesice": {"nazev": "Počet měsíců studia"},
+    "student": {"nazev": "Sleva na studenta za měsíc", "model": "sleva na studenta § 35bc"},
+    "vydaje": {"nazev": "Výdaje za umístění jednoho dítěte"},
+    "skolkovne": {"nazev": "Nejvyšší roční školkovné na jedno dítě", "model": "skolkovne § 35bd"}
+  },
+  "priklady": [
+    {
+      "nazev": "Jeden měsíc studia",
+      "popis": "Zdroj uvádí slevu 335 Kč měsíčně. Volíme studium v lednu.",
+      "obdobi": 2027,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2027,
+      "varianta": {"osobni": {"student": true, "mesiceStudia": [1]}},
+      "zadano": {"mesice": 1},
+      "hodnoty": {"mesice": 1, "student": 335}
+    },
+    {
+      "nazev": "Výdaje nad nejvyšším školkovným",
+      "popis": "Zdroj uvádí nejvýše 24 900 Kč za dítě. Výdaje 30 000 Kč volíme.",
+      "obdobi": 2027,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2027,
+      "varianta": {"osobni": {"skolkovne": [30000]}},
+      "zadano": {"vydaje": 30000},
+      "hodnoty": {"vydaje": 30000, "skolkovne": 24900}
+    }
+  ]
+}

@@ -42,6 +42,28 @@ def annual_evidence(year):
     return list(witnesses(evidence["quotes"], manifest(), year)), evidence["vety"]
 
 
+def expect_declaration(doc, name, beside):
+    """Nove pravidlo i s citacemi pribude jen k dokladum, ktere uz pouzivaly pravidlo beside."""
+    rows = [row for row in doc.get("doklady", doc["varianty"]) if beside in row["deklarace"]]
+    if rows:
+        doc["pravidla"][name] = [quote for ids, quote in annual_evidence(doc["rok"])[0] if name in ids]
+    for row in rows:
+        row["deklarace"] = sorted({*row["deklarace"], name})
+
+
+def expect_personal_credits(result):
+    """Slevy podle osobnich pomeru se oddelily od souctu § 35ba, ktery ma od roku 2027 i slevu na evidenci trzeb. Vety, ktere
+    dnes misto o souctu mluvi jen o nich, proto maji i jinou vazbu."""
+    total, personal = "CzLaw.Zdp.Dpfo.credits35ba", "CzLaw.Zdp.Dpfo.personalCredits"
+    for doc in snapshots.documents(result):
+        expect_declaration(doc, personal, total)
+        catalogue = annual_evidence(doc["rok"])[1]
+        for name, entry in doc.get("vety", {}).items():
+            current = catalogue.get(name, {}).get("deklarace", [])
+            if total in entry["deklarace"] and personal in current and total not in current:
+                entry["deklarace"] = sorted({*entry["deklarace"], personal} - {total})
+
+
 # Slevy na pojistnem zmenily jen dovetek tri poznamek. Vypocty bez slevy zustaly stejne.
 REWORDED = {
     "salary.employer": ("spolecna bezna sazba bez slev na pojistnem.",
@@ -109,28 +131,19 @@ def differences(comparison):
 
 def expect_earlier_periods(result):
     """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024."""
+    expect_personal_credits(result)
     expect_moved_lines(result)
     expect_employers(result)
     for doc in snapshots.documents(result):
-        citations, catalogue = annual_evidence(doc["rok"])
-        rules = doc["pravidla"]
         if doc["rok"] != 2025:
             # Evidence cerpani limitu benefitu a rozsireni platnosti vykladu derivatu.
-            key = "CzLaw.Zdp.Mzdy.earnings"
-            rules[key] = [q for ids, q in citations if key in ids]
+            expect_declaration(doc, "CzLaw.Zdp.Mzdy.earnings", "CzLaw.Zdp.Mzdy.exempt")
             for row in doc["doklady"]:
-                if "CzLaw.Zdp.Mzdy.exempt" in row["deklarace"]:
-                    row["deklarace"] = sorted([*row["deklarace"], key])
                 for view in row.get("pouziteVyklady", []):
                     if view["otazka"] == "derivatives.grouping":
                         view["roky"][:0] = [2020, 2021, 2022, 2023, 2024]
         # Nova deklarace zachovava halere solidarniho zvyseni pred zapoctem.
-        credit = "CzLaw.Zdp.Dpfo.beforeCredit"
-        if "CzLaw.Zdp.Dpfo.computeCredited" in rules:
-            rules[credit] = [q for ids, q in citations if credit in ids]
-            for row in doc["doklady"]:
-                if "CzLaw.Zdp.Dpfo.computeCredited" in row["deklarace"]:
-                    row["deklarace"] = sorted([*row["deklarace"], credit])
+        expect_declaration(doc, "CzLaw.Zdp.Dpfo.beforeCredit", "CzLaw.Zdp.Dpfo.computeCredited")
         for key, entry in doc["vyklady"].items():
             if key == "foreign-credit.base":
                 entry["text"] = entry["text"].replace(
@@ -147,7 +160,7 @@ def expect_earlier_periods(result):
                 if correction["overenoProObdobi"] == [2024, 2025, 2026]:
                     correction["overenoProObdobi"][:0] = [2020, 2021, 2022, 2023]
         # Vazby na vety i jejich zdrojove polohy odpovidaji dnesnimu katalogu Leanu.
-        proofs.attach(doc, catalogue)
+        proofs.attach(doc, annual_evidence(doc["rok"])[1])
 
 
 def expect_unverified_cash(result):
@@ -306,6 +319,7 @@ class E2ETests(unittest.TestCase):
                                      snapshots.changes(original["kontrola"], expected["vysledek"]["kontrola"]))
                     comparison = snapshots.compare(expected)
                 moved = deepcopy(expected["vysledek"])
+                expect_personal_credits(moved)
                 expect_moved_lines(moved)
                 expect_employers(moved)
                 expect_applied_credits(moved)

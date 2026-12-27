@@ -171,12 +171,15 @@ def settlementCells (r : Assessment) : List String :=
       amount (·.tax), fmt s.annual.annualBonus, fmt s.paid.bonuses, amount (·.bonus), fmt s.payout,
       (r.finalTax.map fmt).getD "-"]
 
-def personalRows (p : Params) : List (String × (Personal → Bool) × (Personal → Int)) :=
-  let spouse := if p.period.year ≤ 2023 then "sleva na manzela § 35ba" else "sleva na manzela § 35bb"
-  [(spouse, Personal.claimSpouse, spouseCredit)] ++
-    (if p.period.year ≤ 2023 then [
-      ("sleva na studenta § 35ba", (·.studentMonths != some []), studentCredit p),
-      ("skolkovne § 35bb", (!·.preschool.isEmpty), preschoolCredit p)] else [])
+/-- Slevy § 35ba, ktere maji vlastni radek, s podminkou jeho zobrazeni. -/
+def creditRows (p : Params) : List (String × (Taxpayer → Bool) × (Taxpayer → Int)) :=
+  let label (earlier later : String) := if p.period.year ≤ 2023 then earlier else later
+  [(label "sleva na manzela § 35ba" "sleva na manzela § 35bb", (·.personal.claimSpouse), (spouseCredit ·.personal))] ++
+    (if p.period.studyAndPreschool then [
+      (label "sleva na studenta § 35ba" "sleva na studenta § 35bc", (·.personal.studentMonths != some []), (studentCredit p ·.personal)),
+      (label "skolkovne § 35bb" "skolkovne § 35bd", (!·.personal.preschool.isEmpty), (preschoolCredit p ·.personal))] else []) ++
+    (if p.period.from2027 then [
+      ("sleva na evidenci trzeb § 35be", (·.selfEmployed.firstRegisteredSale), salesRegistrationCredit p)] else [])
 def separateLabels : List String := ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"]
 def transitionLabels : List String := ["uprava zakladu § 23/8"]
 def propertyLabels (count : Nat) : List String :=
@@ -275,7 +278,7 @@ def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasm
 /-- Vsechny radky, ktere tabulka umi zobrazit, s jednim zastupcem za mesic, platce, rok ztraty a nemovitost.
 Slouzi prehledu, ktere radky porovnava aspon jeden vnejsi pripad. -/
 private def annualRowLabels (p : Params) : List String :=
-  taxLabels p ++ balanceLabels ++ settlementLabels ++ (personalRows p).map Prod.fst ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
+  taxLabels p ++ balanceLabels ++ settlementLabels ++ (creditRows p).map Prod.fst ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
     ++ transferKinds.flatMap (transferLabels ·.1) ++ creditLabels ++ lossLabels p2027.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ agreementTaxLabels ++ thresholdLabels ++ wageTotalLabels ++ premiumDiscountLabels ++ specialWorkLabels ++ savingsLabels
     ++ healthLabels p ++ (healthMonthsLabel :: healthRows.map Prod.fst) ++ scheduleLabels "zdravotni" ++ (pensionRows p true).map Prod.fst
     ++ discountLabels ++ startLabels ++ choiceLabels ++ scheduleLabels "duchodove" ++ obzpLabels
@@ -304,7 +307,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
   let showObzp := vs.any (·.variant.obzp.isSome)
   let showSeparate := vs.any (·.variant.separateIncome > 0)
   let showSettlement := vs.any (·.settlement.isSome)
-  let relief := (personalRows p).filter fun (_, showRow, _) => vs.any (fun v => showRow v.variant.taxpayer.personal)
+  let credits := (creditRows p).filter fun (_, showRow, _) => vs.any (showRow ·.variant.taxpayer)
   let showAdvances := vs.any fun r =>
     r.advances.any (fun a => includeZeroAdvances || !a.2.isEmpty) || !r.variant.foreignGeneral.isEmpty
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
@@ -337,7 +340,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum - r.outsideTax - (r.variant.insurance.map (·.employee)).sum + r.variant.employment.refunded
   let showPaidCash := vs.any fun r => (paidCash r).isSome
   let shown (condition : Bool) (labels : List String) : List String := if condition then labels else []
-  let labels := ["Varianta"] ++ taxLabels p ++ balanceLabels ++ shown showSettlement settlementLabels ++ relief.map Prod.fst
+  let labels := ["Varianta"] ++ taxLabels p ++ balanceLabels ++ shown showSettlement settlementLabels ++ credits.map Prod.fst
     ++ shown showSeparate separateLabels
     ++ shown showAdvances advanceLabels ++ shown showTransition transitionLabels
     ++ shown (propertyCount > 0) (propertyLabels propertyCount)
@@ -478,7 +481,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
         fmt v.employment.base, fmt (CzLaw.Zdp.Mzdy.overpayment p v.insurance), fmt v.employment.refunded]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r]
       ++ (if showSettlement then settlementCells r else [])
-      ++ (relief.map fun (_, _, value) => if r.tax.isSome then fmt (value v.taxpayer.personal) else "-")
+      ++ (credits.map fun (_, _, value) => if r.tax.isSome then fmt (value v.taxpayer) else "-")
       ++ (if showSeparate then
       (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else [])
       ++ (if showTransition then [if r.tax.isSome && v.taxpayer.selfEmployed.transition.isSome

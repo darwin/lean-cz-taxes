@@ -1,0 +1,80 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Norman, změny pro OSVČ v roce 2027, příklady výpočtu (právní stav k 23. 12. 2026)",
+    "url": "https://norman.finance/cz/blog/zmeny-2027-osvc"
+  },
+  "radky": {
+    "prijmy": {"nazev": "Příjmy ze živnosti"},
+    "vydaje": {"nazev": "Výdaje 60 %"},
+    "zaklad": {"nazev": "Základ daně", "model": "dilci zaklad § 7"},
+    "dan": {"nazev": "Daň 15 %", "model": "dan § 16"},
+    "poSlevePoplatnika": {"nazev": "Daň po slevě na poplatníka"},
+    "evidence": {"nazev": "Sleva na evidenci tržeb", "model": "sleva na evidenci trzeb § 35be"},
+    "student": {"nazev": "Sleva na studenta", "model": "sleva na studenta § 35bc"},
+    "vysledek": {"nazev": "Daň po slevách", "model": "dan po slevach § 35ba"},
+    "priznani": {"nazev": "Povinnost podat přiznání", "model": "podat priznani § 38g"}
+  },
+  "priklady": [
+    {
+      "nazev": "První rok v evidenci tržeb",
+      "popis": "Živnost s výdajovým paušálem 60 %, jiné příjmy ani slevy příklad neuvádí.",
+      "obdobi": 2027,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"zivnost": 800000, "prvniEvidenceTrzeb": true}},
+      "zadano": {"prijmy": 800000},
+      "hodnoty": {"prijmy": 800000, "vydaje": 480000, "zaklad": 320000, "dan": 48000, "poSlevePoplatnika": 17160, "evidence": 5000, "vysledek": 12160}
+    },
+    {
+      "nazev": "Stejné příjmy v roce 2026",
+      "popis": "Srovnání s předchozím případem. Za rok 2026 sleva na evidenci tržeb není.",
+      "obdobi": 2026,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 800000}},
+      "zadano": {"prijmy": 800000},
+      "hodnoty": {"prijmy": 800000, "vysledek": 17160}
+    },
+    {
+      "nazev": "Student se živností",
+      "popis": "Studentovi je 24 let. Příklad nepopisuje studium během roku, podmínky slevy proto bereme jako splněné po celý rok.",
+      "obdobi": 2027,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"zivnost": 600000}, "osobni": {"student": true}},
+      "zadano": {"prijmy": 600000},
+      "hodnoty": {"prijmy": 600000, "vydaje": 360000, "zaklad": 240000, "dan": 36000, "poSlevePoplatnika": 5160, "student": 4020, "vysledek": 1140}
+    },
+    {
+      "nazev": "Student se živností za 90 000 Kč",
+      "popis": "Bez dalších příjmů a bez ztráty. Zdroj uvádí, že v roce 2026 by přiznání podat musel.",
+      "obdobi": 2027,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"zivnost": 90000}, "osobni": {"student": true}},
+      "zadano": {"prijmy": 90000},
+      "hodnoty": {"prijmy": 90000, "priznani": "ne (do limitu)"}
+    },
+    {
+      "nazev": "Zaměstnanec se živností za 35 000 Kč",
+      "popis": "Mzdu zdroj neuvádí, volíme 500 000 Kč od jediného zaměstnavatele s podepsaným prohlášením.",
+      "obdobi": 2027,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2027,
+      "varianta": {"zamestnani": 500000, "osvc": {"zivnost": 35000}, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}},
+      "zadano": {"prijmy": 35000},
+      "hodnoty": {"prijmy": 35000, "priznani": "ne (vyjimka zamestnance)"}
+    },
+    {
+      "nazev": "Zaměstnanec se živností za 35 000 Kč v roce 2026",
+      "popis": "Stejné zadání jako v předchozím případě.",
+      "obdobi": 2026,
+      "overeno": "2026-12-27",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 500000, "osvc": {"zivnost": 35000}, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}},
+      "zadano": {"prijmy": 35000},
+      "hodnoty": {"prijmy": 35000, "priznani": "ano (dalsi prijmy)"}
+    }
+  ]
+}
