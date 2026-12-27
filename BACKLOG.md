@@ -75,6 +75,7 @@ Výklady za placeným přístupem, na které odkazuje rešerše. Přístup zajis
 
 ## Sledovat
 
+- [Úplná znění předpisů od 1. 1. 2027](backlog/backlog_esbirka_2027.md) — čeká, až e-Sbírka zpracuje zákony č. 271 a 273/2026 Sb.
 - [Přirážka a zálohy v přiznání za rok 2027](backlog/backlog_epo_prirazka_2027.md) — čeká na zpřístupnění přiznání za rok 2027 v EPO.
 - [Přehled ČSSZ za rok 2026](backlog/backlog_formulare_2026.md) — ověřit pojistné po zpřístupnění přehledu. Obě přiznání v EPO už jsou ověřená.
 - [Srovnání s OECD za rok příjmů 2026](backlog/backlog_oecd_rok_2026.md) — čeká na vydání *Taxing Wages 2027*.

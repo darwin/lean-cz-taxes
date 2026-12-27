@@ -1,20 +1,20 @@
 {
-  "release": "2026-12-09",
+  "release": "2026-12-27",
   "exports": {
     "003PravniAktZneniFragment.json.gz": {
       "url": "https://opendata.eselpoint.cz/datove-sady-esbirka/003PravniAktZneniFragment.json.gz",
-      "sha256": "ca2bfb11f804612907fa7570a3a6b3e5dae64ea900dee72d8e564c61697c3883",
-      "bytes": 1243801809
+      "sha256": "b91b67f6d9f335db569cae9429e2a799aa168ccc6fe7e8471cbdfcebec60caa8",
+      "bytes": 1265595074
     },
     "004PravniAktFragment.json.gz": {
       "url": "https://opendata.eselpoint.cz/datove-sady-esbirka/004PravniAktFragment.json.gz",
-      "sha256": "4cfc6d592e4b075a4bd6eae65350531300b195f91c4d25b67fed1eea8d966e42",
-      "bytes": 533955934
+      "sha256": "88dad6904a768a7da7bce0df79c7fc31e2cf8ec883e9d10167ae7ec2d533382d",
+      "bytes": 534714868
     },
     "006PravniAktMetadata.json.gz": {
       "url": "https://opendata.eselpoint.cz/datove-sady-esbirka/006PravniAktMetadata.json.gz",
-      "sha256": "00fa9f7950ac2462d187b2924bf5a00c5058d27410181cfc95a25a29bef23958",
-      "bytes": 6274141
+      "sha256": "9a81817b8d623288aeb27a12e0cf634706ebaab942c5b7cf8c183a9330142860",
+      "bytes": 6062211
     }
   },
   "versions": [

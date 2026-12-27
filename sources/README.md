@@ -39,6 +39,16 @@ Rychlou kontrolu úplnosti a otisků bez sítě spustíte příkazem `python3 -B
 znění musí mít právě soubory JSONL a Markdown. Ruční úprava textu, chybějící ani přebytečný soubor proto kontrolou
 neprojde. Příkaz `just check` navíc porovná období s modelem a zkontroluje citace a číselné hodnoty proti textům.
 
+### Novely, které ve zněních ještě nejsou
+
+E-Sbírka připravuje úplná znění až po vyhlášení novely. Vydání z 27. 12. 2026 proto neobsahuje změny ze dvou zákonů
+účinných od 1. 1. 2027. Model žádné z dotčených ustanovení nepoužívá.
+
+- [Zákon č. 273/2026 Sb.](https://www.psp.cz/sqw/sbirka.sqw?cz=273&r=2026) mění § 3c zákona č. 592/1992 Sb.,
+  tedy vyměřovací základ pojistného hrazeného státem.
+- [Zákon č. 271/2026 Sb.](https://www.psp.cz/sqw/sbirka.sqw?cz=271&r=2026) mění v občanském zákoníku pravidla
+  o informacích pro spotřebitele a o vadném plnění.
+
 ## Jak znění znovu sestavit
 
 1. Pro dávku uvedenou v manifestu spusťte `just fetch`. Stáhne a ověří archivy (asi 1,8 GB)
@@ -54,3 +64,16 @@ neprojde. Příkaz `just check` navíc porovná období s modelem a zkontroluje 
 Chcete-li pouze porovnat nezávisle sestavenou sadu se stávajícími otisky, použijte
 `python3 -BEs tools/source_manifest.py verify --out <adresář>`.
 [Podrobnosti výběru znění](../doc/vyvoj.md#zdroj-dat) vysvětlují také souběh více kopií jednoho dokumentu.
+
+## Jak přejít na novější vydání
+
+Vydavatel nabízí ke stažení jen poslední vydání. Dosavadní archivy si proto uschovejte.
+
+1. Stáhněte tři archivy z adres v manifestu do nové složky. Do manifestu zapište datum vydání a u každého archivu
+   velikost a SHA-256.
+2. Spusťte `just bulk=<složka> sources`. Na chybějící znění nebo jiný počet uzlů upozorní chyba. Manifest podle ní
+   opravte a příkaz zopakujte.
+3. Porovnejte seznam předpisů v exportu 006 s předchozím vydáním. Čerstvou novelu může e-Sbírka vést jen jako hlavičku
+   bez textu. Když mění některý z přiložených předpisů, posuďte její vliv na model a doplňte ji do
+   [přehledu výše](#novely-které-ve-zněních-ještě-nejsou).
+4. Projděte změny v `sources/` a spusťte `just check`.
