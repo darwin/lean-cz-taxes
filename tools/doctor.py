@@ -38,16 +38,24 @@ def version_info(digest=None, inputs=None):
             "revize": revision, "pracovniZmeny": dirty, "zdroje": model, "program": binary}
 
 
-def version_text(info):
-    def short(value):
-        return "SHA-256 " + value[:12] if value else "nedostupné"
+def version_text(info, term=None):
+    def fingerprint(label, value):
+        if value:
+            label += " SHA-256"
+        short = value[:12] if value else "nedostupné"
+        return term.pair(label, short, style="") if term else f"{label} {short}"
 
     revision = info["revize"]
     source = f"revize {revision[:12]}" if revision else "bez revize Git"
     if info["pracovniZmeny"]:
         source += " + místní změny"
-    return (f"alenka {info['verzeAlenky'] or '?'} · {source} · zdroje modelu {short(info['zdroje'])} · "
-            f"{MODEL_BIN.name} {short(info['program'])}")
+    number = info["verzeAlenky"] or "?"
+    details = (fingerprint("zdroje modelu", info["zdroje"]), fingerprint(MODEL_BIN.name, info["program"]))
+    if not term:
+        return " · ".join((f"alenka {number}", source, *details))
+    state = {True: "vývojová verze", False: "stabilní vydání", None: "verze nezjištěna"}[info["vyvojova"]]
+    title = term.pair(f"Alenka {number}", state, value_style="ok" if info["vyvojova"] is False else "warn")
+    return "\n".join((title, term.line(source), *details))
 
 
 def inspect():
@@ -90,7 +98,7 @@ def run(as_json, term):
     if as_json:
         print(money_json(result))
     else:
-        print(term.line(result["verze"], "bold") if term else result["verze"])
+        print(version_text(result["identifikace"], term))
         for check in result["kontroly"]:
             if not check["ok"]:
                 mark, style = "✗ ", "error"

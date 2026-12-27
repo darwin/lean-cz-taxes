@@ -50,6 +50,26 @@ class TerminalTests(TerminalCase):
         self.assertIn("doc/rychly-start.md", plain)
         self.assertEqual(list(self.root.iterdir()), [])
 
+    def test_version(self):
+        info = json.loads(self.cli("--version", "--json"))
+        for size in (32, 80):
+            output, error = self.tty("--version", columns=size)
+            self.assertFalse(error)
+            self.assertRegex(output, COLOR)
+            self.fits(output, size)
+            plain = COLOR.sub("", output)
+            self.assertIn("Alenka " + info["verzeAlenky"], plain)
+            self.assertIn("vývojová verze" if info["vyvojova"] else "stabilní vydání", plain)
+            for key in ("zdroje", "program"):
+                self.assertIn(info[key][:12], plain)
+            self.assertEqual(self.tty("--version", "--no-color", columns=size)[0], plain)
+            diagnostic, _ = self.tty("diagnostika", columns=size)
+            self.assertTrue(diagnostic.startswith(output))
+            self.fits(diagnostic, size)
+        self.assertEqual(self.tty("--version", "--plain")[0], self.cli("--version"))
+        for args in (("--version", "--json"), ("--json", "diagnostika")):
+            self.assertEqual(self.tty(*args, columns=32), (self.cli(*args), ""))
+
     def test_init(self):
         menu, err = self.tty("zaloz", "--seznam", columns=80)
         self.assertFalse(err)

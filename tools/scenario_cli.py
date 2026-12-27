@@ -505,7 +505,7 @@ def main():
         if args.command is not None:
             parser.error("Volbu --version použijte samostatně nebo s --json.")
         info = doctor.version_info()
-        print(money_json(info) if args.root_json else doctor.version_text(info))
+        print(money_json(info) if args.root_json else doctor.version_text(info, parser.output(sys.stdout)))
         return
     if args.root_json:
         if args.command is None:
