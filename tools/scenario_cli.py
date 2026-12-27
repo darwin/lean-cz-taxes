@@ -303,7 +303,8 @@ def execute(args, document, term, notify):
     if surveys := document.survey_names():
         info["pruzkumy"] = surveys
     if args.json:
-        return money_json({"ok": True, "verzeScenare": document.version, **info, "kontrola": control, **matrix})
+        from scenario_summary import check_summary
+        return check_summary(document, control, **info, **matrix)
     if outcome:
         return matrix_report.check(term, outcome, data["rok"], control)
     if term:
@@ -472,7 +473,7 @@ def next_command(args, document, command=None):
     """V napovede zachovame vyber, ucel i bezpecne uvozovky pro cestu."""
     from shlex import join
     if not command:
-        command = "years" if document.series else scenario_ledgers.standalone(document.data) or "run"
+        command = document.calculation
     parts = [sys.argv[0], COMMANDS[command][0]]
     for key in ("root", "varianta", "subjekt", "pruzkum", "ready", "ucel", "strict"):
         if command == "pending" and key != "root":

@@ -897,7 +897,10 @@ Opravu zkontrolujte ve zdrojovém souboru, který je uveden u chyby. Příkaz vs
 
 Když pomůže jiný příkaz, terminál ukáže, jak ho spustit. V JSON najdete v `dalsiPrikaz` jeho český název
 bez cesty a argumentů. U otazníků dostanete `otazky`, u řady let místo ročního výpočtu `roky`
-a u samostatné evidence `dph` nebo `nemovitosti`. Nejdřív ověřte, že doporučení odpovídá vaší otázce.
+a u samostatné evidence `dph` nebo `nemovitosti`.
+Po úspěšném `over --json` ukazuje `dalsiPrikaz` na výpočet pro daný druh vstupu. U ročních variant je to
+`spocitej`, u řady `roky` a u evidence `dph` nebo `nemovitosti`. Nejdřív ověřte, že doporučení odpovídá vaší otázce.
+Pro výpočet zachovejte stejný výběr a [podporované volby](prikazy.md).
 
 ## Výstup v terminálu
 

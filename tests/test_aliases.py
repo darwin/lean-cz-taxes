@@ -104,6 +104,15 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
 
+    def test_calculation_hint(self):
+        for example, command in [("osvc", "spocitej"), ("dite", "spocitej"), ("roky", "roky"),
+                                 ("roky-holdingu", "roky"), ("dph", "dph"), ("nemovitosti", "nemovitosti")]:
+            with self.subTest(example=example):
+                source = EXAMPLES / f"{example}.md"
+                result = self.cli("over", source, "--json")
+                self.assertEqual(result, self.cli("check", source, "--json"))
+                self.assertEqual(json.loads(result)["dalsiPrikaz"], command)
+
     def test_snapshot_summary(self):
         path = self.root / "plan.json"
         self.cli("snimek", "vytvor", EXAMPLES / "osvc.md", "--ucel", "tok", "--vystup", path)

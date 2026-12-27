@@ -1,8 +1,16 @@
 """Strucny JSON pro rozhodovani bez sestaveni celeho dokladu. Poradi odpovida kontrole."""
 
+from cli_names import COMMANDS
+from model_cli import money_json
 from presentation import HEADLINES, conditions, paid_cash, row_cell
 import review
 from scenarios import input_changes
+
+
+def check_summary(document, control, **details):
+    """Po uspesne kontrole staci agentovi nazev prikazu bez cesty a soukromych argumentu."""
+    return money_json(dict(ok=True, verzeScenare=document.version, dalsiPrikaz=COMMANDS[document.calculation][0],
+                           kontrola=control, **details))
 
 
 def metadata(record):

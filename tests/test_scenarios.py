@@ -477,6 +477,7 @@ varianta Nabídka z Plán
                    "odpocty.urokyMesicu": 12, "platbyDane.srazeneZalohy": 60000,
                    "rodina.deti.dite.rodice": ["a", "b"], "rodina.deti.dite.poradi": 1,
                    "a.zamestnani": 600000, "b.zamestnani": 144000, "ja.prohlaseniU": "prvni"}
+        samples.update({"povinnePojistne": 202800, "a.povinnePojistne": 202800, "b.povinnePojistne": 48672})
         for firm in ["prvni", "druha"]:
             for key, value in {"mzda.ja": 30000, "vysledekPredMzdou": 900000, "ucast.ja.podilNaZisku": 50,
                                "starsiZisk": 300000, "vyplataZisku": 100000}.items():
@@ -491,14 +492,16 @@ varianta Nabídka z Plán
         for name in ("najem", "investor", "dph"):
             self.assertEqual(choices[name], choices["zamestnani"])
         self.assertIn("2025", self.cli("zaloz", "--sablona", "nemovitosti", "--rok", "2024", error=True))
-        commands = {"najem": ("porovnej", "--ucel", "dan"), "investor": ("spocitej", "--ucel", "doplatek"),
-                    "dph": ("dph",), "nemovitosti": ("nemovitosti",)}
         for path, year in ((p, y) for p in paths for y in choices[p.stem]):
             with self.subTest(template=path.name, year=year):
                 args = ["zaloz", "--sablona", path.stem, "--rok", str(year)]
-                text = self.cli(*args)
+                filled = self.root / str(year) / path.name
+                saved = json.loads(self.cli(*args, "--vystup", filled, "--json"))
+                self.assertEqual(saved["soubor"], str(filled))
+                text = filled.read_text(encoding="utf-8")
                 self.assertIn("```alenka\nverze 1\n", text)
                 if year == 2026:
+                    self.assertEqual(self.cli(*args), text)
                     self.assertEqual(text, path.read_text(encoding="utf-8"))
                 if path.stem == "domacnost":
                     self.assertIn("Za rok 2020", text)
@@ -507,13 +510,16 @@ varianta Nabídka z Plán
                 if path.stem == "roky":
                     self.assertIn(f"rok {year + 1} z {year}\n", text)
                 lines = text.splitlines()
-                filled = self.root / path.name
-                filled.write_text(text, encoding="utf-8")
-                pending = json.loads(self.cli("otazky", filled, "--json"))["oddily"]
+                pending = json.loads(self.cli("otazky", filled, "--predani", "--json"))["oddily"]
                 self.assertEqual(pending[0]["rok"], year)
                 self.assertTrue(all(entry["chybi"] for entry in pending))
-                issues = json.loads(self.cli("over", filled, "--json", error=True))["chyby"]
+                failure = json.loads(self.cli("over", filled, "--json", error=True))
+                self.assertEqual(failure["dalsiPrikaz"], "otazky")
+                issues = failure["chyby"]
                 self.assertEqual(len(issues), sum("= ?" in line for line in lines))
+                fields = {i["pole"] for i in issues}
+                premiums = {f.replace("zamestnani", "povinnePojistne") for f in fields if f.endswith("zamestnani")}
+                self.assertEqual({f for f in fields if f.endswith("povinnePojistne")}, premiums if year == 2020 else set())
                 dates = {"dph.platceOd": f"01.01.{year}", "dph.prodeje.sluzba.datum": f"10.06.{year}"}
                 for issue in issues:
                     self.assertEqual(issue["druh"], "chybi")
@@ -522,14 +528,42 @@ varianta Nabídka z Plán
                     value = dates[field] if field in dates else json.dumps(samples[field], ensure_ascii=False)
                     lines[i] = lines[i].replace("?", value, 1)
                 filled.write_text("\n".join(lines), encoding="utf-8")
-                outcome = json.loads(self.cli("over", filled, "--json"))
-                self.assertTrue(outcome["ok"])
-                if path.stem in commands:
-                    self.assertTrue(json.loads(self.cli(*commands[path.stem], filled, "--json")))
-                if path.stem == "roky":
-                    self.assertEqual(outcome["roky"], [year, year + 1])
-                else:
-                    self.assertEqual(outcome["rok"], year)
+                self.check_template_result(path.stem, year, filled)
+
+    def check_template_result(self, name, year, filled):
+        """Srovname kontrolu se skutecnym vypoctem, kazdy pro otazku z dane sablony."""
+        purposes = {"osvc": "tok", "zamestnani": "doplatek", "vedlejsi": "dan", "domacnost": "dan",
+                    "roky": "odvody", "manzele": "dan", "spolecnik": "tok", "najem": "dan", "investor": "doplatek"}
+        subjects = {"manzele": "rodina", "spolecnik": "ja"}
+        ledgers = {"dph", "nemovitosti"}
+        selection = [] if name in ledgers else ["--ucel", purposes[name]]
+        if name in subjects:
+            selection += ["--subjekt", subjects[name]]
+        outcome = json.loads(self.cli("over", filled, *selection, "--striktni", "--json"))
+        self.assertTrue(outcome["ok"])
+        control = outcome["kontrola"]
+        self.assertTrue(control["uplne"] and control["srovnatelne"])
+        self.assertTrue(all(r["hodnota"] is not None for r in control["polozky"]))
+        command = name if name in ledgers or name == "roky" else "spocitej"
+        self.assertEqual(outcome["dalsiPrikaz"], command)
+        if name in ledgers:
+            items = json.loads(self.cli(command, filled, "--json"))["varianty"]
+            values = [r["penize"]["inkaso"] if name == "dph" else r["celkem"] for r in items]
+            self.assertEqual(values, [r["hodnota"] for r in control["polozky"]])
+        else:
+            flags = ["--souhrn"] if command == "spocitej" else []
+            result = json.loads(self.cli(command, filled, *selection, *flags, "--striktni", "--json"))
+            self.assertEqual(result["kontrola"], control)
+        if name == "najem":
+            self.assertTrue(json.loads(self.cli("porovnej", filled, *selection, "--striktni", "--json")))
+        if name == "vedlejsi":
+            for purpose in ("duchodove", "zdravotni"):
+                part = self.cli("spocitej", filled, "--ucel", purpose, "--striktni", "--json", "--souhrn")
+                self.assertEqual(json.loads(part)["kontrola"]["ucel"], purpose)
+        if name == "roky":
+            self.assertEqual(outcome["roky"], [year, year + 1])
+        else:
+            self.assertEqual(outcome["rok"], year)
 
     def test_init(self):
         args = ["zaloz", "--sablona", "osvc", "--rok", "2027", "--json"]

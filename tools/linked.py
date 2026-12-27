@@ -555,10 +555,11 @@ def execute(args, document, notify, term=None):
         return render(result, args.html, outcome)
     if args.json:
         if args.command == "check":
-            return money_json(dict(ok=True, verzeScenare=document.version, rok=result["rok"],
-                                   varianty=[v["nazev"] for v in result["varianty"]], kontrola=result["kontrola"],
-                                   **({"pruzkumy": document.survey_names()} if document.survey_names() else {}),
-                                   **({"matice": result["matice"]} if outcome else {})))
+            from scenario_summary import check_summary
+            return check_summary(document, result["kontrola"], rok=result["rok"],
+                                 varianty=[v["nazev"] for v in result["varianty"]],
+                                 **({"pruzkumy": document.survey_names()} if document.survey_names() else {}),
+                                 **({"matice": result["matice"]} if outcome else {}))
         if args.command == "diff":
             control = result["kontrola"]
             alerts = {}

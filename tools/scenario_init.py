@@ -58,7 +58,7 @@ def catalogue(periods, as_json, term):
 
 
 def render(name, year):
-    """Posuneme jen hlavicky roku s odkazy a nadpis. V proze mohou byt i jina data."""
+    """Upravime hlavicky roku, nadpis a otazku k rocni mzde. V proze mohou byt i jina data."""
     from scenario_reader import blocks, statements
     from scenarios import YEAR
     path = ROOT / "examples/sablony" / (name + ".md")
@@ -67,6 +67,9 @@ def render(name, year):
     offset = None
     for _, body in blocks(text, path.name):
         for site, command in statements(body):
+            if year == 2020 and command == "zamestnani = ?":
+                indent = " " * (site.column - 1)
+                lines[site.line - 1] += indent + "povinnePojistne = ?  # z potvrzení zaměstnavatele za rok 2020\n"
             header = YEAR.fullmatch(command)
             if not header:
                 continue

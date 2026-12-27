@@ -441,6 +441,11 @@ class Document:
     def linked(self):
         return self.data.get("druh") == "propojeny"
 
+    @property
+    def calculation(self):
+        """Stejny dalsi prikaz po kontrole v terminalu i v JSON."""
+        return "years" if self.series else standalone(self.data) or "run"
+
     def purpose(self, requested):
         """Cil vybraneho pruzkumu urci porovnavanou velicinu, dokud ji uzivatel nevybere sam."""
         return self.matrix.purpose(requested) if self.matrix else requested

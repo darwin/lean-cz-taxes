@@ -308,8 +308,8 @@ def execute(args, document, notify, term=None):
                                       + money_json(t["hodnota"])))
             lines.extend(safe(s) for s in record["poznamky"])
     if args.json and args.command == "check":
-        return money_json(dict(ok=True, verzeScenare=document.version, roky=[r["rok"] for r in result["roky"]],
-                               kontrola=result["kontrola"]))
+        from scenario_summary import check_summary
+        return check_summary(document, result["kontrola"], roky=[r["rok"] for r in result["roky"]])
     if args.json:
         return money_json(result)
     output = "\n".join(lines)

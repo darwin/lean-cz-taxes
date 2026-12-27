@@ -2,6 +2,7 @@
 
 Chci znát roční daň a pojistné OSVČ. Používám výdajový paušál.
 Mzdu zadávám ročně, takže pojistné zaměstnance se zde nepočítá.
+Daň proto ověřím přes `--ucel dan` a pojistné OSVČ zvlášť přes `--ucel duchodove` a `--ucel zdravotni`.
 Ověřím podmínky vedlejší činnosti a měsíce, kdy pro mě platí zdravotní minimum.
 
 ```alenka

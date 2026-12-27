@@ -144,7 +144,8 @@ se ptej jednou a jen pro aktuální varianty. Datum potvrzení nedokládá histo
    úsporu ani pořadí ze surových částek. U rozpracovaného ročního scénáře použij `--varianta "Název"` nebo
    [`--pripravene`](../../doc/scenare.md#výběr-ročních-variant). Druhá volba dovoluje odhady, při běžném výpočtu přeskočí nepotvrzené celé Kč pro zápočet. Uveď
    vynechané varianty. Při nejasném dědění ověř `puvod` přes `./alenka ukaz CESTA.md --json`.
-5. [Vyber výpočet](references/vypocty.md). Pro roční varianty použij [stručný výsledek](../../doc/vystup.md#stručný-výsledek-pro-agenta) `./alenka spocitej CESTA.md --json --souhrn`. Pro
+5. Po `over --json` ověř, zda [`dalsiPrikaz`](../../doc/scenare.md#příkazy) odpovídá otázce.
+   [Vyber výpočet](references/vypocty.md). Pro roční varianty použij [stručný výsledek](../../doc/vystup.md#stručný-výsledek-pro-agenta) `./alenka spocitej CESTA.md --json --souhrn`. Pro
    řádky, citace a ověření mezí vynech `--souhrn`. Změny hodnot ukáže `./alenka porovnej CESTA.md --json`. Zachovej
    účel, subjekty a varianty. Pro průzkum přidej `--pruzkum NÁZEV`. Z [`matice`](../../doc/vystup.md#průzkum-celých-variant) vysvětli, na čem volba závisí a co může
    stát chyba. Nesčítej `prispevky`, změny se ovlivňují. Pravděpodobnosti nehádej. Otevřené [výklady](../../doc/scenare.md#porovnání-výkladů) porovnej i bez
