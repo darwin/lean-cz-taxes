@@ -16,6 +16,9 @@ Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použi
 
 ## Instalace
 
+Připravte si asi 5 GB místa na disku. Při prvním sestavení se stáhne Lean, ve kterém Alenka počítá.
+Archiv má asi 650 MB a po rozbalení přes 3 GB. Samotné sestavení pak trvá zhruba jednu až tři minuty.
+
 **S agentem** stačí zkopírovat [zadání pro první spuštění](../README.md#s-vlastním-agentem).
 Agent může instalaci ověřit na přiložené ukázce ještě předtím, než mu svěříte vlastní údaje.
 
