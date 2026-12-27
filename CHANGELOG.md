@@ -23,6 +23,13 @@ a model sestavte znovu. [Zápis scénářů](doc/scenare.md#verze-zápisu) zůst
 
 ## 27. prosince 2026
 
+### Návrat k plánu po aktualizaci
+
+- [Agentovi můžete zadat přepočet původního snímku](doc/s-agentem.md#změna-plánu).
+  [Stručné porovnání](doc/podklady.md#stručné-porovnání-pro-agenta) ukáže obě částky vedle sebe
+  a změny v přiložených důkazech uvede zvlášť.
+- Nové snímky uchovávají i verzi Alenky. Starší snímky lze dál přepočítat i bez tohoto údaje.
+
 ### Nástroj se jmenuje Alenka
 
 - Příkaz `./berne` se nově jmenuje `./alenka` a výpočetní program `alenka-model`. Po aktualizaci spusťte
