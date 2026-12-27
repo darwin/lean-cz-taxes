@@ -65,6 +65,9 @@ class ExportTest(unittest.TestCase):
             extract(self.directory, out, {"sb/2000/1"}, set())
         with self.assertRaisesRegex(ValueError, "zneni"):
             extract(self.directory, out, {"sb/2000/1"}, {("sb/2000/1", "2005-01-01")})
+        version = "sb/2000/1", "2001-01-01"
+        with self.assertRaisesRegex(ValueError, "sb/2000/1 2001-01-01 ma 1 misto 2"):
+            extract(self.directory, out, {"sb/2000/1"}, {version}, {version: 2})
         self.assertTrue((out / "old.jsonl").exists())
         fragment = {"fragment-id": 1, "fragment-text": None,
                     "cis-esb-typ-fragmentu-položka": "Virtual_Document"}

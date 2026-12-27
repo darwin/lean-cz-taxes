@@ -161,8 +161,10 @@ def extract(bulk, target, acts, requested, expected_counts=None, history=None):
     if missing or absent:
         raise ValueError(f"Chybejici akty nebo zneni: {sorted(absent)} {sorted(missing)}")
 
-    if expected_counts and any(counts[key] != n for key, n in expected_counts.items()):
-        raise ValueError("Pocty fragmentu neodpovidaji manifestu")
+    changed = [f"{act} {version} ma {counts[act, version]} misto {n}" for (act, version), n in (expected_counts or {}).items()
+               if counts[act, version] != n]
+    if changed:
+        raise ValueError(f"Pocty fragmentu neodpovidaji manifestu: {', '.join(changed)}")
 
     texts = {}
     for it in items(bulk / "004PravniAktFragment.json.gz"):
