@@ -12,7 +12,7 @@
 
 | Co chci udělat | Kde začít |
 | --- | --- |
-| Chci si Alenku vyzkoušet bez instalace | [Šest interaktivních ukázek v prohlížeči](galerie.md) |
+| Chci se podívat, jak vypadají výsledky | [Šest ukázek zpráv s příkazy](galerie.md) |
 | Chci, aby mi Alenku připravil agent | [Zadání pro první instalaci](../README.md#s-vlastním-agentem) a [aktualizaci](rychly-start.md#aktualizace) |
 | Mám vlastní částky a svého agenta | [První rozhovor](s-agentem.md#první-návštěva) a [instrukce přímo pro agenta](../skills/cz-taxes/SKILL.md) |
 | Chci si výpočet spustit sám | [Instalace](rychly-start.md#instalace) a [první srovnání](rychly-start.md#1-porovnejte-tři-varianty) |

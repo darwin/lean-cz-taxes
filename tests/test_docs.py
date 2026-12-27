@@ -14,14 +14,12 @@ import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
-from zipfile import ZipFile
 
 import check_release
 import command_reference
-import gallery
 import release_docs
 from e2e_index import E2E, render
-from fixtures import ROOT
+from fixtures import ROOT, gallery
 from fixtures.console import TerminalCase
 from fixtures.markdown import LINK, anchors, blocks, links, scenario_documents
 
@@ -436,7 +434,7 @@ class DocumentationTests(TerminalCase):
             check_release.release_notes(changelog, "0.0.0")
 
     def test_gallery(self):
-        """Rozbalene stranky se museji shodovat se soucasnymi vypocty i s prikazy u ukazek."""
+        """Prikazy v galerii odpovidaji ukazkam a kazda zprava uvadi verzi a otisk zdroju modelu."""
         commands = [shlex.split(body) for _, lang, body in blocks(gallery.GUIDE.read_text(encoding="utf-8"))
                     if lang == "bash"]
         expected = []
@@ -444,20 +442,16 @@ class DocumentationTests(TerminalCase):
             arguments = [arg.relative_to(ROOT).as_posix() if isinstance(arg, Path) else arg for arg in args]
             expected.append(["./alenka", *arguments, "--html", "--vystup", f"~/{name}.html"])
         self.assertEqual(commands, expected)
-        pages = gallery.pages()
+        version = project_version()
         inputs = sources()
-        with ZipFile(gallery.ARCHIVE) as archive:
-            self.assertEqual(archive.namelist(), list(pages))
-            for name, body in pages.items():
-                with self.subTest(page=name):
-                    self.assertIn(project_version(), body)
-                    self.assertEqual("Vývojová verze" in body, project_version().endswith("-dev"))
-                    if name != "index.html":
-                        self.assertIn(f"Alenka {project_version()}", body)
-                        self.assertIn(f"Zdroje modelu SHA-256 <code>{inputs}</code>", body)
-                        self.assertNotIn("alenka-model SHA-256", body)
-                    self.assertTrue(archive.read(name) == body.encode("utf-8"),
-                                    f"{name} v doc/galerie.zip je zastaralý. Spusťte just update-gallery.")
+        for name, body in gallery.pages().items():
+            with self.subTest(page=name):
+                self.assertIn(version, body)
+                self.assertEqual("Vývojová verze" in body, version.endswith("-dev"))
+                if name != "index.html":
+                    self.assertIn(f"Alenka {version}", body)
+                    self.assertIn(f"Zdroje modelu SHA-256 <code>{inputs}</code>", body)
+                    self.assertNotIn("alenka-model SHA-256", body)
 
     def test_quick_start(self):
         text = (ROOT / "doc/rychly-start.md").read_text(encoding="utf-8")

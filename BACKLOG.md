@@ -58,8 +58,9 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 
 ## Technická vylepšení
 
-Úpravy, které zrychlí nebo zjednoduší výpočet a nástroje beze změny výsledků.
+Úpravy nástrojů a dokumentace, které zachovávají rozsah i výsledky modelu.
 
+- [Interaktivní galerie posledního stabilního vydání na GitHub Pages](backlog/backlog_tech_galerie_pages.md)
 - [Rychlejší hledání nejvýhodnější mzdy](backlog/backlog_tech_hledani_mzdy.md)
 - [Úplné hranice mezi živností a firmou](backlog/backlog_tech_hranice_forem.md)
 

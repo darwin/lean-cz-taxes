@@ -7,15 +7,13 @@
 > První stabilní vydání teprve připravujeme. Dokumentace i chování Alenky se mohou změnit.
 <!-- /verze -->
 
-**[Stáhnout šest interaktivních ukázek (ZIP)](galerie.zip?raw=1)** · [První vlastní výpočet](rychly-start.md)
-
-Rozbalte celý archiv a otevřete `index.html` v prohlížeči. Můžete přepínat varianty, procházet podklady
-a sledovat, jak se mění výsledek. Všechna data jsou smyšlená. Ukázky fungují bez instalace a bez připojení k síti.
+U každé ze šesti otázek najdete snímek zprávy a příkaz, kterým si ji můžete vytvořit. Všechna data jsou smyšlená.
 
 ![Dva řádky přidají skutečné výdaje. Příkaz alenka porovnej ukáže změnu odvodů i čistého toku.](obrazky/porovnani.svg)
 
-Pokud už máte [sestavený model](rychly-start.md#instalace), můžete si každou zprávu vytvořit i sami.
-Příkazy níže spouštějte z kořene projektu. V domovském adresáři potřebujete volný název souboru.
+Po [sestavení modelu](rychly-start.md#instalace) spusťte vybraný příkaz z kořene projektu.
+V domovském adresáři potřebujete volný název souboru. Vytvořený soubor HTML otevřete v prohlížeči.
+Můžete přepínat varianty a procházet podklady i bez připojení k síti.
 U vlastních scénářů pamatujte, že [zpráva obsahuje i skryté údaje](nastroje.md#výběr-ke-sdílení).
 
 ## OSVČ · Kolik mi zbude se skutečnými výdaji?

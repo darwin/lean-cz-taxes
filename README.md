@@ -14,11 +14,8 @@
 **Kolik mi po dani a pojistném zbude?** V Markdownu popíšete svou situaci a přidáte variantu.
 Alenka porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
 
-**[Stáhnout galerii bez instalace (ZIP)](doc/galerie.zip?raw=1)** · [První vlastní výpočet](doc/rychly-start.md) ·
+**[Galerie šesti ukázek](doc/galerie.md)** · [První vlastní výpočet](doc/rychly-start.md) ·
 [Instalace s agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
-
-Rozbalte archiv a otevřete `index.html`. V [šesti ukázkách](doc/galerie.md) můžete měnit výběr
-a procházet podklady i bez připojení k síti. Všechna data jsou smyšlená.
 
 ## Výdajový paušál, nebo skutečné výdaje?
 
@@ -161,8 +158,8 @@ The `-dev` suffix on the [version badge](doc/obrazky/verze.svg) marks a developm
 For routine use, choose a [stable source release](https://github.com/darwin/lean-cz-taxes/releases) once available.
 
 Alenka is the Czech name of Alice, who fell down the rabbit hole in *Alice in Wonderland* by Lewis Carroll.
-The tool compares Czech tax and insurance scenarios for 2020–2027. [Download the interactive examples](doc/galerie.zip?raw=1),
-unzip the archive and open `index.html` in your browser. The examples use fictional data and work offline.
+The tool compares Czech tax and insurance scenarios for 2020–2027. The [gallery](doc/galerie.md) shows six reports
+with fictional data and the commands to generate them locally.
 
 To run the [Markdown example](examples/scenare/osvc.md) locally, install Python 3.9 or later and
 [elan](https://lean-lang.org/install/manual/). From the repository root, run `./alenka build` and

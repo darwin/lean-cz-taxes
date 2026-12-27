@@ -13,14 +13,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 from pypdf import PdfReader
 
 from fixtures import ROOT
 from fixtures.console import COLOR, OSVC, PLAN, TerminalCase
-from gallery import ARCHIVE, COMMANDS, PAYOUTS, SURVEY
+from fixtures.gallery import COMMANDS, PAYOUTS, SURVEY, pages as gallery_pages
 
 from doctor import project_version
 from report_html import asset, brand
@@ -713,12 +712,10 @@ varianta VYNECHANO z Ukázka
         return box["width"] / name.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
 
     def test_gallery(self):
-        """Navstevnik ma jen rozbaleny archiv. Kazdou ukazku otevre, vyzkousi a vrati se na rozcestnik."""
-        files = ["index.html", *(name + ".html" for name in COMMANDS)]
-        with ZipFile(ARCHIVE) as archive:
-            self.assertEqual(archive.namelist(), files)
-            for name in files:
-                (self.root / name).write_bytes(archive.read(name))
+        """Kazdou cerstve sestavenou ukazku otevreme, vyzkousime a vratime se na rozcestnik."""
+        files = gallery_pages()
+        for name, body in files.items():
+            (self.root / name).write_text(body, encoding="utf-8")
         page = self.browser.new_page(viewport=DESKTOP, color_scheme="light", offline=True)
         self.addCleanup(page.close)
         page.set_default_timeout(5000)

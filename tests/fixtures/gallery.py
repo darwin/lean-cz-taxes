@@ -1,26 +1,22 @@
-#!/usr/bin/env python3
 """Galerie vznikne pouze z vyjmenovanych verejnych prikladu. Zadny prikaz neprebirame z Markdownu."""
 
-import argparse
 from html import escape
-from io import BytesIO
 import json
 from pathlib import Path
 import re
 from string import Template
 import subprocess
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from fixtures import ROOT
-from fixtures.console import OSVC, PLAN
-from fixtures.scenario import EXAMPLES
+from . import ROOT
+from .console import OSVC, PLAN
+from .scenario import EXAMPLES
+
 from doctor import project_version
 from presentation import money
 from report_html import asset, brand
 
 GUIDE = ROOT / "doc/galerie.md"
-ARCHIVE = GUIDE.with_suffix(".zip")
-TEMPLATE = Path(__file__).with_name("fixtures") / "gallery.html"
+TEMPLATE = Path(__file__).with_suffix(".html")
 EXPENSES = (OSVC, "--varianta", "Výdajový paušál", "--varianta", "Skutečné výdaje")
 SURVEY = (EXAMPLES / "pruzkum.md", "--pruzkum", "Co mě letos čeká")
 PAYOUTS = (EXAMPLES / "spolecnik.md", "--pruzkum", "Výplaty")
@@ -69,19 +65,3 @@ def demo(name):
 
 def pages():
     return {"index.html": index(), **{f"{name}.html": demo(name) for name in COMMANDS}}
-
-
-def write():
-    # Pevne casy a poradi. V testu porovnavame rozbalene soubory nezavisle na verzi zlib.
-    output = BytesIO()
-    with ZipFile(output, "w") as archive:
-        for path, body in pages().items():
-            archive.writestr(ZipInfo(path), body.encode("utf-8"), compress_type=ZIP_DEFLATED)
-    ARCHIVE.write_bytes(output.getvalue())
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", required=True, action="store_true", help="Obnoví doc/galerie.zip.")
-    parser.parse_args()
-    write()

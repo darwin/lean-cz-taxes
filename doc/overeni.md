@@ -446,14 +446,14 @@ U [průzkumu výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) testy 
 výběr základu pro porovnání a zapnutí zahraniční dividendy. U každého [průzkumu](nastroje.md#zpráva-o-průzkumu)
 hlídají, že přepínače, tabulka, souhrn i nabídnutá hlavička patří téže kombinaci.
 
-V [galerii](galerie.md) otevře prohlížeč každou ukázku z rozbaleného archivu, vyzkouší ovládání na mobilu
-a vrátí se na rozcestník. Kontrola sleduje i seznam načtených souborů. Příkaz `just check-docs` navíc
-porovná všechny stránky s čerstvým výpočtem a příkazy v návodu s [výběrem ukázek](../tests/gallery.py).
+Pro [galerii](galerie.md) test sestaví rozcestník a šest ukázek v dočasném adresáři. Prohlížeč každou ukázku
+otevře, vyzkouší ovládání na mobilu a vrátí se na rozcestník. Kontrola sleduje i seznam načtených souborů.
+Příkaz `just check-docs` porovná příkazy v návodu s [výběrem ukázek](../tests/fixtures/gallery.py)
+a ověří verzi Alenky a otisk zdrojů modelu ve zprávách.
 
-Samotný archiv obnoví `just update-gallery`. Po změně vzhledu spusťte `just update-previews`, který
-nejdřív sestaví archiv a po úspěšných testech přepíše náhledy podle rozbalených stránek. Obnoví také
-[náhled terminálu](obrazky/terminal.png) podle [příkladu OSVČ](../examples/scenare/osvc.md) a
-[kontrolu EPO](obrazky/epo.png) se syntetickým rozdílem v zálohách. Kontroly samy soubory nemění.
+Po změně vzhledu spusťte `just update-previews`. Když testy projdou, příkaz uloží do galerie nové snímky zpráv.
+Obnoví také [náhled terminálu](obrazky/terminal.png) podle [příkladu OSVČ](../examples/scenare/osvc.md)
+a [kontrolu EPO](obrazky/epo.png) se syntetickým rozdílem v zálohách. Kontroly samy soubory nemění.
 
 ### Překlad scénářů
 

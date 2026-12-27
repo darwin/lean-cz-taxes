@@ -126,7 +126,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   Pro instalaci a veřejné formuláře stačí `just check-links --scope core`.
 - `just check-epo` stáhne schémata z webu Finanční správy a ověří proti nim [pracovní XML](overeni.md#kontrola-pracovního-xml).
 - `just check-report` ověří [ovládání a tisk HTML zpráv v Chromu](overeni.md#kontrola-html-zprávy).
-  Příkaz `just update-gallery` obnoví [galerii](galerie.md), `just update-previews` i náhledy v dokumentaci.
+  Příkaz `just update-previews` obnoví náhledy v dokumentaci včetně [galerie](galerie.md).
 - `just check-theorems` po změně pravidla nebo věty ověří, že věty
   [odmítnou pokažený výpočet](overeni.md#které-chyby-odmítnou-věty).
 - `just fetch` a `just sources` stáhnou exporty e-Sbírky a obnoví [přiložená znění](../sources/README.md).
@@ -197,7 +197,7 @@ příponu `-dev`. První oddíl v [přehledu změn](../CHANGELOG.md) se jmenuje 
 1. **Připravte commit vydání.** V [nastavení Lake](../model/lakefile.toml) změňte například `2027.1.0-dev`
    na `2027.1.0`. První oddíl přejmenujte na `## Alenka 2027.1`. Doplňte odkaz na instalaci, omezení
    a případný přechod ze starší verze. Spusťte `just update-previews`. Obnoví [odznak](obrazky/verze.svg),
-   odstraní upozornění na vývoj a sestaví [galerii](galerie.md) i náhledy. Projděte změny a uložte je do commitu.
+   odstraní upozornění na vývoj a aktualizuje náhledy. Projděte změny a uložte je do commitu.
    Všechny podklady musí být veřejné nebo smyšlené.
 2. **Ověřte konkrétní commit.** Na čisté pracovní kopii spusťte `just check` a `just check-report`.
    Projděte také [odkazy a otisky](overeni.md#kontrola-webových-odkazů) přes `just check-links --scope core`

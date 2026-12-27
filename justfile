@@ -56,12 +56,8 @@ check-epo: build
 check-report: build
     uv run --script tests/test_report.py
 
-# znovu vypocitej a zabal sest verejnych ukazek pro prohlizec
-update-gallery: build
-    python3 -BEs tests/gallery.py --write
-
-# obnov oznaceni verze, galerii a nahledy v dokumentaci
-update-previews: update-gallery
+# obnov oznaceni verze a nahledy v dokumentaci
+update-previews: build
     python3 -BEs tests/release_docs.py --write
     uv run --script tests/test_report.py --write-previews
 

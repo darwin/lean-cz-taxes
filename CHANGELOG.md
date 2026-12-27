@@ -5,8 +5,8 @@
 V Alence si můžete porovnat třeba dvě varianty výdajů OSVČ, rozdělení zvýhodnění na dítě
 nebo výplatu zisku ze dvou firem. Uvidíte, která změna rozhodla a z jakých pravidel výpočet vychází.
 
-- **Bez instalace** rozbalte v projektu [galerii](doc/galerie.md) ze souboru `doc/galerie.zip`
-  a otevřete `index.html`. Šest smyšlených příkladů funguje i bez připojení.
+- **V [galerii](doc/galerie.md)** najdete šest ukázek se smyšlenými údaji. U každé je snímek zprávy
+  a příkaz, kterým si ji můžete vytvořit na svém počítači.
 - **Pro vlastní výpočty** stáhněte zdroje Alenky. [Instalaci](doc/rychly-start.md#instalace)
   můžete svěřit [svému agentovi](README.md#s-vlastním-agentem). Potřebujete Python 3.9 nebo novější
   a `elan`. Alenka se sestaví místně příkazem `./alenka sestav`.
@@ -54,8 +54,7 @@ a model sestavte znovu. [Zápis scénářů](doc/scenare.md#verze-zápisu) zůst
 
 ### Interaktivní galerie
 
-[Šest ukázek Berně](doc/galerie.md) si můžete vyzkoušet bez instalace. V rozbaleném archivu otevřete
-`index.html` a vyberte si třeba porovnání výdajů OSVČ nebo pracovní přiznání.
+Do [galerie](doc/galerie.md) přibylo šest ukázek Berně včetně porovnání výdajů OSVČ a pracovního přiznání.
 
 ### Soukromé zprávy a výběr ke sdílení
 
