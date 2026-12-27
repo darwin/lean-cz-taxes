@@ -1,5 +1,12 @@
 # První vlastní výpočet
 
+<!-- verze -->
+> [!WARNING]
+> **Vývojová verze 2027.1-dev**
+>
+> První stabilní vydání teprve připravujeme. Dokumentace i chování Alenky se mohou změnit.
+<!-- /verze -->
+
 [Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použijete syntetický
@@ -21,8 +28,9 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
      Pro `elan` použijte [instalační návod Leanu](https://lean-lang.org/install/manual/).
      V Bashi nebo zsh načtěte prostředí příkazem `source "$HOME/.elan/env"`.
 2. Otevřete existující složku projektu, nebo si vyberte zdroje.
-   - **Konkrétní vydání.** V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
-     zvolte požadovanou verzi a stáhněte `Source code (zip)` nebo `Source code (tar.gz)`.
+   - **Stabilní vydání.** V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
+     zvolte poslední stabilní nebo konkrétní požadovanou verzi.
+     Stáhněte `Source code (zip)` nebo `Source code (tar.gz)`.
      Rozbalte archiv do prázdné složky a přejděte do adresáře s `README.md`. Git k tomu nepotřebujete.
    - **Průběžný vývoj.** Větev `main` obsahuje i dosud nevydané změny. Vyberte ji na
      [stránce projektu](https://github.com/darwin/lean-cz-taxes) nebo použijte
@@ -38,9 +46,9 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
 Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění si `elan`
 stáhne verzi Leanu určenou v [model/lean-toolchain](../model/lean-toolchain), pokud ji ještě nemáte.
 Lean při překladu ověří i důkazy. [Diagnostika](#kontrola-instalace) ověří sestavení a zkušební výpočet.
-Příkaz `./alenka --version` funguje i před sestavením. Ukáže verzi projektu, dostupnou revizi Gitu
-a začátky [otisků zdrojů modelu a programu](nastroje.md#jak-poznat-verzi-modelu). U rozbaleného archivu
-je údaj `bez revize Git` v pořádku, i když je složka součástí jiného repozitáře.
+Příkaz `./alenka --version` funguje i před sestavením. Ukáže dostupnou revizi Gitu,
+[verzi Alenky a začátky otisků zdrojů modelu a programu](nastroje.md#jak-poznat-verzi-modelu).
+U rozbaleného archivu je údaj `bez revize Git` v pořádku, i když je složka součástí jiného repozitáře.
 
 U ukázky OSVČ má `over` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).

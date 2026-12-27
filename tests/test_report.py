@@ -22,6 +22,7 @@ from fixtures import ROOT
 from fixtures.console import COLOR, OSVC, PLAN, TerminalCase
 from gallery import ARCHIVE, COMMANDS, PAYOUTS, SURVEY
 
+from doctor import project_version
 from report_html import brand
 from terminal import Terminal
 
@@ -715,11 +716,14 @@ varianta VYNECHANO z Ukázka
         index = (self.root / "index.html").as_uri()
         page.goto(index)
         expect(page.locator("nav a")).to_have_count(6)
+        development = project_version().endswith("-dev")
+        expect(page.locator("header")).to_contain_text(project_version())
         for theme in ("dark", "light"):
             page.emulate_media(color_scheme=theme)
             self.assertEqual(page.evaluate(CONTRAST), [])
             for width in (320, 390, 780, 781, 1220):
                 page.set_viewport_size({"width": width, "height": 930})
+                expect(page.locator(".brand .dev")).to_be_visible(visible=development)
                 self.assertEqual(page.evaluate(LAYOUT), [])
         for name in COMMANDS:
             with self.subTest(page=name):
@@ -729,7 +733,9 @@ varianta VYNECHANO z Ukázka
                 expect(page.locator("footer .model-id")).to_be_visible()
                 self.assertNotIn("Soukromá zpráva", page.title())
                 self.previews[("zprava" if name == "osvc" else name) + ".png"] = page.screenshot()
+                expect(page.locator(".brand .dev")).to_be_visible(visible=development)
                 page.set_viewport_size(MOBILE)
+                expect(page.locator(".brand .dev")).to_be_visible(visible=development)
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), MOBILE["width"])
                 if name == "osvc":
                     expect(page.locator(".hero:visible")).to_contain_text("Skutečné výdaje")
@@ -771,7 +777,7 @@ header{height:140px;padding:0 62px}
 .brand svg{height:56px;width:56px}
 span{margin-left:auto;color:#c4ddd5;letter-spacing:-.025em}
 svg{display:block}
-</style><header>""" + brand() + "<span>České daně a pojistné v Leanu 4</span></header>" + demo)
+</style><header>""" + brand(show_version=False) + "<span>České daně a pojistné v Leanu 4</span></header>" + demo)
         self.assertEqual(page.evaluate("document.getAnimations().length"), 0)
         expect(page.locator("#result")).to_have_css("opacity", "1")
         self.assertEqual(page.evaluate("[document.body.scrollWidth, document.body.scrollHeight]"), [1280, 640])

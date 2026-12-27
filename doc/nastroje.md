@@ -189,8 +189,10 @@ včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo re
 
 ### Jak poznat verzi modelu
 
-Alenka `2027.1` označuje první vydání roku 2027. [Číslo vydání](rozhodnuti/0074-2026-12-27-cislo-vydani.md)
-je stejné i při výpočtu za starší rok. Zdaňovací období určuje scénář.
+Přípona `-dev` ve výpisu `./alenka --version` i v diagnostice označuje vývojovou verzi. Například
+`2027.1-dev` je příprava prvního stabilního vydání `2027.1`. I ve staženém archivu bez Gitu je poznáte
+podle stejného označení. [Číslo vydání](rozhodnuti/0074-2026-12-27-cislo-vydani.md) zůstává stejné
+i při výpočtu za starší rok. Zdaňovací období určuje scénář.
 
 V zápatí HTML zpráv, včetně návodu a kontroly EPO, najdete verzi Alenky a **otisk zdrojů modelu**.
 Porovnejte jeho začátek s údajem `zdroje modelu SHA-256` ve výstupu `./alenka --version`.

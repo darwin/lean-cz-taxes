@@ -8,16 +8,18 @@ description: Nainstaluj nebo aktualizuj Alenku ze zdrojů lean-cz-taxes. Sestav,
 ## Instalace a aktualizace Alenky
 
 Když chce uživatel připravit Alenku, ověř instalaci na smyšleném příkladu bez soukromých podkladů.
-Při běžné práci s funkčním modelem přejdi rovnou [k rozhodnutí](#začni-rozhodnutím).
+Při běžné práci s funkčním modelem jednou ověř `./alenka --version`. Na vývojovou verzi s příponou `-dev`
+uživatele upozorni. Pak přejdi [k rozhodnutí](#začni-rozhodnutím).
 
-1. Najdi [místní projekt](#soukromí-a-místní-výpočet). Pokud ještě chybí, použij
-   [zdroje Alenky](https://github.com/darwin/lean-cz-taxes). Existující projekt aktualizuj jen na žádost uživatele.
-   Pokud uvedl konkrétní vydání, použij [zdroje tohoto vydání](../../doc/rychly-start.md#instalace).
-   Ověř označení staženého archivu nebo značku v Gitu. Samotné číslo z `./alenka --version` může mít i větev
-   `main`. Pokud vydání nenajdeš, řekni to uživateli a nepřecházej bez jeho souhlasu na jinou verzi.
+1. Najdi [místní projekt](#soukromí-a-místní-výpočet). Existující instalaci změň jen na žádost uživatele.
+   Pro novou instalaci vyber v [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
+   poslední stabilní vydání. Pokud uživatel uvedl konkrétní vydání, použij
+   [zdroje tohoto vydání](../../doc/rychly-start.md#instalace). Vývojovou větev `main` instaluj jen na výslovnou žádost.
+   Když požadované vydání chybí nebo jeho dostupnost nelze ověřit, řekni to a nepřecházej sám na jinou verzi.
    Při [aktualizaci](../../doc/rychly-start.md#aktualizace) zachovej místní změny, vlastní plány i verzi zápisu.
 2. Zjisti systém a ověř `python3 --version`. Případně pomoz doplnit Python 3.9 nebo novější
-   podle [návodu pro daný systém](../../doc/rychly-start.md#instalace).
+   podle [návodu pro daný systém](../../doc/rychly-start.md#instalace). U stabilního vydání porovnej
+   označení archivu nebo značku v Gitu s výstupem `./alenka --version`. Při neshodě instalaci zastav.
 3. Z kořene projektu spusť `./alenka diagnostika --json`. Pokud je `ok` pravdivé a zdroje se nezměnily,
    přejdi k ukázce. Jinak postupuj podle [stavu nástrojů](../../doc/rychly-start.md#kontrola-instalace).
    Ověř, zda stačí upravit `PATH` v této relaci. Pomoz nainstalovat chybějící `elan`.

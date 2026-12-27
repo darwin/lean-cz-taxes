@@ -31,7 +31,7 @@ python3 -I tests/test_cli.py
 | Příbuzné projekty | [Výběr, změny a kontrola zprávy](test_related_projects.py) nad místními repozitáři bez sítě |
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py), [přehled příkazů](command_reference.py) a [gramatika a katalog polí](test_grammar.py) |
 | Spouštění kontrol | [Úplnost seznamu a rozdělených sad, hlášení selhání](test_run_checks.py) |
-| Vydání | [Ověření archivu z Gitu a příprava textu pro GitHub](check_release.py) |
+| Vydání | [Odznak a upozornění na vývoj](release_docs.py) a [ověření archivu z Gitu a příprava textu pro GitHub](check_release.py) |
 | Web | [Kontrola odkazů a otisků](check_links.py) a [testy odpovědí serveru bez sítě](test_links.py) |
 | Prohlížeč | [Ovládání a tisk HTML zpráv](test_report.py), [sestavení galerie](gallery.py) a [šablona rozcestníku](fixtures/gallery.html) |
 

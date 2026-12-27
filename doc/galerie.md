@@ -1,5 +1,12 @@
 # Galerie Alenky
 
+<!-- verze -->
+> [!WARNING]
+> **Vývojová verze 2027.1-dev**
+>
+> První stabilní vydání teprve připravujeme. Dokumentace i chování Alenky se mohou změnit.
+<!-- /verze -->
+
 **[Stáhnout šest interaktivních ukázek (ZIP)](galerie.zip?raw=1)** · [První vlastní výpočet](rychly-start.md)
 
 Rozbalte celý archiv a otevřete `index.html` v prohlížeči. Můžete přepínat varianty, procházet podklady

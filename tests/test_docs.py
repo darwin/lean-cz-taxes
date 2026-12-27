@@ -19,6 +19,7 @@ from zipfile import ZipFile
 import check_release
 import command_reference
 import gallery
+import release_docs
 from e2e_index import E2E, render
 from fixtures import ROOT
 from fixtures.console import TerminalCase
@@ -381,17 +382,51 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(amounts, [change + " Kč" for change in re.split(r"  +", sample.splitlines()[2])[-2:]])
 
     def test_version_badge(self):
-        badge = ElementTree.parse(ROOT / "doc/obrazky/verze.svg")
         version = project_version()
-        self.assertEqual(badge.findtext("{*}title"), f"Vývojová verze {version}")
-        self.assertEqual([label.text for label in badge.iterfind(".//{*}text")], ["vývoj", version])
+        for path, content in release_docs.documents(version).items():
+            with self.subTest(page=path.name):
+                self.assertTrue(path.read_text(encoding="utf-8") == content, "Spusťte just update-previews.")
+        for sample, label, title in [("2027.10-dev", "vývoj", "Vývojová verze"), ("2027.10", "stable", "Stabilní vydání")]:
+            badge = ElementTree.fromstring(release_docs.badge(sample))
+            self.assertEqual(badge.findtext("{*}title"), f"{title} {sample}")
+            self.assertEqual([el.text for el in badge.iterfind(".//{*}text")], [label, sample])
+
+    def test_release_notice(self):
+        notice = release_docs.notice
+        first = notice("2027.1-dev", "## Připravujeme 2027.1\n", "README.md")
+        self.assertIn("Vývojová verze 2027.1-dev", first)
+        self.assertIn("První stabilní vydání", first)
+        self.assertNotIn("https://", first)
+        self.assertEqual(notice("2027.1", "## Alenka 2027.1\n", "README.md"), "")
+        log = "## Připravujeme 2027.10\n\n## Alenka 2027.9\n\n## Alenka 2027.8\n"
+        next_release = notice("2027.10-dev", log, "doc/rychly-start.md")
+        self.assertIn("/blob/v2027.9/doc/rychly-start.md", next_release)
+        self.assertIn("/archive/refs/tags/v2027.9.zip", next_release)
+        self.assertEqual(release_docs.current_section("2027.10-dev", log), "")
+        with self.assertRaisesRegex(ValueError, "CHANGELOG.md"):
+            check_release.release_notes(log, "2027.9")
+        with self.assertRaisesRegex(ValueError, "chybí popis"):
+            check_release.release_notes(log.replace("Připravujeme", "Alenka"), "2027.10")
+        with self.assertRaisesRegex(ValueError, "novější"):
+            notice("2027.9-dev", log.replace("2027.10", "2027.9"), "README.md")
 
     def test_release_notes(self):
-        version = project_version()
+        current = project_version()
+        version = current.removesuffix("-dev")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        if current != version:
+            with self.assertRaisesRegex(ValueError, "vývojová verze"):
+                check_release.release_notes(changelog, current)
+            with self.assertRaisesRegex(ValueError, "CHANGELOG.md"):
+                check_release.release_notes(changelog, version)
+            if not release_docs.current_section(current, changelog):
+                return
+            # Popis a odkazy prvniho oddilu vyzkousime uz behem vyvoje.
+            changelog = changelog.replace(f"## Připravujeme {version}\n", f"## Alenka {version}\n", 1)
         notes = check_release.release_notes(changelog, version)
         prefix = f"https://github.com/darwin/lean-cz-taxes/blob/v{version}/"
-        self.assertIn(prefix + "doc/rychly-start.md#instalace", notes)
+        if current == version:
+            self.assertIn(prefix + "doc/rychly-start.md#instalace", notes)
         for _, target in links(notes):
             self.assertTrue(target.startswith(("https://", "http://")), target)
             if target.startswith(prefix):
@@ -415,6 +450,8 @@ class DocumentationTests(TerminalCase):
             self.assertEqual(archive.namelist(), list(pages))
             for name, body in pages.items():
                 with self.subTest(page=name):
+                    self.assertIn(project_version(), body)
+                    self.assertEqual("Vývojová verze" in body, project_version().endswith("-dev"))
                     if name != "index.html":
                         self.assertIn(f"Alenka {project_version()}", body)
                         self.assertIn(f"Zdroje modelu SHA-256 <code>{inputs}</code>", body)

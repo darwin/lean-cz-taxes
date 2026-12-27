@@ -1,13 +1,13 @@
 # Změny pro uživatele
 
-## Alenka 2027.1
+## Připravujeme 2027.1
 
-V prvním vývojovém vydání si můžete porovnat třeba dvě varianty výdajů OSVČ, rozdělení zvýhodnění na dítě
+V Alence si můžete porovnat třeba dvě varianty výdajů OSVČ, rozdělení zvýhodnění na dítě
 nebo výplatu zisku ze dvou firem. Uvidíte, která změna rozhodla a z jakých pravidel výpočet vychází.
 
 - **Bez instalace** rozbalte v projektu [galerii](doc/galerie.md) ze souboru `doc/galerie.zip`
   a otevřete `index.html`. Šest smyšlených příkladů funguje i bez připojení.
-- **Pro vlastní výpočty** stáhněte zdroje tohoto vydání. [Instalaci](doc/rychly-start.md#instalace)
+- **Pro vlastní výpočty** stáhněte zdroje Alenky. [Instalaci](doc/rychly-start.md#instalace)
   můžete svěřit [svému agentovi](README.md#s-vlastním-agentem). Potřebujete Python 3.9 nebo novější
   a `elan`. Alenka se sestaví místně příkazem `./alenka sestav`.
 - **Pro první porovnání** spusťte `./alenka porovnej examples/scenare/osvc.md`. Pro vlastní situaci

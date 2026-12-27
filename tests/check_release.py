@@ -4,7 +4,6 @@
 import argparse
 from io import BytesIO
 from pathlib import Path
-import re
 import stat
 import subprocess
 import sys
@@ -13,6 +12,7 @@ from zipfile import BadZipFile, ZipFile
 
 from fixtures import ROOT
 from fixtures.markdown import LINK
+from release_docs import REPOSITORY, current_section
 
 from doctor import project_version
 
@@ -22,19 +22,26 @@ REQUIRED = {"alenka", "README.md", "LICENSE", "CHANGELOG.md", "AGENTS.md", "CLAU
             "skills/cz-taxes/SKILL.md", "examples/scenare/osvc.md"}
 
 
+def release_tag(version):
+    if version == "?":
+        raise ValueError("V model/lakefile.toml nastavte verzi YYYY.R.0 s číslem revize od 1.")
+    if version.endswith("-dev"):
+        raise ValueError(f"Alenka {version} je vývojová verze. Vydat lze jen stabilní verzi bez přípony -dev.")
+    return f"v{version}"
+
+
 def release_notes(changelog, version):
     """Odkazy v popisu vydani musi vest na stejne zdroje, i kdyz se main zmeni."""
-    section = re.search(r"^## Alenka ([^\n]+)\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
-    if not section or section[1] != version or not section[2].strip():
-        raise ValueError(f"V CHANGELOG.md chybí aktuální oddíl Alenka {version}.")
-    base = f"https://github.com/darwin/lean-cz-taxes/blob/v{version}/CHANGELOG.md"
+    tag = release_tag(version)
+    section = current_section(version, changelog)
+    base = f"{REPOSITORY}/blob/{tag}/CHANGELOG.md"
 
     def absolute(match):
         target = match[1].strip("<>")
         start = match.start(1) - match.start()
         return match[0][:start] + urljoin(base, target) + ")"
 
-    return LINK.sub(absolute, section[2].strip())
+    return LINK.sub(absolute, section)
 
 
 def check_archive(archive, tracked, root):
@@ -67,15 +74,13 @@ def git(*args):
 
 
 def check(tag):
+    version = project_version()
+    expected = release_tag(version)
     if not (ROOT / ".git").exists():
         raise ValueError("Kontrolu vydání spusťte v repozitáři s Gitem.")
     if git("status", "--porcelain"):
         raise ValueError("Pracovní kopie má místní změny. Zkontrolujte git status --short.")
     head = git("rev-parse", "HEAD").decode().strip()
-    version = project_version()
-    if version == "?":
-        raise ValueError("V model/lakefile.toml nastavte verzi YYYY.R.0 s číslem revize od 1.")
-    expected = f"v{version}"
     if tag is not None and tag != expected:
         raise ValueError(f"Značka {tag} neodpovídá verzi v model/lakefile.toml. Očekává se {expected}.")
     if git("tag", "--list", expected):

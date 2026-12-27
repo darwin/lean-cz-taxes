@@ -1,8 +1,15 @@
 # ![Mikádo a kočičí brýle](tools/alenka.svg) Alenka
 
-[![Vývojová verze](doc/obrazky/verze.svg)](CHANGELOG.md)
+[![Verze Alenky](doc/obrazky/verze.svg)](CHANGELOG.md)
 [![Kontrola modelu][ci]][kontroly]
 [![Licence MIT](doc/obrazky/mit.svg)](LICENSE)
+
+<!-- verze -->
+> [!WARNING]
+> **Vývojová verze 2027.1-dev**
+>
+> První stabilní vydání teprve připravujeme. Dokumentace i chování Alenky se mohou změnit.
+<!-- /verze -->
 
 **Kolik mi po dani a pojistném zbude?** V Markdownu popíšete svou situaci a přidáte variantu.
 Alenka porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
@@ -35,11 +42,14 @@ Změnilo se, kolik si živnostník mohl odečíst při výpočtu daně a pojistn
 Alenku sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a terminálu můžete zadat celý úkol najednou.
 
 > Připrav mi na tomto počítači Alenku z <https://github.com/darwin/lean-cz-taxes>.
-> Pokud už projekt mám, použij ho. Přečti si v něm `skills/cz-taxes/SKILL.md`, pomoz mi doplnit chybějící nástroje
-> a sestav model. Ověř instalaci a na přiložené ukázce OSVČ mi vysvětli rozdíl mezi výdajovým paušálem
-> a skutečnými výdaji. Zatím použij jen smyšlené údaje.
+> Pokud už projekt mám, použij ho. Pro novou instalaci vyber poslední stabilní vydání.
+> Pouze pokud první stabilní vydání ještě nevyšlo, chci vyzkoušet vývojovou větev `main`.
+> Přečti si v projektu `skills/cz-taxes/SKILL.md`, pomoz mi doplnit chybějící nástroje a sestav model.
+> Sděl mi používanou verzi, ověř instalaci a na přiložené ukázce OSVČ mi vysvětli rozdíl mezi výdajovým
+> paušálem a skutečnými výdaji. Zatím použij jen smyšlené údaje.
 
-Chcete-li počítat s [konkrétním vydáním](doc/rychly-start.md#instalace), přidejte do zadání jeho označení.
+Chcete-li [konkrétní vydání nebo průběžný vývoj](doc/rychly-start.md#instalace), uveďte místo posledního
+stabilního vydání přímo číslo verze nebo větev `main`.
 
 [První vlastní scénář s agentem](doc/s-agentem.md#první-návštěva) · [Aktualizace](doc/rychly-start.md#aktualizace)
 
@@ -146,6 +156,9 @@ Když král u soudu přečte pravidlo číslo 42, Alenka ho odmítne, protože s
 [citace, která v zákoně není](doc/rozhodnuti/0006-2026-12-09-citace-pravidel.md).
 
 ## English overview
+
+The `-dev` suffix on the [version badge](doc/obrazky/verze.svg) marks a development build.
+For routine use, choose a [stable source release](https://github.com/darwin/lean-cz-taxes/releases) once available.
 
 Alenka is the Czech name of Alice, who fell down the rabbit hole in *Alice in Wonderland* by Lewis Carroll.
 The tool compares Czech tax and insurance scenarios for 2020–2027. [Download the interactive examples](doc/galerie.zip?raw=1),

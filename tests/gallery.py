@@ -16,7 +16,7 @@ from fixtures.console import OSVC, PLAN
 from fixtures.scenario import EXAMPLES
 from doctor import project_version
 from presentation import money
-from report_html import brand
+from report_html import asset, brand
 
 GUIDE = ROOT / "doc/galerie.md"
 ARCHIVE = GUIDE.with_suffix(".zip")
@@ -52,8 +52,8 @@ def index():
     bars = "".join(f'<div><span>{escape(item["nazev"])}</span><b>{money(item["hodnota"])}</b>'
                    f'<i style="width:{item["hodnota"] / maximum:.2%}"></i></div>' for item in items)
     template = Template(TEMPLATE.read_text(encoding="utf-8"))
-    return template.substitute(brand=brand(), version=escape(project_version()), year=result["rok"],
-                               featured=links[0], chart=bars, others="\n".join(links[1:]))
+    return template.substitute(brand=brand(), identity=asset("report_identity.css"), version=escape(project_version()),
+                               year=result["rok"], featured=links[0], chart=bars, others="\n".join(links[1:]))
 
 
 def demo(name):

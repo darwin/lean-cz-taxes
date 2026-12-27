@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Šest otázek o daních · Galerie Alenky</title>
 <style>
+$identity
 :root {
   color-scheme:light; --ink:#153633; --muted:#49645f; --paper:#f6f6f0; --line:#cfdad3;
   --accent:#076b51; --hover:#e6efe7; --lead:#103e39; --mint:#99efcc;
@@ -18,7 +19,7 @@
 * {box-sizing:border-box}
 body {color:var(--ink); background:var(--paper); width:min(90%,1080px); margin:auto}
 header,.brand,a,.chart div {display:flex; align-items:center; justify-content:space-between; gap:10px}
-header {padding:24px 0; border-bottom:1px solid var(--line); color:var(--muted); font-size:.9rem}
+header {padding:24px 0; border-bottom:1px solid var(--line); color:var(--muted); font-size:.9rem; flex-wrap:wrap}
 .brand {font-size:1.55rem; font-weight:740; letter-spacing:-.05em; color:var(--ink)}
 h1 {margin:clamp(28px,6vh,68px) 0 0; font-size:clamp(2rem,4.8vw,3.8rem); line-height:1.1; letter-spacing:-.05em}
 p {color:var(--muted); margin:12px 0; font-size:1.08rem}

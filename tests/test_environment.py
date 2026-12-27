@@ -45,7 +45,8 @@ class EnvironmentTests(ScenarioCase):
 
     def test_doctor(self):
         version = self.cli("--version").strip()
-        self.assertRegex(version, r"^alenka [1-9][0-9]{3}\.[1-9][0-9]* · ")
+        self.assertRegex(version, r"^alenka [1-9][0-9]{3}\.[1-9][0-9]*(-dev)? · ")
+        self.assertTrue(version.startswith(f"alenka {doctor.project_version()} · "))
         self.assertIn("alenka-model SHA-256", version)
         self.assertIn("zdroje modelu SHA-256 " + build_model.sources()[:12], version)
         result = json.loads(self.cli("diagnostika", "--json"))
@@ -60,17 +61,26 @@ class EnvironmentTests(ScenarioCase):
         self.assertIn("nedostupné", failed["verze"])
 
     def test_release_version(self):
-        """Koncova nula patri jen Lake. Vicemistnou revizi zachovame celou."""
+        """Koncova nula patri jen Lake. Vicemistnou revizi i stav vyvoje zachovame."""
         config = self.root / "lakefile.toml"
         with patch("doctor.MODEL", self.root):
             for value in ("2027.1", "2027.2", "2027.10", "2028.1"):
                 with self.subTest(version=value):
                     config.write_text(f'version = "{value}.0"\n', encoding="utf-8")
                     self.assertEqual(doctor.project_version(), value)
-            for value in ("27.1.0", "2027.0.0", "2027.01.0", "2027.1", "2027.1.1", "2027.1.0-rc"):
+                    self.assertEqual(check_release.release_tag(doctor.project_version()), "v" + value)
+                    config.write_text(f'version = "{value}.0-dev"\n', encoding="utf-8")
+                    self.assertEqual(doctor.project_version(), value + "-dev")
+                    for tag in (None, "v" + value, "v" + value + "-dev"):
+                        with self.assertRaisesRegex(ValueError, "vývojová verze"):
+                            check_release.check(tag)
+            for value in ("27.1.0", "2027.0.0", "2027.01.0", "2027.1", "2027.1.1", "2027.1.0-rc",
+                          "2027.1-dev", "2027.1.1-dev", "2027.1.0-dev.1"):
                 with self.subTest(invalid=value):
                     config.write_text(f'version = "{value}"\n', encoding="utf-8")
                     self.assertEqual(doctor.project_version(), "?")
+                    with self.assertRaisesRegex(ValueError, "lakefile.toml"):
+                        check_release.check(None)
 
     def test_archive_version(self):
         """Bez vlastniho Gitu neprebirame revizi z nadrazene slozky ani do snimku."""

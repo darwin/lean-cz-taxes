@@ -24,7 +24,7 @@ rumdl-fmt:
 check-docs *args: rumdl build
     python3 -BEs tools/run_checks.py dokumentace "$@"
 
-# overi zdroje z HEAD a vypise popis vydani s odkazy na znacku, nic nezverejni
+# odmitne vyvojovou verzi, u vydani overi zdroje z HEAD a vypise popis, nic nezverejni
 check-release *args:
     python3 -BEs tests/check_release.py "$@"
 
@@ -60,8 +60,9 @@ check-report: build
 update-gallery: build
     python3 -BEs tests/gallery.py --write
 
-# sestav galerii a po uspesne kontrole obnov nahledy v dokumentaci
+# obnov oznaceni verze, galerii a nahledy v dokumentaci
 update-previews: update-gallery
+    python3 -BEs tests/release_docs.py --write
     uv run --script tests/test_report.py --write-previews
 
 # rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci

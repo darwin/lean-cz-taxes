@@ -39,9 +39,13 @@ def asset(name):
     return Path(__file__).with_name(name).read_text(encoding="utf-8")
 
 
-def brand(suffix=""):
-    extra = f'<span>{encode(suffix)}</span>' if suffix else ""
-    return f'<div class="brand">{asset("alenka.svg")}Alenka{extra}</div>'
+def brand(suffix="", *, show_version=True):
+    from doctor import project_version
+    extra = f' <span>{encode(suffix)}</span>' if suffix else ""
+    name = f"Alenka{extra}"
+    if show_version and project_version().endswith("-dev"):
+        name = f'<div>{name}<small class="dev">Vývojová verze</small></div>'
+    return f'<div class="brand">{asset("alenka.svg")}{name}</div>'
 
 
 def model_identity(*, include_program=False):

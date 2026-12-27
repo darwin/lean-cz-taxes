@@ -1,6 +1,6 @@
 name = "lean-cz-taxes"
-# Vydani Alenky ma tvar YYYY.R. Lake vyzaduje navic koncovou nulu.
-version = "2027.1.0"
+# Lake vyzaduje treti cislo. Na main pripravujeme YYYY.R-dev, vydavame YYYY.R.
+version = "2027.1.0-dev"
 defaultTargets = ["CzLaw", "CzFixes", "CzViews", "CzForms", "alenka-model"]
 
 [[lean_lib]]
