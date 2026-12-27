@@ -5,13 +5,14 @@ import errno
 import fcntl
 import os
 import re
+import shlex
 import struct
 import subprocess
 import termios
 
 from . import ROOT
 from .scenario import EXAMPLES, ScenarioCase
-from terminal import width
+from terminal import Terminal, width
 
 OSVC = EXAMPLES / "osvc.md"
 PLAN = ROOT / "examples/denik/2026/plan.md"
@@ -70,3 +71,10 @@ class TerminalCase(ScenarioCase):
     def fits(self, output, columns):
         for line in COLOR.sub("", output).splitlines():
             self.assertLessEqual(width(line), columns, line)
+
+    def assert_command(self, output, command, path, *, columns=80, label=None):
+        """Cesta k programu muze zalomit i mezeru pred nazvem prikazu."""
+        expected = shlex.join([str(ROOT / "alenka"), command, str(path)])
+        term = Terminal(columns, False)
+        hint = term.pair(label, expected) if label else term.line(expected)
+        self.assertIn(f"\n{hint}\n", COLOR.sub("", output))

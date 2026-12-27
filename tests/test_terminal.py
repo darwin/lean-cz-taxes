@@ -73,14 +73,14 @@ class TerminalTests(TerminalCase):
         output, error = self.tty("zaloz", answers="nic\n1\n2019\n2025\n\n", HOME=str(self.root))
         self.assertFalse(error)
         self.assertEqual(output.count("Vyberte jednu"), 2)
-        self.assertIn("otazky", output)
         path = self.root / "moje-dane/2025/osvc.md"
+        self.assert_command(output, "otazky", path)
         self.assertIn("# Živnost v roce 2025", path.read_text(encoding="utf-8"))
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         output, error = self.tty("zaloz", "--rok", "2026", "dva roky.md", answers="roky\n", NO_COLOR="1")
         self.assertFalse(error)
         self.assertNotRegex(output, COLOR)
-        self.assertIn("otazky 'dva roky.md'", output)
+        self.assert_command(output, "otazky", "dva roky.md")
         self.assertIn("rok 2027 z 2026", (self.root / "dva roky.md").read_text(encoding="utf-8"))
 
     def test_init_noninteractive(self):
@@ -111,7 +111,7 @@ class TerminalTests(TerminalCase):
         status = self.tty("over", OSVC, "--no-color")[0]
         self.assertIn("✓ V pořádku.", status)
         self.assertIn("Čistý tok", status)
-        self.assertIn("alenka spocitej", status)
+        self.assert_command(status, "spocitej", OSVC, label="Výpočet")
         self.assertEqual(self.tty("over", OSVC, stderr=True), ("", plain))
 
     def test_pending_and_location(self):
@@ -152,7 +152,8 @@ class TerminalTests(TerminalCase):
                 (("over", owner, "--subjekt", "jna"), "jan", 1)]:
             error = self.tty(*args, stderr=True, status=status)[0]
             self.assertIn("`" + hint + "`", COLOR.sub("", error))
-        self.assertIn("alenka roky", self.tty("spocitej", YEARS, stderr=True, status=1)[0])
+        error, _ = self.tty("spocitej", YEARS, stderr=True, status=1)
+        self.assert_command(error, "roky", YEARS)
 
     def test_command_help(self):
         for command, typo, hint in [
@@ -207,9 +208,11 @@ class TerminalTests(TerminalCase):
             failure = self.cli(command, path, "--json", error=True)
             self.assertEqual(json.loads(failure)["dalsiPrikaz"], target)
             self.assertNotIn(str(path.parent), failure)
-            error, _ = self.tty(command, path, stderr=True, columns=60, status=1, NO_COLOR="1")
-            self.fits(error, 60)
-            self.assertIn("alenka " + target, error)
+            for columns in (60, 32):
+                with self.subTest(path=path.name, columns=columns):
+                    error, _ = self.tty(command, path, stderr=True, columns=columns, status=1, NO_COLOR="1")
+                    self.fits(error, columns)
+                    self.assert_command(error, target, path, columns=columns)
 
     def test_safe_and_narrow(self):
         path = self.write('rok 2026\nvarianta "Široká 界\\u001b[0m"\nodpocty.dary = ? zdroj "Spolek"\n'
