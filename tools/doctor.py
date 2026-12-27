@@ -1,6 +1,5 @@
 """Kontrola mistni instalace bez stahovani, sestaveni nebo cteni uzivatelskych scenaru."""
 
-import argparse
 import os
 import platform
 import re
@@ -21,27 +20,34 @@ def project_version():
     return number[1] + (number[2] or "") if number else "?"
 
 
-def version(digest=None, inputs=None):
+def version_info(digest=None, inputs=None):
+    """Identifikace je dostupna i bez Gitu a pred prvnim sestavenim."""
     from snapshots import file_digest, model_paths, repository
     revision, dirty = repository([p.relative_to(ROOT).as_posix() for p in model_paths()])
+    number = project_version()
+    try:
+        binary = digest or file_digest(MODEL_BIN)
+    except OSError:
+        binary = None
+    try:
+        model = inputs or sources()
+    except OSError:
+        model = None
+    return {"schema": "cz-tax.version/1", "verzeAlenky": None if number == "?" else number,
+            "vyvojova": None if number == "?" else number.endswith("-dev"),
+            "revize": revision, "pracovniZmeny": dirty, "zdroje": model, "program": binary}
+
+
+def version_text(info):
+    def short(value):
+        return "SHA-256 " + value[:12] if value else "nedostupné"
+
+    revision = info["revize"]
     source = f"revize {revision[:12]}" if revision else "bez revize Git"
-    if dirty:
+    if info["pracovniZmeny"]:
         source += " + místní změny"
-    try:
-        binary = "SHA-256 " + (digest or file_digest(MODEL_BIN))[:12]
-    except OSError:
-        binary = "nedostupné"
-    try:
-        model = "SHA-256 " + (inputs or sources())[:12]
-    except OSError:
-        model = "nedostupné"
-    return f"alenka {project_version()} · {source} · zdroje modelu {model} · {MODEL_BIN.name} {binary}"
-
-
-class Version(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        print(version())
-        parser.exit()
+    return (f"alenka {info['verzeAlenky'] or '?'} · {source} · zdroje modelu {short(info['zdroje'])} · "
+            f"{MODEL_BIN.name} {short(info['program'])}")
 
 
 def inspect():
@@ -75,7 +81,8 @@ def inspect():
             check("Sestavení", False, str(exc))
         except (ValueError, KeyError, TypeError, OSError) as exc:
             check("alenka-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./alenka sestav.")
-    return {"ok": all(c["ok"] for c in checks), "verze": version(digest, inputs), "kontroly": checks}
+    info = version_info(digest, inputs)
+    return {"ok": all(c["ok"] for c in checks), "verze": version_text(info), "identifikace": info, "kontroly": checks}
 
 
 def run(as_json, term):

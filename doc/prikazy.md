@@ -125,10 +125,12 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 
 <!-- /volby -->
 
-- `--json` vybírá strojový výstup. `preloz` vypisuje JSON vždy. U `zprava` získáte Markdown nebo
-  s `--html` samostatnou stránku. U `epo navod` a `epo over` se `--html` a `--json` vzájemně vylučují.
+- `--json` vybírá strojový výstup. U příkazů s touto volbou ji lze uvést i před názvem příkazu. `preloz` vypisuje JSON
+  vždy. U `zprava` získáte Markdown nebo s `--html` samostatnou stránku. U `epo navod` a `epo over` se `--html` a
+  `--json` vzájemně vylučují.
 - Pro vlastní data vyberte [nový soukromý soubor](podklady.md). Přesměrování `>` může přepsat starší zprávu.
-- Nápovědu zobrazíte volbou `--help` nebo `-h`. Verzi zjistíte přes `./alenka --version`.
+- Nápovědu zobrazíte volbou `--help` nebo `-h`. Verzi zjistíte přes `./alenka --version`,
+  pro [strojové zpracování](rychly-start.md#kontrola-instalace) použijte `./alenka --version --json`.
   [Volby terminálu](scenare.md#výstup-v-terminálu) `--plain`, `--no-color` a `--no-progress`
   můžete zadat před příkazem i za ním.
 

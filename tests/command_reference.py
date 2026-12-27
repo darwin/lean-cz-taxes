@@ -94,7 +94,7 @@ def argument(action):
 
 
 def catalogue(parser, children, names):
-    common = set(options(parser)) - {"--version"}
+    common = set(options(parser)) - {"--version", "--json"}
     if children.keys() != OUTPUTS.keys():
         raise ValueError(f"Doplňte výstupy příkazů {sorted(children.keys() ^ OUTPUTS.keys())}")
     lines = ["| Příkaz a argumenty | Anglicky | Výsledek | Volby |", "| --- | --- | --- | --- |"]

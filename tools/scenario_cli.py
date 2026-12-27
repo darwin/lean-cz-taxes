@@ -347,7 +347,9 @@ def command_parser():
         prog="alenka",
         description="Ze scénáře v Markdownu spočítáte české daně a pojistné. Vstupní soubory zůstanou beze změny.",
         epilog="Začněte příkazem ./alenka porovnej examples/scenare/osvc.md. Návod najdete v doc/rychly-start.md.")
-    parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
+    parser.add_argument("--version", action="store_true", help="verze, revize zdrojů a otisk sestaveného modelu")
+    parser.add_argument("--json", dest="root_json", action="store_true",
+                        help="strojový výstup pro --version a příkazy podporující --json")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ")
     vat = add_cli_command(commands, "dph", help="Vyčíslit DPH z dokladů a porovnat inkaso",
                           epilog="Příklad: ./alenka dph examples/scenare/dph.md --formy")
@@ -498,6 +500,20 @@ def main():
     verified_binary.cache_clear()
     parser, commands = command_parser()
     args = parser.parse_args()
+    if args.version:
+        if args.command is not None:
+            parser.error("Volbu --version použijte samostatně nebo s --json.")
+        info = doctor.version_info()
+        print(money_json(info) if args.root_json else doctor.version_text(info))
+        return
+    if args.root_json:
+        if args.command is None:
+            parser.error("Pro --json zadejte příkaz nebo --version.")
+        if not hasattr(args, "json"):
+            commands[args.command].error("Tento příkaz nepodporuje --json.")
+        if getattr(args, "html", False):
+            commands[args.command].error("Nelze zadat zároveň --html a --json.")
+        args.json = True
     if args.command is None:
         parser.print_start()
         return

@@ -7,8 +7,9 @@ description: Nainstaluj nebo aktualizuj Alenku ze zdrojů lean-cz-taxes. Sestav,
 
 ## Instalace a aktualizace Alenky
 
-Spouštěj příkazy `./alenka` jednotlivě. Při běžné práci ověř jednou `./alenka --version`.
-Na vývojovou verzi (`-dev`) krátce upozorni.
+Spouštěj příkazy `./alenka` jednotlivě. Při běžné práci ověř jednou [verzi](../../doc/rychly-start.md#kontrola-instalace)
+přes `./alenka --version --json`. Při `vyvojova: true` krátce upozorni na vývojovou verzi.
+Je-li `verzeAlenky` neznámá (`null`), nelze potvrdit stabilní vydání.
 Neshoduje-li se verze s požadovaným vydáním, zastav se před výpočtem. Jinak pokračuj
 [k otázce uživatele](#začni-rozhodnutím).
 
@@ -19,7 +20,7 @@ postupuj takto.
    požadované nebo [poslední stabilní vydání](https://github.com/darwin/lean-cz-taxes/releases). Větev `main` použij jen na výslovnou žádost. Chybějící vydání nenahrazuj
    jiným. Pokud vydání nelze ověřit, řekni to. Nevyvozuj, že ještě nevyšlo.
 2. Ověř `python3 --version` a pomoz doplnit Python 3.9 nebo novější. U vydání porovnej značku nebo název archivu
-   s `./alenka --version`. Při neshodě nepokračuj.
+   s `verzeAlenky`. Při neshodě nepokračuj.
 3. Spusť `./alenka diagnostika --json`. Při `ok` a nezměněných zdrojích přejdi k ukázce. Jinak ověř
    [nástroje](../../doc/rychly-start.md#kontrola-instalace) a `PATH` v této relaci. Pomoz doplnit `elan`.
    Verzi Leanu určuje `model/lean-toolchain`. Neměň výchozí Lean pro ostatní projekty.

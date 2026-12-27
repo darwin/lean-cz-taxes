@@ -52,6 +52,14 @@ class EnvironmentTests(ScenarioCase):
         result = json.loads(self.cli("diagnostika", "--json"))
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["verze"], version)
+        info = json.loads(self.cli("--version", "--json"))
+        self.assertEqual(info, result["identifikace"])
+        self.assertEqual(info["schema"], "cz-tax.version/1")
+        self.assertEqual(info["verzeAlenky"], doctor.project_version())
+        self.assertEqual(info["vyvojova"], info["verzeAlenky"].endswith("-dev"))
+        self.assertEqual(info["zdroje"], build_model.sources())
+        self.assertEqual(info["program"], build_model.file_digest(doctor.MODEL_BIN))
+        self.assertEqual(doctor.version_text(info), version)
         self.assertTrue(all(c["ok"] for c in result["kontroly"]))
         with patch("doctor.MODEL_BIN", self.root / "missing"), patch("build_model.shutil.which", return_value=None):
             failed = doctor.inspect()
@@ -59,6 +67,20 @@ class EnvironmentTests(ScenarioCase):
         self.assertEqual([c["stav"] for c in failed["kontroly"] if "stav" in c], ["chybi"])
         self.assertIn("./alenka sestav", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
+        self.assertIsNone(failed["identifikace"]["program"])
+
+    def test_version_without_model(self):
+        with patch("doctor.MODEL", self.root), patch("doctor.MODEL_BIN", self.root / "missing"), \
+                patch("snapshots.repository", return_value=(None, None)), patch("doctor.sources", side_effect=OSError):
+            info = doctor.version_info()
+            for key in ("revize", "pracovniZmeny", "zdroje", "program", "verzeAlenky", "vyvojova"):
+                self.assertIsNone(info[key])
+            for suffix in ("", "-dev"):
+                (self.root / "lakefile.toml").write_text(f'version = "2027.10.0{suffix}"\n', encoding="utf-8")
+                info = doctor.version_info()
+                self.assertEqual(info["verzeAlenky"], "2027.10" + suffix)
+                self.assertIs(info["vyvojova"], bool(suffix))
+                self.assertIn("bez revize Git", doctor.version_text(info))
 
     def test_release_version(self):
         """Koncova nula patri jen Lake. Vicemistnou revizi i stav vyvoje zachovame."""
@@ -107,11 +129,11 @@ class EnvironmentTests(ScenarioCase):
                 patch("snapshots.subprocess.check_output") as git:
             git.return_value = "b" * 40
             self.assertEqual(snapshots.repository([]), (None, None))
-            self.assertIn(" · bez revize Git · ", doctor.version("a" * 64, "c" * 64))
+            self.assertIn(" · bez revize Git · ", doctor.version_text(doctor.version_info("a" * 64, "c" * 64)))
             git.assert_not_called()
             (self.root / ".git").mkdir()
             git.side_effect = ["b" * 40, " M alenka"]
-            self.assertIn(" · revize bbbbbbbbbbbb + místní změny · ", doctor.version("a" * 64, "c" * 64))
+            self.assertIn(" · revize bbbbbbbbbbbb + místní změny · ", doctor.version_text(doctor.version_info("a" * 64, "c" * 64)))
 
     def test_release_archive(self):
         required = {"alenka", "AGENTS.md", "CLAUDE.md"}

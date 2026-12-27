@@ -16,9 +16,28 @@ from scenario_cli import command_parser
 class AliasTests(ScenarioCase):
     def test_start(self):
         self.assertEqual(self.cli("zaloz", "--seznam", "--json"), self.cli("init", "--list", "--json"))
-        for name in ("najem", "investor", "dph", "nemovitosti"):
+        templates = json.loads(self.cli("--json", "zaloz", "--seznam"))["sablony"]
+        for item in templates:
+            name = item["sablona"]
             self.assertEqual(self.cli("zaloz", "--sablona", name, "--rok", "2026", "--json"),
                              self.cli("init", "--template", name, "--year", "2026", "--json"))
+
+    def test_json_position(self):
+        for args in [("--version",), ("diagnostika",), ("doctor",),
+                     ("over", EXAMPLES / "osvc.md"), ("check", EXAMPLES / "osvc.md"),
+                     ("spocitej", EXAMPLES / "osvc.md", "--souhrn"), ("run", EXAMPLES / "osvc.md", "--summary"),
+                     ("epo", "navod", EXAMPLES / "osvc.md", "--varianta", "Skutečné výdaje")]:
+            with self.subTest(command=args[0]):
+                result = self.cli("--json", *args)
+                self.assertEqual(result, self.cli(*args, "--json"))
+                self.assertIsInstance(json.loads(result), dict)
+        for args in [(), ("--version", "--překlep"), ("--version", "sestav"), ("zprava", "plan.md"),
+                     ("epo", "navod", "plan.md", "--html", "--vystup", "plan.html"), ("build",)]:
+            with self.subTest(bad=args):
+                result = subprocess.run([ROOT / "alenka", "--json", *args], cwd=self.root, capture_output=True, text=True)
+                self.assertEqual((result.returncode, result.stdout), (2, ""))
+                self.assertEqual(json.loads(result.stderr)["chyby"][0]["druh"], "prikaz")
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_commands(self):
         parser, commands = command_parser()

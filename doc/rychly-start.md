@@ -135,13 +135,22 @@ příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých 
 
 ## Kontrola instalace
 
+Pro agenty a skripty vrací `./alenka --version --json` objekt `cz-tax.version/1` i před sestavením modelu.
+V `verzeAlenky` je celé číslo vydání včetně případné přípony `-dev`. Tehdy je `vyvojova` pravdivé.
+Když číslo nelze přečíst, obě pole obsahují `null`. Podle neznámé verze nelze potvrdit stabilní vydání.
+
+Pole `revize` a `pracovniZmeny` popisují stav v Gitu, v rozbaleném archivu jsou `null`.
+V `zdroje` a `program` jsou úplné otisky SHA-256 zdrojů modelu a sestaveného programu.
+Nedostupný otisk má hodnotu `null`. Samotná přítomnost otisků neověřuje shodu sestavení.
+
 Příkaz `./alenka diagnostika` zkontroluje Python, Lean a Lake, shodu programu se zdroji a zkušební doklad s citacemi.
 Nic nestahuje a nečte vaše scénáře. Před prvním sestavením je hlášení o chybějícím modelu v pořádku.
 Jestli při spouštění `./alenka` z rozbaleného archivu dostanete hlášení `Permission denied`,
 obnovte právo spouštět soubor příkazem `chmod u+x alenka`.
 
-V `./alenka diagnostika --json` znamená celkové `ok`, že lze počítat. Případné upozornění na nástroje pro příští
-sestavení tomu nebrání. V poli `kontroly` najdete u položky „Lean a Lake“ také `stav`.
+Ve výstupu `./alenka diagnostika --json` je stejný objekt pod `identifikace`. Celkové `ok` znamená, že lze počítat.
+Případné upozornění na nástroje pro příští sestavení tomu nebrání. V poli `kontroly` najdete u položky „Lean a Lake“
+také `stav`.
 
 | Stav | Jak pokračovat |
 | --- | --- |
