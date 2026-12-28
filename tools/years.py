@@ -101,34 +101,48 @@ def carry(previous, variant, year, month, pending, term, *, employer=False, paye
     return transfers.carried, transfers.notes, later
 
 
+def prepare_year(entry, previous, pending):
+    """Prenosy doplnime do kopie. Pri dalsim prepoctu zaciname ze stejneho zadani."""
+    variant = copy.deepcopy(entry["vlastni"])
+    carried, notes = [], []
+    if previous is not None:
+        carried, notes, pending = carry(previous, variant, entry["rok"], entry["mesicPrehledu"], pending,
+                                        entry["lhutaPriznani"])
+    record = dict(rok=entry["rok"], lhutaPriznani=entry["lhutaPriznani"], vstup=variant,
+                  historie=entry.get("historie", []), prenosy=carried, poznamky=notes)
+    return record, pending
+
+
 def compute(years, notify=silent, calculate=annual_model):
     results, pending = [], []
     for entry in track(years, "Počítám roky", notify):
-        variant = copy.deepcopy(entry["vlastni"])
-        carried, notes = [], []
-        if results:
-            carried, notes, pending = carry(results[-1], variant, entry["rok"], entry["mesicPrehledu"], pending, entry["lhutaPriznani"])
+        record, pending = prepare_year(entry, results[-1] if results else None, pending)
         try:
-            outcome = assess(entry, variant, calculate)
+            record["vysledek"] = assess(entry, record["vstup"], calculate)
         except ValueError as error:
             raise ValueError(f"rok {entry['rok']}: {str(error).removeprefix('chyba: ')}") from None
-        results.append({"rok": entry["rok"], "lhutaPriznani": entry["lhutaPriznani"],
-                        "vstup": variant, "historie": entry.get("historie", []), "prenosy": carried, "poznamky": notes, "vysledek": outcome})
+        results.append(record)
     return results
 
 
+def annual_summary(record):
+    result = record["vysledek"]
+    row = dict(rok=record["rok"], lhutaPriznani=record["lhutaPriznani"],
+               castky={k: result["castky"].get(k) for k in AMOUNTS}, ztraty=losses(result["radky"]),
+               korekce=result["korekce"], omezeniKorekci=result["omezeniKorekci"],
+               prenosy=record["prenosy"], poznamky=record["poznamky"], vstup=record["vstup"])
+    if result.get("odhad"):
+        row["odhad"] = result["odhad"]
+    if record.get("historie"):
+        row["historie"] = record["historie"]
+    for key in ("pouziteVyklady", "broker"):
+        if key in result:
+            row[key] = result[key]
+    return row
+
+
 def summary(results):
-    years = [{"rok": r["rok"], "lhutaPriznani": r["lhutaPriznani"], "castky": {k: r["vysledek"]["castky"].get(k) for k in AMOUNTS},
-              "ztraty": losses(r["vysledek"]["radky"]),
-              "korekce": r["vysledek"]["korekce"], "omezeniKorekci": r["vysledek"]["omezeniKorekci"],
-              "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"],
-              **({"odhad": r["vysledek"]["odhad"]} if r["vysledek"].get("odhad") else {})} for r in results]
-    for y, r in zip(years, results):
-        if r.get("historie"):
-            y["historie"] = r["historie"]
-        for key in ("pouziteVyklady", "broker"):
-            if key in r["vysledek"]:
-                y[key] = r["vysledek"][key]
+    years = [annual_summary(record) for record in results]
     total = {}
     for key in AMOUNTS:
         values = [y["castky"][key] for y in years]
