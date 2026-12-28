@@ -5,6 +5,7 @@ import review
 import scenario_views as views
 import years
 from matrix_json import survey_data
+from matrix_results import Outcome
 from model_cli import model_output, money_json
 from scenario_fields import input_changes
 from scenario_sections import detailed
@@ -135,7 +136,7 @@ def check(document, control, as_json, term, outcome, matrix):
 def render(args, document, calculation, term, notify):
     """I preloz a ukaz dostanou vysledek az po kontrole v modelu."""
     result, control = calculation.result, calculation.control
-    outcome = matrix_report.Outcome(document, control) if document.matrix else None
+    outcome = Outcome(document, control) if document.matrix else None
     matrix = {"matice": survey_data(outcome)} if outcome else {}
     if args.command == "compile":
         return document.export(args.czech_names)

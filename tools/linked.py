@@ -531,7 +531,7 @@ def execute(args, document, notify, term=None, *, detailed):
     outcome = None
     if matrix := document.matrix:
         from matrix_json import survey_data
-        from matrix_report import Outcome
+        from matrix_results import Outcome
         if matrix.modelled:
             matrix.receive(document, result["varianty"])
         key = result["vyber"][0]

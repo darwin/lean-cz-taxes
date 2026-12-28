@@ -6,6 +6,10 @@ from presentation import display, signed
 from scenario_matrix import joined
 
 
+# Vetsi tabulka uz neni prehledna. Bez --detail z ni zustane jen to, na cem volba zavisi, a nekolik nejlepsich voleb.
+LONG, SHORT = 40, 10
+
+
 class Labels:
     """Nazvy situaci nebo voleb. Kazde pole ma vlastni sloupec, varianty jeden spolecny."""
 

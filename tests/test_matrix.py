@@ -7,7 +7,6 @@ import json
 import random
 import re
 import unittest
-from unittest.mock import patch
 
 from fixtures.console import COLOR, TerminalCase
 from fixtures.markdown import blocks
@@ -16,8 +15,9 @@ from fixtures.scenario import EXAMPLES
 from matrix_decision import decide, rank
 from matrix_html import losses
 from matrix_json import survey_data
-from matrix_report import LONG, SHORT, Outcome, findings
-from matrix_table import layout, listing
+from matrix_report import findings, verdict
+from matrix_results import Outcome
+from matrix_table import LONG, SHORT, layout, listing
 from model_cli import run_model
 from scenario_matrix import value_text
 from scenario_reader import ScenarioError
@@ -475,7 +475,7 @@ class DecisionTests(MatrixCase):
             names = {None: "A", 0: "F", 1: "G"}
             for (row, (column,)), cell in found.grid.items():
                 winners = [names[other] for other in (None, 0, 1) if other in best[row] and other != column]
-                text, gap = found.verdict(cell), top[row] - table[row, column]
+                text, gap = verdict(found, cell), top[row] - table[row, column]
                 self.assertEqual(re.findall("„(.)“", text), ([] if gap else [names[column]]) + winners)
                 self.assertTrue(text.startswith(f"O {gap} Kč lépe vychází " if gap else f"„{names[column]}“ vychází "), text)
 
@@ -485,7 +485,7 @@ class DecisionTests(MatrixCase):
                     key = tuple(row[i] for i in chosen)
                     groups[key] = groups.get(key, {None, 0, 1}) & best[row]
                 return groups
-            chosen, groups = found.decision()
+            chosen, groups = found.decision
             self.assertEqual({key: {column for column, in columns} for key, columns in groups.items()}, common(chosen))
             self.assertTrue(all(groups.values()))
             self.assertEqual(len(chosen), min(len(other) for n in range(4) for other in combinations(range(3), n) if all(common(other).values())))
@@ -502,7 +502,7 @@ class DecisionTests(MatrixCase):
             # Volba I vyjde lepe pri lichem poctu prvnich okolnosti, zadnou z nich proto nejde vynechat.
             odd = {name: sum(other in names[:count] for other in chosen) % 2 for name, chosen in active.items()}
             outcome = self.outcome(document, {name: 100 * (odd[name] == ("I" in chosen)) for name, chosen in active.items()})
-            first, second, *_ = findings(outcome, outcome.decision())
+            first, second, *_ = findings(outcome)
             if count == 5:
                 self.assertEqual((second[0], len(second[1])), ([*names[:5], "Nejlepší volba"], 32))
             else:
@@ -518,7 +518,7 @@ class DecisionTests(MatrixCase):
             missing = generator.choice((0, 0.2, 0.7))
             values = {name: None if generator.random() < missing else generator.randint(-5, 5) * 100 for name in active}
             table = {active[name]: value for name, value in values.items() if value is not None}
-            found = {item.name: item for item in self.outcome(document, values).contributions()}
+            found = {item.name: item for item in self.outcome(document, values).contributions}
             for name in "BCDEFG":
                 changes = {rest: table[rest | {name}] - value for rest, value in table.items() if name not in rest and rest | {name} in table}
                 self.assertEqual(name in found, bool(changes))
@@ -583,17 +583,17 @@ class DecisionTests(MatrixCase):
                 wanted = good.setdefault(tuple(row[i] for i in facts), [generator.choice(((None, 0, 1), (0, 1), (0, 1, 2))[i]) for i in matter])
                 values[cell.section.name] = 100 * sum(column[i] == pick for i, pick in zip(matter, wanted))
             outcome = self.outcome(document, values)
-            axes, decision = outcome.choice_labels.axes, outcome.decision()
-            for columns in decision[1].values():
+            axes, decision = outcome.choice_labels.axes, outcome.decision
+            for columns in decision.groups.values():
                 texts = outcome.winners(columns)
                 self.assertEqual([column for column in outcome.choices if any(fits(text, column) for text in texts)], columns)
                 ties += len(columns) > 1
             for row in outcome.possible:
-                key, cell = outcome.winner(row, decision)
-                same = [other for other in outcome.possible if tuple(other[i] for i in decision[0]) == key]
+                key, cell = outcome.winner(row)
+                same = [other for other in outcome.possible if tuple(other[i] for i in decision.axes) == key]
                 self.assertTrue(all(outcome.part(cell, False) in outcome.best[other] for other in same))
             for (row, column), cell in outcome.grid.items():
-                text, gaps = outcome.verdict(cell), {best: sum(i != j for i, j in zip(column, best)) for best in outcome.best[row] if best != column}
+                text, gaps = verdict(outcome, cell), {best: sum(i != j for i, j in zip(column, best)) for best in outcome.best[row] if best != column}
                 nearest = [best for best, gap in gaps.items() if gap == min(gaps.values())]
                 advised = [options(name) for name in re.findall("„([^“]+)“", text)]
                 self.assertEqual(len(advised), min(len(nearest), 4))
@@ -604,8 +604,7 @@ class DecisionTests(MatrixCase):
                                     None if absent & active & {*map(str, axis.options)} else i) for axis, i in zip(axes, column)]
                     self.assertIn(tuple(changed), nearest)
                 self.assertEqual(text.startswith("Tato volba vychází v této situaci nejlépe"), column in outcome.best[row], text)
-            with patch("matrix_report.LONG", 8), patch("matrix_report.SHORT", 4):
-                short = outcome.shortlist()
+            short = outcome.shortlist(limit=8, keep=4)
             self.assertEqual([outcome.loss[column] for column in short], sorted(outcome.loss[column] for column in short))
             self.assertEqual([outcome.loss[column] for column in short[:4]], sorted(outcome.loss.values())[:4])
             self.assertTrue(all({*short} & {*columns} for columns in outcome.best.values()))

@@ -3,8 +3,8 @@
 from html import escape
 import re
 
-from matrix_report import LONG, LOSS, UNEVEN, amount_text, findings, notes, purpose_text
-from matrix_table import cell_amount, layout, listing, omitted
+from matrix_report import LOSS, UNEVEN, amount_text, findings, notes, purpose_text, verdict
+from matrix_table import LONG, cell_amount, layout, listing, omitted
 from model_cli import money_json
 from presentation import display, signed, unbroken
 from scenario_matrix import joined
@@ -48,12 +48,12 @@ def switches(outcome, plans):
     """Prepinace vsech otazek. `plans` jsou zaznamy zpravy, ktere ke kombinaci patri. Bez skriptu zustanou skryte."""
     cells = {}
     for cell in outcome.matrix.cells:
-        note, value = outcome.verdict(cell), outcome.value(cell)
+        note, value = verdict(outcome, cell), outcome.value(cell)
         cells[key(cell.picks)] = entry = dict(plans=plans(cell), note=unbroken(note))
         if outcome.subject and value is not None:
             # Karty s castkami subjektu jsou v propojenem planu az pod tabulkou.
             entry["amount"] = unbroken(f"{amount_text(outcome)} {display(value)} Kč")
-        if not cell.issues and outcome.fresh([cell]):
+        if not cell.issues and outcome.fresh(cell):
             entry["header"] = outcome.matrix.header(cell)
     groups = []
     for situation, title in ((True, "Co nastane"), (False, "Co zvolíte")):
@@ -96,7 +96,7 @@ def table(names, titles, rows, foot="", kind="", group=None):
 
 def losses(outcome):
     """Nejvetsi ztrata kazde volby. Nejmene riskantni je zvyraznena, pokud na volbe zalezi."""
-    safest = [] if outcome.tied() else [column for column, loss in outcome.loss.items() if loss == min(outcome.loss.values())]
+    safest = set(outcome.safest)
     return {column: f'<td{" class=best" if column in safest else ""}>{display(outcome.loss.get(column))}</td>'
             for column in outcome.choices} if outcome.loss else {}
 
@@ -121,7 +121,7 @@ def grid(outcome, link, choices):
 def effects(outcome):
     """Kolik ktera zmena prida sama a mezi cim se to pohybuje s ostatnimi. Pod krajni castkou stoji, kdy nastane."""
     rows = []
-    for item in outcome.contributions():
+    for item in outcome.contributions:
         cells = [f"<td>{signed(item.alone)}</td>"]
         for found in (item.least, item.most):
             when = f"<small>{breakable(joined(found.together))}</small>" if found and item.least.value != item.most.value else ""
@@ -134,10 +134,9 @@ def effects(outcome):
 def results(outcome, link, subject=""):
     """Tabulka vsech kombinaci a zavery z ni. `link` vede bez skriptu na rozpis kombinace. Dlouha tabulka je sbalena
     a nahradi ji nejlepsi volby."""
-    best = any(outcome.top(*place) for place in outcome.grid)
     choices, whole = outcome.shortlist(), grid(outcome, link, outcome.choices)
     large, short = len(outcome.situations) > LONG, len(choices) < len(outcome.choices)
-    hint = "Tučně je nejlepší volba" + (" v každé situaci" if len(outcome.situations) > 1 else "") if best else ""
+    hint = "Tučně je nejlepší volba" + (" v každé situaci" if len(outcome.situations) > 1 else "") if outcome.highlights else ""
     unit = " · ".join(filter(None, [subject, purpose_text(outcome) + " v Kč"]))
     title = "Nejlepší volby" if short else "Všechny kombinace"
     parts = [f'<div class="heading"><h2>{title} <small>{escape(unit)}</small></h2><small>{hint}</small></div>']
@@ -148,7 +147,7 @@ def results(outcome, link, subject=""):
     if cut := omitted(outcome, large, short):
         whole = f"<details><summary>Všech {cut}</summary>{whole}</details>"
     parts.append(whole)
-    for part in findings(outcome, outcome.decision()):
+    for part in findings(outcome):
         parts.append(f"<p>{breakable(part)}</p>" if isinstance(part, str) else
                      table(part[0][:1], part[0][1:], [([name], [f"<td>{breakable(text)}</td>" for text in rest]) for name, *rest in part[1]],
                            kind=" text"))
