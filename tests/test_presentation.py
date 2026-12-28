@@ -13,7 +13,8 @@ from build_model import sources
 
 from model_cli import MODEL_BIN
 from presentation import INDEX, ROWS, calculation, more_or_less, settlement, summary_line
-from report_html import cash_note
+from report_html import appendices, cash_note
+from report_sections import Section
 
 
 class Page(HTMLParser):
@@ -54,6 +55,18 @@ varianta Další z Změna
         self.assertEqual(re.findall(r"vůči „([^“]+)“", page), ["Změna", "Druhá"])
         self.assertIn("A &amp; &lt;B&gt;", page)
         self.assertNotIn("A & <B>", page)
+
+    def test_report_anchors(self):
+        """Prejmenovani oddilu nesmi zmenit odkazy ani zdvojit upozorneni z prehledu."""
+        parts = [Section("Upozornění", ["Již v přehledu"], role="scope"),
+                 Section("Úpravy", ["Beze změny"], role="corrections"),
+                 Section("Důkazy", ["Předpoklad", "Věta"], role="proofs")]
+        page = "".join(appendices({"rozsahDukazu": {"a": "Předpoklad"}}, parts))
+        self.assertIn('id="corrections"><summary>Úpravy', page)
+        self.assertIn('id="proofs"><summary>Důkazy', page)
+        self.assertIn('id="find-proof"', page)
+        self.assertEqual(page.count("Předpoklad"), 1)
+        self.assertNotIn("Již v přehledu", page)
 
     def test_row_dictionary(self):
         keys = json.loads(subprocess.check_output([MODEL_BIN, "radky"]))

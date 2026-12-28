@@ -1,6 +1,7 @@
 """Obsah rocni zpravy nad hotovym dokladem a prepoctem hranic."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 import proofs
 import review
@@ -15,8 +16,9 @@ NEAREST = 3
 @dataclass(frozen=True)
 class Section:
     title: str
-    items: list
+    items: list[str]
     numbered: bool = False
+    role: Literal["list", "scope", "corrections", "proofs"] = "list"
 
 
 @dataclass(frozen=True)
@@ -87,7 +89,7 @@ def ranking(receipt, comparison, outcome, who):
         else:
             other.append(notice)
     if scope := list(review.warnings(dict(source, upozorneni=other), who=who if outcome else None)):
-        yield Section("Rozsah a předpoklady", scope)
+        yield Section("Rozsah a předpoklady", scope, role="scope")
     yield Section(title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked))
     if outcome:
         notes = [(who([name for name, other in notes if other == note]), note) for note in dict.fromkeys(note for _, note in notes)]
@@ -116,7 +118,7 @@ def amounts(receipt):
         yield Section("Vypořádání DPFO", balances)
     changes = [f"{v['nazev']} – {note}" for v in variants for note in form_notes(v, correction_value)]
     status = "Čistý výpočet bez korekcí." if receipt["korekce"] == "zadne" else "Zapnuté korekce žádnou hodnotu nezměnily."
-    yield Section("Korekce podle formulářů", changes or [status])
+    yield Section("Korekce podle formulářů", changes or [status], role="corrections")
 
 
 def differences(receipt, bases):
@@ -199,5 +201,6 @@ def sections(receipt, limits, outcome=None):
     who = outcome.groups.who if outcome else ", ".join
     compared = comparison(receipt)
     parts = [*ranking(receipt, compared, outcome, who), *amounts(receipt), *differences(receipt, compared.bases),
-             *references(receipt, who), *boundaries(limits, outcome), Section(proofs.TITLE, list(proofs.lines(receipt)))]
+             *references(receipt, who), *boundaries(limits, outcome),
+             Section(proofs.TITLE, list(proofs.lines(receipt)), role="proofs")]
     return Report(parts, compared)
