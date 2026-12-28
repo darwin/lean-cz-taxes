@@ -3,15 +3,18 @@
 from copy import deepcopy
 
 from contracts import checks, people, skipped_message
+import linked_years
 from progress import silent
 import review
 from scenario_names import load_catalog
+from view_branches import differences, extend_control, loss_balances, metadata, personal_record
 import years
 
 
-def branch_input(data, owner, policy, linked):
+def branch_input(data, owner, policy, mode, linked):
     """Pracovni kopie pro jeden vypocet, s vyslovnou volbou v kazdem roce."""
     trial = deepcopy(data)
+    trial["korekce"] = mode
     for entry in trial["roky"]:
         base = entry.get("varianta", entry.get("zmeny"))
         who = base["udaje"][owner] if linked else base
@@ -19,12 +22,7 @@ def branch_input(data, owner, policy, linked):
     return trial
 
 
-def compare(data, both, purpose, strict, notes, subjects):
-    import interpretations as views
-    import linked_years
-    import snapshots
-
-    linked = data.get("druh") == "propojeny"
+def choices(data, purpose, notes, subjects, linked):
     if (subjects and not linked) or purpose in review.LINKED_PURPOSES:
         raise ValueError("Vyberte investora a osobní účel porovnání.")
     entries = years.read_years({k: v for k, v in data.items() if k != "druh"}, notes, comparing=True)
@@ -50,58 +48,70 @@ def compare(data, both, purpose, strict, notes, subjects):
             raise ValueError(skipped_message(problem, entries, i, owner, True) + " Viz příkaz kontrakty.")
     # Vyklad se muze projevit jen v nekterem roce. Soucet cele rady ale potrebuje vsechny roky.
     options = [k for k in known if any(k in r["vyklady"] for r in inputs)]
+    return entries, owner, saved, options
+
+
+def correction_modes(data, both):
+    first = data.get("korekce", "formulare")
+    yield first
+    if both:
+        yield "zadne" if first == "formulare" else "formulare"
+
+
+def calculate_period(trial, owner, linked, purpose, strict, notes):
+    if linked:
+        result = linked_years.calculate(trial, purpose, [owner], strict, notes, detailed=True)
+        return result, [r["vysledek"] for r in result["roky"]]
+    from snapshots import calculate
+    result = calculate(trial, purpose, strict, notes, silent)
+    return result, result["doklady"]
+
+
+def annual_branches(result, docs, saved, owner, policy, mode, start):
+    items = result["kontrola"]["polozky"]
+    if not len(docs) == len(saved) == len(items):
+        raise ValueError("Chybí doklad nebo kontrola některého roku.")
+    for i, (doc, year, item) in enumerate(zip(docs, result["roky"], items)):
+        record = personal_record(doc, 0, owner)
+        view, = record["pouziteVyklady"]
+        view["ulozenaVolba"] = saved[i]
+        meta = metadata(view, owner, mode=mode)
+        doc.update({k: v for k, v in meta.items() if k != "subjekt"})
+        complete = item["srovnatelne"]
+        yield dict(meta, rok=year["rok"], varianta=str(year["rok"]), doklad=start + i, sloupec=0,
+                   ulozeno=saved[i] == policy, stav="spocteno" if complete else "neuplne",
+                   hodnota=item["hodnota"] if complete else None, danPoBonusu=record["castky"]["danPoBonusu"],
+                   ztraty=loss_balances(record["radky"]), tokKontraktu=view["tokKontraktu"],
+                   prenosy=year["prenosy"], historie=year.get("historie", []))
+
+
+def period_total(branches):
+    """Castky se scitaji, zustatky ztrat prebirame z posledniho roku rady."""
+    last = branches[-1]
+    meta = metadata(last, last["subjekt"], mode=last["korekce"])
+    complete = all(v["stav"] == "spocteno" for v in branches)
+    return dict(meta, varianta="Celé období", stav="spocteno" if complete else "neuplne",
+                hodnota=sum(v["hodnota"] for v in branches) if complete else None, ztraty=last["ztraty"],
+                danPoBonusu=sum(v["danPoBonusu"] for v in branches),
+                tokKontraktu=sum(v["tokKontraktu"] for v in branches))
+
+
+def compare(data, both, purpose, strict, notes, subjects):
+    linked = data.get("druh") == "propojeny"
+    entries, owner, saved, options = choices(data, purpose, notes, subjects, linked)
     if purpose == "auto":
         purpose = "dan"
-    modes = [data.get("korekce", "formulare")]
-    if both:
-        modes.append("zadne" if modes[0] == "formulare" else "formulare")
     receipts, branches, totals = [], [], []
     control = dict(ucel=purpose, polozky=[], upozorneni=[], uplne=True, srovnatelne=True)
-    for mode in modes:
+    for mode in correction_modes(data, both):
         for policy in options:
-            trial = branch_input(data, owner, policy, linked)
-            trial["korekce"] = mode
-            if linked:
-                result = linked_years.calculate(trial, purpose, [owner], strict, notes, detailed=True)
-                docs = [r["vysledek"] for r in result["roky"]]
-            else:
-                result = snapshots.calculate(trial, purpose, strict, notes, silent)
-                docs = result["doklady"]
-            checks_done = result["kontrola"]
-            control["uplne"] &= checks_done["uplne"]
-            control["srovnatelne"] &= checks_done["srovnatelne"]
-            start = len(control["polozky"])
-            control["upozorneni"].extend(dict(n, index=start + n["index"], vyklad=policy, korekce=mode)
-                                         for n in checks_done["upozorneni"])
-            part = []
-            if not len(docs) == len(entries) == len(checks_done["polozky"]):
-                raise ValueError("Chybí doklad nebo kontrola některého roku.")
-            for i, (doc, year, item) in enumerate(zip(docs, result["roky"], checks_done["polozky"])):
-                row = views.personal(doc, 0, owner)
-                if linked:
-                    record = doc["doklady"][doc["varianty"][0]["osoby"][owner]["doklad"]]
-                else:
-                    record = row
-                view, = record["pouziteVyklady"]
-                view["ulozenaVolba"] = saved[i]
-                meta = {k: view[k] for k in ("id", "revize", "nazev", "otazka")}
-                meta.update(subjekt=owner, korekce=mode)
-                doc.update({k: v for k, v in meta.items() if k != "subjekt"})
-                control["polozky"].append(dict(item, vyklad=policy, korekce=mode))
-                complete = item["srovnatelne"]
-                branch = dict(meta, rok=year["rok"], varianta=str(year["rok"]), doklad=len(receipts), sloupec=0,
-                              ulozeno=saved[i] == policy, stav="spocteno" if complete else "neuplne",
-                              hodnota=item["hodnota"] if complete else None, danPoBonusu=row["castky"]["danPoBonusu"],
-                              ztraty=views.loss_balances(row["radky"]), tokKontraktu=view["tokKontraktu"],
-                              prenosy=year["prenosy"], historie=year.get("historie", []))
-                receipts.append(doc)
-                branches.append(branch)
-                part.append(branch)
-            complete = all(v["stav"] == "spocteno" for v in part)
-            totals.append(dict(meta, varianta="Celé období", stav="spocteno" if complete else "neuplne",
-                               hodnota=sum(v["hodnota"] for v in part) if complete else None, ztraty=part[-1]["ztraty"],
-                               danPoBonusu=sum(v["danPoBonusu"] for v in part),
-                               tokKontraktu=sum(v["tokKontraktu"] for v in part)))
+            trial = branch_input(data, owner, policy, mode, linked)
+            result, docs = calculate_period(trial, owner, linked, purpose, strict, notes)
+            part = list(annual_branches(result, docs, saved, owner, policy, mode, len(receipts)))
+            extend_control(control, result["kontrola"], {i: (policy, mode) for i in range(len(docs))})
+            receipts.extend(docs)
+            branches.extend(part)
+            totals.append(period_total(part))
     return dict(druh="vyklady", rok=f"{entries[0]['rok']}–{entries[-1]['rok']}", obeKorekce=both,
                 subjekt=owner, vetve=branches, doklady=receipts, kontrola=control,
-                rozdily=list(views.differences(branches)), celkem=totals, rozdilyCelkem=list(views.differences(totals)))
+                rozdily=list(differences(branches)), celkem=totals, rozdilyCelkem=list(differences(totals)))
