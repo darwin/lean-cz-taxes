@@ -4,15 +4,13 @@ from dataclasses import dataclass, field, replace
 import re
 
 from scenario_changes import ListChange, contested, list_site
-from scenario_csv import PARENTS
+from scenario_csv import check_broker_links
 from scenario_fields import ancestors, leaves, within
 from scenario_ledgers import row_names
 from scenario_names import load_catalog
 from scenario_reader import Source
-from scenario_values import KEY
 
 
-BROKER_ROW = re.compile(rf"((?:{KEY}\.)?broker\.\w+\.{KEY})\.(\w+)")
 # Castky v mene dokladu. Prepocet na koruny ma vlastni pole castkaKc nebo srazkaKc.
 IN_CURRENCY = {"castka", "srazka", "pocatek", "konec", "prijmy", "vydaje", "cena", "vedlejsi", "sleva", "zaklad"}
 
@@ -229,7 +227,7 @@ class Section:
             inherited = yearly_sources(inherited, base and base.name)
         self.settle(inherited, by_name)
         check_currency(self, by_name)
-        check_links(self)
+        check_broker_links(self)
         if series:
             for path in self.table_names:
                 self.sources.pop(path, None)
@@ -275,13 +273,3 @@ def check_currency(part, by_name):
             currency = owner + ".mena" in sites and entered(part, by_name, owner + ".mena")
             if currency and currency not in ("CZK", "?"):
                 raise site.error(f"Částka je v měně {currency}. Zadejte ji bez Kč.", key)
-
-
-def check_links(part):
-    """Poplatek v CSV musi odkazovat na udalost zadanou ve vypisu nebo v zakladu."""
-    links = {key: site for key, site in part.inputs.csv_links.items() if ".broker." in "." + key}
-    present = {match[1] for key in part.sources if links
-               and (match := BROKER_ROW.match(key)) and match[2] not in PARENTS}
-    for key, site in links.items():
-        if key not in present:
-            raise site.error("K této položce chybí událost se stejným ID.", key)

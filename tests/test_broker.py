@@ -276,6 +276,8 @@ class BrokerTests(ScenarioCase):
         self.assertIn("vypis.csv:2:", error)
         self.assertIn("broker.udalosti.leto.nakup.castka", error)
         self.csv.write_text(csv)
+        duplicate = self.write(code + "\nbroker.udalosti.leto.poplatky.vstup.castka = 0")
+        self.assertIn("Stejné ID je už v CSV této varianty v vydaje.csv:2.", self.cli("over", duplicate, error=True))
         self.assertIn("vsechnyProdeje", self.cli("over", self.write(code.replace(" = ano", " = ne")), error=True))
         for key, value in [("akcie", "[]"), ("cpUhrn", 0), ("cpBezTestu", 1), ("cpNaklady", 50)]:
             derived = self.write(code + f"\nvarianta B z A\nostatni.{key} = {value}")

@@ -8,7 +8,7 @@ import re
 from cli_help import ChoiceError, closest
 from model_cli import run_model
 from scenario_changes import lower_changes
-from scenario_csv import CSV, YEAR_TABLES, import_csv
+from scenario_csv import check_manual_row, import_csv
 from scenario_document import Document
 from scenario_fields import leaves
 from scenario_ledgers import LABELS, ROW, lower_tables, standalone
@@ -382,13 +382,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         if operator == "=" and re.match(r"csv\s", assignment[3]):
             if steps:
                 raise site.error("Z CSV načtete jen celé pole, ne vybrané řádky. Vybraným řádkům zapište hodnoty.", key + written(steps))
-            csv = CSV.fullmatch(assignment[3])
-            if not csv:
-                raise site.error('Za csv uveďte cestu. Cestu s mezerami uzavřete do uvozovek.', key)
-            ledger, _, table = key.rpartition(".")
-            if series and (ledger != "broker" or table not in YEAR_TABLES):
-                raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
-            import_csv(fields, key, site, csv[1], root, fingerprints, data.get("subjekty"))
+            import_csv(fields, key, site, assignment[3], root, fingerprints, document)
             continue
         full = key + written(steps)
         derived = section and section.base and fields is not section.options
@@ -412,14 +406,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             if document.linked and "." not in key and isinstance(value, dict) and not kept:
                 site = replace(site, aliases=tuple(key + "." + name for name in value.keys() - converted.keys()))
             value = converted
-        if document.local_path(key).startswith(("broker.udalosti.", "broker.kontrakty.", "broker.zustatky.", "broker.pohyby.",
-                                                "broker.mezisoucty.", "broker.konecnePozice.")):
-            parts = key.split(".")
-            end = 4 if document.linked else 3
-            event = ".".join(parts[:end + 2] if parts[end:end + 1] in (["poplatky"], ["nakladyKontraktu"]) else parts[:end])
-            if event in fields.csv_sites:
-                previous = fields.csv_sites[event]
-                raise site.error(f"Stejné ID je už v CSV této varianty v {previous.file}:{previous.line}.", key)
+        check_manual_row(fields, key, site, linked=document.linked)
         if steps or isinstance(value, Change) and not value.keys().isdisjoint(ITEMS.values()):
             fields.change_list(key, steps, value, site)
         else:

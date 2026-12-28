@@ -48,6 +48,9 @@ YEAR_TABLES = BROKER_TABLES - {"udalosti", "poplatky"}
 # Sloupec s ID rodice a tabulka, do ktere ukazuje. Platba patri prave k jednomu z nabizenych dokladu.
 PARENTS = {"nakladyKontraktu": {"udalost": "kontrakty"}, "poplatky": {"prodej": "udalosti"},
            "platby": {"prodej": "prodeje", "nakup": "nakupy"}, "uplatneni": {"nakup": "nakupy"}, "vyuziti": {"nakup": "nakupy"}}
+BROKER_ROW = re.compile(rf"((?:{KEY}\.)?broker\.\w+\.{KEY})\.(\w+)")
+BROKER_CHILDREN = BROKER_TABLES.intersection(PARENTS)
+BROKER_ROOTS = BROKER_TABLES - BROKER_CHILDREN
 AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "celniHodnota", "clo", "spotrebniDan", "dan", "castka", "odvod", "vratka",
@@ -157,9 +160,43 @@ def table_rows(raw, name, table):
         raise Source(name).error("CSV musí mít hlavičku a alespoň jeden datový řádek.")
 
 
-def import_csv(fields, key, site, token, root, fingerprints, subjects):
-    linked = subjects is not None
+def check_manual_row(fields, key, site, *, linked):
+    """Rucni zapis nesmi prepsat radek vypisu nacteny z CSV. Poplatek ma vlastni ID pod udalosti."""
+    if not fields.csv_sites:
+        return
+    parts = key.split(".")
+    start = 1 if linked else 0
+    end = start + 3
+    if len(parts) < end or parts[start] != "broker" or parts[start + 1] not in BROKER_ROOTS:
+        return
+    if len(parts) > end and parts[end] in BROKER_CHILDREN:
+        end += 2
+    event = ".".join(parts[:end])
+    if event in fields.csv_sites:
+        previous = fields.csv_sites[event]
+        raise site.error(f"Stejné ID je už v CSV této varianty v {previous.file}:{previous.line}.", key)
+
+
+def check_broker_links(part):
+    """Poplatek v CSV musi odkazovat na udalost zadanou ve vypisu nebo v zakladu."""
+    links = {key: site for key, site in part.inputs.csv_links.items() if ".broker." in "." + key}
+    if not links:
+        return
+    present = {match[1] for key in part.sources if (match := BROKER_ROW.match(key)) and match[2] not in PARENTS}
+    for key, site in links.items():
+        if key not in present:
+            raise site.error("K této položce chybí událost se stejným ID.", key)
+
+
+def import_csv(fields, key, site, expression, root, fingerprints, document):
+    match = CSV.fullmatch(expression)
+    if not match:
+        raise site.error('Za csv uveďte cestu. Cestu s mezerami uzavřete do uvozovek.', key)
     ledger, _, table = key.rpartition(".")
+    if document.series and (ledger != "broker" or table not in YEAR_TABLES):
+        raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
+    subjects = document.data.get("subjekty")
+    linked = subjects is not None
 
     def original(location, field):
         if not site.spelling:
@@ -173,7 +210,7 @@ def import_csv(fields, key, site, token, root, fingerprints, subjects):
         allowed = table in COLUMNS and re.fullmatch(rf"{KEY}\.dph" if linked else "dph", ledger)
     if not allowed:
         raise site.error("CSV patří do evidence DPH nebo tabulky výpisu brokera.", key)
-    path = reference(root, site, text_value(token, site, key), "csv")
+    path = reference(root, site, text_value(match[1], site, key), "csv")
     raw = read_local(path, root, site, fingerprints)
     for cells in table_rows(raw, path.relative_to(root).as_posix(), table):
         prefix = ledger
