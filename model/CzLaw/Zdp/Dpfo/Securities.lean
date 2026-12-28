@@ -1,6 +1,6 @@
 import Std.Time.Date
 import CzLaw.DanovyRad.Deadlines.Model
-import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.Taxpayer
 
 namespace CzLaw.Zdp.Dpfo
 

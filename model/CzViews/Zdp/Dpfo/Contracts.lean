@@ -1,5 +1,5 @@
 import CzViews.Zdp.Dpfo.Stock
-import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.TaxBase
 
 /-! Hypotezy nad tytmiz dolozenymi platbami. Penize na uctu urcuje vzdy Event.cash. -/
 

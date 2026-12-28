@@ -1,4 +1,5 @@
-import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.Credits
+import CzLaw.Zdp.Dpfo.IncomeTax
 
 namespace CzLaw.Zdp.Dpfo
 

@@ -1,6 +1,6 @@
 import Std.Time.Date
 import CzLaw.DanovyRad.Deadlines.Model
-import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.TaxBase
 
 /-!
 # CzLaw.Zdp.Dpfo.RealEstate — prodej nemovite veci (§ 4 odst. 1 pism. a) a b), § 10 odst. 5)

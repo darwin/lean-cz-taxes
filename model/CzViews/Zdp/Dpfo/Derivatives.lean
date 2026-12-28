@@ -1,5 +1,5 @@
 import CzViews.Basic
-import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.TaxBase
 
 namespace CzViews.Zdp.Dpfo.Derivatives
 open CzLaw.Zdp.Dpfo

@@ -73,10 +73,43 @@ REWORDED = {
 }
 
 
+# Presuny z puvodniho Dpfo/Model.lean. Cil nezavisle na dnesnim zdroji urcuje ID poznamky.
+MOVED_NOTES = {
+    "Taxpayer": ("annual.residence", "derivatives.scope", "occasional.agriculture", "personal.entitlement",
+                 "preschool.eligibility", "retirement.certificate", "sales-registration.first", "securities.redemption"),
+    "TaxBase": ("actual-expenses.eligible", "aggregate.holding", "business.allocation", "capital.net", "crypto.types",
+                "employment.annual", "flat-expenses.precision", "flat-rent.precision", "ordinary.base", "rent.marital",
+                "transition.direction"),
+    "IncomeTax": ("gift.eligibility", "gift.precision", "mortgage-mixed.limit", "mortgage-mixed.months",
+                  "mortgage.allocation", "mortgage.eligibility", "ordinary.solidarity", "ordinary.solidarity-loss"),
+    "Credits": ("children.income", "personal.invalidity", "preschool.agreement", "sales-registration.rounding"),
+}
+MOVED_THEOREMS = {
+    ("Dpfo", "Model", "TaxBase"): ("Transfers.gain_withTaxable", "Transfers.limit_unchanged", "derivative_contribution",
+                                   "derivative_empty", "derivative_gain_nonneg", "derivative_proceeds", "derivative_single"),
+}
+
+
+def expect_split_modules(doc):
+    """V kopii stareho dokladu zmenime jen zname dvojice identifikatoru a puvodniho souboru."""
+    for module, keys in MOVED_NOTES.items():
+        for key in keys:
+            entry = doc["vyklady"].get(key)
+            if entry and entry["soubor"] == "CzLaw/Zdp/Dpfo/Model.lean":
+                entry["soubor"] = f"CzLaw/Zdp/Dpfo/{module}.lean"
+    for (topic, old, new), names in MOVED_THEOREMS.items():
+        for name in names:
+            entry = doc.get("vety", {}).get(f"CzLaw.Zdp.{topic}.{name}")
+            if (entry and entry["modul"] == f"CzLaw.Zdp.{topic}.{old}"
+                    and entry["soubor"] == f"CzLaw/Zdp/{topic}/{old}.lean"):
+                entry.update(modul=f"CzLaw.Zdp.{topic}.{new}", soubor=f"CzLaw/Zdp/{topic}/{new}.lean")
+
+
 def expect_moved_lines(result):
-    """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova citace i veta. Soubor i obsah dal
-    porovnavame, zmizela nebo zmenena puvodni citace ci veta proto zustane rozdilem."""
+    """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova citace i veta. Mimo vyjmenovane
+    presuny dal porovnavame i soubor. Zmizela nebo zmenena puvodni citace ci veta zustane rozdilem."""
     for doc in snapshots.documents(result):
+        expect_split_modules(doc)
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
             if key in REWORDED:

@@ -1,4 +1,4 @@
-import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.TaxBase
 import CzLaw.Zdp.PausalniRezim.Band
 
 /-!
