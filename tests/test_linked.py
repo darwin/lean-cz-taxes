@@ -232,6 +232,22 @@ class LinkedTests(ScenarioCase):
         with self.assertRaisesRegex(ValueError, "souběžné"):
             compute(plan)
 
+    def test_notice_positions(self):
+        """Vynechana varianta ma oddil ve vstupu, ale neposouva poradi vypoctenych polozek."""
+        first = dict(nazev="Spolu", osoby=dict(jan=dict(danPoBonusu=0)), prevody=[],
+                     domacnosti=dict(doma=dict(clenove=["jan", "eva"], danPoBonusu=0)))
+        last = dict(nazev="Zvlášť", osoby=dict(jan=dict(danPoBonusu=None)),
+                    domacnosti=dict(doma=dict(clenove=["eva"], danPoBonusu=0)),
+                    prevody=[dict(platce="firma", prijemce="eva", id="a", rezim="zahranicniPodil",
+                                  kPosouzeni=True, statZdroje="DE")])
+        result = dict(rok=2026, subjekty=dict(jan=dict(druh="osoba"), doma=dict(druh="domacnost")),
+                      pruzkumy=[], varianty=[first, dict(chyba="Vynecháno"), last])
+        control = linked.check(result, "dan", ["jan", "doma"])
+        self.assertEqual([(i["oddil"], i["uplne"], i["srovnatelne"]) for i in control["polozky"]],
+                         [(0, True, True), (0, True, True), (2, False, False), (2, True, False)])
+        self.assertEqual([(n["index"], n["id"]) for n in control["upozorneni"]],
+                         [(2, "subjekt.chybi"), (3, "domacnost.clenove"), (3, "zahranici.chybi")])
+
     def test_interest(self):
         data = example("uroky", survey="Rozdělení v rodině")
         result = linked.calculate(data, "dan", ["rodina"], True)
