@@ -33,12 +33,19 @@ def calculate(data, both, purpose, strict, notes=None, skipped=(), subjects=()):
         raise
 
 
-def complete(data, both, purpose, strict, notes, skipped, subjects):
-    if isinstance(data, dict) and "roky" in data:
-        from contract_years import compare
-        if skipped:
-            raise ValueError("Porovnání vyžaduje všechny dotčené roky.")
-        return compare(data, both, purpose, strict, notes, subjects)
+def automatic_purpose(data, branches, investor):
+    variants = (v for branch in branches for v in branch.get("data", {}).get("varianty", []))
+    if investor:
+        survey = next((s for s in data.get("pruzkumy", []) if s["nazev"] == data.get("pruzkum")), {})
+        if purpose := review.GOALS.get(survey.get("cil")):
+            return purpose
+        has_flow = any(v["osoby"][investor]["tokPoOdvodech"] is not None for v in variants if "chyba" not in v)
+        return "tok" if has_flow else "dan"
+    fallback = "dan" if any(b["otazka"] == "foreignCredit.rounding" for b in branches) else "odvody"
+    return "tok" if any(v["castky"]["tokPoOdvodech"] is not None for v in variants) else fallback
+
+
+def annual_request(data, both, purpose, strict, skipped, subjects):
     if (not isinstance(data, dict) or data.get("druh") not in (None, "propojeny")
             or purpose in review.LINKED_PURPOSES):
         raise ValueError("Výklady vyžadují jeden rok a osobní účel porovnání.")
@@ -47,22 +54,22 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
     if skipped and strict:
         raise ValueError("Přísné porovnání vyžaduje všechny požadované varianty včetně těch s otazníky.")
     bundle = run_model(dict(vstup=data, obeKorekce=both), "--views", parse_float=Decimal)
-    year = bundle["rok"]
     investor = bundle.get("subjekt")
     if subjects and list(subjects) != [investor]:
         raise ValueError(f"Pro výklady vyberte investora, --subjekt {investor}.")
     if purpose == "auto":
-        if investor:
-            survey = next((s for s in data.get("pruzkumy", []) if s["nazev"] == data.get("pruzkum")), {})
-            purpose = review.GOALS.get(survey.get("cil"))
-            if not purpose:
-                purpose = "tok" if any(v["osoby"][investor]["tokPoOdvodech"] is not None
-                                       for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])
-                                       if "chyba" not in v) else "dan"
-        else:
-            fallback = "dan" if any(b["otazka"] == "foreignCredit.rounding" for b in bundle["vetve"]) else "odvody"
-            purpose = "tok" if any(v["castky"]["tokPoOdvodech"] is not None
-                                   for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])) else fallback
+        purpose = automatic_purpose(data, bundle["vetve"], investor)
+    return bundle, investor, purpose
+
+
+def complete(data, both, purpose, strict, notes, skipped, subjects):
+    if isinstance(data, dict) and "roky" in data:
+        from contract_years import compare
+        if skipped:
+            raise ValueError("Porovnání vyžaduje všechny dotčené roky.")
+        return compare(data, both, purpose, strict, notes, subjects)
+    bundle, investor, purpose = annual_request(data, both, purpose, strict, skipped, subjects)
+    year = bundle["rok"]
     branches, receipts, baselines = [], [], {}
     control = dict(ucel=purpose, uplne=not skipped, srovnatelne=not skipped, polozky=[], upozorneni=[])
     if skipped:
