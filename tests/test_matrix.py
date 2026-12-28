@@ -17,6 +17,7 @@ from matrix_decision import decide, rank
 from matrix_html import losses
 from matrix_json import survey_data
 from matrix_report import LONG, SHORT, Outcome, findings
+from matrix_table import layout, listing
 from model_cli import run_model
 from scenario_matrix import value_text
 from scenario_reader import ScenarioError
@@ -429,6 +430,26 @@ class DecisionTests(MatrixCase):
         self.assertTrue(all(item["sama"] == item["nejmene"]["hodnota"] == item["nejvice"]["hodnota"] == 0
                             for item in data["prispevky"]))
 
+    def test_turning_field_table_preserves_cells(self):
+        code = scenario(BASE, {}, "osvc.skutecneVydaje += [0, 10, 20]", "tok.prijato = [10, 20]",
+                        'seskupitPodle = ["tok.prijato"]')
+        document = self.compiled(code, survey="P")
+        outcome = self.outcome(document, {part.name: i for i, part in enumerate(document.sections)})
+        self.assertIsNone(listing(outcome, outcome.choices))
+        normal = layout(outcome, outcome.choices, turned=False)
+        turned = layout(outcome, outcome.choices, turned=True)
+        self.assertEqual((len(normal.rows), len(turned.rows)), (2, 3))
+        self.assertEqual(normal.heads, [turned.group])
+        self.assertEqual(turned.heads, [normal.group])
+        for i, (names, cells) in enumerate(normal.rows):
+            self.assertEqual(names, [turned.titles[i]])
+            for j, place in enumerate(cells):
+                self.assertEqual(place, turned.rows[j][1][i])
+                self.assertIn(place, outcome.grid)
+        flat = layout(outcome, outcome.choices, turned=False, grouped=False)
+        self.assertEqual((flat.group, flat.rows), ("", normal.rows))
+        self.assertTrue(all(normal.group in title for title in flat.titles))
+
     def test_minimal(self):
         """Nejmensi vyber okolnosti, nejlepsi volby i nejvyssi ztratu overime hrubou silou."""
         generator, document = random.Random(69), self.document()
@@ -562,7 +583,7 @@ class DecisionTests(MatrixCase):
                 wanted = good.setdefault(tuple(row[i] for i in facts), [generator.choice(((None, 0, 1), (0, 1), (0, 1, 2))[i]) for i in matter])
                 values[cell.section.name] = 100 * sum(column[i] == pick for i, pick in zip(matter, wanted))
             outcome = self.outcome(document, values)
-            axes, decision = outcome.axes(False), outcome.decision()
+            axes, decision = outcome.choice_labels.axes, outcome.decision()
             for columns in decision[1].values():
                 texts = outcome.winners(columns)
                 self.assertEqual([column for column in outcome.choices if any(fits(text, column) for text in texts)], columns)

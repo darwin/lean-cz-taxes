@@ -4,6 +4,7 @@ from html import escape
 import re
 
 from matrix_report import LONG, LOSS, UNEVEN, amount_text, findings, notes, purpose_text
+from matrix_table import cell_amount, layout, listing, omitted
 from model_cli import money_json
 from presentation import display, signed, unbroken
 from scenario_matrix import joined
@@ -68,7 +69,7 @@ def cell_html(outcome, row, column, link):
     cell = outcome.grid.get((row, column))
     if cell is None:
         return "<td>—</td>"
-    text = "nelze" if cell.issues else display(outcome.value(cell))
+    text = cell_amount(outcome, cell)
     href = link(cell)
     content = f'<a href="{href}">{text}</a>' if href else text
     return f'<td data-cell="{key(cell.picks)}"{" class=best" if outcome.top(row, column) else ""}>{content}</td>'
@@ -102,12 +103,11 @@ def losses(outcome):
 
 def grid(outcome, link, choices):
     """Stejne rozvrzeni jako v terminalu. Volby patri do radku i tehdy, kdyz jich je mnoho a situaci malo."""
-    names = outcome.heads(len(outcome.choices) == 1)
-    if len(outcome.situations) == 1 or len(outcome.choices) == 1:
-        rows = [(found, [cell_html(outcome, *place, link), f"<td>{delta}</td>"]) for place, found, delta in outcome.listing(choices)]
-        return table(names, [amount_text(outcome), "Proti základu"], rows)
-    turned = len(names) > 1 or len(choices) > max(COLUMNS, len(outcome.situations))
-    plan, risk = outcome.layout(turned, choices), losses(outcome)
+    if single := listing(outcome, choices):
+        rows = [(found, [cell_html(outcome, *place, link), f"<td>{delta}</td>"]) for place, found, delta in single.rows]
+        return table(single.heads, [amount_text(outcome), "Proti základu"], rows)
+    turned = len(outcome.choice_labels.heads) > 1 or len(choices) > max(COLUMNS, len(outcome.situations))
+    plan, risk = layout(outcome, choices, turned=turned), losses(outcome)
     rows = [(found, [cell_html(outcome, *place, link) for place in places]) for found, places in plan.rows]
     titles, foot = plan.titles, ""
     if risk and turned:
@@ -144,10 +144,9 @@ def results(outcome, link, subject=""):
     if short and not large:
         parts.append(grid(outcome, link, choices))
     elif large and (risk := losses(outcome)):
-        parts.append(table(outcome.heads(False), [LOSS], [(outcome.entries(column, False), [risk[column]]) for column in choices]))
-    if cut := [f"{display(len(found))} {name}" for found, name, less in (
-            (outcome.situations, "situací", large), (outcome.choices, "voleb", short)) if less]:
-        whole = f"<details><summary>Všech {' a '.join(cut)}</summary>{whole}</details>"
+        parts.append(table(outcome.choice_labels.heads, [LOSS], [(outcome.choice_labels.entries(column), [risk[column]]) for column in choices]))
+    if cut := omitted(outcome, large, short):
+        whole = f"<details><summary>Všech {cut}</summary>{whole}</details>"
     parts.append(whole)
     for part in findings(outcome, outcome.decision()):
         parts.append(f"<p>{breakable(part)}</p>" if isinstance(part, str) else

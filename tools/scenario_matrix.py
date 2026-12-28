@@ -258,6 +258,10 @@ class Matrix:
             "= " + value_text(field_value(axis.path, value, self.subjects, czech=True)))
         return Setting(f"{self.path_text(axis)} {text}")
 
+    def option_texts(self, axes, picks):
+        """Nazvy zvolenych moznosti v poradi otazek pruzkumu."""
+        return [self.option_text(axis, i) for axis, i in zip(axes, picks) if i is not None]
+
     def answer(self, axis, i):
         """Moznost bez nazvu pole, ktery uz stoji vedle. Znamenko zustane jen u zmeny."""
         text = self.option_text(axis, i)

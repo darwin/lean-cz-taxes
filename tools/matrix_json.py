@@ -2,8 +2,8 @@
 
 
 def combination(outcome, row, column, cell):
-    entry = dict(nazev=outcome.name(cell), kdyby=outcome.labels(row, outcome.axes(True)),
-                 volba=outcome.labels(column, outcome.axes(False)))
+    entry = dict(nazev=outcome.name(cell), kdyby=outcome.matrix.option_texts(outcome.situation_labels.axes, row),
+                 volba=outcome.matrix.option_texts(outcome.choice_labels.axes, column))
     if cell.issues:
         entry["chyba"] = outcome.reasons(cell)
     else:
@@ -32,15 +32,15 @@ def survey_data(outcome):
     if outcome.subject:
         result["subjekt"] = outcome.subject
     result["kombinace"] = [combination(outcome, row, column, cell) for (row, column), cell in outcome.grid.items()]
-    choices = outcome.axes(False)
+    choices = outcome.choice_labels.axes
     if len(outcome.choices) > 1:
-        result["nejvyssiZtrata"] = [dict(volba=outcome.labels(column, choices), hodnota=outcome.loss.get(column))
+        result["nejvyssiZtrata"] = [dict(volba=matrix.option_texts(choices, column), hodnota=outcome.loss.get(column))
                                     for column in outcome.choices]
     if decision := outcome.decision():
-        situations = outcome.axes(True)
+        situations = outcome.situation_labels.axes
         axes = [situations[i] for i in decision.axes]
         result["rozhoduje"] = [[matrix.option_text(axis, i) for i in range(len(axis.options))] for axis in axes]
-        result["rozhodnuti"] = [dict(kdyby=outcome.labels(key, axes), volba=[outcome.labels(c, choices) for c in columns])
+        result["rozhodnuti"] = [dict(kdyby=matrix.option_texts(axes, key), volba=[matrix.option_texts(choices, c) for c in columns])
                                 for key, columns in decision.groups.items()]
     if changes := [contribution(item) for item in outcome.contributions()]:
         result["prispevky"] = changes
