@@ -147,7 +147,7 @@ def clash_issue(document, clash):
         f"Varianty {names} nelze spojit, {clash['duvod'].rstrip('.')}. {advice}", inner_path(document, clash["pole"]))
 
 
-def lower_changes(document, surveys):
+def lower_changes(document):
     """Kazda zmena se vztahuje k rozbalenemu zakladu. U mista zapisu zustane hodnota pred ni i presny vysledek podilu.
     Kombinace pruzkumu skladame vzdy, aby se stret variant ukazal uz pri overeni scenare."""
     combined = [(matrix, cell) for matrix in document.matrices.values() if not matrix.modelled
@@ -161,7 +161,8 @@ def lower_changes(document, surveys):
     else:
         query = {"varianty": [dict(layer, **({"slozky": part.added} if part.added else {}),
                                    **({"kombinace": True} if i >= len(document.sections) else {}))
-                              for i, (layer, part) in enumerate(zip(document.layers(sections), sections))], "pruzkumy": surveys}
+                              for i, (layer, part) in enumerate(zip(document.layers(sections), sections))],
+                 "pruzkumy": document.data.get("pruzkumy", [])}
         if document.linked:
             query["subjekty"] = document.data["subjekty"]
     try:

@@ -1082,6 +1082,12 @@ varianta "A"
             with self.subTest(target=target), self.assertRaises(ScenarioError):
                 compile_document(self.write(f'rok 2026\nvarianta "A"\npouzij "{target}"', "2026/rok.md"))
 
+    def test_included_subject_ends_with_file(self):
+        self.write("osoba jan Jan\n    zamestnani = 120000", "osoba.md")
+        self.write("pouzij osoba.md", "lide.md")
+        with self.assertRaisesRegex(ScenarioError, "plán.md:6:1: .*Společné údaje patří pod hlavičku subjektu"):
+            self.compiled("rok 2026\npouzij lide.md\nodpocty.dary = 1000\nvarianta A")
+
     def test_ambiguous_or_damaged_input(self):
         base = 'rok 2026\nvarianta "A"\n'
         self.write('varianta "B"', "other.md")
@@ -1321,6 +1327,13 @@ class EvidenceTests(ScenarioCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode("utf-8"))
         return path
+
+    def test_field_named_volba(self):
+        """Volba s rovnitkem je pole evidence, bez nej patri do pruzkumu."""
+        doc = self.compiled("rok 2026\nvarianta A\ndph:\n    volba = 1. 3. 2026")
+        self.assertEqual(doc.data["varianty"][0]["dph"], {"volba": "2026-03-01"})
+        with self.assertRaisesRegex(ScenarioError, "kdyby a volba patří přímo pod hlavičku průzkumu"):
+            self.compiled("rok 2026\nvarianta A\nvolba A")
 
     def test_scoped_groups(self):
         self.write('verze 1\npodilNaKapitalu = 30 %\npodilNaZisku = 40 %', "podil.md")
