@@ -39,6 +39,7 @@ class RecordTests(unittest.TestCase):
             command, selectors = check_record(record, "priklady")
             case, = record["priklady"]
             lookup, declared, _ = evaluate(command, [case])[0]
+            self.assertFalse(declared)
             compare(record, command, selectors, case, lookup)
             self.assertTrue(declared)
             case["hodnoty"][field] += 1
@@ -191,6 +192,7 @@ class RecordTests(unittest.TestCase):
                                 "hodnoty": {"priznani": "2027-05-03"}}]}
         command, selectors = check_record(record, "priklady")
         lookup, declared, _ = evaluate(command, record["priklady"])[0]
+        self.assertNotIn("CzLaw.DanovyRad.Deadlines.filingDeadline", declared)
         self.assertEqual(compare(record, command, selectors, record["priklady"][0], lookup), (1, 0))
         self.assertIn("CzLaw.DanovyRad.Deadlines.filingDeadline", declared)
         self.assertNotIn("CzLaw.DanovyRad.Deadlines.taxDueDay", declared)
@@ -205,6 +207,39 @@ class RecordTests(unittest.TestCase):
         self.assertEqual((len(sources), errors), (1, []))
         self.assertGreater(sources[0]["pripady"], 0)
         self.assertGreater(sources[0]["dopocitane"], 0)
+
+
+class VatCoverageTests(unittest.TestCase):
+    def declared(self, data, result):
+        output = result if isinstance(result, str) else json.dumps(result)
+        with patch("case_model.run", return_value=output):
+            return evaluate("dph", [{"vstup": data}])[0].declared
+
+    def test_registration_only(self):
+        old = self.declared({"rok": 2024, "plneni": []}, "Obrat za rok 2024: 0 Kč")
+        new = self.declared({"rok": 2025, "plneni": []}, "Obrat za rok 2025: 0 Kč")
+        self.assertEqual(old - new, {"CzLaw.Dph.Tuzemsko.application"})
+        self.assertEqual(new - old, {"CzLaw.Dph.Registrace.immediateLimit"})
+        self.assertNotIn("CzLaw.Dph.Tuzemsko.periods", old | new)
+
+    def test_unpaid_purchase_needs_output(self):
+        data = {"rok": 2026, "nakupy": [{"datum": "2026-01-02", "splatnost": "2026-01-29", "ucel": "kraceny"}]}
+        before = self.declared(data, {"nakupy": [{}]})
+        after = self.declared(data, {"nakupy": [{"neuhrazeno": {"zmeny": [{"nejpozdeji": "2027-01-01"}]}}]})
+        self.assertIn("CzLaw.Dph.Kraceni.settlement", before)
+        self.assertIn("CzLaw.Dph.Pohledavky.longGrace", after - before)
+        self.assertIn("CzLaw.Dph.Pohledavky.restoreLimit", after - before)
+        self.assertNotIn("CzLaw.Dph.Pohledavky.increaseLimit", after)
+
+    def test_reminder_uses_delivery_day(self):
+        step = {"duvod": "vyzvy", "datum": "2026-12-30"}
+        sale = {"datum": "2025-01-02", "nedobytnost": [step]}
+        data = {"rok": 2026, "prodeje": [sale]}
+        before = self.declared(data, {"zmeny": []})
+        step["doruceno"] = "2027-01-02"
+        after = self.declared(data, {"zmeny": []})
+        self.assertIn("CzLaw.Dph.NedobytnePohledavky.longReminder", before - after)
+        self.assertIn("CzLaw.Dph.NedobytnePohledavky.shortReminder", after - before)
 
 
 class MutationTests(unittest.TestCase):

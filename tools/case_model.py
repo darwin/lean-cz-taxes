@@ -8,7 +8,7 @@ import subprocess
 from typing import Callable, NamedTuple
 
 from case_records import CaseError, form_number, require
-from case_rules import ACCIDENT, COMPANY, SAVINGS, input_rules, names, output_rules
+from case_rules import input_rules, linked_rules, output_rules, transfer_rules
 from model_cli import MODEL_BIN, money_json
 
 
@@ -64,42 +64,42 @@ def row_lookup(rows):
     return lookup
 
 
-def output_lookup(command, output, declared=None):
-    """Selektor ostatnich prikazu nad jejich vystupem: cesta v JSON, nebo nazev radku textu."""
+def read_output(command, output):
+    """Textovou tabulku vraci pausalni zaloha a vypocet samotneho obratu pro DPH."""
     if command == "pausalni-zaloha" or (command == "dph" and not output.lstrip().startswith("{")):
-        return text_values(output).__getitem__
-    data = json.loads(output, parse_float=form_number)
+        return output
+    return json.loads(output, parse_float=form_number)
 
+
+def linked_transfers(data):
+    index = {}
+    for item in data["prevody"]:
+        key = (item["platce"], item["id"], item["prijemce"])
+        require(key not in index, "Opakovany prevod v propojenem vypoctu.")
+        index[key] = item
+    return index
+
+
+def output_lookup(command, data, declared=None):
+    """Selektor nad vysledkem prikazu: cesta v JSON, nebo nazev radku textu."""
+    if isinstance(data, str):
+        return text_values(data).__getitem__
     if command == "propojene":
         require(len(data["varianty"]) == 1, "Vnejsi pripad vyzaduje jedinou variantu.")
         data = data["varianty"][0]
-        index = {}
-        for item in data["prevody"]:
-            key = (item["platce"], item["id"], item["prijemce"])
-            require(key not in index, "Opakovany prevod v propojenem vypoctu.")
-            index[key] = item
+        transfers = linked_transfers(data)
 
     def lookup(selector):
         if command == "propojene":
             if selector.startswith("prevod."):
                 _, payer, payment, recipient, path = selector.split(".", 4)
-                row = index[payer, payment, recipient]
-                if declared is not None and row["rezim"] == "plneniFondu":
-                    declared.add(COMPANY + "trustProfit")
-                    if path == "osvobozenyMajetek":
-                        declared.add(COMPANY + "trustFree")
+                row = transfers[payer, payment, recipient]
+                if declared is not None:
+                    declared.update(transfer_rules(row, path))
                 return path_value(row, path)
-            if declared is not None and selector.endswith((".souvisejici", ".osvobozeno")):
-                declared.add(COMPANY + ("holdingCosts" if selector.endswith(".souvisejici") else "parentRelief"))
-            if declared is not None and selector.endswith(".urazovePojisteni.sazbaPromile"):
-                declared.update(names([(ACCIDENT, "annex rateOf")]))
-            if declared is not None and ".urazovePojisteni.platby" in selector:
-                declared.update(names([(ACCIDENT, "payment")]))
-                if selector.endswith(".castka"):
-                    declared.update(names([(ACCIDENT, "premium minimumPremium")]))
-            if declared is not None and selector.endswith((".prispevkyNaSporeni", ".zaRok.sporeni")):
-                declared.update(names(SAVINGS))
-        # Lhuta i sazba nesou vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
+            if declared is not None:
+                declared.update(linked_rules(selector))
+        # Lhuta i sazba nesou vlastni deklaraci, proto se ctou az u porovnane polozky.
         parent = path_value(data, selector.rpartition(".")[0]) if "." in selector else data
         if declared is not None and isinstance(parent, dict):
             declared.update(parent[key] for key in ("deklarace", "deklaraceSazby") if key in parent)
@@ -146,8 +146,9 @@ def command_result(command, case):
     declared = input_rules(command, data)
     arguments = command_arguments(command, data)
     output = run(command, "-", data=data) if arguments is None else run(command, *arguments)
-    declared.update(output_rules(command, data, output))
-    return CaseResult(output_lookup(command, output, declared), declared, [])
+    result = read_output(command, output)
+    declared.update(output_rules(command, data, output, result))
+    return CaseResult(output_lookup(command, result, declared), declared, [])
 
 
 def evaluate(command, cases):

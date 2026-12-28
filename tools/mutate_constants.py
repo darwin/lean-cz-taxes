@@ -16,7 +16,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from case_model import annual_input, command_arguments, output_lookup, row_lookup
+from case_model import annual_input, command_arguments, output_lookup, read_output, row_lookup
 from case_records import CaseError, check_record, read_record, record_paths
 from external_cases import compare, compared_values
 from model_cli import build_changed_model, law_quotes, money_json, run_proposal
@@ -72,7 +72,7 @@ def values_of(result, context):
     if command == "dpfo":
         lookup = row_lookup({label: receipt.cell_value(text) for label, text in output[0].items()})
     else:
-        lookup = output_lookup(command, output)
+        lookup = output_lookup(command, read_output(command, output))
     try:
         return compared_values(record, command, selectors, case, lookup), lookup
     except CaseError as error:
