@@ -1159,6 +1159,12 @@ varianta Smlouva z Bez smlouvy
         self.assertIn({"pole": "dph.penize.fakturace", "pred": 12100, "po": 11200}, seller["castky"])
         self.assertFalse(any("(-9 Kč)" in line for line in details(change)))
 
+    def test_missing_linked_citation(self):
+        """Prazdny osobni doklad nezbavuje spolecny vypocet povinnosti dolozit vlastni pravidla."""
+        result = dict(rok=2026, doklady=[], varianty=[dict(hypoteky={"uver": {}})])
+        with self.assertRaisesRegex(ValueError, r"Chybí časově příslušné citace pro .*CzLaw\.Zdp\.Dpfo\.legacyHousing"):
+            linked.attach_receipts(result, dict(quotes=[], vety=[]))
+
     def test_snapshot(self):
         from snapshots import create, compare
         path = self.root / "plan.md"

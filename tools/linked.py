@@ -3,6 +3,7 @@
 from decimal import Decimal
 from itertools import chain
 
+from linked_receipt import attach_receipts
 from linked_review import GROUPS, PURPOSES, active_survey, check, checked, comparable_delta, selected, subject
 from linked_sources import attach_view_sources, derived_sources
 from model_cli import money_json, run_model
@@ -60,98 +61,6 @@ def survey_groups(result):
         if "duvod" in group:
             group.update(nejlepsi=[], hodnota=None)
     return list(groups.values())
-
-
-REMITTED = ("CzLaw.SocialniPojistne.Zamestnanec.remittance", "CzLaw.SocialniPojistne.Zamestnanec.Remittance.shares",
-            "CzLaw.ZdravotniPojistne.Zamestnanec.remittances", "CzLaw.Zdp.Mzdy.monthlyAdvances",
-            "CzLaw.Zdp.Mzdy.monthlyWithholding", "CzLaw.Zdp.Mzdy.advancePayments")
-REMITTANCE_NOTES = ("remittance.payroll-office", "remittance.shares", "remittance.insurer", "remittance.bonus",
-                    "remittance.settlement", "remittance.health-shift")
-ACCIDENT = tuple("CzLaw.UrazovePojisteni.Zamestnavatel." + rule for rule in ("premium", "minimumPremium", "dueDay", "payment"))
-ACCIDENT_NOTES = ("accident.cap", "accident.rounding", "accident.due")
-
-
-def special_work(wages):
-    """Mzda jednoho cloveka je castka, objekt nebo seznam obdobi."""
-    periods = chain.from_iterable(w if isinstance(w, list) else [w] for w in wages.values())
-    return any(isinstance(period, dict) and "narocnaPrace" in period for period in periods)
-
-
-def attach_receipts(result, evidence):
-    import proofs
-    from receipt import annual_rules, citations, model_notes
-    quotes = evidence["quotes"]
-    options = {k: result[k] for k in ("rok", "odhad") if k in result}
-    docs = annual_rules(dict(options, varianty=[dict(row) for row in result["doklady"]]), quotes)
-    result["doklady"] = docs["varianty"]
-    result["pravidla"], result["vyklady"] = docs["pravidla"], docs["vyklady"]
-    rules, notes, requested = set(), set(), set()
-    for trial in result["varianty"]:
-        if trial.get("hypoteky"):
-            requested.add("CzLaw.Zdp.Dpfo.legacyHousing")
-        for key, firm in chain(trial.get("firmy", {}).items(), trial.get("fondy", {}).items()):
-            if firm["dan"] is not None:
-                rules.update(("linkedAssessment", "assess", "corporateRate", "corporateBase", "corporateRounding", "corporateTax"))
-                rules.update(("filing", "knownTax", "installments", "credited"))
-                if firm["evidenceZtrat"]["drivejsi"]:
-                    rules.update(("forward", "continuity", "ownershipLimit", "activityLimit"))
-            if firm.get("mzdoveMesice"):
-                requested.add("CzLaw.SocialniPojistne.Zamestnanec.employerMonth")
-                notes.add("salary.employer")
-                if result["rok"] >= 2023 and special_work(trial["udaje"][key]["mzda"]):
-                    requested.add("CzLaw.SocialniPojistne.Zamestnanec.employerPremium")
-                    notes.add("activity.rounding")
-            if report := firm.get("mzdoveOdvody"):
-                requested.update(REMITTED)
-                requested.update(p["splatnost"]["deklarace"] for p in report["platby"])
-                notes.update(REMITTANCE_NOTES)
-                if result["rok"] == 2020:
-                    notes.add("remittance.waiver")
-            if insurance := firm.get("urazovePojisteni"):
-                requested.update(ACCIDENT)
-                requested.add(insurance["deklaraceSazby"])
-                notes.update(ACCIDENT_NOTES)
-                if "okec" in trial["udaje"][key]["urazovePojisteni"]:
-                    requested.add("CzLaw.UrazovePojisteni.Zamestnavatel.rateOf")
-                    notes.update(("accident.code", "accident.hazardous"))
-            if firm.get("osvobozeno"):
-                rules.update(("holdingCosts", "indirectRate", "adjustment"))
-        if trial.get("fondy"):
-            rules.add("validManagers")
-        outstanding = (t for firm in trial.get("firmy", {}).values() for p in firm["platby"]
-                       if not p["zaplaceno"] for t in p["prijemci"])
-        checks = (t for firm in trial.get("firmy", {}).values() for t in firm["kontrolyDrzby"])
-        for t in chain(trial.get("prevody", []), outstanding, checks):
-            if "statZdroje" in t:
-                if t["rezim"] == "zahranicniPodil":
-                    notes.add("holding.foreign")
-                continue
-            if t["rezim"] == "plneniFondu":
-                rules.update(("trustProfit", "trustFree", "trustWithholding"))
-                notes.add("trust.origin")
-            elif result["subjekty"][t["prijemce"]]["druh"] != "osoba":
-                rules.update(("parentRelief", "minimumParticipation", "holdingAnniversary"))
-                notes.add("holding.domestic")
-            if t.get("srazkaDne"):
-                rules.update(("withholdingDay", "remittanceDue"))
-            if t.get("zaklad38s"):
-                rules.add("restoredBase")
-                notes.add("holding.gross")
-            if t["srazka"] is not None and t["rezim"] in ("srazka", "dodatecnaSrazka", "plneniFondu"):
-                rules.update(("dividendWithholding", "dividendRate"))
-    requested.update("CzLaw.Zdp.Dppo." + rule for rule in rules)
-    if requested:
-        year = result.get("odhad", {}).get("pravidlaRoku", result["rok"])
-        for names, cite in citations(quotes, year, requested):
-            for name in requested.intersection(names):
-                group = result["pravidla"].setdefault(name, [])
-                if cite not in group:
-                    group.append(dict(cite))
-        if requested - result["pravidla"].keys():
-            raise ValueError(f"Chybí časově příslušné citace pro {sorted(requested - result['pravidla'].keys())}.")
-        result["pravidla"] = dict(sorted(result["pravidla"].items()))
-        result["vyklady"].update({key: dict(model_notes()[key]) for key in sorted(notes)})
-    proofs.attach(result, evidence["vety"])
 
 
 def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detailed=False, matrices=(), matrix=None):
