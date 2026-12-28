@@ -245,7 +245,8 @@ do 1 000 000 Kč tržeb, od roku 2023 do 1 500 000 Kč včetně.
 výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](nastroje.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý
 celokorunový příjem v rozsahu pásma ve všech sedmi letech. Používá přesné zlomkové výdaje a roční zaokrouhlení
 pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`.
-[Důkaz hranice a monotonie](../model/CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
+[Důkaz hranice](../model/CzLaw/Zdp/PausalniRezim/TradeBoundary.lean) vychází z
+[monotonie běžných odvodů](../model/CzLaw/Zdp/PausalniRezim/Levies.lean).
 
 ## Skoky
 

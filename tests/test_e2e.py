@@ -87,6 +87,8 @@ MOVED_NOTES = {
 MOVED_THEOREMS = {
     ("Dpfo", "Model", "TaxBase"): ("Transfers.gain_withTaxable", "Transfers.limit_unchanged", "derivative_contribution",
                                    "derivative_empty", "derivative_gain_nonneg", "derivative_proceeds", "derivative_single"),
+    ("PausalniRezim", "BreakEven", "Levies"): ("ordinaryLevy_eq", "ordinaryLevy_mono", "ordinaryLevy_step"),
+    ("PausalniRezim", "TradeBoundary", "Levies"): ("tradeLevy_mono",),
 }
 
 
