@@ -36,7 +36,7 @@ def composition(amounts, coverage, index, purpose):
             f'{bar}<dl>{"".join(legend)}</dl>{notes}</div>')
 
 
-def warnings(control, outcome=None):
+def warnings(control, people):
     """Duvody vynechani jsou viditelne i pri sbalenem seznamu odhadu. U pruzkumu popiseme skupinu kombinaci najednou."""
     lines = []
     skipped = control.get("vynechane", [])
@@ -51,15 +51,15 @@ def warnings(control, outcome=None):
         elif not n["id"].startswith("pausalni."):
             grouped[n["zprava"], n["id"], field_path(n["pole"], czech=True)].append(n["nazev"])
     for (message, code, field), names in grouped.items():
-        who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(outcome.groups.who(names) if outcome else ', '.join(names))}</b> · "
+        who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(people.who(names))}</b> · "
         lines.append(f"<li>{who}{escape(message)} <code>{escape(code)} · {escape(field)}</code></li>")
     if estimates:
         entries = [(control["polozky"][i]["nazev"], ", ".join(keys)) for i, keys in estimates.items()]
-        if outcome:
+        if people.outcome:
             groups = defaultdict(list)
             for name, keys in entries:
                 groups[keys].append(name)
-            entries = [(outcome.groups.who(names), keys) for keys, names in groups.items()]
+            entries = [(people.who(names), keys) for keys, names in groups.items()]
         fields = "".join(f"<li>{escape(name)} · {escape(keys)}</li>" for name, keys in entries)
         count = len(estimates)
         unit = "varianta" if count == 1 else "varianty" if count < 5 else "variant"
@@ -67,7 +67,7 @@ def warnings(control, outcome=None):
                      f'</summary><ul>{fields}</ul></details></li>')
     if not lines:
         return ""
-    limited = not (outcome.complete() if outcome else control["srovnatelne"]) or skipped
+    limited = not (people.outcome.complete() if people.outcome else control["srovnatelne"]) or skipped
     title = "Omezené srovnání" if limited else "Předpoklady výpočtu"
     return f'<aside class="notice"><b>{title}</b><ul>{"".join(lines)}</ul></aside>'
 
@@ -182,7 +182,8 @@ def survey_switches(outcome):
             f'<small>Základ „{escape(outcome.matrix.base.name)}“</small></div>{matrix_html.switches(outcome, plans)}</section>')
 
 
-def overview(receipt, order, bases, mode, outcome=None):
+def overview(receipt, order, bases, mode, people):
+    outcome = people.outcome
     control, records = receipt["kontrola"], receipt["varianty"]
     items, purpose = control["polozky"], control["ucel"]
     notices = outcome.notices(control) if outcome else control
@@ -194,7 +195,7 @@ def overview(receipt, order, bases, mode, outcome=None):
             flat[n["index"]] = f'<p>{escape(cash)}</p>'
     # Dve spolupracujici osoby patri k jedine kombinaci, proto je ukazeme spolecne.
     shown = [i for i in order if items[i]["oddil"] == items[order[0]]["oddil"]] if outcome else order[:1]
-    body = [warnings(notices, outcome) + survey_switches(outcome) if outcome else warnings(control),
+    body = [warnings(notices, people), survey_switches(outcome) if outcome else "",
             '<div aria-live="polite" aria-atomic="true">']
     for i in order:
         item = items[i]

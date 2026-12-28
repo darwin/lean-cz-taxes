@@ -69,24 +69,19 @@ def difference(computed, control, before, after):
 
 
 def comparisons(document, computed, control):
-    """Jeden oddil muze mit vic osob. Jejich poradi uz zna kontrola rocniho vypoctu."""
-    inputs = {v["nazev"]: v for v in computed["vstup"]["varianty"]}
-    people = {section.name: [] for section in document.sections}
-    for index, item in enumerate(control["polozky"]):
-        section = document.sections[item["oddil"]]
-        people[section.name].append(index)
-    for section in document.sections:
+    """Pro rozpis v terminalu uchovame u rozdilu i oba oddily. Do JSON patri jen rozdil."""
+    inputs = computed["vstup"]["varianty"]
+    for section in review.annual_sections(computed, control):
         if not section.base:
             continue
-        base, current = people[section.base], people[section.name]
-        indices = base + current
-        comparable = all(control["polozky"][i]["srovnatelne"] for i in indices)
-        changes = input_changes(inputs[section.base], inputs[section.name], skip_name=True)
-        yield {"nazev": section.name, "zaklad": section.base, "zmeny": changes,
-               "rozdily": [difference(computed, control, base[0], current[0])] if comparable else [],
-               "ucel": control["ucel"], "srovnatelne": comparable,
-               **({"vynechane": document.skipped} if document.skipped else {}),
-               "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]}
+        base, current = inputs[section.base.index], inputs[section.index]
+        indices = section.base.people + section.people
+        deltas = [difference(computed, control, section.base.primary, section.primary)] if section.comparable else []
+        yield section, {"nazev": current["nazev"], "zaklad": base["nazev"],
+                        "zmeny": input_changes(base, current, skip_name=True), "rozdily": deltas,
+                        "ucel": control["ucel"], "srovnatelne": section.comparable,
+                        **({"vynechane": document.skipped} if document.skipped else {}),
+                        "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]}
 
 
 def annual_text(document, result, control, outcome, term, detail):
@@ -144,13 +139,15 @@ def render(args, document, calculation, term, notify):
         return show(document, result, args.json, term)
     if args.command == "diff":
         pairs = list(comparisons(document, result, control))
-        return money_json(pairs) if args.json else views.diff(term, result, pairs, control, args.detail)
+        if args.json:
+            return money_json([change for _, change in pairs])
+        return views.diff(term, result, pairs, control, args.detail)
     if args.command == "run":
         return annual(args, document, calculation, term, outcome, matrix)
     if args.command == "report":
         import report
         receipt, _, parts = report.build_data(result, calculation.quotes, control, notify, calculation.notes, outcome)
-        return report.render(receipt, parts, args.html, outcome).rstrip("\n")
+        return report.render(receipt, parts, args.html).rstrip("\n")
     if args.command == "years":
         if term:
             return views.series(term, result, args.detail)

@@ -1,5 +1,7 @@
 """Rozsah odpovedi podle vysledku modelu. Nerozhoduje o naroku ani nedoplnuje chybejici castky."""
 
+from dataclasses import dataclass
+
 from cli_names import add_option
 from scenario_ledgers import LABELS
 from scenario_names import dictionary, field_path, leading_name
@@ -139,6 +141,37 @@ def annual(data, purpose="auto"):
         for person in persons:
             records.append((data["rok"], i, person, next(results), joint, data.get("odhad")))
     return evaluate(records, purpose)
+
+
+@dataclass(frozen=True)
+class AnnualSection:
+    """Vstupni oddil, indexy jeho vysledku a vazba na primy zaklad."""
+    index: int
+    people: list[int]
+    base: "AnnualSection | None"
+    comparable: bool
+
+    @property
+    def primary(self):
+        return self.people[0]
+
+
+def annual_sections(data, control):
+    """Lean odvozuje variantu z drivejsiho oddilu. Prvni vysledek patri hlavni osobe,
+    druhy spolupracujici osobe, jejiz jmeno muze mit i jiny oddil."""
+    items = control["polozky"]
+    groups = [[] for _ in data["vstup"]["varianty"]]
+    for i, item in enumerate(items):
+        groups[item["oddil"]].append(i)
+    sections, earlier = [], {}
+    for index, people in enumerate(groups):
+        main = data["varianty"][people[0]]
+        base = earlier[main["zaklad"]] if "zaklad" in main else None
+        comparable = base is not None and all(items[i]["srovnatelne"] for i in base.people + people)
+        section = AnnualSection(index, people, base, comparable)
+        sections.append(section)
+        earlier[main["nazev"]] = section
+    return sections
 
 
 def series(results, purpose="auto"):

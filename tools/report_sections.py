@@ -1,5 +1,6 @@
 """Obsah rocni zpravy nad hotovym dokladem a prepoctem hranic."""
 
+from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 
@@ -27,8 +28,6 @@ class Comparison:
     ranked: list[int]
     skipped: list[int]
     bases: dict[int, int]
-    earlier_bases: dict[int, int]
-    last_by_name: dict[str, int]
 
     def display_order(self, outcome):
         if not outcome:
@@ -39,14 +38,70 @@ class Comparison:
         return [*first, *(i for i in range(count) if i not in first)]
 
 
+def partner_labels(names, groups):
+    """Rozlisime jen opakovana jmena. I cely popisek uz muze byt nazvem jine varianty."""
+    counts = Counter(names)
+    labels = {}
+    for group in groups:
+        for i in group.people[1:]:
+            if counts[names[i]] == 1:
+                continue
+            title = f"{names[i]} · spolupracující osoba ve variantě {names[group.primary]}"
+            label, number = title, 1
+            while label in counts:
+                number += 1
+                label = f"{title} ({number})"
+            labels[i] = label
+            counts[label] = 1
+    return labels
+
+
+class ReportPeople:
+    """Pri shode jmen doplnime roli jen ve zprave. Nazvy vstupnich variant zustanou beze zmeny."""
+
+    def __init__(self, receipt, outcome=None):
+        self.groups = review.annual_sections(receipt, receipt["kontrola"])
+        self.outcome = outcome
+        names = [v["nazev"] for v in receipt["varianty"]]
+        focus = outcome.focus() if outcome else ()
+        self.focus = [group for group in self.groups if not outcome or names[group.primary] in focus]
+        self.labels = partner_labels(names, self.groups)
+        self.separate = set(self.labels.values())
+
+    def who(self, names):
+        """Pruzkum zkrati vycet kombinaci. Osoby s doplnenou roli uvedeme zvlast."""
+        if not self.outcome:
+            return ", ".join(names)
+        if not self.separate:
+            return self.outcome.groups.who(names)
+        grouped = self.outcome.groups.who(name for name in names if name not in self.separate)
+        extra = dict.fromkeys(name for name in names if name in self.separate)
+        return ", ".join(filter(None, [grouped, *extra]))
+
+    def display(self, receipt):
+        if not self.labels:
+            return receipt
+        variants = [dict(v) for v in receipt["varianty"]]
+        for i, label in self.labels.items():
+            variants[i]["nazev"] = label
+        for group in self.groups:
+            if group.base:
+                for i, base in zip(group.people, group.base.people):
+                    variants[i]["zaklad"] = variants[base]["nazev"]
+        control = receipt["kontrola"]
+        items = [dict(item, nazev=variants[i]["nazev"]) for i, item in enumerate(control["polozky"])]
+        notices = [dict(note, nazev=variants[note["index"]]["nazev"]) for note in control["upozorneni"]]
+        return dict(receipt, varianty=variants, kontrola=dict(control, polozky=items, upozorneni=notices))
+
+
 @dataclass(frozen=True)
 class Report:
     sections: list[Section]
     comparison: Comparison
+    people: ReportPeople
 
 
-def comparison(receipt):
-    control = receipt["kontrola"]
+def comparison(control, groups):
     items = control["polozky"]
     ranked, skipped = [], []
     for i, item in enumerate(items):
@@ -55,25 +110,16 @@ def comparison(receipt):
         else:
             skipped.append(i)
     ranked.sort(key=lambda i: items[i]["hodnota"], reverse=control["ucel"] == "tok")
-    ranked_by_name = {items[i]["nazev"]: i for i in ranked}
-    # Jmeno spolupracujici osoby muze byt i jmenem jine varianty. Prehled vyhleda zaklad v poradi,
-    # text rozdilu overuje posledni predchozi vyskyt a pro zaklad dane cte posledni zaznam v dokladu.
-    bases, earlier, last = {}, {}, {}
-    for i, variant in enumerate(receipt["varianty"]):
-        name = variant.get("zaklad")
-        if items[i]["srovnatelne"] and name in ranked_by_name:
-            bases[i] = ranked_by_name[name]
-            if name in last and items[last[name]]["srovnatelne"]:
-                earlier[i] = last[name]
-        last[variant["nazev"]] = i
-    return Comparison(ranked, skipped, bases, earlier, last)
+    bases = {group.primary: group.base.primary for group in groups if group.comparable}
+    return Comparison(ranked, skipped, bases)
 
 
 def citation(quote):
     return f"{quote['ustanoveni']} ({quote['zneni']}): „{quote['text']}“"
 
 
-def ranking(receipt, comparison, outcome, who):
+def ranking(receipt, comparison, people):
+    outcome, who = people.outcome, people.who
     variants = receipt["varianty"]
     control = receipt["kontrola"]
     purpose = control["ucel"]
@@ -141,7 +187,7 @@ def differences(receipt, compared):
     for i, v in enumerate(variants):
         if "zaklad" not in v:
             continue
-        base = compared.earlier_bases.get(i)
+        base = compared.bases.get(i)
         prefix = f"{v['nazev']} proti variantě {v['zaklad']}"
         if base is None:
             changes.append(f"{prefix}: různé nebo neúplné podklady, rozdíl neuvádíme.")
@@ -151,8 +197,7 @@ def differences(receipt, compared):
             changes.append(f"{prefix}: odvody {money(delta['odvody'])}, zbude {more_or_less(delta['tokPoOdvodech'])}")
         else:
             changes.append(f"{prefix}: {label} {money(items[i]['hodnota'] - items[base]['hodnota'])}")
-        record = variants[compared.last_by_name[v["zaklad"]]]
-        if tax := tax_base_change(record, v):
+        if tax := tax_base_change(variants[base], v):
             changes.append(tax)
     if changes:
         yield Section("Rozdíly proti základu", changes)
@@ -184,14 +229,16 @@ def references(receipt, who):
     yield Section("Použité výklady", notes or ["Doklad neuvádí žádný výklad."])
 
 
-def boundaries(limits, outcome):
+def boundaries(limits, people):
     near, restrictions = [], []
-    for person in limits:
-        restrictions.extend(f"{person['nazev']} – `{b['id']}` – {b['omezeni']}"
+    indices = (i for group in people.focus for i in group.people)
+    for i, person in zip(indices, limits):
+        name = people.labels.get(i, person["nazev"])
+        restrictions.extend(f"{name} – `{b['id']}` – {b['omezeni']}"
                             for b in person["hranice"] if "omezeni" in b)
         rows = sorted(person["hranice"], key=lambda b: (abs(b["rezerva"]), b["id"]))[:NEAREST]
         for b in rows:
-            text = (f"{person['nazev']}: {KINDS[b['druh']]} `{b['id']}` {money(b['mez'])} podle {b['ustanoveni']}, "
+            text = (f"{name}: {KINDS[b['druh']]} `{b['id']}` {money(b['mez'])} podle {b['ustanoveni']}, "
                     f"hodnota {money(b['hodnota'])}, rezerva {money(b['rezerva'])}")
             if "rozdil" in b:
                 text += (f". Změna pole o {money(b['zmenaPole'])} překročí hranici. Mezi {money(b['pred'])} a {money(b['po'])} v poli `{b['menenePole']}` se odvody změní o "
@@ -200,18 +247,19 @@ def boundaries(limits, outcome):
                     text += f" a zbude {more_or_less(b['rozdil']['tokPoOdvodech'])}"
             near.append(text + f" (`{b['deklarace']}`)")
     near = near or ["Model u variant neměří žádnou hranici."]
-    if outcome:
-        near.insert(0, f"Hledáme je jen u těchto kombinací – {', '.join(outcome.focus())}.")
+    if people.outcome:
+        near.insert(0, f"Hledáme je jen u těchto kombinací – {', '.join(people.outcome.focus())}.")
     yield Section("Nejbližší hranice", near)
     if restrictions:
         yield Section("Omezení hledání hranic", restrictions)
 
 
-def sections(receipt, limits, outcome=None):
+def sections(receipt, limits, people=None):
     """Obsah i poradi oddilu sdileji Markdown a HTML."""
-    who = outcome.groups.who if outcome else ", ".join
-    compared = comparison(receipt)
-    parts = [*ranking(receipt, compared, outcome, who), *amounts(receipt), *differences(receipt, compared),
-             *references(receipt, who), *boundaries(limits, outcome),
+    people = people or ReportPeople(receipt)
+    receipt = people.display(receipt)
+    compared = comparison(receipt["kontrola"], people.groups)
+    parts = [*ranking(receipt, compared, people), *amounts(receipt), *differences(receipt, compared),
+             *references(receipt, people.who), *boundaries(limits, people),
              Section(proofs.TITLE, list(proofs.lines(receipt)), role="proofs")]
-    return Report(parts, compared)
+    return Report(parts, compared, people)

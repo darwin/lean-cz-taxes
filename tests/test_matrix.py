@@ -763,6 +763,16 @@ class ResultTests(MatrixCase):
     PLANNED = {'"Vyšší mzda" z A': ["dilna.mzda.jan += 10 000"], "Výplata z A": ["dilna.vyplataZisku = 300 000"],
                '"Větší výplata" z A': ["dilna.vyplataZisku = 400 000"]}
 
+    def test_partner_in_report(self):
+        """Zkraceni vyctu kombinaci v citacich nesmi skryt osobu se jmenem jine varianty."""
+        base = BASE + '    spoluprace = {"podilProcent":30,"mesicu":12,"manzel":{}}\n'
+        variants = {'"A (manzel)" z A': ["spoluprace.podilProcent = 20"], "C z A": ["osvc.zivnost += 100000"]}
+        path = self.write(scenario(base, variants, "kdyby C", 'volba "A (manzel)"'))
+        page = self.cli("zprava", path, "--pruzkum", "P", "--ucel", "dan", "--html")
+        partner = "A (manzel) · spolupracující osoba ve variantě A"
+        self.assertIn(partner, page.split('id="laws"', 1)[1].split("</details>", 1)[0])
+        self.assertIn(f"{partner}: mez", page)
+
     def test_persons(self):
         """Dve spolupracujici osoby se scitaji. Kombinace s jinym poctem osob porovnat nejde."""
         joint = "".join(f"    spoluprace.{line}\n" for line in (

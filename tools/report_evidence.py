@@ -68,18 +68,18 @@ def evidence_rows(variant, base, notes, inherited):
                      for key, value, note in evidence_fields(variant, notes) if key not in shown]
 
 
-def evidence(receipt, order):
+def evidence(receipt, order, groups):
     inputs = receipt["vstup"]["varianty"]
     notes = receipt.get("podklady") or [{}] * len(inputs)
-    seen = {}
+    values = [{key: value for key, value in variant.items() if key != "nazev"} for variant in inputs]
     sources = []
-    for i, variant in enumerate(inputs):
-        record = next(v for v, item in zip(receipt["varianty"], receipt["kontrola"]["polozky"]) if item["oddil"] == i)
-        name = variant.get("nazev", record["nazev"])
-        base, inherited = seen.get(record.get("zaklad"), (None, None))
-        values = {key: value for key, value in variant.items() if key != "nazev"}
-        seen[name] = values, notes[i]
-        changed, rest = evidence_rows(values, base, notes[i], inherited)
+    for group in groups:
+        i = group.index
+        record = receipt["varianty"][group.primary]
+        name = record["nazev"]
+        base = values[group.base.index] if group.base else None
+        inherited = notes[group.base.index] if group.base else None
+        changed, rest = evidence_rows(values[i], base, notes[i], inherited)
         rows = changed + rest
         subtitle = f'Změny proti variantě {record["zaklad"]}' if base is not None else ""
         headers = ["Pole", "Hodnota", "Podklad a potvrzení"]

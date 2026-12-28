@@ -294,8 +294,9 @@ def run(term, result, control, detail, surveys=()):
 def breakdown(term, result, control, detail):
     """Rozpis kazde varianty. Bez --detail jen vyporadani dane, kdyz se na nej uzivatel pta."""
     records, blocks = result["varianty"], []
-    coverage = review.annual(result, "odvody")["polozky"] if detail else control["polozky"]
-    for v, item, scope in zip(records, control["polozky"], coverage):
+    coverage = review.annual(result, "odvody") if detail else control
+    sections = review.annual_sections(result, coverage) if detail else []
+    for v, item, scope in zip(records, control["polozky"], coverage["polozky"]):
         source = result["vstup"]["varianty"][item["oddil"]]
         if (detail or control["ucel"] == "doplatek") and "spoluprace" not in source:
             rows = settlement(v, source)
@@ -304,8 +305,7 @@ def breakdown(term, result, control, detail):
                               term.table(["Vypořádání DPFO", "Částka"], rows, right=(1,), total=True))
         if detail:
             lines = [term.line(v["nazev"], "accent"), amount_details(term, v["castky"], scope["uplne"])]
-            if "zaklad" in v and scope["srovnatelne"] and any(
-                    b["nazev"] == v["zaklad"] and b["srovnatelne"] for b in coverage):
+            if sections[item["oddil"]].comparable:
                 delta = v["rozdilProtiZakladu"]
                 lines.append(term.pair("Proti variantě", v["zaklad"]))
                 lines.append(term.pair("Rozdíl odvodů v Kč", signed(delta["odvody"])))
@@ -341,19 +341,19 @@ def plain_diff(comparisons, control):
     return review.with_warnings("\n".join(lines) or "Žádná odvozená varianta.", control)
 
 
-def diff(term, computed, comparisons, control, detail):
-    comparisons = [dict(pair, zmeny=list(displayed_changes(pair["zmeny"]))) for pair in comparisons]
+def diff(term, computed, pairs, control, detail):
+    comparisons = [(section, dict(pair, zmeny=list(displayed_changes(pair["zmeny"])))) for section, pair in pairs]
     if not term:
-        return plain_diff(comparisons, control)
+        return plain_diff((change for _, change in comparisons), control)
     year = computed["rok"]
-    records = {v["nazev"]: v for v in computed["varianty"]}
+    records = computed["varianty"]
     target = review.PURPOSES[control["ucel"]][0]
     keys = ["odvody", "tokPoOdvodech"] if target in ("odvody", "tokPoOdvodech") and any(
-        c["rozdily"] and c["rozdily"][0]["tokPoOdvodech"] is not None for c in comparisons) else [target]
+        c["rozdily"] and c["rozdily"][0]["tokPoOdvodech"] is not None for _, c in comparisons) else [target]
     headers = ["Varianta", "Proti variantě"] + (["Δ odvody", "Δ zbude"] if len(keys) == 2 else ["Rozdíl"])
     focus = 2 + keys.index(target)
     rows, styles, extra = [], {}, []
-    for i, change in enumerate(comparisons):
+    for i, (section, change) in enumerate(comparisons):
         name, base = change["nazev"], change["zaklad"]
         row = [name, base]
         if change["srovnatelne"]:
@@ -374,10 +374,11 @@ def diff(term, computed, comparisons, control, detail):
             fields = [[c["pole"], display(c["pred"]), display(c["po"])] for c in change["zmeny"]]
             extra.append(term.line(f"{name} proti variantě {base}", "bold") + "\n"
                          + (term.table(["Pole", "Před", "Po"], fields, right=(1, 2)) or "Žádné změny polí."))
-            if change["srovnatelne"] and (tax := tax_base_change(records[base], records[name])):
+            before, after = records[section.base.primary], records[section.primary]
+            if section.comparable and (tax := tax_base_change(before, after)):
                 extra.append(term.line(tax))
-            if change["srovnatelne"] and control["ucel"] in ("tok", "odvody"):
-                breakdown = component_changes(records[base], records[name])
+            if section.comparable and control["ucel"] in ("tok", "odvody"):
+                breakdown = component_changes(before, after)
                 if breakdown:
                     extra.append(term.table(["Složka v Kč", "Před", "Po", "Rozdíl"], breakdown,
                                             right=(1, 2, 3), focus=3, total=True))

@@ -148,6 +148,10 @@ a případný rozdíl. Složení odvodů vybrané varianty najdete nad tabulkou.
 základů přímo pod částkou. V oddílu **Jak vyšel výsledek** uvidíte i příspěvek daně a obou
 pojistných, pokud je lze porovnat. **Odhadované vstupy** rozbalíte v upozornění nad výsledkem.
 
+Když má spolupracující osoba stejné jméno jako jiná osoba nebo varianta, zpráva u ní doplní roli a název
+varianty, ke které patří. Pokud už někdo používá i tento popisek, zpráva k němu přidá číslo.
+Výchozí variantu pro porovnání vždy určuje dědění ve scénáři.
+
 V oddílu **Vlastní porovnání** můžete vybraný řádek porovnat s jinou srovnatelnou variantou.
 Tím nezměníte původní rozdíly v tabulce ani dědění vstupů. U otázky, kolik zbude, ukáže vodopádový graf,
 z čeho se rozdíl skládá, tedy změnu peněz před odvody a jednotlivé odvody. Nižší daň má v grafu

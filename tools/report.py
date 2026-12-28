@@ -8,11 +8,12 @@ from cli_help import CliParser
 from model_cli import annual_only, build_receipt, expand_scenarios, read_with_document, with_quotes
 from progress import silent, track
 from report_html import html
-from report_sections import sections
+from report_sections import ReportPeople, sections
 from reserves import reserves
 
 
-def markdown(year, parts, outcome=None):
+def markdown(year, parts):
+    outcome = parts.people.outcome
     lines = [f"# Srovnání variant za rok {year}", ""]
     for block in matrix_report.markdown(outcome) if outcome else ():
         lines += [block, ""]
@@ -23,8 +24,8 @@ def markdown(year, parts, outcome=None):
     return "\n".join(lines)
 
 
-def render(receipt, parts, as_html, outcome=None):
-    return html(receipt, parts, outcome) if as_html else markdown(receipt["rok"], parts, outcome)
+def render(receipt, parts, as_html):
+    return html(receipt, parts) if as_html else markdown(receipt["rok"], parts)
 
 
 def build(source, purpose="auto", strict=False):
@@ -46,17 +47,14 @@ def build_data(computed, quotes, control, notify=silent, notes=None, outcome=Non
     receipt = build_receipt(computed, quotes, notes)
     receipt.update(kontrola=control, vstup=computed["vstup"], podklady=notes,
                    pokryti=review.annual(computed, "odvody"))
-    people = [[] for _ in scenarios]
-    for item, record in zip(control["polozky"], computed["varianty"]):
-        people[item["oddil"]].append(record)
+    people = ReportPeople(receipt, outcome)
     limits = []
     # Hledani za hranici vyzaduje desitky vypoctu na variantu, u vsech kombinaci pruzkumu by trvalo i minuty.
-    focus = outcome.focus() if outcome else ()
-    chosen = [i for i, scenario in enumerate(scenarios) if not outcome or scenario["nazev"] in focus]
-    for i in track(chosen, "Hledám hranice", notify):
-        limits.extend(reserves(options, scenarios[i], assessed=people[i]))
+    for group in track(people.focus, "Hledám hranice", notify):
+        assessed = [computed["varianty"][i] for i in group.people]
+        limits.extend(reserves(options, scenarios[group.index], assessed=assessed))
     notify("Sestavuji zprávu")
-    return receipt, limits, sections(receipt, limits, outcome)
+    return receipt, limits, sections(receipt, limits, people)
 
 
 def main():

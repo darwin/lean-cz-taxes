@@ -91,7 +91,7 @@ def search_box(key, label, hint):
             f'<output for="{key}" aria-live="polite"></output></div>')
 
 
-def laws(receipt, who=", ".join):
+def laws(receipt, who):
     """Jedno zneni zobrazime jednou se vsemi pravidly, ktera se o nej opiraji."""
     sources = {}
     for name, quotes in sorted(receipt["pravidla"].items()):
@@ -134,19 +134,21 @@ def appendices(receipt, sections):
             yield appendix(part)
 
 
-def html(receipt, parts, outcome=None):
+def html(receipt, parts):
+    outcome = parts.people.outcome
+    receipt = parts.people.display(receipt)
     year = int(receipt["rok"])
     css = styles() + (asset("matrix_report.css") if outcome else "")
     script = asset("report_theme.js") + (asset("matrix_report.js") if outcome else "") + asset("report.js")
-    citations, links = laws(receipt, outcome.groups.who) if outcome else laws(receipt)
+    citations, links = laws(receipt, parts.people.who)
     order = parts.comparison.display_order(outcome)
     bases = parts.comparison.bases
     mode = correction_status(receipt)
     mode_link = f'<a href="#corrections">{mode}</a>'
     body = [HEADER.format(brand=brand(), year=year, toolbar=TOOLBAR), '<main id="overview">', PRIVATE,
-            overview(receipt, order, bases, mode_link, outcome),
+            overview(receipt, order, bases, mode_link, parts.people),
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
-            '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
+            '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order, parts.people.groups), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations,
             *appendices(receipt, parts.sections)]
     body.append(f'</section></main><footer><span>Výpočet podle zadaných podkladů · {mode_link}</span>'

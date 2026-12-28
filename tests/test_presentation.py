@@ -63,20 +63,68 @@ varianta Další z Změna
         joint = dict(nazev="A", osvc=dict(zivnost=500000), spoluprace=dict(podilProcent=30, mesicu=12, manzel={}))
         child = dict(nazev="D", zaklad=base["nazev"], zamestnani=900000)
         path = self.root / "varianty.json"
-        for variants, expected in [
-            ([base, joint, child], "různé nebo neúplné podklady, rozdíl neuvádíme."),
-            ([joint, base, child], "Základ daně podle § 5 · 500 000 Kč → 900 000 Kč"),
-            ([base, child, joint], "Základ daně podle § 5 · 60 000 Kč → 900 000 Kč"),
-        ]:
-            with self.subTest(expected=expected):
+        expected = "Základ daně podle § 5 · 500 000 Kč → 900 000 Kč"
+        partner = "A (manzel) · spolupracující osoba ve variantě A"
+        for variants in ([base, joint, child], [joint, base, child], [base, child, joint]):
+            with self.subTest(order=[v["nazev"] for v in variants]):
                 path.write_text(json.dumps(dict(rok=2026, varianty=variants)), encoding="utf-8")
                 receipt, _, parts = report.build(path, "dan")
                 text = report.markdown(receipt["rok"], parts)
-                page = report.html(receipt, parts)
+                page = spaced(report.html(receipt, parts))
+                self.assertEqual([v["nazev"] for v in receipt["varianty"]].count(base["nazev"]), 2)
                 changes = text.split("## Rozdíly proti základu", 1)[1].split("## ", 1)[0]
-                self.assertIn(expected, changes)
-                self.assertIn(expected, page.replace("\u00a0", " "))
+                self.assertEqual(changes.strip().splitlines(), [
+                    "- D proti variantě A (manzel): daň po bonusu 60 000 Kč", "- " + expected])
+                self.assertEqual(page.count(expected), 2)
                 self.assertIn("vůči variantě „A (manzel)“", page)
+                self.assertIn("1. A (manzel): daň po bonusu 44 160 Kč", text)
+                self.assertIn(f"2026 / {partner} Mimo pořadí", text)
+                self.assertIn(f">{partner}</a>", page)
+                self.assertIn(f"Jak vyšel výsledek <span>· {partner}</span>", page)
+
+    def test_partner_named_like_base(self):
+        """Vlastni jmeno muze mit vice spolupracujicich osob i samostatny zaklad."""
+        path = self.write("""verze 1
+rok 2026
+varianta B
+    zamestnani = 500000
+varianta A
+    osvc.zivnost = 500000
+    spoluprace = {"podilProcent":30,"mesicu":12,"manzel":{"nazev":"B"}}
+varianta D z B
+    zamestnani = 900000
+varianta C z A
+    spoluprace.podilProcent = 20""")
+        args = path, "--ucel", "dan"
+        first, joint = json.loads(self.cli("porovnej", *args, "--json"))
+        self.assertEqual(first["rozdily"], [{"nazev": "D", "danPoBonusu": 60000}])
+        self.assertEqual(joint["rozdily"], [])
+        detail, _ = self.tty("porovnej", *args, "--detail", NO_COLOR="1", columns=120)
+        self.assertIn("Základ daně podle § 5 · 500 000 Kč → 900 000 Kč", detail)
+        text = self.cli("zprava", *args)
+        label = "B · spolupracující osoba ve variantě"
+        self.assertIn(f"{label} C proti variantě {label} A: různé nebo neúplné podklady", text)
+        alone = self.cli("zprava", *args, "--varianta", "A")
+        self.assertIn("## Mimo pořadí\n\n- A\n- B\n", alone)
+        self.assertNotIn(label, alone)
+        self.assertIn("jednoznačné názvy osob a variant", self.cli("snimek", "vytvor", *args, error=True))
+
+    def test_partner_label_already_used(self):
+        """I cely popisek muze uzivatel zadat jako nazev jine varianty."""
+        label = "B · spolupracující osoba ve variantě A"
+        path = self.write(f"""rok 2026
+varianta A
+    osvc.zivnost = 500000
+    spoluprace.podilProcent = 30
+    spoluprace.mesicu = 12
+    spoluprace.manzel.nazev = B
+varianta B
+    zamestnani = 500000
+varianta "{label}"
+    zamestnani = 700000""")
+        text = self.cli("zprava", path, "--ucel", "dan")
+        self.assertIn(f"## Mimo pořadí\n\n- A\n- {label} (2)\n", text)
+        self.assertIn(f"2. {label}: daň po bonusu", text)
 
     def test_report_anchors(self):
         """Prejmenovani oddilu nesmi zmenit odkazy ani zdvojit upozorneni z prehledu."""
