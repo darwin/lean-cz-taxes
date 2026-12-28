@@ -22,11 +22,11 @@ from progress import Progress
 from scenario_fields import displayed_changes, displayed_fields, input_changes
 from scenario_names import field_path
 from scenario_reader import ScenarioError, Source, diagnostic_fields, model_path_error
+from scenario_sections import detailed
 from terminal import safe, terminal
 
 
 def positions(sources):
-    from scenarios import detailed
     return {key: site.position() for key, site in detailed(sources).items()}
 
 

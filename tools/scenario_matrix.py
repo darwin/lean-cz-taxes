@@ -14,6 +14,7 @@ from scenario_changes import clash_places, common_path, inner_path
 from scenario_fields import related
 from scenario_names import diagnostic, field_path, field_value
 from scenario_reader import ScenarioError, Source, plain_path
+from scenario_sections import Section
 from scenario_values import CHANGES, FLAGS, QUOTED, WORD, Change, offset, text_value
 
 LIMIT = 1024
@@ -57,8 +58,8 @@ class Cell:
     `variant` je varianta scenare se stejnym obsahem."""
     picks: tuple
     layers: list
-    section: object = None
-    variant: object = None
+    section: Section = None
+    variant: Section = None
     issues: list = field(default_factory=list)
 
 
@@ -325,7 +326,7 @@ class Matrix:
     def ready(self):
         return [cell for cell in self.cells if cell.section and not cell.issues]
 
-    def adopt(self, complete):
+    def adopt(self):
         """Oddily pro vypocet. Predky zakladu potrebuje Lean k jeho rozbaleni, vyber je pak zase vynecha."""
         parents = [self.base]
         while parents[0].base:
@@ -339,7 +340,7 @@ class Matrix:
                 taken.add(cell.section.name)
         for cell in self.ready():
             try:
-                complete(cell.section)
+                cell.section.complete(self.variants)
             except ScenarioError as error:
                 cell.issues = list(error.issues)
         return [*parents, *(cell.section for cell in self.ready())]

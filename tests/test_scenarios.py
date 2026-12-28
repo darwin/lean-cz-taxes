@@ -680,6 +680,21 @@ varianta Nabídka z Plán
         self.assertIn("100 000 → 100 001", difference)
         self.assertIn("  Nelze porovnat odvody ani to, kolik zbude.\n", difference)
 
+    def test_direct_base_selection(self):
+        """Porovnani prida jen primy zaklad. Po rozbaleni starsiho predka zustane u obou variant puvod odhadu."""
+        doc = self.compiled("""rok 2026
+varianta A
+    zamestnani = ~600000 zdroj Smlouva
+varianta B z A
+    odpocty.dary = 1000
+varianta C z B
+    odpocty.dary += 500""", names=["C"], parents=True)
+        self.assertEqual(doc.data["varianty"], [
+            dict(nazev="B", zamestnani=600000, odpocty=dict(dary=1000)),
+            dict(nazev="C", zaklad="B", odpocty=dict(dary=1500))])
+        self.assertEqual(doc.detached, {"B": "A"})
+        self.assertEqual([notes["zamestnani"] for notes in doc.notes()], [dict(stav="odhad", zdroj="Smlouva")] * 2)
+
     def test_list_differences(self):
         """Ze seznamu vypiseme zmenena pole a cele radky, ktere pribyly nebo zmizely. V JSON zustavaji cele seznamy."""
         path = EXAMPLES / "rizikova-prace.md"
