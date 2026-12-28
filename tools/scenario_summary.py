@@ -36,9 +36,10 @@ def overview(result, control, document):
 def annual(result, control, document):
     data = overview(result, control, document)
     coverage = review.annual(result, "odvody")["polozky"]
-    sources = {v["nazev"]: v for v in result["vstup"]["varianty"]}
-    items = {i["nazev"]: i for i in control["polozky"]}
-    for row, item, scope in zip(result["varianty"], control["polozky"], coverage):
+    sources = result["vstup"]["varianty"]
+    sections = review.annual_sections(result, control)
+    items = control["polozky"]
+    for i, (row, item, scope) in enumerate(zip(result["varianty"], items, coverage)):
         amounts = dict(row["castky"])
         if not scope["uplne"]:
             amounts.update(odvody=None, tokPoOdvodech=None)
@@ -49,10 +50,12 @@ def annual(result, control, document):
             entry["priRadneUhrade"] = cash
         if base := row.get("zaklad"):
             entry.update(zaklad=base, rozdil=None)
-            if item["srovnatelne"] and items.get(base, {}).get("srovnatelne"):
-                entry["rozdil"] = item["hodnota"] - items[base]["hodnota"]
-            if base in sources and row["nazev"] in sources:
-                entry["zmenenaPole"] = [c["pole"] for c in input_changes(sources[base], sources[row["nazev"]], skip_name=True)]
+            section = sections[item["oddil"]]
+            if section.comparable:
+                entry["rozdil"] = item["hodnota"] - items[section.base.primary]["hodnota"]
+            if i == section.primary:
+                changes = input_changes(sources[section.base.index], sources[section.index], skip_name=True)
+                entry["zmenenaPole"] = [c["pole"] for c in changes]
         data["vysledky"].append(entry)
     return data
 

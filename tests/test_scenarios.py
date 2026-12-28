@@ -727,6 +727,30 @@ varianta C z A
         self.assertEqual(single["upozorneni"], [])
         self.assertEqual([row["nazev"] for row in single["rozdily"]], ["C"])
 
+    def test_summary_partner_name(self):
+        """Rozdil a zmeny vstupu patri k odvozene variante i pri shode jmen obou dvojic."""
+        path = self.write("""verze 1
+rok 2026
+varianta "A (manzel)"
+    zamestnani = 500000
+varianta A
+    osvc.zivnost = 500000
+    spoluprace = {"podilProcent":30,"mesicu":12,"manzel":{}}
+varianta "B (manzel)" z "A (manzel)"
+    zamestnani = 900000
+varianta B z A
+    spoluprace.podilProcent = 20""")
+        args = path, "--ucel", "dan", "--json"
+        first, second = json.loads(self.cli("porovnej", *args))
+        rows = json.loads(self.cli("spocitej", *args, "--souhrn"))["vysledky"]
+        self.assertEqual([r["nazev"] for r in rows], ["A (manzel)", "A", "A (manzel)", "B (manzel)", "B", "B (manzel)"])
+        self.assertEqual(rows[3]["rozdil"], first["rozdily"][0]["danPoBonusu"])
+        self.assertEqual(rows[3]["zmenenaPole"], ["zamestnani"])
+        self.assertEqual(second["rozdily"], [])
+        self.assertEqual(rows[4]["zmenenaPole"], ["spoluprace.podilProcent"])
+        self.assertIsNone(rows[5]["rozdil"])
+        self.assertNotIn("zmenenaPole", rows[5])
+
     def test_list_differences(self):
         """Ze seznamu vypiseme zmenena pole a cele radky, ktere pribyly nebo zmizely. V JSON zustavaji cele seznamy."""
         path = EXAMPLES / "rizikova-prace.md"

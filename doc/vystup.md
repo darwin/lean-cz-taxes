@@ -33,7 +33,8 @@ Při `uplne = false` jde nanejvýš o dílčí výsledek. Pořadí vyvozujte jen
 
 - U odvozené varianty je `rozdil` změna vybrané částky proti `zaklad`. Nula znamená shodu.
   Při chybějícím či nesrovnatelném základu rozdíl chybí nebo je `null`.
-  `zmenenaPole` označuje změny vstupů. Původní a nové hodnoty poskytne `porovnej --json`.
+  `zmenenaPole` označuje změny vstupů. U samostatné DPFO se spoluprací je najdete u hlavní osoby.
+  Původní a nové hodnoty poskytne `porovnej --json`.
 - U jednotlivce rozlišujte `castky`, `zakladDane` a `doplatky`. Při neúplných odvodech
   jsou v `castky` prázdné `odvody` i `tokPoOdvodech`. Podle situace se přidají podmínky, ID korekcí,
   jejich ověření a revize výkladů. V propojeném plánu jsou tyto údaje u členů v `osoby`.
