@@ -336,19 +336,21 @@ platbyDane.srazeneZalohy = 250000""")
                 self.assertNotIn("SYNTHETIC", error)
 
     def test_versions(self):
-        # Podana priznani zustavaji ve verzi struktury, ktera platila v den podani. Drive mela cislo jen dve casti.
+        # Podana priznani uvadeji nizsi cislo struktury, prazdne nebo zadne. Porovname je i doplnime a cislo nezmenime.
         source, path, out = (self.root / name for name in ("nove.xml", "starsi.xml", "doplnene.xml"))
         self.cli("epo", "export", PLAN, *ACTUAL, "--vystup", source)
         xml = source.read_text(encoding="utf-8")
         self.assertIn('verzePis="01.01.02"', xml)
-        for version in ("01.01", "01.01.01"):
-            path.write_text(xml.replace("01.01.02", version), encoding="utf-8")
-            checked = json.loads(self.cli("epo", "over", PLAN, path, *ACTUAL, "--json"))
-            self.assertTrue(checked["ok"])
-            self.assertIn(f"verzi struktury {version}.", checked["poznamky"][-1])
-        self.assertIn("01.01.01", self.cli("epo", "export", PLAN, *ACTUAL, "--zaklad", path, "--vystup", out, error=True))
-        self.assertFalse(out.exists())
-        for version in ("01.01.03", "01.02", "02.01.01", "01.01.02.01", "1", "", "SYNTHETIC"):
+        checked = self.cli("epo", "over", PLAN, source, *ACTUAL, "--json")
+        self.assertTrue(json.loads(checked)["ok"])
+        for stated in (' verzePis="01.01"', ' verzePis="01.01.01"', ' verzePis=""', ""):
+            older = xml.replace(' verzePis="01.01.02"', stated)
+            path.write_text(older, encoding="utf-8")
+            self.assertEqual(self.cli("epo", "over", PLAN, path, *ACTUAL, "--json"), checked)
+            self.cli("epo", "export", PLAN, *ACTUAL, "--zaklad", path, "--vystup", out)
+            self.assertEqual(out.read_text(encoding="utf-8"), older)
+            out.unlink()
+        for version in ("01.01.03", "01.02", "02.01.01", "01.01.02.01", "1", "SYNTHETIC"):
             path.write_text(xml.replace("01.01.02", version), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Nepodporovaná verze XML. Čteme strukturu 01.01.02 a starší."):
                 read(path)

@@ -73,8 +73,7 @@ nahraďte cesty a název varianty svými. U jediné varianty můžete `--variant
 - **S volbou `--zaklad`** se změní mapované hodnoty. Osobní údaje, přílohy a žádost o vrácení přeplatku
   zůstanou v kopii. Zkontrolujte je znovu, zejména částku žádosti a pořadí dětí. Původní protokol
   `Kontrola` pro upravený soubor neplatí a do kopie se nepřenáší. Při nesouladu roku, typu,
-  počtu dětí nebo neznámých dalších výpočtech se export zastaví. Použijte návod. Soubor se starší verzí struktury
-  nejdřív načtěte do EPO a znovu uložte.
+  počtu dětí nebo neznámých dalších výpočtech se export zastaví. Použijte návod.
 - **Více činností** vyžaduje kódy `--nace KÓD` v pořadí podle návodu, od nejvyššího příjmu.
   Volbu opakujte pro každou činnost, pokud kódy už nejsou ve výchozím XML. U jedné činnosti
   lze kód doplnit až v EPO. Správnost kódu ani čísla úřadu v číselníku příkaz neověřuje.
@@ -146,7 +145,7 @@ Obě volby popisuje [příručka k online finančnímu úřadu](https://adisspr.
 Alenka ze souboru jen vyjme přiznání, **platnost podpisu neověřuje**.
 
 - **Scénář sestavte z původních podkladů.** Kdybyste částky opsali z přiznání, porovnali byste ho samo se sebou.
-- **Starší přiznání** mívá nižší verzi struktury než dnešní EPO. Kontrola ho přijme a verzi uvede v poznámkách.
+- **Starší přiznání** přečteme od [roku 2020](#co-přenášíme), i když uvádí nižší verzi struktury než dnešní EPO.
 
 ## Jedna osoba z propojeného plánu
 
@@ -184,7 +183,8 @@ U načítaného přiznání se typ zjistí ze souboru. Podporujeme soubory do 32
 v UTF-8, Windows-1250 nebo ISO-8859-2. Popisy struktury DPFDP7 a DPFZC2 ve verzi 01.01.02 uvádějí roky 2024 a 2025.
 Oba živé formuláře jsme přesto vyzkoušeli i [pro rok 2026](overeni.md#pokrytí-podle-roku). Dne 12. 12. 2026 zobrazily
 období od 1. 1. do 31. 12. 2026 a upozornily, že přiznání lze podat až od 1. 1. 2027.
-Přiznání s novější verzí struktury Alenka odmítne. Použijte návod a ověřte čísla řádků.
+Přiznání s vyšší verzí struktury Alenka odmítne. Soubor ji ale uvádět nemusí. Po změně formuláře proto použijte návod
+a ověřte čísla řádků.
 
 **Co zbývá ručně** závisí na variantě. Typicky jde o identifikaci osob, údaje o činnosti, přílohy a žádost o přeplatek.
 Součet spoření rozdělte podle potvrzení na jednotlivé produkty. Rozpis § 10, ztrát z předchozích let, zahraničních

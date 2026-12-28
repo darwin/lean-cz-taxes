@@ -32,12 +32,6 @@ def release(version):
     return tuple(map(int, version.split(".")))
 
 
-def older(form):
-    """Uvedena verze, pokud je nizsi nez overena. Mapa radku pro ni plati, nove verze zatim pole jen pridavaly."""
-    written = form.get("verzePis")
-    return written if written and release(written) < release(VERSIONS[form.tag]) else None
-
-
 def parse(raw):
     """Odmitneme DTD pred rozborem. Do chyb nikdy nekopirujeme zadne casti XML."""
     try:
@@ -82,8 +76,9 @@ def read(path):
     form = root[0]
     if form.tag not in ORDER:
         raise ValueError("Podporováno je pouze přiznání fyzických osob DPFDP5, DPFDP6, DPFZC1, DPFDP7 nebo DPFZC2.")
+    # Cislo je nepovinne a podana priznani ho s upravou struktury menit nemusi. Mapa radku plati i pro nizsi.
     written, version = form.get("verzePis"), VERSIONS[form.tag]
-    if written is not None and (not RELEASE.fullmatch(written) or release(written) > release(version)):
+    if written and (not RELEASE.fullmatch(written) or release(written) > release(version)):
         raise ValueError(f"Nepodporovaná verze XML. Čteme strukturu {version} a starší.")
     if len(form) > 5000 or any(item.tag != "Prilohy" and len(item) for item in form):
         raise ValueError("Neplatná struktura vět EPO.")
