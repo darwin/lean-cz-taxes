@@ -324,7 +324,7 @@ def from_scenario(path, root, name, form, year=None, subject=None):
     """Vyber jedne osoby a roku. Derivace, opravy i pripadne odhady prenechame modelu."""
     document = None
     if path.suffix.lower() == ".json":
-        from snapshots import VIEWS_SCHEMA, parse
+        from snapshot_format import VIEWS_SCHEMA, parse
         data = parse(read_private(path))
         if isinstance(data, dict) and ("vetve" in data or data.get("schema") == VIEWS_SCHEMA):
             raise ValueError("Porovnání výkladů nelze použít jako podklad pro EPO.")

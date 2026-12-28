@@ -186,7 +186,7 @@ def convert_value(document, key, value, site):
 
 def frozen_variant(raw, site, name):
     """Cteme jen rozbalene rocni zadani z overeneho snimku. Jeho odkazy nesledujeme."""
-    from snapshots import VIEWS_SCHEMA, load_bytes
+    from snapshot_format import VIEWS_SCHEMA, load_bytes
     try:
         snapshot = load_bytes(raw)
         if snapshot["schema"] == VIEWS_SCHEMA:

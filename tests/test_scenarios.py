@@ -13,12 +13,12 @@ from unittest.mock import Mock, patch
 from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase, spaced
 
+from doctor import model_paths
 from model_cli import model_output, read_scenarios, run_model
 from review import annual
 from scenario_fields import displayed_changes
 from scenario_names import load_catalog
 from scenarios import ScenarioError, compile_document
-from snapshots import model_paths
 
 class ScenarioTests(ScenarioCase):
     def test_summary(self):
@@ -365,8 +365,8 @@ varianta Nabídka z Plán
         tools = self.root / "tools"
         tools.mkdir()
         (self.root / "alenka").touch()
-        with patch("snapshots.ROOT", self.root), patch("snapshots.source_paths", return_value=[]), \
-                patch("snapshots.repository", return_value=(None, None)):
+        with patch("doctor.ROOT", self.root), patch("snapshot_format.ROOT", self.root), \
+                patch("doctor.source_paths", return_value=[]), patch("doctor.repository", return_value=(None, None)):
             (self.root / "sources").mkdir()
             (self.root / "sources/manifest.json").touch()
             previous = version()

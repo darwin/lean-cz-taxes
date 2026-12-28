@@ -80,7 +80,7 @@ class EnvironmentTests(ScenarioCase):
 
     def test_version_without_model(self):
         with patch("doctor.MODEL", self.root), patch("doctor.MODEL_BIN", self.root / "missing"), \
-                patch("snapshots.repository", return_value=(None, None)), patch("doctor.sources", side_effect=OSError):
+                patch("doctor.repository", return_value=(None, None)), patch("doctor.sources", side_effect=OSError):
             info = doctor.version_info()
             for key in ("revize", "pracovniZmeny", "zdroje", "program", "verzeAlenky", "vyvojova"):
                 self.assertIsNone(info[key])
@@ -152,7 +152,7 @@ class EnvironmentTests(ScenarioCase):
         plan = self.write('verze 1\nrok 2026\nvarianta Prace\n    zamestnani = 600000')
         config, saved = self.root / "lakefile.toml", self.root / "plan.json"
         data, files, _ = snapshots.read_input(plan)
-        with patch("doctor.MODEL", self.root), patch("snapshots.repository", return_value=(None, None)):
+        with patch("doctor.MODEL", self.root), patch("doctor.repository", return_value=(None, None)):
             config.write_text('version = "2027.1.0"\n', encoding="utf-8")
             snapshots.save(saved, snapshots.create(data, files, "dan", strict=True))
             original = saved.read_bytes()
@@ -168,10 +168,10 @@ class EnvironmentTests(ScenarioCase):
 
     def test_archive_version(self):
         """Bez vlastniho Gitu neprebirame revizi z nadrazene slozky ani do snimku."""
-        with patch("snapshots.ROOT", self.root), patch("snapshots.model_paths", return_value=[]), \
-                patch("snapshots.subprocess.check_output") as git:
+        with patch("doctor.ROOT", self.root), patch("doctor.model_paths", return_value=[]), \
+                patch("doctor.subprocess.check_output") as git:
             git.return_value = "b" * 40
-            self.assertEqual(snapshots.repository([]), (None, None))
+            self.assertEqual(doctor.repository([]), (None, None))
             self.assertIn(" · bez revize Git · ", doctor.version_text(doctor.version_info("a" * 64, "c" * 64)))
             git.assert_not_called()
             (self.root / ".git").mkdir()

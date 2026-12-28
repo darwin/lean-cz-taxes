@@ -3,9 +3,10 @@
 import os
 import platform
 import re
+import subprocess
 import sys
 
-from build_model import sources, toolchain_status
+from build_model import file_digest, source_paths, sources, toolchain_status
 from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, verified_binary, verified_model, with_quotes
 from private_files import OutsideError
 
@@ -20,9 +21,31 @@ def project_version():
     return number[1] + (number[2] or "") if number else "?"
 
 
+def model_paths():
+    paths = [ROOT / "alenka", *source_paths()]
+    paths.extend(path for path in (ROOT / "tools").iterdir()
+                 if path.suffix in {".py", ".css", ".js", ".html", ".svg"} and path.is_file())
+    return paths
+
+
+def repository(files):
+    # Rozbaleny archiv muze lezet uvnitr jineho repozitare. Jeho revize Alence nepatri.
+    if not (ROOT / ".git").exists():
+        return None, None
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", ROOT, *args], stderr=subprocess.DEVNULL,
+                                       text=True, timeout=10).strip()
+    try:
+        revision = git("rev-parse", "HEAD")
+        dirty = bool(git("status", "--porcelain", "--", *files, "sources/manifest.json"))
+    except (OSError, subprocess.SubprocessError):
+        revision, dirty = None, None
+    return revision, dirty
+
+
 def version_info(digest=None, inputs=None):
     """Identifikace je dostupna i bez Gitu a pred prvnim sestavenim."""
-    from snapshots import file_digest, model_paths, repository
     revision, dirty = repository([p.relative_to(ROOT).as_posix() for p in model_paths()])
     number = project_version()
     try:

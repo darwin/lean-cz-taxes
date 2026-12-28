@@ -1,86 +1,20 @@
 """Soukrome snimky vypoctu a jejich porovnani bez cteni cest prevzatych ze snimku."""
 
-from copy import deepcopy
 from decimal import Decimal
 import hashlib
-import json
-import subprocess
 
-from build_model import file_digest, source_paths
-from model_cli import MODEL_BIN, MODEL, ROOT, build_receipt, money_json, require_model, run_model, with_quotes
-from private_files import read_private, write_private
+from build_model import file_digest
+from model_cli import ROOT, build_receipt, money_json, run_model, with_quotes
+from private_files import read_private
 from progress import silent, track
 import review
 import scenario_ledgers
 from scenario_names import input_names
-from scenario_reader import Source, model_path_error
-from scenario_values import finite_number, unique_object
+from scenario_reader import model_path_error
 from scenarios import compile_document
+from snapshot_format import (LEDGER_SCHEMAS, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, SCHEMA, VIEWS_SCHEMA,
+                             canonical, digest, load, load_bytes, parse, save, seal, version)
 import years
-
-SCHEMA = "cz-tax.snapshot/1"
-LINKED_SCHEMA = "cz-tax.snapshot/linked/1"
-LINKED_YEARS_SCHEMA = "cz-tax.snapshot/linked-years/1"
-LEDGER_SCHEMAS = {"dph": "cz-tax.snapshot/vat/1", "nemovitosti": "cz-tax.snapshot/property/1"}
-VIEWS_SCHEMA = "cz-tax.snapshot/views/1"
-
-
-def canonical(value):
-    """Poradi klicu objektu nema vliv na otisk. Poradi seznamu je soucasti vstupu."""
-    if isinstance(value, dict):
-        return {k: canonical(value[k]) for k in sorted(value)}
-    if isinstance(value, list):
-        return [canonical(v) for v in value]
-    return value
-
-
-def digest(value):
-    return hashlib.sha256(money_json(canonical(value)).encode("utf-8")).hexdigest()
-
-
-def model_paths():
-    paths = [ROOT / "alenka", *source_paths()]
-    paths.extend(path for path in (ROOT / "tools").iterdir()
-                 if path.suffix in {".py", ".css", ".js", ".html", ".svg"} and path.is_file())
-    return paths
-
-
-def repository(files):
-    # Rozbaleny archiv muze lezet uvnitr jineho repozitare. Jeho revize Alence nepatri.
-    if not (ROOT / ".git").exists():
-        return None, None
-
-    def git(*args):
-        return subprocess.check_output(["git", "-C", ROOT, *args], stderr=subprocess.DEVNULL,
-                                       text=True, timeout=10).strip()
-    try:
-        revision = git("rev-parse", "HEAD")
-        dirty = bool(git("status", "--porcelain", "--", *files, "sources/manifest.json"))
-    except (OSError, subprocess.SubprocessError):
-        revision, dirty = None, None
-    return revision, dirty
-
-
-def version(*, recheck=False):
-    """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
-    from doctor import project_version
-    binary = file_digest(MODEL_BIN) if recheck else require_model()
-    files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in model_paths()}
-    revision, dirty = repository(files)
-    return {"verzeAlenky": project_version(), "revize": revision, "pracovniZmeny": dirty,
-            "lean": (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip(),
-            "program": binary, "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
-
-
-def parse(raw):
-    """Snimek i primy vstup v JSON. Do hlaseni obsah souboru nekopirujeme."""
-    try:
-        return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object, parse_float=finite_number,
-                          parse_constant=finite_number)
-    except json.JSONDecodeError as error:
-        raise ValueError(f"Neplatný JSON na řádku {error.lineno} ve sloupci {error.colno}.") from None
-    except UnicodeDecodeError:
-        raise ValueError("Soubor JSON uložte v kódování UTF-8.") from None
 
 
 def read_input(path, root=None, names=(), ready=False, survey=None, views=False):
@@ -183,31 +117,7 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
         payload["schema"] = LEDGER_SCHEMAS[ledger]
     if notes and any(notes):
         payload["udaje"] = notes
-    return dict(deepcopy(payload), otisk=digest(payload))
-
-
-def save(path, snapshot):
-    write_private(path, money_json(snapshot) + "\n")
-
-
-def load(path):
-    """Vadu prisoudime snimku, ve kterem je, i pri porovnani dvou souboru."""
-    raw = read_private(path)
-    try:
-        return load_bytes(raw)
-    except ValueError as error:
-        raise Source(path.name).error(str(error)) from None
-
-
-def load_bytes(raw):
-    data = parse(raw)
-    schemas = (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, *LEDGER_SCHEMAS.values(), VIEWS_SCHEMA)
-    if not isinstance(data, dict) or data.get("schema") not in schemas:
-        raise ValueError("Nepodporovaný formát snímku.")
-    checksum = data.pop("otisk", None)
-    if checksum != digest(data) or digest(data.get("vstup")) != data.get("otiskVstupu"):
-        raise ValueError("Otisk snímku nesouhlasí. Použijte původní soubor.")
-    return data
+    return seal(payload)
 
 
 def changes(a, b):
