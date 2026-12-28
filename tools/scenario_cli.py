@@ -11,6 +11,7 @@ import review
 import scenario_catalog
 import scenario_init
 import scenario_ledgers
+import scenario_output
 import scenario_views as views
 import years
 from cli_help import ChoiceError
@@ -19,168 +20,8 @@ from cli_parser import command_parser, comparing_views, parse_options
 from model_cli import build_receipt, model_output, money_json, require_model, run_model, verified_binary, with_quotes
 from private_files import OutsideError, saved_message, write_private
 from progress import Progress
-from scenario_fields import displayed_changes, displayed_fields, input_changes
-from scenario_names import field_path
 from scenario_reader import ScenarioError, Source, diagnostic_fields, model_path_error
-from scenario_sections import detailed
 from terminal import safe, terminal
-
-
-def positions(sources):
-    return {key: site.position() for key, site in detailed(sources).items()}
-
-
-def pending(document, as_json, term, handover=False):
-    entries = list(document.pending(handover))
-    if as_json:
-        return money_json({"verzeScenare": document.version, "oddily": entries})
-    for entry, section in zip(entries, document.sections):
-        subjects = section.subjects or document.data.get("subjekty")
-        for key in views.PENDING_GROUPS:
-            for site in entry.get(key, []):
-                site["pole"] = field_path(site["pole"], subjects, czech=True)
-    entries = views.pending_groups(entries)
-    if term:
-        return views.pending(term, entries)
-    lines = []
-    for entry in entries:
-        title = entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
-        lines.append(str(entry["rok"]) + (" / " + title if title else ""))
-        for key, label in (("chybi", "Chybí"), ("odhady", "Odhad")):
-            for site in entry[key]:
-                lines.append(f"  {label} – {views.pending_label(site)} ({views.location(site, status=False)})")
-        for site in entry.get("otevreneVyklady", []):
-            lines.append(f"  Výklad – {views.pending_label(site)}. {site['zprava']}")
-        for site in entry.get("posledniPotvrzeni", []):
-            lines.append(f"  Potvrzeno – {site['pole']} ({views.location(site)})")
-        if not any(entry.get(k) for k in views.PENDING_GROUPS):
-            lines.append("  Bez označených odhadů a otazníků.")
-    return "\n".join(lines)
-
-
-def show(document, computed, as_json, term):
-    """Hodnoty bere primo z rozbaleneho vstupu. Prenosy mezi roky maji vlastni doklad."""
-    groups = []
-    root = document.options.sources({})
-    if document.series:
-        for section, result in zip(document.sections, computed["roky"]):
-            sources = {"rok": section.site, **section.options.sources({}), **section.sources}
-            groups.append({"rok": result["rok"], **section.options.as_object(), "vstup": result["vstup"],
-                           "prenosy": result["prenosy"], "poznamky": result["poznamky"], "puvod": positions(sources),
-                           **({"prevzato": section.imported} if section.imported else {})})
-        data = {"roky": groups, "korekce": document.data.get("korekce", "formulare")}
-    else:
-        root["rok"] = document.site
-        audits = {v["nazev"]: v["broker"] for v in computed.get("varianty", []) if "broker" in v}
-        for section, variant in zip(document.sections, computed["vstup"]["varianty"]):
-            groups.append({"nazev": section.name, "vstup": variant,
-                           "puvod": positions({"nazev": section.site, **section.sources})})
-            if section.name in audits:
-                groups[-1]["broker"] = audits[section.name]
-            if section.table_names:
-                groups[-1]["jmenaRadku"] = section.table_names
-        data = dict(computed["vstup"], varianty=groups)
-    data["verzeScenare"] = document.version
-    data["puvod"] = positions(root)
-    if document.skipped:
-        data["vynechane"] = document.skipped
-    if as_json:
-        return money_json(data)
-
-    if term:
-        return views.show(term, data, groups, document)
-
-    def fields(values, sources, names=None):
-        for path, key, value in displayed_fields(values, sources, names):
-            origin = sources.get(path)
-            suffix = f"  ({views.location(origin)})" if origin else ""
-            shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else views.display(value)
-            yield f"  {key} = {shown}{suffix}"
-
-    lines = [f"Verze scénáře {document.version}"]
-    lines.extend(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
-    if document.skipped:
-        lines.append("Vynechané varianty – " + ", ".join(entry["nazev"] for entry in document.skipped))
-    for group, section in zip(groups, document.sections):
-        lines.append(f"Rok {section.name}" if document.series else section.name)
-        if section.imported:
-            lines.append("  " + years.reference_label(section.imported))
-        values = {**section.options.as_object(), **group["vstup"]}
-        values.pop("nazev", None)
-        if values:
-            lines.extend(fields(values, group["puvod"], section.table_names))
-        lines.extend("  " + text for text in views.broker_totals(group))
-        for transfer in group.get("prenosy", []):
-            lines.append(f"  ↳ {transfer['pole']} z roku {transfer['puvod']} ({transfer['zdroj']})")
-        lines.extend(f"  {note}" for note in group.get("poznamky", []))
-    return "\n".join(lines)
-
-
-def diff(document, computed, control, args, term):
-    """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
-    variants = computed["vstup"]["varianty"]
-    by_name = {v["nazev"]: v for v in variants}
-    results = iter(enumerate(computed["varianty"]))
-    seen = {}
-    purpose = control["ucel"]
-    field, label = review.PURPOSES[purpose]
-    comparisons = []
-    for section, variant in zip(document.sections, variants):
-        people = [next(results)]
-        if "spoluprace" in variant:
-            people.append(next(results))
-        seen[section.name] = people
-        if not section.base:
-            continue
-        base = seen[section.base]
-        before, after = by_name[section.base], by_name[section.name]
-        changed = input_changes(before, after, skip_name=True)
-        indices = [i for i, _ in base + people]
-        comparable = all(control["polozky"][i]["srovnatelne"] for i in indices)
-        changes = []
-        if comparable:
-            i, person = people[0]
-            if purpose not in ("tok", "odvody"):
-                value = control["polozky"][i]["hodnota"] - control["polozky"][base[0][0]]["hodnota"]
-                delta = {field: value}
-                if purpose == "duchodove":
-                    row = "duchodove: ucast na pojisteni § 10"
-                    before_status, after_status = (v["radky"].get(row) for v in (base[0][1], person))
-                    if before_status != after_status:
-                        delta["ucast"] = {"pred": before_status, "po": after_status}
-            else:
-                delta = person["rozdilProtiZakladu"]
-            changes.append({"nazev": person["nazev"], **delta})
-        comparisons.append({"nazev": section.name, "zaklad": section.base, "zmeny": changed, "rozdily": changes,
-                            "ucel": purpose, "srovnatelne": comparable,
-                            **({"vynechane": document.skipped} if document.skipped else {}),
-                            "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]})
-    if args.json:
-        return money_json(comparisons)
-    for comparison in comparisons:
-        comparison["zmeny"] = list(displayed_changes(comparison["zmeny"]))
-    if term:
-        return views.diff(term, computed, comparisons, control, args.detail)
-    from presentation import money, more_or_less
-    lines = []
-    for c in comparisons:
-        lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")
-        for change in c["zmeny"]:
-            lines.append(f"  {change['pole']}: {views.display(change['pred'])} → {views.display(change['po'])}")
-        if not c["srovnatelne"]:
-            lines.append("  Nelze porovnat odvody ani to, kolik zbude." if purpose in ("odvody", "tok")
-                         else f"  Nelze porovnat ({label}).")
-            continue
-        delta = c["rozdily"][0]
-        if purpose not in ("tok", "odvody"):
-            lines.append(f"  {label}, rozdíl {money(delta[field])}")
-            if "ucast" in delta:
-                lines.append(f"  účast na pojištění {delta['ucast']['pred'] or '—'} → {delta['ucast']['po'] or '—'}")
-        else:
-            cash = delta["tokPoOdvodech"]
-            detail = "nelze porovnat, kolik zbude" if cash is None else f"zbude {more_or_less(cash)}"
-            lines.append(f"  rozdíl odvodů {money(delta['odvody'])}, {detail}")
-    return review.with_warnings("\n".join(lines) or "Žádná odvozená varianta.", control)
 
 
 def incomplete_error(control, document, file):
@@ -266,7 +107,7 @@ def execute(args, document, term, notify):
     if args.command == "compile":
         return document.export(args.czech_names)
     if args.command == "show":
-        return show(document, result, args.json, term)
+        return scenario_output.show(document, result, args.json, term)
     if args.command == "run":
         if args.souhrn:
             from scenario_summary import annual
@@ -296,7 +137,7 @@ def execute(args, document, term, notify):
             return views.series(term, result, args.detail)
         return money_json(result) if args.json else review.present(years.text(result), control)
     if args.command == "diff":
-        return diff(document, result, control, args, term)
+        return scenario_output.diff(document, result, control, args, term)
     info = {"roky": [r["rok"] for r in data["roky"]]} if document.series else {
         "rok": data["rok"], "varianty": [s.name for s in document.sections]}
     if surveys := document.survey_names():
@@ -403,7 +244,10 @@ def main():
                                        ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff",
                                        survey=getattr(args, "pruzkum", None),
                                        views=comparing_views(args))
-                output = pending(doc, args.json, term, args.predani) if listing else execute(args, doc, term, notify)
+                if listing:
+                    output = scenario_output.pending(doc, args.json, term, args.predani)
+                else:
+                    output = execute(args, doc, term, notify)
         if args.command == "report" and args.out:
             write_private(args.out, output + "\n")
             output = safe(f"Zpráva uložena do {args.out}.")

@@ -695,6 +695,21 @@ varianta C z B
         self.assertEqual(doc.detached, {"B": "A"})
         self.assertEqual([notes["zamestnani"] for notes in doc.notes()], [dict(stav="odhad", zdroj="Smlouva")] * 2)
 
+    def test_difference_after_joint_variant(self):
+        """Obe osoby patri jednomu oddilu. Upozorneni pro ne se nesmeji priradit dalsi variante."""
+        path = self.write("""rok 2026
+varianta A
+    osvc.zivnost = 500000
+varianta B z A
+    spoluprace = {"podilProcent":30,"mesicu":12,"manzel":{}}
+varianta C z A
+    osvc.zivnost = 600000""")
+        joint, single = json.loads(self.cli("porovnej", path, "--ucel", "dan", "--json"))
+        self.assertEqual([note["index"] for note in joint["upozorneni"]], [1, 2])
+        self.assertEqual(joint["rozdily"], [])
+        self.assertEqual(single["upozorneni"], [])
+        self.assertEqual([row["nazev"] for row in single["rozdily"]], ["C"])
+
     def test_list_differences(self):
         """Ze seznamu vypiseme zmenena pole a cele radky, ktere pribyly nebo zmizely. V JSON zustavaji cele seznamy."""
         path = EXAMPLES / "rizikova-prace.md"

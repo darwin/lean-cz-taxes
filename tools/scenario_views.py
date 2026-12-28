@@ -1,15 +1,16 @@
-"""Terminalove prehledy pro alenka nad stejnymi daty jako strojove vystupy."""
+"""Prosty text a terminalove prehledy pro alenka nad stejnymi daty jako strojove vystupy."""
 
 from collections import Counter
 
 import review
 import years
-from model_cli import form_notes
+from model_cli import form_notes, money_json
 from presentation import (HEADERS, calculation, change_text, component_changes, correction_status,
-                          correction_value, display, more_or_less, numeric, purpose_label, settlement, signed, summary_line,
+                          correction_value, display, money, more_or_less, numeric, purpose_label, settlement, signed, summary_line,
                           tax_base_change)
-from scenario_fields import displayed_fields
+from scenario_fields import displayed_changes, displayed_fields
 from scenario_ledgers import LABELS
+from scenario_names import field_path
 from scenario_reader import pointer, position
 
 
@@ -92,14 +93,19 @@ def broker_totals(group):
 PENDING_GROUPS = ("chybi", "odhady", "otevreneVyklady", "posledniPotvrzeni")
 
 
-def pending_groups(entries):
+def pending_name(entry):
+    return entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
+
+
+def pending_groups(entries, document):
     """Dedene udaje se shodnym mistem, otazkou i vypoctenymi moznostmi spojime za rok."""
-    from model_cli import money_json
     by_site = {}
-    for entry in entries:
-        name = entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
+    for entry, section in zip(entries, document.sections):
+        subjects = section.subjects or document.data.get("subjekty")
+        name = pending_name(entry)
         for key in PENDING_GROUPS:
             for site in entry.get(key, []):
+                site = dict(site, pole=field_path(site["pole"], subjects, czech=True))
                 ref = (entry["rok"], key, money_json(site))
                 by_site.setdefault(ref, (site, []))[1].append(name)
     groups = {}
@@ -111,11 +117,31 @@ def pending_groups(entries):
     return [*groups.values(), *closed]
 
 
-def pending(term, entries):
+def plain_pending(entries):
+    lines = []
+    for entry in entries:
+        title = pending_name(entry)
+        lines.append(str(entry["rok"]) + (" / " + title if title else ""))
+        for key, label in (("chybi", "Chybí"), ("odhady", "Odhad")):
+            for site in entry[key]:
+                lines.append(f"  {label} – {pending_label(site)} ({location(site, status=False)})")
+        for site in entry.get("otevreneVyklady", []):
+            lines.append(f"  Výklad – {pending_label(site)}. {site['zprava']}")
+        for site in entry.get("posledniPotvrzeni", []):
+            lines.append(f"  Potvrzeno – {site['pole']} ({location(site)})")
+        if not any(entry.get(k) for k in PENDING_GROUPS):
+            lines.append("  Bez označených odhadů a otazníků.")
+    return "\n".join(lines)
+
+
+def pending(term, entries, document):
+    entries = pending_groups(entries, document)
+    if not term:
+        return plain_pending(entries)
     blocks = []
     # Nejprve oddily s otaznikem, pak odhady a nakonec uzavrene oddily.
     for entry in sorted(entries, key=lambda e: (not e["chybi"], not e["odhady"])):
-        name = entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
+        name = pending_name(entry)
         heading = (name + "  ·  " if name else "") + str(entry["rok"])
         rows, styles = [], {}
         for key, label, style in (("chybi", "Chybí", "error"), ("odhady", "Odhad", "warn")):
@@ -175,43 +201,59 @@ def check(term, info, control):
     return "\n\n".join(filter(None, (status, notices(term, control), surveys)))
 
 
-def show(term, data, groups, document):
-    labels = {"osvc": "Samostatná činnost", "pojistne": "Pojistné", "odpocty": "Odpočty",
-              "platbyDane": "Platby daně", "rocniZuctovani": "Roční zúčtování", "osobni": "Osobní údaje", "tok": "Peněžní tok",
-              "pausalniRezim": "Paušální režim", "odhad": "Parametry roku"}
+INPUT_TOPICS = {"osvc": "Samostatná činnost", "pojistne": "Pojistné", "odpocty": "Odpočty",
+                "platbyDane": "Platby daně", "rocniZuctovani": "Roční zúčtování", "osobni": "Osobní údaje",
+                "tok": "Peněžní tok", "pausalniRezim": "Paušální režim", "odhad": "Parametry roku"}
 
-    def fields(values, sources, names=None):
-        topics = {}
-        for path, key, value in displayed_fields(values, sources, names):
-            topic = key.partition(".")[0] if "." in key else "Základní údaje"
-            topics.setdefault(topic, []).append((key, value, sources.get(path)))
-        for topic, entries in topics.items():
-            lines = [term.line(labels.get(topic, topic), "bold")]
-            for key, value, site in entries:
-                shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else display(value)
-                estimate = site and site.get("stav") == "odhad"
-                lines.append(term.pair(key, shown, "accent", "warn" if estimate else ""))
-                if site:
-                    lines.append(term.line("  ↳ " + location(site), "warn" if estimate else "dim"))
-            yield "\n".join(lines)
 
-    blocks = [term.line(f"Verze scénáře {document.version}", "dim")]
-    blocks.extend(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
+def shown_fields(term, values, sources, names=None):
+    """Nazvy, hodnoty a puvod jsou pro oba vypisy stejne. Jen v terminalu radime pole podle temat."""
+    topics = {}
+    for path, key, value in displayed_fields(values, sources, names):
+        site = sources.get(path)
+        shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else display(value)
+        if not term:
+            suffix = f"  ({location(site)})" if site else ""
+            yield f"  {key} = {shown}{suffix}"
+            continue
+        topic = key.partition(".")[0] if "." in key else "Základní údaje"
+        lines = topics.setdefault(topic, [])
+        estimate = site and site.get("stav") == "odhad"
+        lines.append(term.pair(key, shown, "accent", "warn" if estimate else ""))
+        if site:
+            lines.append(term.line("  ↳ " + location(site), "warn" if estimate else "dim"))
+    for topic, lines in topics.items():
+        yield "\n".join([term.line(INPUT_TOPICS.get(topic, topic), "bold"), *lines])
+
+
+def show(term, data, document):
+    version = f"Verze scénáře {data['verzeScenare']}"
+    blocks = [term.line(version, "dim") if term else version]
+    root = {k: data[k] for k in ("rok", "korekce", "odhad") if k in data}
+    blocks.extend(shown_fields(term, root, data["puvod"]))
     if document.skipped:
-        blocks.append(term.line("Vynechané varianty · " + ", ".join(e["nazev"] for e in document.skipped), "warn"))
+        names = ", ".join(e["nazev"] for e in document.skipped)
+        blocks.append(term.line("Vynechané varianty · " + names, "warn") if term else "Vynechané varianty – " + names)
+    groups = data["roky" if document.series else "varianty"]
     for group, section in zip(groups, document.sections):
-        header = "Rok " + section.name if document.series else "Varianta " + section.name
-        blocks.append(term.line(header, "accent"))
+        header = "Rok " + section.name if document.series else section.name
+        if term and not document.series:
+            header = "Varianta " + header
+        blocks.append(term.line(header, "accent") if term else header)
         if section.imported:
-            blocks.append(term.line(years.reference_label(section.imported), "dim"))
+            label = years.reference_label(section.imported)
+            blocks.append(term.line(label, "dim") if term else "  " + label)
         values = {**section.options.as_object(), **group["vstup"]}
         values.pop("nazev", None)
-        blocks.extend(fields(values, group["puvod"], section.table_names))
-        blocks.extend(term.line(text, "accent") for text in broker_totals(group))
+        blocks.extend(shown_fields(term, values, group["puvod"], section.table_names))
+        for text in broker_totals(group):
+            blocks.append(term.line(text, "accent") if term else "  " + text)
         for transfer in group.get("prenosy", []):
-            blocks.append(term.pair(transfer["pole"], f"z roku {transfer['puvod']} · {transfer['zdroj']}", "dim"))
-        blocks.extend(term.line(note, "warn") for note in group.get("poznamky", []))
-    return "\n\n".join(blocks)
+            key, year, source = transfer["pole"], transfer["puvod"], transfer["zdroj"]
+            blocks.append(term.pair(key, f"z roku {year} · {source}", "dim") if term else f"  ↳ {key} z roku {year} ({source})")
+        for note in group.get("poznamky", []):
+            blocks.append(term.line(note, "warn") if term else f"  {note}")
+    return ("\n\n" if term else "\n").join(blocks)
 
 
 def summary_table(term, records, control, totals=None):
@@ -309,7 +351,34 @@ def breakdown(term, result, control, detail):
     return blocks
 
 
+def plain_diff(comparisons, control):
+    purpose = control["ucel"]
+    field, label = review.PURPOSES[purpose]
+    lines = []
+    for c in comparisons:
+        lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")
+        for change in c["zmeny"]:
+            lines.append(f"  {change['pole']}: {display(change['pred'])} → {display(change['po'])}")
+        if not c["srovnatelne"]:
+            lines.append("  Nelze porovnat odvody ani to, kolik zbude." if purpose in ("odvody", "tok")
+                         else f"  Nelze porovnat ({label}).")
+            continue
+        delta = c["rozdily"][0]
+        if purpose not in ("tok", "odvody"):
+            lines.append(f"  {label}, rozdíl {money(delta[field])}")
+            if "ucast" in delta:
+                lines.append(f"  účast na pojištění {delta['ucast']['pred'] or '—'} → {delta['ucast']['po'] or '—'}")
+        else:
+            cash = delta["tokPoOdvodech"]
+            detail = "nelze porovnat, kolik zbude" if cash is None else f"zbude {more_or_less(cash)}"
+            lines.append(f"  rozdíl odvodů {money(delta['odvody'])}, {detail}")
+    return review.with_warnings("\n".join(lines) or "Žádná odvozená varianta.", control)
+
+
 def diff(term, computed, comparisons, control, detail):
+    comparisons = [dict(pair, zmeny=list(displayed_changes(pair["zmeny"]))) for pair in comparisons]
+    if not term:
+        return plain_diff(comparisons, control)
     year = computed["rok"]
     records = {v["nazev"]: v for v in computed["varianty"]}
     target = review.PURPOSES[control["ucel"]][0]

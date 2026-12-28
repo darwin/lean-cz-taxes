@@ -290,6 +290,12 @@ class TerminalTests(TerminalCase):
         self.assertIn("Verze scénáře 1", output)
         self.assertIn("uver.md:9:1", output)
 
+    def test_show_yearly_transfer(self):
+        path = EXAMPLES / "roky.md"
+        terminal, _ = self.tty("ukaz", path, columns=100, NO_COLOR="1")
+        self.assertIn("z roku 2025 · nevyuzita letosni ztrata", terminal)
+        self.assertIn("↳ drivejsiZtraty[0].zustatek z roku 2025 (nevyuzita letosni ztrata)", self.cli("ukaz", path))
+
     def test_run_width_and_detail(self):
         for size in (32, 48, 80, 110):
             table, err = self.tty("spocitej", OSVC, columns=size)
