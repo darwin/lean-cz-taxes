@@ -61,6 +61,8 @@ Běžné příkazy [`alenka`](../alenka) vystačí s Pythonem 3.9 a jeho standar
    [necitovaná ustanovení](../doc/overeni.md#necitovaná-ustanovení), která nikdo neposoudil.
 3. [external_cases.py](external_cases.py) porovná model se [záznamy](../doc/overeni.md).
    [case_records.py](case_records.py) načte záznamy a zkontroluje zdroj, období i porovnávané řádky.
+   [case_model.py](case_model.py) seskupí roční varianty, spustí model a přečte hodnoty z výsledku.
+   [case_rules.py](case_rules.py) určí dotčená pravidla u příkazů bez ročního dokladu.
    K dalším srovnáním slouží [české kalkulačky a OpenFisca](compare_calculators.py),
    [Lexifina](compare_lexifina.py) a [OECD Taxing Wages](compare_oecd.py).
 4. [related_projects.py](related_projects.py) sleduje [příbuzné projekty](../doc/sledovani/README.md), připraví podklady

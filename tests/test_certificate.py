@@ -11,8 +11,8 @@ from unittest.mock import patch
 from fixtures.scenario import EXAMPLES, ScenarioCase
 
 import certificate
+from case_model import annual_input
 from case_records import check_record, read_record, record_paths
-from external_cases import annual_input
 from model_cli import cell_value, model_output, money_json, run_model
 from private_files import OutsideError
 

@@ -7,12 +7,13 @@ import json
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 from fixtures import ROOT
 
+from case_model import evaluate, path_value, text_values
 from case_records import VALIDATION, CaseError, check_case, check_record, form_number, read_record, record_paths
-from external_cases import (collect, compare, evaluate, evidence, family, path_value, project_scope, required_evidence,
-                            rule_declarations, text_values)
+from external_cases import collect, compare, evidence, family, project_scope, required_evidence, rule_declarations
 from mutate_constants import mutations, step_size
 
 
@@ -157,6 +158,30 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(lookup("zalohy § 38a: posledni znama povinnost"), 21636)
         self.assertEqual(lookup("zalohy § 38a: pocet v dalsim obdobi"), 0)
         self.assertIsNone(lookup("zalohy § 38a: vyse jedne zalohy"))
+
+    def test_interleaved_annual_batches(self):
+        cases = [dict(obdobiModelu=year, varianta={"poradi": i}, **options) for i, (year, options) in enumerate([
+            (2025, {}), (2026, {}), (2025, {"odhad": {"mzda": 1}}), (2025, {"korekce": "zadne"}),
+            (2025, {"korekce": "formulare"}), (2026, {}), (2025, {"odhad": {"mzda": 1}})])]
+        batches = []
+
+        def run(command, path, data):
+            self.assertEqual((command, path), ("--json", "-"))
+            variants = data["varianty"]
+            batches.append((data["rok"], data.get("odhad"), data["korekce"], [v["poradi"] for v in variants]))
+            return json.dumps({"varianty": [dict(radky=v, deklarace=[], korekce=[]) for v in variants]})
+
+        with patch("case_model.run", run):
+            results = evaluate("dpfo", cases)
+        self.assertEqual(batches, [(2025, None, "formulare", [0, 4]), (2026, None, "formulare", [1, 5]),
+                                   (2025, {"mzda": 1}, "formulare", [2, 6]), (2025, None, "zadne", [3])])
+        self.assertEqual([result.lookup("poradi") for result in results], list(range(len(cases))))
+
+    def test_expanded_variant_cannot_shift_other_results(self):
+        case = {"obdobiModelu": 2025, "varianta": {}}
+        with patch("case_model.run", return_value='{"varianty": [{}, {}]}'):
+            with self.assertRaisesRegex(CaseError, "vice sloupcu"):
+                evaluate("dpfo", [case])
 
     def test_other_commands(self):
         record = {"zdroj": {"druh": "uredni-priklad", "nazev": "lhuty", "url": "https://example.org/"}, "prikaz": "terminy",
