@@ -20,15 +20,13 @@ unsafe def changed (space target : Name) (year : Nat) (step : List Json) : MetaM
     let n := (← ofExcept (entry.getObjValAs? String "deklarace")).toName
     unless CzLaw.lawRule.hasTag env n do throwError "Nezname pravidlo {n}"
     let .defnInfo d ← getConstInfo n | throwError "Chybi definice {n}"
-    let value ← match entry.getObjValAs? Nat "zmena" with
+    let name ← match entry.getObjValAs? Nat "zmena" with
       | .ok index =>
         let some change := (← ruleChanges n d)[index]? | throwError "Pravidlo {n} nema zmenu {index}"
-        pure change.value
-      | .error _ =>
-        -- Krok muze menit hodnotu jineho roku nez ostatni kroky.
-        replaceValue n ((entry.getObjValAs? Nat "rok").toOption.getD year) d.type
-          (← ofExcept (entry.getObjValAs? Int "citatel")) (← ofExcept (entry.getObjValAs? Nat "jmenovatel"))
-    names := names.insert n (← addChanged space n d value)
+        addChanged space n d change.value
+      -- Krok muze menit hodnotu jineho roku nez ostatni kroky.
+      | .error _ => addValue space n d ((entry.getObjValAs? Nat "rok").toOption.getD year) entry
+    names := names.insert n name
   let ((), copies) ← (runCopy space target : StateRefT Names MetaM Unit).run names
   evalConst _ (copies.getD target target)
 

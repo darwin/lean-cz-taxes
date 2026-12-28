@@ -514,6 +514,15 @@ def replaceValue (name : Name) (year : Nat) (type : Expr) (num : Int) (den : Nat
     let actual := mkApp3 (mkConst ``CzLaw.LawPeriod.year) domain period p
     mkLambdaFVars #[p] (← mkAppM ``ite #[← mkEq actual (toExpr year), proposed, original])
 
+/-- Zmenena hodnota z polozky `entry` pod jmenem v prostoru `space`. Ostatni roky ctou puvodni pravidlo. `addChanged` by
+tento odkaz pokladalo za rekurzi a zmenena hodnota by v nich volala bez konce sama sebe. -/
+def addValue (space n : Name) (d : DefinitionVal) (year : Nat) (entry : Json) : MetaM Name := do
+  let value ← replaceValue n year d.type (← ofExcept (entry.getObjValAs? Int "citatel"))
+    (← ofExcept (entry.getObjValAs? Nat "jmenovatel"))
+  let name := space ++ n
+  addAndCompile (.defnDecl { d with name, value, all := [name] })
+  return name
+
 /-! ## Vety a jejich zkousky -/
 
 def message (e : Exception) : CoreM String := return (← e.toMessageData.toString).replace "\n" " "

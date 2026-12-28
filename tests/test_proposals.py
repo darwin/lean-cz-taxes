@@ -86,6 +86,20 @@ class ProposalTheoremTests(unittest.TestCase):
         result = run_lake("env", "lean", "--stdin", input=proof, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_change_of_one_year(self):
+        """Sazba zmenena pro rok 2026 plati jen v nem. V roce 2025 zustava puvodni a vypocet dobehne."""
+        change = {"deklarace": "CzLaw.Zdp.Dppo.corporateRate", "citatel": 22, "jmenovatel": 1, "rok": 2026}
+        cases = [{"prikaz": "sro", "vstup": {"rok": year, "zisk": 1000000, "mesicniMzda": 0}} for year in (2025, 2026)]
+        with tempfile.TemporaryDirectory() as folder:
+            policy, inputs = Path(folder) / "zmena.json", Path(folder) / "pripady.json"
+            policy.write_text(json.dumps({"rok": 0, "vypocet": "pripady", "kroky": [[], [change]]}), encoding="utf-8")
+            inputs.write_text(json.dumps(cases), encoding="utf-8")
+            tool.build_changed_model()
+            before, after = tool.run_proposal(policy, inputs)
+        self.assertEqual(before[0], after[0])
+        self.assertIn("vystup", after[1])
+        self.assertNotEqual(before[1], after[1])
+
     def test_arguments(self):
         for args, message in ((("--vety", "profily.json"), "zadejte profily, nebo volbu --vety"), ((), "zadejte profily, nebo volbu --vety"),
                               (("--vety", "--tisk", "10/11", "--model-navrhu", "model"), "jen u číselných změn")):

@@ -20,10 +20,7 @@ unsafe def run (config : Json) : MetaM Unit := do
     let n := (← ofExcept (entry.getObjValAs? String "deklarace")).toName
     unless CzLaw.lawRule.hasTag env n do throwError "Nezname pravidlo {n}"
     let .defnInfo d ← getConstInfo n | throwError "Chybi definice {n}"
-    let value ← replaceValue n year d.type (← ofExcept (entry.getObjValAs? Int "citatel")) (← ofExcept (entry.getObjValAs? Nat "jmenovatel"))
-    let name := space ++ n
-    addAndCompile (.defnDecl { d with name, value, all := [name] })
-    names := names.insert n name
+    names := names.insert n (← addValue space n d year entry)
   let inside := (CzTax.Proofs.selection? env · |>.isSome)
   let ctx ← context inside
   let mut proofs : Replay := { names }

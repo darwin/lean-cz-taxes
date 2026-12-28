@@ -586,12 +586,12 @@ Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru
 poslední desetinné místo) a přepočte všechny vnější případy. Změnu zachytí případ, kterému se změní aspoň jedna
 porovnávaná hodnota. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako [dopad sněmovního tisku](aviza.md). Hodnotu s
 rokem mění jen v tomto roce. Volba `--deklarace <jméno>` omezí běh na vybrané konstanty a `--json` vypíše u každé změny
-případy, které ji zachytily. Celý běh trvá přes dvě minuty a do `just check` nepatří.
+případy, které ji zachytily. Celý běh trvá několik minut a do `just check` nepatří.
 
-Dne 23. 12. 2026 zachytilo 381 případů obě změny u 119 z 234 hodnot, jen jednu u 18 a žádnou u 97.
-Všech 468 změněných výpočtů se podařilo sestavit. Změnu základní sazby DPFO z 15 % na 16 % zachytilo
-111 případů, změnu na 14 % 109 případů. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 47 případů,
-snížení na 2,3 jich zachytilo 46.
+Dne 28. 12. 2026 zachytilo 664 případů obě změny u 170 z 360 hodnot, jen jednu u 29 a žádnou u 161.
+Všech 720 změněných výpočtů se podařilo sestavit. Změnu základní sazby DPFO z 15 % na 16 % zachytilo
+122 případů, změnu na 14 % 121 případů. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 50 případů,
+snížení na 2,3 jich zachytilo 49.
 
 ### Které chyby odmítnou věty
 
