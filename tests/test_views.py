@@ -1109,6 +1109,26 @@ class PeriodTests(ScenarioCase):
                 self.assertEqual(sum(e["vydaje"] for e in view["vstupy"]), 100000)
                 self.assertEqual(len(view["vstupy"]), 3 if fees else 2)
 
+    def test_branch_inputs(self):
+        """Kazda volba a rezim korekci patri k vlastni rade dokladu."""
+        original = deepcopy(self.data)
+        result = calculate(self.data, True, "dan", True, self.plan.notes())
+        self.assertEqual(self.data, original)
+        control = result["kontrola"]
+        self.assertEqual(len(result["doklady"]), len(result["vetve"]))
+        self.assertEqual(len(control["polozky"]), len(result["vetve"]))
+        for i, (branch, item) in enumerate(zip(result["vetve"], control["polozky"])):
+            self.assertEqual((branch["doklad"], branch["sloupec"]), (i, 0))
+            doc = result["doklady"][i]
+            view, = receipt(result, branch)["pouziteVyklady"]
+            self.assertEqual((doc["rok"], view["id"], doc["korekce"]),
+                             (branch["rok"], branch["id"], branch["korekce"]))
+            self.assertEqual((item["vyklad"], item["korekce"]), (branch["id"], branch["korekce"]))
+            self.assertEqual(view["ulozenaVolba"], MECHANISM)
+        for notice in control["upozorneni"]:
+            item = control["polozky"][notice["index"]]
+            self.assertEqual((notice["vyklad"], notice["korekce"]), (item["vyklad"], item["korekce"]))
+
     def test_income_year(self):
         result = json.loads(self.cli("porovnej", PREMIUM, "--vyklady", *OPTIONS, "--json"))
         self.assertEqual(len(result["vetve"]), 16)
