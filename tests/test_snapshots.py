@@ -78,6 +78,22 @@ class SnapshotTests(ScenarioCase):
                 self.assertRaisesRegex(ValueError, "Model se během výpočtu změnil"):
             snapshots.create(data, files)
 
+    def test_row_identity(self):
+        doc = dict(rok=2026, varianty=[dict(nazev="Plán")])
+        other = dict(doc, rok=2027)
+        self.assertEqual(list(snapshots.rows(dict(doklady=[doc, other]))), [(2026, "Plán"), (2027, "Plán")])
+        with self.assertRaisesRegex(ValueError, "jednoznačné názvy"):
+            snapshots.rows(dict(doklady=[doc, doc]))
+
+        # I vetev bez dokladu se porovnava zvlast pro kazdy rezim korekci.
+        branch = dict(rok=2026, varianta="Plán", subjekt="ja", otazka="volba", id="a", korekce="formulare")
+        views = dict(druh="vyklady", doklady=[], vetve=[branch, dict(branch, korekce="zadne")])
+        self.assertEqual(list(snapshots.rows(views)), [(2026, "Plán", "ja", "volba", "a", mode)
+                                                     for mode in ("formulare", "zadne")])
+        views["vetve"].append(dict(branch, revize=2))
+        with self.assertRaisesRegex(ValueError, "více výsledků téže větve"):
+            snapshots.rows(views)
+
 
 if __name__ == "__main__":
     unittest.main()

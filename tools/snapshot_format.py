@@ -28,8 +28,12 @@ def canonical(value):
     return value
 
 
+def canonical_json(value):
+    return money_json(canonical(value))
+
+
 def digest(value):
-    return hashlib.sha256(money_json(canonical(value)).encode("utf-8")).hexdigest()
+    return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
 
 
 def version(*, recheck=False):
