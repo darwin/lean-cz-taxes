@@ -19,6 +19,7 @@ from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
 from model_cli import build_receipt, model_output, money_json, require_model, run_model, verified_binary, with_quotes
 from private_files import OutsideError, saved_message, write_private
 from progress import Progress
+from scenario_fields import displayed_changes, displayed_fields, input_changes
 from scenario_names import field_path
 from scenario_reader import ScenarioError, Source, diagnostic_fields, model_path_error
 from terminal import safe, terminal
@@ -59,7 +60,6 @@ def pending(document, as_json, term, handover=False):
 
 def show(document, computed, as_json, term):
     """Hodnoty bere primo z rozbaleneho vstupu. Prenosy mezi roky maji vlastni doklad."""
-    from scenarios import displayed_fields
     groups = []
     root = document.options.sources({})
     if document.series:
@@ -118,7 +118,6 @@ def show(document, computed, as_json, term):
 
 def diff(document, computed, control, args, term):
     """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
-    from scenarios import displayed_changes, input_changes
     variants = computed["vstup"]["varianty"]
     by_name = {v["nazev"]: v for v in variants}
     results = iter(enumerate(computed["varianty"]))

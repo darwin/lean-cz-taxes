@@ -6,6 +6,7 @@ from itertools import takewhile
 import re
 
 from model_cli import run_model
+from scenario_fields import related
 from scenario_reader import ScenarioError
 from scenario_values import Change, written
 
@@ -24,11 +25,6 @@ class ListChange(dict):
     def places(self):
         """Zneni zapisu, kterym je oznacuje i chyba z Leanu. Ze dvou stejnych patri chyba tomu pozdejsimu."""
         return {written(entry["cesta"]): site for entry, site in zip(self["$seznam"], self.sites)}
-
-
-def related(path, other):
-    """Jedna z cest je soucasti druhe."""
-    return path == other or path.startswith(other + ".") or other.startswith(path + ".")
 
 
 def nearest(sites, path):

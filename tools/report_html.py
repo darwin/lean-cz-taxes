@@ -12,8 +12,8 @@ from model_cli import form_notes, money_json
 from presentation import (HEADERS, LABELS, amount_label, calculation, capitalized, change_text, component_changes, conditions, correction_status,
                           correction_value, display, paid_cash, settlement, signed, tax_base_change, unbroken)
 from scenario_changes import nearest
+from scenario_fields import input_changes, leaves, row_changes
 from scenario_names import field_path, field_value
-from scenarios import input_changes, leaves, row_changes
 
 HEADER = """
 <header><div class="bar">
@@ -362,7 +362,7 @@ def evidence_rows(variant, base, notes, inherited):
     """Nejdriv zmeny proti zakladu, pod nimi ostatni pole. Zmeneny radek seznamu ukazeme znovu cely."""
     changed, shown = [], set()
     for change in [] if base is None else input_changes(base, variant):
-        for row in row_changes(change, ({}, {})):
+        for row in row_changes(change):
             path = row["pole"]
             before = evidence_value(path, row["pred"])
             if row["po"] is None:

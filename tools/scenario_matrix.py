@@ -10,7 +10,8 @@ from cli_help import ChoiceError, closest
 from model_cli import money_json, run_model
 from presentation import display
 import review
-from scenario_changes import clash_places, common_path, inner_path, related
+from scenario_changes import clash_places, common_path, inner_path
+from scenario_fields import related
 from scenario_names import diagnostic, field_path, field_value
 from scenario_reader import ScenarioError, Source, plain_path
 from scenario_values import CHANGES, FLAGS, QUOTED, WORD, Change, offset, text_value

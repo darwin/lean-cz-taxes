@@ -4,7 +4,7 @@ from cli_names import COMMANDS
 from model_cli import money_json
 from presentation import HEADLINES, conditions, paid_cash, row_cell
 import review
-from scenarios import input_changes
+from scenario_fields import input_changes
 
 
 def check_summary(document, control, **details):

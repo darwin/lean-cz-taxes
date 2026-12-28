@@ -7,8 +7,8 @@ from cli_help import ChoiceError, closest
 from model_cli import money_json, run_model, view_fields
 from presentation import flat_notices
 import review
+from scenario_fields import ancestors, input_changes, leaves, within
 from scenario_vat import assumption_notices, period_table, status_lines
-from scenarios import ancestors, input_changes, leaves, within
 
 
 GROUPS = {"osoba": "osoby", "firma": "firmy", "domacnost": "domacnosti",

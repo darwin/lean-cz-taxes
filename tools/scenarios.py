@@ -1,16 +1,14 @@
 """Preklad z Markdownu na puvodni JSON. Vypocet, odvozeni variant i prenosy zustavaji v modelu a years.py."""
 
-from collections import Counter
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from difflib import SequenceMatcher
-from itertools import chain
 from os.path import commonprefix
 from pathlib import Path
 import re
 
 from cli_help import ChoiceError, closest
 from model_cli import money_json, run_model
+from scenario_fields import ancestors, leaves, within
 from scenario_names import dictionary, field_path, field_value, input_names, leading_name, load_catalog, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, plain_path, read_files, read_local, reference, statement_error
 from scenario_values import (CHANGES, ITEMS, KEY, LABEL, PATH, QUOTED, TITLE, Change, assigned_value, route, text_value,
@@ -19,108 +17,6 @@ from scenario_changes import ListChange, contested, list_site, lower_changes
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
 from scenario_matrix import LOWEST, OFFER_START, Matrix, read_offer
-
-
-def displayed_fields(value, positions, names=None, subjects=None):
-    """Ve snimku jsou mista jen u polozek s poznamkou. Prvni radek ji mit nemusi."""
-    indexed = {key[:m.start()] for key in positions for m in re.finditer(r"\[\d+\]", key)}
-    for path, leaf in leaves(value, names=names, indexed=indexed):
-        yield path, field_path(path, subjects, czech=True), field_value(path, leaf, subjects, czech=True)
-
-
-def displayed_changes(changes, subjects=None, names=({}, {})):
-    """Rozdil se pocita na vnitrnich datech. Ceske nazvy dosadime az pri vypisu, ze seznamu ukazeme jen zmenene radky."""
-    for change in changes:
-        for row in row_changes(change, names):
-            path = row["pole"]
-            yield dict(pole=field_path(path, subjects, czech=True),
-                       pred=field_value(path, row["pred"], subjects, czech=True),
-                       po=field_value(path, row["po"], subjects, czech=True))
-
-
-def row_changes(change, names):
-    """U seznamu radku staci zmenena pole a pridane nebo odebrane radky. Jinou hodnotu ukazeme celou."""
-    path, sides = change["pole"], (change["pred"], change["po"])
-    if not all(isinstance(rows, list) and rows and all(isinstance(row, dict) for row in rows) for rows in sides):
-        yield change
-        return
-    labels = [known.get(path, ()) for known in names]
-    if all(len(label) == len(rows) for label, rows in zip(labels, sides)):
-        old, new = ({"." + name: {k: v for k, v in row.items() if k != "id"} for name, row in zip(label, rows)}
-                    for label, rows in zip(labels, sides))
-        found = [(label, old.get(label), new.get(label)) for label in {**old, **new}]
-    else:
-        found = changed_rows(*sides)
-    for label, before, after in found:
-        if before is None or after is None:
-            yield dict(pole=path + label, pred=before, po=after)
-            continue
-        for inner in input_changes(before, after):
-            yield from row_changes(dict(inner, pole=f"{path}{label}.{inner['pole']}"), names)
-
-
-def changed_rows(before, after):
-    """Radky beze jmena parujeme podle obsahu. Odebrany radek ma poradi z puvodniho seznamu, ostatni z noveho."""
-    texts = [[money_json(row) for row in rows] for rows in (before, after)]
-    for kind, i, end, j, stop in SequenceMatcher(None, *texts, autojunk=False).get_opcodes():
-        if kind == "equal":
-            continue
-        pairs = {i + a: j + b for a, b in similar_rows(before[i:end], after[j:stop])}
-        for a in range(i, end):
-            yield (f"[{pairs[a]}]", before[a], after[pairs[a]]) if a in pairs else (f"[{a}]", before[a], None)
-        yield from ((f"[{b}]", None, after[b]) for b in range(j, stop) if b not in pairs.values())
-
-
-def similar_rows(before, after):
-    """Dvojice radku se stejnou aspon polovinou poli. Drzime poradi, shoda ve vzacne hodnote vazi vic nez v bezne."""
-    if len(before) * len(after) > 40_000:
-        return zip(range(len(before)), range(len(after))) if len(before) == len(after) else ()
-    old_rows, new_rows = ([{(key, money_json(value)) for key, value in row.items()} for row in rows]
-                          for rows in (before, after))
-    seen = Counter(chain(*old_rows, *new_rows))
-    table = [[(0, ())] * (len(after) + 1)]
-    for i, old in enumerate(old_rows):
-        line = [(0, ())]
-        for j, new in enumerate(new_rows):
-            options = [table[-1][j + 1], line[j]]
-            if 2 * len(old & new) >= max(len(old), len(new)):
-                score, pairs = table[-1][j]
-                options.append((score + sum(1 / seen[field] for field in old & new), (*pairs, (i, j))))
-            line.append(max(options, key=lambda option: option[0]))
-        table.append(line)
-    return table[-1][-1][1]
-
-
-def leaves(value, path="", names=None, indexed=()):
-    """Seznam je jedna hodnota. Pri vypisu vratime puvodni cesty k pojmenovanym i pomlckovym radkum."""
-    if isinstance(value, dict) and value:
-        for key, child in value.items():
-            yield from leaves(child, f"{path}.{key}" if path else key, names, indexed)
-    elif isinstance(value, list) and names and path in names and len(names[path]) == len(value):
-        for name, row in zip(names[path], value):
-            yield from leaves({k: v for k, v in row.items() if k != "id"}, f"{path}.{name}", names, indexed)
-    elif isinstance(value, list) and path in indexed:
-        for i, row in enumerate(value):
-            yield from leaves(row, f"{path}[{i}]", names, indexed)
-    else:
-        yield path, value
-
-
-def input_changes(before, after, *, skip_name=False):
-    a, b = dict(leaves(before)), dict(leaves(after))
-    return [{"pole": key, "pred": a.get(key), "po": b.get(key)}
-            for key in sorted(a.keys() | b.keys())
-            if not (skip_name and key == "nazev") and a.get(key) != b.get(key)]
-
-
-def within(path, parent):
-    return path == parent or path.startswith(parent + ".")
-
-
-def ancestors(path):
-    while "." in path:
-        path = path.rpartition(".")[0]
-        yield path
 
 
 def detailed(sites):

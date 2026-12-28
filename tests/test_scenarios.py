@@ -15,8 +15,9 @@ from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase, spaced
 
 from model_cli import model_output, read_scenarios, run_model
 from review import annual
+from scenario_fields import displayed_changes
 from scenario_names import load_catalog
-from scenarios import ScenarioError, compile_document, displayed_changes
+from scenarios import ScenarioError, compile_document
 from snapshots import model_paths
 
 class ScenarioTests(ScenarioCase):
@@ -692,9 +693,12 @@ varianta Nabídka z Plán
         raised, named = may | {"castka": 200}, ({"v": ["a", "b"]}, {"v": ["b", "c"]})
         for after, names, expected in [
                 ([april, raised], ({}, {}), [("v[1].castka", 100, 200)]),
+                ([april, raised], (named[0], {}), [("v[1].castka", 100, 200)]),
                 ([raised, june], ({}, {}), [("v[0]", april, None), ("v[0].castka", 100, 200), ("v[1]", None, june)]),
                 ([may, april], ({}, {}), [("v[0]", None, may), ("v[1]", may, None)]),
                 ([raised, june], named, [("v.a", april, None), ("v.b.castka", 100, 200), ("v.c", None, june)]),
+                ([dict(raised, id="b"), dict(june, id="c")], named,
+                 [("v.a", april, None), ("v.b.castka", 100, 200), ("v.c", None, june)]),
                 ([5, 6], ({}, {}), [("v", [april, may], [5, 6])]),
                 ([april, may], ({}, {}), [])]:
             with self.subTest(after=after, names=names):

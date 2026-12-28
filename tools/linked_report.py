@@ -9,10 +9,10 @@ from linked import GROUPS, PURPOSES, active_survey, checked, comparable_delta, s
 from matrix_report import markdown, refusals
 from model_cli import money_json
 from presentation import HEADLINES, display, numeric, signed, unbroken, year_list
+from scenario_fields import displayed_changes, displayed_fields
 from scenario_names import field_path, field_value
 from scenario_vat import status_lines
 from scenario_views import location, notices
-from scenarios import displayed_changes, displayed_fields
 from terminal import safe
 
 LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
