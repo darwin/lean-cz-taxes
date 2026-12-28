@@ -104,6 +104,17 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
 
+    def test_views_and_years(self):
+        source = EXAMPLES / "vyklady.md"
+        self.assertEqual(self.cli("vyklady", source, "--obe-korekce", "--ucel", "dan", "--json"),
+                         self.cli("interpretations", source, "--both-corrections", "--purpose", "dan", "--json"))
+        period = EXAMPLES / "premie.md"
+        self.assertEqual(self.cli("porovnej", period, "--vyklady", "--striktni"),
+                         self.cli("diff", period, "--interpretations", "--strict"))
+        linked = EXAMPLES / "roky-holdingu.md"
+        self.assertEqual(self.cli("roky", linked, "--subjekt", "most", "--detail"),
+                         self.cli("years", linked, "--subject", "most", "--detail"))
+
     def test_calculation_hint(self):
         for example, command in [("osvc", "spocitej"), ("dite", "spocitej"), ("roky", "roky"),
                                  ("roky-holdingu", "roky"), ("dph", "dph"), ("nemovitosti", "nemovitosti")]:
