@@ -9,6 +9,7 @@ from linked_review import GROUPS, PURPOSES, active_survey, checked, comparable_d
 from matrix_report import markdown, refusals
 from model_cli import money_json
 from presentation import HEADLINES, display, numeric, signed, unbroken, year_list
+from report_components import asset, themed
 from scenario_fields import displayed_changes, displayed_fields
 from scenario_names import field_path, field_value
 from scenario_vat import status_lines
@@ -395,7 +396,6 @@ def rule_lines(result):
 def survey_parts(outcome, plans, name):
     """Prepinace, tabulka a poradi vychozi kombinace. Nepripustne kombinace dostanou vlastni polozku s duvodem."""
     import matrix_html
-    from report_html import asset
     places = {plan["name"]: str(i) for i, plan in enumerate(plans)}
     for cell in outcome.matrix.cells:
         if cell.issues:
@@ -454,7 +454,6 @@ def render(result, html, outcome=None):
                 warnings=warnings, docs=result["doklady"],
                 rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()],
                 proofs=list(proofs.lines(result)), proofTitle=proofs.TITLE)
-    from report_html import themed
     template = themed(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
     parts["DATA"] = unbroken(money_json(data)).replace("<", "\\u003c")
     # Vsechny nahrady najednou, aby se nic nenahradilo uvnitr nazvu a jinych uzivatelskych dat.

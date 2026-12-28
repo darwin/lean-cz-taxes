@@ -399,7 +399,7 @@ def render(result, style="text", detail=True):
     warnings = warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":
-        from report_html import PRIVATE, TOOLBAR, asset, brand, details, escape, model_identity, styles, table
+        from report_components import PRIVATE, TOOLBAR, asset, brand, details, escape, model_identity, styles, table
 
         def listing(items):
             return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"

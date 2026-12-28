@@ -22,7 +22,7 @@ from fixtures.console import COLOR, OSVC, PLAN, TerminalCase
 from fixtures.gallery import COMMANDS, PAYOUTS, SURVEY, pages as gallery_pages
 
 from doctor import project_version
-from report_html import asset, brand
+from report_components import asset, brand
 from terminal import Terminal
 
 DESKTOP = {"width": 1220, "height": 930}

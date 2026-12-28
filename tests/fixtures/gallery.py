@@ -13,7 +13,7 @@ from .scenario import EXAMPLES
 
 from doctor import project_version
 from presentation import money
-from report_html import asset, brand
+from report_components import asset, brand
 
 GUIDE = ROOT / "doc/galerie.md"
 TEMPLATE = Path(__file__).with_suffix(".html")

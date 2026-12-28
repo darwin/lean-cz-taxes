@@ -8,7 +8,7 @@ from epo_form import Form, annotation
 from epo_transfer import STATES
 from epo_xml import SHORT_FORMS, encode
 from presentation import signed
-from report_html import asset, brand, model_identity
+from report_components import asset, brand, model_identity
 
 
 def checkbox(label):

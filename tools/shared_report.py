@@ -9,7 +9,7 @@ import review
 from doctor import project_version
 from model_cli import require_model, run_model
 from presentation import LABELS, display, paid_cash, signed
-from report_html import asset, brand, escape, model_identity
+from report_components import asset, brand, escape, model_identity
 from terminal import safe
 
 PRIVACY = "Obsahuje částky a názvy vybraných variant. Před předáním zkontrolujte, komu je chcete ukázat."
