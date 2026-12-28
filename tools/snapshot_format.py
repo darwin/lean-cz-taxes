@@ -53,8 +53,25 @@ def parse(raw):
         raise ValueError("Soubor JSON uložte v kódování UTF-8.") from None
 
 
-def seal(payload):
+def law_digests(documents):
+    """Do snimku patri jen zneni predpisu pouzita v dokladech."""
+    sources = {q["zneni"] for doc in documents
+               for quotes in doc["pravidla"].values() for q in quotes}
+    laws = {}
+    for source in sorted(sources):
+        act, day = source.split("_")
+        laws[source] = file_digest(ROOT / "sources/esbirka" / act / (day + ".jsonl"))
+    return laws
+
+
+def seal(schema, model, files, data, laws, result, *, subjects=None, notes=None):
     """Po spocitani otisku nesmi dalsi uprava podkladu zmenit obsah snimku."""
+    payload = {"schema": schema, "model": model, "podklady": files, "vstup": data,
+               "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
+    if subjects is not None:
+        payload["subjekty"] = list(subjects)
+    if notes and any(notes):
+        payload["udaje"] = notes
     return dict(deepcopy(payload), otisk=digest(payload))
 
 

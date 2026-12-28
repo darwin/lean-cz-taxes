@@ -3,8 +3,7 @@
 from decimal import Decimal
 import hashlib
 
-from build_model import file_digest
-from model_cli import ROOT, build_receipt, money_json, run_model, with_quotes
+from model_cli import build_receipt, money_json, run_model, with_quotes
 from private_files import read_private
 from progress import silent, track
 import review
@@ -13,7 +12,7 @@ from scenario_names import input_names
 from scenario_reader import model_path_error
 from scenarios import compile_document
 from snapshot_format import (LEDGER_SCHEMAS, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, SCHEMA, VIEWS_SCHEMA,
-                             canonical, digest, load, load_bytes, parse, save, seal, version)
+                             canonical, digest, law_digests, load, load_bytes, parse, save, seal, version)
 import years
 
 
@@ -63,61 +62,56 @@ def calculate(data, purpose, strict, notes, notify):
     return dict(result, kontrola=control, doklady=receipts)
 
 
-def create(data, files, purpose="auto", strict=False, notes=None, notify=silent, subjects=(),
-           *, views=False, both=False, skipped=(), replay=False):
+def selected_ledger(data, views, both):
+    """Neslucitelne volby odmitneme pred nactenim modelu."""
     if both and not views:
         raise ValueError("Pro --obe-korekce zadejte také --vyklady.")
     ledger = scenario_ledgers.standalone(data)
     if views and ledger:
         label = scenario_ledgers.LABELS[ledger]
         raise ValueError(f"{label[0].upper() + label[1:]} nemá výklady k porovnání. Vynechte --vyklady.")
+    return ledger
+
+
+def create(data, files, purpose="auto", strict=False, notes=None, notify=silent, subjects=(),
+           *, views=False, both=False, skipped=(), replay=False):
+    """Kazdy druh vypoctu urcuje i format sveho snimku."""
+    ledger = selected_ledger(data, views, both)
     # Stary snimek porovnavame podle overeneho vstupu vcetne drive ignorovanych null.
     original = data
     data = input_names(data, replay=replay)
-    stored = original if replay else data
     notify("Ověřuji verzi modelu")
     model = version()
     linked = isinstance(data, dict) and data.get("druh") == "propojeny"
     if views:
         from interpretations import calculate as compare_views
         notify("Porovnávám výklady")
+        schema = VIEWS_SCHEMA
         result = compare_views(data, both, purpose, strict, notes, skipped, subjects)
     elif linked:
         if "roky" in data:
             from linked_years import calculate as calculate_linked
+            schema = LINKED_YEARS_SCHEMA
         else:
             from linked import calculate as calculate_linked
+            schema = LINKED_SCHEMA
         result = calculate_linked(data, purpose, subjects, strict, notes, detailed=True)
+    elif subjects or purpose in review.LINKED_PURPOSES:
+        raise ValueError("Tento výběr vyžaduje propojený plán.")
+    elif ledger:
+        schema = LEDGER_SCHEMAS[ledger]
+        result = scenario_ledgers.module(ledger).checked(data, purpose, notes)
     else:
-        if subjects or purpose in review.LINKED_PURPOSES:
-            raise ValueError("Tento výběr vyžaduje propojený plán.")
-        if ledger:
-            result = scenario_ledgers.module(ledger).checked(data, purpose, notes)
-        else:
-            result = calculate(data, purpose, strict, notes, notify)
+        schema = SCHEMA
+        result = calculate(data, purpose, strict, notes, notify)
+
     notify("Ověřuji otisky")
-    sources = {q["zneni"] for doc in documents(result)
-               for quotes in doc["pravidla"].values() for q in quotes}
-    laws = {}
-    for source in sorted(sources):
-        act, day = source.split("_")
-        laws[source] = file_digest(ROOT / "sources/esbirka" / act / (day + ".jsonl"))
+    laws = law_digests(documents(result))
     if model != version(recheck=True):
         raise ValueError("Model se během výpočtu změnil. Zopakujte výpočet nad jednou verzí.")
     rows(result)  # Jmena vystupnich osob musi byt jednoznacna uz pri ulozeni.
-    payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": stored,
-               "otiskVstupu": digest(stored), "predpisy": laws, "vysledek": result}
-    if views:
-        payload["schema"] = VIEWS_SCHEMA
-        if linked:
-            payload["subjekty"] = list(subjects)
-    elif linked:
-        payload.update(schema=LINKED_YEARS_SCHEMA if "roky" in data else LINKED_SCHEMA, subjekty=list(subjects))
-    elif ledger:
-        payload["schema"] = LEDGER_SCHEMAS[ledger]
-    if notes and any(notes):
-        payload["udaje"] = notes
-    return seal(payload)
+    return seal(schema, model, files, original if replay else data, laws, result,
+                subjects=subjects if linked else None, notes=notes)
 
 
 def changes(a, b):
