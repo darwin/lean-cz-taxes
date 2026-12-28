@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 
-from case_records import CaseError, check_case
+from case_model import cell
+from case_records import CaseError, check_case, require
 
 
 @dataclass(frozen=True)
@@ -45,3 +46,30 @@ def prepare(record, command, selectors, case):
     """Format pripadu a vyber radku se overi jednou pro vsechny vypocty."""
     rows = check_case(record, command, selectors, case)
     return Comparison(case, {row: selectors[row] for row in sorted(rows)})
+
+
+def required_evidence(rules):
+    """Kazde pravidlo musi mit vlastni doklad pro kazde deklarovane obdobi."""
+    required = set()
+    seen = set()
+    for rule in rules:
+        key = rule["id"]
+        require(key not in seen and rule["overenoProObdobi"], f"Nejedinecna korekce nebo chybejici obdobi: {key}")
+        seen.add(key)
+        documents = rule.get("dokladyPodleRoku", {})
+        required.update((key, documents.get(str(year), rule["doklad"]), year) for year in rule["overenoProObdobi"])
+    return required
+
+
+def evidence(name, case, selectors, changes, original):
+    """Doklad musi zmenit i skutecne porovnany radek proti cistemu vypoctu."""
+    found = set()
+    for key, row in case["overujeKorekce"].items():
+        year = case["obdobi"]
+        require(any(c["id"] == key and c["overeno"] and year in c["overenoProObdobi"] and c["doklad"] == name
+                    and cell(c["presne"]) != cell(c["podleFormulare"]) for c in changes),
+                f"{key}: korekce chybi v dokladu nebo nezmenila hodnotu.")
+        require(original(selectors[row]) != Fraction(case["hodnoty"][row]),
+                f"{key}: radek {row} se shoduje i bez korekci.")
+        found.add((key, name, year))
+    return found

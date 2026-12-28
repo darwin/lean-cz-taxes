@@ -11,10 +11,11 @@ from unittest.mock import patch
 
 from fixtures import ROOT
 
-from case_comparison import Comparison, prepare
+from case_comparison import Comparison, evidence, prepare, required_evidence
 from case_model import evaluate, path_value, text_values
 from case_records import VALIDATION, CaseError, check_case, check_record, form_number, read_record, record_paths
-from external_cases import collect, evidence, family, project_scope, required_evidence, rule_declarations
+from case_summary import family, project_scope, rule_declarations
+from external_cases import collect
 from mutate_constants import CaseRequest, batch_report, mutations, step_size
 
 
@@ -204,10 +205,30 @@ class RecordTests(unittest.TestCase):
         self.assertTrue(any(path.parent.name == "formulare" for path in paths))
         self.assertTrue(any(path.parent.name == "priklady" for path in paths))
         self.assertTrue(any(path.parent.name == "rozsudky" for path in paths))
-        sources, _, _, errors = collect(paths[:1])
+        coverage, errors = collect(paths[:1])
+        sources = coverage.sources
         self.assertEqual((len(sources), errors), (1, []))
         self.assertGreater(sources[0]["pripady"], 0)
         self.assertGreater(sources[0]["dopocitane"], 0)
+
+    def test_only_successful_comparisons_count(self):
+        labels = ["mzda 1: dan", "mzda 2: dan"]
+        rows = {"sum": {"nazev": "Součet", "model": {"plus": labels}}, "other": {"nazev": "Jiný", "model": "x"}}
+        case = dict(popis="Test", obdobi=2026, obdobiModelu=2026, overeno="2026-12-01", varianta={}, zadano={})
+        record = dict(self.form, radky=rows, priklady=[
+            dict(case, nazev="shoda", hodnoty={"sum": 3}), dict(case, nazev="neshoda", hodnoty={"other": 2})])
+        output = {"varianty": [
+            dict(radky=dict(zip(labels, [1, 2])), deklarace=["a"], korekce=[]),
+            dict(radky={"x": 1}, deklarace=["b"], korekce=[])]}
+        with patch("external_cases.read_record", return_value=record), patch("external_cases.run", return_value="[]"), \
+                patch("case_model.run", return_value=json.dumps(output)):
+            coverage, errors = collect([VALIDATION / "formulare" / "test.json"])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("test.json: neshoda: radek other", errors[0])
+        self.assertEqual(coverage.touched, {"a"})
+        self.assertEqual(coverage.rows, {"mzda N: dan"})
+        source, = coverage.sources
+        self.assertEqual((source["pripady"], source["hodnoty"], source["dopocitane"]), (1, 1, 1))
 
 
 class VatCoverageTests(unittest.TestCase):
