@@ -1,5 +1,6 @@
 """Prevod ruznych druhu dokladu na radky se stalym klicem pro porovnani snimku."""
 
+from linked_review import GROUPS
 from snapshot_format import LEDGER_SCHEMAS, canonical_json
 from view_branches import personal
 
@@ -65,7 +66,6 @@ def linked_record(row, result):
 
 
 def linked_rows(result):
-    from linked import GROUPS
     indexed = {}
     for variant in result["varianty"]:
         name = variant["nazev"]

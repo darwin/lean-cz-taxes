@@ -3,8 +3,8 @@
 from decimal import Decimal
 
 from linked_receipt import attach_receipts
-from linked_review import GROUPS, PURPOSES, active_survey, check, selected, subject, with_survey_base
-from linked_sources import attach_view_sources, derived_sources
+from linked_review import PURPOSES, active_survey, check, selected, subject, with_survey_base
+from linked_sources import attach_view_sources
 from model_cli import money_json, run_model
 import review
 from scenario_fields import input_changes
@@ -125,9 +125,6 @@ def finish(result, purpose, subjects, strict, notes=None, skipped=()):
 
 
 def execute(args, document, notify, term=None, *, detailed):
-    if document.series:
-        import linked_years
-        return linked_years.execute(args, document, notify, term)
     if args.command == "years":
         raise document.site.error("Pro roční plán použijte spocitej.", command="run")
     import linked_output

@@ -5,6 +5,7 @@ from decimal import Decimal
 import linked
 import proofs
 import review
+from linked_sources import derived_sources
 from model_cli import build_receipt, money_json, run_model
 from view_branches import differences, extend_control, loss_balances, metadata, personal
 
@@ -63,7 +64,7 @@ def linked_receipt(computed, bundle, meta, purpose, strict, notes, skipped):
     receipt.update(id=meta["id"], revize=meta["revize"], otazka=meta["otazka"], nazev=meta["nazev"])
     for row in receipt["varianty"]:
         if "chyba" not in row:
-            row["odvozeno"] = linked.derived_sources(row, receipt["doklady"])
+            row["odvozeno"] = derived_sources(row, receipt["doklady"])
     return receipt
 
 

@@ -11,6 +11,7 @@ import household
 import linked
 import linked_report
 import linked_years
+from linked_sources import derived_sources
 from model_cli import run_model, money_json
 from scenarios import compile_document, ScenarioError
 
@@ -546,7 +547,7 @@ class LinkedTests(ScenarioCase):
         fund = plan["varianty"][0]["udaje"]["studium"]
         result = compute(plan)
         row, = result["varianty"]
-        sources = linked.derived_sources(row, result["doklady"])
+        sources = derived_sources(row, result["doklady"])
         self.assertIn("studium.plneni.b.castka", sources["prevody[0]"])
         self.assertNotIn("studium.plneni.a.castka", sources["prevody[0]"])
         self.assertIn("studium.plneni.b.castka", sources["prevody[1]"])

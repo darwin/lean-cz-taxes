@@ -118,6 +118,9 @@ def execute(args, document, term, notify):
     if document.linked:
         if args.command == "nemovitosti":
             raise document.site.error("Propojený plán nemovitosti nepočítá, evidence patří do vlastního scénáře.")
+        if document.series:
+            from linked_years import execute as execute_linked_years
+            return execute_linked_years(args, document, notify, term)
         from linked import execute as execute_linked
         return execute_linked(args, document, notify, term, detailed=detailed)
 

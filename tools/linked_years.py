@@ -5,6 +5,7 @@ from copy import deepcopy
 import linked
 import review
 import years
+from linked_sources import derived_sources
 from model_cli import money_json
 from year_transfers import amount
 
@@ -308,7 +309,7 @@ def execute(args, document, notify, term=None):
         outcome = record["vysledek"]
         if args.command == "show":
             trial = outcome["varianty"][0]
-            trial["odvozeno"] = linked.derived_sources(trial, outcome["doklady"])
+            trial["odvozeno"] = derived_sources(trial, outcome["doklady"])
             outcome["puvod"] = {trial["nazev"]: {k: v.position() for k, v in document.sites(section).items()}}
             if section.table_names:
                 outcome["jmenaRadku"] = {trial["nazev"]: section.table_names}
