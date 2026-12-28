@@ -1,6 +1,7 @@
 """Prevod ruznych druhu dokladu na radky se stalym klicem pro porovnani snimku."""
 
 from snapshot_format import LEDGER_SCHEMAS, canonical_json
+from view_branches import personal
 
 
 def fields(obj, prefix=""):
@@ -86,7 +87,6 @@ def branch_record(branch, batches):
     row = doc["varianty"][branch["sloupec"]]
     if doc.get("druh") != "propojeny":
         return row
-    from interpretations import personal
     person = row["osoby"][branch["subjekt"]]
     record = personal(doc, branch["sloupec"], branch["subjekt"])
     extra = fields(subject_fields(person), "osoba")

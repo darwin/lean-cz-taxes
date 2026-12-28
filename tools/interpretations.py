@@ -1,25 +1,15 @@
 """Porovnani uplnych rocnich dokladu. Alternativy, jejich podminky a castky dodava Lean."""
 
 from decimal import Decimal
-from itertools import combinations
 import re
 
+import linked
 import proofs
 import review
-from model_cli import build_receipt, cell_value, money_json, run_model
+from model_cli import build_receipt, money_json, run_model
 from presentation import correction_value
 from scenario_names import field_path, field_value
-from years import amount, prior_losses
-
-
-def personal(doc, index, subject):
-    row = doc["varianty"][index]
-    if doc.get("druh") == "propojeny":
-        person = row["osoby"][subject]
-        record = doc["doklady"][person["doklad"]]
-        return dict(record, pouziteVyklady=[dict(v, puvod=person.get("puvodVykladu", {}))
-                                            for v in record["pouziteVyklady"]])
-    return row
+from view_branches import differences, extend_control, loss_balances, metadata, personal
 
 
 def calculate(data, both, purpose, strict, notes=None, skipped=(), subjects=()):
@@ -62,6 +52,67 @@ def annual_request(data, both, purpose, strict, skipped, subjects):
     return bundle, investor, purpose
 
 
+def personal_receipt(computed, bundle, purpose, strict, notes):
+    checked = review.annual(computed, purpose)
+    review.annotate(checked, notes)
+    if strict:
+        review.require(checked)
+    return dict(build_receipt(computed, bundle, notes), vstup=computed["vstup"], kontrola=checked)
+
+
+def linked_receipt(computed, bundle, meta, purpose, strict, notes, skipped):
+    linked.attach_receipts(computed, bundle)
+    receipt = linked.finish(computed, purpose, [meta["subjekt"]], strict, notes, skipped)
+    receipt.update(id=meta["id"], revize=meta["revize"], otazka=meta["otazka"], nazev=meta["nazev"])
+    for row in receipt["varianty"]:
+        if "chyba" not in row:
+            row["odvozeno"] = linked.derived_sources(row, receipt["doklady"])
+    return receipt
+
+
+def append_columns(receipt, index, meta, branches, control, baselines):
+    year = receipt["rok"]
+    investor = meta["subjekt"] if receipt.get("druh") == "propojeny" else None
+    checked = receipt["kontrola"]
+    choices = {}
+    columns = [i for i, v in enumerate(receipt["varianty"]) if "chyba" not in v]
+    for original, (i, item) in enumerate(zip(columns, checked["polozky"])):
+        row = personal(receipt, i, investor)
+        info = meta
+        if not investor and meta["otazka"] == "derivatives.contracts" and not row.get("pouziteVyklady"):
+            # Stejny rocni zaklad je ve vsech dokladech. V porovnani staci jednou pro kazdy rezim.
+            base = baselines.setdefault(meta["korekce"], {})
+            if item["nazev"] in base:
+                continue
+            base[item["nazev"]] = len(branches)
+            info = dict(meta, id="bez-kontraktu", nazev="Bez kontraktů", revize=None, bezKontraktu=True)
+            view = {}
+        else:
+            view, = row["pouziteVyklady"]
+        credit = {}
+        if "zapocet" in view:
+            credit = dict(zapocet=view["zapocet"], shodneVyklady=[
+                {k: other[k] for k in ("id", "revize", "nazev")} for other in view["shodneVyklady"]])
+        choices[original] = info["id"], info["korekce"]
+        losses = loss_balances(row["radky"])
+        branches.append(dict(info, rok=year, varianta=item["nazev"],
+                             stav="spocteno" if item["srovnatelne"] else "neuplne",
+                             hodnota=item["hodnota"] if item["srovnatelne"] else None,
+                             danPoBonusu=row["castky"]["danPoBonusu"], ztraty=losses,
+                             ulozeno=view.get("ulozenaVolba") == info["id"], doklad=index, sloupec=i, **credit))
+    extend_control(control, checked, choices)
+
+
+def compare_baselines(branches, baselines):
+    for branch in branches:
+        base = baselines.get(branch["korekce"], {})
+        if len(base) == 1 and not branch.get("bezKontraktu") and branch["stav"] == "spocteno":
+            ref_index, = base.values()
+            ref = branches[ref_index]
+            if ref["stav"] == "spocteno":
+                branch["protiZakladu"] = dict(varianta=ref["varianta"], rozdil=branch["hodnota"] - ref["hodnota"])
+
+
 def complete(data, both, purpose, strict, notes, skipped, subjects):
     if isinstance(data, dict) and "roky" in data:
         from contract_years import compare
@@ -75,8 +126,7 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
     if skipped:
         control["vynechane"] = list(skipped)
     for batch in bundle["vetve"]:
-        meta = {k: batch[k] for k in ("id", "revize", "nazev", "korekce", "otazka")}
-        meta["subjekt"] = investor or "poplatnik"
+        meta = metadata(batch, investor or "poplatnik")
         if reason := batch.get("mimoRozsah"):
             if strict:
                 raise ValueError(reason)
@@ -84,102 +134,19 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
             for name in batch["varianty"]:
                 branches.append(dict(meta, rok=year, varianta=name, stav="mimoRozsah", duvod=reason))
             continue
-        computed = batch["data"]
         if investor:
-            import linked
-            linked.attach_receipts(computed, bundle)
-            receipt = linked.finish(computed, purpose, [investor], strict, notes, skipped)
-            receipt.update(id=meta["id"], revize=meta["revize"], otazka=meta["otazka"], nazev=meta["nazev"])
-            checked = receipt["kontrola"]
+            receipt = linked_receipt(batch["data"], bundle, meta, purpose, strict, notes, skipped)
             for row in receipt["varianty"]:
                 if "chyba" in row:
                     branches.append(dict(meta, rok=year, varianta=row["nazev"], stav="nepripustne", duvod=row["chyba"]))
-                else:
-                    row["odvozeno"] = linked.derived_sources(row, receipt["doklady"])
         else:
-            checked = review.annual(computed, purpose)
-            review.annotate(checked, notes)
-            if strict:
-                review.require(checked)
-            receipt = dict(build_receipt(computed, bundle, notes), vstup=computed["vstup"], kontrola=checked)
-        index = len(receipts)
+            receipt = personal_receipt(batch["data"], bundle, purpose, strict, notes)
+        append_columns(receipt, len(receipts), meta, branches, control, baselines)
         receipts.append(receipt)
-        control["uplne"] &= checked["uplne"]
-        control["srovnatelne"] &= checked["srovnatelne"]
-        indices = {}
-        columns = [i for i, v in enumerate(receipt["varianty"]) if "chyba" not in v]
-        for original, (i, item) in enumerate(zip(columns, checked["polozky"])):
-            row = personal(receipt, i, investor)
-            info = meta
-            if not investor and meta["otazka"] == "derivatives.contracts" and not row.get("pouziteVyklady"):
-                # Stejny rocni zaklad je ve vsech dokladech. V porovnani staci jednou pro kazdy rezim.
-                base = baselines.setdefault(meta["korekce"], {})
-                if item["nazev"] in base:
-                    continue
-                base[item["nazev"]] = len(branches)
-                info = dict(meta, id="bez-kontraktu", nazev="Bez kontraktů", revize=None, bezKontraktu=True)
-                view = {}
-            else:
-                view, = row["pouziteVyklady"]
-            credit = {}
-            if "zapocet" in view:
-                credit = dict(zapocet=view["zapocet"], shodneVyklady=[
-                    {k: other[k] for k in ("id", "revize", "nazev")} for other in view["shodneVyklady"]])
-            indices[original] = len(control["polozky"])
-            control["polozky"].append(dict(item, vyklad=info["id"], korekce=info["korekce"]))
-            losses = loss_balances(row["radky"])
-            branches.append(dict(info, rok=year, varianta=item["nazev"],
-                                 stav="spocteno" if item["srovnatelne"] else "neuplne",
-                                 hodnota=item["hodnota"] if item["srovnatelne"] else None,
-                                 danPoBonusu=row["castky"]["danPoBonusu"], ztraty=losses,
-                                 ulozeno=view.get("ulozenaVolba") == info["id"], doklad=index, sloupec=i, **credit))
-        for notice in checked["upozorneni"]:
-            if notice["index"] in indices:
-                pos = indices[notice["index"]]
-                control["upozorneni"].append(dict(notice, index=pos, vyklad=control["polozky"][pos]["vyklad"],
-                                                  korekce=meta["korekce"]))
-    for branch in branches:
-        base = baselines.get(branch["korekce"], {})
-        if len(base) == 1 and not branch.get("bezKontraktu") and branch["stav"] == "spocteno":
-            ref_index, = base.values()
-            ref = branches[ref_index]
-            if ref["stav"] == "spocteno":
-                branch["protiZakladu"] = dict(varianta=ref["varianta"], rozdil=branch["hodnota"] - ref["hodnota"])
+    compare_baselines(branches, baselines)
     extra = {k: bundle[k] for k in ("subjekt", "kombinace", "zavery") if k in bundle}
     return dict(druh="vyklady", rok=year, obeKorekce=both, vetve=branches, doklady=receipts, **extra,
                 rozdily=list(differences(branches)), kontrola=control)
-
-
-def loss_balances(rows):
-    balances = {key: value for _, key, value, _ in prior_losses(rows) if value is not None}
-    current = "nevyuzita letosni ztrata"
-    if rows.get(current) is not None:
-        balances[current] = rows[current]
-    return balances
-
-
-def differences(branches):
-    """Rozdil je vzdy mezi dvema vetvemi jedne varianty na jedine ose."""
-    by_name = {}
-    for i, row in enumerate(branches):
-        if row["stav"] == "spocteno":
-            by_name.setdefault(row["varianta"], []).append(i)
-    for indices in by_name.values():
-        for i, j in combinations(indices, 2):
-            a, b = branches[i], branches[j]
-            if a["korekce"] == b["korekce"]:
-                axis = "vyklad"
-            elif a["id"] == b["id"]:
-                axis = "korekce"
-                if a["korekce"] == "formulare":
-                    a, b, i, j = b, a, j, i
-            else:
-                continue
-            diff = dict(osa=axis, pred=i, po=j, rozdil=b["hodnota"] - a["hodnota"],
-                        zmenaZtrat=a["ztraty"] != b["ztraty"])
-            if "zapocet" in a and "zapocet" in b:
-                diff["rozdilZapoctu"] = cell_value(str(amount(b["zapocet"]) - amount(a["zapocet"])))
-            yield diff
 
 
 def money(value):
