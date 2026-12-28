@@ -8,6 +8,7 @@ import linked_years
 from progress import silent
 import review
 from scenario_names import load_catalog
+from scenario_receipts import calculate as personal_receipts
 from view_branches import differences, extend_control, loss_balances, metadata, personal_record
 import years
 
@@ -63,8 +64,7 @@ def calculate_period(trial, owner, linked, purpose, strict, notes):
     if linked:
         result = linked_years.calculate(trial, purpose, [owner], strict, notes, detailed=True)
         return result, [r["vysledek"] for r in result["roky"]]
-    from snapshots import calculate
-    result = calculate(trial, purpose, strict, notes, silent)
+    result = personal_receipts(trial, purpose, strict, notes, silent)
     return result, result["doklady"]
 
 

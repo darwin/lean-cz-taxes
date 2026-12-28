@@ -1,22 +1,21 @@
 """Soukrome snimky vypoctu a jejich porovnani bez cteni cest prevzatych ze snimku."""
 
-from decimal import Decimal
 import hashlib
 
-from model_cli import build_receipt, money_json, run_model, with_quotes
+from model_cli import money_json
 from private_files import read_private
-from progress import silent, track
+from progress import silent
 import review
 import scenario_ledgers
 from scenario_names import input_names
 from scenario_reader import model_path_error
+from scenario_receipts import calculate
 from scenarios import compile_document
 from snapshot_diff import amendments, changes, differences, references
 from snapshot_format import (LEDGER_SCHEMAS, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, SCHEMA, VIEWS_SCHEMA,
                              digest, law_digests, load, load_bytes, parse, save, seal, version)
 from snapshot_report import comparison, comparison_summary, details, explanation
 from snapshot_rows import documents, rows
-import years
 
 
 def read_input(path, root=None, names=(), ready=False, survey=None, views=False):
@@ -28,41 +27,6 @@ def read_input(path, root=None, names=(), ready=False, survey=None, views=False)
     files = {}
     document = compile_document(path, root, files, names=names, ready=ready, survey=survey, views=views)
     return document.data, files, document
-
-
-def calculate(data, purpose, strict, notes, notify):
-    """Zachyti take ucinnou podobu vstupu po vsech prenosech."""
-    computed = []
-    quotes = None
-
-    def capture(query):
-        # Vsechny roky snimku pouzivaji stejny sestaveny model a soubor citaci.
-        nonlocal quotes
-        if quotes is None:
-            result, quotes = with_quotes(query)
-        else:
-            result = run_model(query, parse_float=Decimal)
-        computed.append(result)
-        return result
-
-    if isinstance(data, dict) and "roky" in data:
-        entries = years.read_years(data, notes)
-        if notes:
-            notes = [entry["zdroje"] for entry in entries]
-        records = years.compute(entries, notify, capture)
-        control = review.series(records, purpose)
-        result = years.summary(records)
-    else:
-        notify("Počítám varianty")
-        expanded = capture(data)
-        control = review.annual(expanded, purpose)
-        result = {"vstup": expanded["vstup"]}
-    review.annotate(control, notes)
-    if strict:
-        review.require(control)
-    receipts = [build_receipt(row, quotes, notes[i:i+1] if notes and "roky" in data else notes)
-                for i, row in enumerate(track(computed, "Připravuji doklady", notify))]
-    return dict(result, kontrola=control, doklady=receipts)
 
 
 def selected_ledger(data, views, both):
