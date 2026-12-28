@@ -1,7 +1,6 @@
 """Rozsah propojeneho vypoctu, vyber podle ID a srovnani skutecne spocitanych voleb."""
 
 from decimal import Decimal
-from itertools import chain
 
 from linked_receipt import attach_receipts
 from linked_review import GROUPS, PURPOSES, active_survey, check, checked, comparable_delta, selected, subject
@@ -12,45 +11,58 @@ from scenario_fields import input_changes
 from scenario_vat import period_table, status_lines
 
 
+def add_known(total, amount):
+    """Jeden neznamy prevod znamena neznamy soucet v danem smeru."""
+    return None if total is None or amount is None else total + amount
+
+
 def consolidated(row, keys):
     """Pres hranici vyberu tecou jen platby s jednim koncem mimo skupinu a srazky."""
     incoming, outgoing, internal, tax = 0, 0, 0, 0
     for t in row["prevody"]:
         src, dst = t["platce"] in keys, t["prijemce"] in keys
         if src:
-            tax = None if tax is None or t["srazka"] is None else tax + t["srazka"]
+            tax = add_known(tax, t["srazka"])
         if src and dst:
             internal += t["hrube"]
         elif dst:
-            incoming = None if incoming is None or t["ciste"] is None else incoming + t["ciste"]
+            incoming = add_known(incoming, t["ciste"])
         elif src:
-            outgoing = None if outgoing is None or t["ciste"] is None else outgoing + t["ciste"]
+            outgoing = add_known(outgoing, t["ciste"])
     others = sum(row["firmy"][k]["ostatnimHrube"] for k in keys)
     return dict(vnitrniHrube=internal, prijatoCiste=incoming, vyplacenoCiste=outgoing,
                 srazkyZnamychPrijemcu=tax, ostatnimHrube=others)
 
 
+def survey_candidate(result, trial, key):
+    """Do poradi vstupuji jen pripustne volby s posouzenymi zahranicnimi prijmy ciloveho subjektu."""
+    if "chyba" in trial:
+        return None
+    row = subject(result, trial, key)
+    recipients = row.get("clenove", [key])
+    if any(t["kPosouzeni"] and t["prijemce"] in recipients and "statZdroje" in t for t in trial["prevody"]):
+        return None
+    return row
+
+
 def survey_groups(result):
     plan = active_survey(result)
     minimize = plan["cil"] == "nejnizsiDan"
-    field = "danPoBonusu" if minimize else "tokPoOdvodech"
+    field = PURPOSES["dan" if minimize else "tok"][0]
     groups = {}
     for trial in result["varianty"]:
-        selector = {k: trial["volby"][k] for k in plan["seskupitPodle"]} if "seskupitPodle" in plan else {}
+        selector = {k: trial["volby"][k] for k in plan.get("seskupitPodle", ())}
         group = groups.setdefault(money_json(selector), dict(podle=selector, platne=0, nepripustne=0, nejlepsi=[]))
-        if "chyba" in trial:
-            group["nepripustne"] += 1
-            continue
-        row = subject(result, trial, plan["subjekt"])
-        recipients = row.get("clenove", [plan["subjekt"]])
-        if any(t["kPosouzeni"] and t["prijemce"] in recipients and "statZdroje" in t for t in trial["prevody"]):
+        row = survey_candidate(result, trial, plan["subjekt"])
+        if row is None:
             group["nepripustne"] += 1
             continue
         group["platne"] += 1
-        if row.get(field) is None or group.setdefault("clenstvi", row.get("clenstvi")) != row.get("clenstvi"):
+        value = row.get(field)
+        members = row.get("clenstvi")
+        if value is None or group.setdefault("clenstvi", members) != members:
             group["duvod"] = "Chybí srovnatelné výsledky pro všechny přípustné volby."
             continue
-        value = row[field]
         if "hodnota" not in group or (value < group["hodnota"] if minimize else value > group["hodnota"]):
             group.update(hodnota=value, nejlepsi=[])
         if value == group["hodnota"]:
@@ -77,31 +89,46 @@ def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detail
     return finish(result, purpose, subjects, strict, notes, skipped)
 
 
-def finish(result, purpose, subjects, strict, notes=None, skipped=()):
-    """Stejne kontroly pro pevnou volbu a kazdou vetev porovnani."""
-    if "odhad" in result:
-        for variant in result["varianty"]:
-            for group in ("osoby", "firmy", "fondy", "domacnosti"):
-                for record in variant.get(group, {}).values():
-                    record["odhad"] = result["odhad"]
-    if notes:
-        attach_view_sources(result, notes)
-    keys = selected(result, subjects)
-    result["vyber"] = keys
-    result["kontrola"] = check(result, purpose, keys, notes, skipped)
-    if strict:
-        review.require(result["kontrola"])
+def attach_estimate(result):
+    for variant in result["varianty"]:
+        for group in ("osoby", "firmy", "fondy", "domacnosti"):
+            for record in variant.get(group, {}).values():
+                record["odhad"] = result["odhad"]
+
+
+def with_survey_base(result):
+    """Zaklad pruzkumu neni mezi kombinacemi, ale ma vlastni vstupy a muze byt zakladem rozdilu."""
+    yield from result["varianty"]
+    if base := result.get("zakladPruzkumu"):
+        yield base
+
+
+def attach_comparisons(result):
     if "zakladPruzkumu" in result:
         result["skupiny"] = survey_groups(result)
-    companies = [k for k in keys if result["subjekty"][k]["druh"] == "firma"]
+    companies = [k for k in result["vyber"] if result["subjekty"][k]["druh"] == "firma"]
     if len(companies) > 1:
         for trial in result["varianty"]:
             if "chyba" not in trial:
                 trial["skupinaFirem"] = consolidated(trial, companies)
-    by_name = {v["nazev"]: v for v in chain(result["varianty"], [result.get("zakladPruzkumu", {})]) if v}
-    for v in result["varianty"]:
-        if "zaklad" in v:
-            v["zmeny"] = input_changes(by_name[v["zaklad"]]["udaje"], v["udaje"])
+    by_name = {v["nazev"]: v for v in with_survey_base(result) if v}
+    for variant in result["varianty"]:
+        if "zaklad" in variant:
+            base = by_name[variant["zaklad"]]
+            variant["zmeny"] = input_changes(base["udaje"], variant["udaje"])
+
+
+def finish(result, purpose, subjects, strict, notes=None, skipped=()):
+    """Stejne kontroly pro pevnou volbu a kazdou vetev porovnani."""
+    if "odhad" in result:
+        attach_estimate(result)
+    if notes:
+        attach_view_sources(result, notes)
+    result["vyber"] = selected(result, subjects)
+    result["kontrola"] = check(result, purpose, result["vyber"], notes, skipped)
+    if strict:
+        review.require(result["kontrola"])
+    attach_comparisons(result)
     return result
 
 
@@ -186,7 +213,7 @@ def execute(args, document, notify, term=None, *, detailed):
     if survey := document.surveys.get(result["pruzkum"]):
         result["puvodVoleb"] = {k: v.position() for k, v in survey.inputs.positions().items()}
     if args.command in ("show", "report") or (args.command == "run" and args.json):
-        for row in chain(result["varianty"], [result.get("zakladPruzkumu")]):
+        for row in with_survey_base(result):
             if row and "chyba" not in row:
                 row["odvozeno"] = derived_sources(row, result["doklady"])
     result["oddeleno"] = document.detached

@@ -419,6 +419,19 @@ class LinkedTests(ScenarioCase):
         with self.assertRaisesRegex(ValueError, "souběžné"):
             compute(plan)
 
+    def test_unknown_group_payment(self):
+        """Neznama srazka u vnitrniho prevodu neovlivni prijmy a vydaje vuci okoli."""
+        row = dict(firmy=dict(a=dict(ostatnimHrube=0), b=dict(ostatnimHrube=0)), prevody=[
+            dict(platce="a", prijemce="b", hrube=10, srazka=None, ciste=None),
+            dict(platce="b", prijemce="c", hrube=5, srazka=1, ciste=4),
+            dict(platce="c", prijemce="a", hrube=3, srazka=0, ciste=3),
+        ])
+        self.assertEqual(linked.consolidated(row, ["a", "b"]),
+                         dict(vnitrniHrube=10, prijatoCiste=3, vyplacenoCiste=4,
+                              srazkyZnamychPrijemcu=None, ostatnimHrube=0))
+        self.assertIsNone(linked.consolidated(row, ["a"])["vyplacenoCiste"])
+        self.assertIsNone(linked.consolidated(row, ["b"])["prijatoCiste"])
+
     def test_holdings(self):
         data = example("holding")
         a, b, full = linked.calculate(data, "vyplaty", [], True)["varianty"]
