@@ -3,6 +3,7 @@
 
 from html.parser import HTMLParser
 import json
+import re
 import subprocess
 import unittest
 
@@ -32,6 +33,28 @@ class Page(HTMLParser):
 
 
 class PresentationTests(TerminalCase):
+    def test_report_order(self):
+        """Shoda hodnot zachova poradi zadani. Zaklad pro rozdil urcuje dedeni, ne soused v poradi."""
+        import report
+        path = self.write("""verze 1
+rok 2026
+varianta "A & <B>"
+    zamestnani = 600000
+varianta Druhá
+    zamestnani = 600000
+varianta Změna z Druhá
+    zamestnani = 600001
+varianta Další z Změna
+    zamestnani = 400000""")
+        receipt, _, parts = report.build(path, "dan")
+        text = report.markdown(receipt["rok"], parts)
+        page = report.html(receipt, parts)
+        self.assertEqual(re.findall(r"^\d+\. (.*?): ", text, re.M), ["Další", "A & <B>", "Druhá", "Změna"])
+        self.assertEqual(re.findall(r'<tr data-index="(\d+)"', page), ["3", "0", "1", "2"])
+        self.assertEqual(re.findall(r"vůči „([^“]+)“", page), ["Změna", "Druhá"])
+        self.assertIn("A &amp; &lt;B&gt;", page)
+        self.assertNotIn("A & <B>", page)
+
     def test_row_dictionary(self):
         keys = json.loads(subprocess.check_output([MODEL_BIN, "radky"]))
         self.assertEqual(set(ROWS), {INDEX.sub("#", k) for k in keys})
