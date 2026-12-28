@@ -6,6 +6,7 @@ import re
 
 import review
 from cli_help import CliParser
+from contract_history import reconcile
 from model_cli import annual_options, cell_value, form_notes, money_json, read_with_document, run_model, single_person_batch
 from presentation import LABELS, display
 from progress import silent, track
@@ -63,7 +64,6 @@ def read_years(data, notes=None, *, comparing=False):
         result.append({**annual_options(data), "rok": entry["rok"], "vlastni": copy.deepcopy(own),
                        "mesicPrehledu": entry.get("mesicPrehledu"), "lhutaPriznani": entry.get("lhutaPriznani", 3),
                        "odhad": entry.get("odhad")})
-    from contracts import reconcile
     return reconcile(result, notes, comparing=comparing)
 
 

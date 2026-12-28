@@ -2,7 +2,8 @@
 
 from copy import deepcopy
 
-from contracts import checks, people, skipped_message
+from contract_history import people
+from contracts import check_entries, skipped_message
 import linked_years
 from progress import silent
 import review
@@ -26,7 +27,7 @@ def choices(data, purpose, notes, subjects, linked):
     if (subjects and not linked) or purpose in review.LINKED_PURPOSES:
         raise ValueError("Vyberte investora a osobní účel porovnání.")
     entries = years.read_years({k: v for k, v in data.items() if k != "druh"}, notes, comparing=True)
-    inputs = list(checks(data, notes, ()))
+    inputs = list(check_entries(entries, linked=linked, series=True))
     owners = {r["subjekt"] for r in inputs}
     if len(owners) != 1 or len(inputs) != len(entries):
         raise ValueError("Výklady v řadě vyžadují kontrakty jednoho investora v každém dotčeném roce.")
