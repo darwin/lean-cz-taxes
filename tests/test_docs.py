@@ -28,8 +28,7 @@ from build_model import sources
 from cli_parser import command_parser
 from doctor import project_version
 from model_cli import MODEL_BIN, MODEL, cell_value, run_model
-from report import money
-from reserves import amount
+from presentation import amount, money
 from scenario_init import TEMPLATES
 from scenario_reader import FENCE, LEGACY_TAGS, SUPPORTED_VERSIONS
 

@@ -6,10 +6,9 @@ import matrix_report
 import review
 from cli_help import CliParser
 from model_cli import annual_only, build_receipt, expand_scenarios, read_with_document, with_quotes
-from presentation import money
 from progress import silent, track
 from report_html import html
-from report_sections import citation, sections
+from report_sections import sections
 from reserves import reserves
 
 

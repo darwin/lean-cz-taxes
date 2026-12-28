@@ -8,7 +8,8 @@ import re
 
 from cli_help import CliParser
 from model_cli import annual_only, annual_options, money_json, run_model
-from report import citation
+from presentation import grouped
+from report_sections import citation
 import review
 from scenario_names import convert_fields
 
@@ -185,10 +186,6 @@ def split(household):
             "upozorneni": missing, "podminky": conditions(household, valid[0], limit)}
 
 
-def amount(value):
-    return f"{value:,}".replace(",", " ")
-
-
 def text(result, limit=None):
     def label(row):
         parts = []
@@ -201,7 +198,7 @@ def text(result, limit=None):
         return "; ".join(parts) or "bez rozdělovaných položek"
     rows = result["rozdeleni"] if limit is None else result["rozdeleni"][:limit]
     lines = [f"Rozdělení v domácnosti za rok {result['rok']} ({' a '.join(result['osoby'])}), odvody domácnosti v Kč", ""]
-    lines += [f"{i}. {label(r)}: {amount(r['odvody'])} (odstup {amount(r['odstup'])})" for i, r in enumerate(rows, 1)]
+    lines += [f"{i}. {label(r)}: {grouped(r['odvody'])} (odstup {grouped(r['odstup'])})" for i, r in enumerate(rows, 1)]
     if len(rows) < len(result["rozdeleni"]):
         lines.append(f"… a dalších {len(result['rozdeleni']) - len(rows)} rozdělení")
     if result["upozorneni"]:

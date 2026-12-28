@@ -32,6 +32,11 @@ def year_list(years, *, compact=True):
     return ", ".join(map(str, years))
 
 
+def grouped(value):
+    """Seskupeni tisicu bez zmeny presnosti v textu samostatnych nastroju."""
+    return f"{value:,}".replace(",", " ")
+
+
 def display(value):
     """Cisla zobrazi stejne jako v zapisu scenare, vcetne presnych haleru."""
     if value is None:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from cli_help import CliParser
 from model_cli import annual_options, money_json, run_model, single_person_batch
-from presentation import flat_failures
+from presentation import flat_failures, grouped
 
 KEYS = {"rok", "korekce", "predchoziRok", "odhad", "skutecneVydaje"}
 ALLOWED = "pausalni: pripustna pasma § 2a/5"
@@ -135,10 +135,6 @@ def decide(plan):
             "odstupy": [margin(plan, bands, field, winner) for field in fields], "lhutaOznameni": notice}
 
 
-def amount(value):
-    return f"{value:,}".replace(",", " ")
-
-
 def text(result):
     bands = ", ".join(str(b) for b in result["pripustnaPasma"]) or "žádné"
     single = result["rok"] < 2023
@@ -147,16 +143,16 @@ def text(result):
     lines = [f"Zdanění odhadu roku {result['rok']}", "", label, ""]
     for e in result["volby"]:
         state = "" if e.get("danRovnaPausalni", True) else f" · § 7a nesplněn ({flat_failures(e['duvody'])}), zdaní se běžně"
-        mark = " ← nejnižší odvody" if e["nazev"] == result["nejlepsi"] else f" (+{amount(e['rozdilProtiNejlepsi'])} Kč)"
-        lines.append(f"- {e['nazev']}: {amount(e['odvody'])} Kč{mark}{state}")
+        mark = " ← nejnižší odvody" if e["nazev"] == result["nejlepsi"] else f" (+{grouped(e['rozdilProtiNejlepsi'])} Kč)"
+        lines.append(f"- {e['nazev']}: {grouped(e['odvody'])} Kč{mark}{state}")
     lines.append("")
     for m in result["odstupy"]:
         parts = []
         for key, label in (("dolu", "dolů"), ("nahoru", "nahoru")):
             side = m[key]
             parts.append(f"{label} beze změny" if side is None else
-                         f"{label} o {amount(side['odstup'])} Kč, potom {side['potom']}")
-        lines.append(f"Odstup pole {m['pole']} ({amount(m['hodnota'])} Kč): {'; '.join(parts)}")
+                         f"{label} o {grouped(side['odstup'])} Kč, potom {side['potom']}")
+        lines.append(f"Odstup pole {m['pole']} ({grouped(m['hodnota'])} Kč): {'; '.join(parts)}")
     notice = result["lhutaOznameni"]
     moved = f", posun z {notice['puvodni']}" if notice["posun"] else ""
     change = "" if single else " nebo o změně pásma"

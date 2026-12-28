@@ -209,13 +209,9 @@ def compare(business, upto=None, step=50000):
     return result
 
 
-def amount(value):
-    return f"{value:,}".replace(",", " ")
-
-
 def text(result, term=None):
-    from presentation import numeric
-    fmt = numeric if term else amount
+    from presentation import grouped, numeric
+    fmt = numeric if term else grouped
     lines = [f"Rok {result['rok']}, příjmy {fmt(result['prijmy'])} Kč, výdaje {fmt(result['vydaje'])} Kč, "
              f"zisk s.r.o. před mzdou {fmt(result['ziskSro'])} Kč", ""]
     if "dph" in result:
