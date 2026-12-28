@@ -15,6 +15,7 @@ from scenario_names import field_path, field_value
 from scenario_vat import status_lines
 from scenario_views import location, notices
 from terminal import safe
+from view_descriptions import decision_lines, description
 
 LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
              tokPoOdvodech="Zbude", tokBrokera="Tok z výpisu brokera", hrubaMzda="Hrubá mzda", vyplaty="Přijato po srážkách",
@@ -52,7 +53,6 @@ def choices(result, options):
 
 
 def assumptions(result, row):
-    from interpretations import description
     for key, person in row["osoby"].items():
         if person["doklad"] is not None:
             for view in result["doklady"][person["doklad"]].get("pouziteVyklady", []):
@@ -196,7 +196,6 @@ def transfers(row, detail=False):
 
 def best(result):
     if goal := result.get("rozhodnuti"):
-        from interpretations import decision_lines
         yield from decision_lines(goal)
         return
     if survey := active_survey(result):

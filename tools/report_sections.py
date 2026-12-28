@@ -7,6 +7,7 @@ import proofs
 import review
 from model_cli import form_notes
 from presentation import LABELS, correction_value, money, more_or_less, settlement, tax_base_change
+from view_descriptions import description
 
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 # Kolik nejblizsich hranic zprava u varianty uvede.
@@ -102,7 +103,6 @@ def amounts(receipt):
     variants = receipt["varianty"]
     for variant in variants:
         for view in variant.get("pouziteVyklady", []):
-            from interpretations import description
             yield Section("Použité výklady · " + variant["nazev"], list(description(view)))
     parts = [f"{v['nazev']}: " + ", ".join(f"{LABELS[k]} {money(v['castky'][k])}" for k in LABELS
                                           if k not in ("odvody", "tokPoOdvodech") and v["castky"][k] is not None)

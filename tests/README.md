@@ -25,7 +25,7 @@ python3 -I tests/test_cli.py
 | Odmítnutý vstup | [Příklad pro každé hlášení o chybě](test_rejections.py), které při čtení vstupu vypisuje model |
 | Scénáře | [Zápis a výsledky](test_scenarios.py), [změny proti základu](test_changes.py), [průzkumy variant](test_matrix.py), [shoda názvů](test_names.py), [investiční výpis](test_broker.py), [plánování](test_planning.py) a [formáty snímků](test_snapshots.py) |
 | E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |
-| Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
+| Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně přiřazení dokladů a upozornění za více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
 | Rozhraní | [Shoda českých a anglických názvů](test_aliases.py), [instalace, přenos modelu, soukromý plán a doplňování](test_environment.py), [terminál](test_terminal.py), [pořadí variant, odkazy a obsah zpráv](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
 | Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py), [odkazy mezi ustanoveními](test_check_references.py), [necitovaná ustanovení](test_check_provisions.py) a [vnější případy](test_external_cases.py) |
 | Příbuzné projekty | [Výběr, změny a kontrola zprávy](test_related_projects.py) nad místními repozitáři bez sítě |

@@ -12,11 +12,12 @@ from fixtures.scenario import EXAMPLES, ScenarioCase, spaced
 from epo_fields import FULL, from_scenario
 from epo_transfer import compare
 from epo_xml import read
-from interpretations import calculate, render
+from interpretations import calculate
 from model_cli import build_receipt, run_model, with_quotes
 from progress import silent
 from scenarios import compile_document
 import snapshots
+from view_report import render
 from years import read_years
 
 
