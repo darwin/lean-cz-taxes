@@ -6,6 +6,7 @@ import linked
 import review
 import years
 from model_cli import money_json
+from year_transfers import amount
 
 
 def objects(data, key):
@@ -112,7 +113,7 @@ def company_tax(old, target, prior, year, record):
         if not past["dalsi"]:
             continue
         original = prior["dppo"]["ztraty"][index]
-        remainder = years.amount(past["dalsi"])
+        remainder = amount(past["dalsi"])
         pending = int(remainder)
         if pending != remainder:
             record("dppo.ztraty", past["dalsi"], "zůstatek ztráty pod celou Kč", "kPotvrzeni")

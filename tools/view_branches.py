@@ -3,7 +3,7 @@
 from itertools import combinations
 
 from model_cli import cell_value
-from years import amount, prior_losses
+from year_transfers import amount, prior_losses
 
 
 def metadata(view, subject, *, mode=None):

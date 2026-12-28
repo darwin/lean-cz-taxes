@@ -1,31 +1,21 @@
 #!/usr/bin/env python3
 import copy
 from decimal import Decimal
-from fractions import Fraction
 from pathlib import Path
 import re
 
 import review
 from cli_help import CliParser
-from model_cli import (EMPLOYMENT_INPUTS, annual_options, cell_value, form_notes, money_json,
-                       read_with_document, run_model, single_person_batch)
+from model_cli import annual_options, cell_value, form_notes, money_json, read_with_document, run_model, single_person_batch
 from presentation import LABELS, display
 from progress import silent, track
 from scenario_names import InputFields, field_path, year_names
+from year_transfers import PersonalTransfers, due_advances, prior_losses
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSVČ", obzp="zdravotní OBZP",
                socialniZamestnance="sociální zaměstnance", zdravotniZamestnance="zdravotní zaměstnance",
                odvody="odvody celkem", tokPoOdvodech="zbude po odvodech")
-
-
-def amount(cell):
-    """Castka z radku tabulky. Pomlcka znamena, ze radek pro variantu neplati."""
-    if cell in (None, "-"):
-        return None
-    if isinstance(cell, dict):
-        return Fraction(cell["citatel"], cell["jmenovatel"])
-    return Fraction(cell.replace(" ", "").replace(",", ".") if isinstance(cell, str) else cell)
 
 
 def expand(rows):
@@ -36,22 +26,6 @@ def expand(rows):
     query = {"roky": [{k: row[k] for k in ("rok", "varianta", "zmeny") if k in row} for row in rows]}
     values = run_model(query, "rozbal", parse_float=Decimal)
     return [InputFields(own, fields.paths) if isinstance(fields, InputFields) else own for own, fields in zip(values, written)]
-
-
-def savings_claims(parent):
-    # Chybny typ ponechame rocni kontrole.
-    claims = parent.get("prispevekNaSporeni") if isinstance(parent, dict) else None
-    return [claim for claim in claims if isinstance(claim, dict)] if isinstance(claims, list) else []
-
-
-def december_savings(previous, claims, payers=None):
-    """§ 3 odst. 3 zakona c. 324/2025 Sb.: prispevek za prosinec se plati v lednu a cerpa az letosni limit osvobozeni."""
-    for slip in (previous.get("prace") or {}).get("vyplaty", []):
-        value = slip.get("prispevekNaSporeni", {}).get("castka")
-        if slip["mesic"] != 12 or not value:
-            continue
-        payer = slip["platce"] if payers is None else payers[slip["platce"]]
-        yield value, payer, next((claim for claim in claims if claim.get("platce") == payer), None)
 
 
 def read_years(data, notes=None, *, comparing=False):
@@ -111,124 +85,20 @@ def assess(entry, variant, calculate=annual_model):
     return dict(data["varianty"][0], odhad=data.get("odhad"))
 
 
-def prior_losses(rows):
-    """Skutecne vyuziti i zustatek cteme z vysledku, nikoli z pozadavku uplatnit."""
-    for label, value in rows.items():
-        if label.startswith("ztrata ") and label.endswith(": pro dalsi rok"):
-            year = int(label.split()[1].rstrip(":"))
-            yield year, label, value, rows[f"ztrata {year}: uplatneno"]
-
-
 def losses(rows):
     return [{"rok": year, "uplatneno": cell_value(used), "proDalsiRok": cell_value(remaining)}
             for year, _, remaining, used in prior_losses(rows)]
 
 
 def carry(previous, variant, year, month, pending, term, *, employer=False, payers=None):
-    """Doplni do varianty hodnoty z predchoziho roku. Vraci seznam prenosu a poznamky, co prenest neslo."""
-    carried, notes = [], []
-    source, rows, payments = previous["rok"], previous["vysledek"]["radky"], previous["vysledek"]["platby"]
-
-    def record(field, value, origin, row):
-        carried.append({"pole": field, "hodnota": value, "puvod": origin, "zdroj": row})
-
-    def group(parent, key, prefix=""):
-        # Pri prenosu cteme tyto objekty jeste pred kontrolou rocniho vstupu.
-        value = parent.get(key, {})
-        if not isinstance(value, dict):
-            raise ValueError(f"rok {year}: $.varianty[0].{prefix}{key} musí být objekt")
-        return value
-
-    # § 34 odst. 1: zustatky drivejsich ztrat a letosni ztrata, v poradi od nejstarsi.
-    losses = [(year, amount(value), label) for year, label, value, _ in prior_losses(rows) if amount(value)]
-    if amount(rows.get("nevyuzita letosni ztrata")):
-        losses.append((source, amount(rows["nevyuzita letosni ztrata"]), "nevyuzita letosni ztrata"))
-    if losses and "drivejsiZtraty" in variant:
-        notes.append("drivejsiZtraty jsou zadány ručně, ztráty z předchozích let se nepřenášejí")
-    elif losses:
-        variant["drivejsiZtraty"] = []
-        for origin, value, label in sorted(losses):
-            # Ztrata se v priznani uvadi v celych Kc, zlomek koruny proto nepreneseme.
-            whole = int(value)
-            variant["drivejsiZtraty"].append({"rok": origin, "zustatek": whole, "uplatnit": whole})
-            record(f"drivejsiZtraty[{len(variant['drivejsiZtraty']) - 1}].zustatek", whole, origin, label)
-
-    # Stejne obdobi jako v platebnim kalendari. Pozdejsi splatnosti pockaji na dalsi rok.
-    advances, later = list(pending), []
-    amounts = {a["mesic"]: a["castka"] for a in payments.get("zalohyDalsiObdobi") or []}
-    if amounts:
-        query = {"rok": source, "lhutaPriznani": previous["lhutaPriznani"], "dalsiLhutaPriznani": term}
-        if previous["vysledek"].get("odhad"):
-            query["odhad"] = previous["vysledek"]["odhad"]
-        for due in run_model(query, "terminy")["zalohyDane"]:
-            m = due["mesic"]
-            if m in amounts:
-                target = advances if int(due["den"][:4]) == year else later
-                target.append((source, amounts[m], m))
-    if advances:
-        employed = employer or any(key in variant for key in EMPLOYMENT_INPUTS)
-        paid = group(variant, "platbyDane") if "platbyDane" in variant else None
-        if "pausalniRezim" in variant:
-            notes.append(f"Zálohy podle § 38a za {year} se do paušálního režimu nepřenášejí. "
-                         "Při nesplnění § 7a zadejte skutečné úhrady v pausalniRezim.zaplaceneZalohy.")
-        elif paid is not None and "ostatniDanoveZalohy" in paid:
-            notes.append("platbyDane.ostatniDanoveZalohy jsou zadány ručně, zálohy podle § 38a se nepřenášejí")
-        elif paid is None and employed:
-            notes.append("zálohy podle § 38a nepřeneseny: u zaměstnání chybí platbyDane.srazeneZalohy")
-        else:
-            total = sum(value for _, value, _ in advances)
-            # Bez zamestnani zadne srazene zalohy nejsou, objekt plateb proto zalozime se znamou nulou.
-            variant.setdefault("platbyDane", {"srazeneZalohy": 0})["ostatniDanoveZalohy"] = total
-            for origin, value, due in advances:
-                record("platbyDane.ostatniDanoveZalohy", value, origin, f"zaloha § 38a splatna v mesici {due}")
-
-    # V propojenem planu patri uplatneni prava primo osobe a platce je ID firmy.
-    linked = payers is not None
-    prefix = "" if linked else "prace."
-    for value, payer, claim in december_savings(previous["vysledek"], savings_claims(variant if linked else variant.get("prace")), payers):
-        if claim is None:
-            notes.append(f"povinný příspěvek na spoření za prosinec {source} ({value} Kč) nepřenesen: "
-                         f"{prefix}prispevekNaSporeni nemá v roce {year} plátce {payer}")
-        elif "zaProsinec" in claim:
-            notes.append(f"{prefix}prispevekNaSporeni.zaProsinec plátce {payer} je zadán ručně, příspěvek z roku {source} se nepřenáší")
-        else:
-            claim["zaProsinec"] = value
-            record(f"{prefix}prispevekNaSporeni.zaProsinec", value, source, "příspěvek na spoření za prosinec")
-
-    # Prehledy za predchozi rok urcuji zalohy obou pojistnych od mesice po podani.
-    business = "osvc" in variant and "pausalniRezim" not in variant
-    insurance = group(variant, "pojistne")
-    worked = payments["duchodoveMesicuVykonu"]
-    active = previous["vstup"].get("pojistne", {}).get("zdravotniZalohy", {}).get("cinnost")
-    # Obe pojistna deli zaklad mesici, v nichz cinnost aspon zcasti trvala.
-    # Rozpis zdravotnich zaloh je vyjmenuje, jinak je zna duchodove pojistne.
-    months = len(active) if active is not None else worked
-    schedules = (
-        ("duchodoveZalohy", "danovyZaklad", "dilci zaklad § 7", "duchodoveZalohy", worked),
-        ("zdravotniZalohy", "vymerovaciZaklad", "zdravotni: vymerovaci zaklad § 3a", "zdravotniZalohy",
-         12 if months is None else months))
-    for key, base_key, row, paid_key, months in schedules:
-        base = amount(rows.get(row))
-        if not business or base is None or not months:
-            continue
-        if "prehled" in group(insurance, key, "pojistne."):
-            notes.append(f"pojistne.{key}.prehled je zadán ručně, základ z roku {source} se nepřenáší")
-            continue
-        if month is None:
-            notes.append(f"pojistne.{key} nepřeneseny: chybí mesicPrehledu roku {year}")
-            continue
-        schedule = variant.setdefault("pojistne", {}).setdefault(key, {})
-        # Prehled uvadi zaklad v celych Kc, zaporny zaklad se do prehledu nepise.
-        whole = max(int(base), 0)
-        schedule["prehled"] = {"mesic": month, base_key: whole, "mesicuVykonu": int(months)}
-        record(f"pojistne.{key}.prehled.{base_key}", whole, source, row)
-        if key == "zdravotniZalohy" and active is None and worked is None:
-            notes.append(f"pojistne.{key}.prehled předpokládá činnost po celý rok {source}")
-        last = (payments.get(paid_key) or [None])[-1]
-        if "dosavadniZaloha" not in schedule and last is not None:
-            schedule["dosavadniZaloha"] = last
-            record(f"pojistne.{key}.dosavadniZaloha", last, source, f"{key}: zaloha za prosinec")
-    return carried, notes, later
+    """Doplni vstup a vrati prenosy, poznamky a platby splatne az v dalsim roce."""
+    transfers = PersonalTransfers(previous, variant, year)
+    transfers.losses()
+    advances, later = due_advances(previous, year, pending, term)
+    transfers.tax_advances(advances, employer)
+    transfers.savings(payers)
+    transfers.insurance(month)
+    return transfers.carried, transfers.notes, later
 
 
 def compute(years, notify=silent, calculate=annual_model):

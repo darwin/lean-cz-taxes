@@ -15,7 +15,7 @@ from epo_fields import FULL, from_scenario
 from model_cli import money_json, run_model
 from scenarios import compile_document
 from review import annual
-from years import amount
+from year_transfers import amount
 
 
 def payment(day, value, currency="CZK", rate=1):
