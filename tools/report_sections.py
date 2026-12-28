@@ -1,6 +1,6 @@
 """Obsah rocni zpravy nad hotovym dokladem a prepoctem hranic."""
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
 import proofs
 import review
@@ -12,17 +12,55 @@ KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 NEAREST = 3
 
 
-class Section(NamedTuple):
+@dataclass(frozen=True)
+class Section:
     title: str
     items: list
     numbered: bool = False
+
+
+@dataclass(frozen=True)
+class Comparison:
+    ranked: list[int]
+    skipped: list[int]
+    bases: dict[int, int]
+
+    def display_order(self, outcome):
+        if not outcome:
+            return self.ranked + self.skipped
+        # U pruzkumu poradi urcuje tabulka. Nahore je vychozi kombinace vcetne spolupracujici osoby.
+        first = outcome.records.get(outcome.name(cell), []) if (cell := outcome.start()) else []
+        count = len(self.ranked) + len(self.skipped)
+        return [*first, *(i for i in range(count) if i not in first)]
+
+
+@dataclass(frozen=True)
+class Report:
+    sections: list[Section]
+    comparison: Comparison
+
+
+def comparison(receipt):
+    control = receipt["kontrola"]
+    items = control["polozky"]
+    ranked, skipped = [], []
+    for i, item in enumerate(items):
+        if item["srovnatelne"]:
+            ranked.append(i)
+        else:
+            skipped.append(i)
+    ranked.sort(key=lambda i: items[i]["hodnota"], reverse=control["ucel"] == "tok")
+    names = {items[i]["nazev"]: i for i in ranked}
+    bases = {i: names[v["zaklad"]] for i, v in enumerate(receipt["varianty"])
+             if items[i]["srovnatelne"] and v.get("zaklad") in names}
+    return Comparison(ranked, skipped, bases)
 
 
 def citation(quote):
     return f"{quote['ustanoveni']} ({quote['zneni']}): „{quote['text']}“"
 
 
-def ranking(receipt, outcome, who):
+def ranking(receipt, comparison, outcome, who):
     variants = receipt["varianty"]
     control = receipt["kontrola"]
     purpose = control["ucel"]
@@ -31,18 +69,16 @@ def ranking(receipt, outcome, who):
              "zdravotni": "Pořadí podle zdravotního pojistného OSVČ",
              "dan": "Pořadí podle roční daně po bonusu", "doplatek": "Vypořádání daně podle výše doplatku"}[purpose]
     label = review.beside_amount(review.PURPOSES[purpose][1])
-    order = []
-    skipped = []
-    for v, item in zip(variants, control["polozky"]):
-        if not item["srovnatelne"]:
-            skipped.append(v["nazev"])
-            continue
-        line = f"{v['nazev']}: {label} {money(item['hodnota'])}"
+    ranked = []
+    for i in comparison.ranked:
+        v = variants[i]
+        value = control["polozky"][i]["hodnota"]
+        line = f"{v['nazev']}: {label} {money(value)}"
         if purpose == "tok":
             line += f", odvody {money(v['castky']['odvody'])}"
-        order.append((item["hodnota"], line))
-    if skipped:
-        yield Section("Mimo pořadí", skipped)
+        ranked.append(line)
+    if comparison.skipped:
+        yield Section("Mimo pořadí", [variants[i]["nazev"] for i in comparison.skipped])
     source = outcome.notices(control) if outcome else control
     notes, other = [], []
     for notice in source["upozorneni"]:
@@ -52,7 +88,6 @@ def ranking(receipt, outcome, who):
             other.append(notice)
     if scope := list(review.warnings(dict(source, upozorneni=other), who=who if outcome else None)):
         yield Section("Rozsah a předpoklady", scope)
-    ranked = [line for _, line in sorted(order, key=lambda x: x[0], reverse=purpose == "tok")]
     yield Section(title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked))
     if outcome:
         notes = [(who([name for name, other in notes if other == note]), note) for note in dict.fromkeys(note for _, note in notes)]
@@ -84,29 +119,28 @@ def amounts(receipt):
     yield Section("Korekce podle formulářů", changes or [status])
 
 
-def differences(receipt):
+def differences(receipt, bases):
     variants = receipt["varianty"]
     control = receipt["kontrola"]
     purpose = control["ucel"]
     label = review.beside_amount(review.PURPOSES[purpose][1])
     changes = []
-    seen = {}
-    records = {v["nazev"]: v for v in variants}
-    for v, item in zip(variants, control["polozky"]):
-        if "zaklad" in v:
-            base = seen.get(v["zaklad"])
-            prefix = f"{v['nazev']} proti variantě {v['zaklad']}"
-            if not (item["srovnatelne"] and base and base["srovnatelne"]):
-                changes.append(f"{prefix}: různé nebo neúplné podklady, rozdíl neuvádíme.")
-            elif purpose == "tok":
-                delta = v["rozdilProtiZakladu"]
-                changes.append(f"{prefix}: odvody {money(delta['odvody'])}, zbude {more_or_less(delta['tokPoOdvodech'])}")
-            else:
-                changes.append(f"{prefix}: {label} {money(item['hodnota'] - base['hodnota'])}")
-            if item["srovnatelne"] and base and base["srovnatelne"]:
-                if tax := tax_base_change(records[v["zaklad"]], v):
-                    changes.append(tax)
-        seen[v["nazev"]] = item
+    items = control["polozky"]
+    for i, v in enumerate(variants):
+        if "zaklad" not in v:
+            continue
+        base = bases.get(i)
+        prefix = f"{v['nazev']} proti variantě {v['zaklad']}"
+        if base is None or base >= i:
+            changes.append(f"{prefix}: různé nebo neúplné podklady, rozdíl neuvádíme.")
+            continue
+        if purpose == "tok":
+            delta = v["rozdilProtiZakladu"]
+            changes.append(f"{prefix}: odvody {money(delta['odvody'])}, zbude {more_or_less(delta['tokPoOdvodech'])}")
+        else:
+            changes.append(f"{prefix}: {label} {money(items[i]['hodnota'] - items[base]['hodnota'])}")
+        if tax := tax_base_change(variants[base], v):
+            changes.append(tax)
     if changes:
         yield Section("Rozdíly proti základu", changes)
 
@@ -163,5 +197,7 @@ def boundaries(limits, outcome):
 def sections(receipt, limits, outcome=None):
     """Obsah i poradi oddilu sdileji Markdown a HTML."""
     who = outcome.groups.who if outcome else ", ".join
-    return [*ranking(receipt, outcome, who), *amounts(receipt), *differences(receipt),
-            *references(receipt, who), *boundaries(limits, outcome), Section(proofs.TITLE, list(proofs.lines(receipt)))]
+    compared = comparison(receipt)
+    parts = [*ranking(receipt, compared, outcome, who), *amounts(receipt), *differences(receipt, compared.bases),
+             *references(receipt, who), *boundaries(limits, outcome), Section(proofs.TITLE, list(proofs.lines(receipt)))]
+    return Report(parts, compared)

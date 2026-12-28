@@ -510,18 +510,8 @@ def html(receipt, parts, outcome=None):
     css = styles() + (asset("matrix_report.css") if outcome else "")
     script = asset("report_theme.js") + (asset("matrix_report.js") if outcome else "") + asset("report.js")
     citations, links = laws(receipt, outcome.groups.who) if outcome else laws(receipt)
-    control = receipt["kontrola"]
-    items = control["polozky"]
-    ranked = sorted((i for i, p in enumerate(items) if p["srovnatelne"]),
-                    key=lambda i: items[i]["hodnota"], reverse=control["ucel"] == "tok")
-    order = ranked + [i for i, p in enumerate(items) if not p["srovnatelne"]]
-    if outcome:
-        # Poradi urcuje tabulka. Nahore je kombinace, od ktere je nejprirozenejsi zacit.
-        first = outcome.records.get(outcome.name(cell), []) if (cell := outcome.start()) else []
-        order = [*first, *(i for i in range(len(items)) if i not in first)]
-    names = {items[i]["nazev"]: i for i in ranked}
-    bases = {i: names[v["zaklad"]] for i, v in enumerate(receipt["varianty"])
-             if items[i]["srovnatelne"] and v.get("zaklad") in names}
+    order = parts.comparison.display_order(outcome)
+    bases = parts.comparison.bases
     mode = correction_status(receipt)
     mode_link = f'<a href="#corrections">{mode}</a>'
     body = [HEADER.format(brand=brand(), year=year, toolbar=TOOLBAR), '<main id="overview">', PRIVATE,
@@ -529,15 +519,15 @@ def html(receipt, parts, outcome=None):
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
             '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]
-    for part in parts:
-        if part[0] == proofs.TITLE:
+    for part in parts.sections:
+        if part.title == proofs.TITLE:
             scope = receipt["rozsahDukazu"].values()
             intro = "".join(f"<p>{escape(line)}</p>" for line in scope)
             search = search_box("find-proof", "Hledat ve větách", "Deklarace, věta nebo soubor")
-            rows = "".join(f"<li>{escape(line)}</li>" for line in part[1] if line not in scope)
+            rows = "".join(f"<li>{escape(line)}</li>" for line in part.items if line not in scope)
             body.append(details(proofs.TITLE, intro + search + "<ul>" + rows + "</ul>", anchor="proofs"))
-        elif part[0] != "Rozsah a předpoklady":
-            body.append(appendix(*part))
+        elif part.title != "Rozsah a předpoklady":
+            body.append(appendix(part.title, part.items, part.numbered))
     body.append(f'</section></main><footer><span>Výpočet podle zadaných podkladů · {mode_link}</span>'
                 f'<a href="#top">Nahoru ↑</a>{model_identity()}</footer>')
     return (f'<!DOCTYPE html>\n<html lang="cs"><head><meta charset="utf-8">\n'

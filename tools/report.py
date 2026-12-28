@@ -17,9 +17,9 @@ def markdown(year, parts, outcome=None):
     lines = [f"# Srovnání variant za rok {year}", ""]
     for block in matrix_report.markdown(outcome) if outcome else ():
         lines += [block, ""]
-    for title, items, numbered in parts:
-        lines += [f"## {title}", ""]
-        lines += [(f"{i}. " if numbered else "- ") + item for i, item in enumerate(items, 1)]
+    for part in parts.sections:
+        lines += [f"## {part.title}", ""]
+        lines += [(f"{i}. " if part.numbered else "- ") + item for i, item in enumerate(part.items, 1)]
         lines.append("")
     return "\n".join(lines)
 
