@@ -1,6 +1,6 @@
 """Srovnani vsech kombinaci pruzkumu. Vysledky spocital model, tady je jen porovname podle situaci a voleb."""
 
-from linked import PURPOSES
+from linked_review import PURPOSES
 import matrix_decision
 from matrix_groups import either, listed, quoted
 from matrix_table import LONG, cell_amount, layout, listing, omitted

@@ -42,6 +42,13 @@ def active_survey(result):
     return next((s for s in result["pruzkumy"] if s["nazev"] == result["pruzkum"]), None)
 
 
+def with_survey_base(result):
+    """Zaklad pruzkumu neni mezi kombinacemi, ale ma vlastni vstupy a muze byt zakladem rozdilu."""
+    yield from result["varianty"]
+    if base := result.get("zakladPruzkumu"):
+        yield base
+
+
 def selected(result, requested):
     if len(set(requested)) != len(requested):
         raise ValueError("ID v --subjekt se opakuje.")

@@ -58,7 +58,7 @@ def annual(result, control, document):
 
 
 def linked(result, document):
-    from linked import active_survey, checked, comparable_delta, subject
+    from linked_review import active_survey, checked, comparable_delta, subject
 
     control = result["kontrola"]
     data = overview(result, control, document)

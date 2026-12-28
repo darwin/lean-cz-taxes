@@ -597,6 +597,13 @@ class LinkedTests(ScenarioCase):
                               subjekty=dict(ja=dict(druh="osoba", nazev="Já"))))
         self.assertEqual([v["osoby"]["ja"]["zapocet"] for v in result["varianty"]], [0, 15000, 4000, 19000])
 
+    def test_comparison_notices(self):
+        pair, = json.loads(self.cli("porovnej", EXAMPLES / "zahranici.md", "--json"))
+        notices = [(n["nazev"], n["subjekt"], n["id"]) for n in pair["upozorneni"]]
+        self.assertEqual(notices, [(pair["zaklad"], "hana", "dan.mimo"),
+                                   (pair["nazev"], "hana", "subjekt.chybi"),
+                                   (pair["nazev"], "hana", "zahranici.chybi")])
+
     def test_cross_border(self):
         plan = example("zahranici")
         a, b = linked.calculate(plan, "auto", [], False, detailed=True)["varianty"]

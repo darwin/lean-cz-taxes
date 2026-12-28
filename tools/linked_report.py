@@ -5,7 +5,7 @@ import re
 
 import proofs
 import review
-from linked import GROUPS, PURPOSES, active_survey, checked, comparable_delta, subject
+from linked_review import GROUPS, PURPOSES, active_survey, checked, comparable_delta, subject
 from matrix_report import markdown, refusals
 from model_cli import money_json
 from presentation import HEADLINES, display, numeric, signed, unbroken, year_list
