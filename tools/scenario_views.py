@@ -11,7 +11,7 @@ from presentation import (HEADERS, calculation, change_text, component_changes, 
 from scenario_fields import displayed_changes, displayed_fields
 from scenario_ledgers import LABELS
 from scenario_names import field_path
-from scenario_reader import pointer, position
+from scenario_reader import position
 
 
 def location(site, status=True):
@@ -29,45 +29,6 @@ def location(site, status=True):
     if change:
         details.append(f"{change_text(change)} z {location(change['puvod'], status)}")
     return ", ".join(details)
-
-
-def diagnostic(term, error, control=None):
-    blocks = []
-    if control:
-        # Pri prisne kontrole zachovame vsechna mista, ale spolecny duvod vysvetlime jednou.
-        grouped = {}
-        blocking = (n for n in control["upozorneni"] if n["druh"] != "predpoklad")
-        for issue, note in zip(error.issues, blocking):
-            owner = f"{note['rok']} / {note['nazev']}"
-            field = review.notice_field(control, note["pole"])
-            grouped.setdefault((note["zprava"], field), []).append(f"{owner} · {position(issue)}")
-        for (message, field), places in grouped.items():
-            lines = [term.pair("Chyba", message, "error"), term.pair("Pole", field, "dim")]
-            lines.extend(term.pair("Místo", place, "dim", "accent") for place in places)
-            blocks.append("\n".join(lines))
-        assumptions = [n for n in control["upozorneni"] if n["druh"] == "predpoklad"]
-        blocks.append(notices(term, dict(control, upozorneni=assumptions)))
-        return "\n\n".join(filter(None, blocks))
-    for i, issue in enumerate(error.issues):
-        field = issue.get("pole")
-        missing = issue.get("stav") == "chybi" and error.owners
-        message = f"Chybí hodnota {issue.get('zadano', field)}" if missing else issue["zprava"]
-        lines = [term.pair("Chyba", message, "error")]
-        mark = pointer(issue)
-        if mark and len(mark[0]) <= term.columns:
-            lines.extend([term.line(mark[0], "bold"), term.line(mark[1], "error")])
-        elif field and not missing:
-            lines.append(term.pair("Pole", field, "dim"))
-        if error.owners:
-            lines.append(term.pair("Oddíl", ", ".join(error.owners[i]), "dim"))
-        if "soubor" in issue:
-            lines.append(term.pair("Místo", position(issue), "dim", "accent"))
-        blocks.append("\n".join(lines))
-    if error.owners and any(issue.get("stav") == "chybi" for issue in error.issues):
-        blocks.append(term.line("Doplňte hodnotu místo otazníku."))
-    if error.ready:
-        blocks.append(term.line("Pro zpracování hotových variant použijte --pripravene.", "accent"))
-    return "\n\n".join(blocks)
 
 
 def pending_label(site):

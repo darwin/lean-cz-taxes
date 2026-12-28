@@ -4,6 +4,7 @@
 import io
 import json
 import os
+import shlex
 import subprocess
 import threading
 import unittest
@@ -233,6 +234,14 @@ class TerminalTests(TerminalCase):
                     error, _ = self.tty(command, path, stderr=True, columns=columns, status=1, NO_COLOR="1")
                     self.fits(error, columns)
                     self.assert_command(error, target, path, columns=columns)
+
+    def test_next_command_with_dashes(self):
+        path = self.write('rok 2026\nvarianta "-Plán A"\nzamestnani = 120000', "-rodinný plán.md")
+        flags = ["--varianta=-Plán A", "--ucel", "dan", "--striktni", "--", path.name]
+        output, _ = self.tty("over", *flags, columns=240, NO_COLOR="1")
+        command = shlex.split(output.splitlines()[-1])
+        self.assertEqual(command, ["Výpočet", str(ROOT / "alenka"), "spocitej", *flags])
+        self.assertIn("-Plán A", self.cli(*command[2:]))
 
     def test_safe_and_narrow(self):
         path = self.write('rok 2026\nvarianta "Široká 界\\u001b[0m"\nodpocty.dary = ? zdroj "Spolek"\n'

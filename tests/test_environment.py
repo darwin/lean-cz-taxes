@@ -25,6 +25,14 @@ from scenario_cli import main
 
 
 class EnvironmentTests(ScenarioCase):
+    def test_interrupt(self):
+        for args, target in [(["sestav"], "build_model.build"), (["over", "plan.md", "--json"], "scenarios.compile_document")]:
+            with self.subTest(args=args), patch("sys.argv", ["alenka", *args]), patch(target, side_effect=KeyboardInterrupt), \
+                    redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()) as out, self.assertRaises(SystemExit) as stop:
+                main()
+            self.assertEqual(stop.exception.code, 130)
+            self.assertEqual((out.getvalue(), err.getvalue()), ("", ""))
+
     def test_build(self):
         def build():
             return subprocess.run([sys.executable, ROOT / "alenka", "sestav"], cwd=self.root,
