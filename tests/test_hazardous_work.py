@@ -280,6 +280,15 @@ class YearTests(unittest.TestCase):
         moved, = [c for c in result["prenosy"] if "prispevekNaSporeni" in c["pole"]]
         self.assertEqual((moved["pole"], moved["hodnota"]), ("jan.prispevekNaSporeni.zaProsinec", 2400))
 
+        # Nova firma dostane ve vypoctu stejne poradove cislo, ale nema prevzit prosincovy prispevek puvodniho platce.
+        second = entries[1]["varianta"]
+        for fields in (second["subjekty"], second["udaje"], second["udaje"]["jan"]["prohlaseniU"]):
+            fields["nova"] = fields.pop("hut")
+        second["udaje"]["jan"]["prispevekNaSporeni"][0]["platce"] = "nova"
+        changed = linked_years.calculate({"druh": "propojeny", "roky": entries}, "auto", [], False)["roky"][1]
+        self.assertFalse(any("prispevekNaSporeni" in t["pole"] for t in changed["prenosy"]))
+        self.assertTrue(any("nemá v roce 2027 plátce hut" in note for note in changed["poznamky"]))
+
 
 class ToolTests(ScenarioCase):
     def test_receipt(self):

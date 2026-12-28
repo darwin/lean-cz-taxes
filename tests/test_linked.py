@@ -1085,6 +1085,17 @@ varianta Smlouva z Bez smlouvy
             replay, = compute(year["vstup"])["varianty"]
             self.assertEqual(replay["firmy"], year["vysledek"]["varianty"][0]["firmy"])
 
+    def test_transfers_follow_subject_id(self):
+        data = example("roky-holdingu")
+        last = data["roky"][-1]["varianta"]
+        last["subjekty"]["hana"]["nazev"] = "Nové jméno"
+        third = linked_years.calculate(data, "auto", [], False)["roky"][-1]
+        self.assertTrue(any(t["subjekt"] == "hana" for t in third["prenosy"]))
+        last["udaje"]["hana"] = dict(pouzeEvidence=True)
+        third = linked_years.calculate(data, "auto", [], False)["roky"][-1]
+        self.assertFalse(any(t["subjekt"] == "hana" for t in third["prenosy"]))
+        self.assertTrue(any("hana je pouze v evidenci" in n for n in third["poznamky"]))
+
     def test_year_boundaries(self):
         data = example("roky-holdingu")
         annual = data["roky"][1]["varianta"]
@@ -1099,6 +1110,7 @@ varianta Smlouva z Bez smlouvy
         self.assertEqual(second["vysledek"]["varianty"][0]["firmy"]["most"]["vyplaty"], 400000)
         trial = third["vysledek"]["varianty"][0]
         self.assertNotIn("drivejsiZtraty", trial["udaje"]["nova"])
+        self.assertTrue(any("hana v roce 2027 chybí" in n for n in third["poznamky"]))
         self.assertEqual(trial["firmy"]["dilna"]["kontrolyDrzby"][0]["rezim"], "podminene")
         last["udaje"]["dilna"]["kontrolyDrzby"] = {"leden": {"most": {
             "drzbaSplnena": False, "dodatecneSrazeno": True}}}

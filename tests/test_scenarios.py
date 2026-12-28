@@ -864,6 +864,28 @@ rok 2025 z 2024
         self.assertIn("roky", self.cli("spocitej", path, error=True))
         self.assertIn("spocitej", self.cli("roky", EXAMPLES / "domacnost.md", error=True))
 
+    def test_deferred_advances(self):
+        """Rucne zadana nula se tyka jen daneho roku. Pozdejsi splatnosti si ponechaji puvodni rok."""
+        for term, months in ((3, [3]), (6, [3, 6])):
+            path = self.write(f"""roky
+rok 2025
+    osvc.zivnost = 4 200 000
+rok 2026
+    lhutaPriznani = {term}
+    platbyDane.srazeneZalohy = 0
+    platbyDane.ostatniDanoveZalohy = 0
+rok 2027
+    zamestnani = 0
+    platbyDane.srazeneZalohy = 0""")
+            _, second, third = json.loads(self.cli("roky", path, "--json"))["roky"]
+            self.assertEqual(second["vstup"]["platbyDane"]["ostatniDanoveZalohy"], 0)
+            self.assertEqual(second["prenosy"], [])
+            self.assertIn("zadány ručně", second["poznamky"][0])
+            self.assertEqual([(t["puvod"], t["zdroj"]) for t in third["prenosy"]],
+                             [(2025, f"zaloha § 38a splatna v mesici {m}") for m in months])
+            self.assertEqual(third["vstup"]["platbyDane"]["ostatniDanoveZalohy"],
+                             sum(t["hodnota"] for t in third["prenosy"]))
+
     def test_annual_fields_and_estimates(self):
         path = self.write("""roky
 korekce = "zadne"
