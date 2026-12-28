@@ -11,10 +11,11 @@ from unittest.mock import patch
 
 from fixtures import ROOT
 
+from case_comparison import Comparison, prepare
 from case_model import evaluate, path_value, text_values
 from case_records import VALIDATION, CaseError, check_case, check_record, form_number, read_record, record_paths
-from external_cases import collect, compare, evidence, family, project_scope, required_evidence, rule_declarations
-from mutate_constants import mutations, step_size
+from external_cases import collect, evidence, family, project_scope, required_evidence, rule_declarations
+from mutate_constants import CaseRequest, batch_report, mutations, step_size
 
 
 class RecordTests(unittest.TestCase):
@@ -40,11 +41,11 @@ class RecordTests(unittest.TestCase):
             case, = record["priklady"]
             lookup, declared, _ = evaluate(command, [case])[0]
             self.assertFalse(declared)
-            compare(record, command, selectors, case, lookup)
+            prepare(record, command, selectors, case).compare(lookup)
             self.assertTrue(declared)
             case["hodnoty"][field] += 1
             with self.assertRaisesRegex(CaseError, "ocekavano"):
-                compare(record, command, selectors, case, lookup)
+                prepare(record, command, selectors, case).compare(lookup)
 
     def rejected(self, record=None, case=None):
         record = record or self.form
@@ -105,14 +106,14 @@ class RecordTests(unittest.TestCase):
     def test_difference_needs_recorded_reason(self):
         case = self.form["priklady"][0]
         lookup, declared, _ = evaluate(self.command, [case])[0]
-        self.assertEqual(compare(self.form, self.command, self.selectors, case, lookup), (8, 1))
+        self.assertEqual(prepare(self.form, self.command, self.selectors, case).compare(lookup), (8, 1))
         self.assertIn("CzLaw.Zdp.Dpfo.giftDeduction", declared)
         unexplained = {k: v for k, v in case.items() if k != "odchylky"}
         with self.assertRaisesRegex(CaseError, "radek 54"):
-            compare(self.form, self.command, self.selectors, unexplained, lookup)
+            prepare(self.form, self.command, self.selectors, unexplained).compare(lookup)
         stale = dict(case, odchylky={"duvod": "uz neplati", "model": {"54": Decimal("90042.6"), "60": 1}})
         with self.assertRaisesRegex(CaseError, "radek 60.*podle zapsane odchylky"):
-            compare(self.form, self.command, self.selectors, stale, lookup)
+            prepare(self.form, self.command, self.selectors, stale).compare(lookup)
 
     def test_form_evidence_and_separate_modes(self):
         path = VALIDATION / "formulare" / "dpfdp7-prilohy.json"
@@ -193,7 +194,7 @@ class RecordTests(unittest.TestCase):
         command, selectors = check_record(record, "priklady")
         lookup, declared, _ = evaluate(command, record["priklady"])[0]
         self.assertNotIn("CzLaw.DanovyRad.Deadlines.filingDeadline", declared)
-        self.assertEqual(compare(record, command, selectors, record["priklady"][0], lookup), (1, 0))
+        self.assertEqual(prepare(record, command, selectors, record["priklady"][0]).compare(lookup), (1, 0))
         self.assertIn("CzLaw.DanovyRad.Deadlines.filingDeadline", declared)
         self.assertNotIn("CzLaw.DanovyRad.Deadlines.taxDueDay", declared)
 
@@ -243,6 +244,23 @@ class VatCoverageTests(unittest.TestCase):
 
 
 class MutationTests(unittest.TestCase):
+    def test_batch_compares_exact_values_and_missing_rows(self):
+        comparison = Comparison({"hodnoty": {"1": Decimal("0.3")}}, {"1": {"plus": ["a", "b"]}})
+        case = CaseRequest("zdroj.json: soucet", "dpfo", {}, comparison)
+        baseline = [{"vystup": [{"a": "0,1", "b": "1/5"}]}]
+        same = [{"vystup": [{"a": "0,2", "b": "1/10"}]}]
+        changed = [{"vystup": [{"a": "0,1", "b": "1/4"}]}]
+        missing = [{"vystup": [{"a": "0,1"}]}]
+        failed = [{"chyba": "mimo rozsah"}]
+        skipped = {"nesestaveno": "chyba sestaveni"}
+        report = list(batch_report([case], [baseline, same, changed, missing, failed, skipped]))
+        self.assertEqual(report, [{"zachytily": []}, *[{"zachytily": [case.label]}] * 3, skipped])
+        for invalid in [missing, failed]:
+            with self.assertRaisesRegex(ValueError, "zdroj.json: soucet: chyba:"):
+                list(batch_report([case], [invalid]))
+        with self.assertRaisesRegex(CaseError, "radek 1 .*ocekavano"):
+            list(batch_report([case], [changed]))
+
     def test_smallest_step(self):
         self.assertEqual(step_size(Fraction(30840)), 1)
         self.assertEqual(step_size(Fraction(15)), 1)

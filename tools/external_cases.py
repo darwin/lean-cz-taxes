@@ -7,15 +7,15 @@ validation/formulare/, validation/priklady/ a validation/rozsudky/ a maji spolec
 """
 
 from collections import Counter
-from decimal import Decimal
 from fractions import Fraction
 import json
 from pathlib import Path
 import re
 import sys
 
+from case_comparison import prepare
 from case_model import cell, evaluate, run
-from case_records import KINDS, SUPPORT, CaseError, check_case, check_record, read_record, record_paths, require
+from case_records import KINDS, SUPPORT, CaseError, check_record, read_record, record_paths, require
 from model_cli import ROOT, law_quotes
 
 DOC = ROOT / "doc" / "overeni.md"
@@ -31,32 +31,6 @@ def family(label):
     for pattern, replacement in FAMILIES:
         label = pattern.sub(replacement, label)
     return label
-
-
-def compared_values(record, command, selectors, case, lookup):
-    """Hodnoty modelu na porovnavanych radcich pripadu."""
-    values = {}
-    for row in sorted(check_case(record, command, selectors, case)):
-        try:
-            values[row] = lookup(selectors[row])
-        except (KeyError, IndexError, TypeError):
-            raise CaseError(f"radek {row}: model nevypsal {selectors[row]!r}") from None
-    return values
-
-
-def compare(record, command, selectors, case, lookup):
-    """Porovna radky pripadu. Vrati pocet porovnanych hodnot a pocet zapsanych odchylek."""
-    model = case.get("odchylky", {}).get("model", {})
-    values = compared_values(record, command, selectors, case, lookup)
-    for row, actual in values.items():
-        expected = model.get(row, case["hodnoty"][row])
-        if isinstance(actual, (int, Fraction)) and not isinstance(actual, bool) and isinstance(expected, (int, Decimal)):
-            actual, expected = Fraction(actual), Fraction(expected)
-        if actual != expected:
-            noted = " podle zapsane odchylky" if row in model else ""
-            shown = [float(v) if isinstance(v, Fraction) and v.denominator != 1 else v for v in (actual, expected)]
-            raise CaseError(f"radek {row} ({selectors[row]}): model {shown[0]}, ocekavano{noted} {shown[1]}")
-    return len(values), len(model)
 
 
 def rule_declarations(quotes):
@@ -102,8 +76,7 @@ def collect(paths=None):
         try:
             record = read_record(path)
             command, selectors = check_record(record, path.parent.name)
-            for case in record["priklady"]:
-                check_case(record, command, selectors, case)
+            comparisons = [prepare(record, command, selectors, case) for case in record["priklady"]]
             outcomes = evaluate(command, record["priklady"])
             probes = {i: dict(case, korekce="zadne") for i, case in enumerate(record["priklady"]) if "overujeKorekce" in case}
             originals = dict(zip(probes, evaluate(command, list(probes.values()))))
@@ -113,9 +86,10 @@ def collect(paths=None):
         entry = {"soubor": name, "druh": record["zdroj"]["druh"], "nazev": record["zdroj"]["nazev"], "url": record["zdroj"]["url"],
                  "prikaz": command, "pripady": 0, "hodnoty": 0, "dopocitane": 0, "odchylky": 0, "mimoModel": len(record.get("mimoModel", [])),
                  "opory": [case["rozhodnuti"]["opora"] for case in record["priklady"] if "rozhodnuti" in case]}
-        for i, (case, result) in enumerate(zip(record["priklady"], outcomes)):
+        for i, (comparison, result) in enumerate(zip(comparisons, outcomes)):
+            case = comparison.case
             try:
-                compared, deviations = compare(record, command, selectors, case, result.lookup)
+                compared, deviations = comparison.compare(result.lookup)
                 for change in result.changes:
                     require(change["id"] in known, f"Neznama korekce {change['id']}.")
                 if i in originals:
@@ -123,7 +97,7 @@ def collect(paths=None):
             except (CaseError, KeyError) as error:
                 errors.append(f"{name}: {case['nazev']}: {error}")
                 continue
-            used = set(case["hodnoty"]) & set(selectors)
+            used = comparison.selectors.keys()
             entry["pripady"] += 1
             entry["hodnoty"] += compared
             entry["dopocitane"] += len(used - set(case.get("zadano", {})))

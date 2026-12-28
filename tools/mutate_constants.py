@@ -8,6 +8,7 @@ jedna porovnavana hodnota. Upraveny vypocet sestavi docasne prostredi Leanu stej
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 import json
@@ -15,12 +16,12 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from typing import Union
 
-from case_model import annual_input, command_arguments, output_lookup, read_output, row_lookup
+from case_comparison import Comparison, prepare
+from case_model import case_input, proposal_lookup
 from case_records import CaseError, check_record, read_record, record_paths
-from external_cases import compare, compared_values
 from model_cli import build_changed_model, law_quotes, money_json, run_proposal
-import receipt
 
 
 def step_size(value):
@@ -42,18 +43,40 @@ def mutations(values, selected):
     return result
 
 
+@dataclass(frozen=True)
+class CaseRequest:
+    label: str
+    command: str
+    data: Union[dict, list]
+    comparison: Comparison
+
+    def request(self):
+        return {"prikaz": self.command, "vstup": self.data}
+
+    def values(self, result):
+        """Chyba po zmene pravidla se pocita jako zachycena zmena."""
+        if "chyba" in result:
+            return "chyba: " + result["chyba"]
+        lookup = proposal_lookup(self.command, result["vystup"])
+        try:
+            return self.comparison.values(lookup)
+        except CaseError as error:
+            return "chyba: " + str(error)
+
+
 def case_requests():
-    """Vsechny vnejsi pripady jako vstupy prikazu a k nim udaje potrebne pro porovnani."""
-    requests, context = [], []
+    """Poradi vstupu, vysledku i hlaseni v protokolu urcuji zaznamy."""
     for path in record_paths():
         record = read_record(path)
         command, selectors = check_record(record, path.parent.name)
         for case in record["priklady"]:
-            arguments = None if command == "dpfo" else command_arguments(command, case["vstup"])
-            data = annual_input(case) if command == "dpfo" else arguments if arguments is not None else case["vstup"]
-            requests.append({"prikaz": command, "vstup": data})
-            context.append((path.name, record, command, selectors, case))
-    return requests, context
+            data = case_input(command, case)
+            label = f"{path.name}: {case['nazev']}"
+            try:
+                comparison = prepare(record, command, selectors, case)
+            except CaseError as error:
+                raise ValueError(f"{label}: chyba: {error}") from None
+            yield CaseRequest(label, command, data, comparison)
 
 
 def run_steps(steps, folder, index):
@@ -63,52 +86,35 @@ def run_steps(steps, folder, index):
     return run_proposal(policy, scenarios, keep_failed=True)
 
 
-def values_of(result, context):
-    """Porovnavane hodnoty jednoho pripadu z vystupu Leanu, nebo text chyby."""
-    _, record, command, selectors, case = context
-    if "chyba" in result:
-        return "chyba: " + result["chyba"]
-    output = result["vystup"]
-    if command == "dpfo":
-        lookup = row_lookup({label: receipt.cell_value(text) for label, text in output[0].items()})
-    else:
-        lookup = output_lookup(command, read_output(command, output))
-    try:
-        return compared_values(record, command, selectors, case, lookup), lookup
-    except CaseError as error:
-        return "chyba: " + str(error)
+def batch_report(cases, results):
+    """Nezmeneny model na zacatku davky musi odpovidat zdrojum vcetne odchylek."""
+    baseline = []
+    for case, result in zip(cases, results[0]):
+        values = case.values(result)
+        if isinstance(values, str):
+            raise ValueError(f"{case.label}: {values}")
+        case.comparison.check_values(values)
+        baseline.append(values)
+    for result in results[1:]:
+        if isinstance(result, dict):
+            yield result
+            continue
+        found = [case.label for case, before, after in zip(cases, baseline, result) if case.values(after) != before]
+        yield {"zachytily": found}
 
 
-def caught(steps, batch=12, parallel=None):
+def caught(steps, batch=12, parallel=None, *, cases=None):
     """Pro kazdou zmenu pravidla pripady, kterym se zmeni nektera porovnavana hodnota, nebo duvod, proc ji nelze sestavit."""
-    requests, context = case_requests()
+    if cases is None:
+        cases = list(case_requests())
     build_changed_model()
     # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem alenka-model.
     batches = [[[], *([step] for step in steps[i:i + batch])] for i in range(0, len(steps), batch)]
     with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "pripady.json").write_text(money_json(requests), encoding="utf-8")
+        (Path(folder) / "pripady.json").write_text(money_json([case.request() for case in cases]), encoding="utf-8")
         with ThreadPoolExecutor(max_workers=max(1, parallel or os.cpu_count() or 2)) as pool:
-            outputs = list(pool.map(lambda job: run_steps(job[1], folder, job[0]), enumerate(batches)))
-    report = []
-    for results in outputs:
-        baseline = []
-        for result, item in zip(results[0], context):
-            values = values_of(result, item)
-            if isinstance(values, str):
-                raise ValueError(f"{item[0]}: {item[4]['nazev']}: {values}")
-            compare(item[1], item[2], item[3], item[4], values[1])
-            baseline.append(values[0])
-        for result in results[1:]:
-            if isinstance(result, dict):
-                report.append(result)
-                continue
-            found = []
-            for before, after, item in zip(baseline, result, context):
-                values = values_of(after, item)
-                if isinstance(values, str) or values[0] != before:
-                    found.append(f"{item[0]}: {item[4]['nazev']}")
-            report.append({"zachytily": found})
-    return report
+            outputs = pool.map(lambda job: run_steps(job[1], folder, job[0]), enumerate(batches))
+            return [entry for results in outputs for entry in batch_report(cases, results)]
 
 
 def shown(value):
@@ -128,8 +134,10 @@ def main():
         raise ValueError("Výběru neodpovídá žádná číselná deklarace")
     changes = [{"deklarace": name, "citatel": changed.numerator, "jmenovatel": changed.denominator,
                 **({"rok": year} if year is not None else {})} for name, year, _, changed in steps]
+    cases = list(case_requests())
+    results = caught(changes, args.davka, args.soubezne, cases=cases)
     report = [{"deklarace": name, "rok": year, "hodnota": shown(original), "zmena": shown(changed), **found}
-              for (name, year, original, changed), found in zip(steps, caught(changes, args.davka, args.soubezne))]
+              for (name, year, original, changed), found in zip(steps, results)]
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
         return 0
@@ -145,16 +153,17 @@ def main():
             if "nesestaveno" in entry:
                 parts.append(f"{entry['zmena']}: nelze sestavit")
                 continue
-            cases = entry["zachytily"]
-            hits += bool(cases)
-            sources = sorted({case.split(":")[0] for case in cases})
-            parts.append(f"{entry['zmena']}: {len(cases)} pripadu" + (f" ({', '.join(sources[:3])}{', ...' if len(sources) > 3 else ''})" if cases else ""))
+            detected = entry["zachytily"]
+            hits += bool(detected)
+            sources = sorted({case.split(":")[0] for case in detected})
+            sample = f" ({', '.join(sources[:3])}{', ...' if len(sources) > 3 else ''})" if detected else ""
+            parts.append(f"{entry['zmena']}: {len(detected)} pripadu{sample}")
         state = "nesestaveno" if any("nesestaveno" in e for e in entries) else ("zadnou", "jednu", "obe")[hits]
         counts[state] += 1
         mark = {"obe": "hlidana", "jednu": "castecne", "zadnou": "NEHLIDANA", "nesestaveno": "NESESTAVENO"}[state]
         print(f"{mark:11} {name}{period} = {value}: " + "; ".join(parts))
     print(f"Z {len(guarded)} hodnot zachyti vnejsi pripady obe zmeny u {counts['obe']}, jen jednu u {counts['jednu']}, "
-          f"zadnou u {counts['zadnou']}. Nesestaveno {counts['nesestaveno']}. Pripadu {len(case_requests()[0])}.")
+          f"zadnou u {counts['zadnou']}. Nesestaveno {counts['nesestaveno']}. Pripadu {len(cases)}.")
     return 0
 
 

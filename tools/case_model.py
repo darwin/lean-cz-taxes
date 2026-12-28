@@ -9,7 +9,7 @@ from typing import Callable, NamedTuple
 
 from case_records import CaseError, form_number, require
 from case_rules import input_rules, linked_rules, output_rules, transfer_rules
-from model_cli import MODEL_BIN, money_json
+from model_cli import MODEL_BIN, cell_value, money_json
 
 
 class CaseResult(NamedTuple):
@@ -107,11 +107,22 @@ def output_lookup(command, data, declared=None):
     return lookup
 
 
-def command_arguments(command, data):
-    """Argumenty prikazu bez souboru. Ostatni prikazy ctou vstup jako JSON."""
+def proposal_lookup(command, output):
+    """Zmeneny model vraci misto rocniho dokladu tabulku s textovymi bunkami."""
+    if command == "dpfo":
+        return row_lookup({label: cell_value(text) for label, text in output[0].items()})
+    return output_lookup(command, read_output(command, output))
+
+
+def case_input(command, case):
+    """Vstup jednoho pripadu pro bezny i zmeneny model. Pausalni zaloha prijima argumenty misto JSON."""
+    if command == "dpfo":
+        return annual_input(case)
+    data = case["vstup"]
     if command != "pausalni-zaloha":
-        return None
-    require(set(data) <= {"rok", "pasmo", "eetOff"} and {"rok", "pasmo"} <= set(data), "Vstup pausalni zalohy ma rok, pasmo a volitelne eetOff.")
+        return data
+    require(set(data) <= {"rok", "pasmo", "eetOff"} and {"rok", "pasmo"} <= set(data),
+            "Vstup pausalni zalohy ma rok, pasmo a volitelne eetOff.")
     return [str(data["rok"]), str(data["pasmo"])] + (["--eet-off", str(data["eetOff"])] if "eetOff" in data else [])
 
 
@@ -144,8 +155,8 @@ def command_result(command, case):
     if command == "propojene":
         require(data["rok"] == case["obdobiModelu"], "Nesouhlasi rok propojeneho vstupu.")
     declared = input_rules(command, data)
-    arguments = command_arguments(command, data)
-    output = run(command, "-", data=data) if arguments is None else run(command, *arguments)
+    payload = case_input(command, case)
+    output = run(command, *payload) if command == "pausalni-zaloha" else run(command, "-", data=payload)
     result = read_output(command, output)
     declared.update(output_rules(command, data, output, result))
     return CaseResult(output_lookup(command, result, declared), declared, [])

@@ -89,9 +89,9 @@ def company_losses():
 
 def requests():
     """Vstupy prikazu alenka-model z vnejsich pripadu, prikladu a testovacich scenaru."""
-    for request in case_requests()[0]:
-        if request["prikaz"] != "pausalni-zaloha":
-            yield "--data" if request["prikaz"] == "dpfo" else request["prikaz"], request["vstup"]
+    for request in case_requests():
+        if request.command != "pausalni-zaloha":
+            yield "--data" if request.command == "dpfo" else request.command, request.data
     yield "dph", json.loads((ROOT / "examples/dph.json").read_text(encoding="utf-8"))
     yield "dppo", json.loads((ROOT / "examples/dppo.json").read_text(encoding="utf-8"))
     yield from (("dppo", data) for data in company_losses())
