@@ -2,17 +2,15 @@
 
 from collections import namedtuple
 from functools import reduce
-from itertools import combinations
 from operator import and_, or_
 
 from linked import PURPOSES
+import matrix_decision
 from presentation import advance_gap, capitalized, correction_status, display, signed
 from review import beside_amount
 from scenario_matrix import joined
 from terminal import Terminal, safe
 
-# Ucely, u kterych je lepsi vyssi castka. U dani, pojistneho a doplatku je lepsi nizsi.
-GAINS = ("tok", "vyplaty", "vysledek")
 # Vetsi tabulka uz neni prehledna. Bez --detail z ni zustane jen to, na cem volba zavisi, a nekolik nejlepsich voleb.
 LONG, SHORT = 40, 10
 HEADERS = 4
@@ -57,7 +55,8 @@ class Outcome:
         for picks, bit in self.bits.items():
             for item in enumerate(picks):
                 self.having[item] = self.having.get(item, 0) | bit
-        self.compare()
+        rows = {row: self.admissible(row) for row in self.situations}
+        self.possible, self.best, self.loss = matrix_decision.rank(rows, self.choices, self.purpose)
 
     def rate(self, sections, control):
         """Vysledek kombinace, u dvou spolupracujicich osob jejich soucet. Neuplny nebo nesrovnatelny zustane prazdny."""
@@ -97,31 +96,10 @@ class Outcome:
     def complete(self):
         return all(self.value(cell) is not None for cell in self.matrix.cells if not cell.issues)
 
-    def gain(self, value, base):
-        """O kolik je vysledek lepsi nez jiny."""
-        return value - base if self.purpose in GAINS else base - value
-
-    def compare(self):
-        """Nejlepsi volby v kazde situaci a nejvetsi ztrata kazde volby proti nim. Nepripustna kombinace neni na vyber,
-        situace bez jedine pripustne volby nenastane."""
-        self.best, self.loss = {}, {}
-        self.possible = [row for row in self.situations if any(
-            not self.grid[row, column].issues for column in self.choices if (row, column) in self.grid)]
-        for row in self.possible:
-            cells = {column: self.grid[row, column] for column in self.choices if (row, column) in self.grid}
-            values = {column: self.value(cell) for column, cell in cells.items() if not cell.issues}
-            if None not in values.values():
-                top = (max if self.purpose in GAINS else min)(values.values())
-                self.best[row] = [column for column, value in values.items() if value == top]
-        for column in self.choices:
-            gaps = []
-            for row in self.possible:
-                value = self.value(self.grid.get((row, column)))
-                if value is None or row not in self.best:
-                    break
-                gaps.append(self.gain(self.value(self.grid[row, self.best[row][0]]), value))
-            else:
-                self.loss[column] = max(gaps)
+    def admissible(self, row):
+        """Vysledky pripustnych kombinaci v poradi voleb. Chybejici castka zustava None."""
+        return {column: self.value(cell) for column in self.choices
+                if (cell := self.grid.get((row, column))) is not None and not cell.issues}
 
     def top(self, row, column):
         """Nejlepsi volba v situaci. Kde na volbe nezalezi, zadnou nezvyraznujeme."""
@@ -155,28 +133,7 @@ class Outcome:
         return len(self.choices) > 1 and len(self.loss) == len(self.choices) and not any(self.loss.values())
 
     def decision(self):
-        """Nejmensi vyber okolnosti, podle kterych jde urcit nejlepsi volbu, a volby spolecne vsem situacim, ktere se v nich
-        shoduji. Okolnost, bez ktere to nejde, patri do kazdeho takoveho vyberu."""
-        if len(self.choices) < 2 or not self.best or len(self.best) < len(self.possible):
-            return None
-
-        def shared(chosen):
-            groups = {}
-            for row in self.possible:
-                key = tuple(row[i] for i in chosen)
-                groups[key] = [column for column in groups.get(key, self.choices) if column in self.best[row]]
-            return groups
-
-        if self.tied():
-            return [], {(): list(self.choices)}
-        axes = range(len(self.situations[0]))
-        needed = [i for i in axes if not all(shared([j for j in axes if j != i]).values())]
-        others = [i for i in axes if i not in needed]
-        for count in range(len(others) + 1):
-            for more in combinations(others, count):
-                chosen = sorted((*needed, *more))
-                if all((groups := shared(chosen)).values()):
-                    return chosen, groups
+        return matrix_decision.decide(self.choices, self.possible, self.best)
 
     def axes(self, situation):
         return [axis for axis in self.matrix.axes if axis.situation == situation]
@@ -246,13 +203,7 @@ class Outcome:
             yield place, self.entries(place[several], not several), delta
 
     def shortlist(self):
-        """Volby s nejmensi moznou ztratou a z kazde situace aspon jedna nejlepsi. Bez uplnych vysledku rozhoduje poradi."""
-        ranked = sorted(self.choices, key=lambda column: (column not in self.loss, self.loss.get(column, 0)))
-        if len(ranked) <= LONG:
-            return self.choices
-        rank = {column: n for n, column in enumerate(ranked)}
-        chosen = {*ranked[:SHORT], *(min(columns, key=rank.get) for columns in self.best.values())}
-        return [column for column in ranked if column in chosen]
+        return matrix_decision.shortlist(self.choices, self.best, self.loss, LONG, SHORT)
 
     def winners(self, columns):
         """Popis nejlepsich voleb. Pole, na jehoz hodnote pri shode nezalezi, vynecha."""
@@ -328,7 +279,7 @@ class Outcome:
         others = either(map(quoted, found))
         if column in self.best[row]:
             return f"{name} vychází{place} nejlépe" + (f", stejně jako {others}." if others else ".")
-        gap = self.gain(self.value(self.grid[row, self.best[row][0]]), self.value(cell))
+        gap = matrix_decision.gain(self.purpose, self.value(self.grid[row, self.best[row][0]]), self.value(cell))
         return f"O {display(gap)} Kč lépe vychází{place} {others}."
 
     def change(self, parts):

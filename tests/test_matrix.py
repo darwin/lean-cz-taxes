@@ -13,6 +13,7 @@ from fixtures.console import COLOR, TerminalCase
 from fixtures.markdown import blocks
 from fixtures.scenario import EXAMPLES
 
+from matrix_decision import decide, rank
 from matrix_html import losses
 from matrix_report import LONG, SHORT, Outcome, findings
 from model_cli import run_model
@@ -374,6 +375,30 @@ class SyntaxTests(MatrixCase):
                                  [(cell.section.name, cell.section.name) for cell in document.matrix.cells])
                 values = lambda found: run_model({"varianty": found.data["varianty"]}, "rozbal")
                 self.assertEqual(values(again), values(document))
+
+
+class RankingTests(unittest.TestCase):
+    def test_missing_value_blocks_comparison_but_absent_choice_does_not(self):
+        choices = ["A", "B"]
+        rows = {(0,): {"A": 10, "B": 20}, (1,): {"A": 30}, (2,): {}}
+        possible, best, loss = rank(rows, choices, "tok")
+        self.assertEqual(possible, [(0,), (1,)])
+        self.assertEqual(best, {(0,): ["B"], (1,): ["A"]})
+        self.assertEqual(loss, {"A": 10})
+        self.assertEqual(decide(choices, possible, best).axes, [0])
+
+        rows[(1,)]["B"] = None
+        possible, best, loss = rank(rows, choices, "tok")
+        self.assertEqual(best, {(0,): ["B"]})
+        self.assertEqual(loss, {})
+        self.assertIsNone(decide(choices, possible, best))
+
+    def test_shared_winners_keep_scenario_order(self):
+        choices = ["C", "A", "B"]
+        rows = {(0,): {"A": 1, "B": 1, "C": 1}, (1,): {"C": 2, "A": 3, "B": 2}}
+        possible, best, loss = rank(rows, choices, "dan")
+        self.assertEqual(loss, {"C": 0, "A": 1, "B": 0})
+        self.assertEqual(decide(choices, possible, best).groups, {(): ["C", "B"]})
 
 
 class DecisionTests(MatrixCase):
