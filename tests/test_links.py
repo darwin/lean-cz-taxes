@@ -14,7 +14,7 @@ from check_links import Reply
 from fixtures import temporary_directory
 from fixtures.web import HASHES, SCHEMAS
 
-from external_cases import VALIDATION, read_record
+from case_records import VALIDATION, read_record
 
 URL = "https://example.org/doc"
 REVISION = "a" * 40

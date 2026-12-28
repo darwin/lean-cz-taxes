@@ -10,8 +10,9 @@ import unittest
 
 from fixtures import ROOT
 
-from external_cases import (CaseError, VALIDATION, check_case, check_record, collect, compare, evaluate, family,
-                            evidence, form_number, required_evidence, project_scope, rule_declarations, path_value, read_record, record_paths, text_values)
+from case_records import VALIDATION, CaseError, check_case, check_record, form_number, read_record, record_paths
+from external_cases import (collect, compare, evaluate, evidence, family, path_value, project_scope, required_evidence,
+                            rule_declarations, text_values)
 from mutate_constants import mutations, step_size
 
 

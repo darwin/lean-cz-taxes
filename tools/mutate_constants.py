@@ -16,8 +16,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from external_cases import (CaseError, annual_input, check_record, command_arguments, compare, compared_values,
-                            output_lookup, read_record, record_paths, row_lookup)
+from case_records import CaseError, check_record, read_record, record_paths
+from external_cases import annual_input, command_arguments, compare, compared_values, output_lookup, row_lookup
 from model_cli import build_changed_model, law_quotes, money_json, run_proposal
 import receipt
 

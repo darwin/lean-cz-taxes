@@ -15,7 +15,7 @@ import json
 import os
 import subprocess
 
-from external_cases import CaseError
+from case_records import CaseError
 from model_cli import ROOT, build_changed_model, run_changed_model
 from mutate_constants import caught
 
