@@ -15,6 +15,7 @@ from fixtures.scenario import EXAMPLES
 
 from matrix_decision import decide, rank
 from matrix_html import losses
+from matrix_json import survey_data
 from matrix_report import LONG, SHORT, Outcome, findings
 from model_cli import run_model
 from scenario_matrix import value_text
@@ -417,6 +418,17 @@ class DecisionTests(MatrixCase):
         items = [dict(oddil=i, hodnota=values[part.name], ucel=purpose) for i, part in enumerate(document.sections)]
         return Outcome(document, dict(ucel=purpose, polozky=items, upozorneni=[]))
 
+    def test_tied_choices_in_json(self):
+        """Strojovy vystup oznaci vsechny nejlepsi volby i pri uplne shode. Tabulka je nezvyrazni."""
+        document = self.document()
+        outcome = self.outcome(document, {part.name: 0 for part in document.sections})
+        data = survey_data(outcome)
+        self.assertTrue(all(row["nejlepsi"] for row in data["kombinace"]))
+        self.assertFalse(any(outcome.top(*place) for place in outcome.grid))
+        self.assertEqual(data["rozhodnuti"], [{"kdyby": [], "volba": [[], ["F"], ["G"]]}])
+        self.assertTrue(all(item["sama"] == item["nejmene"]["hodnota"] == item["nejvice"]["hodnota"] == 0
+                            for item in data["prispevky"]))
+
     def test_minimal(self):
         """Nejmensi vyber okolnosti, nejlepsi volby i nejvyssi ztratu overime hrubou silou."""
         generator, document = random.Random(69), self.document()
@@ -494,7 +506,7 @@ class DecisionTests(MatrixCase):
                 for end, pick in ((found[name].least, min), (found[name].most, max)) if changes else ():
                     value = pick(changes.values())
                     simplest = min(len(rest) for rest, change in changes.items() if change == value)
-                    self.assertEqual((end[0], changes[frozenset(end[1])], len(end[1])), (value, value, simplest))
+                    self.assertEqual((end.value, changes[frozenset(end.together)], len(end.together)), (value, value, simplest))
 
     def test_descriptions(self):
         """Popis skupiny kombinaci plati prave pro ni, at ji vybereme jakkoli."""

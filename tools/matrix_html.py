@@ -124,8 +124,8 @@ def effects(outcome):
     for item in outcome.contributions():
         cells = [f"<td>{signed(item.alone)}</td>"]
         for found in (item.least, item.most):
-            when = f"<small>{breakable(joined(found[1]))}</small>" if found and item.least[0] != item.most[0] else ""
-            cells.append(f"<td>{signed(found[0]) if found else '—'}{when}</td>")
+            when = f"<small>{breakable(joined(found.together))}</small>" if found and item.least.value != item.most.value else ""
+            cells.append(f"<td>{signed(found.value) if found else '—'}{when}</td>")
         rows.append(([item.name], cells))
     return (f'<section id="effects" class="survey"><h2>Kolik která změna přidá <small>{escape(amount_text(outcome))} v Kč</small></h2>'
             f'{table(["Změna"], ["Sama", "S ostatními nejméně", "S ostatními nejvíc"], rows)}</section>') if rows else ""

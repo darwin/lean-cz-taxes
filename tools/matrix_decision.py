@@ -1,7 +1,8 @@
 """Porovnani hotovych vysledku pruzkumu. Radek je situace, sloupec je volba."""
 
+from decimal import Decimal
 from itertools import combinations
-from typing import NamedTuple
+from typing import NamedTuple, Optional, Union
 
 # U dani, pojistneho a doplatku je lepsi nizsi castka.
 GAINS = ("tok", "vyplaty", "vysledek")
@@ -81,3 +82,59 @@ def shortlist(choices, best, loss, limit, keep):
     position = {column: n for n, column in enumerate(ranked)}
     chosen = {*ranked[:keep], *(min(columns, key=position.get) for columns in best.values())}
     return [column for column in ranked if column in chosen]
+
+
+class Bound(NamedTuple):
+    value: Union[int, Decimal]
+    together: list
+
+
+class Contribution(NamedTuple):
+    name: str
+    against: str
+    alone: Optional[Union[int, Decimal]]
+    least: Optional[Bound]
+    most: Optional[Bound]
+
+
+def differences(values, start, index, count):
+    """Pro kazdou moznost zmenime jen jeji osu. Ostatni odpovedi zustanou stejne."""
+    changes = [{} for _ in range(count)]
+    for picks, value in values.items():
+        option = picks[index]
+        if option is None or option == start[index] or value is None:
+            continue
+        rest = (*picks[:index], start[index], *picks[index + 1:])
+        before = values.get(rest)
+        if before is not None:
+            changes[option][rest] = value - before
+    return changes
+
+
+def bounds(matrix, start, changes):
+    """Pri shode uvedeme situaci s nejmene dalsimi zmenami, pak prvni podle poradi ve scenari."""
+    if not changes:
+        return None, None
+    simple = sorted(changes, key=lambda rest: sum(i != j for i, j in zip(rest, start)))
+
+    def bound(rest):
+        together = [matrix.option_text(axis, i) for axis, i, j in zip(matrix.axes, rest, start) if i != j]
+        return Bound(changes[rest], together)
+
+    return bound(min(simple, key=changes.get)), bound(max(simple, key=changes.get))
+
+
+def contributions(matrix, values):
+    """Prinos kazde moznosti samostatne a s jinymi zmenami. Pole porovnavame s jeho prvni hodnotou."""
+    if len(matrix.axes) < 2:
+        return
+    start = tuple(0 if axis.path else None for axis in matrix.axes)
+    for k, axis in enumerate(matrix.axes):
+        options = differences(values, start, k, len(axis.options))
+        for option, changes in enumerate(options):
+            if not changes:
+                continue
+            alone = changes.pop(start, None)
+            least, most = bounds(matrix, start, changes)
+            against = matrix.option_text(axis, 0) if axis.path else ""
+            yield Contribution(matrix.option_text(axis, option), against, alone, least, most)

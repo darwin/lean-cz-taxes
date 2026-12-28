@@ -530,12 +530,13 @@ def execute(args, document, notify, term=None, *, detailed):
         return document.export(args.czech_names)
     outcome = None
     if matrix := document.matrix:
+        from matrix_json import survey_data
         from matrix_report import Outcome
         if matrix.modelled:
             matrix.receive(document, result["varianty"])
         key = result["vyber"][0]
         outcome = Outcome(document, result["kontrola"], key, checked(result).get((None, key)))
-        result["matice"] = outcome.json()
+        result["matice"] = survey_data(outcome)
     if getattr(args, "souhrn", False):
         from scenario_summary import linked
         return money_json(linked(result, document))

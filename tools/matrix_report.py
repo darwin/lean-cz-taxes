@@ -16,8 +16,6 @@ LONG, SHORT = 40, 10
 HEADERS = 4
 # Takhle model oznaci vysledek druhe spolupracujici osoby.
 SECOND = " (manzel)"
-# O kolik vysledek zmeni jedna moznost. `least` a `most` jsou rozdil a ostatni zapnute moznosti, `against` prvni hodnota pole.
-Contribution = namedtuple("Contribution", "name against alone least most", defaults=(None, None))
 # Rozvrzeni tabulky. `heads` jsou sloupce s popisem radku, `titles` sloupce s castkami a `group` cesta k poli, jehoz hodnoty
 # v nich stoji. Kazdy radek ma svuj popis a mista v mrizce.
 Layout = namedtuple("Layout", "heads group titles rows")
@@ -106,27 +104,8 @@ class Outcome:
         return len(self.choices) > 1 and not self.tied() and column in self.best.get(row, ())
 
     def contributions(self):
-        """O kolik vysledek zmeni kazda moznost sama a o kolik nejmene a nejvic spolecne s jinymi. Pole nema stav beze zmeny,
-        jeho dalsi hodnoty proto porovname s prvni. Moznost, kterou neni s cim porovnat, vynechame."""
-        axes = self.matrix.axes
-        start = tuple(0 if axis.path else None for axis in axes)
         values = {cell.picks: self.value(cell) for cell in self.matrix.cells}
-        for k, axis in enumerate(axes if len(axes) > 1 else ()):
-            for option in range(bool(axis.path), len(axis.options)):
-                found = {}
-                for picks, value in values.items():
-                    rest = (*picks[:k], start[k], *picks[k + 1:])
-                    before = values.get(rest)
-                    if picks[k] == option and value is not None and before is not None:
-                        found[rest] = value - before
-                if not found:
-                    continue
-                alone = found.pop(start, None)
-                # Pri shode uvedeme situaci s nejmene dalsimi zmenami.
-                simple = sorted(found, key=lambda rest: sum(i != j for i, j in zip(rest, start)))
-                ends = [(found[rest], [self.matrix.option_text(a, i) for a, i, j in zip(axes, rest, start) if i != j])
-                        for rest in (min(simple, key=found.get), max(simple, key=found.get))] if found else []
-                yield Contribution(self.matrix.option_text(axis, option), self.matrix.option_text(axis, 0) if axis.path else "", alone, *ends)
+        return matrix_decision.contributions(self.matrix, values)
 
     def tied(self):
         """Vsechny volby vychazeji ve vsech situacich stejne, neni co doporucit."""
@@ -333,35 +312,6 @@ class Outcome:
         """Kombinace, ktere ve scenari jeste nejsou."""
         return [cell for cell in cells if cell.section and not cell.variant]
 
-    def json(self):
-        """Kazda kombinace zvlast, aby sla tabulka sestavit i jinak."""
-        rows = []
-        for (row, column), cell in self.grid.items():
-            entry = dict(nazev=self.name(cell), kdyby=self.labels(row, self.axes(True)), volba=self.labels(column, self.axes(False)))
-            if cell.issues:
-                entry["chyba"] = self.reasons(cell)
-            else:
-                entry.update(hodnota=self.value(cell), nejlepsi=len(self.choices) > 1 and column in self.best.get(row, ()))
-                if self.fresh([cell]):
-                    entry["hlavicka"] = self.matrix.header(cell)
-            rows.append(entry)
-        result = dict(nazev=self.matrix.name, zaklad=self.matrix.base.name, ucel=self.purpose,
-                      **({"subjekt": self.subject} if self.subject else {}), kombinace=rows)
-        if len(self.choices) > 1:
-            result["nejvyssiZtrata"] = [dict(volba=self.labels(column, self.axes(False)), hodnota=self.loss.get(column))
-                                        for column in self.choices]
-        if decision := self.decision():
-            chosen, groups = decision
-            axes = [self.axes(True)[i] for i in chosen]
-            result["rozhoduje"] = [[self.matrix.option_text(axis, i) for i in range(len(axis.options))] for axis in axes]
-            result["rozhodnuti"] = [dict(kdyby=self.labels(key, axes), volba=[self.labels(c, self.axes(False)) for c in columns])
-                                    for key, columns in groups.items()]
-        if changes := list(self.contributions()):
-            result["prispevky"] = [dict(zmena=item.name, **({"proti": item.against} if item.against else {}), sama=item.alone, **{
-                key: dict(hodnota=value, spolu=names) for key, (value, names) in (("nejmene", item.least), ("nejvice", item.most))}
-                if item.least else {}) for item in changes]
-        return result
-
 
 def cell_text(outcome, row, column, starred):
     """Hvezdicka je vedle barvy videt i v ulozenem textu. Ostatni castky v tomtez sloupci pod ni zustanou zarovnane."""
@@ -478,7 +428,7 @@ def advice(term, outcome, decision):
 def effects(outcome):
     """Radky prehledu, kolik ktera zmena prida. Rozsah s ostatnimi zmenami je jedine cislo, kdyz je vzdy stejny."""
     for item in outcome.contributions():
-        ends = list(dict.fromkeys(signed(value) for value, _ in filter(None, (item.least, item.most))))
+        ends = list(dict.fromkeys(signed(bound.value) for bound in (item.least, item.most) if bound))
         yield [item.name, signed(item.alone), " až ".join(ends) or "—"]
 
 
