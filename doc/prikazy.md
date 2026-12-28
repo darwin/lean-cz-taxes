@@ -67,7 +67,7 @@ Po aktualizaci použijte [stručné porovnání snímků](podklady.md#stručné-
 
 Pro [EPO](epo.md) vyberte jednu roční variantu DPFO bez odhadu pravidel.
 V propojeném plánu uveďte `--subjekt ID` jedné osoby a `--varianta NÁZEV`.
-Při načtení pracovního XML se formulář pozná ze souboru. Bez XML je výchozí volbou plné přiznání pro daný rok.
+Při načtení přiznání se formulář pozná ze souboru. Bez XML je výchozí volbou plné přiznání pro daný rok.
 Pro zkrácené přiznání použijte u `epo navod` nebo `epo export` volbu z posledního sloupce.
 
 <!-- epo -->
@@ -116,7 +116,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `dukaz SCÉNÁŘ.md` | `proof` | Potvrzené výsledky a části bez důkazu, s `--vystup` i soubor Leanu | `--koren ADRESÁŘ`, `--vystup SOUBOR.lean`, `--json`, `--varianta NÁZEV`, `--pripravene` |
 | `epo navod SCÉNÁŘ` | `epo guide` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--vystup SOUBOR`, `--json`, `--html` |
 | `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
-| `epo over SCÉNÁŘ SOUBOR.xml` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--vystup SOUBOR`, `--json`, `--html` |
+| `epo over SCÉNÁŘ PŘIZNÁNÍ` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular KÓD`, `--vystup SOUBOR`, `--json`, `--html` |
 | `snimek vytvor SCÉNÁŘ` | `snapshot` | Snímek v JSON, s `--vystup` potvrzení | `--koren ADRESÁŘ`, `--vystup SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--striktni` |
 | `snimek porovnej SNÍMEK.json [NOVÝ.json]` | `compare` | Rozdíly snímků | `--detail`, `--souhrn`, `--json` |
 | `sestav` | `build` | Výpis sestavení modelu | — |

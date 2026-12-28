@@ -36,6 +36,38 @@ def archived_row(field):
     return field.row + (" měsíců" if field.unit == "měs." else "")
 
 
+def element(tag, *parts):
+    """Prvek DER s urcitou delkou."""
+    body = b"".join(parts)
+    size = len(body)
+    extra = size.to_bytes((size.bit_length() + 7) // 8, "big") if size > 127 else b""
+    return bytes([tag, 0x80 + len(extra) if extra else size]) + extra + body
+
+
+def streamed(tag, *parts):
+    """Prvek BER s neurcitou delkou, jak ho zapisuje prubezne podepisovani."""
+    return bytes([tag, 0x80]) + b"".join(parts) + b"\0\0"
+
+
+def sign(content, wrap=element):
+    """Synteticka obalka PKCS#7. Podpis v ni chybi, protoze ho ctecka neoveruje. Bez obsahu jde o oddeleny podpis."""
+    inside = [plain := bytes.fromhex("06092a864886f70d010701")]
+    if content is not None and wrap is streamed:
+        parts = (element(0x04, content[i:i + 300]) for i in range(0, len(content), 300))
+        inside.append(streamed(0xA0, streamed(0x24, *parts)))
+    elif content is not None:
+        inside.append(element(0xA0, element(0x04, content)))
+    certificates = element(0xA0, element(0x30, plain))
+    return wrap(0x30, bytes.fromhex("06092a864886f70d010702"), wrap(0xA0, wrap(
+        0x30, element(0x02, b"\1"), element(0x31), wrap(0x30, *inside), certificates, element(0x31))))
+
+
+def confirm(raw):
+    """Potvrzeni podatelny podle popisu rozhrani EPO. Odeslany soubor nese cely v sestnactkovem zapisu."""
+    return (f'<?xml version="1.0" encoding="UTF-8"?><Pisemnost><Data>{raw.hex().upper()}</Data><Kontrola/>'
+            '<Podani Heslo="SYNTHETIC" Email="SYNTHETIC"/></Pisemnost>').encode("utf-8")
+
+
 class EpoTests(TerminalCase):
     def validate(self, plan, path):
         # Site pouzije jen samostatny recept. Do site neodchazi obsah XML.
@@ -276,6 +308,50 @@ platbyDane.srazeneZalohy = 250000""")
         error = self.cli("epo", "export", SALARY, *KNOWN, "--zaklad", path, "--vystup", out, error=True)
         self.assertIn("nemapované", error)
         self.assertFalse(out.exists())
+
+    def test_submitted(self):
+        # Po podani zbyva podepsany soubor nebo potvrzeni. To muze nest i soubor, ktery uz podepsal poplatnik.
+        source, path = self.root / "priznani.xml", self.root / "priznani.p7s"
+        self.cli("epo", "export", PLAN, *ACTUAL, "--vystup", source)
+        xml = source.read_text(encoding="utf-8").replace("<VetaO", '<VetaP prijmeni="SYNTHETIC čř"/><VetaO')
+        raw = xml.replace("utf-8", "windows-1250").encode("windows-1250")
+        source.write_bytes(raw)
+        expected = ET.tostring(read(source))
+        for content in [sign(raw), sign(raw, streamed), sign(confirm(raw)), sign(confirm(sign(raw, streamed)), streamed)]:
+            path.write_bytes(content)
+            self.assertEqual(ET.tostring(read(path)), expected)
+        checked = self.cli("epo", "over", PLAN, path, *ACTUAL, "--json")
+        self.assertTrue(json.loads(checked)["ok"])
+        self.assertEqual(checked, self.cli("epo", "over", PLAN, source, *ACTUAL, "--json"))
+        self.assertNotIn("SYNTHETIC", checked)
+        for content, reason in [
+                (sign(raw)[:-len(raw) // 2], "Podepsaný soubor"),
+                (sign(None), "Podepsaný soubor"),
+                (sign(confirm(raw).replace(b"<Data>", b"<Data>SYNTHETIC")), "Potvrzení"),
+                (sign(confirm(b"SYNTHETIC")), "Nelze načíst")]:
+            with self.subTest(reason=reason):
+                path.write_bytes(content)
+                error = self.cli("epo", "over", PLAN, path, *ACTUAL, "--json", error=True)
+                self.assertIn(reason, json.loads(error)["chyby"][0]["zprava"])
+                self.assertNotIn("SYNTHETIC", error)
+
+    def test_versions(self):
+        # Podana priznani zustavaji ve verzi struktury, ktera platila v den podani. Drive mela cislo jen dve casti.
+        source, path, out = (self.root / name for name in ("nove.xml", "starsi.xml", "doplnene.xml"))
+        self.cli("epo", "export", PLAN, *ACTUAL, "--vystup", source)
+        xml = source.read_text(encoding="utf-8")
+        self.assertIn('verzePis="01.01.02"', xml)
+        for version in ("01.01", "01.01.01"):
+            path.write_text(xml.replace("01.01.02", version), encoding="utf-8")
+            checked = json.loads(self.cli("epo", "over", PLAN, path, *ACTUAL, "--json"))
+            self.assertTrue(checked["ok"])
+            self.assertIn(f"verzi struktury {version}.", checked["poznamky"][-1])
+        self.assertIn("01.01.01", self.cli("epo", "export", PLAN, *ACTUAL, "--zaklad", path, "--vystup", out, error=True))
+        self.assertFalse(out.exists())
+        for version in ("01.01.03", "01.02", "02.01.01", "01.01.02.01", "1", "", "SYNTHETIC"):
+            path.write_text(xml.replace("01.01.02", version), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Nepodporovaná verze XML. Čteme strukturu 01.01.02 a starší."):
+                read(path)
 
     def test_selection(self):
         self.assertIn("varianta", self.cli("epo", "navod", SALARY, error=True))

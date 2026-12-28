@@ -4,6 +4,8 @@ import re
 from decimal import Decimal
 import xml.etree.ElementTree as ET
 
+from epo_envelope import SEQUENCE, signed
+
 FULL, SHORT = "DPFDP7", "DPFZC2"
 FULL_2020 = "DPFDP5"
 OLD_FULL, OLD_SHORT = "DPFDP6", "DPFZC1"
@@ -22,18 +24,22 @@ ORDER = {
 ORDER.update({FULL_2020: ORDER[FULL][:ORDER[FULL].index("Z")], OLD_FULL: ORDER[FULL], OLD_SHORT: ORDER[SHORT]})
 SINGLE = set("D P O S B T U V W N Z".split())
 MAX_SIZE = 32 * 1024 * 1024
+RELEASE = re.compile(r"[0-9]{1,2}(?:\.[0-9]{1,2}){1,2}")
 NUMBER = re.compile(r"[+-]?[0-9]{1,14}(?:\.[0-9]{1,4})?")
 
 
-def read(path):
+def release(version):
+    return tuple(map(int, version.split(".")))
+
+
+def older(form):
+    """Uvedena verze, pokud je nizsi nez overena. Mapa radku pro ni plati, nove verze zatim pole jen pridavaly."""
+    written = form.get("verzePis")
+    return written if written and release(written) < release(VERSIONS[form.tag]) else None
+
+
+def parse(raw):
     """Odmitneme DTD pred rozborem. Do chyb nikdy nekopirujeme zadne casti XML."""
-    try:
-        with path.open("rb") as stream:
-            raw = stream.read(MAX_SIZE + 1)
-    except OSError:
-        raise ValueError("Pracovní XML nelze přečíst. Zkontrolujte cestu a oprávnění.") from None
-    if len(raw) > MAX_SIZE:
-        raise ValueError("XML přesahuje 32 MiB. Uložte pracovní kopii bez velkých příloh.")
     try:
         match = re.match(br"""(?:\xef\xbb\xbf)?<\?xml\s+[^?]*?encoding\s*=\s*['"]([\w-]+)['"]""", raw, re.I)
         encoding = match[1].lower() if match else b"utf-8"
@@ -43,17 +49,42 @@ def read(path):
         text = raw.decode(codec)
         if "\0" in text or "<!DOCTYPE" in text or "<!ENTITY" in text:
             raise ValueError("Nelze načíst XML s DTD, vlastními entitami nebo nulovými bajty.")
-        root = ET.fromstring(text)
+        return ET.fromstring(text)
     except (UnicodeError, ET.ParseError, LookupError):
-        raise ValueError("Nelze načíst XML. Zvolte pracovní soubor z EPO.") from None
+        raise ValueError("Nelze načíst XML. Zvolte přiznání uložené z EPO.") from None
+
+
+def unwrap(raw):
+    """Potvrzeni podatelny ma puvodni soubor sestnactkove v Data. I ten muze byt podepsany."""
+    root = parse(signed(raw) if raw[:1] == bytes([SEQUENCE]) else raw)
+    data = root.find("Data") if root.tag == "Pisemnost" else None
+    if data is None:
+        return root
+    try:
+        raw = bytes.fromhex(data.text or "")
+    except ValueError:
+        raise ValueError("Potvrzení neobsahuje čitelné podání. Stáhněte přiznání z EPO jako XML.") from None
+    return unwrap(raw)
+
+
+def read(path):
+    """Rozepsane i podane priznani. Prijmeme XML, podepsany soubor i potvrzeni podatelny."""
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_SIZE + 1)
+    except OSError:
+        raise ValueError("Přiznání nelze přečíst. Zkontrolujte cestu a oprávnění.") from None
+    if len(raw) > MAX_SIZE:
+        raise ValueError("Soubor přesahuje 32 MiB. Uložte přiznání z EPO bez velkých příloh.")
+    root = unwrap(raw)
     if root.tag != "Pisemnost" or len(root) not in (1, 2) or (len(root) == 2 and root[1].tag != "Kontrola"):
-        raise ValueError("Očekávám jednu nepodepsanou písemnost EPO ve formátu XML.")
+        raise ValueError("Očekávám jedinou písemnost EPO ve formátu XML nebo P7S.")
     form = root[0]
     if form.tag not in ORDER:
         raise ValueError("Podporováno je pouze přiznání fyzických osob DPFDP5, DPFDP6, DPFZC1, DPFDP7 nebo DPFZC2.")
-    version = VERSIONS[form.tag]
-    if form.get("verzePis") not in (None, version):
-        raise ValueError(f"Nepodporovaná verze XML. Ověřená struktura má verzi {version}.")
+    written, version = form.get("verzePis"), VERSIONS[form.tag]
+    if written is not None and (not RELEASE.fullmatch(written) or release(written) > release(version)):
+        raise ValueError(f"Nepodporovaná verze XML. Čteme strukturu {version} a starší.")
     if len(form) > 5000 or any(item.tag != "Prilohy" and len(item) for item in form):
         raise ValueError("Neplatná struktura vět EPO.")
     known = {"Veta" + code for code in ORDER[form.tag]} | {"Prilohy"}

@@ -417,8 +417,9 @@ Kontrola sama otisky ani [záznamy vnějších případů](../validation/README.
 
 [Příkazy EPO](epo.md) mají společnou [mapu řádků](../tools/epo_fields.py).
 V `just check` porovnávají [testy EPO](../tests/test_epo.py) její hodnoty s uloženými příklady
-obou přiznání. Samostatně zkoušejí zpětné čtení XML, záměrný rozdíl v zálohách, zachování
-příloh a ochranu původního souboru. Příklady s odchylkou u daru vyžadují ruční volbu.
+obou přiznání. Samostatně zkoušejí zpětné čtení XML, podepsané soubory, starší verze struktury,
+záměrný rozdíl v zálohách, zachování příloh a ochranu původního souboru. Příklady s odchylkou
+u daru vyžadují ruční volbu.
 
 Navíc `just check-epo` stáhne přes `curl` schémata
 [DPFDP5](https://adisspr.mfcr.cz/adis/jepo/schema/dpfdp5_epo2.xsd),

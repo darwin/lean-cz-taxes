@@ -87,6 +87,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0073 | 2026-12-27 | [Nástroj se jmenuje Alenka](0073-2026-12-27-alenka.md) |
 | 0074 | 2026-12-27 | [Číslo vydání podle roku a revize](0074-2026-12-27-cislo-vydani.md) |
 | 0075 | 2026-12-28 | [Částka po odvodech se jmenuje „Zbude“](0075-2026-12-28-kolik-zbude.md) |
+| 0076 | 2026-12-28 | [Kontrola přijme i podané přiznání](0076-2026-12-28-podane-priznani.md) |
 
 ## Kdy zapsat rozhodnutí
 

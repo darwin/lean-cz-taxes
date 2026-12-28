@@ -19,7 +19,7 @@ Pokud potřebujete pomoc agenta, můžete mu zadat následující úkol.
 3. U výpočtu uveďte rok, variantu, účel a řádek, kde se výsledek poprvé liší. K očekávané hodnotě pomůže
    odkaz na veřejný příklad nebo číslo a verze formuláře. Uveďte i případné upozornění Alenky.
 4. Před odesláním zkontrolujte celý text včetně chybových hlášení. **Nepřikládejte soukromé plány, výpisy,
-   snímky výpočtu, zprávy HTML ani XML přiznání.** I výběr ke sdílení může obsahovat částky a názvy variant.
+   snímky výpočtu, zprávy HTML ani přiznání v XML nebo P7S.** I výběr ke sdílení může obsahovat částky a názvy variant.
 
 ## Jak navrhnout opravu
 

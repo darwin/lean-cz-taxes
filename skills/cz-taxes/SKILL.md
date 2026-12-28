@@ -173,10 +173,11 @@ přečti. Spusť `./alenka otazky CESTA.md --json`. Otazníky nahrazuj jen dolo�
 
 ## Přiznání v EPO
 
-Pro DPFO použij [návod k EPO](../../doc/epo.md) a ověř [formulář podle roku](../../doc/prikazy.md#formuláře-epo-podle-roku). Vyber roční scénář, variantu a ověřené podklady. Pracovní
-XML předej příkazu místní cestou. Nevypisuj obsah XML, identifikační údaje ani přílohy.
+Pro DPFO použij [návod k EPO](../../doc/epo.md) a ověř [formulář podle roku](../../doc/prikazy.md#formuláře-epo-podle-roku). Vyber roční scénář, variantu a ověřené podklady. Přiznání
+předej příkazu místní cestou. Nevypisuj jeho obsah, identifikační údaje ani přílohy.
 
 - Pro porovnání spusť `./alenka epo over SCÉNÁŘ.md PŘIZNÁNÍ.xml --varianta "Skutečnost" --json`.
+  [Podané přiznání](../../doc/epo.md#podané-přiznání) může být i v souboru `.p7s`. Scénář k němu sestav z podkladů, ne z přiznání.
   Při kódu `1` zpracuj i výsledek na standardním výstupu. Začni neshodou vstupního řádku, uveď
   soubor a řádek podkladu, rozdíl EPO minus scénář a dopad na doplatek. Rozliš odchylku a neověřený řádek.
 - Pro postup použij `./alenka epo navod SCÉNÁŘ.md --varianta "Skutečnost" --html --vystup CESTA.html`.

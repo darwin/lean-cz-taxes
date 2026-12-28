@@ -5,7 +5,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from epo_fields import MANUAL
-from epo_xml import encode, new, serialize, value
+from epo_xml import VERSIONS, encode, new, older, serialize, value
 
 STATES = {"shoda": "Shoda", "rozdil": "Rozdíl", "odchylka": "Odchylka", "neovereno": "Nelze ověřit"}
 
@@ -62,6 +62,9 @@ def guide(plan):
 def compare(plan, form):
     rows = []
     summary = describe(plan)
+    if written := older(form):
+        summary["poznamky"] = [*plan.notes, f"Přiznání uvádí verzi struktury {written}. "
+                                            f"Řádky jsou ověřené pro {VERSIONS[form.tag]}."]
     for f in plan.fields:
         actual = value(element(form, f), f.attr)
         if not f.active and (actual is None or actual == f.expected == 0):
@@ -121,6 +124,9 @@ def export(plan, base, office, nace):
     if base is None:
         notes.append("Pracovní návrh počítá s řádným přiznáním bez poradce a povinného auditu. Ověřte hlavičku.")
     else:
+        if written := older(form):
+            raise ValueError(f"Výchozí XML uvádí verzi struktury {written}, export zapisuje {VERSIONS[form.tag]}. "
+                             "Načtěte ho do EPO a znovu uložte.")
         unknown = other_fields(form, plan.fields)
         if unknown:
             raise ValueError("Výchozí XML má další nemapované údaje (" + ", ".join(unknown) +

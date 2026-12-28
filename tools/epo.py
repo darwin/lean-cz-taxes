@@ -27,14 +27,14 @@ def add_command(commands):
                             description="Práce s místním XML pro jednu roční variantu bez odesílání.",
                             epilog=f"Podporujeme plné i zkrácené přiznání ({periods}). Návod najdete v doc/epo.md.")
     actions = group.add_subparsers(dest="operation", title="Příkazy EPO", metavar="PŘÍKAZ", required=True)
-    for name, title in [("check", "Porovnat vyplněné XML se scénářem"),
+    for name, title in [("check", "Porovnat přiznání se scénářem"),
                         ("guide", "Vypsat postup vyplnění a kontrolní částky"),
                         ("export", "Připravit nový pracovní soubor XML")]:
         sub = add_cli_command(actions, name, help=title, description=title,
                               epilog="Návod, podporovaná období a omezení najdete v doc/epo.md.")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ", help="roční scénář v Markdownu nebo JSON")
         if name == "check":
-            sub.add_argument("xml", type=Path, metavar="SOUBOR.xml", help="pracovní XML uložené v EPO")
+            sub.add_argument("xml", type=Path, metavar="PŘIZNÁNÍ", help="rozepsané nebo podané přiznání z EPO (XML, P7S)")
         add_option(sub, "subjekt", action="append", metavar="ID", help="jedna osoba v propojeném plánu")
         add_option(sub, "varianta", action="append", metavar="NÁZEV", help="při více variantách vyberte jednu")
         add_option(sub, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")

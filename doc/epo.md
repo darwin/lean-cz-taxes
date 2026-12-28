@@ -8,6 +8,7 @@ U [daně firmy](dppo.md) a [DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
 
 Máte v EPO rozepsané přiznání? **Uložte pracovní soubor XML** a [porovnejte ho se scénářem](#kontrola-xml).
+Stejně zkontrolujete i [přiznání, které jste už podali](#podané-přiznání).
 Pokud začínáte scénářem, otevřete si [návod k vyplnění](#návod-k-vyplnění) nebo
 [připravte pracovní XML](#pracovní-xml-ze-scénáře) a načtěte ho do EPO.
 
@@ -72,7 +73,8 @@ nahraďte cesty a název varianty svými. U jediné varianty můžete `--variant
 - **S volbou `--zaklad`** se změní mapované hodnoty. Osobní údaje, přílohy a žádost o vrácení přeplatku
   zůstanou v kopii. Zkontrolujte je znovu, zejména částku žádosti a pořadí dětí. Původní protokol
   `Kontrola` pro upravený soubor neplatí a do kopie se nepřenáší. Při nesouladu roku, typu,
-  počtu dětí nebo neznámých dalších výpočtech se export zastaví. Použijte návod.
+  počtu dětí nebo neznámých dalších výpočtech se export zastaví. Použijte návod. Soubor se starší verzí struktury
+  nejdřív načtěte do EPO a znovu uložte.
 - **Více činností** vyžaduje kódy `--nace KÓD` v pořadí podle návodu, od nejvyššího příjmu.
   Volbu opakujte pro každou činnost, pokud kódy už nejsou ve výchozím XML. U jedné činnosti
   lze kód doplnit až v EPO. Správnost kódu ani čísla úřadu v číselníku příkaz neověřuje.
@@ -126,6 +128,26 @@ U zjednodušeného přiznání jde o řádky 52 a 55.
   na chybovém výstupu diagnostika `chyby`. S `--vystup` najdete přehled ve zvoleném souboru.
 - `2` znamená chybné zadání příkazu.
 
+### Podané přiznání
+
+Příkazu `epo over` předejte soubor, který vám po podání zůstal. Rozbalovat ani převádět ho nemusíte.
+
+```bash
+./alenka epo over ~/plan.md ~/potvrzeni.p7s --varianta "Skutečnost"
+```
+
+| Soubor | Kde ho vzít |
+| --- | --- |
+| XML | Uložili jste ho v EPO. U podání přes online finanční úřad ho získáte volbou **Stáhnout XML**. |
+| Potvrzení `…potvrzeni.p7s` | EPO ho nabízí po odeslání, online finanční úřad volbou **Stáhnout potvrzení P7S**. Je v něm celé odeslané přiznání. |
+| Podepsané přiznání `.p7s` | Vzniklo, když jste přiznání podepsali vlastním elektronickým podpisem. |
+
+Obě volby popisuje [příručka k online finančnímu úřadu](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dpr_info/prirucka_uzivatele_dis_plus.pdf).
+Alenka ze souboru jen vyjme přiznání, **platnost podpisu neověřuje**.
+
+- **Scénář sestavte z původních podkladů.** Kdybyste částky opsali z přiznání, porovnali byste ho samo se sebou.
+- **Starší přiznání** mívá nižší verzi struktury než dnešní EPO. Kontrola ho přijme a verzi uvede v poznámkách.
+
 ## Jedna osoba z propojeného plánu
 
 U [rodičů](../examples/scenare/dite.md) zadejte u všech tří příkazů právě jednou ID osoby a název varianty.
@@ -158,11 +180,11 @@ Daň po zaokrouhlení je na řádku 60 nebo 35. Zápočet zahraniční daně vy�
 | [DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7) | Plné přiznání od roku 2024. Zaměstnání, podnikání včetně přílohy 1, kapitál, nájem v příloze 2, souhrn dalších příjmů, odpočty, slevy, děti a platby. |
 | [DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2) | Zjednodušené přiznání od roku 2024 pro tuzemské zaměstnání. U návodu nebo nového XML použijte `--formular DPFZC2`. |
 
-U načítaného XML se typ zjistí ze souboru. Podporujeme nepodepsané pracovní XML do 32 MiB
+U načítaného přiznání se typ zjistí ze souboru. Podporujeme soubory do 32 MiB s XML
 v UTF-8, Windows-1250 nebo ISO-8859-2. Popisy struktury DPFDP7 a DPFZC2 ve verzi 01.01.02 uvádějí roky 2024 a 2025.
 Oba živé formuláře jsme přesto vyzkoušeli i [pro rok 2026](overeni.md#pokrytí-podle-roku). Dne 12. 12. 2026 zobrazily
 období od 1. 1. do 31. 12. 2026 a upozornily, že přiznání lze podat až od 1. 1. 2027.
-Při změně verze použijte návod a ověřte čísla řádků.
+Přiznání s novější verzí struktury Alenka odmítne. Použijte návod a ověřte čísla řádků.
 
 **Co zbývá ručně** závisí na variantě. Typicky jde o identifikaci osob, údaje o činnosti, přílohy a žádost o přeplatek.
 Součet spoření rozdělte podle potvrzení na jednotlivé produkty. Rozpis § 10, ztrát z předchozích let, zahraničních
