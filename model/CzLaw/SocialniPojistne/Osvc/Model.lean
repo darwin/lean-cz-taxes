@@ -1,3 +1,4 @@
+import CzLaw.SocialniPojistne.Osvc.Maximum
 import CzLaw.Zdp.Dpfo.TaxBase
 import CzLaw.Zdp.PausalniRezim.Band
 
@@ -65,9 +66,6 @@ def StartHistory.advanceExempt (h : StartHistory) (p : Params) (flat : Bool) : B
 def secondaryMinimumPct : WageYear → Nat
   | .y2020 | .y2021 | .y2022 | .y2023 => 10
   | _ => 11
-
-/-- § 15a odst. 5: maximalni vymerovaci zaklad je 48nasobek prumerne mzdy. -/
-def maximumMultiple : Nat := 48
 
 /-- § 10 odst. 2 zakona c. 155/1995 Sb.: rozhodna castka je 2,4nasobek soucinu vseobecneho
 vymerovaciho zakladu a prepocitaciho koeficientu. -/
@@ -148,9 +146,6 @@ vymerovaciho zakladu a poctu mesicu cinnosti. Cl. II bod 5 zakona c. 90/2026 Sb.
 pri hlavni cinnosti pouzije ve vsech mesicich zaklad podle zneni od 1. 7. 2026. -/
 def minimumBase (p : Params) (a : Activity) (months : Nat) (reduced : Bool := false) : Int :=
   (min months 12 : Nat) * monthlyMinimumBase p a reduced
-
-/-- § 15a odst. 5: maximalni vymerovaci zaklad OSVC. -/
-def maximumBase (p : Params) : Int := maximumMultiple * p.averageWage
 
 /-- § 5b odst. 1: nejmene 50 % danoveho zakladu do konce roku 2023, pote 55 %. -/
 def assessmentBase (p : Params) (taxBase : Rat) : Rat := percent (baseSharePct p.wageYear) taxBase
@@ -433,9 +428,9 @@ def computeYear (p : Params) (year : ActivityYear) (t : Taxpayer)
 
 -- `Activity` je udaj ze vstupu, `Result` a `compute` jen skladaji vysledky, proto bez `law_rule`.
 attribute [law_rule]
-  ratePct baseSharePct mainMinimumPct secondaryMinimumPct maximumMultiple decisiveMultiple
+  ratePct baseSharePct mainMinimumPct secondaryMinimumPct decisiveMultiple
   decisiveParts annualDecisiveAmount decisiveTwelfth decisiveAmount participates
-  monthlyMinimumBase minimumBase maximumBase assessmentBase premiumBase premiumFor premium
+  monthlyMinimumBase minimumBase assessmentBase premiumBase premiumFor premium
   mainMinimumPctBeforeAmendment mainMinimumBaseBeforeAmendment advanceMinimumBase advanceFor minimumAdvance
   refundOnRequest settlement firstBandIncreasePct secondBandMonthlyBase thirdBandMonthlyBase
   secondBandMonthlyBase2023 secondBandMonthlyBaseLater thirdBandMonthlyBase2023 thirdBandMonthlyBaseLater

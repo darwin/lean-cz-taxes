@@ -1,4 +1,4 @@
-import CzLaw.SocialniPojistne.Osvc.Model
+import CzLaw.SocialniPojistne.Osvc.Maximum
 
 namespace CzLaw.SocialniPojistne.Zamestnanec
 

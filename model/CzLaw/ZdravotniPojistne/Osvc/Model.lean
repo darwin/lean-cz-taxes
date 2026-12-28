@@ -1,3 +1,4 @@
+import CzLaw.ZdravotniPojistne.Osvc.Rate
 import CzLaw.Zdp.Dpfo.TaxBase
 import CzLaw.Zdp.PausalniRezim.Band
 
@@ -29,8 +30,6 @@ open CzLaw.Zdp.PausalniRezim (Band)
 
 /-! ## Castky ze zakona -/
 
-/-- § 2 odst. 1: pojistne cini 13,5 % z vymerovaciho zakladu. -/
-def ratePct : Rat := 13.5
 /-- § 3a odst. 1: vymerovacim zakladem je 50 % danoveho zakladu. -/
 def baseSharePct : Nat := 50
 /-- § 3a odst. 2: minimalni vymerovaci zaklad je dvanactinasobek podilu prumerne mzdy. -/
@@ -148,7 +147,7 @@ def compute (p : Params) (months : Nat) (t : Taxpayer) : Result :=
 
 -- `Result` a `compute` jen skladaji vysledky, proto bez `law_rule`.
 attribute [law_rule]
-  ratePct baseSharePct minimumMultiple minimumWagePct averageWage annualMinimumBase minimumBase
+  baseSharePct minimumMultiple minimumWagePct averageWage annualMinimumBase minimumBase
   incomeBase assessmentBase premiumBase premiumFor premium
   secondBandBase thirdBandBase advanceParts flatBase flatPremiumBase flatPremium flatAdvance
 

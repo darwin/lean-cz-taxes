@@ -1,4 +1,5 @@
-import CzLaw.ZdravotniPojistne.Osvc.Model
+import CzLaw.ZdravotniPojistne.Osvc.Rate
+import CzLaw.Zdp.Dpfo.Params
 
 namespace CzLaw.ZdravotniPojistne.Obzp
 
