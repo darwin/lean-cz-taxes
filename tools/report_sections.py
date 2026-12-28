@@ -27,6 +27,8 @@ class Comparison:
     ranked: list[int]
     skipped: list[int]
     bases: dict[int, int]
+    earlier_bases: dict[int, int]
+    last_by_name: dict[str, int]
 
     def display_order(self, outcome):
         if not outcome:
@@ -53,10 +55,18 @@ def comparison(receipt):
         else:
             skipped.append(i)
     ranked.sort(key=lambda i: items[i]["hodnota"], reverse=control["ucel"] == "tok")
-    names = {items[i]["nazev"]: i for i in ranked}
-    bases = {i: names[v["zaklad"]] for i, v in enumerate(receipt["varianty"])
-             if items[i]["srovnatelne"] and v.get("zaklad") in names}
-    return Comparison(ranked, skipped, bases)
+    ranked_by_name = {items[i]["nazev"]: i for i in ranked}
+    # Jmeno spolupracujici osoby muze byt i jmenem jine varianty. Prehled vyhleda zaklad v poradi,
+    # text rozdilu overuje posledni predchozi vyskyt a pro zaklad dane cte posledni zaznam v dokladu.
+    bases, earlier, last = {}, {}, {}
+    for i, variant in enumerate(receipt["varianty"]):
+        name = variant.get("zaklad")
+        if items[i]["srovnatelne"] and name in ranked_by_name:
+            bases[i] = ranked_by_name[name]
+            if name in last and items[last[name]]["srovnatelne"]:
+                earlier[i] = last[name]
+        last[variant["nazev"]] = i
+    return Comparison(ranked, skipped, bases, earlier, last)
 
 
 def citation(quote):
@@ -121,7 +131,7 @@ def amounts(receipt):
     yield Section("Korekce podle formulářů", changes or [status], role="corrections")
 
 
-def differences(receipt, bases):
+def differences(receipt, compared):
     variants = receipt["varianty"]
     control = receipt["kontrola"]
     purpose = control["ucel"]
@@ -131,9 +141,9 @@ def differences(receipt, bases):
     for i, v in enumerate(variants):
         if "zaklad" not in v:
             continue
-        base = bases.get(i)
+        base = compared.earlier_bases.get(i)
         prefix = f"{v['nazev']} proti variantě {v['zaklad']}"
-        if base is None or base >= i:
+        if base is None:
             changes.append(f"{prefix}: různé nebo neúplné podklady, rozdíl neuvádíme.")
             continue
         if purpose == "tok":
@@ -141,7 +151,8 @@ def differences(receipt, bases):
             changes.append(f"{prefix}: odvody {money(delta['odvody'])}, zbude {more_or_less(delta['tokPoOdvodech'])}")
         else:
             changes.append(f"{prefix}: {label} {money(items[i]['hodnota'] - items[base]['hodnota'])}")
-        if tax := tax_base_change(variants[base], v):
+        record = variants[compared.last_by_name[v["zaklad"]]]
+        if tax := tax_base_change(record, v):
             changes.append(tax)
     if changes:
         yield Section("Rozdíly proti základu", changes)
@@ -200,7 +211,7 @@ def sections(receipt, limits, outcome=None):
     """Obsah i poradi oddilu sdileji Markdown a HTML."""
     who = outcome.groups.who if outcome else ", ".join
     compared = comparison(receipt)
-    parts = [*ranking(receipt, compared, outcome, who), *amounts(receipt), *differences(receipt, compared.bases),
+    parts = [*ranking(receipt, compared, outcome, who), *amounts(receipt), *differences(receipt, compared),
              *references(receipt, who), *boundaries(limits, outcome),
              Section(proofs.TITLE, list(proofs.lines(receipt)), role="proofs")]
     return Report(parts, compared)

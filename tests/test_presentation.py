@@ -56,6 +56,28 @@ varianta Další z Změna
         self.assertIn("A &amp; &lt;B&gt;", page)
         self.assertNotIn("A & <B>", page)
 
+    def test_report_partner_name(self):
+        """Jmeno vygenerovane pro druhou osobu muze byt i jmenem samostatne varianty."""
+        import report
+        base = dict(nazev="A (manzel)", zamestnani=500000)
+        joint = dict(nazev="A", osvc=dict(zivnost=500000), spoluprace=dict(podilProcent=30, mesicu=12, manzel={}))
+        child = dict(nazev="D", zaklad=base["nazev"], zamestnani=900000)
+        path = self.root / "varianty.json"
+        for variants, expected in [
+            ([base, joint, child], "různé nebo neúplné podklady, rozdíl neuvádíme."),
+            ([joint, base, child], "Základ daně podle § 5 · 500 000 Kč → 900 000 Kč"),
+            ([base, child, joint], "Základ daně podle § 5 · 60 000 Kč → 900 000 Kč"),
+        ]:
+            with self.subTest(expected=expected):
+                path.write_text(json.dumps(dict(rok=2026, varianty=variants)), encoding="utf-8")
+                receipt, _, parts = report.build(path, "dan")
+                text = report.markdown(receipt["rok"], parts)
+                page = report.html(receipt, parts)
+                changes = text.split("## Rozdíly proti základu", 1)[1].split("## ", 1)[0]
+                self.assertIn(expected, changes)
+                self.assertIn(expected, page.replace("\u00a0", " "))
+                self.assertIn("vůči variantě „A (manzel)“", page)
+
     def test_report_anchors(self):
         """Prejmenovani oddilu nesmi zmenit odkazy ani zdvojit upozorneni z prehledu."""
         parts = [Section("Upozornění", ["Již v přehledu"], role="scope"),
