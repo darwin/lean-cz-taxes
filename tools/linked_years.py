@@ -173,15 +173,12 @@ def accident_base(old, target, record):
         record("urazovePojisteni." + field, value, "základ za IV. čtvrtletí")
 
 
-def carry(previous, data, entry, pending, annotations):
-    source = previous["vysledek"]
+def transfer_targets(source, data, notes):
+    """Jen pokracujici subjekty stejneho ID s vypoctem v obou letech."""
     variant = source["varianty"][0]
     values = data["varianty"][0]["udaje"]
     registry = data["subjekty"]
     year = data["rok"]
-    transfers, notes, later = [], [], {}
-    employed = {who for key, meta in registry.items() if meta.get("druh") == "firma"
-                for who in objects(objects(values, key), "mzda")}
     for key, meta in source["subjekty"].items():
         kind = meta["druh"]
         old = linked.subject(source, variant, key)
@@ -195,7 +192,27 @@ def carry(previous, data, entry, pending, annotations):
             continue
         target = values.setdefault(key, {})
         prior = variant["udaje"].get(key, {})
+        yield key, kind, old, target, prior
 
+
+def person_transfers(previous, old, target, entry, pending, employer):
+    """Puvodni ciselnik platcu plati pro prosincove vyplaty. V novem roce vyhledavame podle ID."""
+    source = previous["vysledek"]
+    doc = source["doklady"][old["doklad"]]
+    prev = dict(rok=source["rok"], vstup=doc["vstup"], vysledek=dict(doc, odhad=source.get("odhad")),
+                lhutaPriznani=previous["lhutaPriznani"])
+    payers = {number: firm for firm, number in old.get("platci", {}).items()}
+    return years.carry(prev, target, entry["rok"], entry["mesicPrehledu"], pending, entry["lhutaPriznani"],
+                       employer=employer, payers=payers)
+
+
+def carry(previous, data, entry, pending, annotations):
+    values = data["varianty"][0]["udaje"]
+    year = data["rok"]
+    transfers, notes, later = [], [], {}
+    employed = {who for key, meta in data["subjekty"].items() if meta.get("druh") == "firma"
+                for who in objects(objects(values, key), "mzda")}
+    for key, kind, old, target, prior in transfer_targets(previous["vysledek"], data, notes):
         def record(field, value, reason, status="automaticky", origin=year-1, **detail):
             transfers.append(dict(subjekt=key, pole=f"{key}.{field}", puvod=origin, hodnota=value,
                                   zdroj=reason, stav=status, **detail))
@@ -203,22 +220,18 @@ def carry(previous, data, entry, pending, annotations):
         if kind == "osoba":
             if old["doklad"] is None:
                 continue
-            doc = source["doklady"][old["doklad"]]
-            prev = dict(rok=source["rok"], vstup=doc["vstup"], vysledek=dict(doc, odhad=source.get("odhad")),
-                        lhutaPriznani=previous["lhutaPriznani"])
-            carried, warnings, later[key] = years.carry(prev, target, year, entry["mesicPrehledu"], pending.get(key, []),
-                                                        entry["lhutaPriznani"], employer=key in employed,
-                                                        payers={number: firm for firm, number in old.get("platci", {}).items()})
+            carried, warnings, later[key] = person_transfers(previous, old, target, entry, pending.get(key, []),
+                                                            key in employed)
             notes.extend(f"{key} – {w}" for w in warnings)
             for item in carried:
                 record(item["pole"], item["hodnota"], item["zdroj"], origin=item["puvod"])
-        else:
-            if kind == "firma":
-                decisions(prior, target, year, record)
-                controls(old, target, year, record)
-                accident_base(old, target, record)
-            balances(kind, old, target, prior, annotations, key, record)
-            company_tax(old, target, prior, year, record)
+            continue
+        if kind == "firma":
+            decisions(prior, target, year, record)
+            controls(old, target, year, record)
+            accident_base(old, target, record)
+        balances(kind, old, target, prior, annotations, key, record)
+        company_tax(old, target, prior, year, record)
     return transfers, notes, later
 
 
