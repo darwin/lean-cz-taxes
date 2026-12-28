@@ -510,7 +510,7 @@ def vat_command(data, args, term):
     return "\n".join(lines)
 
 
-def execute(args, document, notify, term=None):
+def execute(args, document, notify, term=None, *, detailed):
     if document.series:
         import linked_years
         return linked_years.execute(args, document, notify, term)
@@ -521,8 +521,7 @@ def execute(args, document, notify, term=None):
         if args.command == "dph":
             return vat_command(document.data, args, term)
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,
-                           detailed=args.command == "report" or (args.command == "run" and not args.souhrn and (args.json or args.vety)),
-                           matrices=document.matrices.values(), matrix=document.matrix)
+                           detailed=detailed, matrices=document.matrices.values(), matrix=document.matrix)
     except review.Incomplete:
         raise
     except ValueError as error:

@@ -192,6 +192,11 @@ def notices(term, control, describe=owners):
 def check(term, info, control):
     summary = "Roky " + ", ".join(map(str, info["roky"])) if "roky" in info else (
         f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
+    if not term:
+        prefix = "V pořádku. " if control["srovnatelne"] else "Vstup lze spočítat jen v omezeném rozsahu. "
+        if surveys := info.get("pruzkumy"):
+            summary += " Dostupné průzkumy (--pruzkum) · " + ", ".join(surveys)
+        return review.with_warnings(prefix + summary, control)
     summary += "  ·  " + (LABELS.get(control["ucel"]) or purpose_label(control))
     if control["srovnatelne"]:
         status = term.pair("✓ V pořádku.", summary, "ok")

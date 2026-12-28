@@ -619,6 +619,23 @@ varianta Nabídka z Plán
         self.assertEqual(model_output(expanded), (ROOT / "examples/varianty.txt").read_text(encoding="utf-8"))
         self.assertEqual(read_scenarios(path)[1], expected["varianty"])
 
+    def test_model_requests(self):
+        """Preklad overuje vstup v modelu. Souhrn v obou druzich planu vystaci bez citaci a vet."""
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from scenario_cli import main
+
+        for header, simple, detailed in [("", "--data", "--bundle"), ("osoba jan Jan\n", "propojene", "--linked-bundle")]:
+            for command, expected in [
+                    (["otazky"], []), (["preloz"], [simple]), (["spocitej", "--json", "--souhrn"], [simple]),
+                    (["spocitej", "--json"], [detailed]), (["spocitej", "--vety"], [detailed])]:
+                wage = "?" if command == ["otazky"] else "120000"
+                path = self.write(f"rok 2026\n{header}varianta A\nzamestnani = {wage}")
+                with self.subTest(header=header, command=command), patch("sys.argv", ["alenka", *command, str(path)]), \
+                        patch("model_cli.model_output", wraps=model_output) as model, redirect_stdout(StringIO()):
+                    main()
+                    self.assertEqual([call.args[1] for call in model.call_args_list if len(call.args) > 1], expected)
+
     def test_receipt_reuse(self):
         from model_cli import build_receipt, with_quotes
         data = compile_document(EXAMPLES / "osvc.md").data
