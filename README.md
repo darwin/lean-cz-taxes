@@ -31,7 +31,7 @@ varianta "Skutečné výdaje" z "Výdajový paušál"
 **Se skutečnými výdaji mu zbude o 31 896 Kč víc.** Z účtu v obou případech odešel stejný milion.
 Změnilo se, kolik si živnostník mohl odečíst při výpočtu daně a pojistného.
 
-[![Skutečné výdaje proti výdajovému paušálu a změna čistého toku](doc/obrazky/zprava.png)](doc/galerie.md)
+[![Skutečné výdaje proti výdajovému paušálu a složení částky, která zbude navíc](doc/obrazky/zprava.png)](doc/galerie.md)
 
 ## Jak to spustit
 
@@ -66,10 +66,10 @@ obsahuje i třetí možnost. Předpokládá, že živnostník už od ledna splň
 
 <!-- vysledek: osvc -->
 ```text
-Varianta         Proti variantě   Δ odvody  Δ čistý tok
-───────────────────────────────────────────────────────
-Skutečné výdaje  Výdajový paušál   −31 896      +31 896
-První pásmo      Výdajový paušál   −86 092      +86 092
+Varianta         Proti variantě   Δ odvody  Δ zbude
+───────────────────────────────────────────────────
+Skutečné výdaje  Výdajový paušál   −31 896  +31 896
+První pásmo      Výdajový paušál   −86 092  +86 092
 ```
 
 Příkaz `./alenka spocitej examples/scenare/osvc.md` zobrazí částky. [Zprávu v prohlížeči](doc/nastroje.md#zpráva-o-variantách)

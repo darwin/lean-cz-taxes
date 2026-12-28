@@ -26,13 +26,17 @@ function money(n, signed = false) {
   const whole = String(a / scale).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   return (n < 0n ? "−" : signed && n > 0n ? "+" : "") + whole + (fraction ? "," + fraction : "") + "\u00a0Kč";
 }
+// Pokracovani slova zbude, stejne jako more_or_less v presentation.py.
+function moreOrLess(delta) {
+  return delta ? "o " + money(delta < 0n ? -delta : delta) + (delta > 0n ? " více" : " méně") : "stejně";
+}
 function node(tag, text) {
   const e = document.createElement(tag);
   e.textContent = text;
   return e;
 }
 
-// Odvody snizuji tok. Pri odlisnem rozsahu slozek ponechame jen celkove odvody.
+// Vyssi odvody znamenaji, ze zbude mene. Pri odlisnem rozsahu slozek ponechame jen celkove odvody.
 function waterfall(base, selected) {
   const start = units(base.value), end = units(selected.value);
   const fees = units(base.amounts.odvody) - units(selected.amounts.odvody);
@@ -48,21 +52,21 @@ function waterfall(base, selected) {
     if (change) changes.push([labels[key], change]);
   }
   if (changes.reduce((total, [, n]) => total + n, 0n) !== fees) changes = [["Odvody", fees]];
-  if (payments) changes.unshift(["Tok před odvody", payments]);
-  const steps = [["Výchozí tok", 0n, start]];
+  if (payments) changes.unshift(["Peníze před odvody", payments]);
+  const steps = [["Výchozí částka", 0n, start]];
   let balance = start;
   for (const [label, change] of changes) {
     steps.push([label, balance, balance + change]);
     balance += change;
   }
-  steps.push(["Výsledný tok", 0n, end]);
+  steps.push(["Výsledná částka", 0n, end]);
   const points = steps.flatMap(([, a, b]) => [a,b]);
   const low = points.reduce((a,b) => a < b ? a : b);
   const high = points.reduce((a,b) => a > b ? a : b);
   const percent = n => Number(n * 10000n / (high - low || 1n)) / 100 + "%";
   const chart = node("figure", "");
   chart.className = "waterfall";
-  chart.append(node("figcaption", "Změna čistého toku · kladné částky zvyšují zůstatek"));
+  chart.append(node("figcaption", "Z čeho se rozdíl skládá · kladné částky znamenají, že zbude více"));
   steps.forEach(([label, a, b], i) => {
     const total = i === 0 || i === steps.length - 1;
     const line = node("div", "");
@@ -95,14 +99,14 @@ function comparePair(index, reset) {
   pair.hidden = false;
   const heading = node("h2", "Ke konzultaci · " + document.title);
   brief.replaceChildren(heading, node("p", mode));
-  const result = p => p.name + " · " + purposeLabel + " · " +
-    (p.value === null ? "mimo srovnání" : money(units(p.value))) + (p.estimate ? " · odhad" : "");
+  const result = p => p.name + " · " + (p.value === null ? "mimo srovnání" : purposeLabel + " " + money(units(p.value))) +
+    (p.estimate ? " · odhad" : "");
   brief.append(node("h3", result(plan)));
   if (base) {
     const delta = units(plan.value) - units(base.value);
     const change = (plan.estimate || base.estimate ? "Odhad · " : "") +
-      plan.name + " oproti „" + base.name + "“ · " +
-      (purpose === "doplatek" ? "Změna salda" : purposeLabel) + " " + money(delta, true);
+      plan.name + " oproti „" + base.name + "“ · " + (purpose === "doplatek" ? "Změna salda" : purposeLabel) + " " +
+      (purpose === "tok" ? moreOrLess(delta) : money(delta, true));
     output.append(node("strong", change));
     brief.append(node("p", "Základ · " + result(base)), node("h3", change));
     if (purpose === "tok" && plan.amounts.odvody != null && base.amounts.odvody != null) {

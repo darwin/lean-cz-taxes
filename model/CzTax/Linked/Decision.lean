@@ -67,9 +67,9 @@ theorem common_optimal {first : Decision} {rest : List Decision} {name : String}
 def json (d : Decision) : Json :=
   let best := d.winners
   let row (o : Offer) :=
-    let why := if (d.increase o).isNone then some "Chybí osobní tok základu nebo kandidáta."
+    let why := if (d.increase o).isNone then some "Není známo, kolik zbude v základu nebo u kandidáta."
       else if !d.feasible o then some "Přírůstek nedosahuje cíle."
-      else if !d.complete then some "Chybí tok jiné varianty."
+      else if !d.complete then some "Není známo, kolik zbude v jiné variantě."
       else if !best.contains o.name then some "Jiná možnost splní cíl s nižší výplatou."
       else none
     Json.mkObj [("nazev", toJson o.name), ("tok", toJson (o.flow.map amountJson)),
@@ -79,7 +79,7 @@ def json (d : Decision) : Json :=
     ("minimalniPrirustek", amountJson d.goal.minimum), ("firmy", toJson d.goal.firms),
     ("kandidati", toJson (d.offers.map row)), ("uplne", toJson d.complete), ("vitezove", toJson best)]
 
--- Poradi osobnich toku vcetne shod. Kandidaty parujeme podle nazvu, zaklad je zvlast.
+-- Poradi podle toho, kolik zbude, vcetne shod. Kandidaty parujeme podle nazvu, zaklad je zvlast.
 private def sameAmounts (a b : Decision) (order : Bool) : Bool :=
   let pairs := (a.baseline, b.baseline) :: a.offers.map fun o =>
     (o.flow, (b.offers.find? (·.name == o.name)).bind (·.flow))

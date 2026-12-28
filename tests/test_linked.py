@@ -912,7 +912,7 @@ varianta Smlouva z Bez smlouvy
         self.assertEqual(incomplete["nejlepsi"], [])
         self.assertTrue(incomplete["duvod"])
         # Bez vyslovneho ucelu se kontroluje velicina cile, prehled s chybejicim tokem proto prisne neprojde.
-        with self.assertRaisesRegex(ValueError, "Nelze určit čistý tok"):
+        with self.assertRaisesRegex(ValueError, "Nelze určit, kolik zbude"):
             linked.calculate(plan, "auto", ["ja"], True)
         base["udaje"]["ja"]["zamestnani"] = 0
         self.assertEqual({r["ucel"] for r in linked.calculate(plan, "auto", ["ja"], True)["kontrola"]["polozky"]}, {"tok"})

@@ -11,7 +11,7 @@ from fixtures.scenario import spaced
 from build_model import sources
 
 from model_cli import MODEL_BIN
-from presentation import INDEX, ROWS, calculation, settlement
+from presentation import INDEX, ROWS, calculation, more_or_less, settlement, summary_line
 from report_html import cash_note
 
 
@@ -69,7 +69,7 @@ class PresentationTests(TerminalCase):
         self.assertIn("Rozdíl vůči variantě „Výdajový paušál“", html)
         self.assertIn('<td class="delta">+31 896</td>', html)
         self.assertIn("Změna odvodů proti variantě Výdajový paušál", html)
-        self.assertIn('class="highlight"><th scope="row">Peněžní tok po DPFO a pojistném</th><td>390 072 Kč', html)
+        self.assertIn('class="highlight"><th scope="row">Zbude po DPFO a pojistném</th><td>390 072 Kč', html)
         self.assertIn("Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší", html)
 
     def test_annual_summary(self):
@@ -81,7 +81,23 @@ class PresentationTests(TerminalCase):
         self.assertIn("zbude o 31 896 Kč více", changes)
         self.assertIn("600 000 Kč → 500 000 Kč", changes)
         limited = self.write("rok 2026\nvarianta A\nzamestnani = 100000\nvarianta B z A\nzamestnani = 200000")
-        self.assertNotIn("zbude", self.tty("porovnej", limited, "--ucel", "tok")[0])
+        unknown = self.tty("porovnej", limited, "--ucel", "tok")[0]
+        self.assertIn("Nesrovnatelné", unknown)
+        self.assertNotIn("po odvodech zbude", unknown)
+
+    def test_remaining_amount(self):
+        """Rozdil castky, ktera zbude, uvadime slovem misto znamenka. Ostatni ucely znamenko maji."""
+        for delta, text in ((31896, "o 31 896 Kč více"), (-7499, "o 7 499 Kč méně"), (0, "stejně")):
+            self.assertEqual(summary_line("B", "A", "tok", delta), f"„B“ oproti „A“ · po odvodech zbude {text}.")
+        self.assertEqual(summary_line("B", "A", "odvody", -31896), "„B“ oproti „A“ · odvody −31 896 Kč.")
+        self.assertEqual(summary_line("B", "A", "odvody", 0), "„B“ oproti „A“ · odvody se nemění.")
+        self.assertEqual(summary_line("B", "A", "tok", None), "")
+        with self.assertRaises(TypeError):
+            more_or_less(None)
+        # Odvody porovnat lze, ale bez prijatych a zaplacenych penez neni znamo, kolik zbude.
+        path = self.write("rok 2026\nvarianta A\nosvc.zivnost = 500000\npojistne.zdravotniMinimumMesicu = 12\n"
+                          "pojistne.duchodoveHlavniMesicu = 12\nvarianta B z A\nosvc.zivnost = 600000")
+        self.assertRegex(self.cli("porovnej", path), r"\n  rozdíl odvodů [\d ]+ Kč, nelze porovnat, kolik zbude\n")
 
     def test_failed_flat_tax(self):
         """Pri nesplneni § 7a uvedou vsechny vystupy duvod bezneho zdaneni, ne predpoklad splneni podminek."""

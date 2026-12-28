@@ -6,7 +6,7 @@ import review
 import years
 from model_cli import form_notes
 from presentation import (HEADERS, calculation, change_text, component_changes, correction_status,
-                          correction_value, display, numeric, purpose_label, settlement, signed, summary_line,
+                          correction_value, display, more_or_less, numeric, purpose_label, settlement, signed, summary_line,
                           tax_base_change)
 from scenario_ledgers import LABELS
 from scenario_reader import pointer, position
@@ -301,7 +301,8 @@ def breakdown(term, result, control, detail):
                 delta = v["rozdilProtiZakladu"]
                 lines.append(term.pair("Proti variantě", v["zaklad"]))
                 lines.append(term.pair("Rozdíl odvodů v Kč", signed(delta["odvody"])))
-                lines.append(term.pair("Rozdíl čistého toku v Kč", signed(delta["tokPoOdvodech"])))
+                cash = delta["tokPoOdvodech"]
+                lines.append(term.pair("Zbude", "—" if cash is None else more_or_less(cash)))
             for group, rows in calculation(v, scope["uplne"]):
                 lines.append(term.table([group, "Hodnota"], rows, right=(1,)))
             blocks.append("\n".join(lines))
@@ -314,7 +315,7 @@ def diff(term, computed, comparisons, control, detail):
     target = review.PURPOSES[control["ucel"]][0]
     keys = ["odvody", "tokPoOdvodech"] if target in ("odvody", "tokPoOdvodech") and any(
         c["rozdily"] and c["rozdily"][0]["tokPoOdvodech"] is not None for c in comparisons) else [target]
-    headers = ["Varianta", "Proti variantě"] + (["Δ odvody", "Δ čistý tok"] if len(keys) == 2 else ["Rozdíl"])
+    headers = ["Varianta", "Proti variantě"] + (["Δ odvody", "Δ zbude"] if len(keys) == 2 else ["Rozdíl"])
     focus = 2 + keys.index(target)
     rows, styles, extra = [], {}, []
     for i, change in enumerate(comparisons):

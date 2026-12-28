@@ -10,7 +10,7 @@ from model_cli import cell_value, exact_value, money_json
 LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
           "danMzdyMimoPriznani": "daň ze mzdy mimo přiznání", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
           "obzp": "pojistné OBZP", "socialniZamestnance": "sociální pojistné zaměstnance",
-          "zdravotniZamestnance": "zdravotní pojistné zaměstnance", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
+          "zdravotniZamestnance": "zdravotní pojistné zaměstnance", "odvody": "odvody", "tokPoOdvodech": "zbude"}
 
 HEADLINES = {"osoba": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
              "domacnost": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
@@ -21,7 +21,7 @@ HEADERS = {"danPoBonusu": "Daň", "danDppMimoPriznani": "Daň DPP mimo přiznán
            "danMzdyMimoPriznani": "Daň ze mzdy mimo přiznání",
            "zdravotni": "Zdravotní", "duchodove": "Důchodové", "obzp": "OBZP",
            "socialniZamestnance": "Soc. zam.", "zdravotniZamestnance": "Zdrav. zam.",
-           "odvody": "Odvody", "tokPoOdvodech": "Čistý tok", "danCelkem": "Daň celkem",
+           "odvody": "Odvody", "tokPoOdvodech": "Zbude", "danCelkem": "Daň celkem",
            "doplatekDane": "Doplatek DPFO"}
 
 
@@ -63,6 +63,11 @@ def money(value):
     return "neuvedeno" if value is None else amount(value) + " Kč"
 
 
+def more_or_less(delta):
+    """Pokracovani slova zbude, treba o 31 896 Kč více. Neznamy rozdil musi osetrit volajici."""
+    return "stejně" if delta == 0 else f"o {money(abs(delta))} {'více' if delta > 0 else 'méně'}"
+
+
 def numeric(value):
     """Zaporne castky maji stejne minus v tabulce vysledku i v rozdilech."""
     return display(value).replace("-", "−")
@@ -94,9 +99,17 @@ def correction_value(value):
     return exact_value(value)
 
 
-def purpose_label(control):
-    text = review.PURPOSES[control["ucel"]][1]
+def capitalized(text):
+    """Jen prvni pismeno. Vestavene capitalize by zmensilo i zkratky a Kč."""
     return text[0].upper() + text[1:]
+
+
+def purpose_label(control):
+    return capitalized(review.PURPOSES[control["ucel"]][1])
+
+
+def amount_label(control):
+    return capitalized(review.beside_amount(review.PURPOSES[control["ucel"]][1]))
 
 
 # Poradi je soucasti prezentace. Vzory s # zastupuji rok, mesic, platce nebo poradi.
@@ -177,9 +190,13 @@ GROUPS = {
         "vypořádání: doplatek/přeplatek DPFO", "vypořádání: doplatek/přeplatek důchodové",
         "vypořádání: doplatek/přeplatek zdravotní", "doplatek/přeplatek DPFO (ř. 91)",
         "zálohy § 38a: poslední známá povinnost", "zálohy § 38a: počet v dalším období", "zálohy § 38a: výše jedné zálohy"],
-    "Peněžní tok": [
+    "Kolik zbude": [
         "peněžní tok po roční DPFO", "peněžní tok po DPFO a pojistném", "peněžní tok při řádné úhradě stejného pásma"],
 }
+# Doklad tyto radky nazyva penezni tok. Zprava u nich navazuje na castku, ktera zbude.
+REMAINING = {"penezni tok po rocni DPFO": "Zbude po roční DPFO před pojistným",
+             "penezni tok po DPFO a pojistnem": "Zbude po DPFO a pojistném",
+             "penezni tok pri radne uhrade stejneho pasma": "Zbude při řádné úhradě stejného pásma"}
 
 
 def plain_key(text):
@@ -215,12 +232,10 @@ def calculation(record, complete=True):
             label = label.replace("#", n, 1)
         if label.startswith(("zdravotní: ", "důchodové: ", "paušální: ", "zúčtování: ")):
             label = label.split(": ", 1)[1]
-        if key == "penezni tok po rocni DPFO":
-            label = "Tok po roční DPFO před pojistným"
+        label = REMAINING.get(key, label)
         if ": mesicu " in key:
             label = label.replace("měsíců", "počet měsíců", 1)
-        label = label[0].upper() + label[1:]
-        groups.setdefault(group, []).append((rank, tuple(map(int, numbers)), label, row_value(key, value)))
+        groups.setdefault(group, []).append((rank, tuple(map(int, numbers)), capitalized(label), row_value(key, value)))
     for group, rows in groups.items():
         if rows:
             yield group, [(label, value) for _, _, label, value in sorted(rows)]
@@ -301,12 +316,11 @@ def summary_line(name, base, purpose, delta, estimated=False):
     if delta is None:
         return ""
     start = ("Odhad · " if estimated else "") + f"„{name}“ oproti „{base}“"
+    if purpose == "tok":
+        return f"{start} · po odvodech zbude {more_or_less(delta)}."
     label = "saldo daně" if purpose == "doplatek" else review.PURPOSES[purpose][1]
     if not delta:
         return f"{start} · {label} se nemění."
-    direction = "více" if delta > 0 else "méně"
-    if purpose == "tok":
-        return f"{start} · po odvodech zbude o {display(abs(delta))} Kč {direction}."
     return f"{start} · {label} {signed(delta)} Kč."
 
 

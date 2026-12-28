@@ -1315,14 +1315,14 @@ class CommandLineTests(unittest.TestCase):
         receipt, limits, parts = report.build(source)
         text = report.markdown(receipt["rok"], parts)
         self.assertEqual(text, report.markdown(receipt["rok"], report.sections(receipt, limits)))
-        flow = text.split("## Pořadí podle čistého toku", 1)[1].split("## ", 1)[0]
+        flow = text.split("## Pořadí podle toho, kolik zbude", 1)[1].split("## ", 1)[0]
         ranked = [line.split(": ")[0].split(". ", 1)[1] for line in flow.strip().splitlines()]
         self.assertEqual([name for name in ranked if name.startswith("OSVC pausal") or name == "OSVC skutecne"],
                          ["OSVC pausalni dan", "OSVC skutecne", "OSVC pausal"])
         for cash in ("390 072", "335 876", "303 980"):
-            self.assertIn(f"čistý tok {cash} Kč", flow)
+            self.assertIn(f"zbude {cash} Kč", flow)
         self.assertIn("- CP 100 001: mez `cennePapiry` 100 000 Kč podle § 4 odst. 1 písm. t), hodnota 100 001 Kč, rezerva -1 Kč. "
-                      "Změna pole o -1 Kč překročí hranici. Mezi 100 000 Kč a 100 001 Kč v poli `ostatni.cpPrijmy` se odvody změní o 7 500 Kč a čistý tok o -7 499 Kč "
+                      "Změna pole o -1 Kč překročí hranici. Mezi 100 000 Kč a 100 001 Kč v poli `ostatni.cpPrijmy` se odvody změní o 7 500 Kč a zbude o 7 499 Kč méně "
                       "(`CzLaw.Zdp.Dpfo.securitiesExemptLimit`)", text)
         self.assertIn("`CzLaw.Zdp.Dpfo.securitiesExemptLimit` (CP 100 000, CP 100 001): § 4 odst. 1 písm. t (sb-1992-586_2026-08-01)", text)
         self.assertIn("`flat-expenses.precision` (OSVC pausal", text)
@@ -1332,16 +1332,16 @@ class CommandLineTests(unittest.TestCase):
         evidence = numbers(money_json([receipt, limits]))
         body = re.sub(r"(?m)^\d+\. ", "", text)
         self.assertEqual(numbers(body) - evidence, set())
-        self.assertIn("<li>OSVC pausalni dan: čistý tok 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt, parts).replace("\u00a0", " "))
+        self.assertIn("<li>OSVC pausalni dan: zbude 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt, parts).replace("\u00a0", " "))
         derived = {"varianty": [{"nazev": "a", "mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 600000}],
                                  "tok": {"prijato": 600000, "zaplaceno": 0}},
                                 {"nazev": "b", "zaklad": "a", "odpocty": {"sporeni": 48000}}]}
         self.input.write_text(json.dumps(derived), encoding="utf-8")
         first = self.tool("report.py", self.input)
-        self.assertIn("- b proti variantě a: odvody -7 200 Kč, čistý tok 7 200 Kč", first)
+        self.assertIn("- b proti variantě a: odvody -7 200 Kč, zbude o 7 200 Kč více", first)
         self.assertEqual(first, self.tool("report.py", self.input))
         page = self.tool("report.py", self.input, "--html").replace("\u00a0", " ")
-        self.assertIn("<li>b proti variantě a: odvody -7 200 Kč, čistý tok 7 200 Kč</li>", page)
+        self.assertIn("<li>b proti variantě a: odvody -7 200 Kč, zbude o 7 200 Kč více</li>", page)
 
     def test_proposal_impacts_and_unaffected_profiles(self):
         def proposal(*args):

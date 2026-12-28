@@ -70,7 +70,7 @@ dopočítá model, proto spolu s objektem nejde zadat `vracenyPreplatek`. Bez `r
 [Dvě práce a pauza mezi nimi](../../examples/scenare/zuctovani.md) ukazují, proč se žádost vyplatí. Měsíční bonus přišel jen v době zaměstnání, roční nárok
 na děti platí za celý rok.
 
-| Varianta | Vyplatí zaměstnavatel | Konečná daň po bonusu | Čistý tok za rok |
+| Varianta | Vyplatí zaměstnavatel | Konečná daň po bonusu | Zbude za rok |
 | --- | ---: | ---: | ---: |
 | Zúčtování v práci | 22 788 Kč | −31 164 Kč | 255 496 Kč |
 | Bez žádosti | 0 Kč | −8 376 Kč | 232 708 Kč |
@@ -87,9 +87,10 @@ zaměstnavatele zúčtování nebrání a zůstane mimo ně.
 - Při ročních příjmech ze zaměstnání pod šestinásobkem minimální mzdy roční bonus nevznikne, vyplacené měsíční bonusy
   ale zůstanou (§ 35d odst. 6). Přiznání by je naopak vypořádalo, ve výsledku proto uvidíte doplatek.
 
-Bez přiznání má řádek 91 pomlčku a daň v odvodech i čistém toku je konečná daň po zúčtování. JSON uvádí mezivýsledky v
-`rocniZuctovani` a vyplacenou částku také v `platby.doplatekZuctovani`. Čistou mzdu, pojistné, daň a náklad každého
-zaměstnavatele za rok najdete v `prace.zamestnavatele`. Lhůty doplní [platební kalendář](../nastroje.md#platební-kalendář).
+Bez přiznání má řádek 91 pomlčku a do odvodů i do částky, která zbude, vstupuje konečná daň po zúčtování. JSON uvádí
+mezivýsledky v `rocniZuctovani` a vyplacenou částku také v `platby.doplatekZuctovani`. Čistou mzdu, pojistné, daň
+a náklad každého zaměstnavatele za rok najdete v `prace.zamestnavatele`. Lhůty doplní
+[platební kalendář](../nastroje.md#platební-kalendář).
 
 [Předpoklady zúčtování](../hranice-modelu.md#roční-daň-a-peněžní-tok)
 
@@ -110,17 +111,21 @@ dani má pomlčky. [Předpoklady výpočtu záloh](../hranice-modelu.md#roční-
 
 ### Přijaté a zaplacené peníze
 
+**Zbude** to, co z přijatých peněz zůstane po zadaných platbách, dani a pojistném za celý rok. Stejně se jmenuje
+sloupec v tabulkách. V JSON hledejte `tokPoOdvodech`, na příkazové řádce tuto částku porovná `--ucel tok`
+a v průzkumu propojeného plánu cíl `nejvyssiCistyPrijem`.
+
 Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U ročního `zamestnani`
 vyjděte z peněžní částky před sraženou DPFO. U `mzdyPoMesicich`, `dpp` a `prace` uveďte peněžní plnění před daní i
 pojistným. Nepeněžní benefity do `prijato` nepatří. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy.
 Směna či dřívější pořizovací cena do letošních plateb nevstupují.
 
-Tabulka odečte od tohoto toku roční daň po zohlednění nároku na bonus. Při mzdě 600 000 Kč a peněžním daru
-10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční DPFO 532 340 Kč. Výsledek časově přiřazuje daň
-k roku výpočtu. U samostatné roční varianty je k tomu potřeba objekt `tok`.
+Místo zaplacených záloh a doplatků se odečte roční daň po zohlednění nároku na bonus. Výsledek proto nemusí odpovídat
+zůstatku na účtu. Při mzdě 600 000 Kč a peněžním daru 10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční
+DPFO 532 340 Kč. U samostatné roční varianty je k tomu potřeba objekt `tok`.
 V [propojeném plánu](../propojene-scenare.md#co-když-jan-navíc-podniká) doplňte do `dalsiTok`
 jen pohyby, které už model nezahrnul automaticky.
 
-Do `castky.tokPoOdvodech` se promítne také daň z mezd a dohod mimo přiznání a vypočtené pojistné.
-Vratku sociálního pojistného zaměstnance uveďte výhradně v `prace.vraceno`. Přičte se k toku,
+Odečte se také daň z mezd a dohod mimo přiznání a vypočtené pojistné.
+Vratku sociálního pojistného zaměstnance uveďte výhradně v `prace.vraceno`. Díky ní zbude víc,
 `castky.odvody` zůstanou stejné.

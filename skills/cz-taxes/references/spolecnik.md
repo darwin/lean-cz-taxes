@@ -16,7 +16,7 @@ Pokud chce jen vyzkoušet ovládání, použij [ukázku dvou firem](../../../doc
 Samostatné HTML s předpočítanými možnostmi vytvoří
 `./alenka zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup NOVÝ.html`. Stránka začne nejlepší
 nabídkou. Navrhni snížit výplatu z Ateliéru na 500 000 Kč, stisknout **Použít jako základ**, vrátit Ateliéru milion
-a místo něj snížit výplatu z Dílny na 300 000 Kč. Čistý příjem zůstane stejný. Vlastní hodnoty vyžadují nový výpočet.
+a místo něj snížit výplatu z Dílny na 300 000 Kč. Společníkovi zbude stejně. Vlastní hodnoty vyžadují nový výpočet.
 
 ## Co si vyžádat podle cíle
 
@@ -67,9 +67,9 @@ Ponech [výpis u osoby ve stejném plánu jako firmy](../../../examples/scenare/
 model. Při opravě v nové variantě stačí třeba `ja.investicniVypis.udalosti.leden.srazka`. Původní soubory zachovej.
 Dividendy z výpisu už nezadávej ani jako převod, ani přes `zahranicniDividenda`.
 
-Pro [osobní tok](../../../doc/propojene-scenare.md#jak-připojit-soukromý-výpis) ověř skutečné pohyby.
+Aby šlo určit, [kolik osobě zbude](../../../doc/propojene-scenare.md#jak-připojit-soukromý-výpis), ověř skutečné pohyby.
 `tokZVypisu = podleVypisu` použij jen po potvrzení dat a korunových částek. Jinak vyžádej skutečné
-`tokZVypisu.prijato` a `tokZVypisu.zaplaceno` za rok. Nákup zaplacený dříve už letošní tok nesnižuje.
+`tokZVypisu.prijato` a `tokZVypisu.zaplaceno` za rok. Nákup zaplacený dříve do letošních plateb nepatří.
 Do `dalsiTok` zahrň jen ostatní pohyby, například doložené platby za opce mimo výpis.
 
 Při opravě srážky porovnej dvě varianty, které se liší jen touto opravou. Pokud přibyly i další obchody,
@@ -95,7 +95,7 @@ Shoda vítězů průzkumu o dopadu opravy nevypovídá.
 ## Když je otevřené seskupení opcí
 
 Ověř, že zbývá posoudit [jen seskupení](rozhovor.md#zaměstnání-domácnost-a-investice).
-Zeptej se, proti čemu má osobní tok vzrůst, o kolik a které firmy máš do celkové výplaty všem zahrnout.
+Zeptej se, proti čemu a o kolik víc má osobě zbýt a které firmy máš do celkové výplaty všem zahrnout.
 Ujisti se, že uživatel chce skutečně minimalizovat tuto výplatu. Může mu jít třeba o náklady včetně mezd.
 
 Pro [cíl výplaty](../../../doc/propojene-scenare.md#změní-výklad-výběr-firmy) ulož obě skupiny a pohyby
@@ -108,7 +108,7 @@ ve společném základu. Zachovej původní řádky i ID. Pro obě hypotézy pou
    Podmínkou je úplný výsledek, potvrzené podklady a vyloučení dalších možností, které by změnily pořadí.
 2. Uveď, pro který rok, firmy, základ, cíl, hypotézy a režimy závěr platí. V `doklady[].rozhodnuti`
    zkontroluj `vitezove`, přírůstky, hrubé výplaty a důvody. Při remíze vypiš průnik i rozdíly.
-   Když je průnik prázdný, uveď vítěze po větvích. Odliš nesplnitelný cíl od nedoloženého toku.
+   Když je průnik prázdný, uveď vítěze po větvích. Odliš nesplnitelný cíl od nedoložených příjmů a plateb.
 3. Zmiň hranice z `pouziteVyklady`. Když by rozhodlo třeba jiné osvobození, přiřazení k akciím
    nebo stejný druh s jinými příjmy, vyžádej posouzení. Závěr o volbě výplaty nerozhoduje o přiznání.
 4. Ulož [snímek](../../../doc/podklady.md#snímek-porovnání-výkladů) před volbou. Při návratu změň
@@ -124,14 +124,14 @@ ani účetní výsledek. Při změně jedné firmy zachovej druhou i původní v
 | Co kontroluješ | Příklad pro ID `ja` a `prvni` |
 | --- | --- |
 | Přijaté podíly po srážkách | `./alenka spocitej PLÁN.md --subjekt ja --ucel vyplaty --striktni --json` |
-| Osobní tok za celý rok včetně mezd | `./alenka spocitej PLÁN.md --subjekt ja --ucel tok --striktni --json` |
+| Kolik osobě zbude za celý rok včetně mezd | `./alenka spocitej PLÁN.md --subjekt ja --ucel tok --striktni --json` |
 | Výsledek firmy po dani | `./alenka spocitej PLÁN.md --subjekt prvni --ucel vysledek --striktni --json` |
 
 Čti [výsledky podle ID](../../../doc/vystup.md#výsledky-propojeného-plánu). Ukaž, kolik dostane člověk,
 kolik firma rozdělí všem a kolik z toho připadne ostatním hrubého. Při změně mzdy doplň náklad firmy
 a podle dostupných podkladů i změnu její daně. Rozliš letošní výsledek po dani, zbývající starší zisk a hotovost.
 
-U cílové částky ukaž i rozdíl proti cíli. Při stejném čistém příjmu může rozhodovat třeba to, ve které
+U cílové částky ukaž i rozdíl proti cíli. Když v obou možnostech zbude stejně, může rozhodovat třeba to, ve které
 firmě si chce společník ponechat rezervu. Nižší výplata ostatním sama o sobě nepředstavuje daňovou úsporu.
 Při [průzkumu možností](vypocty.md#propojený-roční-plán) porovnávej nabídky při stejném cíli a omezeních.
 Nejvyšší osobní příjem může jen znamenat, že firmy vydaly víc peněz.

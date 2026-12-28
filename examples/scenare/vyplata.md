@@ -2,7 +2,7 @@
 
 Syntetický plán českého rezidenta na rok 2026. Držím podíly přímo. V A mám celý rok běžné zaměstnání
 s podepsaným prohlášením a základní slevou na poplatníka. Výsledky firem uvádím před mzdou a daní.
-Hledám nejnižší hrubou výplatu staršího zisku všem společníkům při zvýšení mého toku aspoň o 250 000 Kč.
+Hledám nejnižší hrubou výplatu staršího zisku všem společníkům, při které mi zbude aspoň o 250 000 Kč víc.
 
 Příjmy z dividendy a prodeje akcií uvádím podle výpisu. Potvrzuji uvedené kurzy, smluvní sazbu, prostý zápočet
 a shodu korunových pohybů s účtem. Akcie jsem koupil loni, takže jejich nákup do letošních plateb nevstupuje.

@@ -32,8 +32,8 @@ Příkazy níže spouštějte z kořene projektu. Používají Python 3.9 nebo n
 ```
 
 V [příkladu s podnikáním](../examples/scenare/osvc.md) přechod na skutečné výdaje mění jediné pole.
-Peníze zaplacené za provoz zůstávají v obou variantách stejné. V tabulce `porovnej` proto uvidíte pokles odvodů
-o 31 896 Kč a stejný nárůst čistého toku. S `--detail` dohledáte i změnu pole `osvc.vydaje`.
+Peníze zaplacené za provoz zůstávají v obou variantách stejné. V tabulce `porovnej` proto uvidíte, že odvody klesnou
+o 31 896 Kč a o stejnou částku zbude víc. S `--detail` dohledáte i změnu pole `osvc.vydaje`.
 
 Pro vlastní scénář si **mimo repozitář** uložte třeba soubor `2026.md`. Včetně nadpisu a poznámky může vypadat takto.
 
@@ -62,9 +62,9 @@ varianta Skutečné výdaje z Paušální výdaje
 ```
 ````
 
-Příkaz `./alenka porovnej ~/moje-dane/2026.md` ukáže rozdíl odvodů. Čistý tok v tomto kratším příkladu
-chybí, protože jsme nezadali `tok.prijato` a `tok.zaplaceno`. Daňové výdaje se mohou od skutečných
-plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-peněžní-tok)
+Příkaz `./alenka porovnej ~/moje-dane/2026.md` ukáže rozdíl odvodů. Kolik zbude, v tomto kratším příkladu
+neuvidíte, protože jsme nezadali `tok.prijato` a `tok.zaplaceno`. Daňové výdaje se mohou od skutečných
+plateb lišit. [Jak zadat přijaté a zaplacené peníze](vstup/platby.md#přijaté-a-zaplacené-peníze)
 
 ## Verze zápisu
 
@@ -528,7 +528,7 @@ prozkoumej "Co mě letos čeká" z "Výdajový paušál"
 
 <!-- vysledek: pruzkum -->
 ```text
-Co mě letos čeká  ·  2026  ·  Čistý tok  ·  v Kč
+Co mě letos čeká  ·  2026  ·  Kolik zbude  ·  v Kč
 Základ  Výdajový paušál
 
 Situace                Výdajový paušál  Skutečné výdaje  První pásmo  Druhé pásmo
@@ -666,13 +666,14 @@ varianta "Delší úvazek" z "Kratší úvazek"
    [změna proti základu](#změny-proti-základu). Ve [dvou firmách](../examples/scenare/spolecnik.md) je
    `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí. Navíc uveďte
    `subjekt`, tedy ID osoby či domácnosti, a `cil` s hodnotou `nejnizsiDan` nebo `nejvyssiCistyPrijem`. První cíl
-   porovná `danPoBonusu`, druhý `tokPoOdvodech`. Různé roční mzdy uveďte v `seskupitPodle`, ať se daň porovnává při
-   stejném příjmu. Volba `--ucel` změní, co tabulka porovnává a co kontrolujete. Bez
-   [celoročního toku](vystup.md#nula-chybějící-údaj-a-pomlčka) proto můžete s `--ucel vyplaty` porovnat aspoň výplaty.
+   porovná daň (`danPoBonusu`), druhý hledá, kde zbude nejvíc (`tokPoOdvodech`). Různé roční mzdy uveďte
+   v `seskupitPodle`, ať se daň porovnává při stejném příjmu. Volba `--ucel` změní, co tabulka porovnává a co
+   kontrolujete. Když nejde určit, [kolik za celý rok zbude](vystup.md#nula-chybějící-údaj-a-pomlčka), můžete
+   s `--ucel vyplaty` porovnat aspoň výplaty.
    U [výplat ze dvou firem](../tests/e2e/zadani/0020.md) Simona potvrdila, že nemá mzdu ani jiné příjmy. Zápis
-   `simona.zamestnani = 0 Kč` umožní porovnat roční tok. Pokud výši mzdy neznáte, nulu nedoplňujte.
+   `simona.zamestnani = 0 Kč` umožní porovnat, kolik jí za rok zbude. Pokud výši mzdy neznáte, nulu nedoplňujte.
 5. Pro [nejnižší výplatu z firem](propojene-scenare.md#změní-výklad-výběr-firmy) použijte
-   `cil = nejnizsiVyplata`. Zadejte osobu, požadované zvýšení toku, firmy a kandidáty podle názvu.
+   `cil = nejnizsiVyplata`. Zadejte osobu, o kolik víc jí má zbýt, firmy a kandidáty podle názvu.
    Příkaz `vyklady` přijímá i `--pruzkum NÁZEV` a volitelně `--subjekt ID` jediného investora s výkladem.
    Každá větev vyhodnotí průzkum zvlášť. Výklad ani původní skupiny nemohou být měněnými poli.
 
@@ -793,8 +794,8 @@ vybírá účel pro každé ID zvlášť. U samostatné evidence DPH nechte úč
 | `--ucel duchodove` nebo `--ucel zdravotni` | Vybrané pojistné OSVČ | Potřebujete měsíce pro vybrané pojistné. Změnu účasti na důchodovém pojištění uvede i `porovnej`. |
 | `--ucel doplatek` | Doplatek nebo přeplatek DPFO | Chybějí skutečné zálohy nebo se daň vypořádá v paušálním režimu. Pojistné má vlastní vypořádání. |
 | `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte jen roční mzdu nebo chybí podklady k minimu u DPP s účastí. |
-| `--ucel tok` | Čistý tok po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
-| `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný tok, použije se `tok` pro všechny. Jinak se použijí `odvody`, u porovnání celých Kč pro zápočet `dan`. |
+| `--ucel tok` | Kolik zbude po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
+| `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný objekt `tok`, použije se `tok` pro všechny. Jinak se použijí `odvody`, u porovnání celých Kč pro zápočet `dan`. |
 
 Při [porovnání výkladů kontraktů přes více let](kontrakty.md#přelom-let) vybere `auto` vždy `dan`.
 
@@ -821,9 +822,9 @@ U výsledku můžete vidět několik označení zároveň. **Odhad** se týká v
 - `porovnej --detail` uvede změny polí. U nesrovnatelné dvojice nechá `porovnej --json` pole `rozdily` prázdné. `zprava`
   vyčlení dotčené varianty mimo pořadí. Při otázce na daň, doplatek nebo jedno pojistné se porovnává jen zvolená
   veličina.
-- `spocitej` a `roky` v terminálovém souhrnu označí neúplné odvody a tok pomlčkou. Podrobný rozpis i JSON obsahují také
-  dílčí součty modelu. Bez `--striktni` je před interpretací zkontrolujte. U `ukaz` a `preloz` můžete přísnou kontrolou
-  podmínit výstup, formát překladu se nemění.
+- `spocitej` a `roky` v terminálovém souhrnu nahradí neúplné odvody a částku, která zbude, pomlčkou. Podrobný rozpis
+  i JSON obsahují také dílčí součty modelu. Bez `--striktni` je před interpretací zkontrolujte. U `ukaz` a `preloz`
+  můžete přísnou kontrolou podmínit výstup, formát překladu se nemění.
 - V JSON pro `over`, `spocitej` a `roky` čtěte v objektu `kontrola` pole `ucel`, `uplne`, `srovnatelne`,
   `polozky` a `upozorneni`.
   Při automatické volbě v propojeném plánu najdete konkrétní účel v `kontrola.polozky[].ucel`.

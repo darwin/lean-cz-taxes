@@ -35,7 +35,7 @@ Při `uplne = false` jde nanejvýš o dílčí výsledek. Pořadí vyvozujte jen
   Při chybějícím či nesrovnatelném základu rozdíl chybí nebo je `null`.
   `zmenenaPole` označuje změny vstupů. Původní a nové hodnoty poskytne `porovnej --json`.
 - U jednotlivce rozlišujte `castky`, `zakladDane` a `doplatky`. Při neúplných odvodech
-  jsou součet odvodů i čistý tok v `castky` prázdné. Podle situace se přidají podmínky, ID korekcí,
+  jsou v `castky` prázdné `odvody` i `tokPoOdvodech`. Podle situace se přidají podmínky, ID korekcí,
   jejich ověření a revize výkladů. V propojeném plánu jsou tyto údaje u členů v `osoby`.
 - V průzkumu čtěte [`matice`](#průzkum-celých-variant), u cíle nejnižší výplaty `rozhodnuti`. Zkouší-li průzkum
   v propojeném plánu jen hodnoty polí, najdete navíc `volby`, `skupiny` a případné `chybyVoleb`.
@@ -72,7 +72,7 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 | Doplatek nebo přeplatek DPFO na řádku 91 | – | −840 Kč |
 
 Na zálohách už zaměstnanec odvedl o 840 Kč více. Proto se ve druhé variantě objeví přeplatek.
-Rozdíl roční daně je **0 Kč**. Čistý tok nelze porovnat, protože v obou variantách chybí `tok`.
+Rozdíl roční daně je **0 Kč**. Kolik zbude, nelze porovnat, protože v obou variantách chybí `tok`.
 Roční `zamestnani` navíc neobsahuje podklady k výpočtu pojistného zaměstnance.
 Pro ně použijte [měsíční mzdy](vstup/prijmy.md#zaměstnání-a-dohody).
 
@@ -101,10 +101,10 @@ Zkontrolujte, které složky pojistného mají částku. Když porovnáváte rů
 potřebujete stejný rozsah výpočtu. Výsledek přiřazuje odvody k roku, jehož se týkají.
 [Platební kalendář](nastroje.md#platební-kalendář) odpoví, kdy budou skutečně splatné.
 
-U [dvou DPP](../examples/scenare/prace.md) porovnejte lednové výplaty s ročním tokem.
+U [dvou DPP](../examples/scenare/prace.md) porovnejte lednové výplaty s tím, kolik zbude za celý rok.
 V `castky.odvody` je i daň ponechaná mimo přiznání (`danDppMimoPriznani` a `danMzdyMimoPriznani`).
 U sociálního pojištění zaměstnance rozlišujte vypočtený přeplatek `prace.preplatek` a přijatou
-vratku `prace.vraceno`. Jen přijatá částka zvýší tok. [Co zadat do příjmů](vstup/platby.md#přijaté-a-zaplacené-peníze)
+vratku `prace.vraceno`. Víc zbude jen po vratce, která opravdu přišla. [Co zadat do příjmů](vstup/platby.md#přijaté-a-zaplacené-peníze)
 
 ## Nula, chybějící údaj a pomlčka
 
@@ -176,11 +176,11 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 
 | Ve variantě | Co tam najdete |
 | --- | --- |
-| `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i čistý tok |
+| `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i částka, která po nich zbude (`tokPoOdvodech`) |
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
 | `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy, případný přeplatek a posouzení [slev na pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném). Samotné roční `zamestnani` tento objekt nevytvoří. |
 | `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/alenka-model radky`. |
-| `zaklad`, `rozdilProtiZakladu` | U odvozené varianty název přímého základu a rozdíl odvodů a čistého toku proti němu |
+| `zaklad`, `rozdilProtiZakladu` | U odvozené varianty název přímého základu a o kolik se od něj liší odvody a částka, která zbude |
 | `hranice` | [Zákonné hranice](nastroje.md#rezervy-do-zákonných-hranic), jejich hodnota a rezerva varianty |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
@@ -255,7 +255,7 @@ rovnost nepotvrdí, příkaz skončí chybou druhu `dukaz` a nic neuloží.
 | Paušální režim včetně podmínek § 7a | ano |
 | Roční zdravotní a důchodové pojistné OSVČ | ano |
 | Měsíční mzdy a dohody, roční zúčtování u plátce, OBZP | ne |
-| Zálohy, doplatky, součet odvodů, čistý tok a rozdíly variant | ne |
+| Zálohy, doplatky, součet odvodů, částka, která zbude, a rozdíly variant | ne |
 | Čtení scénáře, převod výpisu brokera, dosazení výkladu a korekcí | ne |
 
 Které nepotvrzené části varianta opravdu používá, vypíše příkaz za slovy **bez důkazu**, v JSON jako `mimoDukaz`.
@@ -312,13 +312,13 @@ plánu. Vazby na původní místa zadání leží v `osoby.<id>.puvodVykladu` a 
 osoby tak může použít více výplatních variant s různými zdroji. U průzkumu nad seznamy hodnot
 najdete v plánu `skupiny`. Nepřípustnou kombinaci poznáte podle stavu `nepripustne` a pole `duvod`.
 
-Pro `nejnizsiVyplata` čtěte `zavery` zvlášť za každý režim korekcí. `shodaCastek` a `shodaPoradi` se týkají
-osobních toků včetně základu, `shodaVitezu` množin nejlepších možností. `spolecni` je jejich průnik.
+Pro `nejnizsiVyplata` čtěte `zavery` zvlášť za každý režim korekcí. `shodaCastek` a `shodaPoradi` porovnávají,
+kolik osobě zbude v základu i u kandidátů, `shodaVitezu` množiny nejlepších možností. `spolecni` je jejich průnik.
 `jedinySpolecny` má hodnotu jen při stejném jediném vítězi ve všech větvích. Při `remiza` zkontrolujte
 i rozdíly, při `rozdil` je průnik prázdný, při `nesplnitelne` aspoň v jedné větvi nikdo nedosáhl cíle.
 `neuplne` znamená, že pro společný výběr chybí podklady nebo podporovaná větev.
 
-Každý plán v `doklady` obsahuje vlastní `rozhodnuti` s výchozím tokem, hranicí, seznamem firem, výsledky
+Každý plán v `doklady` obsahuje vlastní `rozhodnuti` s tím, kolik zbude v základu, s hranicí, seznamem firem, výsledky
 a důvody vyřazení v `kandidati` i se všemi `vitezove`. U příkazu `spocitej` s tímto průzkumem najdete
 `rozhodnuti` přímo v kořeni výsledku.
 
@@ -366,11 +366,11 @@ s indexem od nuly. Každá změna popisuje jediný krok po předchozích úprav�
 V [příkladu s prvním pásmem](pribehy.md#1-stejné-podnikání-tři-způsoby-výpočtu) vychází
 `castky.odvody` na 109 928 Kč podle ročních základů. Součet měsíčních záloh `platby.pausalniZalohy`
 činí 109 944 Kč. Pro zůstatek po jejich úhradě použijte v `radky` položku
-`penezni tok pri radne uhrade stejneho pasma`. U čistého toku na rozdíl upozorní i `porovnej` a průzkum.
+`penezni tok pri radne uhrade stejneho pasma`. S účelem `tok` na rozdíl upozorní i `porovnej` a průzkum.
 V JSON uvádí `pausalni.pasmo` předpoklad vstupu do pásma a `pausalni.uhrada` rozdíl při řádné úhradě.
 Místo nich najdete `pausalni.nesplneno`, když podmínky § 7a splněné nejsou a varianta se zdanila běžně. Důvod je
 ve `zprava`.
-U domácnosti se vysvětlení týká záloh konkrétního člena. Čistý tok v pořadí vychází vždy z ročních odvodů.
+U domácnosti se vysvětlení týká záloh konkrétního člena. Pořadí podle toho, kolik zbude, vychází vždy z ročních odvodů.
 
 Při změně pásma během vypořádání najdete částky obou použitých pásem. Například u živnostníka
 s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil druhé pásmo, doklad propojí
@@ -455,7 +455,7 @@ domácnosti z porovnání. Pro konkrétní otázku zvolte `--subjekt ID` a `--uc
 | `dan` | Daň osoby po bonusu nebo součet za započtené členy domácnosti. |
 | `dan-celkem` | Česká daň včetně částek mimo přiznání a srážek z uvedených výplat. |
 | `vyplaty` | Přijaté podíly a plnění po srážkách. Případná další roční daň příjemce se zde neodečítá. |
-| `tok` | Čistý tok po dani a pojistném. Mzdy a výplaty jsou zahrnuté jednou. Nedoložené další příjmy či pojistné mohou srovnání vyloučit. |
+| `tok` | Kolik zbude po dani a pojistném. Mzdy a výplaty jsou zahrnuté jednou. Nedoložené další příjmy či pojistné mohou srovnání vyloučit. |
 | `dppo`, `vysledek` | Daň firmy nebo českého fondu a letošní výsledek po dani. Vyplacený starší zisk se sleduje zvlášť. |
 
 Další osobní účely jsou `odvody`, `doplatek`, `zdravotni` a `duchodove`. Výchozí `auto` zvolí pro každý

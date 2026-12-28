@@ -7,7 +7,7 @@ import proofs
 import review
 from cli_help import CliParser
 from model_cli import annual_only, build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
-from presentation import LABELS, correction_value, money, settlement, tax_base_change
+from presentation import LABELS, correction_value, money, more_or_less, settlement, tax_base_change
 from progress import silent, track
 from report_html import html
 from reserves import reserves
@@ -28,11 +28,11 @@ def sections(receipt, limits, outcome=None):
     variants = receipt["varianty"]
     control = receipt["kontrola"]
     purpose = control["ucel"]
-    title = {"tok": "Pořadí podle čistého toku", "odvody": "Pořadí podle odvodů",
+    title = {"tok": "Pořadí podle toho, kolik zbude", "odvody": "Pořadí podle odvodů",
              "dan-celkem": "Pořadí podle celkové daně", "duchodove": "Pořadí podle důchodového pojistného OSVČ",
              "zdravotni": "Pořadí podle zdravotního pojistného OSVČ",
              "dan": "Pořadí podle roční daně po bonusu", "doplatek": "Vypořádání daně podle výše doplatku"}[purpose]
-    label = review.PURPOSES[purpose][1]
+    label = review.beside_amount(review.PURPOSES[purpose][1])
     result = []
     order = []
     skipped = []
@@ -92,7 +92,7 @@ def sections(receipt, limits, outcome=None):
                 changes.append(f"{prefix}: různé nebo neúplné podklady, rozdíl neuvádíme.")
             elif purpose == "tok":
                 delta = v["rozdilProtiZakladu"]
-                changes.append(f"{prefix}: odvody {money(delta['odvody'])}, čistý tok {money(delta['tokPoOdvodech'])}")
+                changes.append(f"{prefix}: odvody {money(delta['odvody'])}, zbude {more_or_less(delta['tokPoOdvodech'])}")
             else:
                 changes.append(f"{prefix}: {label} {money(item['hodnota'] - base['hodnota'])}")
             if item["srovnatelne"] and base and base["srovnatelne"]:
@@ -132,7 +132,7 @@ def sections(receipt, limits, outcome=None):
                 text += (f". Změna pole o {money(b['zmenaPole'])} překročí hranici. Mezi {money(b['pred'])} a {money(b['po'])} v poli `{b['menenePole']}` se odvody změní o "
                          f"{money(b['rozdil']['odvody'])}")
                 if b["rozdil"]["tokPoOdvodech"] is not None:
-                    text += f" a čistý tok o {money(b['rozdil']['tokPoOdvodech'])}"
+                    text += f" a zbude {more_or_less(b['rozdil']['tokPoOdvodech'])}"
             near.append(text + f" (`{b['deklarace']}`)")
     near = near or ["Model u variant neměří žádnou hranici."]
     if outcome:

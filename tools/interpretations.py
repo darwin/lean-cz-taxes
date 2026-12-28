@@ -257,11 +257,11 @@ def label(row):
 
 
 def decision_lines(goal):
-    yield (f"{goal['subjekt']} · základ {goal['zaklad']} · tok {money(goal['tokZakladu'])} · "
+    yield (f"{goal['subjekt']} · základ {goal['zaklad']} · zbude {money(goal['tokZakladu'])} · "
            f"cíl alespoň o {money(goal['minimalniPrirustek'])} víc")
     yield "Nejnižší hrubá výplata staršího zisku všem společníkům firem " + ", ".join(goal["firmy"])
     if not goal["uplne"]:
-        yield "Chybí tok, nelze vybrat nejlepší možnost."
+        yield "Není známo, kolik zbude. Nejlepší možnost nelze vybrat."
     elif not goal["vitezove"]:
         yield "Cíl nesplní žádná možnost."
     else:
@@ -293,11 +293,11 @@ def survey_sections(result):
         lines = [outcomes[summary["stav"]]]
         if summary["uplne"]:
             lines.append(" · ".join(f"{title} {'ano' if summary[key] else 'ne'}" for title, key in (
-                ("shoda osobních toků", "shodaCastek"), ("shoda pořadí toků", "shodaPoradi"),
+                ("shoda částek", "shodaCastek"), ("shoda pořadí", "shodaPoradi"),
                 ("shoda vítězů", "shodaVitezu"))))
         for d in docs:
             goal = d["rozhodnuti"]
-            outcome = ", ".join(goal["vitezove"]) or ("nikdo nesplní cíl" if goal["uplne"] else "chybí tok")
+            outcome = ", ".join(goal["vitezove"]) or ("nikdo nesplní cíl" if goal["uplne"] else "není známo, kolik zbude")
             lines.append(f"{d['nazev']} ({d['id']}, revize {d['revize']}) · {outcome}")
         yield "Rozhodnutí " + mode(summary), lines
     for doc in result["doklady"]:
@@ -386,7 +386,7 @@ def render(result, style="text", detail=True):
     control = result["kontrola"]
     purpose = review.PURPOSES[control["ucel"]][1]
     grouped = all(b["otazka"] == "derivatives.grouping" for b in result["vetve"])
-    headers = ["Seskupení" if grouped else "Výklad", purpose]
+    headers = ["Seskupení" if grouped else "Výklad", review.beside_amount(purpose)]
     if control["ucel"] != "dan":
         headers.append("daň po bonusu")
     if any("zapocet" in b for b in result["vetve"]):

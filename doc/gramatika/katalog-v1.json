@@ -130,7 +130,7 @@
       "pravidlo": "Nejvýše 1 024 kombinací včetně výkladů a režimů korekcí. Pro nejnizsiVyplata uveďte osobu, základ a jména variant bez dalších voleb. Jinak nabídněte celé varianty na řádcích kdyby a volba nebo neprázdné seznamy různých hodnot stejného typu jako základ. Mzda může být částka nebo dvě pololetní částky.",
       "pole": {
         "subjekt": {"typ": "id", "priVynechani": "V ročním scénáři s jediným poplatníkem se nezadává. V propojeném plánu je povinný.", "popis": "Osoba nebo domácnost."},
-        "cil": {"typ": "text", "hodnoty": ["nejnizsiDan", "nejvyssiCistyPrijem", "nejnizsiVyplata"], "priVynechani": "V ročním scénáři se porovnává totéž jako bez průzkumu. V propojeném plánu je cíl povinný.", "popis": "nejnizsiDan porovná danPoBonusu, nejvyssiCistyPrijem porovná tokPoOdvodech. nejnizsiVyplata minimalizuje celkovou hrubou výplatu staršího zisku při dosažení cíle osobního toku."},
+        "cil": {"typ": "text", "hodnoty": ["nejnizsiDan", "nejvyssiCistyPrijem", "nejnizsiVyplata"], "priVynechani": "V ročním scénáři se porovnává totéž jako bez průzkumu. V propojeném plánu je cíl povinný.", "popis": "nejnizsiDan porovná danPoBonusu. nejvyssiCistyPrijem hledá, kde zbude nejvíc, tedy nejvyšší tokPoOdvodech. nejnizsiVyplata minimalizuje celkovou hrubou výplatu staršího zisku, když osobě zbude víc aspoň o minimalniPrirustek."},
         "minimalniPrirustek": {"typ": "halere", "povinneKdyz": {"cil": "nejnizsiVyplata"}, "priVynechani": "Bez cíle výplaty.", "popis": "Dolní mez rozdílu tokPoOdvodech proti pojmenovanému základu, včetně hranice."},
         "kandidati": {"typ": {"seznam": "text"}, "povinneKdyz": {"cil": "nejnizsiVyplata"}, "priVynechani": "Bez cíle výplaty.", "jedinecne": true, "popis": "Názvy variant bez základu. Zachovejte stejné soukromé investice."},
         "firmy": {"typ": {"seznam": "id"}, "povinneKdyz": {"cil": "nejnizsiVyplata"}, "priVynechani": "Bez cíle výplaty.", "jedinecne": true, "popis": "Firmy, za které sčítáme vyplaceno včetně ostatních společníků."},
@@ -157,7 +157,7 @@
         "platbyDane": {"typ": "platbyDane", "priVynechani": "Nezadáno.", "vylucuje": ["pausalniRezim"]},
         "rocniZuctovani": {"typ": "rocniZuctovani", "priVynechani": "Model zúčtování neposuzuje.", "vylucuje": ["pausalniRezim"], "popis": "Zúčtování daně ze mzdy posledním plátcem."},
         "obzp": {"typ": "obzp", "priVynechani": "Nezadáno."},
-        "tok": {"typ": "tok", "priVynechani": "Čistý tok se ze samotné daně neurčí."},
+        "tok": {"typ": "tok", "priVynechani": "Kolik zbude, nelze ze samotné daně určit."},
         "prace": {"typ": "prace", "priVynechani": "Nezadáno.", "vylucuje": ["zamestnani", "mzdyPoMesicich", "dpp"], "popis": "Podrobné pracovní vztahy jednoho člověka."},
         "mzdyPoMesicich": {"typ": {"seznam": "mesicniMzda"}, "vychozi": [], "vylucuje": ["zamestnani", "prace"]},
         "dpp": {"typ": {"seznam": "dohoda"}, "vychozi": [], "vylucuje": ["prace"]},
@@ -917,8 +917,8 @@
         "prispevekNaSporeni": {"typ": {"seznam": "prispevekOsoby"}, "vychozi": [], "popis": "Uplatněné právo na povinný příspěvek firmy v plánu za rizikovou práci."},
         "detiUPlatce": {"typ": "priznak", "vychozi": false, "popis": "Při ano uplatní nárok na děti už v měsíční záloze u plátce s prohlášením, včetně měsíčního bonusu. Roční daň se nemění."},
         "pojistovna": {"typ": ["text", {"mapa": {"seznam": "mesic"}, "klic": "zdravotní pojišťovna"}], "priVynechani": "Nezadáno. S rozpisOdvodu u firmy je povinná pro každý měsíc se mzdou.", "popis": "Zdravotní pojišťovna vzp, vozp, cpzp, ozp, zpskoda, zpmv nebo rbp pro celý rok, případně seznamy měsíců podle pojišťoven."},
-        "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["tok"], "popis": "Výpis této osoby bez spolupráce manželů. Odvozené částky nezadávejte také ručně. K osobnímu toku je třeba tokZVypisu."},
-        "tokBrokera": {"typ": ["text", "pohyby"], "priVynechani": "S výpisem lze určit daň, osobní tok chybí.", "vyzaduje": ["broker"], "popis": "Hodnota podleVypisu potvrzuje datum a korunovou hodnotu každého pohybu. Při zadání investicniVypis.pohyby nebo odlišném toku zadejte obě skutečné částky za rok pouze za tento výpis."},
+        "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["tok"], "popis": "Výpis této osoby bez spolupráce manželů. Odvozené částky nezadávejte také ručně. Aby šlo určit, kolik zbude, je třeba tokZVypisu."},
+        "tokBrokera": {"typ": ["text", "pohyby"], "priVynechani": "S výpisem lze určit daň, ale ne to, kolik zbude.", "vyzaduje": ["broker"], "popis": "Hodnota podleVypisu potvrzuje datum a korunovou hodnotu každého pohybu. Při zadání investicniVypis.pohyby nebo odlišném toku zadejte obě skutečné částky za rok pouze za tento výpis."},
         "zahranicniDividenda": {"typ": "dividenda", "priVynechani": "Nezadáno.", "vylucuje": ["samostatnyZaklad", "zapocetZahranicniDane"]},
         "dalsiTok": {"typ": "pohyby", "priVynechani": "Další tok není doložen.", "vylucuje": ["tok"], "popis": "Pouze s automatickými příjmy. Vynechte vše zahrnuté do tokZVypisu."},
         "dph": {"typ": "dphPlanu", "priVynechani": "Nezadáno."}

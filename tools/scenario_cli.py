@@ -162,14 +162,14 @@ def diff(document, computed, control, args, term):
         comparison["zmeny"] = list(displayed_changes(comparison["zmeny"]))
     if term:
         return views.diff(term, computed, comparisons, control, args.detail)
-    from presentation import money
+    from presentation import money, more_or_less
     lines = []
     for c in comparisons:
         lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")
         for change in c["zmeny"]:
             lines.append(f"  {change['pole']}: {views.display(change['pred'])} → {views.display(change['po'])}")
         if not c["srovnatelne"]:
-            lines.append("  Odvody ani čistý tok nelze porovnat." if purpose in ("odvody", "tok")
+            lines.append("  Nelze porovnat odvody ani to, kolik zbude." if purpose in ("odvody", "tok")
                          else f"  Nelze porovnat ({label}).")
             continue
         delta = c["rozdily"][0]
@@ -179,7 +179,7 @@ def diff(document, computed, control, args, term):
                 lines.append(f"  účast na pojištění {delta['ucast']['pred'] or '—'} → {delta['ucast']['po'] or '—'}")
         else:
             cash = delta["tokPoOdvodech"]
-            detail = "čistý tok nelze porovnat" if cash is None else f"rozdíl čistého toku {money(cash)}"
+            detail = "nelze porovnat, kolik zbude" if cash is None else f"zbude {more_or_less(cash)}"
             lines.append(f"  rozdíl odvodů {money(delta['odvody'])}, {detail}")
     return review.with_warnings("\n".join(lines) or "Žádná odvozená varianta.", control)
 

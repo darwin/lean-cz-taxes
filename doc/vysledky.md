@@ -70,11 +70,10 @@ uvádí zvlášť, která čísla jsme ověřili na vnějších podkladech.
 Modul [`model/CzLaw/Zdp/Dpfo/Theorems.lean`](../model/CzLaw/Zdp/Dpfo/Theorems.lean).
 
 - Každých dalších 100 Kč základu zvýší daň podle § 16 nejvýše o 23 Kč.
-- U zaměstnance bez dětí se sraženou zálohou připadne uvnitř jedné stovky celý přírůstek mzdy do modelovaného toku po
-  dani. Přechodem přes stovku může tok klesnout nejvýše o 22 Kč. Této meze dosáhne zvýšení mzdy z 2 000 099 na 2 000 100
-  Kč.
-- S dětmi přibývá zánik bonusu pod 100 Kč. Ani tak vyšší mzda v roce 2026 nesníží tok zaměstnance se sraženou zálohou
-  o víc než 121 Kč. Dokud mzda nepřesáhne hranici vyšší sazby, je to nejvýše 113 Kč (`parent_more_pays`). Platí to
+- Zaměstnanci bez dětí se sraženou zálohou po dani zůstane uvnitř jedné stovky celý přírůstek mzdy. Po přechodu přes
+  stovku může zbýt nejvýše o 22 Kč méně. Této meze dosáhne zvýšení mzdy z 2 000 099 na 2 000 100 Kč.
+- S dětmi přibývá zánik bonusu pod 100 Kč. V roce 2026 pak může zaměstnanci se sraženou zálohou po zvýšení mzdy zbýt
+  nejvýše o 121 Kč méně. Dokud mzda nepřesáhne hranici vyšší sazby, je to nejvýše 113 Kč (`parent_more_pays`). Platí to
   pro jakékoli děti a slevy podle § 35ba. Obě meze opravdu nastanou.
 
 Podnikateli s celoroční hlavní činností a skutečnými výdaji v roce 2026 nezbude méně peněz nikdy, když zisk stoupne
@@ -85,15 +84,15 @@ U vedlejší činnosti mez neplatí, [vznik účasti](#důchodové-pojistné-osv
 zvedne odvody víc.
 
 U zaměstnance s jedním dítětem, základní slevou a sraženou zálohou známe pro rok 2026
-[všechny poklesy](../model/CzLaw/Zdp/Dpfo/Cliffs.lean) až po hranici vyšší sazby (`one_kid_drops`). Tok může klesnout
-jen korunou, která doplní celou stovku.
+[všechny poklesy](../model/CzLaw/Zdp/Dpfo/Cliffs.lean) až po hranici vyšší sazby (`one_kid_drops`). Méně může zbýt
+jen po koruně, která doplní celou stovku.
 
-| Roční mzda po zvýšení o korunu | Pokles toku |
+| Roční mzda po zvýšení o korunu | O kolik zbude méně |
 | --- | ---: |
-| Do 205 600 Kč | žádný |
+| Do 205 600 Kč | nic |
 | Každá stovka od 205 700 do 306 200 Kč | 14 Kč |
 | 306 300 Kč, bonus klesne pod 100 Kč a zanikne | 113 Kč |
-| Každá stovka od 306 400 do 306 900 Kč | žádný |
+| Každá stovka od 306 400 do 306 900 Kč | nic |
 | 307 000 Kč | 5 Kč |
 | Každá další stovka do hranice vyšší sazby | 14 Kč |
 
@@ -250,7 +249,7 @@ pojistného. Výstup připojí použité výklady včetně `flat-expenses.precis
 
 ## Skoky
 
-Při zvýšení ceny cenných papírů ze 100 000 na 100 001 Kč může roční tok po dani klesnout o 7 499 Kč. Modul `Cliffs.lean`
+Při zvýšení ceny cenných papírů ze 100 000 na 100 001 Kč může po dani zbýt o 7 499 Kč méně. Modul `Cliffs.lean`
 dokazuje i celé pásmo cen do bodu zvratu pro tento scénář.
 
 ## Nálezy v textu zákona

@@ -42,7 +42,7 @@ Následující příkazy přijímají roční Markdown nebo roční JSON bez odh
 | --- | --- | --- |
 | [Co udělá koruna navíc?](../../../doc/nastroje.md#citlivost-varianty) | `python3 -B tools/sensitivity.py examples/scenare/domacnost.md --varianta 1 --pole ostatni.cpPrijmy` | Porovnává okolí zadané hodnoty. |
 | [Kde je nejbližší hranice?](../../../doc/nastroje.md#rezervy-do-zákonných-hranic) | `python3 -B tools/reserves.py examples/scenare/domacnost.md --varianta 1 --json` | Sleduje vybrané hranice. Obrat DPH zde pouze odhaduje. |
-| [Jaké tržby stačí na cílový tok?](../../../doc/nastroje.md#zpětný-výpočet) | `python3 -B tools/goal_seek.py examples/scenare/osvc.md --pole osvc.zivnost --cil 300000 --od 1490000 --do 1510000` | Zkontrolujte prohledaný interval, krok a `pruchod`. |
+| [Při jakých tržbách zbude cílová částka?](../../../doc/nastroje.md#zpětný-výpočet) | `python3 -B tools/goal_seek.py examples/scenare/osvc.md --pole osvc.zivnost --cil 300000 --od 1490000 --do 1510000` | Zkontrolujte prohledaný interval, krok a `pruchod`. |
 | [Kde se pořadí obrátí?](../../../doc/nastroje.md#průběh-odvodů-přes-rozsah-příjmu) | `python3 -B tools/income_profile.py examples/scenare/osvc.md --pole osvc.zivnost --od 1490000 --do 1510000` | Vzorkování může přeskočit krátký úsek. |
 | [Kdy zaplatím?](../../../doc/nastroje.md#platební-kalendář) | `python3 -B tools/payment_calendar.py examples/scenare/osvc.md --varianta 1 --lhuta 4 --json` | Ověřte lhůtu, podání přehledů a údaje o zálohách. |
 
@@ -54,7 +54,7 @@ rok, nastavení korekcí a původ v `ukaz`. Pro přesun příjmů mezi roky pou�
 
 V [Markdownu se subjekty](../../../doc/scenare.md#propojený-plán) se při výpočtu zachovají všechny vazby.
 Příkaz `./alenka porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni` posoudí součet daní.
-U [společníka](spolecnik.md) rozliš příjem z podílů po srážkách a celoroční tok včetně mezd.
+U [společníka](spolecnik.md) rozliš příjem z podílů po srážkách a kolik mu zbude za celý rok i se mzdami.
 Pro [výplaty](../../../doc/fond-a-holding.md) použij `--ucel vyplaty`, pro daň jedné firmy `--ucel dppo`.
 Pro výsledek po dani použij `--ucel vysledek`. [Průzkum](../../../doc/scenare.md#průzkum-celých-variant) porovná
 `subjekt` podle `cil` z dokumentu, `--subjekt` a `--ucel` obojí změní. Spusť například
@@ -66,8 +66,8 @@ bez `--json`, uvede nejlepší volby i závěr. JSON vypíše všechny.
 Důvody nepřípustných kombinací najdeš v `matice.kombinace[].chyba`, nedoložené zahraniční převody
 v `kontrola.upozorneni` a bez `--souhrn` i v `prevody`.
 Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
-Cíl `nejvyssiCistyPrijem` vyžaduje `tokPoOdvodech` i při úspěšné kontrole samotných výplat.
-Pro [nejnižší hrubou výplatu při zvýšení toku](spolecnik.md#když-je-otevřené-seskupení-opcí)
+Cíl `nejvyssiCistyPrijem` hledá, kde zbude nejvíc. Vyžaduje `tokPoOdvodech` i při úspěšné kontrole samotných výplat.
+Pro [nejnižší hrubou výplatu, po které zbude víc](spolecnik.md#když-je-otevřené-seskupení-opcí)
 (`nejnizsiVyplata`) čti `rozhodnuti` v každém plánu a při porovnání výkladů `zavery` za každý režim korekcí.
 
 Začni tím, zda výklad mění volbu. Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody.

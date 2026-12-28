@@ -193,7 +193,7 @@ class CombinationTests(MatrixCase):
         self.assertIn("\nNelze  Déle + Vedlejší · pojistne · součet měsíců výkonu hlavní a vedlejší činnosti přesahuje 12\n", shown)
         self.assertEqual(shown.count("Nelze"), 1)
         checked = self.cli("over", path, "--pruzkum", "P")
-        self.assertIn("V pořádku.  P, rok 2026, počet kombinací 8, nepřípustných 2.  ·  Čistý tok\n\nNelze  Déle + Vedlejší · ", checked)
+        self.assertIn("V pořádku.  P, rok 2026, počet kombinací 8, nepřípustných 2.  ·  Kolik zbude\n\nNelze  Déle + Vedlejší · ", checked)
         for command in ("porovnej", "ukaz", "preloz"):
             self.assertNotIn("Déle + Vedlejší", self.cli(command, path, "--pruzkum", "P"))
         report = self.cli("zprava", path, "--pruzkum", "P")
@@ -612,7 +612,7 @@ class FieldTests(MatrixCase):
         reason = "Nelze  dilna.vyplataZisku += 900 000 · dilna.vyplataZisku · přesahuje starsiZisk"
         for command in ("spocitej", "over"):
             self.assertIn(f"\n{reason}\n", self.cli(command, path, "--pruzkum", "P") + "\n")
-        self.assertIn("V pořádku.  P, rok 2026, počet kombinací 9, nepřípustných 3.  ·  Čistý tok\n", self.cli("over", path, "--pruzkum", "P"))
+        self.assertIn("V pořádku.  P, rok 2026, počet kombinací 9, nepřípustných 3.  ·  Kolik zbude\n", self.cli("over", path, "--pruzkum", "P"))
         self.assertIn("\n- " + reason.replace("  ", " · ") + "\n", self.cli("zprava", path, "--pruzkum", "P"))
         compared, _ = self.tty("porovnej", path, "--pruzkum", "P", columns=100)
         plain = COLOR.sub("", compared)
@@ -654,7 +654,7 @@ class FieldTests(MatrixCase):
                 (150, "atelier.mzda.jan  dilna.mzda.jan    atelier.vyplataZisku  dilna.vyplataZisku           ne          ano  Nejvyšší možná ztráta"),
                 (100, "mzda.jan  dilna.mzda.jan    vyplataZisku  vyplataZisku           ne          ano  možná ztráta"),
                 (80, "mzda.jan  dilna.mzda.jan    vyplataZisku  vyplataZisku           ne          ano"),
-                (60, "Čistý tok  2 016 024")):
+                (60, "Zbude  2 016 024")):
             with self.subTest(columns=columns):
                 output, _ = self.tty("spocitej", *map(str, self.PAYOUTS), columns=columns)
                 plain = COLOR.sub("", output)
@@ -725,7 +725,7 @@ class ResultTests(MatrixCase):
         shown = self.cli("spocitej", path, "--pruzkum", "P")
         self.assertIn("Nejlepší volbu nejde určit ve všech situacích.", shown)
         self.assertIn("Omezení  Některé kombinace počítají dvě spolupracující osoby, jiné jen jednu.", shown)
-        self.assertIn("Omezení  bez „Sám“ (manzel) · tok · Pro čistý tok zadejte", shown)
+        self.assertIn("Omezení  bez „Sám“ (manzel) · tok · Aby šlo určit, kolik zbude, zadejte", shown)
         self.assertIn("Omezené srovnání  P,", self.cli("over", path, "--pruzkum", "P"))
 
     def test_certainty(self):
@@ -775,10 +775,10 @@ class ResultTests(MatrixCase):
                          [("P", [["Vyšší mzda"]], [["Výplata", "Větší výplata"]])])
         self.assertNotIn("matice", plain)
         self.assertIn("Dostupné průzkumy (--pruzkum) · P\n", self.cli("over", path))
-        self.assertIn("\n## P\n\nZáklad je „A“. Čistý tok v Kč. Tučně je nejlepší volba.\n\n| Situace | A | Výplata | Větší výplata |\n",
+        self.assertIn("\n## P · kolik zbude\n\nZáklad je „A“. Částky jsou v Kč. Tučně je nejlepší volba.\n\n| Situace | A | Výplata | Větší výplata |\n",
                       self.cli("zprava", path, "--pruzkum", "P"))
         shown = self.cli("spocitej", path, "--pruzkum", "P")
-        self.assertRegex(shown, r"^P  ·  2026  ·  jan  ·  Čistý tok  ·  v Kč\nZáklad  A\n")
+        self.assertRegex(shown, r"^P  ·  2026  ·  jan  ·  Kolik zbude  ·  v Kč\nZáklad  A\n")
         self.assertNotIn("Propojený plán 2026", shown)
         self.assertIn("Propojený plán 2026", self.cli("spocitej", path, "--pruzkum", "P", "--detail"))
 
@@ -849,7 +849,7 @@ prozkoumej Výdaje z Plán
         for command in ("spocitej", "porovnej", "over"):
             shown = " ".join(self.tty(command, path, "--pruzkum", "Výdaje", columns=100)[0].split())
             self.assertEqual(shown.count("Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší než roční odvody."), 1, shown)
-            self.assertNotIn("zbude", shown)
+            self.assertNotIn("ve stejném pásmu zbude", shown)
         control = json.loads(self.cli("spocitej", path, "--pruzkum", "Výdaje", "--json"))["kontrola"]
         self.assertEqual([n["zprava"].partition(" Kč.")[0].rpartition("zbude ")[2] for n in control["upozorneni"] if n["id"] == "pausalni.uhrada"],
                          ["390 056", "490 056", "590 056"])
@@ -878,7 +878,7 @@ prozkoumej Výdaje z Plán
         for columns, expected in (
                 (100, "Situace                Výdajový paušál  Skutečné výdaje  První pásmo  Druhé pásmo"),
                 (78, "                       Výdajový  Skutečné\nSituace                  paušál    výdaje  První pásmo  Druhé pásmo"),
-                (60, "Situace          Nejlepší volba  Čistý tok")):
+                (60, "Situace          Nejlepší volba    Zbude")):
             with self.subTest(columns=columns):
                 output, _ = self.tty("spocitej", str(EXAMPLE), "--pruzkum", SURVEY, columns=columns)
                 plain = COLOR.sub("", output)
@@ -896,7 +896,7 @@ prozkoumej Výdaje z Plán
         self.assertRegex(shown, r"\nVolba +Nejvyšší možná ztráta\n─+\nA +0\nSkutečné +[\d ]+\n")
         self.assertIn("\nV1 + V2 + V3 + V4 + V5 + V6 ", self.cli("spocitej", path, "--pruzkum", "P", "--detail"))
         listed = self.cli("spocitej", self.write(scenario(BASE, many, "kdyby V1, V2")), "--pruzkum", "P")
-        self.assertRegex(listed, r"\nSituace +Čistý tok  Proti základu\n─+\nnic z toho +[\d ]+ +—\nV2 +[\d ]+ +\+[\d ]+\nV1 ")
+        self.assertRegex(listed, r"\nSituace +Zbude  Proti základu\n─+\nnic z toho +[\d ]+ +—\nV2 +[\d ]+ +\+[\d ]+\nV1 ")
         self.assertIn('\nvarianta "V1 + V2" z "A" + "V1" + "V2"\n', listed)
 
 

@@ -40,7 +40,7 @@ def main():
     parser.add_argument("--proti", type=int, help="pořadí varianty, jejíž částka se odečte")
     parser.add_argument("--pole", type=field_path, required=True, help="např. osvc.zivnost")
     parser.add_argument("--castka", choices=AMOUNTS, default="tokPoOdvodech",
-                        help="sledovaná částka, výchozí je čistý tok po odvodech")
+                        help="sledovaná částka, výchozí je to, co zbude po odvodech")
     parser.add_argument("--cil", type=decimal_amount, required=True, help="cílová částka v Kč")
     parser.add_argument("--nejvyse", action="store_true", help="hledat hodnoty, při kterých částka cíl nepřekročí")
     parser.add_scan_range()

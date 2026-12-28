@@ -45,7 +45,7 @@ Hodnota 12 tedy znamená činnost po celý rok bez výjimky, hodnota 0 výjimku 
 `jinaVyjimka` zahrnout i osobní celodenní péči podle tehdejšího § 3 odst. 8 písm. c). U varianty, která byla aspoň část
 roku v paušálním režimu a nesplnila § 7a, použije CLI vždy 12 měsíců (§ 3a odst. 7 věta druhá).
 
-Tabulka pak přidá roční pojistné a při zadaném objektu `tok` také peněžní tok po dani i pojistném.
+Tabulka pak přidá roční pojistné a při zadaném objektu `tok` také to, kolik po dani a pojistném zbude.
 
 ### Zdravotní zálohy
 
@@ -114,7 +114,7 @@ přiznání starobního důchodu, při osobní péči o dítě do 4 let a u neza
 č. 155/1995 Sb.).
 
 Tabulka pak přidá účast na pojištění, vyměřovací základ a roční pojistné, u vedlejší činnosti také rozhodnou
-částku. Peněžní tok po dani a pojistném odečte ta pojistná, o která varianta žádá.
+částku. Při výpočtu, kolik zbude, se odečtou jen pojistná, o která varianta žádá.
 
 Další pole objektu `pojistne` popisuje
 [Důchodové pojistné OSVČ](../hranice-modelu.md#důchodové-pojistné-osvč): `zahajeniOsvc` pro snížené minimum

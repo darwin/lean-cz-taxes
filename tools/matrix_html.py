@@ -3,7 +3,7 @@
 from html import escape
 import re
 
-from matrix_report import LONG, LOSS, UNEVEN, findings, notes, purpose_text
+from matrix_report import LONG, LOSS, UNEVEN, amount_text, findings, notes, purpose_text
 from model_cli import money_json
 from presentation import display, signed, unbroken
 from scenario_matrix import joined
@@ -51,7 +51,7 @@ def switches(outcome, plans):
         cells[key(cell.picks)] = entry = dict(plans=plans(cell), note=unbroken(note))
         if outcome.subject and value is not None:
             # Karty s castkami subjektu jsou v propojenem planu az pod tabulkou.
-            entry["amount"] = unbroken(f"{purpose_text(outcome)} {display(value)} Kč")
+            entry["amount"] = unbroken(f"{amount_text(outcome)} {display(value)} Kč")
         if not cell.issues and outcome.fresh([cell]):
             entry["header"] = outcome.matrix.header(cell)
     groups = []
@@ -105,7 +105,7 @@ def grid(outcome, link, choices):
     names = outcome.heads(len(outcome.choices) == 1)
     if len(outcome.situations) == 1 or len(outcome.choices) == 1:
         rows = [(found, [cell_html(outcome, *place, link), f"<td>{delta}</td>"]) for place, found, delta in outcome.listing(choices)]
-        return table(names, [purpose_text(outcome), "Proti základu"], rows)
+        return table(names, [amount_text(outcome), "Proti základu"], rows)
     turned = len(names) > 1 or len(choices) > max(COLUMNS, len(outcome.situations))
     plan, risk = outcome.layout(turned, choices), losses(outcome)
     rows = [(found, [cell_html(outcome, *place, link) for place in places]) for found, places in plan.rows]
@@ -127,7 +127,7 @@ def effects(outcome):
             when = f"<small>{breakable(joined(found[1]))}</small>" if found and item.least[0] != item.most[0] else ""
             cells.append(f"<td>{signed(found[0]) if found else '—'}{when}</td>")
         rows.append(([item.name], cells))
-    return (f'<section id="effects" class="survey"><h2>Kolik která změna přidá <small>{escape(purpose_text(outcome))} v Kč</small></h2>'
+    return (f'<section id="effects" class="survey"><h2>Kolik která změna přidá <small>{escape(amount_text(outcome))} v Kč</small></h2>'
             f'{table(["Změna"], ["Sama", "S ostatními nejméně", "S ostatními nejvíc"], rows)}</section>') if rows else ""
 
 

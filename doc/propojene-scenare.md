@@ -185,8 +185,8 @@ a politiku zaměstnanosti. Platí-li firma i vyšší sazbu, uvedou `zaklady` ú
 stojí zvlášť, součet složek proto platbu nikdy nezvýší.
 
 Měsíční záloha počítá jen se základní slevou. S `detiUPlatce = ano` u rodiče uplatní plátce s prohlášením i děti
-z [domácnosti](#kdo-uplatní-klárku). Roční daň ani tok osoby se tím nemění, změní se zálohy a firma může vyplácet
-bonus. Když na něj zálohy měsíce nestačí, `zbyvaBonus` sníží další odvody téhož roku.
+z [domácnosti](#kdo-uplatní-klárku). Roční daň ani to, kolik rodiči za rok zbude, se tím nemění. Změní se zálohy
+a firma může vyplácet bonus. Když na něj zálohy měsíce nestačí, `zbyvaBonus` sníží další odvody téhož roku.
 
 Skutečné platby zadejte do `uhrazeneOdvody`. `mesic` je měsíc mzdy, ne den platby:
 
@@ -265,7 +265,7 @@ a podílů. V posledních dvou přibude živnost. Pak se zaměřte na dopad zvý
 Chcete si výplaty vyzkoušet sami? Následující příkaz vytvoří v novém souboru samostatnou zprávu.
 Otevřete ji v prohlížeči. Začne nabídkou, při které Jan dostane nejvíc. Snižte `atelier.vyplataZisku`
 na 500 000 Kč a stiskněte **Použít jako základ**. Potom vraťte Ateliéru milion a místo něj snižte
-`dilna.vyplataZisku` na 300 000 Kč. Janův čistý tok se nezmění. Zkuste i mzdu, která se zvýší až
+`dilna.vyplataZisku` na 300 000 Kč. Janovi zbude stejně. Zkuste i mzdu, která se zvýší až
 ve druhém pololetí.
 
 ```bash
@@ -280,7 +280,7 @@ Volba `--vystup` vytvoří soubor přístupný jen vám a odmítne přepsat star
 podle `ucast.jan.podilNaZisku`. Samotná účast ve firmě Janovi žádné peníze na účet nepřidá.
 Ve dvojici mezd patří první měsíční částka lednu až červnu a druhá červenci až prosinci.
 
-| Varianta | Janovi z podílu po srážce | Ostatním hrubého | Janův čistý příjem za rok |
+| Varianta | Janovi z podílu po srážce | Ostatním hrubého | Janovi zbude za rok |
 | --- | ---: | ---: | ---: |
 | Současný stav | 0 Kč | 0 Kč | 823 560 Kč |
 | Vyplácí Ateliér | 127 500 Kč | 350 000 Kč | **951 060 Kč** |
@@ -297,8 +297,8 @@ jeho daň klesne o 50 610 Kč. Letošní výsledek po dani proto klesne o 190 23
 V Dílně se nezmění nic. V poslední variantě už vůči vyšší mzdě přibude pouze výplata z Dílny.
 
 Ve zprávě zkuste zapnout i zahraniční dividendu. Při modelovém příjmu 100 000 Kč, zahraniční
-srážce 10 000 Kč a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč. Janův čistý příjem vzroste
-o 85 000 Kč při každé nabídce mezd a výplat.
+srážce 10 000 Kč a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč. Janovi zbude
+o 85 000 Kč víc při každé nabídce mezd a výplat.
 
 ## Změní výklad výběr firmy?
 
@@ -312,8 +312,8 @@ tvoří jeden druh příjmu. Pro oba výklady doložil i skutečná inkasa a pla
 ./alenka vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni
 ```
 
-**Výplata C vyhrává v obou výkladech i v obou režimech korekcí.** Při společném seskupení činí výchozí tok
-798 890 Kč, při odděleném 792 890 Kč. Vyšší mzda A přidá v obou případech jen 176 160 Kč. Výplaty B a C
+**Výplata C vyhrává v obou výkladech i v obou režimech korekcí.** Bez výplaty společníkovi zbude 798 890 Kč
+při společném seskupení a 792 890 Kč při odděleném. Vyšší mzda A přidá v obou případech jen 176 160 Kč. Výplaty B a C
 přidají každá 255 000 Kč, ale v B se o zisk dělí i další společníci. B rozdělí 600 000 Kč, C jen 300 000 Kč.
 
 Takto je zapsaný cíl za poslední variantou plánu.
@@ -332,13 +332,13 @@ prozkoumej "Výplata" z "Bez výplaty"
 - Přírůstek `osoby.ja.tokPoOdvodech` musí dosáhnout cíle na haléře včetně přesné hranice.
   Pro všechny uvedené firmy se sčítá `firmy.<id>.vyplaceno`. Zvažte, které firmy do součtu patří.
   Náklady na mzdy, letošní zisk a schopnost rozdělit zisk posuzujte zvlášť.
-- Investice, tok mimo automatické příjmy i uloženou volbu udržte shodné. Změnu výpisu nebo částek opcí
+- Investice, pohyby v `dalsiTok` i uloženou volbu udržte shodné. Změnu výpisu nebo částek opcí
   nejdřív promítněte do společného základu nového porovnání.
 - Použijte `--ucel tok` nebo výchozí `auto`. Do limitu 1 024 kombinací se počítají i výklady a režimy korekcí, zde tedy
   4 × 2 × 2 = 16. [Uložení a návrat](podklady.md#snímek-porovnání-výkladů)
 
-Na výkladu může záležet i při stejném pořadí toků. Při mzdách 100 000 a 128 500 Kč místo 50 000 a 70 000 Kč
-zvýšení mzdy přidá společně 251 016 Kč a odděleně 248 760 Kč. V první větvi vyhrává mzda A s nulovou
+Na výkladu může záležet, i když pořadí podle toho, kolik zbude, zůstane stejné. Při mzdách 100 000 a 128 500 Kč místo 50
+000 a 70 000 Kč zvýšení mzdy přidá společně 251 016 Kč a odděleně 248 760 Kč. V první větvi vyhrává mzda A s nulovou
 výplatou zisku, ve druhé C. [Doklad](vystup.md#jak-číst-porovnání-výkladů) uvádí důvody pro každou možnost.
 
 ## Jak připojit soukromý výpis
@@ -349,9 +349,9 @@ i data odpovídají skutečným platbám. Proto zadala `tokZVypisu = podleVypisu
 
 - Z dividend jí po zahraniční srážce zůstalo 121 000 Kč.
 - Letos prodala akcie za 200 000 Kč, zaplatila za ně 150 000 Kč a na poplatcích dalších 1 000 Kč.
-  Kdyby nákup uhradila loni, do letošního toku by vstoupila jen tržba a letošní poplatky.
-- Z výpisu tedy přibylo 170 000 Kč před českou daní. Čistý roční tok včetně mzdy činí 631 884 Kč.
-  Po rozdělení zisku Dílny vzroste na 801 884 Kč.
+  Kdyby nákup uhradila loni, počítala by se letos jen tržba a letošní poplatky.
+- Z výpisu tedy přibylo 170 000 Kč před českou daní. I se mzdou jí za rok zbude 631 884 Kč,
+  po rozdělení zisku Dílny 801 884 Kč.
 
 Ve třetí variantě stačí opravit `eva.investicniVypis.udalosti.rijen.srazka`. Eva tehdy skutečně dostala o 2 500 Kč víc.
 Po přepočtu zápočtu vyšla česká daň vyšší o 2 494 Kč. Celkem zůstalo 801 890 Kč.
@@ -359,7 +359,7 @@ Původní CSV i první dvě varianty se zachovaly.
 
 Pokud zatím znáte jen haléřové úhrny za stát, vynechte příslušné `eva.investicniVypis.potvrzeni`.
 Spusťte `./alenka vyklady PLÁN.md --subjekt eva --ucel tok --obe-korekce`. Uvidíte dopad
-[převodu na celé Kč](vstup/prijmy.md#porovnání-celých-korun) na zápočet, daň i čistý tok.
+[převodu na celé Kč](vstup/prijmy.md#porovnání-celých-korun) na zápočet, na daň i na to, kolik zbude.
 Pohyby na účtu před českou daní zůstávají stejné.
 
 ```bash
@@ -372,7 +372,7 @@ Pohyby na účtu před českou daní zůstávají stejné.
 a vydané Kč za tyto obchody v daném roce do `tokZVypisu.prijato` a `tokZVypisu.zaplaceno`.
 Obě částky uveďte na haléře. U dividend odečtěte zahraniční srážku jen jednou.
 Stejně postupujte při zadání [dalších pohybů](kontrakty.md#kontrola-hotovosti) v `investicniVypis.pohyby`.
-U nich model kontroluje hotovost v původní měně. Převod mezi vlastními účty sám o sobě osobní tok nemění.
+U nich model kontroluje hotovost v původní měně. Převod mezi vlastními účty nezmění, kolik vám zbude.
 Po změně výpisu ověřte, zda se změnily i tyto částky. Bez doložení toku lze stále spočítat daň.
 
 Mzdu a podíly z firem plán přidá sám. Jiné pohyby, třeba skutečné platby za zvlášť posouzené
@@ -397,8 +397,8 @@ U obou ponechte `jan.dalsiTok.zaplaceno = 1 000 000 Kč`. Měňte jen `jan.osvc.
 ```
 
 **Při doložení skutečných výdajů zůstane Janovi o 37 810 Kč víc.** Roční daň klesne o 15 000 Kč,
-důchodové pojistné OSVČ o 16 060 Kč a zdravotní o 6 750 Kč. Janův čistý tok včetně mezd se zvýší
-z 1 096 700 Kč na 1 134 510 Kč. Obě firmy mají pořád stejné mzdové náklady.
+důchodové pojistné OSVČ o 16 060 Kč a zdravotní o 6 750 Kč. I se mzdami Janovi zbude
+1 134 510 Kč místo 1 096 700 Kč. Obě firmy mají pořád stejné mzdové náklady.
 
 ## Když jsou manželé také společníci
 

@@ -23,8 +23,8 @@ Záporné číslo říká, o kolik tyto zálohy převyšují roční částku mo
 úhrady předepsaných záloh. Pro tento případ CLI se zadaným `tok` vypíše také částku, která poplatníkovi po
 těchto platbách zbude.
 
-Řádky běžné DPFO pak mají pomlčku a peněžní tok odečte paušální daň a pojistná. Není-li daň rovna paušální
-dani, varianta se zdaní běžně. U výsledku stojí `Zdaněno běžně` s důvodem, nesplněná písmena § 7a odst. 1 uvede
+Řádky běžné DPFO pak mají pomlčku a při výpočtu, kolik zbude, se odečtou paušální daň a pojistná. Není-li daň rovna
+paušální dani, varianta se zdaní běžně. U výsledku stojí `Zdaněno běžně` s důvodem, nesplněná písmena § 7a odst. 1 uvede
 rozpis `spocitej --detail`. Stejná varianta vypočte i roční zdravotní a důchodové pojistné.
 
 Pro důchodové pojištění se bez dalších údajů předpokládá hlavní činnost po dobu uvedenou v `mesicu`. Pokud
@@ -44,7 +44,7 @@ Kladné `srazeneZalohy` současně aktivují výjimku podle § 38b. Do `ostatniD
 `ostatniZdravotniZalohy` patří ostatní zálohy započitatelné za stejný rok po případných vratkách.
 
 Vynechané volitelné částky mají hodnotu 0 Kč. Kladný výsledek je doplatek, záporný je přeplatek nebo
-částka k výplatě po započtení bonusu. Peněžní tok odečte celou roční povinnost jednou.
+částka k výplatě po započtení bonusu. Při výpočtu, kolik zbude, se celá roční povinnost odečte jednou.
 [Pokyny k přiznání za rok 2026, 7. oddíl](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_34.pdf)
 
 ### Přirážka od roku 2027

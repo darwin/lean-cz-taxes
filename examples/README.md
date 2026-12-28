@@ -9,10 +9,10 @@ po `./alenka sestav`. Pro vlastní údaje si [založte scénář mimo repozitá�
 
 | Moje otázka | Hotový scénář | Co v něm najdu |
 | --- | --- | --- |
-| Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami, porovnání čistého toku |
-| Stačí mi podklady k porovnání daně z nájmu? | [Nájem bytu](scenare/najem.md) | [Ověření rozsahu](../doc/spolehlivost.md) pro roční daň a čistý tok |
+| Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami a kolik v každé zbude |
+| Stačí mi podklady k porovnání daně z nájmu? | [Nájem bytu](scenare/najem.md) | [Ověření rozsahu](../doc/spolehlivost.md) pro roční daň a pro otázku, kolik zbude |
 | Na čem závisí, který režim se vyplatí? | [Nová zakázka a dražší materiál](scenare/pruzkum.md) | [Všechny kombinace](../doc/scenare.md#průzkum-celých-variant) okolností a voleb s nejvyšší možnou ztrátou |
-| Co když mi od července přidají? | [Dvě mzdy](scenare/atelier.md) | Měsíční rozpis nákladů zaměstnavatele a dopad na tok rodiny |
+| Co když mi od července přidají? | [Dvě mzdy](scenare/atelier.md) | Měsíční rozpis nákladů zaměstnavatele a o kolik víc zbude rodině |
 | Jak se liší dvě DPP u jednoho a dvou plátců? | [Mzda, dohody a živnost](scenare/prace.md) | Čistá odměna v měsíci a roční dopad srážkové daně |
 | Kolik ušetří sleva na pojistném u důchodce na částečný úvazek? | [Důchodce na částečný úvazek](scenare/slevy.md) | [Čistá mzda a náklad zaměstnavatele](../doc/vstup/prijmy.md#slevy-na-sociálním-pojistném) se slevou i bez ní, důsledek pozdního oznámení |
 | Kolik stojí zaměstnavatele riziková práce? | [Práce ve slévárně](scenare/rizikova-prace.md) | [Náklad zaměstnavatele](../doc/vstup/prijmy.md#riziková-práce-a-příspěvek-na-spoření) s vyšší sazbou pojistného a s příspěvkem na penzijní spoření při třech a dvou rizikových směnách. |

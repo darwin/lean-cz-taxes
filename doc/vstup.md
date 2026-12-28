@@ -215,7 +215,7 @@ lze vynechat celé skupiny údajů. Pro vynechaná pole platí tyto výchozí ho
 | `cpUhrn`, `kryptoUhrn` | Příjmy zadané v `cpPrijmy`, resp. `kryptoPrijmy`. |
 | `urokyPodilPoLimitu` | Celý uznatelný odpočet domácnosti připadá tomuto poplatníkovi. |
 | `osobni.invalidita`, `osobni.deti` | `zadna` a prázdný seznam. Další možnosti invalidity jsou `1-2` a `3`. |
-| `tok` | Peněžní tok se neurčuje. Při zadání objektu jsou povinná obě pole `prijato` a `zaplaceno`. |
+| `tok` | Model neurčí, kolik zbude. Při zadání objektu jsou povinná obě pole `prijato` a `zaplaceno`. |
 | `pojistne.zdravotniMinimumMesicu` | Počet měsíců (0 až 12) se odvodí z `pojistne.zdravotniZalohy`. Bez obou údajů se zdravotní pojistné OSVČ nepočítá. |
 | `pojistne.duchodoveHlavniMesicu`, `pojistne.duchodoveVedlejsiMesicu` | Počet měsíců příslušného druhu započtených pro vyměřovací základ podle § 5b. Při změně během roku zadejte obě pole. Bez obou údajů se v běžné variantě důchodové pojistné nepočítá. |
 | `pojistne.duchodoveRozhodneMesicu`, `pojistne.duchodoveHlavniRozhodneMesicu` | Výchozí je počet měsíců příslušného druhu pro § 5b. První pole udává vedlejší měsíce pro rozhodnou částku. Při změně druhu činnosti obě pole určují také poměr pro výpočet příjmu z vedlejší činnosti podle § 10 odst. 2. |
@@ -249,7 +249,7 @@ Zachování dřívějšího významu ve snímcích popisuje
 ```
 
 Tabulka pak přidá řádky `zaklad varianty`, `rozdil odvodu proti zakladu` a `rozdil toku proti zakladu`. V
-příkladu vychází rozdíl odvodů −31 896 Kč a toku 31 896 Kč. Rozdíl toku se vypíše, jen když tok zadávají obě
+příkladu jsou odvody o 31 896 Kč nižší a o stejnou částku víc zbude. Rozdíl toku se vypíše, jen když `tok` zadávají obě
 varianty. Výstup `--data` uvádí u varianty `zaklad` a `rozdilProtiZakladu` a v kořenovém klíči `vstup` celý
 vstup po rozbalení. Odkaz na neznámou nebo pozdější variantu a název, který má víc dřívějších variant,
 skončí chybou s cestou k poli.

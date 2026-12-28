@@ -22,7 +22,7 @@ Pronajímatel nemá další příjmy. Vyzkoušejte si z kořene projektu, co z t
   Obě varianty prošly přísnou kontrolou pro tento účel.
 - **Kolik mi zbude?** U obou variant uvidíte upozornění `tok.chybi`. Doplňte skutečně přijaté a zaplacené
   peníze do `tok.prijato` a `tok.zaplaceno`. Z daňově uznatelných výdajů nelze vyčíst, kdy peníze odešly.
-  Se stejným vstupem by přísná kontrola pro čistý tok skončila chybou.
+  Se stejným vstupem by přísná kontrola s `--ucel tok` skončila chybou.
 
 ## Před rozhodnutím
 

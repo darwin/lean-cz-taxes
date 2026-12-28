@@ -40,7 +40,7 @@ Když můžeš počítat, počítej. Chce-li uživatel jen výsledek, soubory ne
 
 Ptej se běžnou češtinou jen na chybějící údaje, které mohou změnit odpověď. Související údaje spoj. Na úvod obvykle
 stačí dvě až tři krátké otázky. Při nejasném cíli nabídni možnosti slovy uživatele. U [OSVČ](references/rozhovor.md#podnikání)
-rozliš oba významy paušálu a skutečně přijaté a vydané peníze. Pro samotný roční tok po odvodech v běžném režimu
+rozliš oba významy paušálu a skutečně přijaté a vydané peníze. Na otázku, kolik za rok zbude, v běžném režimu
 nežádej přehled záloh. Pokud lze spočítat jen část, řekni kterou. Neznámou částku nenahrazuj nulou.
 
 - Pro roky 2020 až 2024 nejdřív projdi [zvláštnosti starších let](references/starsi-roky.md). Mění, na co se ptát.
@@ -139,7 +139,7 @@ se ptej jednou a jen pro aktuální varianty. Datum potvrzení nedokládá histo
    `volba`.
 4. Vyber účel pro kontrolu, výpočet i srovnání. Použij `--ucel dan` pro roční daň po bonusu, `doplatek` pro vypořádání
    DPFO, `dan-celkem` pro daň včetně částek mimo přiznání, `duchodove` nebo `zdravotni` pro pojistné OSVČ, `odvody` pro
-   součet včetně pojistného a `tok` pro čistý tok. I po prázdném `otazky` ověř účel, třeba
+   součet včetně pojistného a `tok` pro částku, která zbude. I po prázdném `otazky` ověř účel, třeba
    `./alenka over CESTA.md --ucel tok --striktni --json`. Čti `kontrola.upozorneni`. Při `srovnatelne = false` nevyvozuj
    úsporu ani pořadí ze surových částek. U rozpracovaného ročního scénáře použij `--varianta "Název"` nebo
    [`--pripravene`](../../doc/scenare.md#výběr-ročních-variant). Druhá volba dovoluje odhady, při běžném výpočtu přeskočí nepotvrzené celé Kč pro zápočet. Uveď
@@ -192,7 +192,7 @@ XML předej příkazu místní cestou. Nevypisuj obsah XML, identifikační úda
 ## Jak odpovědět
 
 Začni výsledkem pro daný rok. Pojmenuj výchozí stav. Vysvětli, komu se částka změní, o kolik a proč.
-Rozliš [roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech](../../doc/vystup.md).
+Rozliš [roční povinnost, úhrady, doplatek či přeplatek a částku, která zbude](../../doc/vystup.md).
 Více variant ukaž v krátké tabulce. Uveď rozhodující předpoklady a při návratu i poslední potvrzení.
 Zápis oznam až po ověření souboru. Další otázku připoj jen tehdy, když odpověď uživatele může
 [změnit požadovaný výsledek](../../doc/spolehlivost.md).
@@ -211,7 +211,7 @@ Zápis oznam až po ověření souboru. Další otázku připoj jen tehdy, když
   a názvy variant zůstávají čitelné. Běžné HTML může obsahovat i skryté údaje dalších osob.
 - Pokud více variant splní zadaný cíl stejně dobře, řekni to hned. Další kritérium můžeš nabídnout podmíněně.
   Doporuč konkrétní možnost jen podle priorit, které uživatel skutečně uvedl.
-  Bez srovnatelných toků nelze z nižších odvodů usuzovat na více zbývajících peněz.
+  Bez srovnatelných příjmů a plateb nelze z nižších odvodů usuzovat, že zbude víc peněz.
 - Použij částky z výstupu. `null` nebo pomlčka neznamená nulu. U významného rozdílu ukaž konkrétní
   řádek a pojmenuj rozhodující vstup. V dokladu DPFO je `radky` objekt s názvy řádků jako klíči.
   Uvádíš-li právní oporu, ověř ji v `pravidla` dokladu

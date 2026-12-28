@@ -35,7 +35,7 @@ Návod pokračuje na hlavním listu až k doplatku **5 583 Kč** na ř. 91.
 U [podrobného rozpisu práce](vstup/prijmy.md#více-vztahů-a-dpč) vede odkaz u příjmů ze zaměstnání
 na `prace.vztahy`. Sražené zálohy doplňte [podle potvrzení](vstup/platby.md#zaplacené-zálohy).
 Už vrácený přeplatek na dani (`vracenyPreplatek`) snižuje tyto zálohy. Vrácené sociální pojistné
-(`prace.vraceno`) patří jen do peněžního toku.
+(`prace.vraceno`) přiznání nezmění, jen díky němu zbude víc.
 
 ### Formulář a přehled
 

@@ -9,7 +9,7 @@ PURPOSES = {"dan-celkem": ("danCelkem", "daň včetně částek mimo přiznání
             "zdravotni": ("zdravotni", "zdravotní pojistné OSVČ"),
             "duchodove": ("duchodove", "důchodové pojistné OSVČ"),
             "dan": ("danPoBonusu", "daň po bonusu"), "odvody": ("odvody", "odvody"),
-            "tok": ("tokPoOdvodech", "čistý tok"), "doplatek": ("doplatekDane", "doplatek daně")}
+            "tok": ("tokPoOdvodech", "kolik zbude"), "doplatek": ("doplatekDane", "doplatek daně")}
 
 
 LINKED_PURPOSES = ("vyplaty", "dppo", "vysledek")
@@ -17,9 +17,14 @@ LINKED_PURPOSES = ("vyplaty", "dppo", "vysledek")
 GOALS = {"nejnizsiVyplata": "tok", "nejvyssiCistyPrijem": "tok", "nejnizsiDan": "dan"}
 
 
+def beside_amount(name):
+    """Nazev ucelu primo u castky a v zahlavi sloupce. Z otazky kolik zbude tam zustane jen zbude."""
+    return name.removeprefix("kolik ")
+
+
 def add_options(parser, linked=False):
-    description = ("co má být úplné. Volby jsou %(choices)s. Výchozí auto u samostatné DPFO použije "
-                   "tok při jeho zadání, jinak odvody. U výkladů může zvolit také roční daň (dan).")
+    description = ("co má být úplné. Volby jsou %(choices)s. Volba tok porovná, kolik zbude. Výchozí auto u samostatné "
+                   "DPFO použije tok při jeho zadání, jinak odvody. U výkladů může zvolit také roční daň (dan).")
     if linked:
         description += " V propojeném plánu zvolí pro každý subjekt jeden účel přes všechny varianty."
     add_option(parser, "ucel", choices=("auto", *PURPOSES, *(LINKED_PURPOSES if linked else ())), default="auto", metavar="ÚČEL",
@@ -97,7 +102,7 @@ def evaluate(records, purpose):
                 note("mzda.minimum", "mzdyPoMesicich",
                      "U mzdy bez doplatekZdravotniho se nepočítá případný doplatek do minima.", "predpoklad")
             if purpose == "tok" and value is None:
-                note("tok.chybi", "tok", "Pro čistý tok zadejte tok.prijato i tok.zaplaceno podle skutečného pohybu peněz.")
+                note("tok.chybi", "tok", "Aby šlo určit, kolik zbude, zadejte tok.prijato i tok.zaplaceno podle skutečného pohybu peněz.")
         if purpose == "doplatek" and value is None:
             if result["radky"].get("pausalni: dan rovna pausalni § 7a/1") == "ano":
                 note("dan.pausalni", "pausalniRezim",

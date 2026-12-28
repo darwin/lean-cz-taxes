@@ -148,7 +148,8 @@ def check(result, purpose, keys, notes=None, skipped=()):
                     record = variant["osoby"].get(member, {})
                     if record.get(field) is None:
                         reasons.extend(f"{member} – {message}" for message in record.get("upozorneni", []))
-                notice(f"Nelze určit {description}. " + (" ".join(reasons) or "Ověřte podklady a režim plateb."),
+                unknown = f"Nelze určit, {description}. " if question == "tok" else f"Nelze určit {description}. "
+                notice(unknown + (" ".join(reasons) or "Ověřte podklady a režim plateb."),
                        "subjekt.chybi", "chybi")
             for member in uncapped:
                 notice(review.CEILING, "osvc.maximum", "chybi", member + ".pojistne.zakladyZeZamestnani")

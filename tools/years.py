@@ -16,7 +16,7 @@ from scenario_names import InputFields, field_path, year_names
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSVČ", obzp="zdravotní OBZP",
                socialniZamestnance="sociální zaměstnance", zdravotniZamestnance="zdravotní zaměstnance",
-               odvody="odvody celkem", tokPoOdvodech="tok po odvodech")
+               odvody="odvody celkem", tokPoOdvodech="zbude po odvodech")
 
 
 def amount(cell):

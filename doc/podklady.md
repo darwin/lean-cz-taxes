@@ -54,7 +54,7 @@ skutečné výdaje dědí údaje z první varianty. Každé místo označené `?
 Upravte i výchozí předpoklady v próze. Neznámé údaje nechte označené, známou nulu zapište
 jako `0`. Než celou část vynecháte, zkontrolujte [výchozí chování](vstup.md#výchozí-hodnoty).
 
-Po doplnění a [sestavení modelu](rychly-start.md#instalace) ověřte, zda lze porovnat čistý tok.
+Po doplnění a [sestavení modelu](rychly-start.md#instalace) ověřte, zda lze porovnat, kolik zbude.
 
 ```bash
 ./alenka over ~/moje-dane/2026/zivnost.md --ucel tok --striktni

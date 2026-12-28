@@ -660,7 +660,7 @@ class DocumentationTests(TerminalCase):
         survey = json.loads(output)["matice"]
         dividend, = [item for item in survey["prispevky"] if item["zmena"].startswith("jan.zahranicniDividenda")]
         self.assertEqual({dividend["sama"], dividend["nejmene"]["hodnota"], dividend["nejvice"]["hodnota"]}, {85000})
-        self.assertIn(f"vzroste o {money(85000)} při každé", " ".join(family.split()))
+        self.assertIn(f"Janovi zbude o {money(85000)} víc při každé", " ".join(family.split()))
         # Nabidka, kterou navod doporucuje jako zaklad, a jeji nahrada vychazeji pro Jana stejne.
         best, = [row for row in survey["kombinace"] if row["nejlepsi"] and row["kdyby"] == ["jan.zahranicniDividenda.zahrnout = ne"]]
         self.assertEqual(best["volba"][2:], ["atelier.vyplataZisku = 1 000 000", "dilna.vyplataZisku = 600 000"])

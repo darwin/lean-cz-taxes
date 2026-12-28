@@ -52,7 +52,7 @@ def reserves(options, scenario, cash="auto", assessed=None):
 
 
 def table(variants):
-    header = ["hranice", "ustanovení", "druh", "hodnota", "mez", "rezerva", "pole", "změna pole", "za hranicí: odvody", "za hranicí: tok"]
+    header = ["hranice", "ustanovení", "druh", "hodnota", "mez", "rezerva", "pole", "změna pole", "za hranicí: odvody", "za hranicí: zbude"]
     lines = []
     for variant in variants:
         rows = [header]

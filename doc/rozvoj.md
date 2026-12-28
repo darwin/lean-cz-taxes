@@ -15,7 +15,7 @@ a kdy se skutečně zaplatila.
 - **Účetnictví vede firma.** Do modelu přebíráme doložené údaje potřebné pro výpočet.
   Potvrzená nula a [neznámá částka](scenare.md#stačí-údaje-pro-moji-otázku) mají různé důsledky.
 - **Úpravy nezávislé na mzdě stačí spočítat jednou.** Při [hledání mzdy](plany.md#hledání-mzdy)
-  se pro každou mzdu znovu určí její náklad, navazující daň firmy a čistý příjem společníka.
+  se pro každou mzdu znovu určí její náklad, navazující daň firmy a kolik zbude společníkovi.
 - **Důkaz v Leanu platí za uvedených předpokladů.** Výsledky prověřujeme také na
   [vnějších příkladech](overeni.md#vnější-případy). Omezení zapisujeme do [hranic modelu](hranice-modelu.md).
 

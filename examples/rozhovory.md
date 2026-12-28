@@ -76,8 +76,8 @@ ověřili původní rok 2025 proti uloženému snímku.
 [Zadání](../tests/e2e/zadani/0024.md) · [Astra][0024-astra] · [Opus][0024-opus]
 
 Z firem B i C by společník dostal navíc 255 000 Kč. B by ale musela rozdělit všem společníkům
-600 000 Kč, zatímco C stačí 300 000 Kč. Oddělené posouzení skupin opcí snížilo osobní tok
-u všech možností o 6 000 Kč. Přírůstky zůstaly stejné a v obou výkladech vyhrála **firma C**.
+600 000 Kč, zatímco C stačí 300 000 Kč. Při odděleném posouzení skupin opcí by mu zbylo
+u všech možností o 6 000 Kč méně. Přírůstky zůstaly stejné a v obou výkladech vyhrála **firma C**.
 Na [samostatném příkladu](scenare/vyplata.md) můžete změnit mzdu a sledovat,
 [kdy už výklad rozhodne](../doc/propojene-scenare.md#změní-výklad-výběr-firmy).
 

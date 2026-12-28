@@ -9,8 +9,8 @@ import matrix_html
 import proofs
 import review
 from model_cli import form_notes, money_json
-from presentation import (HEADERS, LABELS, calculation, change_text, component_changes, conditions, correction_status,
-                          correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change, unbroken)
+from presentation import (HEADERS, LABELS, amount_label, calculation, capitalized, change_text, component_changes, conditions, correction_status,
+                          correction_value, display, paid_cash, settlement, signed, tax_base_change, unbroken)
 from scenario_changes import nearest
 from scenario_names import field_path, field_value
 from scenarios import input_changes, leaves, row_changes
@@ -105,7 +105,7 @@ def composition(amounts, coverage, index, purpose):
     if not complete and purpose not in ("tok", "odvody"):
         notes = "".join(f'<p class="small">{escape(n["zprava"])}</p>' for n in coverage["upozorneni"]
                         if n["index"] == index and n["druh"] == "chybi")
-    parts = [(COLORS.get(k, "other"), name[0].upper() + name[1:], amounts[k]) for k, name in LABELS.items()
+    parts = [(COLORS.get(k, "other"), capitalized(name), amounts[k]) for k, name in LABELS.items()
              if k not in ("odvody", "tokPoOdvodech") and amounts[k] is not None]
     positive = complete and all(x >= 0 for _, _, x in parts) and sum(x for _, _, x in parts) == amounts["odvody"]
     segments, legend = [], []
@@ -239,7 +239,7 @@ def consultation(receipt, bases, hint="<small>Tabulka výše zachová původní 
         plans.append(dict(name=item["nazev"], base=bases.get(i), notes=notes, amounts=amounts,
                           value=exact(value) if item["srovnatelne"] else None,
                           estimate=any(review.notice_label(n) == "Odhad" for n in alerts)))
-    data = dict(plans=plans, purpose=purpose, label=purpose_label(control), labels=HEADERS,
+    data = dict(plans=plans, purpose=purpose, label=amount_label(control), labels=HEADERS,
                 mode=correction_status(receipt), skipped=len(control.get("vynechane", [])))
     return (f'<section id="pair" data-plans="{escape(money_json(data))}" hidden>'
             '<div class="split"><h2>Vlastní porovnání</h2>'
@@ -283,7 +283,7 @@ def overview(receipt, order, bases, mode, outcome=None):
             '<div aria-live="polite" aria-atomic="true">']
     for i in order:
         item = items[i]
-        value, label = item["hodnota"], purpose_label(control)
+        value, label = item["hodnota"], amount_label(control)
         if purpose == "doplatek" and value is not None:
             label = "Přeplatek DPFO" if value < 0 else "Doplatek DPFO"
             value = abs(value)
@@ -427,8 +427,8 @@ def group_table(group, rows, variant, links):
     count = len(rows)
     unit = "řádek" if count == 1 else "řádky" if count < 5 else "řádků"
     highlight, note = (), ""
-    if group == "Peněžní tok":
-        highlight = ("Peněžní tok po DPFO a pojistném",)
+    if group == "Kolik zbude":
+        highlight = ("Zbude po DPFO a pojistném",)
         note = cash_note(variant)
     elif group == "Vypořádání DPFO":
         highlight = (rows[-1][0],)
@@ -460,7 +460,7 @@ def breakdown(receipt, links, order, bases):
                 primary.append(details(f'Změna odvodů proti variantě {base["nazev"]}',
                                        table(["Složka v Kč", "Před", "Po", "Rozdíl"], changes, ("Odvody",)), opened=True))
         for group, rows in calculation(v, coverage[i]["uplne"]):
-            column = primary if group == "Peněžní tok" else other
+            column = primary if group == "Kolik zbude" else other
             column.append(group_table(group, rows, v, links))
         columns = "paired" if len(primary) == 1 and other else "stacked"
         parts.append(f'<div class="{columns}"><div class="highlights">{"".join(primary)}</div>'

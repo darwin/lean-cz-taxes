@@ -49,7 +49,7 @@ Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
 Například pojistné, které model pro daný vstup nepočítal, má v `castky` hodnotu `null`
 a do součtu odvodů nevstoupí.
 
-## Proč se změnil čistý tok, když odvody zůstaly stejné?
+## Proč zbude jiná částka, když odvody zůstaly stejné?
 
 Živnostník uplatňuje výdaje procentem z příjmů. V evidenci plateb našel dalších 10 000 Kč,
 které už zaplatil. V [odvozené variantě](../../doc/vstup.md#varianta-ze-základu) proto opraví jen
@@ -82,9 +82,9 @@ def comparePayments : Except String (String × Int × Option Int) := do
 #guard comparePayments.toOption == some ("Plán", 0, some (-10000))
 ```
 
-Funkce `baseDifference` vrátí název základu, změnu odvodů a změnu čistého toku.
-Oproti plánu zůstaly odvody stejné a čistý tok klesl o **10 000 Kč**.
-Pokud by některá varianta neměla zadaný tok, na místě posledního údaje by bylo `none`.
+Funkce `baseDifference` vrátí název základu, změnu odvodů a změnu částky, která zbude.
+Oproti plánu zůstaly odvody stejné a zbude o **10 000 Kč** méně.
+Pokud by některá varianta neměla zadaný `tok`, na místě posledního údaje by bylo `none`.
 Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../../doc/overeni.md#kontrola-dokumentace).
 
 ## Kde hledat v kódu
@@ -102,7 +102,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`ListChanges.lean`](ListChanges.lean) | [Změny v seznamu](../../doc/scenare.md#změny-v-seznamu). Najde vybrané řádky v základu, odmítne nejednoznačný výběr i dvojí změnu a k novému seznamu vrátí původ jeho částí. |
 | [`Composition.lean`](Composition.lean) | [Skládání variant](../../doc/scenare.md#skládání-variant). Připojí k základu vlastní řádky dalších variant, sečte pevné posuny a rozpor vrátí jako střet, který musí rozhodnout uživatel. |
 | [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. Při neznámém klíči dohledá další překlepy v ročním vstupu podle [katalogu polí](../../doc/gramatika/katalog-v1.json) přiloženého při sestavení. |
-| [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
+| [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a částku, která po nich zbude, `baseDifference` je porovná se základem. |
 | [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe alenka-model radky`. |
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |

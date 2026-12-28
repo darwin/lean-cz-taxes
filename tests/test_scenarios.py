@@ -155,11 +155,11 @@ varianta Odhad z Plán
             report = spaced(self.cli("zprava", path, *flags))
             self.assertIn("Mimo pořadí", report)
             self.assertIn("Bez měsíců", report)
-            self.assertIn("První pásmo: čistý tok 390 072 Kč", report)
+            self.assertIn("První pásmo: zbude 390 072 Kč", report)
             # Stejna castka je mezivysledek pred pojistnym u uplne varianty.
             self.assertEqual(report.count("440 840"), 1 if flags else 0)
             if flags:
-                self.assertIn("Tok po roční DPFO před pojistným</th><td>440 840 Kč", report)
+                self.assertIn("Zbude po roční DPFO před pojistným</th><td>440 840 Kč", report)
             self.assertNotIn("136 860", report)
 
     def test_scope_by_purpose(self):
@@ -677,7 +677,7 @@ varianta Nabídka z Plán
         self.assertEqual(second["rozdilProtiZakladu"], {"odvody": 7500, "tokPoOdvodech": None})
         difference = self.cli("porovnej", path)
         self.assertIn("100 000 → 100 001", difference)
-        self.assertIn("čistý tok nelze porovnat", difference)
+        self.assertIn("  Nelze porovnat odvody ani to, kolik zbude.\n", difference)
 
     def test_list_differences(self):
         """Ze seznamu vypiseme zmenena pole a cele radky, ktere pribyly nebo zmizely. V JSON zustavaji cele seznamy."""

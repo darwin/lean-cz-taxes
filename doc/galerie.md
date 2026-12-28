@@ -10,7 +10,7 @@
 
 U každé ze šesti otázek najdete snímek zprávy a příkaz, kterým si ji můžete vytvořit. Všechna data jsou smyšlená.
 
-![Dva řádky přidají skutečné výdaje. Příkaz alenka porovnej ukáže změnu odvodů i čistého toku.](obrazky/porovnani.svg)
+![Dva řádky přidají skutečné výdaje. Příkaz alenka porovnej ukáže změnu odvodů i kolik zbude navíc.](obrazky/porovnani.svg)
 
 Po [sestavení modelu](rychly-start.md#instalace) spusťte vybraný příkaz z kořene projektu.
 V domovském adresáři potřebujete volný název souboru. Vytvořený soubor HTML otevřete v prohlížeči.
@@ -27,7 +27,7 @@ Tlačítko **Tisk pro konzultaci** připraví stručný přehled pro vybranou dv
 ./alenka zprava examples/scenare/osvc.md --varianta "Výdajový paušál" --varianta "Skutečné výdaje" --html --vystup ~/osvc.html
 ```
 
-![Skutečné výdaje proti výdajovému paušálu a rozklad změny čistého toku](obrazky/zprava.png)
+![Skutečné výdaje proti výdajovému paušálu a složení částky, která zbude navíc](obrazky/zprava.png)
 
 ## Truhlář · Co zvolit, když nevím, jestli přijde zakázka?
 

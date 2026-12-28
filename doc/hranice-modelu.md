@@ -149,9 +149,9 @@ roku 2026 zakládá povinnost přímo odstavec 7.
 - [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2020–2027 soukromé dividendy jednoho rezidenta bez souvisejících výdajů. Druh příjmu,
   datum, kurz (§ 38), stát a použití smlouvy (§ 37) potvrzuje uživatel. [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu) úhrnů za stát na celé Kč
   zůstává otevřený. Potvrzené částky se nemění, u nepotvrzených lze [porovnat dopad](vstup/prijmy.md#částky-po-přepočtu-měny).
-- [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se spoluprací manželů. Pro výpočet toku uživatel potvrzuje skutečná
-  data a korunové částky nebo zadává skutečné příjmy a platby zvlášť. Pohyby mimo dividendy, uzavřené prodeje a
-  [kontrakty](kontrakty.md) doplní sám, včetně nákupů dosud držených akcií.
+- [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se spoluprací manželů. Aby šlo určit, kolik zbude, potvrzuje
+  uživatel skutečná data a korunové částky nebo zadává skutečné příjmy a platby zvlášť. Pohyby mimo dividendy, uzavřené
+  prodeje a [kontrakty](kontrakty.md) doplní sám, včetně nákupů dosud držených akcií.
 - [Kontrola hotovosti](kontrakty.md#kontrola-hotovosti) porovnává pohyby s dodanými zůstatky a mezisoučty. Shoda sama nezaručuje úplnost ani věcnou
   správnost, společný součet neodhalí záměnu druhů uvnitř skupiny. Další pohyby slouží jen ke kontrole, daňově je
   [posuzuje uživatel](kontrakty.md#posouzení-dalších-pohybů). Roční výpočet vyžaduje podklady do 31. prosince.
@@ -320,9 +320,9 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
   samostatné posouzení. Zaměstnanec navíc podává přiznání, když dostal mzdu za uplynulá léta, odečítá dar do zahraničí
   (odst. 2), zaměstnavatel oznámil dluh na dani, který zavinil zaměstnanec (odst. 4), nebo mu vznikl příjem z předčasně
   ukončeného spoření na stáří (odst. 5). Žádný z těchto důvodů model nezná.
-- Do odvodů a toku zahrnujeme vedle roční daně také srážku z DPP a nízké mzdy ponechanou mimo přiznání, od roku 2027
-  samostatnou zálohu. Při dani rovné paušální dani se tyto příjmy v ročním přiznání nevypořádají. Řádky samotné roční
-  daně a doplatku zůstávají oddělené.
+- Do odvodů i do částky, která zbude, zahrnujeme vedle roční daně také srážku z DPP a nízké mzdy ponechanou mimo
+  přiznání, od roku 2027 samostatnou zálohu. Při dani rovné paušální dani se tyto příjmy v ročním přiznání nevypořádají.
+  Řádky samotné roční daně a doplatku zůstávají oddělené.
 - Roční nárok na bonus a rozdíl předepsané daně a tohoto nároku jsou výsledky za celý rok. U dvou dětí činí při příjmu
   134 400 Kč roční bonus 37 524 Kč. Skutečná platba či vratka závisí také na zálohách, již vyplacených měsíčních
   bonusech a žádosti o výplatu (§ 35c odst. 11 a 12).
@@ -469,16 +469,15 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 Vstupy · [Zdravotní pojistné OBZP](vstup/pojistne.md#zdravotní-pojistné-obzp)
 
 Za každý celý měsíc bez zaměstnání zakládajícího účast, samostatné činnosti nebo platby státem vyjde při trvalém pobytu
-v ČR v roce 2026 částka 3 024 Kč. Příjem z nájmu výsledek neurčuje. Roční součet pojistného OBZP se odečte od peněžního
-toku po pojistném. Při paušálním režimu po část roku se pojistné OBZP za zbývající měsíce promítne také do toku po
-úhradě paušálních záloh. Platí se do osmého dne následujícího měsíce (§ 10 zákona č. 592/1992 Sb.), platební kalendář
-tyto platby neuvádí. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp) Bez trvalého pobytu vyjde nula.
-Děti cizinců s dlouhodobým pobytem, které pojistné platí samy (§ 5 písm. d) zákona č. 48/1997 Sb.), nepočítáme. Pracovní
-poměr, ze kterého plynou jen osvobozené příjmy, zaměstnání pro zdravotní pojištění nezakládá (§ 5 písm. a) bod 1). Totéž
-platí pro žáka nebo studenta, který má jen odměnu za praktický výcvik (bod 2). Do `prace` ho nezadávejte.
-Některé důvody platby státem musíte pojišťovně do osmi dnů oznámit, do konce roku 2025 to platilo pro všechny
-(§ 10 odst. 5 zákona č. 48/1997 Sb.). Bez oznámení může pojistné chtít po vás
-([5 Ad 4/2026-113](https://vyhledavac.nssoud.cz/DokumentOriginal/Html/784710)). Splnění této povinnosti model neposuzuje.
+v ČR v roce 2026 částka 3 024 Kč. Příjem z nájmu výsledek neurčuje. O roční součet pojistného OBZP zbude méně. Při
+paušálním režimu po část roku se pojistné OBZP za zbývající měsíce promítne také do částky, která zbude po úhradě
+paušálních záloh. Platí se do osmého dne následujícího měsíce (§ 10 zákona č. 592/1992 Sb.), platební kalendář tyto
+platby neuvádí. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp) Bez trvalého pobytu vyjde nula. Děti cizinců s dlouhodobým pobytem, které
+pojistné platí samy (§ 5 písm. d) zákona č. 48/1997 Sb.), nepočítáme. Pracovní poměr, ze kterého plynou jen osvobozené
+příjmy, zaměstnání pro zdravotní pojištění nezakládá (§ 5 písm. a) bod 1). Totéž platí pro žáka nebo studenta, který má
+jen odměnu za praktický výcvik (bod 2). Do `prace` ho nezadávejte. Některé důvody platby státem musíte pojišťovně do
+osmi dnů oznámit, do konce roku 2025 to platilo pro všechny (§ 10 odst. 5 zákona č. 48/1997 Sb.). Bez oznámení může
+pojistné chtít po vás ([5 Ad 4/2026-113](https://vyhledavac.nssoud.cz/DokumentOriginal/Html/784710)). Splnění této povinnosti model neposuzuje.
 
 ## Zdravotní pojistné OSVČ
 
@@ -519,7 +518,7 @@ Vstupy · [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-os
   - Za rok 2020 oceňuje řádek 41a měsíce bez minima zálohou ze zisku roku 2020, zákon zálohou, kterou by OSVČ platila
     (§ 28c odst. 6). Přehled za rok 2020 proto sestavíme jen s minimem po celý rok.
 - Pojistné OSVČ není daňovým výdajem (§ 25 odst. 1 písm. g) zákona o daních z příjmů), do `skutecneVydaje` proto
-  nepatří. Řádek s peněžním tokem po dani a pojistném odečte roční pojistné od toku po DPFO. Platby pojistného a záloh
+  nepatří. Do výpočtu, kolik zbude, model sám zahrne roční pojistné. Platby pojistného a záloh
   do `tok.zaplaceno` nezahrnujte.
 
 ## Důchodové pojistné OSVČ
@@ -604,7 +603,7 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   % dává čistý model základ 117 520,40 Kč a výchozí režim 117 520 Kč. Při 293 802 Kč dává čistý model 117 520,80 Kč bez
   účasti, výchozí režim 117 521 Kč s pojistným 18 877 Kč ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 - Pojistné není daňovým výdajem (§ 25 odst. 1 písm. g) zákona o daních z příjmů), do `skutecneVydaje` proto nepatří.
-  Řádek s peněžním tokem po dani a pojistném odečte ta roční pojistná, o která varianta žádá. Platby pojistného a záloh
+  Do výpočtu, kolik zbude, model sám zahrne ta roční pojistná, o která varianta žádá. Platby pojistného a záloh
   do `tok.zaplaceno` nezahrnujte.
 
 ## Paušální režim
@@ -1260,7 +1259,8 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   Sociální pojistné se počítá z úhrnu základů zaměstnanců uvedených v plánu za měsíc a firmu.
   U dalších zaměstnanců v účetnictví může samostatné zaokrouhlení změnit náklad.
   Mzda v části měsíce je zadaná skutečná částka. Přeplatek pojistného se automaticky nevrací.
-  Pro souběh se živností je třeba doplnit další tok a pojistné. Roční mzda sama nestačí k určení čistého toku.
+  Pro souběh se živností je třeba doplnit další příjmy, platby a pojistné. Samotná roční mzda k určení, kolik zbude,
+  nestačí.
 - [Měsíční odvody firmy](propojene-scenare.md#měsíční-odvody-firmy) zahrnují jen zaměstnance uvedené v plánu.
   - **remittance.payroll-office** · Firma má jednu mzdovou účtárnu. Více účtáren odvádí sociální pojistné každá za sebe
     (§ 10 zákona č. 589/1992 Sb.), součet by se pak mohl lišit zaokrouhlením.

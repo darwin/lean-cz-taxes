@@ -52,7 +52,7 @@ Změnu vstupů pak můžete posoudit zvlášť.
 
 > Vrať se k `~/moje-dane/2026.md`. Vedle původního plánu přidej variantu s další zakázkou.
 > Za stejnou činnost bych ještě letos dostal 200 tisíc Kč navíc, výdaje se nezmění.
-> Ukaž, která pole se změnila a o kolik mi vzrostou odvody a čistý tok.
+> Ukaž, která pole se změnila, o kolik mi vzrostou odvody a kolik mi zbude navíc.
 
 Zkontrolujte, s jakou variantou agent výsledek porovnává. U této změny se zvýší tržby
 i skutečně přijaté peníze. [Stejnou otázku si můžete projít krok za krokem](rychly-start.md).
@@ -85,7 +85,7 @@ předem posouzené údaje. Nejasné právní zařazení ponechte otevřené.
 
 Agent vám pomůže oddělit například dividendy a vysvětlí, co v dílčím výsledku chybí.
 [Ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) můžete opravit jedinou platbu
-a porovnat, jak se změní osobní tok při stejné mzdě a stejných výplatách zisku.
+a porovnat, kolik vám zbude při stejné mzdě a stejných výplatách zisku.
 Připravte jen potřebné řádky bez osobních údajů. Celý výpis neposílejte.
 
 Pro první pokus bez vlastních údajů požádejte agenta o [interaktivní ukázku dvou firem](propojene-scenare.md#ze-které-firmy-vyplatit-zisk).

@@ -344,7 +344,7 @@ def Assessment.healthCost (r : Assessment) : Option Int :=
   ((r.flat.bind (·.amounts)).map (·.health)).orElse fun _ =>
     r.health.map fun (_, h) => h.premium - r.variant.premiums.healthCredit
 
-/-- Odvody a cisty tok z tehoz vymereni. Neuplatnene pojistne se do souctu nepocita. -/
+/-- Odvody a castka, ktera po nich zbude, z tehoz vymereni. Neuplatnene pojistne se do souctu nepocita. -/
 def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
   let a := r.flat.bind (·.amounts)
   let tax := r.finalTax
@@ -370,7 +370,7 @@ def Assessment.amounts (r : Assessment) : Json := Id.run do
     ("socialniZamestnance", employee (·.employeeSocial)), ("zdravotniZamestnance", employee (·.health.employee)),
     ("odvody", toJson total), ("tokPoOdvodech", toJson cash)]
 
-/-- Rozdil odvodu a cisteho toku proti zakladni variante. Tok se porovna, jen kdyz ho maji obe varianty. -/
+/-- O kolik se proti zakladni variante lisi odvody a castka, ktera zbude. Tu porovname, jen kdyz ji maji obe varianty. -/
 def baseDifference (vs : List Assessment) (r : Assessment) : Option (String × Int × Option Int) := do
   let b ← vs[← r.variant.base]?
   let (total, cash) := r.totals

@@ -6,7 +6,8 @@ from itertools import combinations
 from operator import and_, or_
 
 from linked import PURPOSES
-from presentation import advance_gap, correction_status, display, signed
+from presentation import advance_gap, capitalized, correction_status, display, signed
+from review import beside_amount
 from scenario_matrix import joined
 from terminal import Terminal, safe
 
@@ -425,7 +426,7 @@ def cell_text(outcome, row, column, starred):
 def grid(term, outcome, choices):
     """Situace v radcich a volby ve sloupcich, na uzkem terminalu naopak. Volba popsana vic sloupci patri do radku vzdy.
     Bez voleb a bez okolnosti prosty seznam."""
-    label, situations = purpose_text(outcome), outcome.situations
+    label, situations = amount_text(outcome), outcome.situations
     best = {place for place in outcome.grid if outcome.top(*place)}
     if len(situations) == 1 or len(outcome.choices) == 1:
         entries = list(outcome.listing(choices))
@@ -545,7 +546,7 @@ def markdown(outcome):
         heads = outcome.heads(len(outcome.choices) == 1)
         if len(outcome.situations) == 1 or len(outcome.choices) == 1:
             rows = [[*names, amount(*place), delta] for place, names, delta in outcome.listing(choices)]
-            return table([*heads, purpose, "Proti základu"], rows, len(heads))
+            return table([*heads, amount_text(outcome), "Proti základu"], rows, len(heads))
         turned = len(heads) > 1 or len(outcome.choices) > LONG
         plan = outcome.layout(turned, choices, grouped=False)
         rows = [[*names, *(amount(*place) for place in places)] for names, places in plan.rows]
@@ -556,7 +557,7 @@ def markdown(outcome):
             rows.append([LOSS, *[""] * (len(plan.heads) - 1), *losses])
         return table([*plan.heads, *plan.titles, *extra], rows, len(plan.heads))
 
-    purpose, decision = purpose_text(outcome), outcome.decision()
+    decision = outcome.decision()
     best = " Tučně je nejlepší volba." if any(outcome.top(*key) for key in outcome.grid) else ""
     choices = outcome.shortlist()
     count = display(len(outcome.choices))
@@ -564,7 +565,8 @@ def markdown(outcome):
     if whole:
         best += f" Tabulka obsahuje jen nejlepší volby, všech {count} najdete na konci oddílu."
     base = quoted(outcome.matrix.base.name) + (f" s výsledkem {display(result)}" if (result := basis(outcome)) is not None else "")
-    yield from (f"## {outcome.matrix.name}", f"Základ je {base}. {purpose} v Kč.{best}", combinations(choices))
+    yield from (f"## {outcome.matrix.name} · {PURPOSES[outcome.purpose][1]}",
+                f"Základ je {base}. Částky jsou v Kč.{best}", combinations(choices))
     yield from (part if isinstance(part, str) else table(*part, len(part[0])) for part in findings(outcome, decision))
     if rows := list(effects(outcome)):
         yield table(EFFECTS, rows)
@@ -613,8 +615,11 @@ def check(term, outcome, year, control):
 
 
 def purpose_text(outcome):
-    label = PURPOSES[outcome.purpose][1]
-    return label[0].upper() + label[1:]
+    return capitalized(PURPOSES[outcome.purpose][1])
+
+
+def amount_text(outcome):
+    return capitalized(beside_amount(PURPOSES[outcome.purpose][1]))
 
 
 def basis(outcome):

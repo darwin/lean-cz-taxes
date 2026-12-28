@@ -13,7 +13,7 @@ soubory i výsledky ukládejte mimo projekt.
 
 `python3 tools/sensitivity.py examples/varianty.json --varianta 7 --pole ostatni.cpPrijmy --krok 1` přepočte
 příjem o korunu níže a výše. U celokorunového hodnotového testu uvede obě sousední částky, změnu odvodů,
-změnu toku a deklaraci v dokladu.
+o kolik víc nebo méně zbude a deklaraci v dokladu.
 
 U akcií zadejte například `--pole 'ostatni.akcie[0].prevod'` pro porovnání posledního dne před splněním
 časového testu s prvním dnem po něm. Pro příjmy OSVČ s vedlejší účastí hledá nástroj hranici přímo voláním
@@ -32,7 +32,7 @@ zachovávají hotovost. Výstup označuje nejbližší z nalezených hranic pro 
 U cenných papírů hledá přepínač `--krok 0.01` sousední příjmy po haléřích. Je-li zadán i `cpUhrn`, zůstává
 při posunu příjmu zachován rozdíl mezi úhrnem všech převodů a zadanými krátkodobými příjmy. Například při
 dalších převodech za 0,50 Kč stačí posun krátkodobého příjmu z 99 999,50 na 99 999,51 Kč. Přehled přičte
-změnu hotovosti k čistému toku s haléřovou přesností.
+změnu hotovosti k částce, která zbude, s haléřovou přesností.
 
 ## Rezervy do zákonných hranic
 
@@ -55,7 +55,7 @@ Hodnoty mezí pocházejí z konstant modelu a výstup `--data` je uvádí u kaž
 - Když změně brání pevný `duchodovyUrcenyZaklad`, u hranice se zobrazí `omezeni`. Zpráva uvede všechny takové hranice
   zvlášť.
 
-Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sníží čistý tok o 7 499 Kč. Obrat pro DPH nástroj
+Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a po další koruně zbude o 7 499 Kč méně. Obrat pro DPH nástroj
 odhaduje příjmy ze samostatné činnosti a dopad registrace nepočítá. U spolupracujících manželů ho měří podnikateli před
 rozdělením příjmů. Limity spolupráce podle § 13 hlídá už kontrola vstupu. Přepínač `--json` vrátí stejné údaje strojově.
 
@@ -70,7 +70,7 @@ průchod širším rozsahem. Okolí nalezené hranice můžete projít po korun�
 python3 -B tools/goal_seek.py examples/scenare/osvc.md --pole osvc.zivnost --cil 300000 --od 1495300 --do 1495320 --krok 1
 ```
 
-| Záznam v `intervaly[0]` | Tržby | Čistý tok |
+| Záznam v `intervaly[0]` | Tržby | Zbude |
 | --- | ---: | ---: |
 | `pred` | 1 495 307 Kč | 299 999 Kč |
 | `od` | 1 495 308 Kč | 300 000 Kč |
@@ -83,13 +83,13 @@ Výchozí částkou je `tokPoOdvodech`, volba `--castka` nabízí i
 `odvody`, `danPoBonusu`, `zdravotni` a `duchodove`. Přepínač `--nejvyse` hledá hodnoty, při kterých částka
 cíl nepřekročí, a `--proti 2` sleduje rozdíl proti jiné variantě téhož souboru.
 
-Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední hodnotou za každým krajem. Čistý tok
-není všude rostoucí. Cíl proto může splnit víc oddělených intervalů. Položka `pruchod` uvádí `uplny`, pokud
+Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední hodnotou za každým krajem. Z vyšších
+tržeb nemusí vždy zbýt víc. Cíl proto může splnit víc oddělených intervalů. Položka `pruchod` uvádí `uplny`, pokud
 nástroj vyhodnotil každou korunu rozsahu, jinak `priblizny`.
 
 Jen při úplném průchodu prázdný seznam vylučuje řešení. Úplný průchod vynutí `--krok 1`.
-Záleží i na tom, kolik peněz skutečně odešlo. Například celoroční hlavní živnost s 60% paušálem
-a s tokem rovným tržbám dosáhne za rok 2026 čistých 600 000 Kč poprvé při tržbách 711 570 Kč.
+Záleží i na tom, kolik peněz skutečně odešlo. Například z celoroční hlavní živnosti s 60% paušálem
+a bez zaplacených výdajů zbude za rok 2026 aspoň 600 000 Kč poprvé při tržbách 711 570 Kč.
 
 ## Průběh odvodů přes rozsah příjmu
 
@@ -103,13 +103,13 @@ python3 -B tools/income_profile.py examples/scenare/osvc.md --pole osvc.zivnost 
 
 U varianty „První pásmo“ se mezi 1 500 000 Kč a 1 500 001 Kč zvýší roční odvody ze 109 928 Kč
 na 196 020 Kč. Při překročení hranice model v tomto scénáři přejde na běžný výpočet. Po přičtení
-jedné koruny tržeb klesne čistý tok o **86 091 Kč**. [Předpoklady paušálního režimu](vstup/pausalni-rezim.md)
+jedné koruny tržeb zbude o **86 091 Kč** méně. [Předpoklady paušálního režimu](vstup/pausalni-rezim.md)
 
 | Ve variantě | Co sledovat |
 | --- | --- |
-| `useky` | Úseky se stálou sazbou změny odvodů v procentech pole, s odvody a čistým tokem na obou krajích |
+| `useky` | Úseky se stálou sazbou změny odvodů v procentech pole. Na obou krajích uvádí odvody a kolik zbude. |
 | `skoky` | Sousední koruny s velkou změnou a hranice modelu, které při ní změnily stav |
-| `poklesyToku` | Skoky, při kterých čistý tok klesne |
+| `poklesyToku` | Skoky, po kterých zbude méně |
 
 Kořenový seznam `pruseciky` uvádí hodnoty, od kterých se pořadí dvou variant podle odvodů obrátí. Přepínač
 `--csv` vypíše úseky jako tabulku.
@@ -149,8 +149,9 @@ základů přímo pod částkou. V oddílu **Jak vyšel výsledek** uvidíte i p
 pojistných, pokud je lze porovnat. **Odhadované vstupy** rozbalíte v upozornění nad výsledkem.
 
 V oddílu **Vlastní porovnání** můžete vybraný řádek porovnat s jinou srovnatelnou variantou.
-Tím nezměníte původní rozdíly v tabulce ani dědění vstupů. U čistého toku ukazuje vodopádový graf,
-kolik přidala změna toku před odvody a jak se projevily odvody. Pokles daně zvyšuje zůstatek.
+Tím nezměníte původní rozdíly v tabulce ani dědění vstupů. U otázky, kolik zbude, ukáže vodopádový graf,
+z čeho se rozdíl skládá, tedy změnu peněz před odvody a jednotlivé odvody. Nižší daň má v grafu
+kladnou částku, protože díky ní zbude více.
 Když se jednotlivé složky nedají srovnat, graf použije celkové odvody.
 
 **Tisk pro konzultaci** shrne vybraný výsledek, případné vlastní porovnání, předpoklady a otevřené
@@ -181,7 +182,7 @@ V obou formátech najdete
 - složení odvodů a rozdíly proti základu, které spočítal model,
 - pravidla, která nepoužily všechny varianty, s citací a zněním,
 - podmínky převzaté ze vstupu a použité výklady,
-- tři nejbližší hranice každé varianty se změnou odvodů a toku za hranicí.
+- tři nejbližší hranice každé varianty a o kolik se za nimi změní odvody i částka, která zbude.
 
 Zpráva vychází ze vstupu, dokladu a přepočtu hranic z `tools/reserves.py`. Dva běhy stejné verze
 nad stejným vstupem dají stejný soubor. **HTML obsahuje i rozbalené vstupy a názvy podkladů**,

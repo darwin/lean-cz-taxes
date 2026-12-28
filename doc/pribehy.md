@@ -30,7 +30,7 @@ Přechod na skutečné výdaje mění jediné pole. První pásmo je samostatná
 ./alenka spocitej examples/scenare/osvc.md
 ```
 
-V tabulce projděte nejprve roční daň a obě pojistná, potom čistý tok.
+V tabulce projděte nejprve roční daň a obě pojistná, potom sloupec **Zbude**.
 Sloupec rozdílu níže porovnává, kolik zbude ze stejného půlmilionu před odvody.
 
 | Varianta | Odvody | Zbude | Rozdíl proti výdajovému paušálu |
@@ -53,7 +53,7 @@ Agent ověří dodatečné výdaje a zvolený základ. Přidá odvozenou variant
 a původní varianty ponechá. Při změně údajů znovu prověří předpoklady případného paušálního režimu.
 
 [Přidejte tuto zakázku do kopie](rychly-start.md#2-uložte-vlastní-kopii).
-Se skutečnými výdaji bez dalších nákladů se čistý tok zvýší o 130 294 Kč.
+Se skutečnými výdaji bez dalších nákladů zbude o 130 294 Kč víc.
 
 ## 2. Zaměstnání, děti, hypotéka a prodej cenných papírů
 

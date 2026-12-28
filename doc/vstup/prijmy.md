@@ -42,7 +42,7 @@ mimo roční přiznání je v `castky.danMzdyMimoPriznani`.
 
 Z měsíčních mezd tabulka počítá také pojistné zaměstnance a zaměstnavatele, čistou mzdu a náklad
 zaměstnavatele. Pojistné zaměstnavatele uvádí v součtu za rok zvlášť na sociálním a na zdravotním pojištění.
-Pojistné zaměstnance vstupuje do součtu odvodů a do peněžního toku po pojistném, do `tok.prijato` proto
+Pojistné zaměstnance vstupuje do součtu odvodů a snižuje částku, která zbude. Do `tok.prijato` proto
 patří hrubá mzda.
 
 Dvanáct mezd po 50 000 Kč za rok 2026 dává 42 600 Kč sociálního a 27 000 Kč zdravotního pojistného, po dani
@@ -113,7 +113,7 @@ nepřijímá.
   Tabulka ukáže rozhodný příjem pro DPP i DPČ v daném roce.
   V JSON obsahuje `prace.vyplaty` měsíční rozpis po plátcích, vztazích a složkách ve vstupním pořadí
   daného měsíce. Do `tok.prijato` zahrňte peněžní plnění před odvody. Skutečně přijatý přeplatek
-  sociálního pojištění uveďte jen v `prace.vraceno`. Samotný nárok tok nemění.
+  sociálního pojištění uveďte jen v `prace.vraceno`. Samotný nárok nezmění, kolik zbude.
 
 ### Zdravotní minimum a souběh s OSVČ
 
@@ -264,7 +264,7 @@ měsíčních mezd a započte související daň. Předpokladem volby je úplný
 rezidenta. Srážku z DPP ani z nízké mzdy již nepřičítejte k zálohám z potvrzení.
 
 Daň z dohod mimo roční přiznání najdete v řádku `DPP: dan mimo rocni DPFO` a ve výstupu
-`castky.danDppMimoPriznani`. Je součástí odvodů i peněžního toku. Například z hrubé odměny 10 000 Kč při
+`castky.danDppMimoPriznani`. Je součástí odvodů a snižuje částku, která zbude. Například z hrubé odměny 10 000 Kč při
 konečné srážce 1 500 Kč zbude 8 500 Kč. Při zahrnutí dohody do přiznání se daň vypořádá v ročním výpočtu a
 mimo něj už nic neodečítáme.
 [Finanční správa k souběhu mzdy a dohody u jednoho zaměstnavatele](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/prijem-z-hlavniho-pracovniho-pomeru-a-dpp-u-jednoho-zamestnavatele-3282)
@@ -283,7 +283,7 @@ Způsob, který uplatníte v přiznání, už zpětně změnit nejde (§ 7 odst.
 Například `"osvc":{"zivnost":1500000,"vydaje":"skutecne","skutecneVydaje":1000000}` zadává skutečné výdaje.
 Příjmy z nájmu podle § 9 mají vlastní skupinu `najem` s poli `prijmy`, `vydaje` a `skutecneVydaje`. U obou
 skupin se bez volby používá `"pausal"`. Platby za provoz patří také do
-[peněžního toku](platby.md#přiznání-platby-a-peněžní-tok), pokud ho porovnáváte.
+[peněžního toku](platby.md#přiznání-platby-a-peněžní-tok), pokud porovnáváte, kolik zbude.
 
 ### Dřívější ztráty
 

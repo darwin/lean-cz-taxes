@@ -16,7 +16,7 @@ from scenarios import displayed_changes, displayed_fields
 from terminal import safe
 
 LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
-             tokPoOdvodech="Čistý tok", tokBrokera="Tok z výpisu brokera", hrubaMzda="Hrubá mzda", vyplaty="Přijato po srážkách",
+             tokPoOdvodech="Zbude", tokBrokera="Tok z výpisu brokera", hrubaMzda="Hrubá mzda", vyplaty="Přijato po srážkách",
              hrubePodily="Přijato hrubého", srazka="Srážka z příjmů", socialniZamestnance="Sociální ze mzdy",
              zdravotniZamestnance="Zdravotní ze mzdy", zdravotni="Zdravotní OSVČ", duchodove="Důchodové OSVČ",
              doplatekDane="Doplatek", zahraniciPoSrazce="Samostatně zadaná dividenda po srážce", naklad="Náklady na mzdy", dan="DPPO",
@@ -199,7 +199,7 @@ def best(result):
         yield from decision_lines(goal)
         return
     if survey := active_survey(result):
-        goal = "Nejnižší daň po bonusu" if survey["cil"] == "nejnizsiDan" else "Nejvyšší čistý tok"
+        goal = "Nejnižší daň po bonusu" if survey["cil"] == "nejnizsiDan" else "Kde zbude nejvíc"
         yield f"{goal} · {survey['subjekt']}"
     for g in result.get("skupiny", []):
         selected = choices(result, g["podle"])

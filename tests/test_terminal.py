@@ -130,7 +130,7 @@ class TerminalTests(TerminalCase):
         self.assertEqual(self.tty("--plain", "over", OSVC)[0], plain)
         status = self.tty("over", OSVC, "--no-color")[0]
         self.assertIn("✓ V pořádku.", status)
-        self.assertIn("Čistý tok", status)
+        self.assertIn("Kolik zbude", status)
         self.assert_command(status, "spocitej", OSVC, label="Výpočet")
         self.assertEqual(self.tty("over", OSVC, stderr=True), ("", plain))
 
@@ -160,7 +160,7 @@ class TerminalTests(TerminalCase):
         text = self.tty("porovnej", owner, NO_COLOR="1")[0]
         self.fits(text, 80)
         self.assertLess(len(text.splitlines()), 30)
-        for part in ("+127 500", "−50 610", "Δ jan", "Základ 1", "Čistý tok".lower()):
+        for part in ("+127 500", "−50 610", "Δ jan", "Základ 1", "kolik zbude"):
             self.assertIn(part, text)
         self.assertIn("Skupina firem", self.tty("porovnej", owner, "--detail")[0])
         self.fits(self.tty("spocitej", owner, columns=32)[0], 32)

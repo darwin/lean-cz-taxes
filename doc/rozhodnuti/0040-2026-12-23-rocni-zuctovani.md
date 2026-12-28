@@ -15,8 +15,8 @@ peněz skutečně zbude.
    dřív.
 2. Překážky jsou seznam. Vypíšeme všechny najednou a odděleně od nich povinnost podat přiznání podle § 38g.
 3. Neznámý souběh nebo prohlášení je chyba s radou, které pole doplnit. Možnost zúčtování neodhadujeme.
-4. Daň v odvodech a čistém toku je konečná daň. S přiznáním ji určí přiznání, bez něj sražené zálohy po vyplacených
-   bonusech a doplatku.
+4. Do odvodů i do částky, která zbude, vstupuje konečná daň. S přiznáním ji určí přiznání, bez něj sražené zálohy po
+   vyplacených bonusech a doplatku.
 5. Zálohy a měsíční bonusy bereme z výplat. `platbyDane` mají přednost a znamenají stav před zúčtováním, vratku
    dopočítá model.
 6. Pozdější přiznání započte vratku i doplatek bonusu z téhož výpočtu. Věta `paid_once` dokládá, že po vyplaceném

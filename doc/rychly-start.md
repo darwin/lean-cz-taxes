@@ -76,7 +76,7 @@ režimu už od ledna. [Co jsme o živnostníkovi předpokládali](pribehy.md)
 
 Celé částky zobrazí `./alenka spocitej examples/scenare/osvc.md`.
 
-![Terminál s roční daní, oběma pojistnými, odvody a čistým tokem](obrazky/terminal.png)
+![Terminál s roční daní, oběma pojistnými, odvody a částkou, která zbude](obrazky/terminal.png)
 
 ## 2. Uložte vlastní kopii
 
@@ -118,19 +118,19 @@ Kdybyste znali rovnou nový roční součet, napíšete `osvc.zivnost = 1 700 00
 ./alenka porovnej ~/moje-dane/2026/plan.md --ucel tok --striktni
 ```
 
-Ptáme se, kolik peněz zbude, proto v obou příkazech vybíráme čistý tok. Volba `--striktni` zastaví
+Ptáme se, kolik peněz zbude, proto v obou příkazech vybíráme účel `tok`. Volba `--striktni` zastaví
 porovnání, když pro něj podklady nestačí. [Jak posoudit spolehlivost výsledku](spolehlivost.md)
 
 Kontrola teď ohlásí čtyři varianty. V posledním řádku tabulky jsou změny v Kč
-proti variantě „Skutečné výdaje“. Na úzkém terminálu zůstane vidět rozdíl čistého toku.
+proti variantě „Skutečné výdaje“. Na úzkém terminálu zůstane z rozdílů vidět jen `Δ zbude`.
 
 <!-- vysledek: zakazka -->
 ```text
-Varianta         Proti variantě   Δ odvody  Δ čistý tok
-───────────────────────────────────────────────────────
-Skutečné výdaje  Výdajový paušál   −31 896      +31 896
-První pásmo      Výdajový paušál   −86 092      +86 092
-Další zakázka    Skutečné výdaje   +69 706     +130 294
+Varianta         Proti variantě   Δ odvody   Δ zbude
+────────────────────────────────────────────────────
+Skutečné výdaje  Výdajový paušál   −31 896   +31 896
+První pásmo      Výdajový paušál   −86 092   +86 092
+Další zakázka    Skutečné výdaje   +69 706  +130 294
 ```
 
 Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 Kč navíc**.

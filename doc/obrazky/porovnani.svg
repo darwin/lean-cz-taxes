@@ -2,7 +2,7 @@
      role="img" aria-labelledby="title description">
   <title id="title">Od změny scénáře k porovnání</title>
   <desc id="description">Živnostník přidá ke scénáři variantu se skutečnými výdaji.
-    Příkaz alenka porovnej ukáže pokles odvodů a stejný nárůst čistého toku.</desc>
+    Příkaz alenka porovnej ukáže, že odvody klesnou a o stejnou částku zbude víc.</desc>
   <style>
     text {font-family:system-ui,sans-serif; fill:#f9fff9}
     .code text {font:30px Menlo,Consolas,monospace; white-space:pre}
@@ -43,7 +43,7 @@
     <path d="M435 314v117" stroke="#42756a" stroke-width="2"/>
     <text x="494" y="341" class="label">Odvody</text>
     <text x="494" y="416" class="amount">−31 896 Kč</text>
-    <text x="882" y="341" class="label">Čistý tok</text>
+    <text x="882" y="341" class="label">Zbude</text>
     <text x="882" y="416" class="amount gain">+31 896 Kč</text>
   </g>
 </svg>
