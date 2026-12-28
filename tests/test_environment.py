@@ -20,7 +20,8 @@ from fixtures.scenario import ScenarioCase
 import build_model
 import doctor
 import snapshots
-from scenario_cli import command_parser, main
+from cli_parser import command_parser
+from scenario_cli import main
 
 
 class EnvironmentTests(ScenarioCase):

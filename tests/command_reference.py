@@ -9,9 +9,9 @@ import subprocess
 from fixtures import ROOT
 from fixtures.scenario import EXAMPLES
 
+from cli_parser import command_parser
 from completion import branches, options
 from epo import form_periods
-from scenario_cli import command_parser
 
 PAGE = ROOT / "doc/prikazy.md"
 # ID ma smysl jen v propojenem planu. Jinde overime odmitnuti vyberu.

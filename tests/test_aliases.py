@@ -9,8 +9,8 @@ import unittest
 from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, ScenarioCase
 
+from cli_parser import command_parser
 from completion import branches
-from scenario_cli import command_parser
 
 
 class AliasTests(ScenarioCase):
@@ -156,6 +156,12 @@ class AliasTests(ScenarioCase):
         expected = error("over", source, "--pripravene", "--varianta", "A")
         self.assertEqual(expected, error("check", source, "--ready", "--variant", "A"))
         self.assertEqual(expected, error("over", source, "--ready", "--varianta", "A"))
+        for cz, en in [
+                (("spocitej", source, "--souhrn", "--vety"), ("run", source, "--summary", "--theorems")),
+                (("porovnej", source, "--obe-korekce"), ("diff", source, "--both-corrections")),
+                (("snimek", "porovnej", "a.json", "--souhrn", "--detail"), ("compare", "a.json", "--summary", "--detail"))]:
+            with self.subTest(command=cz):
+                self.assertEqual(error(*cz), error(*en))
         hint = error("zaloz", "--sablona", "osvcx")
         self.assertIn("`osvc`", hint)
         self.assertEqual(json.loads(hint)["chyby"][0]["navrh"], "osvc")

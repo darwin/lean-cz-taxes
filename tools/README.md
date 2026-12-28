@@ -10,7 +10,8 @@ Běžné příkazy [`alenka`](../alenka) vystačí s Pythonem 3.9 a jeho standar
 
 | Co potřebuji změnit | Kde začít |
 | --- | --- |
-| Příkaz, volby, nápověda | [scenario_cli.py](scenario_cli.py) řídí jednotlivé příkazy. [cli_names.py](cli_names.py) spojuje české a anglické názvy se stejnou akcí. [cli_help.py](cli_help.py) upravuje nápovědu a [completion.py](completion.py) z definic voleb vytváří doplňování pro shell. [doctor.py](doctor.py) ověřuje místní instalaci. [build_model.py](build_model.py) sleduje vstupy sestavení a vytvoří přenositelný balíček pro stejnou platformu. |
+| Příkazy a volby | [cli_parser.py](cli_parser.py) definuje příkazy a kontroluje kombinace voleb. [cli_names.py](cli_names.py) spojuje české a anglické názvy se stejnou akcí. [cli_help.py](cli_help.py) upravuje nápovědu a [completion.py](completion.py) z definic voleb vytváří doplňování pro shell. |
+| Spuštění příkazu | [scenario_cli.py](scenario_cli.py) řídí jednotlivé příkazy. [doctor.py](doctor.py) ověřuje místní instalaci. [build_model.py](build_model.py) sleduje vstupy sestavení a vytvoří přenositelný balíček pro stejnou platformu. |
 | Nový scénář | [scenario_init.py](scenario_init.py) vybere [šablonu](../examples/sablony/) a nastaví rok. Se snímky sdílí [private_files.py](private_files.py) pro vytvoření souboru bez přepsání původního. |
 | Zápis a překlad | [scenario_reader.py](scenario_reader.py) načte bloky `alenka` a při každém vložení ověří [shodu verzí](../doc/scenare.md#verze-zápisu). [scenario_values.py](scenario_values.py) čte hodnoty a rozbaluje seznamy. [scenarios.py](scenarios.py) zpracuje příkazy a řídí překlad do [JSON](../doc/vstup.md). |
 | Původ údajů a diagnostika | [scenario_sections.py](scenario_sections.py) sleduje původ polí ve variantě nebo roce i po dědění. [scenario_document.py](scenario_document.py) vybírá varianty a spojuje otázky a chyby modelu s místy v podkladech. |
