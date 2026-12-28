@@ -60,12 +60,39 @@ import CzLaw.Dnv.Vypocet.Quotes
 
 namespace CzLaw
 
-def allQuotes : List Quote :=
-  DanovyRad.Rounding.quotes ++ DanovyRad.Deadlines.quotes ++ Zdp.Dpfo.quotes ++ ZdravotniPojistne.Osvc.quotes
-    ++ SocialniPojistne.Osvc.quotes ++ Zdp.PausalniRezim.quotes ++ ZdravotniPojistne.Obzp.quotes ++ Dph.Registrace.quotes ++ Dph.Tuzemsko.quotes ++ Dph.MistoPlneni.quotes ++ Dph.PrijateSluzby.quotes ++ Dph.PoskytnuteSluzby.quotes ++ Dph.KontrolniHlaseni.quotes ++ Dph.Preneseni.quotes ++ Dph.Kraceni.quotes ++ Dph.Majetek.quotes ++ Dph.Pohledavky.quotes ++ Dph.NedobytnePohledavky.quotes ++ Dph.Zbozi.quotes ++ Dph.JednoSpravniMisto.quotes
-    ++ Zdp.Odpisy.quotes ++ Zdp.Mzdy.quotes ++ Zdp.Dppo.quotes ++ SocialniPojistne.Zamestnanec.quotes ++ ZdravotniPojistne.Zamestnanec.quotes ++ UrazovePojisteni.Zamestnavatel.quotes
-    ++ SporeniNaStari.PovinnyPrispevek.quotes ++ Dnv.Vypocet.quotes ++ Dnv.Osvobozeni.quotes
-    ++ Dnv.Priznani.quotes
+/-- Citace temat v poradi exportu cele knihovny. -/
+def allQuotes : List Quote := [
+  DanovyRad.Rounding.quotes,
+  DanovyRad.Deadlines.quotes,
+  Zdp.Dpfo.quotes,
+  ZdravotniPojistne.Osvc.quotes,
+  SocialniPojistne.Osvc.quotes,
+  Zdp.PausalniRezim.quotes,
+  ZdravotniPojistne.Obzp.quotes,
+  Dph.Registrace.quotes,
+  Dph.Tuzemsko.quotes,
+  Dph.MistoPlneni.quotes,
+  Dph.PrijateSluzby.quotes,
+  Dph.PoskytnuteSluzby.quotes,
+  Dph.KontrolniHlaseni.quotes,
+  Dph.Preneseni.quotes,
+  Dph.Kraceni.quotes,
+  Dph.Majetek.quotes,
+  Dph.Pohledavky.quotes,
+  Dph.NedobytnePohledavky.quotes,
+  Dph.Zbozi.quotes,
+  Dph.JednoSpravniMisto.quotes,
+  Zdp.Odpisy.quotes,
+  Zdp.Mzdy.quotes,
+  Zdp.Dppo.quotes,
+  SocialniPojistne.Zamestnanec.quotes,
+  ZdravotniPojistne.Zamestnanec.quotes,
+  UrazovePojisteni.Zamestnavatel.quotes,
+  SporeniNaStari.PovinnyPrispevek.quotes,
+  Dnv.Vypocet.quotes,
+  Dnv.Osvobozeni.quotes,
+  Dnv.Priznani.quotes
+].flatten
 
 /-- Hodnoty ciselnych deklaraci `law_rule`, ktere `tools/check_quotes.py` hleda v jejich citacich. -/
 def lawValues : List (String × List SourceValue) := law_values%

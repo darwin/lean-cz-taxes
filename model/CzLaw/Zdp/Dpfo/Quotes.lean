@@ -38,7 +38,7 @@ private def annualRates (year : Nat) : List Quote := [
     "pokud úhrn příjmů spadajících do tohoto druhu příjmu nepřesáhne ve zdaňovacím období 50 000 Kč"⟩
 ]
 
-def quotes : List Quote := [
+private def quotes2020 : List Quote := [
   ⟨.ruleFor 2020, [``giftDeduction, ``Period.giftMaxPct, ``Params.giftMaxPct], "sb-2021-39_2021-02-04", "novela/cl_1/bod_1",
     "1. V § 15 odst. 1 se na konci věty třetí nahrazuje tečka středníkem, za který se vkládá text „to neplatí pro zdaňovací období kalendářních let 2020 a 2021, za která lze v úhrnu odečíst vždy nejvýše 30 % základu daně.“."⟩,
   ⟨.ruleFor 2020, [``beforeCredit, ``incomeTax, ``compute, ``Result.taxComputed], "sb-1992-586_2020-11-03", "norma/cast_1/par_16a/odst_1",
@@ -226,7 +226,10 @@ def quotes : List Quote := [
   ⟨.ruleFor 2020, [``partial6], "sb-1992-586_2020-11-03", "norma/cast_1/par_6/odst_12",
     "(12) Základem daně (dílčím základem daně) jsou příjmy ze závislé činnosti, s výjimkou uvedenou v odstavcích 4 a 5, zvýšené o částku odpovídající pojistnému na sociální zabezpečení a příspěvku na státní politiku zaměstnanosti a pojistnému na veřejné zdravotní pojištění, které je z těchto příjmů podle zvláštních právních předpisů21) povinen platit zaměstnavatel (dále jen „povinné pojistné“)"⟩,
   ⟨.ruleFor 2020, [``compute, ``computeCredited], "sb-1992-586_2020-11-03", "norma/cast_3/par_35c/odst_3",
-    "je vzniklý rozdíl daňovým bonusem"⟩,
+    "je vzniklý rozdíl daňovým bonusem"⟩
+]
+
+private def quotes2021 : List Quote := [
   ⟨.ruleFor 2021, [``giftDeduction, ``Period.giftMaxPct, ``Params.giftMaxPct], "sb-1992-586_2021-10-01", "norma/cast_1/par_15/odst_1",
     "pro zdaňovací období kalendářních let 2020 a 2021, za která lze v úhrnu odečíst vždy nejvýše 30 % základu daně"⟩,
   ⟨.effectiveUntil "2021-12-31" .rule, [``giftDeduction], "sb-1992-586_2021-01-01", "norma/cast_1/par_15/odst_1",
@@ -262,7 +265,10 @@ def quotes : List Quote := [
   ⟨.ruleFor 2021, [``DerivativeIncome.afterExemption, ``otherIncomeExemptLimit, ``partial10, ``otherTaxableIncome], "sb-1992-586_2021-10-01", "norma/cast_1/par_10/odst_3/pism_a",
     "příjmy podle odstavce 1 písm. a), pokud jejich úhrn u poplatníka nepřesáhne ve zdaňovacím období 30 000 Kč"⟩,
   ⟨.ruleFor 2021, [``creditTaxpayer2021, ``taxpayerCredit, ``personalCredits, ``credits35ba], "sb-1992-586_2021-10-01", "norma/cast_3/par_35ba/odst_1/pism_a",
-    "základní slevu ve výši 27 840 Kč na poplatníka"⟩,
+    "základní slevu ve výši 27 840 Kč na poplatníka"⟩
+]
+
+private def quotes2022 : List Quote := [
   ⟨.ruleFor 2022, [``giftDeduction, ``Period.giftMaxPct, ``Params.giftMaxPct], "sb-2022-128_2022-05-28", "norma/par_1/odst_1",
     "(1) Za zdaňovací období roku 2022 lze podle § 15 odst. 1 zákona o daních z příjmů od základu daně odečíst hodnotu bezúplatného plnění v úhrnu nejvýše 30 % ze základu daně."⟩,
   ⟨.effectiveUntil "2022-12-31" .rule, [``preschoolCredit, ``personalCredits, ``credits35ba], "sb-1992-586_2022-10-01", "norma/cast_3/par_35ba/odst_1/pism_g",
@@ -320,7 +326,10 @@ def quotes : List Quote := [
   ⟨.effectiveUntil "2022-12-31" .rule, [``unassessedTaxLimit], "sb-1992-586_2022-10-01", "norma/cast_3/par_38b/frag_2449685",
     "Daň nebo penále se nepředepíše a neplatí, nepřesáhne-li 200 Kč"⟩,
   ⟨.effectiveUntil "2022-12-31" .rule, [``earlierIncomeLimit], "sb-1992-586_2022-10-01", "norma/cast_3/par_38b/frag_2449685",
-    "celkové zdanitelné příjmy nečiní u fyzické osoby více než 15 000 Kč"⟩,
+    "celkové zdanitelné příjmy nečiní u fyzické osoby více než 15 000 Kč"⟩
+]
+
+private def quotes2023 : List Quote := [
   ⟨.ruleFor 2023, [``giftDeduction, ``Period.giftMaxPct, ``Params.giftMaxPct], "sb-2023-349_2024-01-01", "novela/cast_61/cl_107/bod_1",
     "1. V § 1 odst. 1 se za číslo „2022“ vkládají slova „a 2023“."⟩,
   ⟨.inYear 2023 .input, [``PropertySale], "sb-2024-163_2024-07-01", "novela/cast_2/cl_4/bod_2",
@@ -450,7 +459,10 @@ def quotes : List Quote := [
   ⟨.effectiveUntil "2023-12-31" .input, [``Personal.spouseIncome], "sb-1992-586_2023-10-01", "norma/cast_3/par_35ba/odst_1/pism_b",
     "Do vlastního příjmu manžela se nezahrnují"⟩,
   ⟨.effectiveBetween "2021-01-01" "2023-12-31" .input, [``Transfers.cost], "sb-1992-586_2023-10-01", "norma/cast_1/par_10/odst_5",
-    "výdaje související s uskutečněním úplatného převodu a platby za obchodování na trhu s cennými papíry při pořízení cenných papírů"⟩,
+    "výdaje související s uskutečněním úplatného převodu a platby za obchodování na trhu s cennými papíry při pořízení cenných papírů"⟩
+]
+
+private def quotes2024 : List Quote := [
   ⟨.ruleFor 2024, [``p2024, ``Params.minimumWage, ``Period.minimumWage], "sb-2006-567_2024-01-01", "norma/par_2/frag_6820081",
     "18 900 Kč za měsíc."⟩,
   ⟨.ruleFor 2024, [``agreementThreshold, ``AgreementYear.threshold], "sb-2006-187_2024-01-01", "norma/cast_2/hlava_2/par_7a/odst_1",
@@ -484,7 +496,10 @@ def quotes : List Quote := [
   ⟨.effectiveUntil "2024-12-31" .rule, [``holdingTransfers], "sb-1992-586_2024-01-01", "norma/cast_1/par_10/odst_1/pism_b/bod_3",
     "jiné věci"⟩,
   ⟨.inYear 2024 .excluded, [``Other.occasional], "sb-1992-586_2024-01-01", "norma/cast_1/par_10/odst_4",
-    "částka 1 000 Kč na jedno včelstvo"⟩,
+    "částka 1 000 Kč na jedno včelstvo"⟩
+]
+
+private def advanceDateQuotes : List Quote := [
   ⟨.effectiveFrom "2023-01-01" .rule, [``advanceDates], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
     "Zálohové období je období od prvního dne následujícího po uplynutí posledního dne lhůty pro podání daňového přiznání za minulé zdaňovací období do posledního dne lhůty pro podání daňového přiznání v následujícím zdaňovacím období."⟩,
   ⟨.rule, [``advanceDueDay, ``advanceDates], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_3",
@@ -492,7 +507,10 @@ def quotes : List Quote := [
   ⟨.rule, [``advanceDueDay, ``advanceDates], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_4",
     "První záloha je splatná do 15. dne třetího měsíce zdaňovacího období, druhá záloha je splatná do 15. dne šestého měsíce zdaňovacího období, třetí záloha je splatná do 15. dne devátého měsíce zdaňovacího období a čtvrtá záloha je splatná do 15. dne dvanáctého měsíce zdaňovacího období."⟩,
   ⟨.rule, [``advanceDueDay], "sb-2009-280_2026-01-01", "norma/cast_2/hlava_2/par_33/odst_4",
-    "Připadne-li poslední den lhůty na sobotu, neděli nebo svátek, je posledním dnem lhůty nejblíže následující pracovní den"⟩,
+    "Připadne-li poslední den lhůty na sobotu, neděli nebo svátek, je posledním dnem lhůty nejblíže následující pracovní den"⟩
+]
+
+private def propertySaleQuotes : List Quote := [
   ⟨.rule, [``propertySales, ``PropertyIncome], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_1/pism_b/bod_1",
     "1. nemovité věci,"⟩,
   ⟨.effectiveFrom "2024-01-01" .input, [``PropertySale], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_5",
@@ -530,7 +548,10 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .rule, [``PropertySale.legacy], "sb-2020-386_2021-01-01", "novela/cast_5/cl_9/frag_9378201",
     "s výjimkou ustanovení čl. III a IV, která nabývají účinnosti dnem 1. ledna 2021"⟩,
   ⟨.rule, [``PropertySale.ownershipAnniversary, ``PropertySale.longResident], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_605/odst_2",
-    "Konec lhůty nebo doby určené podle týdnů, měsíců nebo let připadá na den, který se pojmenováním nebo číslem shoduje se dnem, na který připadá skutečnost, od níž se lhůta nebo doba počítá."⟩,
+    "Konec lhůty nebo doby určené podle týdnů, měsíců nebo let připadá na den, který se pojmenováním nebo číslem shoduje se dnem, na který připadá skutečnost, od níž se lhůta nebo doba počítá."⟩
+]
+
+private def foreignCreditQuotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .input, [``ForeignIncome], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_3",
     "snížené o související výdaje stanovené podle tohoto zákona"⟩,
   ⟨.input, [``ForeignIncome], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_5",
@@ -550,7 +571,10 @@ def quotes : List Quote := [
   ⟨.excluded, [``computeCredited], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_4",
     "se v České republice vyjímají ze zdanění za předpokladu, že uvedené příjmy byly ve státě zdroje zdaněny"⟩,
   ⟨.excluded, [``computeCredited], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_7",
-    "Při použití metody vynětí s výhradou progrese"⟩,
+    "Při použití metody vynětí s výhradou progrese"⟩
+]
+
+private def transitionQuotes : List Quote := [
   ⟨.effectiveFrom "2023-01-01" .input, [``Transition], "sb-1992-586_2026-08-01", "norma/cast_3/par_23/odst_8/pism_b/frag_2459181",
     "při změně způsobu uplatňování výdajů podle § 24 na způsob podle § 7 odst. 7 nebo § 9 odst. 4"⟩,
   ⟨.effectiveFrom "2023-01-01" .input, [``Transition], "sb-1992-586_2026-08-01", "norma/cast_3/par_23/odst_8/pism_b/frag_2459181",
@@ -568,7 +592,10 @@ def quotes : List Quote := [
   ⟨.excluded, [``SelfEmployed.transitionAdjustment], "sb-1992-586_2026-08-01", "norma/cast_3/par_23/odst_8/pism_b/bod_1",
     "pokud vedou účetnictví"⟩,
   ⟨.input, [``SelfEmployed.transitionAdjustment], "sb-1992-586_2026-08-01", "norma/cast_3/par_23/odst_4/pism_d",
-    "částky, které již byly zdaněny podle tohoto zákona u téhož poplatníka"⟩,
+    "částky, které již byly zdaněny podle tohoto zákona u téhož poplatníka"⟩
+]
+
+private def advanceQuotes : List Quote := [
   ⟨.rule, [``taxForAdvances, ``lastKnownLiability], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_2",
     "Při použití metody prostého zápočtu lze daňovou povinnost snížit o daň z příjmů zaplacenou v zahraničí"⟩,
   ⟨.effectiveFrom "2023-01-01" .rule, [``taxForAdvances, ``lastKnownLiability, ``nextAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
@@ -612,7 +639,10 @@ def quotes : List Quote := [
   ⟨.excluded, [``incomeTaxAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_8",
     "Poplatník není povinen platit zálohy na daň, jestliže ukončil činnost, z níž mu plynuly zdanitelné příjmy"⟩,
   ⟨.excluded, [``advanceShare], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_9",
-    "pokud nejde o příjmy ze závislé činnosti plynoucí poplatníkovi ze zahraničí"⟩,
+    "pokud nejde o příjmy ze závislé činnosti plynoucí poplatníkovi ze zahraničí"⟩
+]
+
+private def separateBaseQuotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .rule, [``separateRate, ``separateTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_16a/odst_1",
     "Sazba daně pro samostatný základ daně činí 15 %."⟩,
   ⟨.effectiveFrom "2021-01-01" .rule, [``separateTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_16a/odst_2",
@@ -624,7 +654,10 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .rule, [``offsetSeparate], "sb-1992-586_2026-08-01", "norma/cast_1/par_16ab/odst_2",
     "sníží se o tuto daň daňový bonus a daň poplatníka se rovná nule"⟩,
   ⟨.effectiveFrom "2021-01-01" .rule, [``offsetSeparate], "sb-1992-586_2026-08-01", "norma/cast_1/par_16ab/odst_3",
-    "daňový bonus je roven nule a daň poplatníka se rovná dani podle § 16a snížené o daňový bonus"⟩,
+    "daňový bonus je roven nule a daň poplatníka se rovná dani podle § 16a snížené o daňový bonus"⟩
+]
+
+private def quotes2025 : List Quote := [
   ⟨.ruleFor 2025, [``p2025, ``Params.assessmentBase, ``WageYear.assessmentBase], "sb-2024-282_2025-01-01", "norma/par_1/odst_1",
     "za rok 2023 činí 43 682 Kč."⟩,
   ⟨.ruleFor 2025, [``p2025, ``Params.conversionCoefficient, ``WageYear.conversionCoefficient], "sb-2024-282_2025-01-01", "norma/par_1/odst_2",
@@ -702,11 +735,17 @@ def quotes : List Quote := [
   ⟨.ruleFor 2025, [``deductions], "sb-2025-176_2026-01-01", "novela/cast_3/cl_4/frag_922086603",
     "se použije zákon č. 586/1992 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona"⟩,
   ⟨.ruleFor 2025, [``holdingTransfers, ``filingReason], "sb-2025-360_2026-01-01", "novela/cast_4/cl_7/bod_1",
-    "pro práva a povinnosti s nimi související, se použije zákon č. 586/1992 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona"⟩,
+    "pro práva a povinnosti s nimi související, se použije zákon č. 586/1992 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona"⟩
+]
+
+private def concurrentWageQuotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .rule, [``AgreementMonth.slipWithWage], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_1",
     "Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaných nebo vyplacených poplatníkovi za kalendářní měsíc nebo za zdaňovací období, s výjimkou příjmu, který není předmětem daně, který je od daně osvobozen nebo z něhož je daň vybírána srážkou podle zvláštní sazby daně."⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``AgreementMonth.slipWithWage], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38h/odst_1",
-    "Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaných nebo vyplacených poplatníkovi za kalendářní měsíc"⟩,
+    "Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaných nebo vyplacených poplatníkovi za kalendářní měsíc"⟩
+]
+
+private def holdingPeriodQuotes : List Quote := [
   ⟨.effectiveFrom "2025-01-01" .rule, [``HoldingGroup.taxable], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
     "výdaje podle věty první snižují příjem jen v části odpovídající poměru, v jakém tento příjem není od daně osvobozen"⟩,
   ⟨.effectiveFrom "2025-01-01" .rule, [``cryptoTaxableShare, ``HoldingGroup.taxable, ``holdingTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_3",
@@ -720,11 +759,17 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2024-01-01" .rule, [``shareSalesGroup], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_t",
     "jejich úhrn u poplatníka nepřesáhne ve zdaňovacím období částku 100 000 Kč"⟩,
   ⟨.effectiveFrom "2024-01-01" .rule, [``holdingAnniversary, ``ShareSale.longHeld], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_u",
-    "přesáhne-li doba mezi nabytím a úplatným převodem tohoto cenného papíru při jeho úplatném převodu dobu 3 let"⟩,
+    "přesáhne-li doba mezi nabytím a úplatným převodem tohoto cenného papíru při jeho úplatném převodu dobu 3 let"⟩
+]
+
+private def averageWage2027Quotes : List Quote := [
   ⟨.ruleFor 2027, [``p2027, ``Params.conversionCoefficient, ``WageYear.conversionCoefficient], "sb-2026-177_2027-01-01", "norma/par_1/odst_2",
     "za rok 2025 činí 1,0565."⟩,
   ⟨.ruleFor 2027, [``p2027, ``Params.assessmentBase, ``WageYear.assessmentBase], "sb-2026-177_2027-01-01", "norma/par_1/odst_1",
-    "za rok 2025 činí 48 900 Kč."⟩,
+    "za rok 2025 činí 48 900 Kč."⟩
+]
+
+private def lossAndCooperationQuotes : List Quote := [
   ⟨.rule, [``applyLosses], "sb-1992-586_2026-08-01", "norma/cast_3/par_34/odst_1",
     "Vzdání se práva má účinky pro všechna období následující po období, za které se tato daňová ztráta stanoví."⟩,
   ⟨.rule, [``applyLosses], "sb-1992-586_2026-08-01", "norma/cast_3/par_34/odst_1",
@@ -744,7 +789,10 @@ def quotes : List Quote := [
   ⟨.rule, [``cooperate, ``spouseSharePercent], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_3/pism_a",
     "nečinil více než 50 %"⟩,
   ⟨.rule, [``cooperate, ``splitActivity], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_2",
-    "musí být výše podílu na příjmech a výdajích stejná"⟩,
+    "musí být výše podílu na příjmech a výdajích stejná"⟩
+]
+
+private def giftAndFamilyQuotes : List Quote := [
   ⟨.input, [``taxableGifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_3/pism_c/bod_2",
     "pečoval o domácnost nebo byl na tuto osobu odkázán výživou"⟩,
   ⟨.input, [``taxableGifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_3/pism_c/bod_1",
@@ -758,7 +806,10 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2024-01-01" .rule, [``prorate, ``spouseCredit, ``invalidityCredit, ``ztppCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_35ba/odst_3",
     "ve výši jedné dvanáctiny za každý kalendářní měsíc, na jehož počátku byly podmínky pro uplatnění nároku na slevu na dani splněny"⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``prorate, ``spouseCredit, ``studentCredit, ``invalidityCredit, ``ztppCredit], "sb-1992-586_2027-01-01", "norma/cast_3/par_35ba/odst_3",
-    "ve výši jedné dvanáctiny za každý kalendářní měsíc, na jehož počátku byly podmínky pro uplatnění nároku na slevu na dani splněny"⟩,
+    "ve výši jedné dvanáctiny za každý kalendářní měsíc, na jehož počátku byly podmínky pro uplatnění nároku na slevu na dani splněny"⟩
+]
+
+private def filingQuotes : List Quote := [
   ⟨.effectiveFrom "2026-01-01" .rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_7",
     "jehož daň za toto zdaňovací období není rovna paušální dani"⟩,
   ⟨.effectiveFrom "2024-01-01" .rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_2",
@@ -784,7 +835,10 @@ def quotes : List Quote := [
   ⟨.effectiveBetween "2023-01-01" "2026-12-31" .rule, [``filingReason, ``filingIncomeLimit, ``Params.filingLimit], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_1",
     "přesáhly 50 000 Kč"⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``filingReason, ``filingIncomeLimitFrom2027, ``Params.filingLimit], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_1/par_38g/odst_1",
-    "přesáhly 100 000 Kč"⟩,
+    "přesáhly 100 000 Kč"⟩
+]
+
+private def agreementQuotes : List Quote := [
   ⟨.effectiveBetween "2021-01-01" "2026-12-31" .rule, [``agreementWages, ``wageForReturn], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_6",
     "započte se daň sražená z těchto příjmů na jeho daň"⟩,
   ⟨.effectiveBetween "2021-01-01" "2026-12-31" .rule, [``agreementWages, ``wageForReturn], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_6",
@@ -822,7 +876,10 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2025-01-01" .rule, [``agreementUnit], "sb-2006-187_2026-11-01", "norma/cast_2/hlava_2/par_7a/odst_1",
     "po zaokrouhlení na celé pětisetkoruny směrem dolů"⟩,
   ⟨.effectiveFrom "2025-01-01" .rule, [``agreementFromWage], "sb-2006-187_2026-11-01", "norma/cast_2/hlava_2/par_7a/odst_1",
-    "ve výši aspoň 25 % průměrné mzdy podle § 23b odst. 4 zákona o pojistném na sociální zabezpečení a příspěvku na státní politiku zaměstnanosti, a to po zaokrouhlení na celé pětisetkoruny směrem dolů"⟩,
+    "ve výši aspoň 25 % průměrné mzdy podle § 23b odst. 4 zákona o pojistném na sociální zabezpečení a příspěvku na státní politiku zaměstnanosti, a to po zaokrouhlení na celé pětisetkoruny směrem dolů"⟩
+]
+
+private def minimumWageQuotes : List Quote := [
   -- Minimalni mzda od roku 2025: vzorec ze zakoniku prace a jeho vyhlasene vstupy
   ⟨.rule, [``minimumWageFrom], "sb-2006-262_2027-01-01", "norma/cast_6/hlava_1/par_111/odst_3",
     "Měsíční minimální mzda je součinem predikce průměrné hrubé měsíční nominální mzdy v národním hospodářství na následující kalendářní rok a koeficientu pro výpočet minimální mzdy."⟩,
@@ -845,7 +902,10 @@ def quotes : List Quote := [
   ⟨.ruleFor 2026, [``MinimumWageYear.coefficient], "sb-2024-285_2024-10-01", "norma/par_1/odst_2",
     "Koeficient pro výpočet minimální mzdy pro rok 2026 činí 0,434."⟩,
   ⟨.ruleFor 2027, [``MinimumWageYear.coefficient], "sb-2026-164_2026-09-16", "norma/par_2/odst_1",
-    "Koeficient pro výpočet minimální mzdy pro rok 2027 činí 0,446."⟩,
+    "Koeficient pro výpočet minimální mzdy pro rok 2027 činí 0,446."⟩
+]
+
+private def payslipQuotes : List Quote := [
   ⟨.rule, [``AgreementMonth.insured], "sb-2006-187_2026-11-01", "norma/cast_2/hlava_2/par_7a/odst_3",
     "u téhož zaměstnavatele více dohod o provedení práce a úhrn započitatelných příjmů"⟩,
   ⟨.effectiveFrom "2021-07-28" .rule, [``payslip], "sb-1992-586_2026-08-01", "norma/cast_3/par_35d/odst_4",
@@ -876,7 +936,9 @@ def quotes : List Quote := [
     "se při výpočtu zálohy nepřihlédne k měsíční slevě na dani podle § 35ba a k měsíčnímu daňovému zvýhodnění"⟩,
   ⟨.rule, [``grossAdvance], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_3",
     "zaokrouhlují na celé koruny nahoru"⟩
-] ++ [2024, 2025, 2026, 2027].flatMap annualRates ++ [
+]
+
+private def roundingAndPaymentQuotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .rule, [``grossAdvance, ``monthlyRoundingUnit], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_1",
     "Základ pro výpočet zálohy do 100 Kč se zaokrouhlí na celé koruny nahoru a nad 100 Kč na celé stokoruny nahoru."⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``grossAdvance, ``monthlyRoundingUnit], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38h/odst_1",
@@ -886,7 +948,10 @@ def quotes : List Quote := [
   ⟨.rule, [``TaxPayments.balance], "sb-1992-586_2026-08-01", "norma/cast_3/par_35c/odst_12",
     "přesahuje částku daňového bonusu vypočteného za zdaňovací období, považuje se vzniklý rozdíl za daňový nedoplatek"⟩,
   ⟨.effectiveFrom "2023-01-01" .rule, [``TaxPayments.balance], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
-    "se zaplacené zálohy na daň, splatné v jeho průběhu, započítávají na úhradu skutečné výše daně"⟩,
+    "se zaplacené zálohy na daň, splatné v jeho průběhu, započítávají na úhradu skutečné výše daně"⟩
+]
+
+private def rateQuotes : List Quote := [
   ⟨.effectiveFrom "2024-01-01" .rule, [``rateThreshold, ``tax16Halere, ``tax16, ``tax16_mono], "sb-1992-586_2026-08-01", "norma/cast_1/par_16/odst_1/pism_a",
     "15 % pro část základu daně do 36násobku průměrné mzdy"⟩,
   ⟨.effectiveFrom "2024-01-01" .rule, [``rateBasic], "sb-1992-586_2026-08-01", "norma/cast_1/par_16/odst_1/pism_a",
@@ -898,7 +963,10 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2024-01-01" .rule, [``rateThresholdMultiple], "sb-1992-586_2026-08-01", "norma/cast_1/par_16/odst_1/pism_b",
     "přesahující 36násobek průměrné mzdy"⟩,
   ⟨.effectiveFrom "2021-01-01" .rule, [``reducedBase, ``tax16, ``deductions], "sb-1992-586_2026-08-01", "norma/cast_1/par_16/odst_2",
-    "Daň se vypočte ze základu daně sníženého o nezdanitelné části základu daně a o odčitatelné položky od základu daně a zaokrouhleného na celá sta Kč dolů, a to jako součet součinů příslušné části takového základu daně a sazby pro tuto část základu daně."⟩,
+    "Daň se vypočte ze základu daně sníženého o nezdanitelné části základu daně a o odčitatelné položky od základu daně a zaokrouhleného na celá sta Kč dolů, a to jako součet součinů příslušné části takového základu daně a sazby pro tuto část základu daně."⟩
+]
+
+private def taxBaseQuotes : List Quote := [
   ⟨.rule, [``taxBase], "sb-1992-586_2026-08-01", "norma/cast_1/par_5/odst_2",
     "je základem daně součet dílčích základů daně zjištěných podle jednotlivých druhů příjmů"⟩,
   ⟨.rule, [``taxBase], "sb-1992-586_2026-08-01", "norma/cast_1/par_5/odst_3",
@@ -960,7 +1028,10 @@ def quotes : List Quote := [
   ⟨.input, [``DerivativeIncome], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
     "výdaje prokazatelně vynaložené na jeho dosažení"⟩,
   ⟨.rule, [``exemptUpTo, ``partial10, ``Transfers.withTaxable, ``DerivativeIncome.gain, ``PropertyIncome, ``PropertyIncome.gain, ``propertySales], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
-    "Jsou-li výdaje spojené s jednotlivým druhem příjmu uvedeným v odstavci 1 vyšší než příjem, k rozdílu se nepřihlíží."⟩,
+    "Jsou-li výdaje spojené s jednotlivým druhem příjmu uvedeným v odstavci 1 vyšší než příjem, k rozdílu se nepřihlíží."⟩
+]
+
+private def deductionQuotes : List Quote := [
   ⟨.effectiveFrom "2021-02-04" .rule, [``giftDeduction, ``Deductions.gifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_15/odst_1",
     "pokud úhrnná hodnota bezúplatných plnění ve zdaňovacím období přesáhne 2 % ze základu daně anebo činí alespoň 1000 Kč."⟩,
   ⟨.effectiveFrom "2021-02-04" .rule, [``giftMinPct], "sb-1992-586_2026-08-01", "norma/cast_1/par_15/odst_1",
@@ -980,7 +1051,10 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2025-02-15" .input, [``Other, ``HoldingGroup.addCrypto], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_zk",
     "příjem z úplatného převodu kryptoaktiva, přesáhne-li doba mezi nabytím a úplatným převodem tohoto kryptoaktiva při jeho úplatném převodu dobu 3 let"⟩,
   ⟨.effectiveFrom "2026-01-01" .rule, [``retirementCap, ``deductions], "sb-1992-586_2026-08-01", "norma/cast_1/par_15/odst_6",
-    "Od základu daně lze odečíst příspěvky v celkovém úhrnu nejvýše 48 000 Kč"⟩,
+    "Od základu daně lze odečíst příspěvky v celkovém úhrnu nejvýše 48 000 Kč"⟩
+]
+
+private def creditQuotes : List Quote := [
   ⟨.effectiveFrom "2022-01-01" .rule, [``creditTaxpayer, ``taxpayerCredit, ``personalCredits, ``credits35ba], "sb-1992-586_2026-08-01", "norma/cast_3/par_35ba/odst_1/pism_a",
     "základní slevu ve výši 30 840 Kč na poplatníka"⟩,
   ⟨.rule, [``creditInvalidity12, ``invalidityCredit, ``personalCredits, ``credits35ba], "sb-1992-586_2026-08-01", "norma/cast_3/par_35ba/odst_1/pism_c",
@@ -1016,7 +1090,10 @@ def quotes : List Quote := [
   ⟨.rule, [``childAmount], "sb-1992-586_2026-08-01", "norma/cast_3/par_35c/odst_7",
     "zvyšuje se na ně částka daňového zvýhodnění na dvojnásobek"⟩,
   ⟨.effectiveFrom "2021-01-01" .rule, [``compute, ``Result.taxComputed], "sb-1992-586_2026-08-01", "norma/cast_1/par_16ab/odst_1",
-    "Daň poplatníka se vypočte jako součet daně podle § 16 snížené o slevy na dani a daně podle § 16a."⟩,
+    "Daň poplatníka se vypočte jako součet daně podle § 16 snížené o slevy na dani a daně podle § 16a."⟩
+]
+
+private def wageQuotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .rule, [``Params.minimumWage], "sb-1992-586_2026-08-01", "norma/cast_3/par_21g/odst_1/pism_a",
     "účinná k prvnímu dni příslušného zdaňovacího období"⟩,
   ⟨.effectiveFrom "2021-01-01" .rule, [``Params.averageWage], "sb-1992-586_2026-08-01", "norma/cast_3/par_21g/odst_2",
@@ -1030,7 +1107,10 @@ def quotes : List Quote := [
   ⟨.ruleFor 2026, [``p2026, ``Params.conversionCoefficient, ``WageYear.conversionCoefficient], "sb-2025-365_2026-01-01", "norma/par_1/odst_2",
     "Výše přepočítacího koeficientu pro úpravu všeobecného vyměřovacího základu za rok 2024 činí 1,0581."⟩,
   ⟨.ruleFor 2026, [``p2026, ``Params.minimumWage, ``Period.minimumWage], "sb-2025-356_2025-09-24", "norma/bod_1",
-    "Pro stanovenou týdenní pracovní dobu 40 hodin činí měsíční minimální mzda 22 400 Kč"⟩,
+    "Pro stanovenou týdenní pracovní dobu 40 hodin činí měsíční minimální mzda 22 400 Kč"⟩
+]
+
+private def transferAndHousingQuotes : List Quote := [
   ⟨.effectiveFrom "2024-01-01" .rule, [``Transfers.gain], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_t",
     "pokud jejich úhrn u poplatníka nepřesáhne ve zdaňovacím období částku 100 000 Kč"⟩,
   ⟨.effectiveFrom "2025-02-15" .input, [``Transfers.excludedProceeds], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_zj",
@@ -1054,7 +1134,10 @@ def quotes : List Quote := [
   ⟨.effectiveFrom "2026-01-01" .input, [``Deductions.allocatedInterest], "sb-1992-586_2026-08-01", "norma/cast_1/par_15/odst_5",
     "uplatní odpočet jeden z nich, nebo každý z nich, a to rovným dílem"⟩,
   ⟨.rule, [``Rent.expenses], "sb-1992-586_2026-08-01", "norma/cast_1/par_9/odst_4",
-    "ve výši 30 % z příjmů podle odstavce 1"⟩,
+    "ve výši 30 % z příjmů podle odstavce 1"⟩
+]
+
+private def assessmentQuotes : List Quote := [
   ⟨.effectiveFrom "2023-01-01" .rule, [``assessedTax, ``dueTax, ``taxableIncome, ``otherTaxableIncome, ``Result.taxDue], "sb-1992-586_2026-08-01", "norma/cast_3/par_38b/frag_2459243",
     "Daň nebo penále se nepředepíše a neplatí, nepřesáhne-li 200 Kč nebo celkové zdanitelné příjmy nečiní u fyzické osoby více než 50 000 Kč. To neplatí, byla-li z těchto příjmů vybrána daň nebo záloha na daň srážkou."⟩,
   ⟨.effectiveFrom "2023-01-01" .rule, [``unassessedTaxLimit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38b/frag_2459243",
@@ -1068,7 +1151,10 @@ def quotes : List Quote := [
   ⟨.excluded, [``CashFlow.afterTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_3/odst_2",
     "příjem peněžní i nepeněžní dosažený i směnou"⟩,
   ⟨.rule, [``unusedLoss], "sb-1992-586_2026-08-01", "norma/cast_1/par_5/odst_3",
-    "se sníží úhrn dílčích základů daně zjištěných podle jednotlivých druhů příjmů uvedených v § 7 až 10"⟩,
+    "se sníží úhrn dílčích základů daně zjištěných podle jednotlivých druhů příjmů uvedených v § 7 až 10"⟩
+]
+
+private def inputAndScopeQuotes : List Quote := [
   ⟨.input, [``SelfEmployed.expenses], "sb-1992-586_2026-08-01", "norma/cast_1/par_12/odst_2",
     "pouze v prokázané výši"⟩,
   ⟨.input, [``Rent], "sb-1992-586_2026-08-01", "norma/cast_1/par_9/odst_2",
@@ -1116,7 +1202,10 @@ def quotes : List Quote := [
   ⟨.excluded, [``bonusIncome], "sb-2025-360_2027-01-01", "novela/cast_4/cl_6/bod_33",
     "V § 35c odst. 4 větě poslední se slova „6 nebo 7“ nahrazují"⟩,
   ⟨.excluded, [``bonusIncome], "sb-2025-360_2027-01-01", "novela/cast_25/cl_34/pism_f",
-    "f) čl. VI bodů 1, 2, 7, 10, 17, 18, 33 až 37, 43, 44, 46, 50, 51, 54 až 57, 59, 61 až 63, 65 až 73, 75 až 78, 80 až 82 a 93, čl. VII bodů 6, 9 a 10, čl. VIII bodů 9 až 11, čl. IX bodů 7 až 9, čl. XV, čl. XVIII bodů 1, 3 až 7, 9, 17 až 19 a 25, čl. XIX bodu 3, čl. XXIII, čl. XXVI, čl. XXX bodů 4, 5 a 7, čl. XXXI a čl. XXXIII, která nabývají účinnosti dnem 1. ledna 2027,"⟩,
+    "f) čl. VI bodů 1, 2, 7, 10, 17, 18, 33 až 37, 43, 44, 46, 50, 51, 54 až 57, 59, 61 až 63, 65 až 73, 75 až 78, 80 až 82 a 93, čl. VII bodů 6, 9 a 10, čl. VIII bodů 9 až 11, čl. IX bodů 7 až 9, čl. XV, čl. XVIII bodů 1, 3 až 7, 9, 17 až 19 a 25, čl. XIX bodu 3, čl. XXIII, čl. XXVI, čl. XXX bodů 4, 5 a 7, čl. XXXI a čl. XXXIII, která nabývají účinnosti dnem 1. ledna 2027,"⟩
+]
+
+private def partialBaseAndBonusQuotes : List Quote := [
   ⟨.effectiveFrom "2021-01-01" .rule, [``partial6], "sb-1992-586_2026-08-01", "norma/cast_1/par_6/odst_12",
     "Základem daně (dílčím základem daně) jsou příjmy ze závislé činnosti."⟩,
   ⟨.rule, [``partial7, ``SelfEmployed.income, ``SelfEmployed.expenses], "sb-1992-586_2026-08-01", "norma/cast_1/par_7/odst_3",
@@ -1126,7 +1215,10 @@ def quotes : List Quote := [
   ⟨.rule, [``deductions], "sb-1992-586_2026-08-01", "norma/cast_1/par_15/odst_3",
     "Od základu daně se odečte částka, která se rovná úrokům zaplaceným ve zdaňovacím období"⟩,
   ⟨.effectiveFrom "2021-01-01" .rule, [``compute, ``computeCredited], "sb-1992-586_2026-08-01", "norma/cast_3/par_35c/odst_3",
-    "je vzniklý rozdíl daňovým bonusem"⟩,
+    "je vzniklý rozdíl daňovým bonusem"⟩
+]
+
+private def quotes2027 : List Quote := [
   -- Rok 2027: parametry a ustanoveni ucinna od 1. 1. 2027
   ⟨.ruleFor 2027, [``p2027, ``Params.minimumWage, ``Period.minimumWage], "sb-2026-171_2026-09-24", "norma/bod_1",
     "činí měsíční minimální mzda 24 900 Kč"⟩,
@@ -1209,5 +1301,42 @@ def quotes : List Quote := [
   ⟨.input, [``salesRegistrationCredit], "sb-2026-180_2027-01-01", "novela/cast_2/par_31/bod_4",
     "4. Pro účely § 35be zákona č. 586/1992 Sb., ve znění účinném ode dne nabytí účinnosti tohoto zákona, se k tržbě, kterou poplatník zaevidoval podle zákona č. 112/2016 Sb., o evidenci tržeb, ve znění pozdějších předpisů, nepřihlíží."⟩
 ]
+
+/-- Poradi skupin je i poradim citaci v exportu. Obdobi pouziti urcuje vzdy QuoteKind u dane citace. -/
+def quotes : List Quote := [
+  quotes2020,
+  quotes2021,
+  quotes2022,
+  quotes2023,
+  quotes2024,
+  advanceDateQuotes,
+  propertySaleQuotes,
+  foreignCreditQuotes,
+  transitionQuotes,
+  advanceQuotes,
+  separateBaseQuotes,
+  quotes2025,
+  concurrentWageQuotes,
+  holdingPeriodQuotes,
+  averageWage2027Quotes,
+  lossAndCooperationQuotes,
+  giftAndFamilyQuotes,
+  filingQuotes,
+  agreementQuotes,
+  minimumWageQuotes,
+  payslipQuotes,
+  [2024, 2025, 2026, 2027].flatMap annualRates,
+  roundingAndPaymentQuotes,
+  rateQuotes,
+  taxBaseQuotes,
+  deductionQuotes,
+  creditQuotes,
+  wageQuotes,
+  transferAndHousingQuotes,
+  assessmentQuotes,
+  inputAndScopeQuotes,
+  partialBaseAndBonusQuotes,
+  quotes2027
+].flatten
 
 end CzLaw.Zdp.Dpfo
