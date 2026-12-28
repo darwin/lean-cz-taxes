@@ -531,7 +531,13 @@ class LinkedTests(ScenarioCase):
     def test_trust_sources(self):
         plan = example("vklady")
         fund = plan["varianty"][0]["udaje"]["studium"]
-        row, = compute(plan)["varianty"]
+        result = compute(plan)
+        row, = result["varianty"]
+        sources = linked.derived_sources(row, result["doklady"])
+        self.assertIn("studium.plneni.b.castka", sources["prevody[0]"])
+        self.assertNotIn("studium.plneni.a.castka", sources["prevody[0]"])
+        self.assertIn("studium.plneni.b.castka", sources["prevody[1]"])
+        self.assertIn("studium.plneni.a.castka", sources["prevody[1]"])
         self.assertEqual(row["fondy"]["studium"]["zustatky"], dict(prvni=0, druhy=50000))
         one, two = row["prevody"]
         self.assertEqual((one["id"], two["zeZisku"], two["osvobozenyMajetek"]), ("b", 100000, 80000))

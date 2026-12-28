@@ -4,9 +4,10 @@ from decimal import Decimal
 from itertools import chain
 
 from linked_review import GROUPS, PURPOSES, active_survey, check, checked, comparable_delta, selected, subject
-from model_cli import money_json, run_model, view_fields
+from linked_sources import attach_view_sources, derived_sources
+from model_cli import money_json, run_model
 import review
-from scenario_fields import ancestors, input_changes, leaves
+from scenario_fields import input_changes
 from scenario_vat import period_table, status_lines
 
 
@@ -59,87 +60,6 @@ def survey_groups(result):
         if "duvod" in group:
             group.update(nejlepsi=[], hodnota=None)
     return list(groups.values())
-
-
-def derived_sources(row, docs):
-    """Propojime odvozene polozky dokladu s cestami skutecnych podkladu v teto variante."""
-    data = row["udaje"]
-    fields = dict(leaves(data))
-    # Jeden pruchod i pro dlouhy vypis, kazdy prodej ma vlastni odkaz na radek.
-    by_path = {}
-    for key in fields:
-        for path in (key, *ancestors(key)):
-            by_path.setdefault(path, []).append(key)
-    sources = {}
-
-    def link(target, *paths):
-        sources[target] = sorted(set(sources.get(target, [])) | {k for path in paths for k in by_path.get(path, ())})
-
-    for who, person in row["osoby"].items():
-        if person["doklad"] is None:
-            continue
-        prefix = f"doklady[{person['doklad']}].vstup."
-        if views := docs[person["doklad"]].get("pouziteVyklady"):
-            link(f"doklady[{person['doklad']}].pouziteVyklady", *view_fields(views, who + "."))
-        if audit := docs[person["doklad"]].get("broker"):
-            base = f"{who}.broker."
-            method = base + "metodaKurzu"
-            for index, key in enumerate(audit["prodeje"]):
-                link(prefix + f"ostatni.akcie[{index}]", method, base + "vsechnyProdeje", base + "udalosti." + key)
-            for index, total in enumerate(audit["soucty"]):
-                paths = [method, base + "zaklad", base + "potvrzeni." + total["stat"]]
-                paths.extend(base + "udalosti." + key for key in total["udalosti"])
-                link(prefix + f"zapocetZahranicniDane[{index}]", *paths)
-                target = "kapital.ostatni" if "kapital" in audit["vstup"] else "samostatnyZaklad.zahranicniDividendy"
-                link(prefix + target, *paths)
-            if person["tokBrokera"] is not None:
-                paths = [f"{who}.tokBrokera"]
-                if data[who]["tokBrokera"] == "podleVypisu":
-                    paths.extend([method, base + "udalosti"])
-                link(f"osoby.{who}.tokBrokera", *paths)
-        if employers := person.get("platci"):
-            wages = [f"{firm}.mzda.{who}" for firm in employers]
-            link(prefix + "prace", f"{who}.prohlaseniU", *wages)
-            for firm in employers:
-                link(f"firmy.{firm}.naklad", *wages, f"{who}.prispevekNaSporeni")
-                if "mzdoveOdvody" in row["firmy"][firm]:
-                    link(f"firmy.{firm}.mzdoveOdvody", f"{firm}.mzda.{who}", f"{firm}.uhrazeneOdvody",
-                         *(f"{who}.{field}" for field in ("prohlaseniU", "pojistovna", "detiUPlatce", "slevyPojistneho", "prispevekNaSporeni")))
-                if "urazovePojisteni" in row["firmy"][firm]:
-                    link(f"firmy.{firm}.urazovePojisteni", f"{firm}.mzda.{who}")
-        if data.get(who, {}).get("zahranicniDividenda", {}).get("zahrnout"):
-            link(prefix + "samostatnyZaklad", f"{who}.zahranicniDividenda")
-            link(prefix + "zapocetZahranicniDane", f"{who}.zahranicniDividenda")
-        for home in row["domacnosti"]:
-            children = [f"{home}.deti.{child}" for child, claim in data[home].get("deti", {}).items()
-                        if claim["uplatnuje"] == who or isinstance(claim["uplatnuje"], dict) and who in claim["uplatnuje"]]
-            if children:
-                link(prefix + "osobni.deti", f"{home}.clenove", *children)
-        for loan, split in row["hypoteky"].items():
-            if who in split["podily"]:
-                link(prefix + "odpocty.urokyPodilPoLimitu", loan)
-    for firm, info in row["firmy"].items():
-        if "urazovePojisteni" in info:
-            for target in ("naklad", "urazovePojisteni"):
-                link(f"firmy.{firm}.{target}", f"{firm}.urazovePojisteni")
-    payments = {}
-    for i, t in enumerate(row["prevody"]):
-        payer, recipient = t["platce"], t["prijemce"]
-        if "statZdroje" in t:
-            link(f"prevody[{i}]", f"{t['zahranicniSubjekt']}.platby.{t['id']}",
-                 f"{t['zahranicniSubjekt']}.klasifikace")
-        elif payer in row["fondy"]:
-            previous = payments.setdefault(payer, [])
-            previous.append(f"{payer}.plneni.{t['id']}")
-            asset = f"{payer}.majetek" + ("." + t["zdroj"] if t.get("zdroj") else "")
-            owner = fields.get(asset + ".vyclenil")
-            link(f"prevody[{i}]", *previous, asset, f"{payer}.ziskKPlneni", f"{payer}.obmysleni",
-                 f"{recipient}.rodice", *([f"{owner}.rodice"] if owner else []))
-        else:
-            common = [f"{payer}.{k}" for k in ("vyplataZisku", "starsiZisk", "rozhodnyDen", "rozhodnutoDne",
-                                               "vyplacenoDne", "zaverkaDne")]
-            link(f"prevody[{i}]", f"{payer}.ucast.{recipient}", f"{payer}.rozhodnuti.{t.get('rozhodnuti')}", *common)
-    return sources
 
 
 REMITTED = ("CzLaw.SocialniPojistne.Zamestnanec.remittance", "CzLaw.SocialniPojistne.Zamestnanec.Remittance.shares",
@@ -256,13 +176,7 @@ def finish(result, purpose, subjects, strict, notes=None, skipped=()):
                 for record in variant.get(group, {}).values():
                     record["odhad"] = result["odhad"]
     if notes:
-        for i, row in enumerate(result["varianty"]):
-            origin = notes[0 if "volby" in row else i]
-            for member, person in row.get("osoby", {}).items():
-                doc = person["doklad"]
-                if doc is not None and result["doklady"][doc].get("pouziteVyklady"):
-                    fields = view_fields(result["doklady"][doc]["pouziteVyklady"], member + ".")
-                    person["puvodVykladu"] = {k: v for k, v in origin.items() if k.startswith(fields)}
+        attach_view_sources(result, notes)
     keys = selected(result, subjects)
     result["vyber"] = keys
     result["kontrola"] = check(result, purpose, keys, notes, skipped)

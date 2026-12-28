@@ -181,6 +181,11 @@ def view_fields(views, prefix=""):
     return tuple(prefix + field for field in fields)
 
 
+def view_sources(views, locations, prefix=""):
+    fields = view_fields(views, prefix)
+    return {k: v for k, v in locations.items() if k.startswith(fields)}
+
+
 def build_receipt(computed, evidence, notes=None):
     # Doklad upravuje radky a vynecha interni skupiny. Puvodni data zustanou pro hledani hranic.
     from receipt import receipt
@@ -194,8 +199,7 @@ def build_receipt(computed, evidence, notes=None):
             if "spoluprace" in source:
                 next(rows)
             if row.get("pouziteVyklady"):
-                fields = view_fields(row["pouziteVyklady"])
-                origin = {k: v for k, v in locations.items() if k.startswith(fields)}
+                origin = view_sources(row["pouziteVyklady"], locations)
                 row["pouziteVyklady"] = [dict(v, puvod=origin) for v in row["pouziteVyklady"]]
     return receipt(data, evidence)
 
