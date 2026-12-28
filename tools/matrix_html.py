@@ -153,7 +153,7 @@ def results(outcome, link, subject=""):
         parts.append(f"<p>{breakable(part)}</p>" if isinstance(part, str) else
                      table(part[0][:1], part[0][1:], [([name], [f"<td>{breakable(text)}</td>" for text in rest]) for name, *rest in part[1]],
                            kind=" text"))
-    refused = [unbroken(" · ".join(filter(None, entry))) for entry in outcome.rejected()]
+    refused = [unbroken(" · ".join(filter(None, entry))) for entry in outcome.groups.rejected()]
     if outcome.uneven:
         refused.append(UNEVEN)
     if refused:

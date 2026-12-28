@@ -24,7 +24,7 @@ def citation(quote):
 def sections(receipt, limits, outcome=None):
     """Zprava jako seznam oddilu. Kazdy oddil ma nadpis a odstavce nebo odrazky slozene jen z udaju dokladu. U pruzkumu misto
     dlouheho vyctu kombinaci popiseme, co maji spolecneho."""
-    who = outcome.who if outcome else ", ".join
+    who = outcome.groups.who if outcome else ", ".join
     variants = receipt["varianty"]
     control = receipt["kontrola"]
     purpose = control["ucel"]

@@ -137,7 +137,7 @@ def warnings(control, outcome=None):
         elif not n["id"].startswith("pausalni."):
             grouped[n["zprava"], n["id"], field_path(n["pole"], czech=True)].append(n["nazev"])
     for (message, code, field), names in grouped.items():
-        who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(outcome.who(names) if outcome else ', '.join(names))}</b> · "
+        who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(outcome.groups.who(names) if outcome else ', '.join(names))}</b> · "
         lines.append(f"<li>{who}{escape(message)} <code>{escape(code)} · {escape(field)}</code></li>")
     if estimates:
         entries = [(control["polozky"][i]["nazev"], ", ".join(keys)) for i, keys in estimates.items()]
@@ -145,7 +145,7 @@ def warnings(control, outcome=None):
             groups = defaultdict(list)
             for name, keys in entries:
                 groups[keys].append(name)
-            entries = [(outcome.who(names), keys) for keys, names in groups.items()]
+            entries = [(outcome.groups.who(names), keys) for keys, names in groups.items()]
         fields = "".join(f"<li>{escape(name)} · {escape(keys)}</li>" for name, keys in entries)
         count = len(estimates)
         unit = "varianta" if count == 1 else "varianty" if count < 5 else "variant"
@@ -509,7 +509,7 @@ def html(receipt, parts, outcome=None):
     year = int(receipt["rok"])
     css = styles() + (asset("matrix_report.css") if outcome else "")
     script = asset("report_theme.js") + (asset("matrix_report.js") if outcome else "") + asset("report.js")
-    citations, links = laws(receipt, outcome.who) if outcome else laws(receipt)
+    citations, links = laws(receipt, outcome.groups.who) if outcome else laws(receipt)
     control = receipt["kontrola"]
     items = control["polozky"]
     ranked = sorted((i for i, p in enumerate(items) if p["srovnatelne"]),

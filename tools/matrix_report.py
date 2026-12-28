@@ -1,11 +1,11 @@
 """Srovnani vsech kombinaci pruzkumu. Vysledky spocital model, tady je jen porovname podle situaci a voleb."""
 
 from collections import namedtuple
-from functools import reduce
-from operator import and_, or_
+from functools import cached_property
 
 from linked import PURPOSES
 import matrix_decision
+from matrix_groups import HEADERS, Groups, either, listed, quoted
 from presentation import advance_gap, capitalized, correction_status, display, signed
 from review import beside_amount
 from scenario_matrix import joined
@@ -13,27 +13,9 @@ from terminal import Terminal, safe
 
 # Vetsi tabulka uz neni prehledna. Bez --detail z ni zustane jen to, na cem volba zavisi, a nekolik nejlepsich voleb.
 LONG, SHORT = 40, 10
-HEADERS = 4
-# Takhle model oznaci vysledek druhe spolupracujici osoby.
-SECOND = " (manzel)"
 # Rozvrzeni tabulky. `heads` jsou sloupce s popisem radku, `titles` sloupce s castkami a `group` cesta k poli, jehoz hodnoty
 # v nich stoji. Kazdy radek ma svuj popis a mista v mrizce.
 Layout = namedtuple("Layout", "heads group titles rows")
-
-
-def quoted(name):
-    return f"„{name}“"
-
-
-def either(names):
-    """Nekolik rovnocennych moznosti, z dlouheho vyctu jen prvni."""
-    rest = len(names := list(names)) - HEADERS
-    return " nebo ".join(names[:HEADERS]) + (f" a {'další' if rest < 5 else 'dalších'} {rest}" if rest > 0 else "")
-
-
-def listed(names):
-    names = list(map(quoted, names))
-    return " a ".join(filter(None, [", ".join(names[:-1]), names[-1]]))
 
 
 class Outcome:
@@ -48,11 +30,6 @@ class Outcome:
         self.grid = {(self.part(cell, True), self.part(cell, False)): cell for cell in cells}
         self.situations, self.choices = (
             sorted({key[i] for key in self.grid}, key=lambda picks: [-1 if i is None else i for i in picks]) for i in (0, 1))
-        # Skupina kombinaci je cislo, ve kterem ma kazda jeden bit. Popis tak vznikne rychle i u tisice kombinaci.
-        self.bits, self.having = {cell.picks: 1 << n for n, cell in enumerate(cells)}, {}
-        for picks, bit in self.bits.items():
-            for item in enumerate(picks):
-                self.having[item] = self.having.get(item, 0) | bit
         rows = {row: self.admissible(row) for row in self.situations}
         self.possible, self.best, self.loss = matrix_decision.rank(rows, self.choices, self.purpose)
 
@@ -184,58 +161,19 @@ class Outcome:
     def shortlist(self):
         return matrix_decision.shortlist(self.choices, self.best, self.loss, LONG, SHORT)
 
+    @cached_property
+    def groups(self):
+        """Podklady pro strucne popisy sestavime jen pro vystupy, ktere je potrebuji."""
+        cells = {self.name(cell): cell for cell in self.matrix.cells if not cell.issues}
+        return Groups(self.matrix, cells)
+
     def winners(self, columns):
         """Popis nejlepsich voleb. Pole, na jehoz hodnote pri shode nezalezi, vynecha."""
         axes = self.axes(False)
         if len(columns) > 1 and len(axes) > 1 and any(axis.path for axis in axes):
-            return self.patterns([self.grid[row, column] for row in self.situations for column in columns if (row, column) in self.grid])
+            cells = (self.grid[row, column] for row in self.situations for column in columns if (row, column) in self.grid)
+            return self.groups.patterns(cells)
         return list(map(self.choice, columns))
-
-    def describe(self, cells):
-        """Strucny popis skupiny kombinaci."""
-        found = self.patterns(cells)
-        return "; ".join(found[:HEADERS]) + (f" a dalších {len(found) - HEADERS}" if len(found) > HEADERS else "")
-
-    def patterns(self, cells):
-        """Co maji kombinace spolecneho. Zustane jen to, bez ceho by popisu vyhovela i kombinace mimo skupinu."""
-        found = []
-        group = rest = reduce(or_, (self.bits[cell.picks] for cell in cells), 0)
-
-        def matching(pattern):
-            return reduce(and_, (self.having[item] for item in pattern.items()), (1 << len(self.bits)) - 1)
-
-        while rest:
-            picks = self.matrix.cells[(rest & -rest).bit_length() - 1].picks
-            pattern = dict(enumerate(picks))
-            for i in sorted(pattern, key=lambda i: picks[i] is not None):
-                shorter = {k: pick for k, pick in pattern.items() if k != i}
-                if not matching(shorter) & ~group:
-                    pattern = shorter
-            same = matching(pattern)
-            found.append(self.matrix.base.name if same == self.bits.get((None,) * len(picks)) else self.pattern(pattern))
-            rest &= ~same
-        return found
-
-    def pattern(self, pattern):
-        if not pattern:
-            return "všechny kombinace"
-        axes = self.matrix.axes
-        present = [self.matrix.option_text(axes[i], pick) for i, pick in sorted(pattern.items()) if pick is not None]
-        absent = [name for i, pick in sorted(pattern.items()) if pick is None for name in axes[i].options]
-        return " ".join(filter(None, [joined(present), "bez " + listed(absent) if absent else ""]))
-
-    def owners(self, entries):
-        """Popis variant z upozorneni. Zaklad pruzkumu poli sam mezi kombinace nepatri."""
-        names = dict.fromkeys(name for name, _ in entries)
-        cells = {self.name(cell): cell for cell in self.matrix.cells if not cell.issues}
-        first = [cells[name] for name in names if name in cells]
-        second = [cells[plain] for name in names if name not in cells and (plain := name.removesuffix(SECOND)) in cells]
-        texts = [self.describe(first) if first else "", self.describe(second) + SECOND if second else ""]
-        return ", ".join(filter(None, texts)) or ", ".join(names)
-
-    def who(self, names):
-        """Strucny popis variant, ktere maji neco spolecneho."""
-        return self.owners([(name, None) for name in names])
 
     def reasons(self, cell):
         return " ".join(": ".join(filter(None, (issue.get("pole"), issue["zprava"]))) for issue in cell.issues)
@@ -266,14 +204,6 @@ class Outcome:
         present = [self.matrix.option_text(axis, i) for axis, _, i in parts if i is not None]
         absent = [axis.options[old] for axis, old, i in parts if i is None]
         return " ".join(filter(None, [joined(present), "bez " + " a ".join(absent) if absent else ""]))
-
-    def rejected(self):
-        """Duvody nepripustnych kombinaci, kazdy jednou."""
-        groups = {}
-        for cell in self.matrix.cells:
-            for issue in cell.issues:
-                groups.setdefault((issue.get("pole", ""), issue["zprava"]), []).append(cell)
-        return [(self.describe(cells), field, message) for (field, message), cells in groups.items()]
 
     def winner(self, row, decision):
         """Rozhodnuti, pod ktere situace patri, a jeho nejlepsi volba. Pri shode ta, ktera vychazi nejlepe i v ostatnich
@@ -471,7 +401,7 @@ def markdown(outcome):
     yield from (part if isinstance(part, str) else table(*part, len(part[0])) for part in findings(outcome, decision))
     if rows := list(effects(outcome)):
         yield table(EFFECTS, rows)
-    lines = [" · ".join(filter(None, ("Nelze", *entry))) for entry in outcome.rejected()]
+    lines = [" · ".join(filter(None, ("Nelze", *entry))) for entry in outcome.groups.rejected()]
     if lines := [*lines, *([UNEVEN] if outcome.uneven else []), *notes(outcome)]:
         yield "\n".join("- " + line for line in lines)
     if headers := outcome.headers(decision):
@@ -499,7 +429,7 @@ def notes(outcome):
 
 def refusals(term, outcome):
     return [term.pair("Nelze", " · ".join(filter(None, (who, field, message))), "warn")
-            for who, field, message in outcome.rejected()]
+            for who, field, message in outcome.groups.rejected()]
 
 
 def check(term, outcome, year, control):
@@ -512,7 +442,7 @@ def check(term, outcome, year, control):
     summary += "  ·  " + purpose_text(outcome)
     status = term.pair("V pořádku.", summary, "ok") if outcome.complete() else term.pair("Omezené srovnání", summary, "warn")
     return "\n\n".join(filter(None, [status, "\n".join(refusals(term, outcome)),
-                                     views.notices(term, outcome.notices(control), outcome.owners)]))
+                                     views.notices(term, outcome.notices(control), outcome.groups.owners)]))
 
 
 def purpose_text(outcome):
@@ -563,7 +493,7 @@ def overview(term, outcome, year, detail):
 def annual(term, outcome, result, control, detail):
     import scenario_views as views
     term = term or Terminal(150, False)
-    blocks = [*overview(term, outcome, result["rok"], detail), views.notices(term, outcome.notices(control), outcome.owners),
+    blocks = [*overview(term, outcome, result["rok"], detail), views.notices(term, outcome.notices(control), outcome.groups.owners),
               views.estimate(term, result)]
     blocks.append(term.line(correction_status(result) + ("" if detail else "  ·  Rozpis přes --detail"), "dim"))
     return "\n\n".join(filter(None, blocks))
@@ -572,7 +502,7 @@ def annual(term, outcome, result, control, detail):
 def linked(term, outcome, result, detail):
     import scenario_views as views
     term = term or Terminal(150, False)
-    blocks = [*overview(term, outcome, result["rok"], detail), views.notices(term, outcome.notices(result["kontrola"]), outcome.owners)]
+    blocks = [*overview(term, outcome, result["rok"], detail), views.notices(term, outcome.notices(result["kontrola"]), outcome.groups.owners)]
     if not detail:
         blocks.append(term.line("Další částky, změny a převody zobrazí --detail.", "dim"))
     return "\n\n".join(filter(None, blocks))

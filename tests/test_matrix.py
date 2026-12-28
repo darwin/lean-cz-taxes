@@ -524,15 +524,17 @@ class DecisionTests(MatrixCase):
             rule = {name: generator.random() < 0.5 for name in generator.sample("BCDEFG", generator.randint(0, 3))}
             group = [cell for cell in matrix.cells if all((name in matrix.chosen(cell.picks)) == on for name, on in rule.items())]
             group += [cell for cell in matrix.cells if cell not in group and generator.random() < 0.03]
-            if group and "dalších" not in (text := outcome.describe(group)):
+            if group and "dalších" not in (text := outcome.groups.describe(group)):
                 self.assertEqual([cell.picks for cell in matrix.cells if any(fits(part, cell) for part in text.split("; "))],
                                  [cell.picks for cell in matrix.cells if cell in group], text)
                 checked += 1
         self.assertGreater(checked, 200)
-        self.assertEqual(outcome.describe(matrix.cells), "všechny kombinace")
-        self.assertEqual(outcome.describe(matrix.cells[:1]), "A")
-        self.assertEqual(outcome.describe([cell for cell in matrix.cells if cell.picks[1] is None]), "bez „C“ a „D“")
-        self.assertEqual(outcome.describe([cell for cell in matrix.cells if cell.picks[0] == 0 and cell.picks[1] is None]), "B bez „C“ a „D“")
+        self.assertEqual(outcome.groups.describe(matrix.cells), "všechny kombinace")
+        self.assertEqual(outcome.groups.describe(matrix.cells[:1]), "A")
+        self.assertEqual(outcome.groups.owners([("A", 0), ("A (manzel)", 1), ("A", 2)]), "A, A (manzel)")
+        self.assertEqual(outcome.groups.who(["mimo průzkum", "mimo průzkum"]), "mimo průzkum")
+        self.assertEqual(outcome.groups.describe([cell for cell in matrix.cells if cell.picks[1] is None]), "bez „C“ a „D“")
+        self.assertEqual(outcome.groups.describe([cell for cell in matrix.cells if cell.picks[0] == 0 and cell.picks[1] is None]), "B bez „C“ a „D“")
 
     def test_field_choices(self):
         """Volbu z vic poli popise jen to, na cem zalezi. Popis, hlavicku, kratky vyber i radu overime hrubou silou."""
