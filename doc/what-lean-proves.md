@@ -55,7 +55,7 @@ Theorems cover selected properties, not the whole calculation. These examples sh
   and disappears.
 - **Whole schedules.** An asset bought for more than CZK 80,000 is written off to the last crown in the final year of
   its statutory period, neither earlier nor later. This holds for every depreciation group and every price, both for
-  straight-line ([`linear_exact`](../model/CzLaw/Zdp/Odpisy/Theorems.lean)) and accelerated depreciation
+  straight-line ([`linear_exact`](../model/CzLaw/Zdp/Odpisy/Duration.lean)) and accelerated depreciation
   (`accelerated_exact`).
 - **Company losses and payouts.** Tax losses are used in the order given, for at most five following periods and only up
   to the remaining tax base ([`forward_order`](../model/CzLaw/Zdp/Dppo/Theorems.lean)). A profit share between two

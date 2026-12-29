@@ -60,6 +60,10 @@ Věty o ročním výpočtu DPFO spojuje [`Theorems.lean`](Zdp/Dpfo/Theorems.lean
 [obecných vlastností](Zdp/Dpfo/Properties.lean) vycházejí důkazy o [příjmu zaměstnance](Zdp/Dpfo/Employee.lean)
 a [mezích slev](Zdp/Dpfo/CreditTheorems.lean). [Číselné příklady](Zdp/Dpfo/Examples.lean) potřebují jen výpočet.
 
+U odpisů najdete zvlášť důkazy o [jednom období](Zdp/Odpisy/Annual.lean) a o
+[celé době odpisování](Zdp/Odpisy/Duration.lean). Obojí využívá důkaz
+[limitu uznaných odpisů vozidla](Zdp/Odpisy/Vehicle.lean).
+
 | Oblast | Témata |
 | --- | --- |
 | Daň z příjmů | [Fyzické osoby](Zdp/Dpfo/), [paušální režim](Zdp/PausalniRezim/), [právnické osoby](Zdp/Dppo/), [odpisy](Zdp/Odpisy/), [mzdy a dohody](Zdp/Mzdy/) |
