@@ -183,7 +183,7 @@ se ikona řídí [velikostí písma názvu](../tools/report_identity.css). Ští
 [Náhled pro sdílení](obrazky/alenka.png) vzniká při [obnově náhledů](overeni.md#kontrola-html-zprávy)
 ze závěrečného snímku [animace](obrazky/porovnani.svg). Na GitHubu k němu patří tento krátký popis a témata.
 
-> Alenka compares Czech tax and insurance scenarios written in Markdown. Run calculations locally
+> A tool that compares Czech tax and insurance scenarios written in Markdown. Run calculations locally
 > with a Lean 4 model, machine-checked proofs and links to Czech statutes.
 
 `czech-republic` · `taxes` · `social-insurance` · `vat` · `lean4` · `formal-verification` · `markdown` · `cli`
