@@ -371,7 +371,7 @@ Instalační příkazy, soukromé cesty a stahování dat do těchto ukázek nep
 
 Zvlášť se porovnává výstup v README, doplnění zakázky v [rychlém startu](rychly-start.md),
 [přeplatek](vystup.md), [změna salda po uplatnění daru](tahak.md#jedna-otázka-a-dvě-varianty),
-obě varianty [korekce výdajů](halere.md),
+[tři případy z daňové kanceláře](pro-danare.md), obě varianty [korekce výdajů](halere.md),
 [nalezené tržby](nastroje.md#zpětný-výpočet) a [skok odvodů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu).
 Poslední dva příkazy mají vlastní značku `<!-- overit: cil -->` a `<!-- overit: skok -->`, aby kontrola
 porovnala výsledek i s tabulkou a částkami v textu.

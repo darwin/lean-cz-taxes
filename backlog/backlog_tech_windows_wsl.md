@@ -14,7 +14,7 @@ Zatím jsme to nevyzkoušeli a návod chybí.
   [toto omezení ve výchozím nastavení neuloží](https://learn.microsoft.com/en-us/windows/wsl/file-permissions).
   Doporučit vhodné umístění, případně na to u `--vystup` upozornit.
 - Vyzkoušet [instalaci s agentem](../README.md#s-vlastním-agentem), který běží ve Windows, i s agentem spuštěným v Ubuntu.
-- Potom upravit [README](../README.md#v-terminálu) a rychlý start.
+- Potom upravit [README](../README.md#v-terminálu), rychlý start a [návod pro daňové poradce](../doc/pro-danare.md).
 
 [Instalace WSL](https://learn.microsoft.com/en-us/windows/wsl/install) ·
 [Platformy podporované Leanem](https://lean-lang.org/doc/reference/latest/platforms/)

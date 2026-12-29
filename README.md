@@ -16,6 +16,7 @@
 Alenka porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
 
 **[Galerie šesti ukázek](doc/galerie.md)** · [První vlastní výpočet](doc/rychly-start.md) ·
+[Pro daňové poradce](doc/pro-danare.md) ·
 [Instalace s agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
 
 ## Výdajový paušál, nebo skutečné výdaje?

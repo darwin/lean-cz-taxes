@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synteticke pracovni priznani pro doc/pro-danare.md. Radek 46 s darem zamerne chybi. Potvrzeni o daru zna jen scenar
+     examples/scenare/dar-v-podkladech.md. -->
+<Pisemnost nazevSW="lean-cz-taxes">
+  <DPFDP7 verzePis="01.01.02">
+    <VetaD dokument="DP7" k_uladis="DPF" rok="2026" zdobd_od="01.01.2026" zdobd_do="31.12.2026"
+           dap_typ="B" pln_moc="N" audit="N" c_ufo_cil="451" da_slezap="105000" da_celod13="105000"
+           kc_op15_1a="30840" uhrn_slevy35ba="30840" da_slevy35ba="74160" da_slevy35c="74160"
+           kc_dan_celk="74160" kc_dan_po_db="74160" kc_zbyvpred="74160" />
+    <VetaO kc_zd7="700000" kc_uhrn="700000" kc_zakldan23="700000" kc_zakldan="700000" />
+    <VetaS kc_zdsniz="700000" kc_zdzaokr="700000" da_dan16="105000" />
+    <VetaT vyd7proc="A" pr_prij7="1750000" pr_sazba="60" pr_vyd7="1050000" kc_prij7="1750000"
+           kc_vyd7="1050000" kc_hosp_rozd="700000" kc_zd7p="700000" />
+  </DPFDP7>
+</Pisemnost>

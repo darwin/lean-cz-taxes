@@ -10,6 +10,8 @@ po `./alenka sestav`. Pro vlastní údaje si [založte scénář mimo repozitá�
 | Moje otázka | Hotový scénář | Co v něm najdu |
 | --- | --- | --- |
 | Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami a kolik v každé zbude |
+| Kolik stojí vstup do paušálního režimu? | [Faktury nezaplacené na konci roku](scenare/pausalni-rezim.md) a [zadání pro další rok](pausalni-rezim.json) | [Úspora v novém režimu](../doc/pro-danare.md#leden-má-klientka-vstoupit-do-paušálního-režimu) a jednorázové zvýšení daně i pojistného za rok předtím |
+| Kolik mi ušetří chybějící faktura? | [Pět podnikatelů](scenare/chybejici-faktury.md) | Úspora na dani a pojistném, která [nezávisí jen na výši zisku](../doc/pro-danare.md#březen-komu-zavolat-kvůli-chybějící-faktuře) |
 | Stačí mi podklady k porovnání daně z nájmu? | [Nájem bytu](scenare/najem.md) | [Ověření rozsahu](../doc/spolehlivost.md) pro roční daň a pro otázku, kolik zbude |
 | Na čem závisí, který režim se vyplatí? | [Nová zakázka a dražší materiál](scenare/pruzkum.md) | [Všechny kombinace](../doc/scenare.md#průzkum-celých-variant) okolností a voleb s nejvyšší možnou ztrátou |
 | Co když mi od července přidají? | [Dvě mzdy](scenare/atelier.md) | Měsíční rozpis nákladů zaměstnavatele a o kolik víc zbude rodině |
@@ -51,6 +53,7 @@ po `./alenka sestav`. Pro vlastní údaje si [založte scénář mimo repozitá�
 | Záleží na seskupení derivátů? | [Dvě skupiny obchodů](scenare/vyklady.md) | Dvě hypotézy, zápočet zahraniční daně a vliv korekcí podle formuláře |
 | Co udělá s daní prodej akcií? | [Zaměstnání a prodej](scenare/domacnost.md) | Dvě ceny lišící se o korunu, společné podklady pro [děti](scenare/spolecne/rodina.md) a [úroky](scenare/spolecne/hypoteka.md) |
 | Jaký bude doplatek? | [Zálohy ze mzdy](../doc/vystup.md#proč-přeplatek-nesnižuje-roční-daň) a [dar OSVČ](denik/2026/plan.md) | Rozdíl mezi roční daní a zaplacenými zálohami |
+| Dostal se do přiznání i dar? | [Podklady klientky](scenare/dar-v-podkladech.md) a [přiznání bez daru](epo-bez-daru.xml) | [Dvě kontroly téhož přiznání](../doc/pro-danare.md#před-podáním-co-v-přiznání-chybí), z nichž dar odhalí až druhá |
 | Kdy vznikne účast na důchodovém pojištění? | [Vedlejší živnost](../doc/halere.md) | Jak může o pojistném rozhodnout 40 haléřů |
 | Jak uplatnit ztrátu z roku 2022? | [Dílna se ztrátou](scenare/roky-historie.md) | Zálohy a ztráta přes osm období |
 | Jak se změní minimum po roce 2023? | [Pět let v truhlárně](scenare/roky-2023.md) | Ztráta a pojistné přes změnu pravidel |

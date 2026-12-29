@@ -105,5 +105,7 @@ změní, a která volba ji vystřídá. Pod nimi najdete lhůtu oznámení o vst
 změně pásma, tedy desátý den roku posunutý na pracovní den. Pro rok 2026 je to pondělí 12. ledna. Volba
 `--json` vypíše stejné údaje strojově. [Předpoklady](../hranice-modelu.md#paušální-režim)
 
-**Vstup do režimu zvýší i daň za předchozí rok**, pokud klientům zbývá zaplatit vaše faktury. Nástroj to připomene,
-ale nepočítá. Kolik to bude, zjistíte v ročním scénáři přes [`osvc.prechod`](prijmy.md#změna-způsobu-uplatnění-výdajů).
+**Vstup do režimu zvýší i daň za předchozí rok**, pokud klientům zbývá zaplatit vaše faktury a za rok vstupu vám vyjde
+paušální daň. Nástroj to připomene, ale nepočítá. Kolik to bude, zjistíte v ročním scénáři přes
+[`osvc.prechod`](prijmy.md#změna-způsobu-uplatnění-výdajů), třeba podle
+[hotového příkladu](../../examples/scenare/pausalni-rezim.md).

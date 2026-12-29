@@ -1,0 +1,8 @@
+{
+  "rok": 2027,
+  "predchoziRok": {"osvc": {"zivnost": 1750000}},
+  "odhad": {
+    "osvc": {"zivnost": 1750000},
+    "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}
+  }
+}

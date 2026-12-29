@@ -27,12 +27,16 @@ from check_markdown import documents
 from build_model import sources
 from cli_parser import command_parser
 from doctor import project_version
+from epo_recalculation import summary
 from model_cli import MODEL_BIN, MODEL, cell_value, run_model
-from presentation import amount, money
+from presentation import amount, money, signed
 from scenario_init import TEMPLATES
 from scenario_reader import FENCE, LEGACY_TAGS, SUPPORTED_VERSIONS
+from terminal import Terminal
 
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
+ADVISERS = ROOT / "doc/pro-danare.md"
+LEVIES = ("--ucel", "odvody", "--striktni", "--souhrn", "--json")
 
 
 @lru_cache(maxsize=None)
@@ -67,7 +71,8 @@ def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
     if re.fullmatch(r"model/\.lake/build/bin/alenka-model (dppo|dph) examples/\1\.json", line):
         return line.split()
-    if line == "python3 -B tools/payment_calendar.py examples/dppo.json --dppo":
+    if line in {"python3 -B tools/payment_calendar.py examples/dppo.json --dppo",
+                "python3 -B tools/flat_regime.py examples/pausalni-rezim.json"}:
         return [sys.executable, *line.split()[1:]]
     if re.fullmatch(r"\./alenka (dph|nemovitosti|prehled) examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
         return [ROOT / "alenka", *shlex.split(line)[1:]]
@@ -491,6 +496,140 @@ class DocumentationTests(TerminalCase):
         for issues in (check["upozorneni"], errors):
             self.assertEqual([(i["nazev"], i["id"]) for i in issues], [(s["nazev"], "tok.chybi") for s in sections])
         self.assertIn("`tok.chybi`", page)
+
+    def test_adviser_regime(self):
+        """Leden v navodu pro poradce. Vstup do pausalniho rezimu se vrati az tretim rokem."""
+        page = ADVISERS.read_text(encoding="utf-8")
+        path = ROOT / "examples/pausalni-rezim.json"
+        request = json.loads(path.read_text(encoding="utf-8"))
+        plan = json.loads(self.execute([sys.executable, "-B", ROOT / "tools/flat_regime.py", path, "--json"]))
+        scenario = ROOT / "examples/scenare/pausalni-rezim.md"
+        stay, enter = json.loads(self.cli("spocitej", scenario, *LEVIES))["vysledky"]
+        self.assertEqual((enter["zaklad"], enter["zmenenaPole"]), (stay["nazev"], ["osvc.prechod.pohledavky"]))
+        self.assertEqual(plan["nejlepsi"], "paušální režim, 2. pásmo")
+        offer = {option["nazev"]: option["odvody"] for option in plan["volby"]}
+        flat = offer[plan["nejlepsi"]]
+        years = (stay["castky"]["odvody"], enter["castky"]["odvody"]), (offer["výdaje paušálem"], flat)
+        raised, saved = years[0][1] - years[0][0], years[1][0] - flat
+        total = [sum(column) for column in zip(*years)]
+        for label, (before, after), change in (("Za rok 2026", years[0], f"{signed(raised)} Kč"),
+                                               ("Za rok 2027", years[1], f"{signed(-saved)} Kč"),
+                                               ("**Za oba roky**", total, f"**{signed(raised - saved)} Kč**")):
+            self.assertIn(f"| {label} | {money(before)} | {money(after)} | {change} |", page)
+        self.assertTrue(2 * saved < raised < 3 * saved)
+
+        # Zadani obou roku popisuji stejnou klientku. S obratem nad 2 000 000 Kc by byla platkyni DPH a do rezimu
+        # by nesmela. Stare faktury o pasmu nerozhodnou.
+        first, second = (variant["osvc"] for variant in json.loads(self.cli("preloz", scenario))["varianty"])
+        income, unpaid = first["zivnost"], second["prechod"]["pohledavky"]
+        self.assertLess(income + unpaid, 2_000_000)
+        self.assertEqual([request[part]["osvc"] for part in ("predchoziRok", "odhad")], [{"zivnost": income}] * 2)
+
+        def band(number, received):
+            variant = {**request["odhad"], "osvc": {"zivnost": received}, "pausalniRezim": {"pasmo": number}}
+            result, = run_model({"rok": 2027, "varianty": [variant]})["varianty"]
+            return result
+        self.assertEqual([band(2, received)["castky"]["odvody"] for received in (income, income - unpaid)], [flat] * 2)
+        self.assertGreater(band(1, income - unpaid)["castky"]["odvody"], flat)
+
+        # Slevu na deti v rezimu neuplatni. Jedno dite vysledek nezmeni, dve uz ano.
+        one, two = (run_model({"rok": 2027, "varianty": [{**request["odhad"], "osobni": {"deti": [False] * count}}]})
+                    ["varianty"][0]["castky"]["odvody"] for count in (1, 2))
+        self.assertTrue(two < flat < one)
+
+        self.assertEqual(plan["lhutaOznameni"]["den"], "2027-01-11")
+        margin, = plan["odstupy"]
+        advances = cell_value(band(2, income)["radky"]["pausalni: uhrn zaloh § 38lk"])
+        text = " ".join(page.split())
+        for sentence in (f"za dva roky o {money(raised - saved)} dráž",
+                         f"jsem dostala {money(income)} a letos čekám totéž",
+                         f"za rok 2027 ušetřila {money(saved)}.", "**do 11. ledna 2027**",
+                         "vyplatí, když v režimu zůstane aspoň tři roky.",
+                         "uplatňovala i dvě děti, vyšlo by jí druhé pásmo dráž už za samotný rok 2027.",
+                         f"U {money(unpaid)} to na dani a pojistném dělá {money(raised)}.",
+                         f"příjmy klesly o {money(margin['dolu']['odstup'])} nebo stouply o {money(margin['nahoru']['odstup'])}.",
+                         f"za rok 2027 o {money(advances - flat)} víc, než uvádí tabulka"):
+            self.assertIn(sentence, text)
+
+    def test_adviser_invoices(self):
+        """Brezen v navodu pro poradce. Radky tabulky jsou dvojice ze scenare serazene podle uspory."""
+        page = ADVISERS.read_text(encoding="utf-8")
+        path = ROOT / "examples/scenare/chybejici-faktury.md"
+        results = json.loads(self.cli("spocitej", path, *LEVIES))["vysledky"]
+        inputs = [variant["osvc"] for variant in json.loads(self.cli("preloz", path))["varianty"]]
+        rows, savings, bases, invoices = [], [], [], set()
+        for before, after, business, invoiced in zip(results[::2], results[1::2], inputs[::2], inputs[1::2], strict=True):
+            self.assertEqual((after["zaklad"], after["zmenenaPole"]), (before["nazev"], ["osvc.skutecneVydaje"]))
+            invoices.add(invoiced["skutecneVydaje"] - business["skutecneVydaje"])
+            # Platce DPH by prisel i o odpocet. Zdravotni sluzby ordinace (pole jine) se do obratu nepocitaji.
+            self.assertLess(business.get("zivnost", 0), 2_000_000)
+            saved = [before["castky"][key] - after["castky"][key] for key in ("danPoBonusu", "zdravotni", "duchodove")]
+            self.assertEqual(sum(saved), -after["rozdil"])
+            bases.append(business.get("zivnost", 0) + business.get("jine", 0) - business["skutecneVydaje"])
+            savings.append(sum(saved))
+            cells = [before["nazev"], money(bases[-1]), *map(money, saved), f"**{money(savings[-1])}**"]
+            rows.append("| " + " | ".join(cells) + " |")
+        self.assertIn("\n".join(rows) + "\n\n", page)
+        invoice, = invoices
+        self.assertIn(f"každému chybí faktura k platbě {money(invoice)}.", page)
+        self.assertIn(f"osvc.skutecneVydaje += {money(invoice)}\n", page)
+        self.assertEqual(savings, sorted(savings, reverse=True))
+        self.assertEqual(bases[0], min(bases))
+        self.assertEqual((savings[0] > 50_000, savings[-1]), (True, 0))
+
+        # Priklad dava smysl, jen kdyz by zadnemu klientovi nevysly lip vydaje procentem.
+        variants = json.loads(self.cli("preloz", path))["varianty"]
+        clients = [dict(variant, osvc=dict(variant["osvc"], vydaje="pausal")) for variant in variants[::2]]
+        for before, flat in zip(results[::2], run_model({"rok": 2026, "varianty": clients})["varianty"], strict=True):
+            self.assertGreater(flat["castky"]["odvody"], before["castky"]["odvody"])
+
+        # Castka, od ktere u vedlejsi cinnosti odpadne cele duchodove pojistne.
+        def pension(expenses):
+            shop = dict(variants[0], osvc=dict(variants[0]["osvc"], skutecneVydaje=inputs[0]["skutecneVydaje"] + expenses))
+            result, = run_model({"rok": 2026, "varianty": [shop]})["varianty"]
+            return result["castky"]["duchodove"]
+        enough = 62_480
+        self.assertEqual(pension(enough), 0)
+        self.assertGreater(pension(enough - 1), 0)
+        wage = sum(month["hrubaMzda"] for month in variants[0]["mzdyPoMesicich"])
+        text = " ".join(page.split())
+        for sentence in (f"E-shop vede zaměstnanec se mzdou {money(wage)}.", f"na dani ušetří celých {money(invoice * 15 // 100)}.",
+                         f"klesne pod rozhodnou částku {money(bases[0] - enough + 1)} a", f"Stačí k tomu doložit {money(enough)}."):
+            self.assertIn(sentence, text)
+
+    def test_adviser_return(self):
+        """Pred podanim. Vynechany dar neodhali prepocet priznani, ale az porovnani se scenarem."""
+        page = ADVISERS.read_text(encoding="utf-8")
+        xml = ROOT / "examples/epo-bez-daru.xml"
+        self.assertIn("Sedí", self.cli("epo", "prepocitej", xml))
+        # Az na dar jde o stejnou klientku jako v lednu.
+        self.cli("epo", "over", ROOT / "examples/scenare/pausalni-rezim.md", xml, "--varianta", "Zůstane u výdajového paušálu")
+        output, _ = self.tty("epo", "over", ROOT / "examples/scenare/dar-v-podkladech.md", xml, "--json", status=1)
+        rows = [row for row in json.loads(output)["radky"] if row["stav"] != "shoda"]
+        gift, balance = rows[0], rows[-1]
+        self.assertEqual((gift["radek"], gift["epo"], balance["radek"]), ("46", None, "91"))
+        shown = [f"| {row['radek']} | {row['nazev']} | {money(row['scenar'])} | {'—' if row['epo'] is None else money(row['epo'])} |"
+                 for row in rows if row["radek"] in {"46", "56", "91"}]
+        self.assertIn("\n".join(shown) + "\n\n", page)
+        text = " ".join(page.split())
+        extra = money(balance["epo"] - balance["scenar"])
+        for sentence in (f"potvrzení o daru {money(gift['scenar'])}.", f"a přesto by klientka zaplatila o {extra} víc.",
+                         f"Bez druhé kontroly by klientka zaplatila o {extra} víc."):
+            self.assertIn(sentence, text)
+        # Zaver vypisu za celou slozku sklada stejna funkce jako prikaz.
+        folder = [{"vysledek": "nesedi" if number == 42 else "sedi", "soubory": [number]} for number in range(1, 61)]
+        self.assertIn("```text\n" + "\n".join(summary(folder, None, Terminal(80, False))) + "```", page)
+
+    def test_adviser_exams(self):
+        """Pocty ve vete o zkouskach Komory danovych poradcu pochazeji ze zaznamu."""
+        records = [json.loads((ROOT / f"validation/priklady/kdp-zkousky-2025-{term}.json").read_text(encoding="utf-8"))
+                   for term in ("jaro", "podzim")]
+        # Radek bez pole model zaznam jen cituje, s vypoctem se neporovnava.
+        compared = [row for record in records for case in record["priklady"] for row in case["hodnoty"]
+                    if "model" in record["radky"][row]]
+        self.assertIn(f"porovnali {len(compared)} hodnot. Liší se jediná", " ".join(ADVISERS.read_text(encoding="utf-8").split()))
+        deviations = [case["odchylky"]["model"] for record in records for case in record["priklady"] if "odchylky" in case]
+        self.assertEqual([list(row) for row in deviations], [["danPredZaokrouhlenim"]])
 
     def test_survey_sample(self):
         """Zapis pruzkumu i jeho tabulka v navodu pochazeji z publikovaneho scenare."""
