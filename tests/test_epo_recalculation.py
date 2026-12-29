@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from fixtures import ROOT
 from fixtures.console import TerminalCase
 from fixtures.epo import archived_row, confirm, sign
+from fixtures.markdown import blocks
 
 from cli_diagnostics import failure
 from epo_fields import project
@@ -348,6 +349,17 @@ class RecalculationTests(TerminalCase):
         self.assertIn("standardním vstupu", err)
         self.assertEqual(out, "")
 
+    def check_example(self, path, output):
+        # V navodech vynechavame upozorneni na soukromi a verzi nastroje na konci vypisu.
+        example = output.split("\n\nVýpis neobsahuje")[0]
+        examples = []
+        for _, lang, body in blocks((ROOT / path).read_text(encoding="utf-8")):
+            if lang == "text":
+                examples.append(body)
+            elif lang == "console" and body.startswith("$ "):
+                examples.append(body.partition("\n")[2])
+        self.assertIn(example, examples)
+
     def test_friend(self):
         flag = "--ptam-se-pro-kamarada"
         form = filed(2025, zamestnani=600000)
@@ -355,6 +367,7 @@ class RecalculationTests(TerminalCase):
         self.assertNotIn("kamarádovi", self.cli("epo", "prepocitej", source))
         greeting = self.cli("epo", "prepocitej", source, flag)
         self.assertIn("Vzkažte kamarádovi", greeting)
+        self.check_example("README.md", greeting)
         partial = self.save(fill(copy.deepcopy(form), D={"kc_sleva_exe": 1500}), "cast.xml")
         self.assertIn("nedokázala ověřit všechno", self.report(partial, flag))
         self.assertIn("nedokázala přepočítat", self.report(self.root / "chybi.xml", flag))
@@ -382,9 +395,7 @@ class RecalculationTests(TerminalCase):
         wrong = self.save(fill(filed(2025, **salary), D={"kc_zbyvpred": 1000}), "chyba.xml")
         submitted, other, later = (self.root / name for name in ("potvrzeni.p7s", "dph.xml", "stare.xml"))
         submitted.write_bytes(sign(confirm(source.read_bytes())))
-        # Stejny vypis ukazuje navod.
-        example = self.report(source, submitted, wrong).split("\n\nVýpis neobsahuje")[0]
-        self.assertIn(f"```text\n{example}\n```", (ROOT / "doc/epo.md").read_text(encoding="utf-8"))
+        self.check_example("doc/epo.md", self.report(source, submitted, wrong))
         other.write_text('<Pisemnost><DPHDP3><VetaD rok="2025"/></DPHDP3></Pisemnost>', encoding="utf-8")
         later.write_text('<Pisemnost><DPFDP7><VetaD rok="2023"/></DPFDP7></Pisemnost>', encoding="utf-8")
         self.assertIn("Sedí", self.report(source, submitted, status=0))

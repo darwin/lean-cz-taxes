@@ -144,6 +144,8 @@ class DocumentationTests(TerminalCase):
                     snippets = re.findall(r"`([^`]+)`", body)
                 elif lang in {"bash", "sh", "shell"}:
                     snippets = body.splitlines()
+                elif lang == "console":
+                    snippets = [line[2:] for line in body.splitlines() if line.startswith("$ ")]
                 else:
                     continue
                 # Kazdy prikaz v roure ma vlastni parser voleb.

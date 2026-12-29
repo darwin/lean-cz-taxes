@@ -227,5 +227,33 @@ odpovídáte vy. Záruku i odpovědnost za škodu vylučuje také [licence MIT](
 Projekt zatím formálně neposoudil žádný daňový expert. Než se podle výsledku rozhodnete, projděte si,
 [co je potřeba ověřit](doc/spolehlivost.md#před-rozhodnutím).
 
+## Pomozte nám ověřit Alenku
+
+Zkuste [přepočítat bez scénáře](doc/epo.md#přepočet-bez-scénáře) přiznání k dani z příjmů fyzických osob, které jste
+podali za některý z let 2020 až 2026. Stačí [soubor XML nebo potvrzení P7S](doc/epo.md#podané-přiznání).
+Alenka na vašem počítači porovná dopočtené řádky. Nic neodesílá.
+
+```bash
+./alenka epo prepocitej ~/priznani-2025.xml
+```
+
+> [!WARNING]
+> **Případnou neshodu nejdřív ověřte.** Mýlit se může i Alenka. Pokud zjistíte, že daň má být vyšší než poslední známá
+> daň, a ještě běží lhůta pro její stanovení, musíte **podat dodatečné přiznání a rozdíl doplatit**.
+> [Lhůty a povinnosti podle § 141 daňového řádu](doc/epo.md#když-přepočet-nesedí)
+
+Našli jste chybu v Alence? [Nahlaste nám ji prosím](CONTRIBUTING.md#jak-nahlásit-chybu) bez osobních údajů.
+**Přiznání ani výpis s volbou `--detail` nám neposílejte.**
+
+**Ptáte se pro kamaráda?** Doporučujeme, aby se na vaše XML pro změnu [zeptal on](doc/epo.md#ptám-se-pro-kamaráda).
+
+```console
+$ ./alenka epo anonymizuj ~/priznani-2025.xml | ./alenka epo prepocitej --ptam-se-pro-kamarada
+Přiznání za rok 2025 (DPFDP7)
+Sedí  Souhlasí 16 z 16 dopočtených hodnot.
+
+Vzkažte kamarádovi, že všechny dopočtené řádky sedí. A že ho zdravím.
+```
+
 [ci]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml/badge.svg
 [kontroly]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml

@@ -178,7 +178,7 @@ Nesedí  soubor 3
 | Výsledek | Význam |
 | --- | --- |
 | Sedí | Všechny dopočtené řádky souhlasí. |
-| Nesedí | Aspoň jeden řádek vyšel jinak. |
+| Nesedí | Aspoň jeden řádek vyšel jinak. [Jak rozdíl ověřit](#když-přepočet-nesedí) |
 | Neúplné | V přiznání je něco, co Alenka nepočítá nebo nezná, případně v něm dopočtené řádky chybí. Důvod uvidíte ve výpisu. |
 | Nelze přepočítat | Soubor nejde přečíst nebo v něm není [podporované přiznání](#co-přenášíme). Příkaz pokračuje dalším souborem. |
 
@@ -195,6 +195,22 @@ Nesedí  soubor 3
 **Pro agenta** přidejte `--json`. U každé položky v `priznani` najdete `vysledek` (`sedi`, `nesedi`, `neuplne`
 nebo `nelze`), počty `souhlasi` a `dopoctenych`, `omezeni`, neshody v `radky` a v `soubory` pořadí souborů v příkazu.
 Kód `0` znamená, že sedí všechna přiznání. Jinak příkaz skončí kódem `1`.
+
+### Když přepočet nesedí
+
+Začněte prvním řádkem, který se liší. Zkontrolujte ho podle původních podkladů a pokynů k formuláři pro daný rok.
+Pokud si nejste jistí, poraďte se s daňovým poradcem.
+
+U podaného přiznání porovnejte správnou výši daně s částkou, kterou vám finanční úřad naposledy pravomocně
+stanovil za daný rok. Té se říká **poslední známá daň**. Může se lišit od částky v původním přiznání.
+
+- **Daň má být vyšší.** Dokud běží [lhůta pro stanovení daně](../sources/esbirka/sb-2009-280/2026-01-01.md#-148),
+  musíte podat dodatečné daňové přiznání a rozdíl doplatit. Na obojí máte zpravidla čas **do konce měsíce
+  následujícího po měsíci, kdy jste to zjistili**. V dodatečném přiznání uveďte rozdíl i den zjištění.
+  Lhůta pro podání neběží po dobu, kdy podání není přípustné
+  ([§ 141 odst. 1, 5 a 6 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-141)).
+- **Daň má být nižší.** Dodatečné přiznání můžete podat za podmínek
+  [§ 141 odst. 2 a 3 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-141).
 
 ### Ptám se pro kamaráda
 
