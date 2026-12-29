@@ -174,5 +174,14 @@ explains the model, its assumptions and how we check the results.
 Kód má licenci [MIT](LICENSE). Texty předpisů v `sources/esbirka/` pocházejí z otevřených dat e-Sbírky.
 Právní předpisy jsou úředními díly a autorskoprávní ochraně nepodléhají (§ 3 písm. a) zákona č. 121/2000 Sb.).
 
+## Bez záruky
+
+**Projekt používáte na vlastní odpovědnost.** Za správnost výpočtů, dokumentace ani výkladu zákona neručíme
+a výsledky nejsou daňové ani právní poradenství. Za přiznání, radu nebo program, které na nich postavíte,
+odpovídáte vy. Záruku i odpovědnost za škodu vylučuje také [licence MIT](LICENSE).
+
+Projekt zatím formálně neposoudil žádný daňový expert. Než se podle výsledku rozhodnete, projděte si,
+[co je potřeba ověřit](doc/spolehlivost.md#před-rozhodnutím).
+
 [ci]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml/badge.svg
 [kontroly]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml
