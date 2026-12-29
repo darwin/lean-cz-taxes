@@ -174,11 +174,15 @@ varianta Odhad z Plán
         self.assertEqual([n["id"] for n in check["upozorneni"]], ["dan.zalohy"])
         self.assertIn("doplatek daně -840 Kč", self.cli("zprava", path, "--ucel", "doplatek"))
         # Mzda pres rocni maximum vycerpa zaklad i pro podnikani, bez potvrzenych zakladu to z rocni mzdy nepozname.
-        business = "osvc.zivnost = 1000000\npojistne.duchodoveVedlejsiMesicu = 12\npojistne.zdravotniMinimumMesicu = 0\n"
-        for wage, extra, warned in ((2130417, "", True), (2130416, "", False),
-                                    (2400000, "pojistne.zakladyZeZamestnani = 2350416\n", False)):
+        side = "osvc.zivnost = 1000000\npojistne.duchodoveVedlejsiMesicu = 12\npojistne.zdravotniMinimumMesicu = 0\n"
+        # Hlavni cinnost plati aspon z minima 205 668 Kc, drobna vedlejsi neplati nic.
+        small = side.replace("1000000", "100000")
+        main = small.replace("Vedlejsi", "Hlavni")
+        for wage, business, warned in ((2130417, side, True), (2130416, side, False),
+                                       (2400000, side + "pojistne.zakladyZeZamestnani = 2350416\n", False),
+                                       (2144749, main, True), (2144748, main, False), (2400000, small, False)):
             for lead, options in (('varianta "A"\n', ()), ("osoba ja Jan\nvarianta A\n", ("--subjekt", "ja"))):
-                fields = f"zamestnani = {wage}\n{business}{extra}"
+                fields = f"zamestnani = {wage}\n{business}"
                 if options:
                     fields = "".join("ja." + line + "\n" for line in fields.splitlines())
                 path = self.write("rok 2026\n" + lead + fields)

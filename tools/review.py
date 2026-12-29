@@ -37,9 +37,13 @@ def add_options(parser, linked=False):
 
 def over_ceiling(source, result):
     """Mzda ma pred podnikanim prednost. Bez uhrnu jejich zakladu by pojistne z podnikani vyslo vyssi."""
+    from presentation import row_cell
     wage = source.get("zamestnani")
-    return bool(wage) and "zakladyZeZamestnani" not in source.get("pojistne", {}) and any(
-        limit["id"] == "maximalniZaklad" and limit["hodnota"] + wage > limit["mez"] for limit in result["hranice"])
+    if not wage or "zakladyZeZamestnani" in source.get("pojistne", {}):
+        return False
+    # Pri nizkem zisku se plati z minimalniho zakladu. Bez ucasti na pojisteni zaklad neni a nic se nekrati.
+    base = row_cell(result, "duchodove: vymerovaci zaklad § 5b")
+    return bool(base) and any(limit["id"] == "maximalniZaklad" and base + wage > limit["mez"] for limit in result["hranice"])
 
 
 CEILING = ("Mzda a základ z podnikání spolu přesahují roční maximum důchodového pojištění. "
