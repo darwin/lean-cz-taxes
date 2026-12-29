@@ -152,10 +152,10 @@ Záporný výsledek znamená úsporu, nula shodu a kladný výsledek zvýšení 
 hranice vyšší sazby a sleva je v obou případech vyčerpaná, úspora je 8 × n Kč (`high`). Ve spodním pásmu
 včetně dividendy je rozdíl U − V (`low`). Při stejné nevyužité slevě jsou obě daně shodné.
 
-Věty platí pro čistý model. Nezahrnují bonus na děti ani vypořádání záloh. Zaokrouhlení koeficientu a stropu
-v `CzFixes` může změnit zápočet.
-Dokládají ho [příloha č. 3 za rok 2024 a přílohy č. 3 a 4](../validation/formulare/dpfdp7-prilohy.json) za roky 2025 a 2026. Chování formuláře za rok
-2027 z nich nevyvozujeme.
+Věty platí pro čistý model. Nezahrnují bonus na děti ani vypořádání záloh. V `CzFixes` může zápočet změnit
+[zaokrouhlení koeficientu a stropu](hranice-modelu.md#korekce-podle-formulářů) v obecném základu i strop 15 % příjmů v samostatném.
+Dokládají to přílohy č. 3 a 4 [do roku 2023](../validation/formulare/dpfdp6-prilohy.json)
+i [od roku 2024](../validation/formulare/dpfdp7-prilohy.json). Chování formuláře za rok 2027 z nich nevyvozujeme.
 
 ## Zdravotní pojistné OSVČ za roky 2020 až 2027
 

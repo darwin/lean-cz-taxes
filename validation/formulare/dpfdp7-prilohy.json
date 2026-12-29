@@ -161,6 +161,17 @@
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {
+      "nazev": "2024 – strop zápočtu v samostatném základu",
+      "popis": "Zahraniční dividendy 100 050 Kč v samostatném základu, z toho 60 030 Kč z Německa. EPO uznalo k zápočtu nejvýše 15 % z těchto příjmů, tedy 9 004,50 Kč. Poměrná část daně na ř. 410 by byla 9 000 Kč.",
+      "obdobi": 2024,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2024,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100050}, "zapocetZahranicniDane": [{"stat": "DE", "zaklad": "samostatny", "prijem": 60030, "dan": 12000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "401a": 100050, "406": 100050, "411": 60030, "412": 12000},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 5996, "75": 65156, "77": 65156, "77a": 0, "91": 65156, "401a": 100050, "406": 100050, "409": 100000, "410": 15000, "411": 60030, "412": 12000, "413": 9004.5, "414": 5996},
+      "overujeKorekce": {"formular.zapocet-samostatny": "413"}
+    },
+    {
       "nazev": "Příloha č. 1: živnost 279 339 Kč, výdaje 60 %, základ na rozhodné částce roku 2025",
       "popis": "Přesné výdaje jsou 167 603,40 Kč a přesný dílčí základ 111 735,60 Kč. Formulář zapsal výdaje v celých Kč a základ 111 736 Kč, tedy rozhodnou částku vedlejší činnosti roku 2025. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
       "obdobi": 2025,
@@ -338,6 +349,17 @@
       "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 373755.84, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 52138.94, "326": 52138.94, "327": 47861.06, "328": 52138.94, "329": 47861.06, "330": 321616.9, "58": 321616.9, "60": 321617, "64": 30840, "70": 30840, "71": 290777, "74": 290777, "75": 290777, "77": 290777, "77a": 0, "91": 290777},
       "odchylky": {"duvod": "EPO uvádí daň na ř. 57 s haléři, tabulka modelu v celých Kč nahoru.", "model": {"57": 373756}},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2025 – strop zápočtu v samostatném základu",
+      "popis": "Zahraniční dividendy 100 050 Kč v samostatném základu, z toho 60 030 Kč z Německa. EPO uznalo k zápočtu nejvýše 15 % z těchto příjmů, tedy 9 004,50 Kč. Poměrná část daně na ř. 410 by byla 9 000 Kč.",
+      "obdobi": 2025,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100050}, "zapocetZahranicniDane": [{"stat": "DE", "zaklad": "samostatny", "prijem": 60030, "dan": 12000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "401a": 100050, "406": 100050, "411": 60030, "412": 12000},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 5996, "75": 65156, "77": 65156, "77a": 0, "91": 65156, "401a": 100050, "406": 100050, "409": 100000, "410": 15000, "411": 60030, "412": 12000, "413": 9004.5, "414": 5996},
+      "overujeKorekce": {"formular.zapocet-samostatny": "413"}
     },
     {
       "nazev": "Příloha č. 4: samostatný základ daně se zápočtem zahraniční daně",
@@ -712,6 +734,17 @@
       "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 366815.04, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 51170.7, "326": 51170.7, "327": 48829.3, "328": 51170.7, "329": 48829.3, "330": 315644.34, "58": 315644.34, "60": 315645, "64": 30840, "70": 30840, "71": 284805, "74": 284805, "75": 284805, "77": 284805, "77a": 0, "91": 284805},
       "odchylky": {"duvod": "EPO uvádí daň na ř. 57 s haléři, tabulka modelu v celých Kč nahoru.", "model": {"57": 366816}},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2026 – strop zápočtu v samostatném základu",
+      "popis": "Zahraniční dividendy 100 050 Kč v samostatném základu, z toho 60 030 Kč z Německa. EPO uznalo k zápočtu nejvýše 15 % z těchto příjmů, tedy 9 004,50 Kč. Poměrná část daně na ř. 410 by byla 9 000 Kč.",
+      "obdobi": 2026,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100050}, "zapocetZahranicniDane": [{"stat": "DE", "zaklad": "samostatny", "prijem": 60030, "dan": 12000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "401a": 100050, "406": 100050, "411": 60030, "412": 12000},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 5996, "75": 65156, "77": 65156, "77a": 0, "91": 65156, "401a": 100050, "406": 100050, "409": 100000, "410": 15000, "411": 60030, "412": 12000, "413": 9004.5, "414": 5996},
+      "overujeKorekce": {"formular.zapocet-samostatny": "413"}
     }
   ],
   "mimoModel": [

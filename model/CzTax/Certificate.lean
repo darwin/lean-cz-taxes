@@ -59,11 +59,12 @@ private def taxClaim (r : Assessment) (p : Params) (input : String) : Option Cla
   let arguments := s!"{paramsName p} {taxpayer} {lit (some v.separateIncome)}"
   match r.credit with
   | some (generalCredit, separateCredit, unclaimed) =>
-    let cap := if v.forms then "CzFixes.Formulare.Zdp.Dpfo.creditCap" else "(· * ·)"
+    let caps := if !v.forms then "" else " CzFixes.Formulare.Zdp.Dpfo.creditCap" ++ if v.foreignSeparate.isEmpty then "" else
+      s!" (CzFixes.Formulare.Zdp.Dpfo.separateCap {p.period.year} {lit v.separateIncome})"
     let sources (list : List CreditSource) := lit (list.map (·.toForeignIncome))
     some {
       key := "dan", title := "daň z příjmů po slevách, bonusu a zápočtu", amount := some tax.annualNet, type := "CreditedResult"
-      call := s!"computeCredited {arguments} {sources v.foreignGeneral} {sources v.foreignSeparate} {cap}"
+      call := s!"computeCredited {arguments} {sources v.foreignGeneral} {sources v.foreignSeparate}{caps}"
       value := block ({ result := tax, generalCredit, separateCredit, unclaimed } : CreditedResult) }
   | none =>
     let call := s!"compute {arguments}"

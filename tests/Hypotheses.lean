@@ -114,6 +114,11 @@ def newAdvance_law := CzForms.ZdravotniPojistne.PrehledOsvc.newAdvance_law p2024
 def newAdvance_without_minimum := CzForms.ZdravotniPojistne.PrehledOsvc.newAdvance_without_minimum p2024 p2025 rfl rfl
   (by decide) report (by decide) (by decide +kernel)
 
+/-! ## Korekce podle formularu -/
+
+def separateCap_nonneg := CzFixes.Formulare.Zdp.Dpfo.separateCap_nonneg 2022 100050 15000 (1/2)
+  (by decide) (by decide +kernel) (by decide +kernel)
+
 /-! ## Vyklady -/
 
 def simpleCredit_gap := CzViews.Zdp.Dpfo.ForeignCredit.simpleCredit_gap ⟨.up, false⟩ ⟨.down, false⟩ ⟨100.5, 20, 15.5⟩ 15

@@ -226,6 +226,9 @@ def Variant.paid (v : Variant) (p : Params) : Option TaxPayments :=
 
 def Variant.generalCap (v : Variant) : Rat → Rat → Rat := if v.forms then creditCap else (· * ·)
 
+def Variant.separateCap (v : Variant) (p : Params) : Rat → Rat → Rat :=
+  if v.forms then CzFixes.Formulare.Zdp.Dpfo.separateCap p.period.year v.separateIncome else (· * ·)
+
 /-- § 38b: z prijmu varianty uz nekdo dan nebo zalohu srazil, predepise se proto i mala dan. -/
 def Variant.collected (v : Variant) (p : Params) : Bool :=
   v.taxpayer.withheld || (v.paid p).any (·.withheld > 0) || (v.includeWithholding && (v.separatePay p false).tax > 0)
@@ -318,12 +321,11 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let withPayments := { taxInput with withheld := taxInput.withheld || paid.any (·.withheld > 0) }
   let c := computeCredited p withPayments v.separateIncome
     (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))
-    v.generalCap
+    v.generalCap (v.separateCap p)
   let tax := if credited then c.result else compute p withPayments v.separateIncome
-  let general := v.forms && !v.foreignGeneral.isEmpty
-  let credits := if general then v.foreignGeneral.filterMap fun f =>
-      creditChange (beforeCredit p withPayments) tax.taxBase f.toForeignIncome f.state f.index
-    else []
+  let credits := if !v.forms then [] else
+    v.foreignGeneral.filterMap (fun f => generalChange (beforeCredit p withPayments) tax.taxBase f.toForeignIncome f.state f.index) ++
+    v.foreignSeparate.filterMap (fun f => separateChange p.period.year v.separateIncome f.toForeignIncome f.state f.index)
   -- Pri zmene zakladu po vylouceni § 10 nema prepocitany strop vlastni radky 324 a 325.
   let cap := if partial10 taxInput p == 0 && v.foreignGeneral.all (·.income10 == 0) then v.generalCap else (· * ·)
   let liability := lastKnownLiability p taxInput (v.foreignGeneral.map (·.toGeneralSource)) cap

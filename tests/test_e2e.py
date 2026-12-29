@@ -75,6 +75,7 @@ REWORDED = {
          "Cisty model pocita podil i strop presne. Vychozi vystup zaokrouhli v obecnem zakladu procentni podil na dve desetinna "
          "mista a strop na halere podle"),
         ("Dan po zapoctu zaokrouhli oba na cele koruny nahoru (§ 146 odst. 1 danoveho",
+         "V samostatnem zakladu od roku 2021 omezi zapocet 15 % zahranicniho prijmu. "
          "Na cele koruny nahoru zaokrouhli oba az dan po zapoctu (§ 146 odst. 1 a 3 danoveho")],
     "salary.employer": [("spolecna bezna sazba bez slev na pojistnem.",
                          "jen bezna sazba a pred slevami. Zvysene sazby pocita modul Activities, slevy modul Discounts.")],

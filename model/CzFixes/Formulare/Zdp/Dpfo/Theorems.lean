@@ -18,6 +18,27 @@ theorem nearest_bound (x : Rat) :
   rw [Rat.intCast_add, Rat.intCast_one] at h
   exact ⟨by grind, Rat.floor_le _⟩
 
+private theorem nearest_nonneg {x : Rat} (h : 0 ≤ x) : 0 ≤ (nearest x : Rat) :=
+  Rat.intCast_nonneg.mpr (Rat.le_floor_iff.mpr (by simp; grind))
+
+/-- Zaokrouhleny strop z r. 325 zustava nezaporny, meze zapoctu za stat (`simpleCredit_bounds`) plati i s korekci. -/
+theorem creditCap_nonneg (liability share : Rat) (hl : 0 ≤ liability) (hs : 0 ≤ share) : 0 ≤ creditCap liability share := by
+  have ratio : 0 ≤ roundedRatio share := by
+    rw [roundedRatio, Rat.div_def]
+    exact Rat.mul_nonneg (nearest_nonneg (Rat.mul_nonneg hs (by decide +kernel))) (by decide +kernel)
+  rw [creditCap, Rat.div_def]
+  exact Rat.mul_nonneg (nearest_nonneg (Rat.mul_nonneg (Rat.mul_nonneg hl ratio) (by decide +kernel))) (by decide +kernel)
+
+/-- Totez pro strop z prilohy 4. -/
+theorem separateCap_nonneg (year : Nat) (base : Int) (liability share : Rat) (hb : 0 ≤ base) (hl : 0 ≤ liability)
+    (hs : 0 ≤ share) : 0 ≤ separateCap year base liability share := by
+  have cap : 0 ≤ CzLaw.percent separateRate (share * base) := by
+    rw [CzLaw.percent, Rat.div_def]
+    exact Rat.mul_nonneg (Rat.mul_nonneg (Rat.mul_nonneg hs (Rat.intCast_nonneg.mpr hb)) (by decide +kernel)) (by decide +kernel)
+  have whole := nearest_nonneg cap
+  unfold separateCap
+  split <;> grind
+
 /-- Pokud neni co zaokrouhlit, zustava shodny cely zaznam poplatnika. -/
 theorem prepare_whole (t : Taxpayer)
     (h : ∀ line ∈ businessLines t.selfEmployed, line.2.flatExpenses.den = 1)

@@ -119,11 +119,16 @@ a odhady je použití stejného postupu neověřené. Volba `"korekce": "zadne"`
   Řádky 107 a 108 vyplňuje poplatník, proto podíl dál nezaokrouhlujeme. Změnu převáděných výdajů uvádějí oba sloupce.
   Z výsledného základu se počítá i pojistné. Zvláštní zaokrouhlení pro přenos do přehledu není doložené.
 - `formular.koeficient-zapoctu` zaokrouhlí pro každý stát v obecném základu podíl na řádku 324 na dvě desetinná místa
-  procent a strop na řádku 325 na haléře. V samostatném základu zůstává přesný podíl.
+  procent a strop na řádku 325 na haléře.
   V [doložených bězích](../validation/formulare/dpfdp7-prilohy.json) se zápočet proti čistému modelu lišil nejvýše o 5 Kč.
   Při přepočtu záloh se zaokrouhlení použije jen při nezměněném základu a zahraničním příjmu.
   Nový podíl po vyloučení § 10 počítají oba režimy přesně. Výše zálohy odpovídá
   [dvěma hraničním běhům EPO za rok 2026](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
+- `formular.zapocet-samostatny` omezí v samostatném základu zápočet 15 % zahraničního příjmu, za roky 2021 a 2022
+  v celých korunách. Čistý model podle § 38f odst. 2 bere poměrnou část daně a ta vychází ze základu zaokrouhleného
+  na celá sta dolů. U základu mimo celé stovky proto může uznat o několik korun méně. Příloha č. 4 má jediný strop
+  pro příjmy ze všech států. Model ho počítá za každý stát zvlášť (§ 38f odst. 8),
+  [doložené běhy](../validation/formulare/dpfdp6-prilohy.json) mají stát jediný.
 
 ## Poplatník a příjmy
 

@@ -278,7 +278,7 @@ private def Assessment.viewJson (r : Assessment) (p : Params) (view : ViewInput.
   let sources := r.tax.toList.flatMap fun t =>
     let liability := beforeCredit p { v.taxpayer with employment := v.annualEmployment p }
     v.foreignGeneral.map (detail "obecny" liability t.taxBase (if v.forms then roundedRatio else id) v.generalCap) ++
-    v.foreignSeparate.map (detail "samostatny" (separateTax v.separateIncome) v.separateIncome id (· * ·))
+    v.foreignSeparate.map (detail "samostatny" (separateTax v.separateIncome) v.separateIncome id (v.separateCap p))
   let total := (r.credit.map (fun x => x.1 + x.2.1)).getD 0
   return (view.json.setObjVal! "zapocty" (toJson sources)).setObjVal! "zapocet" (exactNumber total)
 

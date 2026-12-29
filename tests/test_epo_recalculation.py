@@ -27,7 +27,9 @@ from progress import silent
 # Prilohy 3 a 4 mapa radku nezna. Hodnoty z EPO zapiseme podle popisu struktury.
 ANNEXES = {"L": {"321": "kc_prijzap", "322": "kc_vydzap", "323": "da_zahr", "326": "da_uznzap"},
            "W": {"328": "uhrn_uzndan", "330": "da_zazahr"},
-           "Z": {"401a": "kc_prij48", "406": "kc_zd48", "409": "kc_uhrndzd", "411": "kc_uh415", "412": "kc_zahr415", "414": "da_samzakl4"}}
+           "Z": {"401": "kc_prij48", "401a": "kc_prij48", "406": "kc_zd48", "409": "kc_uhrndzd", "411": "kc_uh415",
+                 "412": "kc_zahr415", "414": "da_samzakl4",
+                 "410 (2021)": "kc_uh415", "411 (2021)": "kc_zahr415", "413 (2021)": "da_samzakl4"}}
 SAVINGS = ("kc_op15_12", "kc_op15_13", "kc_op15_inpr", "kc_op15_pece")
 FULL_YEAR = {
     "zamestnani": 1734567, "kapital": {"ostatni": 45678}, "najem": {"prijmy": 123456, "vydaje": "pausal"},
@@ -115,7 +117,7 @@ class RecalculationTests(TerminalCase):
                 else:
                     self.assertEqual((wrong, result["omezeni"]), ([], []))
                 matches += result["souhlasi"]
-                annexes += bool({"326", "409"} & set(case["hodnoty"]))
+                annexes += bool({"326", "406"} & set(case["hodnoty"]))
         self.assertGreaterEqual(matches, 1300)
         self.assertGreaterEqual(annexes, 18)
         self.assertEqual(over, 5)

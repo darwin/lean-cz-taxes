@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "formular",
-    "nazev": "Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, přílohy č. 1 až 3, MOJE daně",
+    "nazev": "Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, přílohy č. 1 až 4, MOJE daně",
     "struktura": "DPFDP6, popis struktury 03.01.01 ze dne 29. 11. 2023. Běhy z 29. 12. 2026 v EPO 52.2.1.13292.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP6",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP6"
@@ -58,6 +58,20 @@
     "328": {"nazev": "Daň uznaná k zápočtu (úhrn ř. 326)"},
     "329": {"nazev": "Daň neuznaná k zápočtu (úhrn ř. 327)", "model": "zapocet § 38f: nezapocteno"},
     "330": {"nazev": "Vypočtená částka [(ř. 57 nebo ř. 316) - ř. 328]"},
+    "74a": {"nazev": "Daň ze samostatného základu daně podle § 16a zákona"},
+    "401": {"nazev": "Příjmy podle § 8 odst. 1 písm. a) až f) a i) zákona plynoucí ze zdrojů v zahraničí"},
+    "406": {"nazev": "Dílčí samostatný základ daně podle § 8 zákona (ř. 401 po snížení podle § 8 odst. 9 zákona)", "model": "samostatny zaklad § 16a"},
+    "409": {"nazev": "Součet dílčích základů daně (ř. 406 + ř. 407 + ř. 408) zaokrouhlený na celá sta Kč dolů"},
+    "410": {"nazev": "Daň se sazbou 15 % ze součtu dílčích základů daně (ř. 409)", "model": "dan ze samostatneho zakladu § 16a"},
+    "411": {"nazev": "Úhrn příjmů, u nichž se uplatní zápočet - z příjmů uvedených na ř. 406, ř. 407 a ř. 408"},
+    "412": {"nazev": "Daň zaplacená v zahraničí z příjmů uvedených na ř. 411"},
+    "413": {"nazev": "Daň uznaná k zápočtu (ř. 412 maximálně do výše 15 % z částky uvedené na ř. 411)", "model": "zapocet § 38f: samostatny zaklad"},
+    "414": {"nazev": "Daň ze samostatného základu daně podle § 16a zákona (ř. 410 - ř. 413)"},
+    "409 (2021)": {"nazev": "Daň se sazbou 15 % ze součtu dílčích základů daně (ř. 406 + ř. 407 + ř. 408) zaokrouhleného na celá sta Kč dolů", "model": "dan ze samostatneho zakladu § 16a"},
+    "410 (2021)": {"nazev": "Úhrn příjmů, u nichž se uplatní zápočet - z příjmů uvedených na ř. 406, ř. 407 a ř. 408"},
+    "411 (2021)": {"nazev": "Daň zaplacená v zahraničí z příjmů uvedených na ř. 410"},
+    "412 (2021)": {"nazev": "Daň uznaná k zápočtu (ř. 411 maximálně do výše 15 % z částky uvedené na ř. 410)", "model": "zapocet § 38f: samostatny zaklad"},
+    "413 (2021)": {"nazev": "Daň ze samostatného základu daně podle § 16a zákona (ř. 409 - ř. 412)"},
     "69": {"nazev": "Sleva na studenta", "model": "sleva na studenta § 35ba"},
     "69 měsíců": {"nazev": "Počet měsíců studia"},
     "69a": {"nazev": "Sleva za umístění dítěte", "model": "skolkovne § 35bb"}
@@ -106,6 +120,17 @@
       "zadano": {"31": 1900000, "38": 308000, "321": 308000, "322": 0, "323": 100000},
       "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 371746.56, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 51858.65, "326": 51858.65, "327": 48141.35, "328": 51858.65, "329": 48141.35, "330": 319887.91, "58": 319887.91, "60": 319888, "64": 27840, "70": 27840, "71": 292048, "74": 292048, "75": 292048, "77": 292048, "77a": 0, "91": 292048},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2021 – strop zápočtu v samostatném základu",
+      "popis": "Zahraniční dividendy 100 050 Kč v samostatném základu, z toho 60 030 Kč z Německa. EPO uznalo k zápočtu nejvýše 15 % z těchto příjmů, tedy 9 005 Kč po zaokrouhlení na celé koruny. Poměrná část daně na ř. 409 by byla 9 000 Kč.",
+      "obdobi": 2021,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2021,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100050}, "zapocetZahranicniDane": [{"stat": "DE", "zaklad": "samostatny", "prijem": 60030, "dan": 12000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "401": 100050, "406": 100050, "410 (2021)": 60030, "411 (2021)": 12000},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 27840, "70": 27840, "71": 62160, "74": 62160, "74a": 5995, "75": 68155, "77": 68155, "77a": 0, "91": 68155, "401": 100050, "406": 100050, "409 (2021)": 15000, "410 (2021)": 60030, "411 (2021)": 12000, "412 (2021)": 9005, "413 (2021)": 5995},
+      "overujeKorekce": {"formular.zapocet-samostatny": "412 (2021)"}
     },
     {
       "nazev": "2021 – vyšší sazba, oba odpočty a tři osobní slevy",
@@ -160,6 +185,17 @@
       "zadano": {"31": 1900000, "38": 308000, "321": 308000, "322": 0, "323": 100000},
       "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 358421.76, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 49999.84, "326": 49999.84, "327": 50000.16, "328": 49999.84, "329": 50000.16, "330": 308421.92, "58": 308421.92, "60": 308422, "64": 30840, "70": 30840, "71": 277582, "74": 277582, "75": 277582, "77": 277582, "77a": 0, "91": 277582},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2022 – strop zápočtu v samostatném základu",
+      "popis": "Zahraniční dividendy 100 050 Kč v samostatném základu, z toho 60 030 Kč z Německa. EPO uznalo k zápočtu nejvýše 15 % z těchto příjmů, tedy 9 005 Kč po zaokrouhlení na celé koruny. Poměrná část daně na ř. 410 by byla 9 000 Kč.",
+      "obdobi": 2022,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2022,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100050}, "zapocetZahranicniDane": [{"stat": "DE", "zaklad": "samostatny", "prijem": 60030, "dan": 12000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "401": 100050, "406": 100050, "411": 60030, "412": 12000},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 5995, "75": 65155, "77": 65155, "77a": 0, "91": 65155, "406": 100050, "409": 100000, "410": 15000, "411": 60030, "412": 12000, "413": 9005, "414": 5995, "401": 100050},
+      "overujeKorekce": {"formular.zapocet-samostatny": "413"}
     },
     {
       "nazev": "2022 – vyšší sazba, oba odpočty a tři osobní slevy",
@@ -225,6 +261,17 @@
       "zadano": {"31": 1900000, "38": 308000, "321": 308000, "322": 0, "323": 100000},
       "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 352995.84, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 49242.92, "326": 49242.92, "327": 50757.08, "328": 49242.92, "329": 50757.08, "330": 303752.92, "58": 303752.92, "60": 303753, "64": 30840, "70": 30840, "71": 272913, "74": 272913, "75": 272913, "77": 272913, "77a": 0, "91": 272913},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2023 – strop zápočtu v samostatném základu",
+      "popis": "Zahraniční dividendy 100 050 Kč v samostatném základu, z toho 60 030 Kč z Německa. EPO uznalo k zápočtu nejvýše 15 % z těchto příjmů, tedy 9 004,50 Kč. Poměrná část daně na ř. 410 by byla 9 000 Kč.",
+      "obdobi": 2023,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2023,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100050}, "zapocetZahranicniDane": [{"stat": "DE", "zaklad": "samostatny", "prijem": 60030, "dan": 12000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "401": 100050, "406": 100050, "411": 60030, "412": 12000},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 5996, "75": 65156, "77": 65156, "77a": 0, "91": 65156, "406": 100050, "409": 100000, "410": 15000, "411": 60030, "412": 12000, "413": 9004.5, "414": 5996, "401": 100050},
+      "overujeKorekce": {"formular.zapocet-samostatny": "413"}
     },
     {
       "nazev": "2023 – vyšší sazba, oba odpočty a tři osobní slevy",

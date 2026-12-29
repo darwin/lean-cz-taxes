@@ -4,7 +4,7 @@ import CzLaw.Zdp.Dpfo.ForeignCredit
 
 namespace CzFixes.Formulare.Zdp.Dpfo
 
-open CzLaw.Zdp.Dpfo
+open CzLaw CzLaw.Zdp.Dpfo
 
 structure Rule where
   id : String
@@ -29,7 +29,12 @@ def ratioRule : Rule := {
   periods := [2020, 2021, 2022, 2023, 2024, 2025, 2026]
   reason := "EPO zaokrouhlí na ř. 324 procentní podíl na dvě desetinná místa a na ř. 325 strop zápočtu na haléře." }
 
-def rules : List Rule := [businessRule, rentRule, ratioRule]
+def separateRule : Rule := {
+  id := "formular.zapocet-samostatny"
+  periods := [2021, 2022, 2023, 2024, 2025, 2026]
+  reason := "EPO v příloze č. 4 omezí zápočet na 15 % zahraničních příjmů, za roky 2021 a 2022 v celých Kč." }
+
+def rules : List Rule := [businessRule, rentRule, ratioRule, separateRule]
 
 structure Change where
   rule : Rule
@@ -75,11 +80,24 @@ def roundedRatio (x : Rat) : Rat := (nearest (x * 10000) : Rat) / 10000
 /-- Radek 325 v halerich z podilu, ktery ukazuje radek 324. -/
 def creditCap (liability share : Rat) : Rat := (nearest (liability * roundedRatio share * 100) : Rat) / 100
 
+/-- Strop v priloze 4 vychazi primo ze zahranicniho prijmu, dan na r. 410 az ze zakladu zaokrouhleneho na cela sta dolu.
+Vic nez tuto dan zapocist nelze. -/
+def separateCap (year : Nat) (base : Int) (liability share : Rat) : Rat :=
+  let cap := percent separateRate (share * base)
+  min liability (if year ≤ 2022 then nearest cap else cap)
+
 /-- Dan uznana k zapoctu za jeden stat. Bez zmeny zustane, omezila-li ji uz zaplacena dan nebo smlouva. -/
-def creditChange (liability base : Rat) (f : ForeignIncome) (state : String) (index : Nat) : Option Change := do
+def creditChange (rule : Rule) (row : String) (cap : Rat → Rat → Rat) (liability base : Rat) (f : ForeignIncome)
+    (state : String) (index : Nat) : Option Change := do
   let exact := simpleCredit liability base f
-  let adjusted := simpleCredit liability base f creditCap
+  let adjusted := simpleCredit liability base f cap
   guard (exact != adjusted)
-  return { rule := ratioRule, row := "326", exact, adjusted, state, index }
+  return { rule, row, exact, adjusted, state, index }
+
+def generalChange : Rat → Rat → ForeignIncome → String → Nat → Option Change := creditChange ratioRule "326" creditCap
+
+/-- Za rok 2021 mela priloha 4 o radek mene a uznanou dan na r. 412. -/
+def separateChange (year : Nat) (base : Int) : ForeignIncome → String → Nat → Option Change :=
+  creditChange separateRule (if year == 2021 then "412" else "413") (separateCap year base) (separateTax base) base
 
 end CzFixes.Formulare.Zdp.Dpfo

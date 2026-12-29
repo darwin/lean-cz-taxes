@@ -1542,6 +1542,20 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(change["podleFormulare"], dict(citatel=9999, jmenovatel=2) if year <= 2023
                              else dict(citatel=25002, jmenovatel=5))
 
+    def test_form_separate_credit(self):
+        # Priloha 4 omezi zapocet 15 % prijmu, ne podilem na dani ze zaokrouhleneho zakladu. Do roku 2022 v celych Kc.
+        source = dict(stat="A", prijem=60030, dan=12000, sazbaSmlouvy=20, zaklad="samostatny")
+        v = dict(zamestnani=600000, samostatnyZaklad=dict(zahranicniDividendy=100050), zapocetZahranicniDane=[source])
+        for year in range(2021, 2027):
+            person, = self.form_receipt(v, rok=year)["varianty"]
+            change, = person["korekce"]
+            self.assertEqual((change["radek"], change["presne"], change["podleFormulare"]), (
+                "412" if year == 2021 else "413", 9000, 9005 if year <= 2022 else dict(citatel=18009, jmenovatel=2)))
+            # Kdyz je zahranicni cely zaklad, strop z prijmu prevysi dan. Zapocist lze jen tu.
+            whole = dict(v, zapocetZahranicniDane=[dict(source, prijem=100050, dan=20000)])
+            person, = self.form_receipt(whole, rok=year)["varianty"]
+            self.assertEqual((person["radky"]["zapocet § 38f: samostatny zaklad"], person["korekce"]), (15000, []))
+
     def test_form_credit_limits(self):
         def credit(state, income):
             return {"stat": state, "prijem": income, "dan": 60000, "sazbaSmlouvy": 25}

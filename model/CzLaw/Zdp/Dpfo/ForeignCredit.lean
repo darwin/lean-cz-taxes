@@ -85,13 +85,13 @@ dan podle § 16 pred slevami a od roku 2021 i dan ze samostatneho zakladu pred o
 -- MODEL: [foreign-credit.base] danovou povinnosti pro strop je dan podle § 16 pred slevami s presnosti na halere,
 -- v roce 2020 vcetne solidarniho zvyseni. U samostatneho zakladu od roku 2021 je to dan podle § 16a.
 -- Cisty model pocita podil i strop presne. Vychozi vystup zaokrouhli v obecnem zakladu procentni podil na dve
--- desetinna mista a strop na halere podle EPO za roky 2020 az 2026. Na cele koruny nahoru zaokrouhli oba az dan
--- po zapoctu (§ 146 odst. 1 a 3 danoveho radu).
+-- desetinna mista a strop na halere podle EPO za roky 2020 az 2026. V samostatnem zakladu od roku 2021 omezi zapocet
+-- 15 % zahranicniho prijmu. Na cele koruny nahoru zaokrouhli oba az dan po zapoctu (§ 146 odst. 1 a 3 danoveho radu).
 -- MODEL: [foreign-credit.scope] prijem po souvisejicich vydajich, zaplacenou dan a smluvni sazbu prebirame ze vstupu.
 -- Metodu vyneti, staty bez smlouvy, zahranicni prijmy ze zamestnani (§ 38f odst. 4) a pozdejsi uplatneni
 -- nezapoctene dane jako vydaje nepocitame.
 def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
-    (general separate : List ForeignIncome) (generalCap : Rat → Rat → Rat := (· * ·)) : CreditedResult :=
+    (general separate : List ForeignIncome) (generalCap separateCap : Rat → Rat → Rat := (· * ·)) : CreditedResult :=
   let rb := reducedBase t p
   let d16 := incomeTax p t
   let generalCredit := foreignCredit (beforeCredit p t) (taxBase t p) general generalCap
@@ -105,7 +105,7 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
   let bonus := if bonusIncomeThreshold p ≤ bonusIncome t ∧ bonusMin ≤ raw then cappedBonus p raw else 0
   let separateCredit := match separateIncome with
     | none => 0
-    | some amount => foreignCredit (separateTax amount) (amount : Rat) separate
+    | some amount => foreignCredit (separateTax amount) (amount : Rat) separate separateCap
   let (calculated, bonus) := match separateIncome with
     | none => (after - cc, bonus)
     | some amount => offsetSeparate (after - cc) bonus (((separateTax amount : Rat) - separateCredit).ceil)
@@ -177,10 +177,10 @@ theorem foreignCredit_le_paid (liability : Rat) (base : Rat) (fs : List ForeignI
 
 /-- Nezapoctena cast za oba zaklady dohromady neni zaporna ani pri korekci stropu. -/
 theorem computeCredited_unclaimed_nonneg (p : Params) (t : Taxpayer) (s : Option Int)
-    (general separate : List ForeignIncome) (cap : Rat → Rat → Rat)
+    (general separate : List ForeignIncome) (generalCap separateCap : Rat → Rat → Rat)
     (hg : ∀ f ∈ general, 0 ≤ f.taxPaid) (hs : ∀ f ∈ separate, 0 ≤ f.taxPaid) :
-    0 ≤ (computeCredited p t s general separate cap).unclaimed := by
-  have g := foreignCredit_le_paid (beforeCredit p t) (taxBase t p) general cap hg
+    0 ≤ (computeCredited p t s general separate generalCap separateCap).unclaimed := by
+  have g := foreignCredit_le_paid (beforeCredit p t) (taxBase t p) general generalCap hg
   simp only [computeCredited, List.map_append, List.sum_append]
   cases s with
   | none =>
@@ -194,7 +194,7 @@ theorem computeCredited_unclaimed_nonneg (p : Params) (t : Taxpayer) (s : Option
         grind
     grind
   | some amount =>
-    have := foreignCredit_le_paid (separateTax amount) (amount : Rat) separate (· * ·) hs
+    have := foreignCredit_le_paid (separateTax amount) (amount : Rat) separate separateCap hs
     grind
 
 /-- § 16a a § 38f: presun teze dividendy muze rocni dan snizit i zvysit. -/
