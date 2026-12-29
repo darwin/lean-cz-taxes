@@ -148,6 +148,8 @@ z přiznání, chyba by se přenesla i do něj.
 
 ## Kdy výsledku věřit
 
+- **Žádný daňový poradce Alenku zatím neposoudil.** Vyzkoušejte ji proto nejdřív na případech, které už máte
+  spočítané. [Dejte nám vědět](#vyšlo-vám-něco-jiného), jak to dopadlo.
 - **Program i jeho pravidla píše umělá inteligence.** U vybraných výpočtů počítač matematickým důkazem ověří,
   že výsledek plyne ze zapsaných pravidel. Jestli pravidla odpovídají zákonu a případu vašeho klienta,
   [musíte posoudit vy](spolehlivost.md#co-ověřuje-projekt).
