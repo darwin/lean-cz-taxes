@@ -412,7 +412,7 @@ class CreditTests(ScenarioCase):
     def test_rounding_threshold(self):
         data = self.scenario(dict(prijemPresne=999899.50, dan=300000, sazbaSmlouvy=30), total=2000000)
         result = calculate(data, True, "dan", True)
-        self.assertEqual([b["hodnota"] for b in result["vetve"]], [128680, 128648, 128665, 128664])
+        self.assertEqual([b["hodnota"] for b in result["vetve"]], [128680, 128648, 128664, 128664])
         a, b = [receipt(result, v)["pouziteVyklady"][0]["zapocty"][0] for v in result["vetve"][:2]]
         self.assertEqual(a["koeficientPct"], {"citatel": 4999, "jmenovatel": 100})
         self.assertEqual(b["koeficientPct"], 50)

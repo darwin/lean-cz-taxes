@@ -38,7 +38,7 @@ private def general (p : Policy) (cap : Rat → Rat → Rat := (· * ·)) :=
   let f := p.source ⟨1999799/2, 0, 300000⟩ 30
   computeCredited p2026 { capital.other := 2000000 } none [f] [] cap
 
-example : (general down).result.annualNet - (general up).result.annualNet = 1 := by decide +kernel
+example : (general down).result.annualNet - (general up).result.annualNet = 0 := by decide +kernel
 example : (general down creditCap).result.annualNet - (general up creditCap).result.annualNet = 32 := by decide +kernel
 example : (general up creditCap).generalCredit - (general down creditCap).generalCredit = 3190/100 := by decide +kernel
 

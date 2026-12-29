@@ -149,6 +149,18 @@
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {
+      "nazev": "2024 – zápočet ve vyšší sazbě",
+      "popis": "Mzda a příjem z Německa zasahují do sazby 23 %. EPO odečetlo zápočet od daně s haléři a na celé koruny zaokrouhlilo až ř. 60. Zaokrouhlení už před zápočtem by daň zvýšilo o 1 Kč.",
+      "obdobi": 2024,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2024,
+      "varianta": {"zamestnani": 1900000, "kapital": {"ostatni": 308000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 308000, "dan": 100000, "sazbaSmlouvy": 35}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 1900000, "38": 308000, "321": 308000, "322": 0, "323": 100000},
+      "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 381215.04, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 53179.5, "326": 53179.5, "327": 46820.5, "328": 53179.5, "329": 46820.5, "330": 328035.54, "58": 328035.54, "60": 328036, "64": 30840, "70": 30840, "71": 297196, "74": 297196, "75": 297196, "77": 297196, "77a": 0, "91": 297196},
+      "odchylky": {"duvod": "EPO uvádí daň na ř. 57 s haléři, tabulka modelu v celých Kč nahoru.", "model": {"57": 381216}},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
       "nazev": "Příloha č. 1: živnost 279 339 Kč, výdaje 60 %, základ na rozhodné částce roku 2025",
       "popis": "Přesné výdaje jsou 167 603,40 Kč a přesný dílčí základ 111 735,60 Kč. Formulář zapsal výdaje v celých Kč a základ 111 736 Kč, tedy rozhodnou částku vedlejší činnosti roku 2025. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
       "obdobi": 2025,
@@ -313,6 +325,18 @@
       "varianta": {"kapital": {"ostatni": 789000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 339000, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"38": 789000, "321": 339000, "322": 0, "323": 60000},
       "hodnoty": {"38": 789000, "41": 789000, "42": 789000, "45": 789000, "55": 789000, "56": 789000, "57": 118350, "321": 339000, "322": 0, "323": 60000, "324": 42.97, "325": 50855, "326": 50855, "327": 9145, "328": 50855, "329": 9145, "330": 67495, "58": 67495, "60": 67495, "64": 30840, "70": 30840, "71": 36655, "74": 36655, "75": 36655, "77": 36655, "77a": 0, "91": 36655},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2025 – zápočet ve vyšší sazbě",
+      "popis": "Mzda a příjem z Německa zasahují do sazby 23 %. EPO odečetlo zápočet od daně s haléři a na celé koruny zaokrouhlilo až ř. 60. Zaokrouhlení už před zápočtem by daň zvýšilo o 1 Kč.",
+      "obdobi": 2025,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 1900000, "kapital": {"ostatni": 308000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 308000, "dan": 100000, "sazbaSmlouvy": 35}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 1900000, "38": 308000, "321": 308000, "322": 0, "323": 100000},
+      "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 373755.84, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 52138.94, "326": 52138.94, "327": 47861.06, "328": 52138.94, "329": 47861.06, "330": 321616.9, "58": 321616.9, "60": 321617, "64": 30840, "70": 30840, "71": 290777, "74": 290777, "75": 290777, "77": 290777, "77a": 0, "91": 290777},
+      "odchylky": {"duvod": "EPO uvádí daň na ř. 57 s haléři, tabulka modelu v celých Kč nahoru.", "model": {"57": 373756}},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {
@@ -675,6 +699,18 @@
       "varianta": {"kapital": {"ostatni": 789000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 339000, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"38": 789000, "321": 339000, "322": 0, "323": 60000},
       "hodnoty": {"38": 789000, "41": 789000, "42": 789000, "45": 789000, "55": 789000, "56": 789000, "57": 118350, "321": 339000, "322": 0, "323": 60000, "324": 42.97, "325": 50855, "326": 50855, "327": 9145, "328": 50855, "329": 9145, "330": 67495, "58": 67495, "60": 67495, "64": 30840, "70": 30840, "71": 36655, "74": 36655, "75": 36655, "77": 36655, "77a": 0, "91": 36655},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2026 – zápočet ve vyšší sazbě",
+      "popis": "Mzda a příjem z Německa zasahují do sazby 23 %. EPO odečetlo zápočet od daně s haléři a na celé koruny zaokrouhlilo až ř. 60. Zaokrouhlení už před zápočtem by daň zvýšilo o 1 Kč.",
+      "obdobi": 2026,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 1900000, "kapital": {"ostatni": 308000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 308000, "dan": 100000, "sazbaSmlouvy": 35}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 1900000, "38": 308000, "321": 308000, "322": 0, "323": 100000},
+      "hodnoty": {"31": 1900000, "34": 1900000, "36": 1900000, "38": 308000, "41": 308000, "42": 2208000, "45": 2208000, "55": 2208000, "56": 2208000, "57": 366815.04, "321": 308000, "322": 0, "323": 100000, "324": 13.95, "325": 51170.7, "326": 51170.7, "327": 48829.3, "328": 51170.7, "329": 48829.3, "330": 315644.34, "58": 315644.34, "60": 315645, "64": 30840, "70": 30840, "71": 284805, "74": 284805, "75": 284805, "77": 284805, "77a": 0, "91": 284805},
+      "odchylky": {"duvod": "EPO uvádí daň na ř. 57 s haléři, tabulka modelu v celých Kč nahoru.", "model": {"57": 366816}},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     }
   ],

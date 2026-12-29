@@ -562,6 +562,8 @@ private def foreignCreditQuotes : List Quote := [
     "Při použití metody prostého zápočtu lze daňovou povinnost snížit o daň z příjmů zaplacenou v zahraničí nejvýše však o částku daně z příjmů vypočtenou podle tohoto zákona, která připadá na příjmy ze zdrojů v zahraničí."⟩,
   ⟨.rule, [``beforeCredit, ``simpleCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_2",
     "Tato částka se stanoví jako součin daňové povinnosti, která se vztahuje k příjmům plynoucím ze zdrojů na území České republiky i ze zdrojů v zahraničí a podílu příjmů ze zdrojů v zahraničí na základu daně před uplatněním položek odčitatelných od základu daně a nezdanitelných částí základu daně."⟩,
+  ⟨.rule, [``beforeCredit], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_3/par_146/odst_3",
+    "(3) Výpočet na základě daňové sazby, koeficientů, ukazatelů a výsledek přepočtu měny se provádí s přesností na dvě platná desetinná místa. Postupné zaokrouhlování ve dvou nebo více stupních je nepřípustné."⟩,
   ⟨.rule, [``foreignCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_2",
     "Započtení lze provést nejvýše do částky vzniklé daňové povinnosti."⟩,
   ⟨.rule, [``foreignCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_8",

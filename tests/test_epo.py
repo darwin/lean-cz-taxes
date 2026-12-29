@@ -81,7 +81,9 @@ class EpoTests(TerminalCase):
                         # model jen u nekterych radku. Ostatni odvozene radky nehadame.
                         if gift_rounding and row not in expected and row in {"25", "33", "46", "55", "57", "58", "60", "74", "77"}:
                             continue
-                        self.assertEqual(field.expected, expected.get(row, amounts[row]), row)
+                        # Rocni tabulka ma dan na r. 57 v celych Kc, do EPO ji predavame i s halerovou casti.
+                        shown = amounts[row] if row == "57" and not gift_rounding else expected.get(row, amounts[row])
+                        self.assertEqual(field.expected, shown, row)
                         seen += 1
                     self.assertGreater(seen, 3)
                     matches += seen

@@ -67,16 +67,19 @@ def expect_personal_credits(result):
 
 
 # Slevy na pojistnem zmenily jen dovetek tri poznamek. Vypocty bez slevy zustaly stejne. Strop zahranicniho zapoctu
-# zaokrouhluje vychozi vystup krome podilu i na halere.
+# zaokrouhluje vychozi vystup krome podilu i na halere. Dan si halere ponecha az do odecteni zapoctu.
 REWORDED = {
-    "foreign-credit.base": (
-        "Cisty model pocita podil presne. Vychozi vystup zaokrouhli procentni podil v obecnem zakladu na dve desetinna mista podle",
-        "Cisty model pocita podil i strop presne. Vychozi vystup zaokrouhli v obecnem zakladu procentni podil na dve desetinna "
-        "mista a strop na halere podle"),
-    "salary.employer": ("spolecna bezna sazba bez slev na pojistnem.",
-                        "jen bezna sazba a pred slevami. Zvysene sazby pocita modul Activities, slevy modul Discounts."),
-    "salary.insurance": ("a slev na pojistnem,", "a pred slevami na pojistnem,"),
-    "employee-insurance.scope": (", bez slev na pojistnem.", ". Zkracene zapisy mezd a dohod slevy na pojistnem nenesou."),
+    "foreign-credit.base": [
+        ("pred slevami, v roce 2020", "pred slevami s presnosti na halere, v roce 2020"),
+        ("Cisty model pocita podil presne. Vychozi vystup zaokrouhli procentni podil v obecnem zakladu na dve desetinna mista podle",
+         "Cisty model pocita podil i strop presne. Vychozi vystup zaokrouhli v obecnem zakladu procentni podil na dve desetinna "
+         "mista a strop na halere podle"),
+        ("Dan po zapoctu zaokrouhli oba na cele koruny nahoru (§ 146 odst. 1 danoveho",
+         "Na cele koruny nahoru zaokrouhli oba az dan po zapoctu (§ 146 odst. 1 a 3 danoveho")],
+    "salary.employer": [("spolecna bezna sazba bez slev na pojistnem.",
+                         "jen bezna sazba a pred slevami. Zvysene sazby pocita modul Activities, slevy modul Discounts.")],
+    "salary.insurance": [("a slev na pojistnem,", "a pred slevami na pojistnem,")],
+    "employee-insurance.scope": [(", bez slev na pojistnem.", ". Zkracene zapisy mezd a dohod slevy na pojistnem nenesou.")],
 }
 
 
@@ -150,6 +153,15 @@ def expect_needed_caps(result):
             doc["vety"] = {name: entry for name, entry in doc["vety"].items() if entry["knihovna"] != "CzFixes"}
 
 
+def expect_exact_tax(result):
+    """Dan pred zapoctem si od roku 2021 nechava halere vyssi sazby. Veta o techto letech proto misto cele castky popisuje
+    vypocet v halerich."""
+    for doc in snapshots.documents(result):
+        if entry := doc.get("vety", {}).get("CzLaw.Zdp.Dpfo.beforeCredit_later"):
+            details = {"CzLaw.Zdp.Dpfo.reducedBase", "CzLaw.Zdp.Dpfo.tax16Halere"}
+            entry["deklarace"] = sorted({*entry["deklarace"], *details & set(doc["pravidla"])})
+
+
 def expect_moved_lines(result):
     """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova citace i veta. Mimo vyjmenovane
     presuny dal porovnavame i soubor. Zmizela nebo zmenena puvodni citace ci veta zustane rozdilem."""
@@ -157,8 +169,8 @@ def expect_moved_lines(result):
         expect_split_modules(doc)
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
-            if key in REWORDED:
-                entry["text"] = entry["text"].replace(*REWORDED[key])
+            for change in REWORDED.get(key, ()):
+                entry["text"] = entry["text"].replace(*change)
         citations, catalogue = annual_evidence(doc["rok"])
         for rule, quotes in doc["pravidla"].items():
             current = []
@@ -400,6 +412,7 @@ class E2ETests(unittest.TestCase):
                 moved = deepcopy(expected["vysledek"])
                 expect_personal_credits(moved)
                 expect_needed_caps(moved)
+                expect_exact_tax(moved)
                 expect_moved_lines(moved)
                 expect_employers(moved)
                 expect_applied_credits(moved)

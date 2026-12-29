@@ -28,22 +28,21 @@ def Assessed : Prop :=
 def difference := (separate p c).result.annualNet - (general p c).result.annualNet
 
 /-- Skutecna uspora po zaokrouhleni dane nahoru (§ 146 odst. 1 danoveho radu). -/
-def applied (tax : Int) (credit : Rat) : Int := tax - ((tax : Rat) - credit).ceil
+def applied (tax credit : Rat) : Int := tax.ceil - (tax - credit).ceil
 
 def wageTax := (separate p c).result.tax16
 def combinedTax := (general p c).result.tax16
 def increment := combinedTax p c - wageTax p c
-def generalSaving := applied (combinedTax p c) (general p c).generalCredit
+def generalSaving := applied (beforeCredit p (c.taxpayer c.dividend.income)) (general p c).generalCredit
 def separateSaving := applied (separateTax c.dividend.income) (separate p c).separateCredit
 def unusedWage := pos ((taxpayerCredit p) - wageTax p c)
 def unusedCombined := pos ((taxpayerCredit p) - (combinedTax p c - generalSaving p c))
 
-private theorem noChildren (valid : p.superGross = false) (t : Taxpayer) (s : Option Int) (g z : List ForeignIncome)
+private theorem noChildren (t : Taxpayer) (s : Option Int) (g z : List ForeignIncome)
     (h : t.personal = {}) (first : t.selfEmployed.firstRegisteredSale = false) (assessed : (computeCredited p t s g z).result.taxDue =
       (computeCredited p t s g z).result.taxComputed) :
     (computeCredited p t s g z).result.annualNet =
-      pos ((((incomeTax p t) : Rat) - foreignCredit (incomeTax p t) (taxBase t p) g).ceil -
-        (taxpayerCredit p)) +
+      pos ((beforeCredit p t - foreignCredit (beforeCredit p t) (taxBase t p) g).ceil - taxpayerCredit p) +
       (match s with
        | none => 0
        | some d => ((separateTax d : Rat) - foreignCredit (separateTax d) (d : Rat) z).ceil) := by
@@ -51,32 +50,32 @@ private theorem noChildren (valid : p.superGross = false) (t : Taxpayer) (s : Op
   rw [assessed]
   have zero : childBenefit {} p.superGross = 0 := rfl
   have credits : credits35ba p { t with personal := t.personal } = _ := h.symm ▸ credits35ba_empty p t first
-  cases s <;> simp only [computeCredited, beforeCredit_later p t valid, credits, h, zero, offsetSeparate] <;>
+  cases s <;> simp only [computeCredited, credits, h, zero, offsetSeparate] <;>
     split <;> simp only [pos, bonusMin, cappedBonus, annualBonusMaximum] at * <;> omega
 
 /-- Rozdil v rocni dani, kladne znamena drazsi samostatny zaklad. -/
-theorem difference_eq (ha : Assessed p c) (valid : p.superGross = false) :
+theorem difference_eq (ha : Assessed p c) :
     difference p c = separateTax c.dividend.income - increment p c +
       generalSaving p c - separateSaving p c + unusedWage p c - unusedCombined p c := by
-  have g := noChildren p valid (c.taxpayer c.dividend.income) none [c.dividend] [] rfl rfl ha.1
-  have s := noChildren p valid (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl rfl ha.2
-  have whole : ∀ i : Int, ((i : Rat) - foreignCredit i (taxBase (c.taxpayer 0) p) []).ceil = i := by
-    intro i
-    rw [foreignCredit, show (i : Rat) - 0 = i by grind, Rat.ceil_intCast]
-  simp only [whole] at s
+  have g := noChildren p (c.taxpayer c.dividend.income) none [c.dividend] [] rfl rfl ha.1
+  have s := noChildren p (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl rfl ha.2
+  have whole : (beforeCredit p (c.taxpayer 0) - foreignCredit (beforeCredit p (c.taxpayer 0)) (taxBase (c.taxpayer 0) p) []).ceil =
+      incomeTax p (c.taxpayer 0) := by
+    rw [foreignCredit, show ∀ x : Rat, x - 0 = x by grind, beforeCredit_ceil]
+  rw [whole] at s
   unfold difference
   rw [show (general p c).result.annualNet = _ from g, show (separate p c).result.annualNet = _ from s]
   simp only [increment, unusedWage, unusedCombined, generalSaving, separateSaving, wageTax, combinedTax,
-    general, separate, computeCredited, beforeCredit_later p _ valid, applied, pos]
+    general, separate, computeCredited, applied, beforeCredit_ceil, Rat.ceil_intCast, pos]
   omega
 
 /-- Celkovy dopad sazeb a zapoctu proti nevyuzite sleve. -/
-theorem comparison (ha : Assessed p c) (valid : p.superGross = false) :
+theorem comparison (ha : Assessed p c) :
     let benefit := increment p c - separateTax c.dividend.income + separateSaving p c - generalSaving p c
     let loss := unusedWage p c - unusedCombined p c
     (difference p c < 0 ↔ loss < benefit) ∧ (difference p c = 0 ↔ loss = benefit) ∧
     (0 < difference p c ↔ benefit < loss) := by
-  rw [difference_eq p c ha valid]
+  rw [difference_eq p c ha]
   omega
 
 private theorem base (d : Int) (hd : 0 ≤ d) :
@@ -118,7 +117,7 @@ theorem high (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 
     (u : unusedWage p c = 0) (v : unusedCombined p c = 0) :
     difference p c = -(8 * n) := by
   obtain ⟨w, d, z⟩ := taxSteps p c valid hn hd
-  rw [difference_eq p c ha valid, u, v, same, increment, w, d, z]
+  rw [difference_eq p c ha, u, v, same, increment, w, d, z]
   simp only [tax16, tax16Halere, valid, Bool.false_eq_true, ite_false, rateBasic, rateHigh, pos, DanovyRad.Rounding.roundUpFromHalere]
   unfold pos at above
   omega
@@ -129,7 +128,7 @@ theorem low (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 0
     (same : generalSaving p c = separateSaving p c) :
     difference p c = unusedWage p c - unusedCombined p c := by
   obtain ⟨w, d, z⟩ := taxSteps p c valid hn hd
-  rw [difference_eq p c ha valid, same, increment, w, d, z, tax16_below p below,
+  rw [difference_eq p c ha, same, increment, w, d, z, tax16_below p below,
     tax16_below p (b := roundDown100 (pos c.wage)) (by omega)]
   omega
 

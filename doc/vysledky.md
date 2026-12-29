@@ -143,8 +143,8 @@ v samostatném základu by v roce 2026 zrušil daň 15 Kč (`unassessed_example`
 **Samostatný základ minus obecný = S − Δ + G − Z + U − V.**
 
 - S je daň podle § 16a a Δ přírůstek daně podle § 16 po přidání dividendy, obojí před zápočtem a slevou.
-- G a Z jsou skutečná snížení daně zápočtem v obecném a samostatném základu. Odečítá se daň po zápočtu
-  zaokrouhlená nahoru od daně před zápočtem. Při různých zápočtech záleží i na rozdílu G − Z.
+- G a Z jsou skutečná snížení daně zápočtem v obecném a samostatném základu, tedy rozdíl daně před zápočtem a po něm.
+  Obě se na celé koruny zaokrouhlí nahoru zvlášť. Při různých zápočtech záleží i na rozdílu G − Z.
 - U a V jsou nevyužité části základní slevy u samotné mzdy a u mzdy s dividendou po zápočtu.
 
 Záporný výsledek znamená úsporu, nula shodu a kladný výsledek zvýšení (`comparison`). U dividendy

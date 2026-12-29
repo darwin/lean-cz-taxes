@@ -44,7 +44,7 @@ Druhý postup se nabídne jen u ručních úhrnů s kladnými výdaji.
 [Příklady v Leanu](../../tests/Views.lean) ukazují dva různé kroky. V samostatném základu při dividendě
 99 999,50 Kč bez zahraniční daně dělí větve hranice celé stovky. Výsledná daň se liší o 15 Kč.
 V obecném základu 2 000 000 Kč při zahraničním příjmu 999 899,50 Kč, dani 300 000 Kč a smluvním
-limitu 30 % vychází bez korekcí rozdíl daně 1 Kč. S korekcí řádků 324 a 325 vyjdou podíly 49,99 % a 50,00 %.
+limitu 30 % vychází bez korekcí stejná daň. S korekcí řádků 324 a 325 vyjdou podíly 49,99 % a 50,00 %.
 Rozdíl zápočtů je 31,90 Kč, rozdíl daní 32 Kč.
 
 Pro oba režimy dohromady proto nemáme pevnou korunovou mez nezávislou na vstupu. Uvažujme pro celé

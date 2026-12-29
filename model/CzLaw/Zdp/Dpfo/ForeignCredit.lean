@@ -46,25 +46,47 @@ structure CreditedResult where
   unclaimed : Rat
   deriving Repr, DecidableEq
 
-/-- § 16, § 16a a § 38f odst. 2: pred zapoctem ponechame halere solidarniho zvyseni. -/
+/-- § 16, § 16a a § 38f odst. 2: pred zapoctem ponechame halere vyssi sazby i solidarniho zvyseni. Na cele Kc
+zaokrouhlime jen jednou, az dan po zapoctu (§ 146 odst. 3 danoveho radu). -/
 def beforeCredit (p : Params) (t : Taxpayer) : Rat :=
-  solidarity p t + (tax16 p (reducedBase t p) : Rat)
+  solidarity p t + (tax16Halere p (reducedBase t p) : Rat) / 100
+
+/-- Od roku 2021 v dani pred zapoctem neni solidarni zvyseni, halere v ni ma jen vyssi sazba. -/
+theorem beforeCredit_later (p : Params) (t : Taxpayer) (valid : p.superGross = false) :
+    beforeCredit p t = (tax16Halere p (reducedBase t p) : Rat) / 100 := by
+  simp [beforeCredit, solidarity, valid, show ∀ v : Rat, 0 + v = v by grind]
 
 theorem beforeCredit_ceil (p : Params) (t : Taxpayer) :
     (beforeCredit p t).ceil = incomeTax p t := by
-  rw [beforeCredit, Rat.ceil_add_intCast, incomeTax, Int.add_comm]
-
-theorem beforeCredit_later (p : Params) (t : Taxpayer) (valid : p.superGross = false) :
-    beforeCredit p t = (incomeTax p t : Rat) := by
-  simp [beforeCredit, incomeTax, solidarity, valid, show ∀ v : Rat, 0 + v = v by grind, show (0 : Rat).ceil = 0 by decide]
+  have whole : ∀ h : Int, ((h : Rat) / 100).ceil = DanovyRad.Rounding.roundUpFromHalere h := by
+    intro h
+    have up := Rat.le_ceil (x := (h : Rat) / 100)
+    have down := Rat.ceil_lt (x := (h : Rat) / 100)
+    have a : (h : Rat) ≤ ((100 * ((h : Rat) / 100).ceil : Int) : Rat) := by rw [Rat.intCast_mul]; grind
+    have b : ((100 * ((h : Rat) / 100).ceil : Int) : Rat) < ((h + 100 : Int) : Rat) := by
+      rw [Rat.intCast_mul, Rat.intCast_add]; grind
+    have a := Rat.intCast_le_intCast.mp a
+    have b := Rat.intCast_lt_intCast.mp b
+    unfold DanovyRad.Rounding.roundUpFromHalere
+    omega
+  cases valid : p.superGross with
+  | false => simp [beforeCredit_later p t valid, incomeTax, tax16, solidarity, valid, whole, show (0 : Rat).ceil = 0 by decide]
+  | true =>
+    have exact : ((tax16Halere p (reducedBase t p) : Int) : Rat) / 100 =
+        (DanovyRad.Rounding.roundUpFromHalere (tax16Halere p (reducedBase t p)) : Rat) := by
+      simp only [tax16Halere, valid, ite_true, rateBasic, reducedBase, roundDown100, DanovyRad.Rounding.roundUpFromHalere]
+      rw [show ∀ q : Int, (15 * (q * 100) + 99) / 100 = 15 * q by omega]
+      simp only [Rat.intCast_mul]
+      grind
+    rw [beforeCredit, exact, Rat.ceil_add_intCast, Int.add_comm, incomeTax, tax16]
 
 /-- § 16ab, § 35ba, § 35c, § 38b a § 38f: rocni vypocet se zapoctem dane zaplacene v zahranici. Zapocet snizuje
 dan podle § 16 pred slevami a od roku 2021 i dan ze samostatneho zakladu pred odectem nevycerpaneho bonusu. -/
--- MODEL: [foreign-credit.base] danovou povinnosti pro strop je dan podle § 16 pred slevami, v roce 2020
--- vcetne solidarniho zvyseni. U samostatneho zakladu od roku 2021 je to dan podle § 16a.
+-- MODEL: [foreign-credit.base] danovou povinnosti pro strop je dan podle § 16 pred slevami s presnosti na halere,
+-- v roce 2020 vcetne solidarniho zvyseni. U samostatneho zakladu od roku 2021 je to dan podle § 16a.
 -- Cisty model pocita podil i strop presne. Vychozi vystup zaokrouhli v obecnem zakladu procentni podil na dve
--- desetinna mista a strop na halere podle EPO za roky 2020 az 2026. Dan po zapoctu zaokrouhli oba na cele koruny
--- nahoru (§ 146 odst. 1 danoveho radu).
+-- desetinna mista a strop na halere podle EPO za roky 2020 az 2026. Na cele koruny nahoru zaokrouhli oba az dan
+-- po zapoctu (§ 146 odst. 1 a 3 danoveho radu).
 -- MODEL: [foreign-credit.scope] prijem po souvisejicich vydajich, zaplacenou dan a smluvni sazbu prebirame ze vstupu.
 -- Metodu vyneti, staty bez smlouvy, zahranicni prijmy ze zamestnani (§ 38f odst. 4) a pozdejsi uplatneni
 -- nezapoctene dane jako vydaje nepocitame.
@@ -236,6 +258,15 @@ theorem credit_2020_example :
     let r := computeCredited p2020 t none [⟨100003, 20000, 15, none⟩] []
     (beforeCredit p2020 t, r.generalCredit) = (4504944 / 10, 1500045 / 100) ∧
     (r.result.tax16, r.result.taxAfterCredits) = (450495, 410654) := by decide +kernel
+
+/-- § 16 odst. 1 pism. b) a § 146 odst. 3 danoveho radu: halere vyssi sazby zustanou v dani az do odecteni zapoctu.
+Dan zaokrouhlena uz pred zapoctem by byla o korunu vyssi. -/
+theorem credit_high_rate_example :
+    let t : Taxpayer := { employment := 1900000, capital := { other := 308000 } }
+    let r := computeCredited p2026 t none [⟨308000, 100000, 35, none⟩] []
+    (beforeCredit p2026 t, r.result.tax16) = (36681504 / 100, 366816) ∧
+    ((beforeCredit p2026 t - r.generalCredit).ceil, ((r.result.tax16 : Rat) - r.generalCredit).ceil) = (315647, 315648) := by
+  decide +kernel
 
 attribute [law_rule] beforeCredit ForeignIncome ForeignIncome.eligibleTax simpleCredit foreignCredit computeCredited
 

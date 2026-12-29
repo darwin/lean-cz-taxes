@@ -166,10 +166,10 @@ roku 2026 zakládá povinnost přímo odstavec 7.
   Příjem po souvisejících výdajích, zaplacenou daň a smluvní sazbu přebírá ze vstupu. CLI odmítne součet zahraničních
   příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Smluvní strop počítáme z `hrubyPrijem`,
   bez něj z příjmu po výdajích, což zápočet spíš sníží. Zda jednotlivé částky skutečně patří do
-  zadaných příjmů, potvrzuje uživatel. Daňovou povinností pro strop je daň podle § 16 před slevami, v samostatném
-  základu daň podle § 16a, čistý model počítá podíl přesně a daň po zápočtu zaokrouhlí na celé koruny nahoru. Odlišný
-  postup formuláře popisují [korekce](#korekce-podle-formulářů). Zápočet snižuje daň ještě před slevami podle § 35ba
-  a zvýhodněním na děti, stejně jako řádky 330 a 58 přiznání, a může tak zvýšit daňový bonus
+  zadaných příjmů, potvrzuje uživatel. Daňovou povinností pro strop je daň podle § 16 před slevami včetně haléřů,
+  v samostatném základu daň podle § 16a. Čistý model počítá podíl přesně a na celé koruny nahoru zaokrouhlí až daň
+  po zápočtu. Odlišný postup formuláře popisují [korekce](#korekce-podle-formulářů). Zápočet snižuje daň ještě
+  před slevami podle § 35ba a zvýhodněním na děti, stejně jako řádky 330 a 58 přiznání, a může tak zvýšit daňový bonus
   ([otázka 36](otazky.md#36-zápočet-zahraniční-daně-a-daňový-bonus--35c-odst-3)).
   Metodu vynětí, státy bez smlouvy, zahraniční příjmy ze zaměstnání (§ 38f odst. 4), úplný
   zápočet a pozdější uplatnění nezapočtené daně jako výdaje (§ 24 odst. 2 písm. ch)) model nepočítá. Zálohy počítají oba
