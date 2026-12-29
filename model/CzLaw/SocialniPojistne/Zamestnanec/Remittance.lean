@@ -129,13 +129,6 @@ theorem rounding_nonneg (p : Params) (rows : List RemittedWage)
   unfold percent at *
   grind
 
-private theorem ceil_add_le (a b : Rat) : (a + b).ceil ≤ a.ceil + b.ceil := by
-  rw [Rat.ceil_le_iff]
-  have ha := Rat.le_ceil (x := a)
-  have hb := Rat.le_ceil (x := b)
-  rw [Rat.intCast_add]
-  grind
-
 /-- Pojistne ze spolecneho uhrnu nikdy neprevysi soucet castek zaokrouhlenych za kazdou skupinu zvlast. -/
 theorem joint_premium_le (a b : List Int) : employerMonth (a ++ b) ≤ employerMonth a + employerMonth b := by
   unfold employerMonth
@@ -145,8 +138,8 @@ theorem joint_premium_le (a b : List Int) : employerMonth (a ++ b) ≤ employerM
     unfold percent
     push_cast
     grind
-  rw [split]
-  exact ceil_add_le _ _
+  rw [split, ← Rat.ceil_add_intCast]
+  exact ceil_mono (Rat.add_le_add_left.mpr Rat.le_ceil)
 
 /-- Dve mzdy 40 001 a 36 001 Kc: z uhrnu 18 849 Kc, oddelene 9 921 a 8 929 Kc. -/
 theorem joint_premium_example :

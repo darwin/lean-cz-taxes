@@ -4,12 +4,6 @@ import CzLaw.Dnv.Vypocet.Model
 
 namespace CzLaw.Dnv.Vypocet
 
-private theorem ceil_add {x y : Rat} : (x + y).ceil ≤ x.ceil + y.ceil := by
-  rw [Rat.ceil_le_iff, Rat.intCast_add]
-  have hx := Rat.le_ceil (x := x)
-  have hy := Rat.le_ceil (x := y)
-  grind
-
 /-- Jeden krok listu: nasobeni nezapornym cislem a zaokrouhleni na cele koruny nahoru. -/
 private theorem step_nonneg {n : Int} {k : Rat} (hn : 0 ≤ n) (hk : 0 ≤ k) : 0 ≤ (n * k).ceil :=
   ceil_nonneg (Rat.mul_nonneg (by exact_mod_cast hn) hk)
@@ -20,8 +14,8 @@ private theorem step_mono {m n : Int} {k : Rat} (h : m ≤ n) (hk : 0 ≤ k) : (
 private theorem step_add {l m n : Int} {k : Rat} (h : l ≤ m + n) (hk : 0 ≤ k) :
     (l * k).ceil ≤ (m * k).ceil + (n * k).ceil := by
   refine Int.le_trans (step_mono h hk) ?_
-  rw [Rat.intCast_add, Rat.add_mul]
-  exact ceil_add
+  rw [Rat.intCast_add, Rat.add_mul, ← Rat.ceil_add_intCast]
+  exact ceil_mono (Rat.add_le_add_left.mpr Rat.le_ceil)
 
 private theorem inflation_nonneg : (0 : Rat) ≤ inflation := by decide +kernel
 

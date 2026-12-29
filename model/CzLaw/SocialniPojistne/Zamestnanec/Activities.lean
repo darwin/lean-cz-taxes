@@ -117,13 +117,6 @@ theorem ordinary_part_floor (base : Int) (h : ActivityHours) (worked : 0 < h.wor
   rw [Rat.sub_eq_add_neg, Rat.add_comm, Rat.floor_add_intCast]
   omega
 
-private theorem ceil_add_le (a b : Rat) : (a + b).ceil ≤ a.ceil + b.ceil := by
-  rw [Rat.ceil_le_iff]
-  have ha := Rat.le_ceil (x := a)
-  have hb := Rat.le_ceil (x := b)
-  rw [Rat.intCast_add]
-  grind
-
 private theorem percent_mono {a b : Rat} (h : a ≤ b) (n : Int) (hn : 0 ≤ n) : percent a n ≤ percent b n := by
   have hq : (0 : Rat) ≤ n := by exact_mod_cast hn
   have := Rat.mul_le_mul_of_nonneg_left h hq
@@ -132,20 +125,19 @@ private theorem percent_mono {a b : Rat} (h : a ≤ b) (n : Int) (hn : 0 ≤ n) 
 
 /-- Rozdeleni zakladu mezi sazby pojistne nikdy nesnizi, proti bezne sazbe z celeho zakladu ho muze jen zvysit. -/
 theorem raised_premium_ge (year : Nat) (b : Bases) : employerMonth [b.total] ≤ employerPremium year [b] := by
-  have nonneg (n : Int) : 0 ≤ pos n := by unfold pos; omega
   have total : pos b.total = pos b.ordinary + pos b.rescue + pos b.hazardous := by unfold Bases.total pos; omega
   have parts : percent employerRate ((pos b.ordinary + pos b.rescue + pos b.hazardous : Int) : Rat) =
       percent employerRate (pos b.ordinary) + percent employerRate (pos b.rescue) + percent employerRate (pos b.hazardous) := by
     unfold percent
     push_cast
     grind
-  have rescue := ceil_mono (percent_mono (raised_rate_ge year .rescue) _ (nonneg b.rescue))
-  have hazardous := ceil_mono (percent_mono (raised_rate_ge year .hazardous) _ (nonneg b.hazardous))
-  have first := ceil_add_le (percent employerRate (pos b.ordinary) + percent employerRate (pos b.rescue))
-    (percent employerRate (pos b.hazardous))
-  have second := ceil_add_le (percent employerRate (pos b.ordinary)) (percent employerRate (pos b.rescue))
-  simp only [employerMonth, employerPremium, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Int.add_zero, total, parts]
-  omega
+  have ordinary := Rat.le_ceil (x := percent employerRate (pos b.ordinary))
+  have rescue := Rat.le_trans (percent_mono (raised_rate_ge year .rescue) _ (pos_nonneg b.rescue)) Rat.le_ceil
+  have hazardous := Rat.le_trans (percent_mono (raised_rate_ge year .hazardous) _ (pos_nonneg b.hazardous)) Rat.le_ceil
+  simp only [employerMonth, employerPremium, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Int.add_zero,
+    total, parts]
+  rw [Rat.ceil_le_iff, Rat.intCast_add, Rat.intCast_add]
+  grind
 
 /-- Bez zvlastnich cinnosti zustava jedna bezna sazba z uhrnu. -/
 theorem ordinary_premium (year : Nat) (bases : List Int) :
