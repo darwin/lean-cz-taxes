@@ -156,7 +156,7 @@ Podívejte se na [parametry jednotlivých let](doc/hranice-modelu.md#parametry-j
 [ověření podle roku](doc/overeni.md#pokrytí-podle-roku) a [omezení pro rok 2027](doc/hranice-modelu.md#rok-2027).
 [Příklad dílny](examples/scenare/roky-historie.md) ukazuje přenos ztráty a záloh přes osm období.
 
-## Proč výsledkům věřit
+### Proč výsledkům věřit
 
 **Model včetně důkazů píšou jazykové modely.** Jádro Leanu kontroluje důkazy o funkcích, které počítají
 vaše výsledky. Správnost výkladu zákona tím zaručit nelze. Proto vedle důkazů ověřujeme doslovné citace
