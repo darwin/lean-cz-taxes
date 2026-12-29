@@ -3,8 +3,8 @@
 [Dokumentace](README.md) · [Instalace](rychly-start.md#instalace) · [Ukázky zpráv](galerie.md)
 
 Alenka je volně dostupný program, který z krátkého textového scénáře spočítá daň i pojistné a ukáže, co s nimi udělá
-změna. Váš daňový software nenahradí. Hodí se, když klientovi radíte, a potom ještě jednou těsně před podáním.
-Tady jsou tři smyšlené případy z jedné sezony.
+změna. **Ať je váš postup jakýkoli, můžete ji použít jako další kontrolu.** Hodí se, když klientovi radíte, a potom
+ještě jednou těsně před podáním. Tady jsou tři smyšlené případy z jedné sezony.
 
 - **Leden.** [Levnější režim](#leden-má-klientka-vstoupit-do-paušálního-režimu) vyjde klientku za dva roky
   o 42 726 Kč dráž.
