@@ -180,6 +180,10 @@ předej příkazu místní cestou. Nevypisuj jeho obsah, identifikační údaje 
   [Podané přiznání](../../doc/epo.md#podané-přiznání) může být i v souboru `.p7s`. Scénář k němu sestav z podkladů, ne z přiznání.
   Při kódu `1` zpracuj i výsledek na standardním výstupu. Začni neshodou vstupního řádku, uveď
   soubor a řádek podkladu, rozdíl EPO minus scénář a dopad na doplatek. Rozliš odchylku a neověřený řádek.
+- Chce-li uživatel jen vyzkoušet, jestli Alenka spočítá stejně jeho podaná přiznání, spusť
+  `./alenka epo prepocitej PŘIZNÁNÍ.xml POTVRZENÍ.p7s --json`.
+  [Scénář nepotřebuješ](../../doc/epo.md#přepočet-bez-scénáře). `sedi` potvrzuje dopočtené řádky, zadané údaje neověřuje.
+  Volbu `--detail` s částkami použij jen se souhlasem uživatele.
 - Pro postup použij `./alenka epo navod SCÉNÁŘ.md --varianta "Skutečnost" --html --vystup CESTA.html`.
   Zobrazení **Formulář** zachová polohu řádků v EPO. **Přehled** umožní filtrovat a odškrtávat kroky.
   U zkráceného přiznání zaměstnance přidej `--formular DPFZC1` za roky 2020 až 2023

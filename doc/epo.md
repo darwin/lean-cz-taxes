@@ -8,11 +8,11 @@ U [daně firmy](dppo.md) a [DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
 
 Máte v EPO rozepsané přiznání? **Uložte pracovní soubor XML** a [porovnejte ho se scénářem](#kontrola-xml).
-Stejně zkontrolujete i [přiznání, které jste už podali](#podané-přiznání).
+Přiznání z minulých let [přepočítáte i bez scénáře](#přepočet-bez-scénáře).
 Pokud začínáte scénářem, otevřete si [návod k vyplnění](#návod-k-vyplnění) nebo
 [připravte pracovní XML](#pracovní-xml-ze-scénáře) a načtěte ho do EPO.
 
-Všechny tři příkazy počítají místně. Nic nepodávají. **Vlastní XML, scénáře i výstupy držte mimo repozitář.**
+Všechny příkazy počítají místně. Nic nepodávají. **Vlastní XML, scénáře i výstupy držte mimo repozitář.**
 Přehled obsahuje částky, název varianty a odkazy na podklady. Kopie rozpracovaného XML může obsahovat
 i osobní údaje, bankovní spojení a vložené přílohy.
 
@@ -147,9 +147,52 @@ Alenka ze souboru jen vyjme přiznání, **platnost podpisu neověřuje**.
 - **Scénář sestavte z původních podkladů.** Kdybyste částky opsali z přiznání, porovnali byste ho samo se sebou.
 - **Starší přiznání** přečteme od [roku 2020](#co-přenášíme), i když uvádí nižší verzi struktury než dnešní EPO.
 
+## Přepočet bez scénáře
+
+Počítá Alenka stejně jako vaše přiznání z minulých let? Předejte jí [soubory, které vám po podání zůstaly](#podané-přiznání),
+klidně za několik let najednou.
+
+```bash
+./alenka epo prepocitej ~/priznani-2024.xml ~/potvrzeni-2024.p7s ~/priznani-2025.xml
+```
+
+Příkaz převezme údaje, které jste do formuláře zadali, například příjmy, dary a sražené zálohy. Ostatní řádky z nich
+spočítá znovu a porovná. Když mu dáte totéž přiznání v XML i v potvrzení, započte ho jednou.
+
+```text
+Přiznání za rok 2024 (DPFDP7) · soubory 1, 2
+Sedí  Souhlasí 16 z 16 dopočtených hodnot.
+
+Přiznání za rok 2025 (DPFDP7) · soubor 3
+Nesedí  Souhlasí 15 z 16 dopočtených hodnot.
+Ř.  Položka                       Rozdíl
+───────────────────────────────────────────────
+91  Doplatek (+) / přeplatek (−)  víc než 10 Kč
+Začněte prvním řádkem, další na něj mohou navazovat.
+```
+
+| Výsledek | Význam |
+| --- | --- |
+| Sedí | Všechny dopočtené řádky souhlasí. |
+| Nesedí | Aspoň jeden řádek vyšel jinak. |
+| Neúplné | V přiznání je něco, co Alenka nepočítá nebo nezná, případně v něm dopočtené řádky chybí. Důvod uvidíte ve výpisu. |
+| Nelze přepočítat | Soubor nejde přečíst nebo v něm není [podporované přiznání](#co-přenášíme). Příkaz pokračuje dalším souborem. |
+
+- **Zadané údaje příkaz neověří.** K tomu potřebuje [scénář sestavený z podkladů](#podané-přiznání). Zadanou částku ohlásí
+  jen tehdy, když ji výpočet zkrátí, třeba dar nad zákonným stropem. EPO ho v přiznání dovolí.
+- **Výpis můžete poslat dál.** Částky, jména ani názvy souborů v něm nejsou, velikost rozdílu uvádí jen zhruba.
+  I název řádku ale prozradí třeba slevu na invaliditu. Před odesláním si ho proto přečtěte.
+- **S volbou `--detail`** uvidíte všechny porovnané řádky i s částkami. Takový výpis nikomu neposílejte.
+- **Přílohy 3 a 4** ověří až výsledek na ř. 60 a 74a. Vynětí zahraničních příjmů, zahraniční příjmy ze zaměstnání
+  ani rozdělení příjmů se spolupracující osobou Alenka z přiznání nepřepočítá.
+
+**Pro agenta** přidejte `--json`. U každé položky v `priznani` najdete `vysledek` (`sedi`, `nesedi`, `neuplne`
+nebo `nelze`), počty `souhlasi` a `dopoctenych`, `omezeni`, neshody v `radky` a v `soubory` pořadí souborů v příkazu.
+Kód `0` znamená, že sedí všechna přiznání. Jinak příkaz skončí kódem `1`.
+
 ## Jedna osoba z propojeného plánu
 
-U [rodičů](../examples/scenare/dite.md) zadejte u všech tří příkazů právě jednou ID osoby a název varianty.
+U [rodičů](../examples/scenare/dite.md) zadejte u návodu, exportu i kontroly právě jednou ID osoby a název varianty.
 
 ```sh
 ./alenka epo navod examples/scenare/dite.md --subjekt jan --varianta "Klárku uplatňuje Eva"

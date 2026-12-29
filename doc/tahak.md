@@ -91,6 +91,7 @@ Pro práci s ním za `./alenka` uveďte příkaz, cestu a případné volby.
 | Vyplnit [EPO](epo.md) po řádcích | `epo navod` | `--html --vystup ~/navod.html` |
 | Připravit pracovní XML | `epo export` | `--zaklad ~/rozepsane.xml --vystup ~/nove.xml` |
 | Zkontrolovat přiznání | `epo over` | Za scénář doplňte cestu k XML nebo [potvrzení P7S](epo.md#podané-přiznání). |
+| Přepočítat [podaná přiznání](epo.md#přepočet-bez-scénáře) | `epo prepocitej` | Místo scénáře zadejte jen soubory XML nebo P7S. |
 | Získat vstup nebo doklad | `preloz` nebo `spocitej` | `preloz` vrací JSON vždy, u `spocitej` přidejte `--json` |
 
 U [evidence DPH](scenare.md#další-výpočty) slouží k výpočtu `dph`, v propojeném plánu s volbou `--subjekt ID`. Pro EPO vyberte jednu roční

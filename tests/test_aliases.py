@@ -53,7 +53,8 @@ class AliasTests(ScenarioCase):
             ("dukaz", "proof", "plan.md"), ("kontrakty", "contracts", "plan.md"), ("zprava", "report", "plan.md"),
             ("snimek vytvor", "snapshot", "plan.md"), ("snimek porovnej", "compare", "a.json b.json"),
             ("epo navod", "epo guide", "plan.md"), ("epo over", "epo check", "plan.md a.xml"),
-            ("epo export", "epo export", "plan.md --out a.xml"), ("sestav", "build", ""),
+            ("epo export", "epo export", "plan.md --out a.xml"), ("epo prepocitej", "epo recalculate", "a.xml b.p7s"),
+            ("sestav", "build", ""),
             ("diagnostika", "doctor", ""), ("doplnovani", "completion", "fish"),
         ]:
             with self.subTest(cz=cz, en=en):

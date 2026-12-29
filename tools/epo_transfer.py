@@ -18,11 +18,10 @@ def element(form, field, create=False):
     return items[field.index] if len(items) > field.index else None
 
 
-def other_fields(form, fields):
-    """Neprevezmeme jmena, identifikatory, popisy ani obsah priloh. Hlasime jen druh nepokryteho udaje."""
+def unmapped(form, fields):
+    """Vyplnene udaje mimo mapu radku. Jmena, identifikatory, popisy ani obsah priloh nevracime."""
     mapped = {f.key for f in fields}
     counts = Counter()
-    unknown = set()
     for item in form:
         tag = item.tag
         i = counts[tag]
@@ -41,8 +40,12 @@ def other_fields(form, fields):
                     continue
                 if key == "m_podnik" or (key in ("vyd7proc", "vyd9proc") and raw == "N"):
                     continue
-            unknown.add(tag)
-    return sorted(unknown)
+            yield f"{tag}.{key}"
+
+
+def other_fields(form, fields):
+    """Hlasime jen druh nepokryteho udaje."""
+    return sorted({name.split(".")[0] for name in unmapped(form, fields)})
 
 
 def row_data(f):

@@ -20,6 +20,7 @@ COMMANDS = {
     "report": ("zprava", "report"),
     "epo": ("epo",),
     "guide": ("navod", "guide"),
+    "recalculate": ("prepocitej", "recalculate"),
     "export": ("export",),
     "build": ("sestav", "build"),
     "doctor": ("diagnostika", "doctor"),

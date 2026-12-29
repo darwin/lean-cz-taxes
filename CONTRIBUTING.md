@@ -18,6 +18,7 @@ Pokud potřebujete pomoc agenta, můžete mu zadat následující úkol.
    první chyba a výsledek příslušného kroku [diagnostiky](doc/rychly-start.md#kontrola-instalace).
 3. U výpočtu uveďte rok, variantu, účel a řádek, kde se výsledek poprvé liší. K očekávané hodnotě pomůže
    odkaz na veřejný příklad nebo číslo a verze formuláře. Uveďte i případné upozornění Alenky.
+   Když nesedí podané přiznání, přidejte výpis příkazu [`epo prepocitej`](doc/epo.md#přepočet-bez-scénáře) bez volby `--detail`.
 4. Před odesláním zkontrolujte celý text včetně chybových hlášení. **Nepřikládejte soukromé plány, výpisy,
    snímky výpočtu, zprávy HTML ani přiznání v XML nebo P7S.** I výběr ke sdílení může obsahovat částky a názvy variant.
 

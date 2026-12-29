@@ -89,7 +89,8 @@ Pro konzultaci můžete připravit [samostatný výběr výsledků](doc/nastroje
 ## Co model pokrývá
 
 Roční výpočet pro daňového rezidenta podporuje **roky 2020 až 2027**. Pracovní přiznání fyzické osoby
-v [EPO](doc/epo.md) můžete připravit nebo zkontrolovat za **roky 2020 až 2026**.
+v [EPO](doc/epo.md) můžete připravit nebo zkontrolovat za **roky 2020 až 2026**. Přiznání, které jste už podali,
+[přepočítáte i bez scénáře](doc/epo.md#přepočet-bez-scénáře).
 
 | Co řešíte | Co můžete porovnat |
 | --- | --- |

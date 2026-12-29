@@ -421,6 +421,10 @@ obou přiznání. Samostatně zkoušejí zpětné čtení XML, podepsané soubor
 záměrný rozdíl v zálohách, zachování příloh a ochranu původního souboru. Příklady s odchylkou
 u daru vyžadují ruční volbu.
 
+[Přepočet podaných přiznání](epo.md#přepočet-bez-scénáře) zkoušejí [vlastní testy](../tests/test_epo_recalculation.py) nad
+hodnotami, které pro uložené příklady ukázalo EPO. U smyšlených přiznání změní postupně každý dopočtený řádek o korunu
+a ověří, že se rozdíl ukáže právě na něm.
+
 Navíc `just check-epo` stáhne přes `curl` schémata
 [DPFDP5](https://adisspr.mfcr.cz/adis/jepo/schema/dpfdp5_epo2.xsd),
 [DPFDP6](https://adisspr.mfcr.cz/adis/jepo/schema/dpfdp6_epo2.xsd),

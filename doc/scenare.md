@@ -866,7 +866,8 @@ Původní soubory zůstávají beze změny. Výsledky se vypisují na standardn�
 přepočet](podklady.md#snímek-výpočtu) slouží `snimek vytvor` a `snimek porovnej`. Nový soubor vytváří `zaloz` s
 cestou a volba `--vystup` u `zprava`, `dukaz`, `snimek vytvor` a příkazů `epo`. Návratový kód `0` znamená úspěch,
 `1` chybu při zpracování či zakládání scénáře a `2` chybné argumenty příkazu. U [`epo over`](epo.md#kontrola-xml)
-znamená `1` také výsledek s rozdílem nebo neúplným ověřením. Diagnostika jde na chybový výstup. S volbou `--json`
+a [`epo prepocitej`](epo.md#přepočet-bez-scénáře) znamená
+`1` také výsledek s rozdílem nebo neúplným ověřením. Diagnostika jde na chybový výstup. S volbou `--json`
 najdete zprávu v `chyby[].zprava`. Chyba při zakládání má druh `init` a chyba v argumentech příkazu druh `prikaz`.
 Nepodporovaná nebo nesouhlasící verze má druh `verze`, chybný zápis hlavičky má druh `zapis`. Druh `soubor` patří
 cestě, kterou nelze přečíst nebo do ní uložit výsledek, druh `sestaveni` chybějícímu výpočtu a druh `dukaz`

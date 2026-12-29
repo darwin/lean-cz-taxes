@@ -14,8 +14,8 @@ Uvidíte, která změna rozhodla a z jakých pravidel výpočet vychází.
 - **Pro první porovnání** spusťte `./alenka porovnej examples/scenare/osvc.md`. Pro vlastní situaci
   si [založte scénář](doc/podklady.md#začněte-šablonou) mimo složku projektu. Vlastní plány ani výstupy
   nezveřejňujte. [Chybu popište na smyšleném příkladu](CONTRIBUTING.md#jak-nahlásit-chybu).
-- **Podané přiznání** fyzické osoby [porovnáte se scénářem](doc/epo.md#podané-přiznání).
-  Stačí XML nebo potvrzení `.p7s` z EPO.
+- **Podaná přiznání** fyzické osoby za roky 2020 až 2026 Alenka [přepočítá](doc/epo.md#přepočet-bez-scénáře) a ukáže řádky,
+  které nesedí. Stačí XML nebo potvrzení `.p7s` z EPO. Zadané údaje ověříte [proti scénáři](doc/epo.md#podané-přiznání).
 
 **Rozsah je pro každou oblast jiný.** V [přehledu](README.md#co-model-pokrývá) najdete dostupné výpočty
 i omezení podle roku. Lean ověřuje vlastnosti modelu. Správnost podkladů a použitelnost pravidel na svůj případ

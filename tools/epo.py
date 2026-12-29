@@ -23,8 +23,8 @@ def form_periods():
 
 def add_command(commands):
     periods = ", ".join(f"{years} {full}/{short}" for years, full, short in form_periods())
-    group = add_cli_command(commands, "epo", help="Porovnat nebo připravit pracovní přiznání EPO",
-                            description="Práce s místním XML pro jednu roční variantu bez odesílání.",
+    group = add_cli_command(commands, "epo", help="Porovnat, připravit nebo přepočítat přiznání EPO",
+                            description="Práce s přiznáním v místním souboru bez odesílání.",
                             epilog=f"Podporujeme plné i zkrácené přiznání ({periods}). Návod najdete v doc/epo.md.")
     actions = group.add_subparsers(dest="operation", title="Příkazy EPO", metavar="PŘÍKAZ", required=True)
     for name, title in [("check", "Porovnat přiznání se scénářem"),
@@ -52,6 +52,13 @@ def add_command(commands):
             add_option(sub, "fu", metavar="ČÍSLO", help="číslo cílového finančního úřadu")
             sub.add_argument("--nace", metavar="KÓD", action="append", default=[],
                              help="kód činnosti, opakujte v pořadí podle návodu")
+    returns = add_cli_command(actions, "recalculate", help="Přepočítat podané přiznání bez scénáře",
+                              description="Z přiznání převezme zadané údaje, dopočtené řádky spočítá a porovná. "
+                                          "Bez --detail nevypíše částky, jména ani názvy souborů.",
+                              epilog="Návod najdete v doc/epo.md.")
+    returns.add_argument("file", type=Path, nargs="+", metavar="PŘIZNÁNÍ", help="jedno nebo více přiznání z EPO (XML, P7S)")
+    returns.add_argument("--detail", action="store_true", help="vypsat všechny porovnané řádky s částkami")
+    returns.add_argument("--json", action="store_true", help="výsledek v JSON")
 
 
 def formatted(row, key):
@@ -108,6 +115,9 @@ def render(data, term):
 
 
 def execute(args, term, notify):
+    if args.operation == "recalculate":
+        import epo_recalculation
+        return epo_recalculation.execute(args, term, notify)
     import epo_transfer
     from epo_fields import from_scenario
     notify("Načítám přiznání")
