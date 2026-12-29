@@ -16,8 +16,22 @@
 Alenka porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
 
 **[Galerie šesti ukázek](doc/galerie.md)** · [První vlastní výpočet](doc/rychly-start.md) ·
-[Pro daňové poradce](doc/pro-danare.md) ·
 [Instalace s agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
+
+## Komu se hodí
+
+- **Řešíte vlastní daně a pojistné.** [Spočítáte si](doc/rychly-start.md), kolik zaplatíte a která možnost vyjde lépe.
+- **Přiznání k dani z příjmů vám připravil poradce.** Požádejte ho o XML a Alenka přiznání
+  [přepočítá](doc/epo.md#přepočet-bez-scénáře). Když jí popíšete i své podklady,
+  [upozorní](doc/epo.md#podané-přiznání), co v něm chybí.
+- **Jste daňový poradce.** S klientem projdete varianty a před podáním zkontrolujete celou složku přiznání.
+  [Tři případy z jedné sezony](doc/pro-danare.md)
+- **Zkoumáte právo nebo připravujete zákony.** Uvidíte [dopad novely](doc/aviza.md) na konkrétní poplatníky i to,
+  která dokázaná tvrzení by po změně přestala platit.
+- **Vyvíjíte daňový software nebo AI agenta.** Dostanete výsledky v JSON s citacemi zákona a k porovnání
+  stovky [případů s doloženým výsledkem](doc/overeni.md#vnější-případy).
+
+Ať už projekt použijete k čemukoli, [za výsledky neručíme](#bez-záruky).
 
 ## Výdajový paušál, nebo skutečné výdaje?
 
