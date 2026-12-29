@@ -208,4 +208,42 @@ def taxableIncome (t : Taxpayer) (p : Params := p2026) : Rat := pos t.employment
 
 attribute [law_rule] otherTaxableIncome taxableIncome
 
+/-! ## Shoda druhu prijmu podle § 10 pred odectenim vydaju a po nem -/
+
+private def Transfers.nonnegWithoutCosts (s : Transfers) : Prop :=
+  0 ≤ s.proceeds ∧ 0 ≤ s.excludedProceeds ∧ s.cost = 0 ∧ s.excludedCost = 0
+
+private theorem gain_without_costs {s : Transfers} (h : s.nonnegWithoutCosts) (limit : Int) :
+    s.gain limit = s.excludedProceeds + (if s.withinLimit limit then 0 else s.proceeds) := by
+  obtain ⟨ordinary, excluded, cost, excludedCost⟩ := h
+  simp only [Transfers.gain, cost, excludedCost]
+  split <;> grind
+
+/-- U nezapornych prijmu bez vydaju musi dilci zaklad § 10 odpovidat uhrnu zdanitelnych prijmu po odecteni
+§ 8 a § 9. Pri pridani druhu prijmu tak zkontrolujeme oba vypocty i jejich osvobozeni. -/
+private theorem partial10_matches_income (t : Taxpayer) (p : Params)
+    (securities : t.other.securities.nonnegWithoutCosts) (crypto : t.other.crypto.nonnegWithoutCosts)
+    (interests : t.other.interests.nonnegWithoutCosts)
+    (occasional : 0 ≤ t.other.occasional ∧ t.other.occasionalCost = 0)
+    (property : 0 ≤ t.other.property.proceeds ∧ t.other.property.cost = 0)
+    (derivatives : ∀ d ∈ t.other.derivatives, 0 ≤ d.proceeds ∧ d.cost = 0) :
+    partial10 t p = otherTaxableIncome t p - t.capital.income - t.rent.income := by
+  have gains : t.other.derivatives.map (·.gain) = t.other.derivatives.map (·.proceeds) := by
+    apply List.map_congr_left
+    intro d hd
+    obtain ⟨nonneg, cost⟩ := derivatives d hd
+    simp only [DerivativeIncome.gain, cost]
+    grind
+  have sale : t.other.property.gain = t.other.property.proceeds := by
+    simp only [PropertyIncome.gain, property.2]
+    grind
+  have exempt : exemptUpTo (otherIncomeExemptLimit p.period) t.other.occasional t.other.occasionalCost =
+      (if t.other.occasional ≤ otherIncomeExemptLimit p.period then 0 else t.other.occasional) := by
+    unfold exemptUpTo pos
+    split <;> omega
+  rw [partial10, otherTaxableIncome, gain_without_costs securities, gain_without_costs crypto,
+    gain_without_costs interests, gains, sale, exempt]
+  push_cast
+  grind
+
 end CzLaw.Zdp.Dpfo
