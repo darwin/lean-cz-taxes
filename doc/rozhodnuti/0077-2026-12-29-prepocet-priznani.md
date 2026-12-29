@@ -17,7 +17,8 @@ počítá stejně jako formulář, tedy stačí samo.
 4. Co převést neumíme, vypíšeme jako omezení a výsledek označíme za neúplný. Totéž platí pro každé vyplněné pole, které
    Alenka nezná.
 5. Výchozí výpis lze poslat dál. Neobsahuje částky, jména ani názvy souborů. Hlášení modelu může hodnotu opakovat,
-   proto ho i částky ukáže až `--detail`.
+   proto ho i částky ukáže až `--detail`. U více přiznání k nim přidá názvy souborů, výchozí výpis uvádí
+   jen jejich pořadí.
 
 ## Zamítnuté alternativy
 

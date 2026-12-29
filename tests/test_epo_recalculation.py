@@ -292,6 +292,14 @@ class RecalculationTests(TerminalCase):
         other.write_text('<Pisemnost><DPHDP3><VetaD rok="2025"/></DPHDP3></Pisemnost>', encoding="utf-8")
         later.write_text('<Pisemnost><DPFDP7><VetaD rok="2023"/></DPFDP7></Pisemnost>', encoding="utf-8")
         self.assertIn("Sedí", self.report(source, submitted, status=0))
+        # U vice priznani souhrn rekne, ktere soubory otevrit. Jejich nazvy ukaze az --detail.
+        for path in (source, wrong):
+            self.assertNotIn("Souhrn", self.report(path, status=int(path == wrong)))
+        plain, detail = (self.report(source, other, wrong, *options) for options in ((), ("--detail",)))
+        self.assertIn("Souhrn  Sedí 1 z 3 přiznání.\nNesedí  soubor 3\nNelze přepočítat  soubor 2\n\n", plain)
+        self.assertNotIn(".xml", plain)
+        self.assertIn("Nesedí  soubor 3 (chyba.xml)\nNelze přepočítat  soubor 2 (dph.xml)\n\n", detail)
+        self.assertIn("\nSoubor 2 (dph.xml)\n", detail)
         data = json.loads(self.report(source, other, submitted, later, self.root / "chybi.xml", "--json"))
         self.assertFalse(data["ok"])
         self.assertEqual([(item["soubory"], item["vysledek"]) for item in data["priznani"]],

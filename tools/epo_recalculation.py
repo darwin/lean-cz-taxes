@@ -100,13 +100,30 @@ def evaluate(paths, detail, notify):
     return [record for _, record in found]
 
 
-def render(data, detail, term):
+def listed(numbers, names):
+    """Poradi souboru v prikazu, s --detail i jejich nazvy."""
+    files = [f"{number} ({names[number - 1]})" if names else str(number) for number in numbers]
+    return ("soubory " if len(files) > 1 else "soubor ") + ", ".join(files)
+
+
+def summary(returns, names, term):
+    """U cele slozky priznani je na konci hned videt, ktere soubory otevrit."""
+    matched = sum(record["vysledek"] == "sedi" for record in returns)
+    lines = [term.pair("Souhrn", f"Sedí {matched} z {len(returns)} přiznání.")]
+    for result, (label, style) in RESULTS.items():
+        numbers = sorted(number for record in returns if record["vysledek"] == result for number in record["soubory"])
+        if numbers and result != "sedi":
+            lines.append(term.pair(label, listed(numbers, names), style))
+    return [*lines, ""]
+
+
+def render(data, detail, term, names=None):
     term = term or Terminal(150, False)
     returns, lines = data["priznani"], []
     several = sum(len(record["soubory"]) for record in returns) > 1
     for record in returns:
-        files = ("soubory " if len(record["soubory"]) > 1 else "soubor ") + ", ".join(map(str, record["soubory"]))
-        title = f"Přiznání za rok {record['rok']} ({record['formular']})" if "rok" in record else files.capitalize()
+        files = listed(record["soubory"], names)
+        title = f"Přiznání za rok {record['rok']} ({record['formular']})" if "rok" in record else files[0].upper() + files[1:]
         lines.append(term.line(title + f" · {files}" * (several and "rok" in record), "bold"))
         label, style = RESULTS[record["vysledek"]]
         if record["vysledek"] == "nelze":
@@ -125,8 +142,10 @@ def render(data, detail, term):
             lines.append(term.table(["Ř.", "Položka", "Rozdíl"], [[row["radek"], row["nazev"], row["velikost"]] for row in rows]))
             lines.append(term.line("Začněte prvním řádkem, další na něj mohou navazovat.", "dim"))
         lines.append("")
+    if len(returns) > 1:
+        lines += summary(returns, names, term)
     note = ("Výpis obsahuje částky z přiznání, nikomu ho neposílejte." if detail else
-            "Výpis neobsahuje částky, jména ani názvy souborů. Částky ukáže --detail.")
+            f"Výpis neobsahuje částky, jména ani názvy souborů. Částky{' a názvy' * several} ukáže --detail.")
     return "\n".join([*lines, term.line(note), term.line(version_text(data["verze"]), "dim")])
 
 
@@ -135,4 +154,5 @@ def execute(args, term, notify):
     version = version_info(*verified_model())
     returns = evaluate(args.file, args.detail, notify)
     data = {"ok": all(record["vysledek"] == "sedi" for record in returns), "verze": version, "priznani": returns}
-    return money_json(data) if args.json else render(data, args.detail, term), 0 if data["ok"] else 1
+    names = [path.name for path in args.file] if args.detail else None
+    return money_json(data) if args.json else render(data, args.detail, term, names), 0 if data["ok"] else 1

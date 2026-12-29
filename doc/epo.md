@@ -150,7 +150,7 @@ Alenka ze souboru jen vyjme přiznání, **platnost podpisu neověřuje**.
 ## Přepočet bez scénáře
 
 Počítá Alenka stejně jako vaše přiznání z minulých let? Předejte jí [soubory, které vám po podání zůstaly](#podané-přiznání),
-klidně za několik let najednou.
+klidně za několik let nebo celou složku `*.xml` najednou.
 
 ```bash
 ./alenka epo prepocitej ~/priznani-2024.xml ~/potvrzeni-2024.p7s ~/priznani-2025.xml
@@ -169,6 +169,9 @@ Nesedí  Souhlasí 15 z 16 dopočtených hodnot.
 ───────────────────────────────────────────────
 91  Doplatek (+) / přeplatek (−)  víc než 10 Kč
 Začněte prvním řádkem, další na něj mohou navazovat.
+
+Souhrn  Sedí 1 z 2 přiznání.
+Nesedí  soubor 3
 ```
 
 | Výsledek | Význam |
@@ -183,7 +186,8 @@ Začněte prvním řádkem, další na něj mohou navazovat.
   v [protokolu chyb](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026).
 - **Výpis můžete poslat dál.** Částky, jména ani názvy souborů v něm nejsou, velikost rozdílu uvádí jen zhruba.
   I název řádku ale prozradí třeba slevu na invaliditu. Před odesláním si ho proto přečtěte.
-- **S volbou `--detail`** uvidíte všechny porovnané řádky i s částkami. Takový výpis nikomu neposílejte.
+- **S volbou `--detail`** uvidíte všechny porovnané řádky i s částkami a u více přiznání také názvy souborů.
+  Takový výpis nikomu neposílejte.
 - **Přílohy 3 a 4** ověří až výsledek na ř. 60 a 74a. Vynětí zahraničních příjmů, zahraniční příjmy ze zaměstnání
   ani rozdělení příjmů se spolupracující osobou Alenka z přiznání nepřepočítá.
 
