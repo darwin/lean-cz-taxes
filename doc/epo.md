@@ -179,7 +179,8 @@ Začněte prvním řádkem, další na něj mohou navazovat.
 | Nelze přepočítat | Soubor nejde přečíst nebo v něm není [podporované přiznání](#co-přenášíme). Příkaz pokračuje dalším souborem. |
 
 - **Zadané údaje příkaz neověří.** K tomu potřebuje [scénář sestavený z podkladů](#podané-přiznání). Zadanou částku ohlásí
-  jen tehdy, když ji výpočet zkrátí, třeba dar nad zákonným stropem. EPO ho v přiznání dovolí.
+  jen tehdy, když ji výpočet zkrátí, třeba dar nad zákonným stropem. EPO takový dar převezme a upozorní na něj až
+  v [protokolu chyb](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026).
 - **Výpis můžete poslat dál.** Částky, jména ani názvy souborů v něm nejsou, velikost rozdílu uvádí jen zhruba.
   I název řádku ale prozradí třeba slevu na invaliditu. Před odesláním si ho proto přečtěte.
 - **S volbou `--detail`** uvidíte všechny porovnané řádky i s částkami. Takový výpis nikomu neposílejte.

@@ -19,7 +19,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [6. Znění roku 2026](#6-které-znění-platí-pro-rok-2026) | Vyřešeno | U změny důchodového minima se roční výpočet a předepsané zálohy řídí přechodným ustanovením. |
 | [7. Odkaz na zrušený strop](#7-osiřelý-odkaz-v--35c-odst-7) | Otevřeno | Strop bonusu se neuplatní. Zbývá dohledat, proč odkaz v zákoně zůstal. |
 | [8. Úroky ze dvou úvěrů](#8-souběh-starých-a-nových-úvěrů-na-bydlení--15-odst-4) | Částečně vyřešeno | Ověřit krácení společného stropu při souběhu dvou režimů po část roku. |
-| [9. Haléře v základu](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2) | Částečně vyřešeno | `CzFixes` zaokrouhluje procentní výdaje podle EPO. Zbývá určit, jak zaokrouhlit strop odpočtu darů. |
+| [9. Haléře v základu](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2) | Částečně vyřešeno | `CzFixes` zaokrouhluje procentní výdaje podle EPO. Strop odpočtu darů model nezaokrouhluje, kontrola v EPO ano. |
 | [10. Saldo v paušálním režimu](#10-roční-pojistné-v-paušálním-režimu) | Částečně vyřešeno | Při plné úhradě stejného pásma je saldo nulové. Zbývá přesné rozúčtování mezi pojistná. |
 | [11. Měsíce pro rozdělení](#11-rozdělení-základu-bez-započteného-měsíce) | Otevřeno | Při nenulovém základu a nulovém jmenovateli výpočet skončí chybou. |
 | [12. Zálohy na daň](#12-poslední-známá-daňová-povinnost-pro-zálohy--38a) | Otevřeno | Zvýhodnění na děti může změnit počet záloh. Zbývá mj. přirážka za rok 2027. |
@@ -197,7 +197,7 @@ uvádět částky v celých Kč.
 **Částečně vyřešeno 21. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2020 až 2026
 [doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné). Podle [rozhodnutí 0011](rozhodnuti/0011-2026-12-12-korekce-formularu.md) ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../model/CzFixes/Formulare/Zdp/Dpfo.lean). U
 [stropu odpočtu darů](#strop-darů-v-přiznání-za-roky-2025-a-2026) zůstává otevřené, jak převést haléře na celé koruny. Částku zadává poplatník a EPO ji v ověřených
-případech převzalo beze změny.
+případech převzalo beze změny. Protokol chyb ji porovná se stropem zaokrouhleným na celé koruny.
 
 - **Čtení A (čistý model):** mezivýsledky zůstávají přesné zlomky koruny až do zaokrouhlení sníženého základu na stovky.
 - **Čtení B (celé koruny):** každý řádek přiznání se uvede v celých Kč, tedy i výdaje procentem z příjmů a odpočet
@@ -244,11 +244,23 @@ převzalo každou částku, kterou poplatník zadal.
 
 Stejně počítalo plné přiznání za rok [2025](../validation/formulare/dpfdp7.json) (ověřeno 9. 12. 2026) a
 [2026](../validation/formulare/dpfdp7-prilohy.json) i [zjednodušené za rok 2026](../validation/formulare/dpfzc2.json)
-(obě ověřena 12. 12. 2026). Na překročení stropu formulář neupozornil. Za rok 2025 ho protokol neuvedl ani mezi
-kritickými chybami, záznam tohoto běhu s celým darem neobsahuje. Výsledek tedy závisí na poplatníkovi a žádný z běhů
-nedokládá automatickou korekci stropu v modulu `CzFixes.Formulare`. Pro určení postupu správce daně hledáme jeho
-výslovný výklad nebo úřední příklad, ve kterém je známá hodnota daru, strop vychází na haléře a zdroj uvádí maximální
-odpočet nebo výslednou daň rozlišující obě čtení.
+(obě ověřena 12. 12. 2026). Přepočet ani kontrola stránky na překročení stropu neupozornily.
+
+**Upozorní na něj až protokol chyb a strop přitom zaokrouhlí matematicky na celé koruny.** Vyšší odpočet označí za
+závažnou propustnou chybu 1502, podání nezablokuje. Plné i zjednodušené přiznání za rok 2025 dopadlo 29. 12. 2026
+v EPO 52.2.1.13292 stejně, poslední řádek tabulky jsme zkoušeli jen v plném.
+
+| Základ | Přesný strop | Zadaný odpočet | Protokol chyb |
+| ---: | ---: | ---: | --- |
+| 300 141 Kč | 90 042,30 Kč | 90 043 Kč | chyba 1502, strop uvádí jako 90 042 Kč |
+| 300 142 Kč | 90 042,60 Kč | 90 043 Kč | bez chyby |
+| 300 142 Kč | 90 042,60 Kč | 90 044 Kč | chyba 1502, strop uvádí jako 90 043 Kč |
+| 300 145 Kč | 90 043,50 Kč | 90 044 Kč | bez chyby |
+
+Protokol dokládá, jaký odpočet formulář přijme bez výhrad. Samotnou částku dál určuje poplatník, korekci stropu proto
+modul `CzFixes.Formulare` neobsahuje. Pro určení postupu správce daně hledáme jeho výslovný výklad nebo úřední příklad,
+ve kterém je známá hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet nebo výslednou daň rozlišující
+obě čtení.
 
 ### Výdaje procentem a dopad na pojistné
 
@@ -289,8 +301,8 @@ odpočet nebo výslednou daň rozlišující obě čtení.
 ### Další ověření
 
 Po zveřejnění [přehledu ČSSZ za rok 2026](../BACKLOG.md#sledovat) zbývá ověřit pojistné při hlavní činnosti a na obou stranách hranice účasti
-při vedlejší činnosti. V EPO zůstává otevřené, zda překročení stropu darů vyvolá propustnou chybu. Protokol ji vypisuje
-až po odstranění kritických chyb včetně chybějící identifikace poplatníka.
+při vedlejší činnosti. Kontrolu stropu darů zbývá zopakovat za rok 2026. Přiznání lze podat až od 1. 1. 2027. Do té doby
+EPO hlásí kritickou chybu 358 a propustné chyby nevypíše.
 
 ## 10. Roční pojistné v paušálním režimu
 
