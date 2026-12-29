@@ -83,7 +83,8 @@ plati, tvori-li aspon 75 % prijmu prijmy s vydaji 80 % (§ 7 odst. 7 pism. a), p
 80 % nebo 60 % (pism. a) a b). -/
 -- MODEL: [flat.single] do roku 2022 je jedina pausalni dan oznacena cislem 1.
 -- MODEL: [flat.income] prijmy ze samostatne cinnosti jsou zdanitelne prijmy § 7 ze vstupu, bez prijmu osvobozenych
--- a srazkove zdanenych (§ 2a odst. 6), doplnene o urok podle § 2a odst. 7 pism. b).
+-- a srazkove zdanenych (§ 2a odst. 6), doplnene o urok podle § 2a odst. 7 pism. b). Patri mezi ne i uhrada faktur,
+-- ktere zvysily zaklad uz za rok pred vstupem (doc/otazky.md, otazka 47).
 def incomeLimit (s : SelfEmployed) (b : Band) (p : Params := Dpfo.p2026) : Int :=
   if p.period.year < 2023 then firstBandLimit else match b with
   | .first =>

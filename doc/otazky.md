@@ -57,6 +57,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [44. Zdravotní záloha pod minimem](#44-záloha-osvč-na-zdravotní-pojištění-pod-letošním-minimem--8) | Částečně vyřešeno | Model žádá aspoň letošní minimální zálohu jako VZP. Podle textu zákona by stačila nižší záloha z loňska. Roční pojistné se nemění. |
 | [45. Roční maximum a úrazové pojištění](#45-roční-maximum-a-úrazové-pojištění--12-vyhlášky-č-1251993-sb) | Částečně vyřešeno | Model podle obou pojišťoven roční maximum neuplatní. Doslovné čtení by pojistné u vysokých mezd snížilo. |
 | [46. Novela DPH z roku 2021](#46-novela-dph-z-roku-2021-a-starší-nákupy-čl-ii-bod-1-zákona-č-3552021-sb) | Otevřeno | Kdo zrušil registraci od října 2021, vrací v modelu odpočet i z nezaplacených nákupů z doby před červencem 2021. Podle jiného čtení by ho vracet nemusel. |
+| [47. Staré faktury v paušálním režimu](#47-staré-faktury-zaplacené-v-paušálním-režimu--2a) | Otevřeno | Faktury zdaněné už za rok před vstupem počítáme při zaplacení do pásma. Jiné čtení by někomu dovolilo nižší pásmo. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -990,3 +991,22 @@ nákupů do konce června 2021 běží tři roky ode dne opravy, u pozdějších
 dřívějšího dne, vyhoví oběma čtením.
 
 Úřední výklad přímo k novele z roku 2021 jsme nenašli (ověřeno 26. 12. 2026).
+
+## 47. Staré faktury zaplacené v paušálním režimu (§ 2a)
+
+Programátorka vstoupila od ledna 2027 do druhého pásma. Zákazníci jí tehdy dlužili 200 000 Kč, o které musela zvýšit
+základ daně za rok 2026 ([§ 23 odst. 8](../sources/esbirka/sb-1992-586/2026-08-01.md#-23)). Za rok 2027 dostala 1 600 000 Kč včetně těchto starých faktur. První pásmo u
+ní končí na 1 500 000 Kč. Může po skončení roku [ohlásit daň](../sources/esbirka/sb-1992-586/2027-01-01.md#-38ldb) podle něj?
+
+1. Nemůže. Do pásma se počítají příjmy ze samostatné činnosti kromě osvobozených, zdaněných srážkou a těch, které nejsou
+   předmětem daně ([§ 2a odst. 5 a 6](../sources/esbirka/sb-1992-586/2027-01-01.md#-2a)). Zaplacené staré faktury mezi výjimkami nejsou.
+2. Může, počítá se jí jen 1 400 000 Kč. Částky, které už jednou byly zdaněny, se do základu daně nezahrnují
+   ([§ 23 odst. 4 písm. d)](../sources/esbirka/sb-1992-586/2027-01-01.md#-23)).
+
+Příjmy do modelu zadáváte vy a [návod](vstup/prijmy.md#změna-způsobu-uplatnění-výdajů) se řídí prvním čtením. Výjimka v § 23 mluví jen o základu daně, ne o příjmech.
+Za rok před vstupem navíc nezaplacené faktury zvýší základ, ale ne příjmy. Podle druhého čtení by se tak do pásma
+nepočítaly nikdy.
+
+Rozdíl nastane jen u toho, koho přes hranici pásma dostanou právě staré faktury. Finanční správa otázku v
+[dotazech a odpovědích](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) ani v [informaci pro roky 2025 až 2027](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) neřeší. Příspěvek 584/19.05.21 v
+[zápisu Koordinačního výboru z 15. 9. 2021](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/ZAPIS_KV_KDP_09_21.docx) popisuje jen úpravu základu (ověřeno 29. 12. 2026).

@@ -635,10 +635,11 @@ Body zvratu proti běžnému zdanění uvádí [přehled výsledků](vysledky.md
   Kč, na 1 500 000 Kč, tvoří-li aspoň 75 % příjmů příjmy s výdaji 80 % nebo 60 % (`remeslo` a `zivnost`), a na 2 000 000
   Kč, tvoří-li je příjmy s výdaji 80 %. Druhé pásmo končí na 1 500 000 Kč, při stejném podílu příjmů s výdaji 80 % nebo
   60 % na 2 000 000 Kč. Třetí pásmo končí na 2 000 000 Kč. Rozhodné příjmy tvoří příjmy § 7 varianty. Osvobozené a
-  srážkově zdaněné příjmy se do nich nepočítají, stejně tak příjmy, které nejsou předmětem daně (§ 2a odst. 6). Úroky z
-  účtu určeného k podnikání se přičtou k rozhodným příjmům, podíl příjmů s výdaji 60 % nebo 80 % tím může klesnout (§ 2a
-  odst. 7 písm. b). Poplatník, který je účetní jednotkou, zadá příjmy, jaké by měl, kdyby jí nebyl (§ 2a odst. 7 písm.
-  a)).
+  srážkově zdaněné příjmy se do nich nepočítají, stejně tak příjmy, které nejsou předmětem daně (§ 2a odst. 6). Úhrada
+  faktur, které zvýšily základ už za rok před vstupem, do nich patří
+  ([otázka 47](otazky.md#47-staré-faktury-zaplacené-v-paušálním-režimu--2a)). Úroky z účtu určeného k podnikání se
+  přičtou k rozhodným příjmům, podíl příjmů s výdaji 60 % nebo 80 % tím může klesnout (§ 2a odst. 7 písm. b).
+  Poplatník, který je účetní jednotkou, zadá příjmy, jaké by měl, kdyby jí nebyl (§ 2a odst. 7 písm. a)).
 - [Rozhodování o dalším roce](vstup/pausalni-rezim.md#paušální-režim-na-další-rok) neposuzuje ostatní podmínky vstupu
   ani setrvání v režimu a zvýšení zálohy podle § 2b nepočítá. Úpravu základu za rok před vstupem (§ 23 odst. 8) jen
   připomene. Odstup hledá u každého pole zvlášť, nejvýše do změny o 2 000 000 Kč, a předpokládá v tomto rozsahu jedinou
