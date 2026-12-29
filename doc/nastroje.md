@@ -16,8 +16,9 @@ příjem o korunu níže a výše. U celokorunového hodnotového testu uvede ob
 o kolik víc nebo méně zbude a deklaraci v dokladu.
 
 U akcií zadejte například `--pole 'ostatni.akcie[0].prevod'` pro porovnání posledního dne před splněním
-časového testu s prvním dnem po něm. Pro příjmy OSVČ s vedlejší účastí hledá nástroj hranici přímo voláním
-modelu. Přehled všech hranic varianty najednou dává `tools/reserves.py`.
+časového testu s prvním dnem po něm. U hodnotového i časového testu cenných papírů odpovídá odkaz v poli
+`ustanoveni` roku scénáře. Pro příjmy OSVČ s vedlejší účastí hledá nástroj hranici přímo voláním modelu.
+Přehled všech hranic varianty najednou dává `tools/reserves.py`.
 
 Celoroční zisk 117 520 a 117 521 Kč v ukázce odpovídá tržbám 217 520 a 217 521 Kč při výdajích 100 000 Kč.
 

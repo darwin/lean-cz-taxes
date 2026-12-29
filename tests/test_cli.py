@@ -216,6 +216,22 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(case["hranice"][0]["vysledky"][0]["rozdil"]["danPoBonusu"], -15000)
         self.assertEqual(case["zmeny"][-1]["vysledky"][0]["rozdil"]["danPoBonusu"], -7500)
 
+    def test_sensitivity_securities_provisions_match_receipt(self):
+        for year in range(2020, 2028):
+            sale = {"nabyti": f"{year-3}-04-12", "prevod": f"{year}-04-12", "trzba": 150000, "porizovaciCena": 50000}
+            variants = [{"kapital": {"ostatni": 600000}, "ostatni": other} for other in
+                        ({"cpPrijmy": 100000, "cpNaklady": 50000}, {"akcie": [sale]})]
+            self.input.write_text(json.dumps({"rok": year, "varianty": variants}), encoding="utf-8")
+            rules = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input]))["pravidla"]
+            amounts, dates = json.loads(self.tool("sensitivity.py", self.input))["varianty"]
+            for row, name in [(amounts, "securitiesExemptLimit"), (dates, "ShareSale.longHeld")]:
+                with self.subTest(year=year, rule=name):
+                    boundary, = row["hranice"]
+                    self.assertEqual(boundary["deklarace"], "CzLaw.Zdp.Dpfo." + name)
+                    provisions = [q["ustanoveni"] + ")" for q in rules[boundary["deklarace"]]
+                                  if q["druh"] == "rule" and q["zneni"].startswith("sb-1992-586_")]
+                    self.assertIn(boundary["ustanoveni"], provisions)
+
     def test_company_higher_rate(self):
         for year in range(2020, 2028):
             for months in (1, 7, 12):

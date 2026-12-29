@@ -15,6 +15,11 @@ RECEIPTS = {"zamestnani", "zivnost", "remeslo", "jine", "najemObchodni", "prijmy
             "zahranicniDividendy"}
 BUSINESS = {"osvc.zivnost", "osvc.remeslo", "osvc.jine", "osvc.najemObchodni"}
 EXPENSES = {"skutecneVydaje", "vydaje"}
+INCOME_LIMITS = {
+    "ostatni.cpPrijmy": ("cennePapiry", "cpUhrn"),
+    "ostatni.kryptoPrijmy": ("krypto", "kryptoUhrn"),
+    "ostatni.prilezitostne": ("prilezitostne", ""),
+}
 DPFO = "CzLaw.Zdp.Dpfo."
 SOCIAL = "CzLaw.SocialniPojistne.Osvc."
 
@@ -86,11 +91,12 @@ def compare_variant(options, scenario, args):
     base = amounts(options, scenario)
     first = base[0]
     limits = first["meze"]
+    boundaries = {b["id"]: b for b in first["hranice"]}
     result = {"nazev": first["nazev"], "vychozi": first["castky"], "zmeny": [], "hranice": []}
     other = scenario.get("ostatni", {})
     paths = list(args.pole or [])
     if not paths and not args.presun and not args.podminka:
-        paths.extend("ostatni." + k for k in ("cpPrijmy", "kryptoPrijmy", "prilezitostne") if k in other)
+        paths.extend(p for p in INCOME_LIMITS if p.split(".")[1] in other)
         paths.extend(f"ostatni.akcie[{i}].prevod" for i in range(len(other.get("akcie", []))))
         paths.extend(f"ostatni.nemovitosti[{i}].prodej" for i in range(len(other.get("nemovitosti", []))))
         paths.extend(p for p in sorted(BUSINESS) if p.split(".")[1] in scenario.get("osvc", {}))
@@ -121,7 +127,8 @@ def compare_variant(options, scenario, args):
             if match[1] == "akcie":
                 start = date.fromisoformat(limits["vyrociAkcii"][int(match[2])])
                 end = start + timedelta(days=1)
-                rule, law = "ShareSale.longHeld", "§ 4 odst. 1 písm. u)"
+                rule = "ShareSale.longHeld"
+                law = "§ 4 odst. 1 písm. x)" if options["rok"] <= 2023 else "§ 4 odst. 1 písm. u)"
             else:
                 # Model vraci prvni osvobozeny den, posledni zdanitelny je den pred nim.
                 end = date.fromisoformat(limits["osvobozeniNemovitosti"][int(match[2])])
@@ -135,16 +142,16 @@ def compare_variant(options, scenario, args):
                 if value >= 0:
                     after = recalculate(value)
                     result["zmeny"].append({"pole": path, "z": current, "na": str(value), "vysledky": changes(base, after)})
-            tests = {"ostatni.cpPrijmy": ("cennePapiry", "cpUhrn", "securitiesExemptLimit", "§ 4 odst. 1 písm. t)"),
-                     "ostatni.kryptoPrijmy": ("krypto", "kryptoUhrn", "cryptoExemptLimit", "§ 4 odst. 1 písm. zj)"),
-                     "ostatni.prilezitostne": ("prilezitostne", "", "otherIncomeExemptLimit", "§ 10 odst. 3 písm. a)")}
-            if path in tests and limits[tests[path][0]] is not None:
-                name, total, rule, law = tests[path]
+            if path in INCOME_LIMITS:
+                name, total = INCOME_LIMITS[path]
+                if limits[name] is None:
+                    continue
+                boundary = boundaries[name]
                 cutoff = number(limits[name]) - (number(other.get(total, current)) - cur)
                 if cutoff >= 0:
                     unit = Decimal("0.01") if path == "ostatni.cpPrijmy" and (cur % 1 or step % 1) else Decimal(1)
                     lo = (cutoff // unit) * unit
-                    candidates.append((lo, lo + unit, DPFO + rule, law))
+                    candidates.append((lo, lo + unit, boundary["deklarace"], boundary["ustanoveni"]))
             if path in BUSINESS and limits["vedlejsiUcast"] is not None and not ({"spoluprace", "pausalniRezim"} & scenario.keys()) and limits["hledatUcast"]:
                 def participates(n):
                     return recalculate(n, "beze-zmeny")[0]["meze"]["vedlejsiUcast"]
