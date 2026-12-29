@@ -22,6 +22,25 @@ Pokud potřebujete pomoc agenta, můžete mu zadat následující úkol.
 4. Před odesláním zkontrolujte celý text včetně chybových hlášení. **Nepřikládejte soukromé plány, výpisy,
    snímky výpočtu, zprávy HTML ani přiznání v XML nebo P7S.** I výběr ke sdílení může obsahovat částky a názvy variant.
 
+## Jak poslat případ z praxe
+
+Vychází vám u klienta jiná částka než Alence? Nebo jeho případ Alenka vůbec neumí?
+[Založte hlášení](https://github.com/darwin/lean-cz-taxes/issues) typu **Případ z praxe** a popište ho
+**anonymizovaným scénářem**. Potřebujete k tomu jen účet na GitHubu. Hlášení je veřejné a vaše mlčenlivost
+pro něj platí, i když v něm není žádné jméno.
+
+1. **Založte nový scénář** [ze šablony](doc/podklady.md#začněte-šablonou). Přeneste do něj jen údaje, na kterých
+   rozdíl závisí. V kopii klientova scénáře by zůstaly názvy variant, zdroje a poznámky.
+2. **Změňte všechny částky.** Leží-li některá u zákonné hranice, nechte ji na stejné straně.
+3. **Vynechte, podle čeho by šlo klienta poznat.** Obor, obec, přesné datum nebo počet dětí uveďte jen tehdy,
+   když ovlivní výsledek.
+4. **Ověřte, že rozdíl zůstal.** Napište, co vyšlo vám a co Alence, na kterém řádku se výsledky poprvé liší
+   a o které ustanovení, pokyn nebo rozsudek se opíráte.
+5. Celý text před odesláním zkontrolujte [jako u hlášení chyby](#jak-nahlásit-chybu).
+
+Pokud by klienta šlo poznat i potom, vymyslete jiný případ se stejnou otázkou. Samotný výkladový spor stačí
+popsat slovy. Podívejte se nejdřív, jestli už není mezi [otevřenými otázkami](doc/otazky.md#rychlý-přehled).
+
 ## Jak navrhnout opravu
 
 - V [průvodci vývojem](doc/vyvoj.md#struktura) najděte příslušnou část projektu. Podle
