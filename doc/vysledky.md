@@ -67,7 +67,8 @@ uvádí zvlášť, která čísla jsme ověřili na vnějších podkladech.
 
 ## Věty o změně příjmu
 
-Modul [`model/CzLaw/Zdp/Dpfo/Theorems.lean`](../model/CzLaw/Zdp/Dpfo/Theorems.lean).
+Z [vlastností sazby](../model/CzLaw/Zdp/Dpfo/Properties.lean) vycházejí důkazy
+o [čistém příjmu zaměstnance](../model/CzLaw/Zdp/Dpfo/Employee.lean).
 
 - Každých dalších 100 Kč základu zvýší daň podle § 16 nejvýše o 23 Kč.
 - Zaměstnanci bez dětí se sraženou zálohou po dani zůstane uvnitř jedné stovky celý přírůstek mzdy. Po přechodu přes
@@ -101,7 +102,7 @@ Vlastní variantu projde [průběh přes rozsah příjmu](nastroje.md#průběh-o
 ukážou [rezervy](nastroje.md#rezervy-do-zákonných-hranic).
 
 Podnikateli, který v roce 2027 poprvé zaeviduje tržbu a uplatní jen základní slevu, vyjde nulová daň až do zisku
-238 999 Kč ([`sales_registration_zero_tax`](../model/CzLaw/Zdp/Dpfo/Theorems.lean)). Bez
+238 999 Kč ([`sales_registration_zero_tax`](../model/CzLaw/Zdp/Dpfo/CreditTheorems.lean)). Bez
 [slevy na evidenci tržeb](vstup/prijmy.md#sleva-na-evidenci-tržeb) je to do 205 699 Kč.
 
 ## Zápočet zahraniční daně a volba základu

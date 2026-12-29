@@ -83,7 +83,7 @@ example (interest : Int) (lo : 0 ≤ interest) (hi : interest ≤ 150000) :
 </details>
 
 Důkaz začíná dvěma danými základy a končí daní před slevami. Vychází z
-[věty o celých stovkách](../../model/CzLaw/Zdp/Dpfo/Theorems.lean).
+[věty o celých stovkách](../../model/CzLaw/Zdp/Dpfo/Properties.lean).
 [Pokus se 101 dvojicemi](../../tests/test_docs.py) prochází i osvobození prodeje, slevy a děti až po výslednou
 daň. Nárok na odpočet úroků a meze zadané uživatelem v obou případech předpokládáme.
 

@@ -200,10 +200,10 @@ Prázdný seznam znamená, že žádná veřejná věta zahrnutá do dokladu tot
 U každého jména ve `vety` najdete soubor, řádek a sloupec od jedničky, modul, knihovnu, druh,
 rozsah a dotčené deklarace. `parametryRoku` vypisují přímo zmíněné sady parametrů včetně jiných let.
 Pole `soubor` u vět a komentářů v `vyklady` udává cestu od [kořene projektu Lake](../model/README.md).
-Například `CzLaw/Zdp/Dpfo/Theorems.lean` najdete v repozitáři pod `model/CzLaw/Zdp/Dpfo/Theorems.lean`.
+Například `CzLaw/Zdp/Dpfo/Employee.lean` najdete v repozitáři pod `model/CzLaw/Zdp/Dpfo/Employee.lean`.
 Výpis `--vety` a zpráva uvádějí u vět celou cestu včetně `model/`.
 
-Například u `CzLaw.Zdp.Dpfo.compute` najdete [dvě odlišné věty](../model/CzLaw/Zdp/Dpfo/Theorems.lean).
+Například u `CzLaw.Zdp.Dpfo.compute` najdete [dvě odlišné věty](../model/CzLaw/Zdp/Dpfo/Employee.lean).
 Obě pracují se zaměstnancem se základní slevou v roce 2026.
 
 | Jméno na konci cesty | `druh` | Co ověřil Lean |

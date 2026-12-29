@@ -1,4 +1,4 @@
-import CzLaw.Zdp.Dpfo.Theorems
+import CzLaw.Zdp.Dpfo.Employee
 
 /-!
 # CzLaw.Zdp.Dpfo.Cliffs — skoky a pocetni regrese pro rok 2026

@@ -1,5 +1,5 @@
 import CzLaw.Zdp.Dpfo.ForeignCredit
-import CzLaw.Zdp.Dpfo.Theorems
+import CzLaw.Zdp.Dpfo.Properties
 
 /-! Srovnani volby podle § 8 odst. 8 pro jednu zahranicni dividendu a mzdu.
 Obe vetve volaji stejny rocni vypocet vcetne zapoctu a zaokrouhleni. -/

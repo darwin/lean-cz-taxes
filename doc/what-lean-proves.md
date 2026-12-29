@@ -81,7 +81,7 @@ Theorems cover selected properties, not the whole calculation. These examples sh
 
 This one says that an employee without children who earns more in 2026 never ends up more than CZK 22 worse off
 after income tax. Insurance contributions are not part of the statement. With any number of children the bound is CZK
-121 ([`parent_more_pays`](../model/CzLaw/Zdp/Dpfo/Theorems.lean)).
+121 ([`parent_more_pays`](../model/CzLaw/Zdp/Dpfo/Employee.lean)).
 
 <!-- overit -->
 ```lean

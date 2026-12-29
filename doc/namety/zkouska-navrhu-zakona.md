@@ -95,7 +95,7 @@ example (wage increase : Int) (lo : 0 ≤ wage) (hi : wage ≤ 1800000) :
 
 </details>
 
-Původní daň důkaz odvozuje z [ročního výpočtu zaměstnance](../../model/CzLaw/Zdp/Dpfo/Theorems.lean).
+Původní daň důkaz odvozuje z [ročního výpočtu zaměstnance](../../model/CzLaw/Zdp/Dpfo/Employee.lean).
 Daň po změně počítá funkce `proposedTax`. Pro všech šest mezd z tabulky a zvýšení slevy o 100, 370 a 371 Kč
 jsme [ověřili shodu](../../tests/test_proposals.py) této funkce s přepočtem celého modelu se změněnými
 konstantami. Obecnou větu o shodě obou zápisů nemáme.

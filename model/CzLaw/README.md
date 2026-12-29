@@ -48,13 +48,17 @@ Předpoklady a zjednodušení označujeme v kódu komentářem `-- MODEL:` a pop
 
 Adresáře členíme podle předpisu a tématu. Cestě `CzLaw/Zdp/Dpfo/` odpovídá jmenný prostor
 `CzLaw.Zdp.Dpfo`. Výpočty hledejte v `Model.lean` a v dalších souborech daného tématu.
-Důkazy najdete přímo u funkcí nebo v samostatném souboru, například [`Theorems.lean`](Zdp/Dpfo/Theorems.lean).
+Důkazy najdete přímo u funkcí nebo v samostatných modulech.
 
 U DPFO můžete sledovat postup od [vstupů poplatníka](Zdp/Dpfo/Taxpayer.lean) přes
 [dílčí základy a ztráty](Zdp/Dpfo/TaxBase.lean) k [odpočtům a dani před slevami](Zdp/Dpfo/IncomeTax.lean).
 [Slevy a zvýhodnění](Zdp/Dpfo/Credits.lean) se počítají samostatně. Celý roční výpočet spojuje
 [`compute`](Zdp/Dpfo/Model.lean). Zdravotní a sociální pojistné OSVČ přebírají dílčí základ podle § 7
 (`partial7`) přímo z `CzLaw.Zdp.Dpfo.TaxBase`.
+
+Věty o ročním výpočtu DPFO spojuje [`Theorems.lean`](Zdp/Dpfo/Theorems.lean). Z
+[obecných vlastností](Zdp/Dpfo/Properties.lean) vycházejí důkazy o [příjmu zaměstnance](Zdp/Dpfo/Employee.lean)
+a [mezích slev](Zdp/Dpfo/CreditTheorems.lean). [Číselné příklady](Zdp/Dpfo/Examples.lean) potřebují jen výpočet.
 
 | Oblast | Témata |
 | --- | --- |

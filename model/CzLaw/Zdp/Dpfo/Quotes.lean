@@ -1,4 +1,4 @@
-import CzLaw.Zdp.Dpfo.Theorems
+import CzLaw.Zdp.Dpfo.Properties
 import CzLaw.Zdp.Dpfo.Payroll
 import CzLaw.Zdp.Dpfo.Agreements
 import CzLaw.Zdp.Dpfo.Filing

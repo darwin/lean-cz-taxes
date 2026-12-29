@@ -1,5 +1,5 @@
 import CzLaw.ZdravotniPojistne.Osvc.Advances
-import CzLaw.Zdp.Dpfo.Theorems
+import CzLaw.Zdp.Dpfo.Properties
 
 /-!
 # CzLaw.ZdravotniPojistne.Osvc.Theorems — vlastnosti rocniho pojistneho OSVC

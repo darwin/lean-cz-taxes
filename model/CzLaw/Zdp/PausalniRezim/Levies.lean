@@ -1,5 +1,5 @@
 import CzLaw.Zdp.PausalniRezim.Model
-import CzLaw.Zdp.Dpfo.Theorems
+import CzLaw.Zdp.Dpfo.Properties
 import CzLaw.ZdravotniPojistne.Osvc.Theorems
 import CzLaw.SocialniPojistne.Osvc.Theorems
 

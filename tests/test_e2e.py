@@ -87,6 +87,26 @@ MOVED_NOTES = {
 MOVED_THEOREMS = {
     ("Dpfo", "Model", "TaxBase"): ("Transfers.gain_withTaxable", "Transfers.limit_unchanged", "derivative_contribution",
                                    "derivative_empty", "derivative_gain_nonneg", "derivative_proceeds", "derivative_single"),
+    ("Dpfo", "Theorems", "Properties"): (
+        "childBenefit_nonneg", "childrenBenefit_nonneg", "credits35ba_empty", "deductions_bounds", "deductions_empty",
+        "eligible_bonus_amount", "employment_protected", "empty_business_expenses", "empty_business_income",
+        "empty_rent_expenses", "giftDeduction_zero", "interest_nonneg", "otherTaxableIncome_empty", "partial10_empty",
+        "partial7_flat_le_actual_iff", "positive_bonus_iff", "positive_bonus_zero_tax", "result_bounds", "tax16_below",
+        "tax16_exact_hundreds", "tax16_marginal", "tax16_mono", "taxBase_nonneg", "trade_cap",
+    ),
+    ("Dpfo", "Theorems", "Employee"): (
+        "employee_after_loss", "employee_annualNet", "employee_cash", "employee_cash_same_hundred",
+        "employee_deductions", "employee_first_tax", "employee_more_pays", "employee_more_pays_hundreds",
+        "employee_net", "employee_partial10", "employee_pays_from", "employee_reducedBase", "employee_taxBase",
+        "employee_zero_tax", "parent_cash", "parent_more_pays",
+    ),
+    ("Dpfo", "Theorems", "Examples"): (
+        "assessment_limit_change", "bonus_income_example", "capital_example", "child_benefit_examples",
+        "disability_credit_examples", "gift_cap_change", "housing_limits", "other_income_example",
+        "other_income_limits", "personal_credit_examples", "personal_credit_sum", "prior_loss_example",
+        "rate_thresholds", "savings_examples", "separate_assessment", "solidarity_2020", "solidarity_prior_loss",
+        "tax_examples", "transition_adjustments", "transition_example", "unused_loss_example", "yearly_amounts",
+    ),
     ("PausalniRezim", "BreakEven", "Levies"): ("ordinaryLevy_eq", "ordinaryLevy_mono", "ordinaryLevy_step"),
     ("PausalniRezim", "TradeBoundary", "Levies"): ("tradeLevy_mono",),
 }

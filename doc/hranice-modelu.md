@@ -1158,7 +1158,7 @@ Vstupy · [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Z
 - U slevy na evidenci tržeb (§ 35be) přebíráme ze vstupu, že poplatník v tomto roce poprvé zaevidoval tržbu, kterou
   evidovat musel (`sales-registration.first`). Slevu zaokrouhlujeme na celé koruny dolů. Zákon zaokrouhlení neurčuje,
   daň ale vyjde stejně, jako kdyby se přesná sleva odečetla a zaokrouhlila až výsledná daň
-  ([`sales_registration_rounding`](../model/CzLaw/Zdp/Dpfo/Theorems.lean), `sales-registration.rounding`).
+  ([`sales_registration_rounding`](../model/CzLaw/Zdp/Dpfo/CreditTheorems.lean), `sales-registration.rounding`).
 
 ## Rok bez vyhlášených parametrů
 
