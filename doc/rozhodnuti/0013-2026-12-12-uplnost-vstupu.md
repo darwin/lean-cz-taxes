@@ -27,6 +27,7 @@ Požadavek na všechna pole pro každý výpočet by blokoval i užitečné díl
 
 `--pripravene` vybírá varianty bez otazníků. K posouzení věcné úplnosti slouží
 `over` s volbou `--ucel`. Ani tato kontrola nedokáže objevit zcela opomenutý příjem.
+Kdy lze ukázat rozdíl dvou neúplných variant, určuje [rozhodnutí 0078](0078-2026-12-29-stejna-rocni-mzda.md).
 
 ## Historie
 

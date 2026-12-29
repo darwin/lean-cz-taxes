@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 
+import review
 from model_cli import form_notes
 from presentation import (calculation, component_changes, conditions, correction_status, correction_value,
                           paid_cash, settlement, tax_base_change)
@@ -56,6 +57,7 @@ def group_table(group, rows, variant, links):
 def breakdown(receipt, links, order, bases):
     items = receipt["kontrola"]["polozky"]
     coverage = receipt["pokryti"]["polozky"]
+    levies = {s.primary: s for s in review.annual_sections(receipt, receipt["pokryti"]) if s.comparable}
     for i in order:
         v = receipt["varianty"][i]
         index = items[i]["oddil"]
@@ -70,12 +72,13 @@ def breakdown(receipt, links, order, bases):
         rows = settlement(v, source) if "spoluprace" not in source else []
         if rows:
             primary.append(group_table("Vypořádání DPFO", rows, v, links))
-        if i in bases and coverage[i]["srovnatelne"] and coverage[bases[i]]["srovnatelne"]:
+        if i in bases and i in levies:
             base = receipt["varianty"][bases[i]]
-            changes = component_changes(base, v)
+            changes = component_changes(base, v, complete=not levies[i].partial)
             if changes:
+                condition = f'<p class="small">{review.SAME_WAGE}</p>' if levies[i].partial else ""
                 primary.append(details(f'Změna odvodů proti variantě {base["nazev"]}',
-                                       table(["Složka v Kč", "Před", "Po", "Rozdíl"], changes, ("Odvody",)), opened=True))
+                                       table(["Složka v Kč", "Před", "Po", "Rozdíl"], changes, ("Odvody",)) + condition, opened=True))
         for group, rows in calculation(v, coverage[i]["uplne"]):
             column = primary if group == "Kolik zbude" else other
             column.append(group_table(group, rows, v, links))

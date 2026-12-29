@@ -136,11 +136,14 @@ def generate(document, args):
              for i, item in chosen]
     difference = ""
     if len(cards) == 2:
-        if control["srovnatelne"]:
+        same_wage = not document.linked and review.same_wage(result, control, [i for i, _ in chosen])
+        if control["srovnatelne"] or same_wage:
             delta = chosen[0][1]["hodnota"] - chosen[1][1]["hodnota"]
             estimated = any(review.notice_label(n) == "Odhad" for n in control["upozorneni"])
             label = "Změna salda" if purpose == "doplatek" else "Rozdíl"
             difference = f"{label} první varianty oproti druhé · {signed(delta)} Kč" + (" (odhad)" if estimated else "")
+            if same_wage:
+                difference += ". Platí, pokud je stejné i pojistné zaměstnance."
         else:
             difference = "Varianty nelze pro zvolený účel porovnat."
     mode = "Bez korekcí" if result["korekce"] == "zadne" else "Korekce podle formulářů"

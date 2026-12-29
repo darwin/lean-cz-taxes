@@ -305,12 +305,15 @@ def breakdown(term, result, control, detail):
                               term.table(["Vypořádání DPFO", "Částka"], rows, right=(1,), total=True))
         if detail:
             lines = [term.line(v["nazev"], "accent"), amount_details(term, v["castky"], scope["uplne"])]
-            if sections[item["oddil"]].comparable:
+            section = sections[item["oddil"]]
+            if section.comparable:
                 delta = v["rozdilProtiZakladu"]
                 lines.append(term.pair("Proti variantě", v["zaklad"]))
                 lines.append(term.pair("Rozdíl odvodů v Kč", signed(delta["odvody"])))
                 cash = delta["tokPoOdvodech"]
                 lines.append(term.pair("Zbude", "—" if cash is None else more_or_less(cash)))
+                if section.partial:
+                    lines.append(term.pair("Předpoklad", review.SAME_WAGE, "warn"))
             for group, rows in calculation(v, scope["uplne"]):
                 lines.append(term.table([group, "Hodnota"], rows, right=(1,)))
             blocks.append("\n".join(lines))
@@ -378,7 +381,7 @@ def diff(term, computed, pairs, control, detail):
             if section.comparable and (tax := tax_base_change(before, after)):
                 extra.append(term.line(tax))
             if section.comparable and control["ucel"] in ("tok", "odvody"):
-                breakdown = component_changes(before, after)
+                breakdown = component_changes(before, after, complete=not section.partial)
                 if breakdown:
                     extra.append(term.table(["Složka v Kč", "Před", "Po", "Rozdíl"], breakdown,
                                             right=(1, 2, 3), focus=3, total=True))

@@ -555,7 +555,9 @@ class DocumentationTests(TerminalCase):
         """Brezen v navodu pro poradce. Radky tabulky jsou dvojice ze scenare serazene podle uspory."""
         page = ADVISERS.read_text(encoding="utf-8")
         path = ROOT / "examples/scenare/chybejici-faktury.md"
-        results = json.loads(self.cli("spocitej", path, *LEVIES))["vysledky"]
+        # Z rocni mzdy zname jen rozdil, cele odvody prvniho klienta ne. Bez --striktni proto cteme jen jejich slozky.
+        results = json.loads(self.cli("spocitej", path, "--ucel", "odvody", "--souhrn", "--json"))["vysledky"]
+        self.assertEqual([r["nazev"] for r in results if r["castky"]["odvody"] is None], [r["nazev"] for r in results[:2]])
         inputs = [variant["osvc"] for variant in json.loads(self.cli("preloz", path))["varianty"]]
         rows, savings, bases, invoices = [], [], [], set()
         for before, after, business, invoiced in zip(results[::2], results[1::2], inputs[::2], inputs[1::2], strict=True):
@@ -579,9 +581,11 @@ class DocumentationTests(TerminalCase):
 
         # Priklad dava smysl, jen kdyz by zadnemu klientovi nevysly lip vydaje procentem.
         variants = json.loads(self.cli("preloz", path))["varianty"]
-        clients = [dict(variant, osvc=dict(variant["osvc"], vydaje="pausal")) for variant in variants[::2]]
-        for before, flat in zip(results[::2], run_model({"rok": 2026, "varianty": clients})["varianty"], strict=True):
-            self.assertGreater(flat["castky"]["odvody"], before["castky"]["odvody"])
+        clients = variants[::2]
+        flat = [dict(client, osvc=dict(client["osvc"], vydaje="pausal")) for client in clients]
+        costs = run_model({"rok": 2026, "varianty": clients + flat})["varianty"]
+        for actual, percentage in zip(costs[:len(clients)], costs[len(clients):], strict=True):
+            self.assertGreater(percentage["castky"]["odvody"], actual["castky"]["odvody"])
 
         # Castka, od ktere u vedlejsi cinnosti odpadne cele duchodove pojistne.
         def pension(expenses):
@@ -591,9 +595,8 @@ class DocumentationTests(TerminalCase):
         enough = 62_480
         self.assertEqual(pension(enough), 0)
         self.assertGreater(pension(enough - 1), 0)
-        wage = sum(month["hrubaMzda"] for month in variants[0]["mzdyPoMesicich"])
         text = " ".join(page.split())
-        for sentence in (f"E-shop vede zaměstnanec se mzdou {money(wage)}.", f"na dani ušetří celých {money(invoice * 15 // 100)}.",
+        for sentence in (f"E-shop vede zaměstnanec se mzdou {money(variants[0]['zamestnani'])}.", f"na dani ušetří celých {money(invoice * 15 // 100)}.",
                          f"klesne pod rozhodnou částku {money(bases[0] - enough + 1)} a", f"Stačí k tomu doložit {money(enough)}."):
             self.assertIn(sentence, text)
 

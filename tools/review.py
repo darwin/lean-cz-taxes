@@ -1,5 +1,6 @@
 """Rozsah odpovedi podle vysledku modelu. Nerozhoduje o naroku ani nedoplnuje chybejici castky."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 
 from cli_names import add_option
@@ -50,6 +51,14 @@ CEILING = ("Mzda a základ z podnikání spolu přesahují roční maximum důch
            "Doplňte úhrn vyměřovacích základů z potvrzení zaměstnavatelů.")
 
 
+# Pojistne z rocni mzdy nezname. Je-li v obou variantach stejne, v rozdilu se odecte.
+SAME_WAGE = "Rozdíl variant se stejnou roční mzdou platí, pokud je stejné i pojistné zaměstnance."
+
+
+def notice(item, index, code, kind, field, message):
+    return {"id": code, "druh": kind, "rok": item["rok"], "nazev": item["nazev"], "index": index, "pole": field, "zprava": message}
+
+
 def evaluate(records, purpose):
     """Jeden zaznam na osobu nebo rok. Poradi vysledku odpovida vystupu Leanu."""
     from presentation import flat_notices
@@ -69,8 +78,7 @@ def evaluate(records, purpose):
         items.append(item)
 
         def note(code, field, message, kind="chybi"):
-            notices.append({"id": code, "druh": kind, "rok": year, "nazev": item["nazev"],
-                            "index": index, "pole": field, "zprava": message})
+            notices.append(notice(item, index, code, kind, field, message))
             if kind == "chybi":
                 item["uplne"] = False
             if kind != "predpoklad":
@@ -147,17 +155,42 @@ def annual(data, purpose="auto"):
     return evaluate(records, purpose)
 
 
+def same_wage(data, control, people):
+    """Zda varianty zdrzuje jen pojistne z rocni mzdy a zadani nic nerika o tom, ze by se mezi nimi lisilo."""
+    from presentation import row_cell
+    if {n["id"] for n in control["upozorneni"] if n["druh"] != "predpoklad" and n["index"] in people} != {"mzda.pojistne"}:
+        return False
+    stated = defaultdict(set)
+    for i in people:
+        source, result = data["vstup"]["varianty"][control["polozky"][i]["oddil"]], data["varianty"][i]
+        insurance = source.get("pojistne", {})
+        stated["wage"].add(source.get("zamestnani"))
+        # Kdo jako OSVC plati zalohy aspon z minima, tomu se ze mzdy nic nedoplaci (§ 3 odst. 8 pism. c) zakona c. 592/1992 Sb.).
+        stated["minimum"].add(row_cell(result, "zdravotni: mesicu s minimem § 3a") or 0)
+        # Duchodce muze mit slevu i na pojistnem ze mzdy. Bez podnikani se to ze scenare nedozvime.
+        if result["castky"]["duchodove"] is not None:
+            stated["pension"].add(insurance.get("starobniDuchodMesicu", 0))
+        if "zakladyZeZamestnani" in insurance:
+            stated["base"].add(insurance["zakladyZeZamestnani"])
+    return all(len(values) == 1 for values in stated.values())
+
+
 @dataclass(frozen=True)
 class AnnualSection:
-    """Vstupni oddil, indexy jeho vysledku a vazba na primy zaklad."""
+    """Vstupni oddil, indexy jeho vysledku a vazba na primy zaklad. U `partial` zname jen rozdil, castky jsou neuplne."""
     index: int
     people: list[int]
     base: "AnnualSection | None"
     comparable: bool
+    partial: bool
 
     @property
     def primary(self):
         return self.people[0]
+
+    @property
+    def pair(self):
+        return self.base.people + self.people if self.base else []
 
 
 def annual_sections(data, control):
@@ -171,11 +204,30 @@ def annual_sections(data, control):
     for index, people in enumerate(groups):
         main = data["varianty"][people[0]]
         base = earlier[main["zaklad"]] if "zaklad" in main else None
-        comparable = base is not None and all(items[i]["srovnatelne"] for i in base.people + people)
-        section = AnnualSection(index, people, base, comparable)
+        pair = base.people + people if base else []
+        comparable = base is not None and (all(items[i]["srovnatelne"] for i in pair) or same_wage(data, control, pair))
+        partial = comparable and not all(items[i]["uplne"] for i in pair)
+        section = AnnualSection(index, people, base, comparable, partial)
         sections.append(section)
         earlier[main["nazev"]] = section
     return sections
+
+
+def compared(data, purpose="auto"):
+    """Kontrola variant i jejich rozdilu proti zakladu. U neuplnych castek pripise, za jake podminky rozdil plati."""
+    control = annual(data, purpose)
+    control["upozorneni"].extend(notice(control["polozky"][s.primary], s.primary, "mzda.rozdil", "predpoklad", "zamestnani", SAME_WAGE)
+                                 for s in annual_sections(data, control) if s.partial)
+    return control
+
+
+def pairwise(control, sections):
+    """Kontrola pro porovnani, ktere ukazuje jen rozdily. Neuplna castka v nem nevadi, pokud ji nepotrebuje zadna dvojice."""
+    needed = {i for s in sections if not s.comparable for i in s.pair}
+    settled = {i for s in sections if s.partial for i in s.pair} - needed
+    items = [dict(item, srovnatelne=item["srovnatelne"] or i in settled) for i, item in enumerate(control["polozky"])]
+    notices = [n for n in control["upozorneni"] if n["druh"] == "predpoklad" or n["index"] not in settled]
+    return dict(control, srovnatelne=all(v["srovnatelne"] for v in items), polozky=items, upozorneni=notices)
 
 
 def series(results, purpose="auto"):
@@ -193,8 +245,7 @@ def annotate(control, notes, skipped=()):
         # Jeden odhad muze platit pro vic poli seznamu.
         fields = dict.fromkeys(site.get("spolecnaCesta", key) for key, site in sorted(notes[item["oddil"]].items())
                                if site.get("stav") == "odhad")
-        control["upozorneni"].extend({"id": "vstup.odhad", "druh": "predpoklad", "rok": item["rok"], "nazev": item["nazev"],
-                                      "index": i, "pole": field, "zprava": "Vstupní údaj je odhad."} for field in fields)
+        control["upozorneni"].extend(notice(item, i, "vstup.odhad", "predpoklad", field, "Vstupní údaj je odhad.") for field in fields)
 
 
 def skipped_reason(entry, describe):
@@ -237,7 +288,7 @@ def statuses(control):
     """Index rozlisi i spolupracujici osoby a stejne pojmenovane varianty v ruznych letech."""
     labels = [{} for _ in control["polozky"]]
     for note in control["upozorneni"]:
-        if note["id"] != "pausalni.uhrada":
+        if note["id"] not in ("pausalni.uhrada", "mzda.rozdil"):
             labels[note["index"]].setdefault(notice_label(note), note["zprava"])
     return labels
 

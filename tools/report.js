@@ -13,7 +13,7 @@ brief.id = "brief";
 pair.after(brief);
 
 // Stejna desetinna stupnice pro vsechny castky. Na Number prechazime jen u sire pruhu.
-const digits = plans.reduce((places, p) => Math.max(places, ...[p.value, ...Object.values(p.amounts)]
+const digits = plans.reduce((places, p) => Math.max(places, ...[p.value, p.change, ...Object.values(p.amounts)]
   .map(v => v?.split(".")[1]?.length || 0)), 0);
 const scale = 10n ** BigInt(digits);
 function units(value) {
@@ -85,7 +85,7 @@ function waterfall(base, selected) {
 }
 function comparePair(index, reset) {
   const plan = plans[index];
-  const options = comparable.filter(i => i !== index && plan.value !== null);
+  const options = plan.change ? [plan.base] : comparable.filter(i => i !== index && plan.value !== null);
   if (reset) {
     const previous = reference.value === "" ? null : Number(reference.value);
     reference.replaceChildren(...options.map(i => new Option(plans[i].name, i)));
@@ -99,11 +99,12 @@ function comparePair(index, reset) {
   pair.hidden = false;
   const heading = node("h2", "Ke konzultaci · " + document.title);
   brief.replaceChildren(heading, node("p", mode));
-  const result = p => p.name + " · " + (p.value === null ? "mimo srovnání" : purposeLabel + " " + money(units(p.value))) +
+  const missing = plan.change ? purposeLabel + " neúplné" : "mimo srovnání";
+  const result = p => p.name + " · " + (p.value === null ? missing : purposeLabel + " " + money(units(p.value))) +
     (p.estimate ? " · odhad" : "");
   brief.append(node("h3", result(plan)));
   if (base) {
-    const delta = units(plan.value) - units(base.value);
+    const delta = plan.change ? units(plan.change) : units(plan.value) - units(base.value);
     const change = (plan.estimate || base.estimate ? "Odhad · " : "") +
       plan.name + " oproti „" + base.name + "“ · " + (purpose === "doplatek" ? "Změna salda" : purposeLabel) + " " +
       (purpose === "tok" ? moreOrLess(delta) : money(delta, true));

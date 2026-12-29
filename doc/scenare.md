@@ -793,7 +793,7 @@ vybírá účel pro každé ID zvlášť. U samostatné evidence DPH nechte úč
 | `--ucel dan-celkem` | Daň po bonusu včetně daně z DPP a mezd mimo přiznání | Samotná roční daň může být nulová i při srážce z dohody. |
 | `--ucel duchodove` nebo `--ucel zdravotni` | Vybrané pojistné OSVČ | Potřebujete měsíce pro vybrané pojistné. Změnu účasti na důchodovém pojištění uvede i `porovnej`. |
 | `--ucel doplatek` | Doplatek nebo přeplatek DPFO | Chybějí skutečné zálohy nebo se daň vypořádá v paušálním režimu. Pojistné má vlastní vypořádání. |
-| `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte jen roční mzdu nebo chybí podklady k minimu u DPP s účastí. |
+| `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte [jen roční mzdu](#když-znám-jen-roční-mzdu) nebo chybí podklady k minimu u DPP s účastí. |
 | `--ucel tok` | Kolik zbude po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
 | `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný objekt `tok`, použije se `tok` pro všechny. Jinak se použijí `odvody`, u porovnání celých Kč pro zápočet `dan`. |
 
@@ -837,6 +837,29 @@ U výsledku můžete vidět několik označení zároveň. **Odhad** se týká v
 
 Kontrola posuzuje rozsah podle zadaných činností. Nedokáže odhalit zcela opomenutý příjem, ověřit splnění
 podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situaci. [Hranice modelu](hranice-modelu.md)
+
+### Když znám jen roční mzdu
+
+Z ročního úhrnu `zamestnani` Alenka pojistné zaměstnance nespočítá, celkové odvody proto zůstanou neúplné. Přesto
+zjistíte, o kolik se liší dvě varianty se stejnou mzdou.
+
+<!-- overit -->
+```bash
+./alenka porovnej examples/scenare/chybejici-faktury.md --ucel odvody --striktni
+```
+
+Rozdíl platí, pokud se mezi variantami nemění ani pojistné zaměstnance. Dvojice zůstane **nesrovnatelná**, když se v ní
+liší některý z těchto údajů.
+
+- **Mzda.** Kromě `zamestnani` i úhrn základů `pojistne.zakladyZeZamestnani`.
+- **Měsíce zdravotního minima** v `pojistne.zdravotniMinimumMesicu`. Zaměstnanci s nízkou mzdou odpadne doplatek
+  do minima, jakmile jako podnikatel platí zálohy aspoň z něj.
+- **Měsíce s důchodem** v `pojistne.starobniDuchodMesicu`. Pracující důchodce může mít slevu i na pojistném ze mzdy.
+
+V takovém případě zadejte [mzdu po měsících](vstup/prijmy.md#měsíční-rozpis-mzdy), u důchodce i se
+[slevou na pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném). Roční mzda nestačí ani tam, kde se pracuje
+s celými odvody. Týká se to propojeného plánu, příkazů `roky` a `vyklady`, tabulky průzkumu a s volbou `--striktni`
+i příkazů `over`, `spocitej` a `zprava`.
 
 ## Příkazy
 

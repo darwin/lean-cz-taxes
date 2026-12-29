@@ -33,7 +33,7 @@ def build(source, purpose="auto", strict=False):
     data, document = read_with_document(source)
     annual_only(data)
     computed, quotes = with_quotes(data)
-    control = review.annual(computed, purpose)
+    control = review.compared(computed, purpose)
     if document:
         review.annotate(control, document.notes())
     if strict:

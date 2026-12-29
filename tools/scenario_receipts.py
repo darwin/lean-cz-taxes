@@ -33,7 +33,7 @@ def calculate(data, purpose, strict, notes, notify):
     else:
         notify("Počítám varianty")
         expanded = capture(data)
-        control = review.annual(expanded, purpose)
+        control = review.compared(expanded, purpose)
         result = {"vstup": expanded["vstup"]}
     review.annotate(control, notes)
     if strict:

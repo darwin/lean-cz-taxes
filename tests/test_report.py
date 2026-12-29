@@ -591,6 +591,25 @@ varianta VYNECHANO z Ukázka
         expect(page.locator("#brief")).to_contain_text("Doplatek DPFO nelze určit")
         expect(page.locator("#pair-output")).to_be_empty()
 
+    def test_annual_wage_pair(self):
+        """Neuplne castky nejde porovnat s libovolnou variantou, rozdil proti zakladu ale zname."""
+        page = self.visit("mzda", self.write("""rok 2026
+varianta Dnes
+    zamestnani = 600000
+varianta Dar z Dnes
+    odpocty.dary = 20000
+varianta Přesčasy z Dnes
+    zamestnani = 660000"""))
+        pair, brief = page.locator("#pair-output"), page.locator("#brief")
+        for expected, shown in (("Dar oproti „Dnes“ · Odvody −3 000 Kč", "Dar · Odvody neúplné"), ("", "Přesčasy · mimo srovnání")):
+            page.locator("input:checked").press("ArrowDown")
+            expect(pair).to_have_text(expected)
+            expect(brief.locator("h3").first).to_have_text(shown)
+        page.locator("input:checked").press("ArrowUp")
+        expect(page.locator("#reference option")).to_have_text(["Dnes"])
+        expect(brief).to_contain_text("Základ · Dnes · Odvody neúplné")
+        expect(brief).to_contain_text("pokud je stejné i pojistné zaměstnance")
+
     def test_shared_controls(self):
         for name, args in [("osvc", ()), ("pruzkum", SURVEY), ("propojeny", (ROOT / "examples/scenare/dite.md",)),
                            ("vyplaty", PAYOUTS), ("vyklady", (ROOT / "examples/scenare/vyklady.md", "--vyklady", "--ucel", "dan"))]:

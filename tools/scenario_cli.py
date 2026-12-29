@@ -1,6 +1,6 @@
 """Prikazy nad zdrojovymi dokumenty. Zadny prikaz nemeni vstupni soubory."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 import sys
 
@@ -58,7 +58,7 @@ def calculate(document, ledger, purpose, notify, *, detailed):
     else:
         result = run_model(data, parse_float=Decimal)
         quotes = None
-    control = review.annual(result, document.purpose(purpose))
+    control = review.compared(result, document.purpose(purpose))
     notes = document.notes()
     review.annotate(control, notes, document.skipped)
     return Calculation(result, control, notes, quotes)
@@ -132,6 +132,9 @@ def execute(args, document, term, notify):
     except ValueError as error:
         raise document.model_error(error) from None
 
+    if args.command == "diff":
+        sections = review.annual_sections(calculation.result, calculation.control)
+        calculation = replace(calculation, control=review.pairwise(calculation.control, sections))
     if args.strict:
         review.require(calculation.control)
     return scenario_output.render(args, document, calculation, term, notify)

@@ -341,6 +341,37 @@ varianta Čekám
         self.assertNotIn("Změna salda", output)
         self.cli(*args, "--ucel", "doplatek", "--striktni", error=True)
 
+    def test_annual_wage_pair(self):
+        """Z rocni mzdy zname jen rozdil odvodu. Kde ho ukazeme, stoji i jeho podminka a castky zustavaji neuplne."""
+        path = self.write("""rok 2026
+varianta "Bez faktury"
+    zamestnani = 600 000 Kč
+    osvc.zivnost = 680 000 Kč
+    osvc.vydaje = skutecne
+    osvc.skutecneVydaje = 500 000 Kč
+    pojistne.zdravotniMinimumMesicu = 0
+    pojistne.duchodoveVedlejsiMesicu = 12
+varianta "S fakturou" z "Bez faktury"
+    osvc.skutecneVydaje += 100 000 Kč""")
+        condition = "pokud je stejné i pojistné zaměstnance."
+        screen = self.tty("porovnej", path, "--detail", "--striktni", NO_COLOR="1", columns=140)[0]
+        self.assertIn(condition, screen)
+        self.assertIn("„S fakturou“ oproti „Bez faktury“ · odvody −50 658 Kč.", screen)
+        self.assertRegex(screen, r"Odvody +— +— +−50 658")
+        self.assertRegex(self.tty("spocitej", path, NO_COLOR="1", columns=140)[0], r"S fakturou · Neúplné +71 160 +5 400 +0 +—")
+        for purpose in ("odvody", "dan"):
+            detail = self.tty("spocitej", path, "--ucel", purpose, "--detail", NO_COLOR="1", columns=140)[0]
+            self.assertRegex(detail, r"Rozdíl odvodů v Kč +−50 658\nZbude +—\nPředpoklad .*" + re.escape(condition))
+            page = spaced(self.cli("zprava", path, "--ucel", purpose, "--html"))
+            changes, = re.findall(r"Změna odvodů proti variantě Bez faktury.*?</details>", page, re.S)
+            self.assertIn("−50 658", changes)
+            self.assertIn(condition, changes)
+            for text in (detail, page):
+                self.assertNotIn("127 218", text)
+        self.assertIn("proti variantě Bez faktury: odvody -50 658 Kč", self.cli("zprava", path))
+        chosen = ("--varianta", "S fakturou", "--varianta", "Bez faktury")
+        self.assertIn("· −50 658 Kč. Platí, " + condition, self.cli("zprava", path, "--ke-sdileni", *chosen))
+
     def test_consultation_subject(self):
         plan = OSVC.with_name("spolecnik.md")
         args = ("zprava", plan, "--ke-sdileni", "--varianta", "Současný stav", "--html")

@@ -15,7 +15,7 @@ from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase, spaced
 
 from doctor import model_paths
 from model_cli import model_output, read_scenarios, run_model
-from review import annual
+from review import annual, annual_sections
 from scenario_fields import displayed_changes
 from scenario_names import load_catalog
 from scenarios import ScenarioError, compile_document
@@ -195,6 +195,90 @@ varianta Odhad z Plán
         path = self.write('rok 2026\nvarianta "Na dohodu"\n'
                           'dpp = [{"platce":1,"mesic":1,"odmeny":[15000],"prohlaseni":false}]')
         self.assertIn("z DPP", self.cli("over", path, "--striktni", error=True))
+
+    def test_same_annual_wage(self):
+        """Rozdil bez pojistneho zamestnance smime ukazat, jen kdyz vyjde stejne jako uplny vypocet po mesicich."""
+        business = dict(osvc=dict(zivnost=680000, vydaje="skutecne", skutecneVydaje=500000),
+                        pojistne=dict(zdravotniMinimumMesicu=0, duchodoveVedlejsiMesicu=12))
+        invoice = dict(osvc=dict(skutecneVydaje=600000))
+        advances = dict(osvc=business["osvc"], pojistne=dict(zdravotniMinimumMesicu=12, duchodoveHlavniMesicu=12))
+        main = dict(osvc=dict(zivnost=100000, vydaje="pausal"), pojistne=dict(zdravotniMinimumMesicu=0, duchodoveHlavniMesicu=12))
+        covered = dict(zdravotni=[dict(mesic=m, osvcMinimum=True) for m in range(1, 13)])
+        pension = dict(pojistne=dict(starobniDuchodMesicu=12))
+        retiree = dict(osvc=business["osvc"], pojistne=business["pojistne"] | pension["pojistne"])
+        discount = dict(slevyPojistneho=[dict(druh="starobniDuchodce", platce=1, od="2026-01-01", zadost="2026-01-01")])
+
+        def pair(base, change):
+            result = run_model(dict(rok=2026, varianty=[dict(base, nazev="A"), dict(change, nazev="B", zaklad="A")]))
+            control = annual(result, "odvody")
+            return result["varianty"][1]["rozdilProtiZakladu"]["odvody"], control, annual_sections(result, control)[1]
+
+        def jobs(wage):
+            return [dict(platce=1, vztah=1, mesic=m, druh="pomer", castka=wage, sjednano=wage, prohlaseni=True)
+                    for m in range(1, 13)]
+
+        for wage, base, change, work, full_change, same in [
+                (50000, business, invoice, {}, invoice, True),
+                (50000, {}, business, {}, business, True),
+                (50000, {}, retiree, discount, retiree, True),
+                (10000, business, invoice, {}, invoice, True),
+                # Minimum zacne misto zamestnance platit podnikani.
+                (10000, {}, advances, {}, dict(advances, prace=covered), False),
+                # Mzda nechava pod rocnim maximem mene, nez kolik cini minimum podnikatele.
+                (190000, {}, main, {}, main, False),
+                (50000, business, pension, {}, dict(pension, prace=discount), False),
+                (50000, business, dict(zamestnani=660000), {}, dict(prace=dict(vztahy=jobs(55000))), False)]:
+            with self.subTest(wage=wage, change=change):
+                exact, control, _ = pair(dict(base, prace=dict(osoba=1, vztahy=jobs(wage), **work)), full_change)
+                self.assertTrue(control["srovnatelne"])
+                delta, control, section = pair(dict(base, zamestnani=12 * wage), change)
+                self.assertFalse(control["uplne"] or control["srovnatelne"])
+                self.assertEqual((section.comparable, section.partial, delta == exact), (same, same, same))
+
+        salary = dict(zamestnani=600000, pojistne=dict(zakladyZeZamestnani=600000))
+        for change in (dict(osvc=business["osvc"]), dict(pojistne=dict(zakladyZeZamestnani=400000))):
+            with self.subTest(change=change):
+                self.assertFalse(pair(salary, change)[2].comparable)
+
+    def test_annual_wage_comparison(self):
+        plan = """rok 2026
+varianta "Zaměstnání"
+    zamestnani = 600 000 Kč
+varianta "Živnost" z "Zaměstnání"
+    osvc.zivnost = 680 000 Kč
+    osvc.vydaje = skutecne
+    osvc.skutecneVydaje = 500 000 Kč
+    pojistne.zdravotniMinimumMesicu = 0
+    pojistne.duchodoveVedlejsiMesicu = 12
+varianta "S fakturou" z "Živnost"
+    osvc.skutecneVydaje += 100 000 Kč"""
+        path = self.write(plan)
+        pairs = json.loads(self.cli("porovnej", path, "--ucel", "odvody", "--striktni", "--json"))
+        self.assertEqual([(p["srovnatelne"], p["rozdily"][0]["odvody"]) for p in pairs], [(True, 68058), (True, -50658)])
+        for change in pairs:
+            condition, = change["upozorneni"]
+            self.assertEqual([condition[k] for k in ("id", "druh", "nazev")], ["mzda.rozdil", "predpoklad", change["nazev"]])
+        # Samotne castky zustavaji neuplne.
+        summary = json.loads(self.cli("spocitej", path, "--json", "--souhrn"))
+        self.assertEqual([(v["castky"]["odvody"], v.get("rozdil")) for v in summary["vysledky"]],
+                         [(None, None), (None, 68058), (None, -50658)])
+        self.assertFalse(summary["kontrola"]["srovnatelne"])
+        for command in ("over", "spocitej", "zprava"):
+            self.assertIn("mzdyPoMesicich", self.cli(command, path, "--ucel", "odvody", "--striktni", error=True))
+
+        flow = "tok.prijato = 1 280 000 Kč\n    tok.zaplaceno = 500 000 Kč"
+        cash = self.write(plan.replace("osvc.vydaje = skutecne", "osvc.vydaje = skutecne\n    " + flow))
+        last = json.loads(self.cli("porovnej", cash, "--ucel", "tok", "--json"))[-1]
+        self.assertEqual((last["srovnatelne"], last["rozdily"][0]["tokPoOdvodech"]), (True, 50658))
+
+        path = self.write(plan + '\nvarianta "Vyšší mzda" z "Živnost"\n    zamestnani += 60 000 Kč')
+        *known, last = json.loads(self.cli("porovnej", path, "--json"))
+        self.assertEqual(known, pairs)
+        self.assertEqual((last["srovnatelne"], last["rozdily"]), (False, []))
+        self.assertEqual({n["id"] for n in last["upozorneni"]}, {"mzda.pojistne"})
+        self.assertIn("660 000\n  Nelze porovnat odvody ani to, kolik zbude.\n", self.cli("porovnej", path))
+        blocked = {e["nazev"] for e in json.loads(self.cli("porovnej", path, "--striktni", "--json", error=True))["chyby"]}
+        self.assertEqual(blocked, {"Živnost", "Vyšší mzda"})
 
     def test_annual_changes(self):
         def check(purpose, base, change, expected):
@@ -699,7 +783,7 @@ varianta Nabídka z Plán
         self.assertEqual(second["rozdilProtiZakladu"], {"odvody": 7500, "tokPoOdvodech": None})
         difference = self.cli("porovnej", path)
         self.assertIn("100 000 → 100 001", difference)
-        self.assertIn("  Nelze porovnat odvody ani to, kolik zbude.\n", difference)
+        self.assertIn("  rozdíl odvodů 7 500 Kč, nelze porovnat, kolik zbude\n", difference)
 
     def test_direct_base_selection(self):
         """Porovnani prida jen primy zaklad. Po rozbaleni starsiho predka zustane u obou variant puvod odhadu."""

@@ -86,6 +86,9 @@ summary small{margin-left:auto;font-weight:400;flex-shrink:0;max-width:50%}
 summary:has(small):after{margin-left:3px}
 .inside{padding:0 12px 10px}
 .inside table{table-layout:fixed}
+.inside table:has(th:nth-child(4)){table-layout:auto}
+.inside table:has(th:nth-child(4)) td{white-space:nowrap}
+.inside table:has(th:nth-child(4)) th{width:22.6%}
 .inside table:has(th:nth-child(4)) th:first-child{width:32%}
 .inside table:not(:has(th:nth-child(3))) th:first-child{width:65%}
 .highlight{background:var(--tone)}

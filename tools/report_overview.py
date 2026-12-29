@@ -149,8 +149,10 @@ def consultation(receipt, bases, hint="<small>Tabulka výše zachová původní 
         if receipt["pokryti"]["polozky"][i]["srovnatelne"]:
             amounts = {k: exact(v)
                        for k, v in record["castky"].items() if k in LABELS and v is not None}
-        value = item["hodnota"]
-        plans.append(dict(name=item["nazev"], base=bases.get(i), notes=notes, amounts=amounts,
+        value, base = item["hodnota"], bases.get(i)
+        # U neuplne castky zname jen rozdil proti primemu zakladu.
+        change = None if base is None or item["uplne"] else exact(value - control["polozky"][base]["hodnota"])
+        plans.append(dict(name=item["nazev"], base=base, notes=notes, amounts=amounts, change=change,
                           value=exact(value) if item["srovnatelne"] else None,
                           estimate=any(review.notice_label(n) == "Odhad" for n in alerts)))
     data = dict(plans=plans, purpose=purpose, label=amount_label(control), labels=HEADERS,

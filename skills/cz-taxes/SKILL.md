@@ -141,7 +141,8 @@ se ptej jednou a jen pro aktuální varianty. Datum potvrzení nedokládá histo
    DPFO, `dan-celkem` pro daň včetně částek mimo přiznání, `duchodove` nebo `zdravotni` pro pojistné OSVČ, `odvody` pro
    součet včetně pojistného a `tok` pro částku, která zbude. I po prázdném `otazky` ověř účel, třeba
    `./alenka over CESTA.md --ucel tok --striktni --json`. Čti `kontrola.upozorneni`. Při `srovnatelne = false` nevyvozuj
-   úsporu ani pořadí ze surových částek. U rozpracovaného ročního scénáře použij `--varianta "Název"` nebo
+   úsporu ani pořadí ze surových částek. Zná-li uživatel jen roční mzdu, [rozdíl odvodů](../../doc/scenare.md#když-znám-jen-roční-mzdu) mu
+   ukáže `porovnej`. Uveď i jeho podmínku. U rozpracovaného ročního scénáře použij `--varianta "Název"` nebo
    [`--pripravene`](../../doc/scenare.md#výběr-ročních-variant). Druhá volba dovoluje odhady, při běžném výpočtu přeskočí nepotvrzené celé Kč pro zápočet. Uveď
    vynechané varianty. Při nejasném dědění ověř `puvod` přes `./alenka ukaz CESTA.md --json`.
 5. Po `over --json` ověř, zda [`dalsiPrikaz`](../../doc/scenare.md#příkazy) odpovídá otázce.

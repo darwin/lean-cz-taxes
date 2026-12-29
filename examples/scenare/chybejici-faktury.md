@@ -4,14 +4,15 @@ Pět klientů uplatňuje za rok 2026 skutečné výdaje a ze slev jen základní
 100 000 Kč, ke kterým mu chybí faktura. Plátcem DPH není nikdo z nich. Zubní ordinace poskytuje jen zdravotní služby,
 které se do obratu nepočítají, a ostatní mají obrat pod 2 000 000 Kč. Příběhy i částky jsou smyšlené.
 
-První klient je zaměstnaný a e-shop vede vedle práce. Živnost je pro něj celý rok vedlejší činností.
+První klient je zaměstnaný a e-shop vede vedle práce. Živnost je pro něj celý rok vedlejší činností. Z potvrzení
+zaměstnavatele známe jen roční mzdu, [k porovnání obou variant to stačí](../../doc/scenare.md#když-znám-jen-roční-mzdu).
 
 ```alenka
 verze 1
 rok 2026
 
 varianta "E-shop vedle práce"
-    pouzij spolecne/mzda.md
+    zamestnani = 600 000 Kč
     osvc.zivnost = 680 000 Kč
     osvc.vydaje = skutecne
     osvc.skutecneVydaje = 500 000 Kč

@@ -95,8 +95,9 @@ U plátce DPH přičtěte ještě odpočet, o který bez dokladu přijde.
 ```
 
 [Ve scénáři](../examples/scenare/chybejici-faktury.md) má každý klient dvě varianty, bez faktury a s ní. Příkaz vypíše
-celkovou úsporu a s volbou `--detail` i rozpis na daň a pojistné. Ke scénáři vlastního klienta přidáte fakturu dvěma
-řádky.
+celkovou úsporu a s volbou `--detail` i rozpis na daň a pojistné. U zaměstnance k tomu
+[stačí roční mzda](scenare.md#když-znám-jen-roční-mzdu) z potvrzení. Ke scénáři vlastního klienta přidáte fakturu
+dvěma řádky.
 
 ```alenka
 varianta "S fakturou" z "Bez faktury"
@@ -175,8 +176,9 @@ nebo popis situace, kterou Alenka neumí.
 1. **Založte scénář** přes `./alenka zaloz` [ze šablony](podklady.md#začněte-šablonou) v soukromé složce. Místo jména
    klienta použijte třeba číslo spisu. Neznámé údaje zapište jako `?`, odhady s `~` a u částek uveďte zdroj.
    Příkaz `otazky` sestaví seznam, co si od klienta vyžádat.
-2. **Než něco doporučíte,** spusťte `over` s volbami `--ucel` a `--striktni`. Účelem řeknete, na co se ptáte,
-   třeba `odvody` nebo `doplatek`. Kontrola ohlásí, když [na to údaje nestačí](scenare.md#stačí-údaje-pro-moji-otázku).
+2. **Než něco doporučíte,** zapište to jako druhou variantu a spusťte `porovnej` s volbami `--ucel` a `--striktni`.
+   Účelem řeknete, na co se ptáte, třeba `odvody` nebo `doplatek`. Když
+   [na to údaje nestačí](scenare.md#stačí-údaje-pro-moji-otázku), příkaz místo výsledku vypíše, co chybí.
 3. **Klientovi pošlete** [výběr ke sdílení](nastroje.md#výběr-ke-sdílení) a připište podmínky svého závěru.
    Běžnou zprávu v HTML neposílejte, jsou v ní i skryté podklady.
 4. **Do spisu** uložte scénář a [snímek výpočtu](podklady.md#snímek-výpočtu). Až se k případu vrátíte s novější verzí

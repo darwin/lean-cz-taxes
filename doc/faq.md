@@ -23,7 +23,8 @@
 
 ### Stačí mi roční hrubá mzda?
 
-Pro roční daň z běžné mzdy ano. Pro pojistné u jednoho zaměstnavatele zadejte `mzdyPoMesicich`
+Pro roční daň z běžné mzdy ano. Většinou stačí i na to, [o kolik se liší odvody](scenare.md#když-znám-jen-roční-mzdu)
+dvou variant se stejnou mzdou. Pro pojistné u jednoho zaměstnavatele zadejte `mzdyPoMesicich`
 a ověřte doplatek do minima. Samostatnou DPP lze zadat přes `dpp`. Pro DPČ, souběh plátců
 nebo část měsíce použijte `prace`. Stejnou mzdu zadejte jen jednou.
 [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)

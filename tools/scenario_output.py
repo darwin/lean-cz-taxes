@@ -68,6 +68,13 @@ def difference(computed, control, before, after):
     return delta
 
 
+def concerns(section, note):
+    """Podminka rozdilu plati jen pro svou dvojici. Neuplne castky srovnatelnou dvojici neomezuji."""
+    if note["id"] == "mzda.rozdil":
+        return note["index"] == section.primary
+    return note["index"] in section.pair and (note["druh"] == "predpoklad" or not section.comparable)
+
+
 def comparisons(document, computed, control):
     """Pro rozpis v terminalu uchovame u rozdilu i oba oddily. Do JSON patri jen rozdil."""
     inputs = computed["vstup"]["varianty"]
@@ -75,13 +82,12 @@ def comparisons(document, computed, control):
         if not section.base:
             continue
         base, current = inputs[section.base.index], inputs[section.index]
-        indices = section.base.people + section.people
         deltas = [difference(computed, control, section.base.primary, section.primary)] if section.comparable else []
         yield section, {"nazev": current["nazev"], "zaklad": base["nazev"],
                         "zmeny": input_changes(base, current, skip_name=True), "rozdily": deltas,
                         "ucel": control["ucel"], "srovnatelne": section.comparable,
                         **({"vynechane": document.skipped} if document.skipped else {}),
-                        "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]}
+                        "upozorneni": [n for n in control["upozorneni"] if concerns(section, n)]}
 
 
 def annual_text(document, result, control, outcome, term, detail):

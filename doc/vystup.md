@@ -32,7 +32,8 @@ Položky `vysledky` mají stejné pořadí jako `kontrola.polozky`. Rozhodujíc�
 Při `uplne = false` jde nanejvýš o dílčí výsledek. Pořadí vyvozujte jen ze srovnatelných položek.
 
 - U odvozené varianty je `rozdil` změna vybrané částky proti `zaklad`. Nula znamená shodu.
-  Při chybějícím či nesrovnatelném základu rozdíl chybí nebo je `null`.
+  Při chybějícím či nesrovnatelném základu rozdíl chybí nebo je `null`. U [stejné roční mzdy](scenare.md#když-znám-jen-roční-mzdu)
+  ho najdete i při neúplných odvodech.
   `zmenenaPole` označuje změny vstupů. U samostatné DPFO se spoluprací je najdete u hlavní osoby.
   Původní a nové hodnoty poskytne `porovnej --json`.
 - U jednotlivce rozlišujte `castky`, `zakladDane` a `doplatky`. Při neúplných odvodech

@@ -324,7 +324,7 @@ class TerminalTests(TerminalCase):
 
     def test_purpose_and_incomplete(self):
         path = self.write('rok 2026\nvarianta "A"\nzamestnani = 600000\n'
-                          'varianta "B" z "A"\nplatbyDane.srazeneZalohy = 60000')
+                          'varianta "B" z "A"\nplatbyDane.srazeneZalohy = 60000\nvarianta "C" z "A"\nzamestnani = 660000')
         output, _ = self.tty("spocitej", path, "--ucel", "doplatek")
         self.assertIn("Doplatek DPFO", output)
         self.assertIn("−840", output)
@@ -332,9 +332,9 @@ class TerminalTests(TerminalCase):
         err, _ = self.tty("spocitej", path, "--striktni", stderr=True, status=1)
         self.assertIn("mzdyPoMesicich", err)
         self.assertNotIn("Traceback", err)
-        diff, _ = self.tty("porovnej", path, "--ucel", "odvody")
-        self.assertIn("Nesrovnatelné", diff)
-        self.assertNotIn("Rozdíl  0", diff)
+        diff, _ = self.tty("porovnej", path, "--ucel", "odvody", NO_COLOR="1")
+        self.assertRegex(diff, r"\nB +A +0\n")
+        self.assertRegex(diff, r"\nC +A +Nesrovnatelné\n")
         diff, _ = self.tty("porovnej", path, "--ucel", "dan")
         self.assertIn("Daň po bonusu", diff)
         self.assertIn("  0", COLOR.sub("", diff))

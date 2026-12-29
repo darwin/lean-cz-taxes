@@ -337,8 +337,8 @@ def tax_base_change(base, variant):
     return f"Základ daně podle § 5 · {correction_value(before)} Kč → {correction_value(after)} Kč"
 
 
-def component_changes(base, variant):
-    """Rozdil rozepiseme jen tehdy, kdyz muzeme porovnat vsechny jeho slozky."""
+def component_changes(base, variant, complete=True):
+    """Rozdil rozepiseme jen tehdy, kdyz muzeme porovnat vsechny jeho slozky. Neuplny soucet slozek nahradi pomlcka."""
     rows = []
     total = 0
     before, after = base["castky"], variant["castky"]
@@ -352,7 +352,8 @@ def component_changes(base, variant):
         total += delta
     if not rows or total != variant["rozdilProtiZakladu"]["odvody"]:
         return []
-    return rows + [("Odvody", numeric(before["odvody"]), numeric(after["odvody"]), signed(total))]
+    sums = (numeric(v["odvody"]) if complete else "—" for v in (before, after))
+    return rows + [("Odvody", *sums, signed(total))]
 
 
 def settlement(record, source):
