@@ -63,6 +63,7 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [Interaktivní galerie posledního stabilního vydání na GitHub Pages](backlog/backlog_tech_galerie_pages.md)
 - [Rychlejší hledání nejvýhodnější mzdy](backlog/backlog_tech_hledani_mzdy.md)
 - [Úplné hranice mezi živností a firmou](backlog/backlog_tech_hranice_forem.md)
+- [Alenka na Windows přes WSL](backlog/backlog_tech_windows_wsl.md)
 
 ## Placené zdroje
 

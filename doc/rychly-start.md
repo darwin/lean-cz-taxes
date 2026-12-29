@@ -31,6 +31,7 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
    - **Ubuntu 24.04** podporuje `sudo apt install python3 git curl ca-certificates`.
      Pro `elan` použijte [instalační návod Leanu](https://lean-lang.org/install/manual/).
      V Bashi nebo zsh načtěte prostředí příkazem `source "$HOME/.elan/env"`.
+   - **Pro Windows** postup zatím nemáme. Počítáme s [Ubuntu ve WSL](../backlog/backlog_tech_windows_wsl.md).
 2. Otevřete existující složku projektu, nebo si vyberte zdroje.
    - **Stabilní vydání.** V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
      zvolte poslední stabilní nebo konkrétní požadovanou verzi.
