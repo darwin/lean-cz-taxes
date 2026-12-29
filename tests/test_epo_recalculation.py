@@ -4,7 +4,9 @@
 from concurrent.futures import ThreadPoolExecutor
 import copy
 from decimal import Decimal
+import io
 import json
+import subprocess
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -17,9 +19,9 @@ from fixtures.epo import archived_row, confirm, sign
 from cli_diagnostics import failure
 from epo_fields import project
 from epo_inputs import Inputs
-from epo_recalculation import execute, recalculate
+from epo_recalculation import anonymize, execute, recalculate
 from epo_transfer import element, export
-from epo_xml import FORMS_BY_YEAR, new
+from epo_xml import FORMS_BY_YEAR, new, read
 from model_cli import run_model
 from private_files import OutsideError
 from progress import silent
@@ -102,13 +104,20 @@ class RecalculationTests(TerminalCase):
     def test_records(self):
         cases = [(path.stem.split("-")[0].upper(), case) for path in sorted((ROOT / "validation/formulare").glob("dpf*.json"))
                  for case in json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)["priklady"]]
+
+        def verify(job):
+            form = recorded(*job)
+            result = recalculate(form, detail=True)
+            self.assertEqual(recalculate(ET.fromstring(anonymize(form))[0], detail=True), result, job[1]["nazev"])
+            return result
+
         with ThreadPoolExecutor(4) as pool:
-            results = list(pool.map(lambda job: recalculate(recorded(*job)), cases))
+            results = list(pool.map(verify, cases))
         matches = annexes = over = 0
         for (form, case), result in zip(cases, results):
             with self.subTest(form=form, case=case["nazev"]):
                 # Radky, ktere zaznam z EPO neuvadi, zustaly v priznani prazdne.
-                wrong = [row["radek"] for row in result["radky"] if row["stav"] != "neovereno"]
+                wrong = [row["radek"] for row in result["radky"] if row["stav"] not in ("neovereno", "shoda")]
                 gift = "46" if form.startswith("DPFDP") else "25"
                 if case["zadano"].get(gift) in (90043, 100000):
                     # EPO prijme i dar nad zakonnym stropem. Model ho zkrati a rozdil zacne prave na jeho radku.
@@ -131,6 +140,7 @@ class RecalculationTests(TerminalCase):
                 with self.subTest(year=year, form=form):
                     root = filed(year, form, **variant)
                     self.check(root)
+                    self.assertEqual(recalculate(ET.fromstring(anonymize(root))[0], detail=True), recalculate(root, detail=True))
                     data, result = solved(year, variant)
                     inputs = Inputs(root)
                     fields = [f for f in project(form, year, data, result, {}).fields
@@ -273,6 +283,92 @@ class RecalculationTests(TerminalCase):
         refused = self.save(fill(filed(2025, zamestnani=600000), O={"kc_prij6": -123456}))
         self.assertIn("Důvod ukáže --detail", self.report(refused))
         self.assertIn("nezáporné", self.report(refused, "--detail"))
+
+    def test_anonymize(self):
+        # Stejny vypocet s osobnimi udaji i bez nich musi dat po prevodu totozne XML.
+        form = filed(2025, **FULL_YEAR)
+        with patch("model_cli.MODEL_BIN", self.root / "neni"):
+            expected = anonymize(form)
+        number, secret = "0000111122", "SOUKROME"
+        fill(form, P={"prijmeni": secret, "jmeno": secret, "rod_c": number, "dic": number, "zast_ic": number,
+                      "email": secret, "c_telef": number, "ulice": secret, "zast_jmeno": secret},
+             D={"manz_jmeno": secret, "manz_r_cislo": number, "c_ufo_cil": number},
+             B={"dal_prilohy": secret}, N={"ucet": number}, S={"text_op_dal": secret}, T={"c_nace": number})
+        for item in form.findall("VetaA"):
+            item.attrib.update(vyzdite_jmeno=secret, vyzdite_r_cislo=number, vyzdite_d_nar="1.1.2010")
+        for item in (form, *form):
+            item.text = item.tail = secret
+            item.set("nezname", number)
+        ET.SubElement(form, "VetaG", prijmeni=secret, dic=number)
+        ET.SubElement(ET.SubElement(form, "Prilohy"), "ObecnaPriloha", nazev=secret).text = secret
+        document = ET.Element("Pisemnost", nazevSW=secret)
+        document.append(form)
+        ET.SubElement(document, "Kontrola").text = secret
+        raw = ET.tostring(document, encoding="windows-1250", xml_declaration=True)
+        for suffix, payload in (("xml", raw), ("p7s", sign(confirm(raw)))):
+            path = self.root / f"{secret}.{suffix}"
+            path.write_bytes(payload)
+            output = self.cli("epo", "anonymizuj", path)
+            self.assertEqual(output.encode("utf-8"), expected)
+            self.assertEqual(path.read_bytes(), payload)
+            self.assertNotIn(secret, output)
+            self.assertNotIn(number, output)
+        clean = ET.fromstring(expected)[0]
+        self.assertEqual(clean.find("VetaP").attrib, {"jmeno": "Josef", "prijmeni": "Novák"})
+        self.assertEqual(anonymize(clean), expected)
+        self.assertEqual(recalculate(clean, detail=True), recalculate(form, detail=True))
+
+    def test_anonymize_errors(self):
+        source = self.root / "SOUKROME.xml"
+        for raw in ('<SOUKROME', '<!DOCTYPE Pisemnost><Pisemnost/>',
+                    '<Pisemnost><DPFDP7><VetaD rok="2025" kc_zbyvpred="SOUKROME"/></DPFDP7></Pisemnost>',
+                    '<Pisemnost><DPFDP7><VetaD rok="2025" kc_SOUKROME="1"/></DPFDP7></Pisemnost>',
+                    '<Pisemnost><DPFDP5><VetaD rok="2025"/></DPFDP5></Pisemnost>'):
+            source.write_text(raw, encoding="utf-8")
+            message = self.cli("epo", "anonymizuj", source, error=True)
+            self.assertNotIn("SOUKROME", message)
+
+    def test_recalculation_stdin(self):
+        form = filed(2025, zamestnani=600000)
+        source = self.save(form)
+        data = self.cli("epo", "prepocitej", source, "--json", "--detail")
+        for payload in (source.read_bytes(), sign(confirm(source.read_bytes())), anonymize(form)):
+            result = subprocess.run([ROOT / "alenka", "epo", "prepocitej", "--ptam-se-pro-kamarada", "--json", "--detail"],
+                                    input=payload, capture_output=True)
+            self.assertEqual((result.returncode, result.stderr, result.stdout.decode()), (0, b"", data))
+        for payload in (b"", b"SOUKROME", source.read_bytes() * 2):
+            result = subprocess.run([ROOT / "alenka", "epo", "prepocitej", "--json"], input=payload, capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(result.stdout)["priznani"][0]["vysledek"], "nelze")
+            self.assertNotIn(b"SOUKROME", result.stdout + result.stderr)
+        with patch("epo_xml.sys.stdin", SimpleNamespace(buffer=io.BytesIO(source.read_bytes()))), patch("epo_xml.MAX_SIZE", 32):
+            with self.assertRaisesRegex(ValueError, "32 MiB"):
+                read(None)
+        out, err = self.tty("epo", "prepocitej", answers="", status=2)
+        self.assertIn("standardním vstupu", err)
+        self.assertEqual(out, "")
+
+    def test_friend(self):
+        flag = "--ptam-se-pro-kamarada"
+        form = filed(2025, zamestnani=600000)
+        source = self.save(form)
+        self.assertNotIn("kamarádovi", self.cli("epo", "prepocitej", source))
+        greeting = self.cli("epo", "prepocitej", source, flag)
+        self.assertIn("Vzkažte kamarádovi", greeting)
+        partial = self.save(fill(copy.deepcopy(form), D={"kc_sleva_exe": 1500}), "cast.xml")
+        self.assertIn("nedokázala ověřit všechno", self.report(partial, flag))
+        self.assertIn("nedokázala přepočítat", self.report(self.root / "chybi.xml", flag))
+        self.assertIn("v souhrnu", self.report(flag, source, partial))
+        # Chybejici radek 60 je neovereny. Vzkaz ma ukazat na skutecny rozdil na radku 91.
+        wrong = self.save(fill(form, D={"da_celod13": None, "kc_zbyvpred": 12345}), "SOUKROME.xml")
+        with subprocess.Popen([ROOT / "alenka", "epo", "anonymizuj", wrong], stdout=subprocess.PIPE) as first:
+            result = subprocess.run([ROOT / "alenka", "epo", "prepocitej", flag], stdin=first.stdout,
+                                    capture_output=True, text=True)
+            self.assertEqual(first.wait(), 0)
+        self.assertEqual((result.returncode, result.stderr), (1, ""))
+        self.assertIn("Vzkažte kamarádovi, ať se podívá na řádek 91", result.stdout)
+        self.assertEqual(result.stdout, self.report(flag, wrong))
+        self.assertIn("ať se podívá na řádek 91", self.report(flag, wrong, "--detail"))
 
     def report(self, *args, status=1):
         """Vysledek vypiseme na vystup i pri neshode. Chybovy vystup zustane prazdny."""

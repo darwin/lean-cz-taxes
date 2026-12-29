@@ -32,7 +32,7 @@ class AliasTests(ScenarioCase):
                 self.assertEqual(result, self.cli(*args, "--json"))
                 self.assertIsInstance(json.loads(result), dict)
         for args in [(), ("--version", "--překlep"), ("--version", "sestav"), ("zprava", "plan.md"),
-                     ("epo", "navod", "plan.md", "--html", "--vystup", "plan.html"), ("build",)]:
+                     ("epo", "navod", "plan.md", "--html", "--vystup", "plan.html"), ("epo", "anonymizuj", "a.xml"), ("build",)]:
             with self.subTest(bad=args):
                 result = subprocess.run([ROOT / "alenka", "--json", *args], cwd=self.root, capture_output=True, text=True)
                 self.assertEqual((result.returncode, result.stdout), (2, ""))
@@ -54,6 +54,7 @@ class AliasTests(ScenarioCase):
             ("snimek vytvor", "snapshot", "plan.md"), ("snimek porovnej", "compare", "a.json b.json"),
             ("epo navod", "epo guide", "plan.md"), ("epo over", "epo check", "plan.md a.xml"),
             ("epo export", "epo export", "plan.md --out a.xml"), ("epo prepocitej", "epo recalculate", "a.xml b.p7s"),
+            ("epo anonymizuj", "epo anonymize", "a.xml"),
             ("sestav", "build", ""),
             ("diagnostika", "doctor", ""), ("doplnovani", "completion", "fish"),
         ]:
@@ -85,6 +86,7 @@ class AliasTests(ScenarioCase):
             ("--souhrn", "--summary"), ("--predani", "--handover"), ("--vety", "--theorems"),
             ("--vyklady", "--interpretations"), ("--obe-korekce", "--both-corrections"),
             ("--formy", "--forms"), ("--formular", "--form"), ("--fu", "--tax-office"),
+            ("--ptam-se-pro-kamarada", "--asking-for-a-friend"),
         })
 
     def test_results(self):
@@ -104,6 +106,10 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("snimek", "vytvor", source), self.cli("snapshot", source))
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
+        xml = ROOT / "examples/epo-bez-daru.xml"
+        self.assertEqual(self.cli("epo", "anonymizuj", xml), self.cli("epo", "anonymize", xml))
+        self.assertEqual(self.cli("epo", "prepocitej", xml, "--ptam-se-pro-kamarada"),
+                         self.cli("epo", "recalculate", xml, "--asking-for-a-friend"))
 
     def test_views_and_years(self):
         source = EXAMPLES / "vyklady.md"

@@ -7,7 +7,7 @@ import epo_xml
 from cli_names import add_cli_command, add_option
 from model_cli import money_json
 from presentation import numeric, signed, year_list
-from private_files import write_private
+from private_files import OutsideError, write_private
 from scenario_reader import Source
 from terminal import Terminal
 
@@ -56,9 +56,16 @@ def add_command(commands):
                               description="Z přiznání převezme zadané údaje, dopočtené řádky spočítá a porovná. "
                                           "Bez --detail nevypíše částky, jména ani názvy souborů.",
                               epilog="Návod najdete v doc/epo.md.")
-    returns.add_argument("file", type=Path, nargs="+", metavar="PŘIZNÁNÍ", help="jedno nebo více přiznání z EPO (XML, P7S)")
+    returns.add_argument("file", type=Path, nargs="*", metavar="PŘIZNÁNÍ",
+                         help="soubory z EPO (XML, P7S), bez cesty jedno přiznání ze standardního vstupu")
     returns.add_argument("--detail", action="store_true", help="vypsat všechny porovnané řádky s částkami")
     returns.add_argument("--json", action="store_true", help="výsledek v JSON")
+    add_option(returns, "friend", action="store_true", help="podat výsledek jako vzkaz pro kamaráda (jen v textu)")
+    clean = add_cli_command(actions, "anonymize", help="Připravit XML pro přepočet pod jménem Josef Novák",
+                            description="Na standardní výstup vypíše XML pro přepočet bez původních identifikátorů a příloh. "
+                                        "Částky a údaje o slevách v něm zůstanou. XML nesdílejte ani nepodávejte.",
+                            epilog="Příklad: ./alenka epo anonymizuj priznani.xml | ./alenka epo prepocitej")
+    clean.add_argument("file", type=Path, metavar="PŘIZNÁNÍ", help="jedno přiznání z EPO (XML, P7S)")
 
 
 def formatted(row, key):
@@ -115,6 +122,13 @@ def render(data, term):
 
 
 def execute(args, term, notify):
+    if args.operation == "anonymize":
+        from epo_recalculation import anonymize
+        try:
+            return anonymize(epo_xml.read(args.file)), 0
+        except ValueError as error:
+            # I nazev souboru muze obsahovat identifikator poplatnika.
+            raise OutsideError(str(error)) from None
     if args.operation == "recalculate":
         import epo_recalculation
         return epo_recalculation.execute(args, term, notify)

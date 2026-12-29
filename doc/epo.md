@@ -158,6 +158,7 @@ klidně za několik let nebo celou složku `*.xml` najednou.
 
 Příkaz převezme údaje, které jste do formuláře zadali, například příjmy, dary a sražené zálohy. Ostatní řádky z nich
 spočítá znovu a porovná. Když mu dáte totéž přiznání v XML i v potvrzení, započte ho jednou.
+Bez cesty k souboru přečte jedno přiznání ze standardního vstupu, třeba [z roury](#ptám-se-pro-kamaráda).
 
 ```text
 Přiznání za rok 2024 (DPFDP7) · soubory 1, 2
@@ -194,6 +195,25 @@ Nesedí  soubor 3
 **Pro agenta** přidejte `--json`. U každé položky v `priznani` najdete `vysledek` (`sedi`, `nesedi`, `neuplne`
 nebo `nelze`), počty `souhlasi` a `dopoctenych`, `omezeni`, neshody v `radky` a v `soubory` pořadí souborů v příkazu.
 Kód `0` znamená, že sedí všechna přiznání. Jinak příkaz skončí kódem `1`.
+
+### Ptám se pro kamaráda
+
+`epo anonymizuj` přečte jedno [přiznání v XML nebo P7S](#podané-přiznání) a na standardní výstup vypíše nové XML
+pro **Josefa Nováka**. Vše proběhne místně bez AI. Původní soubor zůstane beze změny.
+
+```bash
+./alenka epo anonymizuj ~/priznani-2025.xml | ./alenka epo prepocitej --ptam-se-pro-kamarada
+```
+
+Do nového XML se přenesou jen údaje o formuláři a období, částky, sazby, počty měsíců a volby způsobu výdajů.
+Jména poplatníka a rodiny, rodná čísla, adresy, kontakty, bankovní účty, poznámky i přílohy zmizí.
+Pokud by vynechání neznámého pole mohlo zakrýt neúplný přepočet, příkaz skončí chybou bez výstupního XML.
+
+**XML nesdílejte ani nepodávejte.** Přesné částky i údaje o dětech nebo invaliditě vás mohou prozradit.
+Roura předá XML rovnou k přepočtu bez ukládání na disk.
+
+Volba `--ptam-se-pro-kamarada` přidá k textovému výsledku vzkaz pro kamaráda. Funguje i přímo se souborem.
+Sama údaje neodstraňuje. Výpočet, výstup `--json` a návratový kód zůstanou stejné.
 
 ## Jedna osoba z propojeného plánu
 

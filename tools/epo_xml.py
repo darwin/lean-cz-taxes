@@ -1,7 +1,9 @@
 """Mistni cteni a zapis pracovniho XML EPO bez pristupu k siti a bez podani."""
 
-import re
+from contextlib import nullcontext
 from decimal import Decimal
+import re
+import sys
 import xml.etree.ElementTree as ET
 
 from epo_envelope import SEQUENCE, signed
@@ -62,12 +64,14 @@ def unwrap(raw):
 
 
 def read(path):
-    """Rozepsane i podane priznani. Prijmeme XML, podepsany soubor i potvrzeni podatelny."""
+    """XML, podepsany soubor i potvrzeni podatelny. Bez cesty cteme jeden dokument ze standardniho vstupu."""
     try:
-        with path.open("rb") as stream:
+        with (path.open("rb") if path is not None else nullcontext(sys.stdin.buffer)) as stream:
             raw = stream.read(MAX_SIZE + 1)
     except OSError:
         raise ValueError("Přiznání nelze přečíst. Zkontrolujte cestu a oprávnění.") from None
+    if path is None and not raw:
+        raise ValueError("Na standardním vstupu chybí přiznání z EPO.")
     if len(raw) > MAX_SIZE:
         raise ValueError("Soubor přesahuje 32 MiB. Uložte přiznání z EPO bez velkých příloh.")
     root = unwrap(raw)
@@ -138,11 +142,15 @@ def new(form, year):
     return doc
 
 
-def serialize(form):
+def xml_bytes(form):
     # Puvodni kontrolni protokol se na pozmenenou pisemnost nevztahuje.
     root = ET.Element("Pisemnost", nazevSW="lean-cz-taxes")
     root.append(form)
     order = ["Veta" + code for code in ORDER[form.tag]] + ["Prilohy"]
     form[:] = sorted(form, key=lambda node: order.index(node.tag))
     ET.indent(root)
-    return ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8") + "\n"
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
+
+
+def serialize(form):
+    return xml_bytes(form).decode("utf-8")

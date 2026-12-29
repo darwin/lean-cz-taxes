@@ -185,6 +185,9 @@ předej příkazu místní cestou. Nevypisuj jeho obsah, identifikační údaje 
   `./alenka epo prepocitej PŘIZNÁNÍ.xml POTVRZENÍ.p7s --json`.
   [Scénář nepotřebuješ](../../doc/epo.md#přepočet-bez-scénáře). `sedi` potvrzuje dopočtené řádky, zadané údaje neověřuje.
   Volbu `--detail` s částkami použij jen se souhlasem uživatele.
+- Pro přepočet [bez původních identifikátorů](../../doc/epo.md#ptám-se-pro-kamaráda) použij
+  `./alenka epo anonymizuj PŘIZNÁNÍ.xml | ./alenka epo prepocitej --json`.
+  Mezivýsledek obsahuje částky a údaje o slevách. Nevypisuj ho do rozhovoru.
 - Pro postup použij `./alenka epo navod SCÉNÁŘ.md --varianta "Skutečnost" --html --vystup CESTA.html`.
   Zobrazení **Formulář** zachová polohu řádků v EPO. **Přehled** umožní filtrovat a odškrtávat kroky.
   U zkráceného přiznání zaměstnance přidej `--formular DPFZC1` za roky 2020 až 2023

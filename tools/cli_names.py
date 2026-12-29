@@ -21,6 +21,7 @@ COMMANDS = {
     "epo": ("epo",),
     "guide": ("navod", "guide"),
     "recalculate": ("prepocitej", "recalculate"),
+    "anonymize": ("anonymizuj", "anonymize"),
     "export": ("export",),
     "build": ("sestav", "build"),
     "doctor": ("diagnostika", "doctor"),
@@ -50,6 +51,7 @@ OPTIONS = {
     "formular": ("--formular", "--form"),
     "base": ("--zaklad", "--base"),
     "fu": ("--fu", "--tax-office"),
+    "friend": ("--ptam-se-pro-kamarada", "--asking-for-a-friend"),
 }
 
 RENAMED_OPTIONS = {"--prisne": OPTIONS["strict"][0]}

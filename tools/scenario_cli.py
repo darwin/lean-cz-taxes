@@ -149,6 +149,10 @@ def read_scenario(args):
 
 
 def print_result(args, document, output, term):
+    if isinstance(output, bytes):
+        # Kodovani v hlavicce XML plati i pri jinem kodovani terminalu.
+        sys.stdout.buffer.write(output)
+        return
     if args.command == "report" and args.out:
         write_private(args.out, output + "\n")
         output = safe(f"Zpráva uložena do {args.out}.")
@@ -190,7 +194,7 @@ def run_file(args, term, errors):
 def terminals(args):
     """Strojovy vystup vypne upravu pro terminal i u chybovych hlaseni."""
     machine = (getattr(args, "json", False) or args.command == "compile" or
-               (args.command == "epo" and getattr(args, "html", False)) or
+               (args.command == "epo" and (args.operation == "anonymize" or getattr(args, "html", False))) or
                (args.command == "snapshot" and not args.out))
     plain = machine or getattr(args, "plain", False)
     no_color = getattr(args, "no_color", False)

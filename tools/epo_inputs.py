@@ -24,6 +24,14 @@ def months(count, taken=()):
     return [month for month in range(1, 13) if month not in taken][:count]
 
 
+def form_year(form):
+    year = int(form.find("VetaD").get("rok"))
+    if form.tag not in FORMS_BY_YEAR.get(year, ()):
+        raise ValueError(f"Přiznání {form.tag} za rok {year} nepřepočítáme. "
+                         f"Podporujeme roky {year_list(sorted(FORMS_BY_YEAR))} s formulářem pro daný rok.")
+    return year
+
+
 class Inputs:
     """Zadani pro model a pole, ktera z priznani prevzalo (`copied`) nebo ktera porovnat nejde (`skipped`).
 
@@ -31,10 +39,7 @@ class Inputs:
     """
 
     def __init__(self, form):
-        self.form, self.year = form, int(form.find("VetaD").get("rok"))
-        if form.tag not in FORMS_BY_YEAR.get(self.year, ()):
-            raise ValueError(f"Přiznání {form.tag} za rok {self.year} nepřepočítáme. "
-                             f"Podporujeme roky {year_list(sorted(FORMS_BY_YEAR))} s formulářem pro daný rok.")
+        self.form, self.year = form, form_year(form)
         self.copied, self.skipped, self.limits, self.hints = set(), set(), [], []
         self.data = {"nazev": "Přiznání"}
         self.employment()

@@ -146,7 +146,8 @@ class DocumentationTests(TerminalCase):
                     snippets = body.splitlines()
                 else:
                     continue
-                for snippet in snippets:
+                # Kazdy prikaz v roure ma vlastni parser voleb.
+                for snippet in (command for line in snippets for command in line.split(" | ")):
                     # Zaznamy zkousek volaji nastroj jeste zrusenymi jmeny.
                     if not snippet.startswith(("./alenka ", "./berne ", "./cz-tax ")):
                         continue

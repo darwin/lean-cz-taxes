@@ -45,6 +45,7 @@ OUTPUTS = {
     "dukaz": "Potvrzené výsledky a části bez důkazu, s `--vystup` i soubor Leanu",
     "epo navod": "Návod pro EPO", "epo export": "Soubor XML a potvrzení", "epo over": "Kontrola XML",
     "epo prepocitej": "Přepočet podaných přiznání",
+    "epo anonymizuj": "XML pro přepočet pod jménem Josef Novák",
     "snimek vytvor": "Snímek v JSON, s `--vystup` potvrzení", "snimek porovnej": "Rozdíly snímků",
     "sestav": "Výpis sestavení modelu", "diagnostika": "Kontrola instalace", "doplnovani": "Skript pro shell",
 }
@@ -106,7 +107,7 @@ def catalogue(parser, children, names):
         for action in children[name]._actions:
             if not action.option_strings:
                 value = argument(action)
-                usage.append({"?": f"[{value}]", "+": f"{value}…"}.get(action.nargs, value))
+                usage.append({"?": f"[{value}]", "+": f"{value}…", "*": f"[{value}…]"}.get(action.nargs, value))
                 continue
             flag, *alternatives = action.option_strings
             if flag in common or not flag.startswith("--"):

@@ -1,6 +1,7 @@
 """Definice prikazu alenka a kontrola kombinaci voleb pred otevrenim souboru."""
 
 from pathlib import Path
+import sys
 
 import completion
 import epo
@@ -203,6 +204,8 @@ def parse_options(parser, commands):
         return args
 
     command = commands[args.command]
+    if args.command == "epo" and args.operation == "recalculate" and not args.file and sys.stdin.isatty():
+        command.error("Zadejte soubor přiznání nebo ho předejte na standardním vstupu.")
     if args.root_json:
         if not hasattr(args, "json"):
             command.error("Tento příkaz nepodporuje --json.")
