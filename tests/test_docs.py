@@ -601,7 +601,7 @@ class DocumentationTests(TerminalCase):
             self.assertIn(sentence, text)
 
     def test_adviser_return(self):
-        """Pred podanim. Vynechany dar neodhali prepocet priznani, ale az porovnani se scenarem."""
+        """Pred podanim. Vynechany dar neodhali prepocet priznani, ale az porovnani se scenarem. Zkracene ho ukazuje i README."""
         page = ADVISERS.read_text(encoding="utf-8")
         xml = ROOT / "examples/epo-bez-daru.xml"
         self.assertIn("Sedí", self.cli("epo", "prepocitej", xml))
@@ -619,6 +619,10 @@ class DocumentationTests(TerminalCase):
         for sentence in (f"potvrzení o daru {money(gift['scenar'])}.", f"a přesto by klientka zaplatila o {extra} víc.",
                          f"Bez druhé kontroly by klientka zaplatila o {extra} víc."):
             self.assertIn(sentence, text)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"{shown[0]}\n{shown[-1]}\n\n", readme)
+        for sentence in (f"Programátorka darovala {money(gift['scenar'])} a", f"**Bez kontroly by zaplatila o {extra} víc.**"):
+            self.assertIn(sentence, readme)
         # Zaver vypisu za celou slozku sklada stejna funkce jako prikaz.
         folder = [{"vysledek": "nesedi" if number == 42 else "sedi", "soubory": [number]} for number in range(1, 61)]
         self.assertIn("```text\n" + "\n".join(summary(folder, None, Terminal(80, False))) + "```", page)
@@ -814,9 +818,18 @@ class DocumentationTests(TerminalCase):
             hana = row["osoby"]["hana"]
             verify(payments, row["nazev"], hana["hrubePodily"], hana["srazka"], hana["vyplaty"],
                    row["firmy"]["most"]["nerozdeleno"])
-        for transfer in scenarios("fond")[0]["prevody"]:
-            verify(payments, {"zari": "Září", "listopad": "Listopad"}[transfer["id"]],
-                   *(transfer[k] for k in ("zeZisku", "zMajetku", "srazka", "ciste")))
+        # Fond ukazuje i README. Castky podle mesice plati pro obe poradi prijemcu.
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for row in scenarios("fond"):
+            for transfer in row["prevody"]:
+                month = {"zari": "Září", "listopad": "Listopad"}[transfer["id"]]
+                verify(payments, month, *(transfer[k] for k in ("zeZisku", "zMajetku", "srazka", "ciste")))
+                verify(readme, month, *(transfer[k] for k in ("zeZisku", "srazka", "ciste")))
+            first, second = row["prevody"]
+            self.assertEqual(first["hrube"], second["hrube"])
+            for sentence in (f"vyplatit po {money(first['hrube'])}, jednomu v září", f"rozdělit {money(first['ziskPred'])}, zbytek",
+                             f"až v listopadu, má o {money(second['ciste'] - first['ciste'])} víc."):
+                self.assertIn(sentence, readme)
 
     def test_year_parameters(self):
         """Prehledy hodnot podle roku se porovnaji s konstantami modelu."""

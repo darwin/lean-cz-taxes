@@ -33,7 +33,9 @@ Alenka porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na
 
 Ať už projekt použijete k čemukoli, [za výsledky neručíme](#bez-záruky).
 
-## Výdajový paušál, nebo skutečné výdaje?
+## Ukázky
+
+### Výdajový paušál, nebo skutečné výdaje?
 
 Živnostník v roce 2026 přijal 1 500 000 Kč a zaplatil 1 000 000 Kč uznatelných výdajů.
 V [jeho scénáři](examples/scenare/osvc.md) stačí k porovnání s výdajovým paušálem dva řádky.
@@ -47,6 +49,32 @@ varianta "Skutečné výdaje" z "Výdajový paušál"
 Změnilo se, kolik si živnostník mohl odečíst při výpočtu daně a pojistného.
 
 [![Skutečné výdaje proti výdajovému paušálu a složení částky, která zbude navíc](doc/obrazky/zprava.png)](doc/galerie.md)
+
+### Je v přiznání všechno?
+
+Programátorka darovala 20 000 Kč a potvrzení poslala poradci. V [přiznání](examples/epo-bez-daru.xml) dar chybí,
+i když všechny součty souhlasí. Chybu ukáže až porovnání s [jejími podklady](examples/scenare/dar-v-podkladech.md).
+
+| Řádek | Položka | Podle podkladů | V přiznání |
+| --- | --- | ---: | ---: |
+| 46 | Uplatněné dary | 20 000 Kč | — |
+| 91 | Doplatek (+) / přeplatek (−) | 71 160 Kč | 74 160 Kč |
+
+**Bez kontroly by zaplatila o 3 000 Kč víc.** [Jak zkontrolovat vlastní přiznání](doc/epo.md#podané-přiznání)
+
+### Komu má fond vyplatit peníze dřív?
+
+[Svěřenský fond](examples/scenare/fond.md) má zakladatelce a jejímu synovi vyplatit po 100 000 Kč, jednomu v září
+a druhému v listopadu. Ze zisku může rozdělit 120 000 Kč, zbytek doplatí z peněz, které do něj zakladatelka vložila.
+
+| Výplata | Ze zisku | Sražená daň | Příjemce dostane |
+| --- | ---: | ---: | ---: |
+| Září | 100 000 Kč | 15 000 Kč | 85 000 Kč |
+| Listopad | 20 000 Kč | 3 000 Kč | 97 000 Kč |
+
+**Kdo dostane peníze až v listopadu, má o 12 000 Kč víc.** Podle
+[zákona](sources/esbirka/sb-1992-586/2026-08-01.md#-21c) se nejdřív vyplácí zisk a daň se tady sráží jen z něj.
+[Další příklady fondů a holdingů](doc/fond-a-holding.md)
 
 ## Jak to spustit
 
