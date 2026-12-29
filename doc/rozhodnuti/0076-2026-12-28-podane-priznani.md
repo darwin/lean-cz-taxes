@@ -19,6 +19,7 @@ a jeho XML může uvádět nižší verzi. Minulá přiznání tak většinou ne
 4. Vyšší verzi odmítneme. Podle [rozhodnutí 0015](0015-2026-12-13-pracovni-xml.md) musíme nejdřív ověřit mapu řádků.
 5. `epo export --zaklad` přijme stejné soubory jako kontrola. Zapisuje jen pole z mapy a číslo verze v kopii nemění.
 6. Výstup ani chybové hlášení neopisují obsah souboru. V potvrzení bývá i heslo k podání a e-mail.
+7. Desetinnou čárku čteme stejně jako tečku. Popis rozhraní předepisuje tečku, v podaných přiznáních je ale i čárka.
 
 ## Zamítnuté alternativy
 

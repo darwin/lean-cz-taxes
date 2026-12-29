@@ -284,6 +284,13 @@ platbyDane.srazeneZalohy = 250000""")
                 values = {r["radek"]: r["epo"] for r in json.loads(checked, parse_float=Decimal)["radky"]}
                 self.assertEqual(values[row], Decimal("433975.04"))
                 self.assertEqual(values[rounded], 433976)
+            # Popis rozhrani predepisuje tecku, podana priznani ale maji i desetinnou carku.
+            commas = xml.replace("433975.04", "433975,04").replace("<VetaS", '<VetaS kc_op34_4="0,00"')
+            path.write_text(commas, encoding="utf-8")
+            self.assertEqual(self.cli("epo", "over", plan, path, "--json"), checked)
+            filled = self.cli("epo", "export", plan, "--formular", form, "--zaklad", path, "--json",
+                              "--vystup", self.root / (form + "-kopie.xml"))
+            self.assertEqual(json.loads(filled)["zapsano"], 0)
 
     def test_bad_input(self):
         path = self.root / "bad.xml"

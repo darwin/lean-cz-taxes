@@ -25,7 +25,7 @@ ORDER.update({FULL_2020: ORDER[FULL][:ORDER[FULL].index("Z")], OLD_FULL: ORDER[F
 SINGLE = set("D P O S B T U V W N Z".split())
 MAX_SIZE = 32 * 1024 * 1024
 RELEASE = re.compile(r"[0-9]{1,2}(?:\.[0-9]{1,2}){1,2}")
-NUMBER = re.compile(r"[+-]?[0-9]{1,14}(?:\.[0-9]{1,4})?")
+NUMBER = re.compile(r"[+-]?[0-9]{1,14}(?:[.,][0-9]{1,4})?")
 
 
 def release(version):
@@ -116,7 +116,8 @@ def value(item, attr):
         if raw in ("A", "N"):
             return raw
     elif NUMBER.fullmatch(raw):
-        return Decimal(raw)
+        # Popis rozhrani predepisuje tecku, podana priznani ale maji i desetinnou carku.
+        return Decimal(raw.replace(",", "."))
     raise ValueError(f"Neplatná hodnota pole {item.tag}.{attr} v XML.")
 
 

@@ -30,7 +30,7 @@ def other_fields(form, fields):
         if tag in ("VetaP", "VetaB", "VetaN", "Prilohy", "VetaR"):
             continue
         for key, raw in item.attrib.items():
-            if (tag, i, key) in mapped or not raw.strip() or re.fullmatch(r"[+-]?0+(\.0+)?", raw.strip()):
+            if (tag, i, key) in mapped or not raw.strip() or re.fullmatch(r"[+-]?0+([.,]0+)?", raw.strip()):
                 continue
             if tag == "VetaA" and key in ("vyzdite_prijmeni", "vyzdite_jmeno", "vyzdite_r_cislo", "vyzdite_d_nar"):
                 continue
