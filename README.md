@@ -12,8 +12,10 @@
 > Dokumentace i chování Alenky se mohou změnit.
 <!-- /verze -->
 
-**Kolik mi po dani a pojistném zbude?** V Markdownu popíšete svou situaci a přidáte variantu.
-Alenka porovná výsledky a ukáže, co rozdíl způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
+## Kolik mi po daních zbude čistého?
+
+V Markdownu [popíšete svou situaci](examples/scenare/osvc.md) a přidáte variantu. Alenka porovná výsledky a ukáže,
+co rozdíl v daních a pojistném způsobilo. Výpočet běží na vašem počítači v [Leanu 4](https://lean-lang.org).
 
 **[Galerie šesti ukázek](doc/galerie.md)** · [První vlastní výpočet](doc/rychly-start.md) ·
 [Instalace s agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
