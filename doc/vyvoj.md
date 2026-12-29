@@ -186,7 +186,8 @@ ze závěrečného snímku [animace](obrazky/porovnani.svg). Na GitHubu k němu 
 > A tool that compares Czech tax and insurance scenarios written in Markdown. Run calculations locally
 > with a Lean 4 model, machine-checked proofs and links to Czech statutes.
 
-`czech-republic` · `taxes` · `social-insurance` · `vat` · `lean4` · `formal-verification` · `markdown` · `cli`
+`alenka` · `czech-republic` · `taxes` · `social-insurance` · `vat` ·
+`lean4` · `formal-verification` · `markdown` · `cli`
 
 Změněný náhled je potřeba nahrát ručně v nastavení repozitáře. Wiki a Projects jsou vypnuté, návody
 i [backlog](../BACKLOG.md) máme v repozitáři. [Pravidla na GitHubu](https://github.com/darwin/lean-cz-taxes/rules)
