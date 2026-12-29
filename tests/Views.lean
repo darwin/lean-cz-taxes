@@ -34,14 +34,12 @@ private def separate (p : Policy) :=
 example : separate up - separate down = 15 := by decide +kernel
 
 -- Hranice koeficientu 49,995 % v radku 324 pri nezmenenem obecnem zakladu.
-private def general (p : Policy) (ratio : Rat → Rat) :=
+private def general (p : Policy) (cap : Rat → Rat → Rat := (· * ·)) :=
   let f := p.source ⟨1999799/2, 0, 300000⟩ 30
-  computeCredited p2026 { capital.other := 2000000 } none [f] [] ratio
+  computeCredited p2026 { capital.other := 2000000 } none [f] [] cap
 
-example : (general down id).result.annualNet - (general up id).result.annualNet = 1 := by decide +kernel
-example : (general down roundedRatio).result.annualNet - (general up roundedRatio).result.annualNet = 32 :=
-  by decide +kernel
-example : (general up roundedRatio).generalCredit - (general down roundedRatio).generalCredit = 318976/10000 :=
-  by decide +kernel
+example : (general down).result.annualNet - (general up).result.annualNet = 1 := by decide +kernel
+example : (general down creditCap).result.annualNet - (general up creditCap).result.annualNet = 32 := by decide +kernel
+example : (general up creditCap).generalCredit - (general down creditCap).generalCredit = 3190/100 := by decide +kernel
 
 end Credit

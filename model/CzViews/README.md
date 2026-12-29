@@ -37,20 +37,20 @@ Druhý postup se nabídne jen u ručních úhrnů s kladnými výdaji.
 - `eligible_gap` omezuje rozdíl daně uznatelné podle smlouvy na jednu korunu při stejné sazbě od 0 do 100 %.
 - `simpleCredit_gap` omezuje rozdíl prostého zápočtu za stát před souhrnným omezením. Pro nezápornou
   daň a příjem po výdajích je horní mezí větší z jedné koruny a změny českého stropu. Pro absolutní rozdíl
-  použijte větu v obou směrech. Daň před zápočtem, základ i výpočet koeficientu se mohou lišit.
+  použijte větu v obou směrech. Daň před zápočtem, základ i zaokrouhlení stropu se mohou lišit.
 
 ### Proč jedna koruna nestačí pro celou daň
 
 [Příklady v Leanu](../../tests/Views.lean) ukazují dva různé kroky. V samostatném základu při dividendě
 99 999,50 Kč bez zahraniční daně dělí větve hranice celé stovky. Výsledná daň se liší o 15 Kč.
 V obecném základu 2 000 000 Kč při zahraničním příjmu 999 899,50 Kč, dani 300 000 Kč a smluvním
-limitu 30 % vychází bez korekcí rozdíl daně 1 Kč. S korekcí řádku 324 vyjdou podíly 49,99 % a 50,00 %.
-Rozdíl zápočtů je 31,8976 Kč, rozdíl daní 32 Kč.
+limitu 30 % vychází bez korekcí rozdíl daně 1 Kč. S korekcí řádků 324 a 325 vyjdou podíly 49,99 % a 50,00 %.
+Rozdíl zápočtů je 31,90 Kč, rozdíl daní 32 Kč.
 
 Pro oba režimy dohromady proto nemáme pevnou korunovou mez nezávislou na vstupu. Uvažujme pro celé
 `n ≥ 100` základ `20 000 × n` Kč z kapitálu bez odpočtů, zahraniční příjem `9 999 × n − 0,50` Kč,
 zahraniční daň `3 000 × n` Kč a stejný limit 30 %. S korekcí vyjdou opět podíly 49,99 % a 50,00 %.
-Oba české stropy jsou nižší než smluvní limit. Jejich rozdíl je jedna desetitisícina daně podle § 16
+Oba české stropy jsou nižší než smluvní limit. Jejich rozdíl je až na haléře jedna desetitisícina daně podle § 16
 a roste se základem. Ani zaokrouhlení daně na celé Kč a stejná sleva na poplatníka růst nezastaví.
 
 ## Seskupení derivátů

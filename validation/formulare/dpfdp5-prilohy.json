@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob za rok 2020, přílohy č. 1 až 3, MOJE daně",
-    "struktura": "DPFDP5, popis struktury 06.03.02 ze dne 11. 9. 2023",
+    "struktura": "DPFDP5, popis struktury 06.03.02 ze dne 11. 9. 2023. Běhy z 29. 12. 2026 v EPO 52.2.1.13292.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP5",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP5"
   },
@@ -78,8 +78,7 @@
       "obdobiModelu": 2020,
       "varianta": {"zamestnani": 500000, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}, "povinnePojistne": 169000},
       "zadano": {"31": 500000, "38": 333333, "321": 333333, "322": 0, "323": 60000, "32": 169000},
-      "hodnoty": {"31": 500000, "32": 169000, "34": 669000, "36": 669000, "38": 333333, "41": 333333, "42": 1002333, "45": 1002333, "55": 1002333, "56": 1002300, "57": 150345, "321": 333333, "322": 0, "323": 60000, "324": 33.26, "325": 50004.75, "326": 50004.75, "327": 9995.25, "328": 50004.75, "329": 9995.25, "330": 100340.25},
-      "odchylky": {"duvod": "EPO zobrazuje odvozené částky na haléře. Model po korekci procentního podílu zachová přesný součin až do zaokrouhlení daně.", "model": {"326": 50004.747, "329": 9995.253}}
+      "hodnoty": {"31": 500000, "32": 169000, "34": 669000, "36": 669000, "38": 333333, "41": 333333, "42": 1002333, "45": 1002333, "55": 1002333, "56": 1002300, "57": 150345, "321": 333333, "322": 0, "323": 60000, "324": 33.26, "325": 50004.75, "326": 50004.75, "327": 9995.25, "328": 50004.75, "329": 9995.25, "330": 100340.25}
     },
     {
       "nazev": "2020 – zápočet při základu jeden milion",
@@ -100,8 +99,18 @@
       "obdobiModelu": 2020,
       "varianta": {"zamestnani": 2100000, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}, "povinnePojistne": 603676},
       "zadano": {"31": 2100000, "38": 333333, "321": 333333, "322": 0, "323": 60000, "32": 603676},
-      "hodnoty": {"31": 2100000, "32": 603676, "34": 2703676, "36": 2703676, "38": 333333, "41": 333333, "42": 3037009, "45": 3037009, "55": 3037009, "56": 3037000, "57": 455550, "59": 29954.4, "321": 333333, "322": 0, "323": 60000, "324": 10.98, "325": 53308.38, "326": 53308.38, "327": 6691.62, "328": 53308.38, "329": 6691.62, "330": 432196.02},
-      "odchylky": {"duvod": "EPO zobrazuje odvozené částky na haléře. Model po korekci procentního podílu zachová přesný součin až do zaokrouhlení daně.", "model": {"326": 53308.38312, "329": 6691.61688}}
+      "hodnoty": {"31": 2100000, "32": 603676, "34": 2703676, "36": 2703676, "38": 333333, "41": 333333, "42": 3037009, "45": 3037009, "55": 3037009, "56": 3037000, "57": 455550, "59": 29954.4, "321": 333333, "322": 0, "323": 60000, "324": 10.98, "325": 53308.38, "326": 53308.38, "327": 6691.62, "328": 53308.38, "329": 6691.62, "330": 432196.02}
+    },
+    {
+      "nazev": "2020 – strop zápočtu na haléře",
+      "popis": "Kapitálový příjem včetně 339 000 Kč z Německa. Z podílu 42,97 % vychází strop zápočtu 50 854,995 Kč. EPO ho na ř. 325 zaokrouhlilo na 50 855 Kč. Nezaokrouhlený strop by daň po zápočtu zvýšil o 1 Kč.",
+      "obdobi": 2020,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2020,
+      "varianta": {"kapital": {"ostatni": 789000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 339000, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"38": 789000, "321": 339000, "322": 0, "323": 60000},
+      "hodnoty": {"38": 789000, "41": 789000, "42": 789000, "45": 789000, "55": 789000, "56": 789000, "57": 118350, "321": 339000, "322": 0, "323": 60000, "324": 42.97, "325": 50855, "326": 50855, "327": 9145, "328": 50855, "329": 9145, "330": 67495, "58": 67495, "64": 24840, "70": 24840, "71": 42655, "74": 42655, "91": 42655},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {
       "nazev": "2020 – solidární zvýšení, oba odpočty a tři osobní slevy",

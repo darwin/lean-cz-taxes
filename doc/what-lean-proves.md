@@ -26,7 +26,7 @@ and from what we assume.
 | Theorems | 879 | Public theorems, 406 with parameters and 473 about concrete cases |
 | Rules | 834 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 3047 | Verbatim excerpts, including conditions and provisions left out of the model |
-| Outside cases | 664 | Inputs with a published result, including explained differences |
+| Outside cases | 671 | Inputs with a published result, including explained differences |
 
 <!-- rozsah:konec -->
 

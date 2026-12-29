@@ -16,8 +16,10 @@ from model_cli import MODEL_BIN, with_quotes
 import proofs
 from receipt import model_notes, witnesses
 from scenarios import compile_document
+from snapshot_diff import proof_references
 import snapshots
 from source_batch import manifest
+from year_transfers import amount
 
 # Snimky pred rozsirenim na rok 2024. Na nove zaznamy stejneho zadani zmeny neaplikujeme.
 MANIFEST_2025_2027 = "c611a239bc41749d876acd04abb1fd421600b0c3c073083ab3ffdebc60584685"
@@ -64,8 +66,13 @@ def expect_personal_credits(result):
                 entry["deklarace"] = sorted({*entry["deklarace"], personal} - {total})
 
 
-# Slevy na pojistnem zmenily jen dovetek tri poznamek. Vypocty bez slevy zustaly stejne.
+# Slevy na pojistnem zmenily jen dovetek tri poznamek. Vypocty bez slevy zustaly stejne. Strop zahranicniho zapoctu
+# zaokrouhluje vychozi vystup krome podilu i na halere.
 REWORDED = {
+    "foreign-credit.base": (
+        "Cisty model pocita podil presne. Vychozi vystup zaokrouhli procentni podil v obecnem zakladu na dve desetinna mista podle",
+        "Cisty model pocita podil i strop presne. Vychozi vystup zaokrouhli v obecnem zakladu procentni podil na dve desetinna "
+        "mista a strop na halere podle"),
     "salary.employer": ("spolecna bezna sazba bez slev na pojistnem.",
                         "jen bezna sazba a pred slevami. Zvysene sazby pocita modul Activities, slevy modul Discounts."),
     "salary.insurance": ("a slev na pojistnem,", "a pred slevami na pojistnem,"),
@@ -127,6 +134,22 @@ def expect_split_modules(doc):
                 entry.update(modul=f"CzLaw.Zdp.{topic}.{new}", soubor=f"CzLaw/Zdp/{topic}/{new}.lean")
 
 
+def expect_needed_caps(result):
+    """Zaokrouhleny strop zapoctu dnes doklad uvadi jen tehdy, kdyz zmeni zapoctenou dan. Starsi doklady zapisovaly kazdy
+    nepresny podil, i kdyz zapocet omezila az zaplacena dan. S posledni korekci odpadnou i jeji vety."""
+    for doc in snapshots.documents(result):
+        rows = doc.get("doklady", doc["varianty"])
+        corrected = any(row.get("korekce") for row in rows)
+        for row in rows:
+            for change in list(row.get("korekce", [])):
+                if change["radek"] == "324 (%)":
+                    share = min(amount(change["presne"]), amount(change["podleFormulare"])) / 100
+                    if amount(row["radky"]["zapocet § 38f: obecny zaklad"]) <= amount(row["radky"]["dan § 16"]) * share:
+                        row["korekce"].remove(change)
+        if corrected and "vety" in doc and not any(row["korekce"] for row in rows):
+            doc["vety"] = {name: entry for name, entry in doc["vety"].items() if entry["knihovna"] != "CzFixes"}
+
+
 def expect_moved_lines(result):
     """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova citace i veta. Mimo vyjmenovane
     presuny dal porovnavame i soubor. Zmizela nebo zmenena puvodni citace ci veta zustane rozdilem."""
@@ -186,7 +209,17 @@ def differences(comparison):
 
 def expect_earlier_periods(result):
     """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024."""
+    for doc in snapshots.documents(result):
+        for key, entry in doc["vyklady"].items():
+            if key == "foreign-credit.base":
+                entry["text"] = entry["text"].replace(
+                    "v samostatnem zakladu dan podle § 16a.",
+                    "v roce 2020 vcetne solidarniho zvyseni. U samostatneho zakladu od roku 2021 je to dan podle § 16a."
+                ).replace("EPO za roky 2025 a 2026.", "EPO za roky 2020 az 2026.")
+            elif key == "foreign-credit.scope":
+                entry["text"] = entry["text"].replace("Metodu vynetí,", "Metodu vyneti,")
     expect_personal_credits(result)
+    expect_needed_caps(result)
     expect_moved_lines(result)
     expect_employers(result)
     for doc in snapshots.documents(result):
@@ -199,19 +232,9 @@ def expect_earlier_periods(result):
                         view["roky"][:0] = [2020, 2021, 2022, 2023, 2024]
         # Nova deklarace zachovava halere solidarniho zvyseni pred zapoctem.
         expect_declaration(doc, "CzLaw.Zdp.Dpfo.beforeCredit", "CzLaw.Zdp.Dpfo.computeCredited")
-        for key, entry in doc["vyklady"].items():
-            if key == "foreign-credit.base":
-                entry["text"] = entry["text"].replace(
-                    "v samostatnem zakladu dan podle § 16a.",
-                    "v roce 2020 vcetne solidarniho zvyseni. U samostatneho zakladu od roku 2021 je to dan podle § 16a."
-                ).replace("EPO za roky 2025 a 2026.", "EPO za roky 2020 az 2026.")
-            elif key == "foreign-credit.scope":
-                entry["text"] = entry["text"].replace("Metodu vynetí,", "Metodu vyneti,")
-        # Vsechny tri korekce dokladaji i vypocty DPFDP5 a DPFDP6.
+        # Zbyvajici korekce dokladaji i vypocty DPFDP5 a DPFDP6.
         for row in doc["doklady"]:
             for correction in row.get("korekce", []):
-                if correction["id"] == "formular.koeficient-zapoctu" and correction["overenoProObdobi"] == [2025, 2026]:
-                    correction["overenoProObdobi"].insert(0, 2024)
                 if correction["overenoProObdobi"] == [2024, 2025, 2026]:
                     correction["overenoProObdobi"][:0] = [2020, 2021, 2022, 2023]
         # Vazby na vety i jejich zdrojove polohy odpovidaji dnesnimu katalogu Leanu.
@@ -368,13 +391,15 @@ class E2ETests(unittest.TestCase):
                     self.assertFalse(comparison["shodaVysledku"])
                     self.assertEqual(comparison["vyklady"], snapshots.changes(
                         snapshots.references(original, "vyklady"), snapshots.references(expected["vysledek"], "vyklady")))
-                    self.assertTrue(all("po" in change for change in comparison["vety"]))
+                    self.assertEqual([change["pole"] for change in comparison["vety"] if "po" not in change], sorted(
+                        set(proof_references(original)) - set(proof_references(expected["vysledek"]))))
                     self.assertEqual(comparison["vysledky"], snapshots.amendments(original, expected["vysledek"]))
                     self.assertEqual(comparison["kontrola"],
                                      snapshots.changes(original["kontrola"], expected["vysledek"]["kontrola"]))
                     comparison = snapshots.compare(expected)
                 moved = deepcopy(expected["vysledek"])
                 expect_personal_credits(moved)
+                expect_needed_caps(moved)
                 expect_moved_lines(moved)
                 expect_employers(moved)
                 expect_applied_credits(moved)

@@ -269,16 +269,16 @@ def changeJson (p : Params) (c : Change) : Json :=
 private def Assessment.viewJson (r : Assessment) (p : Params) (view : ViewInput.Record) : Json := Id.run do
   unless view.spec.question == "foreignCredit.rounding" do return view.json
   let v := r.variant
-  let detail (kind : String) (liability : Rat) (base : Rat) (ratio : Rat → Rat) (s : CreditSource) :=
+  let detail (kind : String) (liability base : Rat) (ratio : Rat → Rat) (cap : Rat → Rat → Rat) (s : CreditSource) :=
     let f := s.toForeignIncome
     let share := if base ≤ 0 then 0 else ratio ((f.income : Rat) / base)
     Json.mkObj [("stat", toJson s.state), ("zaklad", toJson kind), ("koeficientPct", exactNumber (share * 100)),
-      ("ceskyStrop", exactNumber (CzViews.Zdp.Dpfo.ForeignCredit.cap liability base f.income ratio)),
-      ("uznatelnaDan", exactNumber f.eligibleTax), ("zapocetPredOmezenim", exactNumber (simpleCredit liability base f ratio))]
+      ("ceskyStrop", exactNumber (CzViews.Zdp.Dpfo.ForeignCredit.limit liability base f.income cap)),
+      ("uznatelnaDan", exactNumber f.eligibleTax), ("zapocetPredOmezenim", exactNumber (simpleCredit liability base f cap))]
   let sources := r.tax.toList.flatMap fun t =>
     let liability := beforeCredit p { v.taxpayer with employment := v.annualEmployment p }
-    v.foreignGeneral.map (detail "obecny" liability t.taxBase v.generalRatio) ++
-    v.foreignSeparate.map (detail "samostatny" (separateTax v.separateIncome) v.separateIncome id)
+    v.foreignGeneral.map (detail "obecny" liability t.taxBase (if v.forms then roundedRatio else id) v.generalCap) ++
+    v.foreignSeparate.map (detail "samostatny" (separateTax v.separateIncome) v.separateIncome id (· * ·))
   let total := (r.credit.map (fun x => x.1 + x.2.1)).getD 0
   return (view.json.setObjVal! "zapocty" (toJson sources)).setObjVal! "zapocet" (exactNumber total)
 

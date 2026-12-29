@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, přílohy č. 1 až 3, MOJE daně",
-    "struktura": "DPFDP6, popis struktury 03.01.01 ze dne 29. 11. 2023",
+    "struktura": "DPFDP6, popis struktury 03.01.01 ze dne 29. 11. 2023. Běhy z 29. 12. 2026 v EPO 52.2.1.13292.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP6",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP6"
   },
@@ -86,6 +86,17 @@
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {
+      "nazev": "2021 – strop zápočtu na haléře",
+      "popis": "Kapitálový příjem včetně 339 000 Kč z Německa. Z podílu 42,97 % vychází strop zápočtu 50 854,995 Kč. EPO ho na ř. 325 zaokrouhlilo na 50 855 Kč. Nezaokrouhlený strop by daň po zápočtu zvýšil o 1 Kč.",
+      "obdobi": 2021,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2021,
+      "varianta": {"kapital": {"ostatni": 789000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 339000, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"38": 789000, "321": 339000, "322": 0, "323": 60000},
+      "hodnoty": {"38": 789000, "41": 789000, "42": 789000, "45": 789000, "55": 789000, "56": 789000, "57": 118350, "321": 339000, "322": 0, "323": 60000, "324": 42.97, "325": 50855, "326": 50855, "327": 9145, "328": 50855, "329": 9145, "330": 67495, "58": 67495, "60": 67495, "64": 27840, "70": 27840, "71": 39655, "74": 39655, "75": 39655, "77": 39655, "77a": 0, "91": 39655},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
       "nazev": "2021 – vyšší sazba, oba odpočty a tři osobní slevy",
       "popis": "Zadána mzda, dar, příspěvky na penzi, životní pojištění, měsíce manželství a studia, školkovné a sražené zálohy. Základní sleva se doplnila automaticky.",
       "obdobi": 2021,
@@ -115,6 +126,17 @@
       "varianta": {"zamestnani": 666667, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"31": 666667, "38": 333333, "321": 333333, "322": 0, "323": 60000},
       "hodnoty": {"31": 666667, "34": 666667, "36": 666667, "38": 333333, "41": 333333, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 333333, "322": 0, "323": 60000, "324": 33.33, "325": 49995, "326": 49995, "327": 10005, "328": 49995, "329": 10005, "330": 100005},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2022 – strop zápočtu na haléře",
+      "popis": "Kapitálový příjem včetně 339 000 Kč z Německa. Z podílu 42,97 % vychází strop zápočtu 50 854,995 Kč. EPO ho na ř. 325 zaokrouhlilo na 50 855 Kč. Nezaokrouhlený strop by daň po zápočtu zvýšil o 1 Kč.",
+      "obdobi": 2022,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2022,
+      "varianta": {"kapital": {"ostatni": 789000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 339000, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"38": 789000, "321": 339000, "322": 0, "323": 60000},
+      "hodnoty": {"38": 789000, "41": 789000, "42": 789000, "45": 789000, "55": 789000, "56": 789000, "57": 118350, "321": 339000, "322": 0, "323": 60000, "324": 42.97, "325": 50855, "326": 50855, "327": 9145, "328": 50855, "329": 9145, "330": 67495, "58": 67495, "60": 67495, "64": 30840, "70": 30840, "71": 36655, "74": 36655, "75": 36655, "77": 36655, "77a": 0, "91": 36655},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {
@@ -158,6 +180,17 @@
       "varianta": {"zamestnani": 666667, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"31": 666667, "38": 333333, "321": 333333, "322": 0, "323": 60000},
       "hodnoty": {"31": 666667, "34": 666667, "36": 666667, "38": 333333, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 333333, "322": 0, "323": 60000, "324": 33.33, "325": 49995, "326": 49995, "328": 49995, "327": 10005, "329": 10005, "330": 100005, "58": 100005, "60": 100005, "64": 30840, "70": 30840, "71": 69165, "74": 69165, "75": 69165, "77": 69165, "91": 69165, "77a": 0, "41": 333333},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2023 – strop zápočtu na haléře",
+      "popis": "Kapitálový příjem včetně 339 000 Kč z Německa. Z podílu 42,97 % vychází strop zápočtu 50 854,995 Kč. EPO ho na ř. 325 zaokrouhlilo na 50 855 Kč. Nezaokrouhlený strop by daň po zápočtu zvýšil o 1 Kč.",
+      "obdobi": 2023,
+      "overeno": "2026-12-29",
+      "obdobiModelu": 2023,
+      "varianta": {"kapital": {"ostatni": 789000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 339000, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"38": 789000, "321": 339000, "322": 0, "323": 60000},
+      "hodnoty": {"38": 789000, "41": 789000, "42": 789000, "45": 789000, "55": 789000, "56": 789000, "57": 118350, "321": 339000, "322": 0, "323": 60000, "324": 42.97, "325": 50855, "326": 50855, "327": 9145, "328": 50855, "329": 9145, "330": 67495, "58": 67495, "60": 67495, "64": 30840, "70": 30840, "71": 36655, "74": 36655, "75": 36655, "77": 36655, "77a": 0, "91": 36655},
       "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {

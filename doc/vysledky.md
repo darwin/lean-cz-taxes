@@ -109,12 +109,12 @@ Podnikateli, který v roce 2027 poprvé zaeviduje tržbu a uplatní jen základn
 
 V [modulu pro § 38f](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean) věta `simpleCredit_bounds` omezuje zápočet za stát
 zdola nulou a shora zaplacenou daní i českou daní připadající na daný příjem. Předpokládá nezápornou daň,
-příjem a smluvní sazbu. Při nekladném základu je zápočet nulový. U zaokrouhleného podílu musí úprava zachovat
-nezápornost a český strop se počítá s týmž upraveným podílem.
+příjem a smluvní sazbu. Při nekladném základu je zápočet nulový. Strop zaokrouhlený podle formuláře musí
+zůstat nezáporný.
 
 Podle `foreignCredit_le_paid` nepřekročí zápočet za všechny státy úhrn zaplacených daní.
 Věta `computeCredited_unclaimed_nonneg` dokazuje nezápornost nezapočtené částky za oba základy dohromady.
-Pro tyto dvě meze stačí nezáporné zahraniční daně bez ohledu na způsob úpravy podílu.
+Pro tyto dvě meze stačí nezáporné zahraniční daně bez ohledu na způsob zaokrouhlení stropu.
 
 Věta `dividend_choice_2026` porovnává [obě volby základu](vstup/prijmy.md#zahraniční-příjmy-a-zápočet)
 u hrubé zahraniční dividendy 200 000 Kč při pouhé základní slevě na poplatníka.
@@ -152,8 +152,9 @@ Záporný výsledek znamená úsporu, nula shodu a kladný výsledek zvýšení 
 hranice vyšší sazby a sleva je v obou případech vyčerpaná, úspora je 8 × n Kč (`high`). Ve spodním pásmu
 včetně dividendy je rozdíl U − V (`low`). Při stejné nevyužité slevě jsou obě daně shodné.
 
-Věty platí pro čistý model. Nezahrnují bonus na děti ani vypořádání záloh. Zaokrouhlení koeficientu v `CzFixes` může
-změnit zápočet. Dokládají ho [příloha č. 3 za rok 2024 a přílohy č. 3 a 4](../validation/formulare/dpfdp7-prilohy.json) za roky 2025 a 2026. Chování formuláře za rok
+Věty platí pro čistý model. Nezahrnují bonus na děti ani vypořádání záloh. Zaokrouhlení koeficientu a stropu
+v `CzFixes` může změnit zápočet.
+Dokládají ho [příloha č. 3 za rok 2024 a přílohy č. 3 a 4](../validation/formulare/dpfdp7-prilohy.json) za roky 2025 a 2026. Chování formuláře za rok
 2027 z nich nevyvozujeme.
 
 ## Zdravotní pojistné OSVČ za roky 2020 až 2027

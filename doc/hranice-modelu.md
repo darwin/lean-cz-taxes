@@ -118,9 +118,9 @@ a odhady je použití stejného postupu neověřené. Volba `"korekce": "zadne"`
 - Při spolupráci zaokrouhlíme vlastní výdaje každého z manželů před rozdělením. Podíl může být opět zlomkem koruny.
   Řádky 107 a 108 vyplňuje poplatník, proto podíl dál nezaokrouhlujeme. Změnu převáděných výdajů uvádějí oba sloupce.
   Z výsledného základu se počítá i pojistné. Zvláštní zaokrouhlení pro přenos do přehledu není doložené.
-- `formular.koeficient-zapoctu` upraví řádek 324 pro každý stát v obecném základu na dvě desetinná místa
-  v procentech před výpočtem stropu. V samostatném základu zůstává přesný podíl.
-  V [doložených bězích](../validation/formulare/dpfdp7-prilohy.json) se zápočet proti čistému modelu lišil o 4,95 Kč oběma směry.
+- `formular.koeficient-zapoctu` zaokrouhlí pro každý stát v obecném základu podíl na řádku 324 na dvě desetinná místa
+  procent a strop na řádku 325 na haléře. V samostatném základu zůstává přesný podíl.
+  V [doložených bězích](../validation/formulare/dpfdp7-prilohy.json) se zápočet proti čistému modelu lišil nejvýše o 5 Kč.
   Při přepočtu záloh se zaokrouhlení použije jen při nezměněném základu a zahraničním příjmu.
   Nový podíl po vyloučení § 10 počítají oba režimy přesně. Výše zálohy odpovídá
   [dvěma hraničním běhům EPO za rok 2026](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).

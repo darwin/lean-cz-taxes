@@ -28,14 +28,14 @@ def ForeignIncome.eligibleTax (f : ForeignIncome) : Rat :=
 
 /-- § 38f odst. 2: prosty zapocet za jeden stat. Strop je soucin danove povinnosti a podilu prijmu ze zdroju
 v zahranici na zakladu dane. -/
-def simpleCredit (liability : Rat) (base : Rat) (f : ForeignIncome) (ratio : Rat → Rat := id) : Rat :=
-  if base ≤ 0 then 0 else min f.eligibleTax ((liability : Rat) * ratio ((f.income : Rat) / base))
+def simpleCredit (liability : Rat) (base : Rat) (f : ForeignIncome) (cap : Rat → Rat → Rat := (· * ·)) : Rat :=
+  if base ≤ 0 then 0 else min f.eligibleTax (cap liability ((f.income : Rat) / base))
 
 /-- § 38f odst. 2 a 8: zapocet se provede samostatne za kazdy stat a nejvyse do vzniklé danove povinnosti. -/
-def foreignCredit (liability : Rat) (base : Rat) (sources : List ForeignIncome) (ratio : Rat → Rat := id) : Rat :=
+def foreignCredit (liability : Rat) (base : Rat) (sources : List ForeignIncome) (cap : Rat → Rat → Rat := (· * ·)) : Rat :=
   match sources with
   | [] => 0
-  | fs => min (liability : Rat) (fs.map fun f => simpleCredit liability base f ratio).sum
+  | fs => min (liability : Rat) (fs.map fun f => simpleCredit liability base f cap).sum
 
 /-- Rocni vypocet se zapoctem a jeho casti: zapocet v obecnem a v samostatnem zakladu a dan zaplacena
 v zahranici, kterou zapocist nelze. -/
@@ -62,17 +62,17 @@ theorem beforeCredit_later (p : Params) (t : Taxpayer) (valid : p.superGross = f
 dan podle § 16 pred slevami a od roku 2021 i dan ze samostatneho zakladu pred odectem nevycerpaneho bonusu. -/
 -- MODEL: [foreign-credit.base] danovou povinnosti pro strop je dan podle § 16 pred slevami, v roce 2020
 -- vcetne solidarniho zvyseni. U samostatneho zakladu od roku 2021 je to dan podle § 16a.
--- Cisty model pocita podil presne. Vychozi vystup zaokrouhli procentni podil v obecnem zakladu
--- na dve desetinna mista podle EPO za roky 2020 az 2026. Dan po zapoctu zaokrouhli oba na cele koruny nahoru
--- (§ 146 odst. 1 danoveho radu).
+-- Cisty model pocita podil i strop presne. Vychozi vystup zaokrouhli v obecnem zakladu procentni podil na dve
+-- desetinna mista a strop na halere podle EPO za roky 2020 az 2026. Dan po zapoctu zaokrouhli oba na cele koruny
+-- nahoru (§ 146 odst. 1 danoveho radu).
 -- MODEL: [foreign-credit.scope] prijem po souvisejicich vydajich, zaplacenou dan a smluvni sazbu prebirame ze vstupu.
 -- Metodu vyneti, staty bez smlouvy, zahranicni prijmy ze zamestnani (§ 38f odst. 4) a pozdejsi uplatneni
 -- nezapoctene dane jako vydaje nepocitame.
 def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
-    (general separate : List ForeignIncome) (generalRatio : Rat → Rat := id) : CreditedResult :=
+    (general separate : List ForeignIncome) (generalCap : Rat → Rat → Rat := (· * ·)) : CreditedResult :=
   let rb := reducedBase t p
   let d16 := incomeTax p t
-  let generalCredit := foreignCredit (beforeCredit p t) (taxBase t p) general generalRatio
+  let generalCredit := foreignCredit (beforeCredit p t) (taxBase t p) general generalCap
   let c := credits35ba p t
   let before := (beforeCredit p t - generalCredit).ceil
   let applied := min c before
@@ -108,21 +108,21 @@ theorem computeCredited_nil (p : Params) (t : Taxpayer) (s : Option Int) :
   cases s <;> simp [computeCredited, compute, foreignCredit, whole, show beforeCredit p t - 0 = beforeCredit p t by grind, beforeCredit_ceil]
 
 /-- § 38f odst. 2 a 3: za jeden stat nelze zapocist vice nez skutecne zaplacenou dan.
-Pro tuto mez nezalezi na zpusobu zaokrouhleni podilu. -/
-theorem simpleCredit_le_paid (liability : Rat) (base : Rat) (f : ForeignIncome) (ratio : Rat → Rat)
-    (ht : 0 ≤ f.taxPaid) : simpleCredit liability base f ratio ≤ (f.taxPaid : Rat) := by
+Pro tuto mez nezalezi na zpusobu zaokrouhleni stropu. -/
+theorem simpleCredit_le_paid (liability : Rat) (base : Rat) (f : ForeignIncome) (cap : Rat → Rat → Rat)
+    (ht : 0 ≤ f.taxPaid) : simpleCredit liability base f cap ≤ (f.taxPaid : Rat) := by
   have := Rat.intCast_nonneg.mpr ht
   unfold simpleCredit ForeignIncome.eligibleTax
   split <;> grind
 
 /-- § 38f odst. 2 a 3: zapocet za stat je nezaporny a neprevysi zaplacenou dan ani cesky strop.
-Pri nekladnem zakladu je cesky strop nulovy. Podil muze byt i zaokrouhleny, zachova-li nezapornost. -/
+Pri nekladnem zakladu je cesky strop nulovy. Strop muze byt i zaokrouhleny, zachova-li nezapornost. -/
 theorem simpleCredit_bounds (liability : Rat) (base : Rat) (f : ForeignIncome)
     (hl : 0 ≤ liability) (hi : 0 ≤ f.income) (hg : 0 ≤ f.treatyBase) (ht : 0 ≤ f.taxPaid) (hr : 0 ≤ f.treatyRatePct)
-    (ratio : Rat → Rat := id) (h : ∀ x, 0 ≤ x → 0 ≤ ratio x := by intro x hx; exact hx) :
-    let cap := if base ≤ 0 then 0 else (liability : Rat) * ratio ((f.income : Rat) / base)
-    0 ≤ simpleCredit liability base f ratio ∧
-      simpleCredit liability base f ratio ≤ min (f.taxPaid : Rat) cap := by
+    (cap : Rat → Rat → Rat := (· * ·)) (h : ∀ l x, 0 ≤ l → 0 ≤ x → 0 ≤ cap l x := by exact fun _ _ => Rat.mul_nonneg) :
+    let limit := if base ≤ 0 then 0 else cap liability ((f.income : Rat) / base)
+    0 ≤ simpleCredit liability base f cap ∧
+      simpleCredit liability base f cap ≤ min (f.taxPaid : Rat) limit := by
   have paid := Rat.intCast_nonneg.mpr ht
   have income := Rat.intCast_nonneg.mpr hi
   have treaty : 0 ≤ percent f.treatyRatePct (f.treatyBase : Rat) := by
@@ -135,30 +135,30 @@ theorem simpleCredit_bounds (liability : Rat) (base : Rat) (f : ForeignIncome)
     have share : 0 ≤ (f.income : Rat) / base := by
       rw [Rat.div_def]
       exact Rat.mul_nonneg income (Rat.le_of_lt (Rat.inv_pos.mpr (Rat.not_le.mp hb)))
-    have := Rat.mul_nonneg hl (h _ share)
+    have := h _ _ hl share
     grind
 
 /-- § 38f odst. 2 a 8: soucet po omezeni ceskou dani neprevysi dan zaplacenou ve vsech statech. -/
 theorem foreignCredit_le_paid (liability : Rat) (base : Rat) (fs : List ForeignIncome)
-    (ratio : Rat → Rat) (ht : ∀ f ∈ fs, 0 ≤ f.taxPaid) :
-    foreignCredit liability base fs ratio ≤ ((fs.map (·.taxPaid)).sum : Rat) := by
-  have upper : (fs.map fun f => simpleCredit liability base f ratio).sum ≤
+    (cap : Rat → Rat → Rat) (ht : ∀ f ∈ fs, 0 ≤ f.taxPaid) :
+    foreignCredit liability base fs cap ≤ ((fs.map (·.taxPaid)).sum : Rat) := by
+  have upper : (fs.map fun f => simpleCredit liability base f cap).sum ≤
       ((fs.map (·.taxPaid)).sum : Rat) := by
     induction fs with
     | nil => simp
     | cons f fs ih =>
-      have first := simpleCredit_le_paid liability base f ratio (ht f (by simp))
+      have first := simpleCredit_le_paid liability base f cap (ht f (by simp))
       have rest := ih fun g hg => ht g (by simp [hg])
       simp only [List.map_cons, List.sum_cons]
       grind
   cases fs <;> simp only [foreignCredit] <;> grind
 
-/-- Nezapoctena cast za oba zaklady dohromady neni zaporna ani pri korekci podilu. -/
+/-- Nezapoctena cast za oba zaklady dohromady neni zaporna ani pri korekci stropu. -/
 theorem computeCredited_unclaimed_nonneg (p : Params) (t : Taxpayer) (s : Option Int)
-    (general separate : List ForeignIncome) (ratio : Rat → Rat)
+    (general separate : List ForeignIncome) (cap : Rat → Rat → Rat)
     (hg : ∀ f ∈ general, 0 ≤ f.taxPaid) (hs : ∀ f ∈ separate, 0 ≤ f.taxPaid) :
-    0 ≤ (computeCredited p t s general separate ratio).unclaimed := by
-  have g := foreignCredit_le_paid (beforeCredit p t) (taxBase t p) general ratio hg
+    0 ≤ (computeCredited p t s general separate cap).unclaimed := by
+  have g := foreignCredit_le_paid (beforeCredit p t) (taxBase t p) general cap hg
   simp only [computeCredited, List.map_append, List.sum_append]
   cases s with
   | none =>
@@ -172,7 +172,7 @@ theorem computeCredited_unclaimed_nonneg (p : Params) (t : Taxpayer) (s : Option
         grind
     grind
   | some amount =>
-    have := foreignCredit_le_paid (separateTax amount) (amount : Rat) separate id hs
+    have := foreignCredit_le_paid (separateTax amount) (amount : Rat) separate (· * ·) hs
     grind
 
 /-- § 16a a § 38f: presun teze dividendy muze rocni dan snizit i zvysit. -/

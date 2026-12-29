@@ -448,7 +448,7 @@ z rozdílu, nebo z již celokorunových úhrnů příjmů a výdajů. Obojí mů
 Model umí [porovnat směry i pořadí odpočtu výdajů](vstup/prijmy.md#částky-po-přepočtu-měny).
 Pro jeden výpočet vyžadujeme [potvrzené částky v celých Kč](rozhodnuti/0028-2026-12-20-zapocet.md).
 K rozhodnutí potřebujeme metodiku nebo úřední příklad s původní měnou, kurzem a výslednými řádky.
-Korekce koeficientu na řádku 324 v `CzFixes` řeší až následující krok.
+Korekce řádků 324 a 325 v `CzFixes` řeší až následující krok.
 
 ## 17. Deriváty v § 10
 

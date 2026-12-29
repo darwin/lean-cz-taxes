@@ -1538,10 +1538,9 @@ class CommandLineTests(unittest.TestCase):
             person, = self.form_receipt(v, rok=year)["varianty"]
             change, = person["korekce"]
             self.assertEqual(person["radky"]["zaklad dane § 5"], 100000 if year <= 2023 else 60000)
-            self.assertEqual(change["presne"], dict(citatel=33333, jmenovatel=1000) if year <= 2023
-                             else dict(citatel=11111, jmenovatel=200))
-            self.assertEqual(change["podleFormulare"], dict(citatel=3333, jmenovatel=100) if year <= 2023
-                             else dict(citatel=1389, jmenovatel=25))
+            self.assertEqual(change["presne"], dict(citatel=99999, jmenovatel=20))
+            self.assertEqual(change["podleFormulare"], dict(citatel=9999, jmenovatel=2) if year <= 2023
+                             else dict(citatel=25002, jmenovatel=5))
 
     def test_form_credit_limits(self):
         def credit(state, income):
@@ -1553,9 +1552,9 @@ class CommandLineTests(unittest.TestCase):
         general, separate, other, unknown = self.form_receipt(
             v, both, dict(v, ostatni={"cpPrijmy": 120000, "cpNaklady": 120000}),
             dict(v, kapital={}, osvc={"zivnost": 900000}), rok=2025)["varianty"]
-        ratio, = general["korekce"]
-        self.assertEqual((ratio["presne"], ratio["podleFormulare"]), ({"citatel": 333333, "jmenovatel": 10000},
-                                                                    {"citatel": 3333, "jmenovatel": 100}))
+        cap, = general["korekce"]
+        self.assertEqual((cap["radek"], cap["presne"], cap["podleFormulare"]),
+                         ("326", {"citatel": 999999, "jmenovatel": 20}, 49995))
         self.assertEqual(general["platby"]["posledniZnamaDan"], 69165)
         self.assertEqual([(c["stat"], c["polozka"]) for c in separate["korekce"]], [("B", 1), ("C", 2)])
         self.assertEqual(separate["radky"]["zapocet § 38f: samostatny zaklad"], {"citatel": 99999, "jmenovatel": 20})

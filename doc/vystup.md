@@ -357,7 +357,7 @@ V kořeni dokladu udává `korekce` zvolený režim. U jednotlivých změn ve va
 Ve starších [snímcích](podklady.md#snímek-výpočtu) zůstává původní cesta k souboru.
 Při přepočtu proto můžete vidět změnu pole `doklad` i při shodě všech částek.
 
-Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat` a `polozka` odkazují na prvek `zapocetZahranicniDane`
+Částky jsou v Kč. U řádku 326 odkazují `stat` a `polozka` na prvek `zapocetZahranicniDane`
 s indexem od nuly. Každá změna popisuje jediný krok po předchozích úpravách. Celý výpočet bez všech úprav získáte volbou
 [`"zadne"`](vstup.md#korekce-podle-formulářů). Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz
 `model/.lake/build/bin/alenka-model korekce` vypíše seznam pravidel, záznamů a ověřených období.

@@ -175,26 +175,26 @@ theorem eligible_gap (p q : Policy) (f : Facts) (rate : Rat) (h0 : 0 ≤ rate) (
   grind
 
 /-- Cesky strop pred souctem za vsechny staty. Pri nekladnem zakladu se nezapocte nic. -/
-def cap (liability : Rat) (base : Rat) (income : Int) (ratio : Rat → Rat) : Rat :=
-  if base ≤ 0 then 0 else (liability : Rat) * ratio ((income : Rat) / base)
+def limit (liability base : Rat) (income : Int) (cap : Rat → Rat → Rat) : Rat :=
+  if base ≤ 0 then 0 else cap liability ((income : Rat) / base)
 
-private theorem capped (l : Int) (b : Rat) (r : Rat → Rat) (f : ForeignIncome)
+private theorem capped (l b : Rat) (u : Rat → Rat → Rat) (f : ForeignIncome)
     (hi : 0 ≤ f.treatyBase) (ht : 0 ≤ f.taxPaid) (hr : 0 ≤ f.treatyRatePct) :
-    simpleCredit l b f r = min f.eligibleTax (cap l b f.income r) := by
+    simpleCredit l b f u = min f.eligibleTax (limit l b f.income u) := by
   have := Rat.intCast_nonneg.mpr ht
   have hp : 0 ≤ percent f.treatyRatePct f.treatyBase := by
     rw [percent, Rat.div_def]
     exact Rat.mul_nonneg (Rat.mul_nonneg (Rat.intCast_nonneg.mpr hi) hr) (by decide +kernel)
-  unfold simpleCredit cap ForeignIncome.eligibleTax
+  unfold simpleCredit limit ForeignIncome.eligibleTax
   split <;> grind
 
 /-- Jednostranna mez za stat pred souhrnnym omezenim. Pro opacny smer staci vymenit vetve.
-Zaklad, dan pred zapoctem i zpusob urceni koeficientu se mohou mezi vetvemi menit. -/
+Zaklad, dan pred zapoctem i zpusob zaokrouhleni stropu se mohou mezi vetvemi menit. -/
 theorem simpleCredit_gap (p q : Policy) (f : Facts) (rate : Rat) (h0 : 0 ≤ rate) (h1 : rate ≤ 100)
     (he : 0 ≤ f.expenses) (hi : f.expenses ≤ f.income) (ht : 0 ≤ f.paid)
-    (l k : Int) (b c : Rat) (r s : Rat → Rat) :
-    simpleCredit l b (p.source f rate) r - simpleCredit k c (q.source f rate) s ≤
-      max 1 (cap l b (p.source f rate).income r - cap k c (q.source f rate).income s) := by
+    (l k b c : Rat) (u v : Rat → Rat → Rat) :
+    simpleCredit l b (p.source f rate) u - simpleCredit k c (q.source f rate) v ≤
+      max 1 (limit l b (p.source f rate).income u - limit k c (q.source f rate).income v) := by
   have nonneg (d : Policy) : 0 ≤ (d.source f rate).treatyBase ∧ 0 ≤ (d.source f rate).taxPaid := by
     have a : 0 ≤ f.income.floor := Rat.le_floor_iff.mpr (by simp; grind)
     have b : 0 ≤ f.paid.floor := Rat.le_floor_iff.mpr (by simpa)
@@ -206,7 +206,7 @@ theorem simpleCredit_gap (p q : Policy) (f : Facts) (rate : Rat) (h0 : 0 ≤ rat
     have g : d.gross f = _ ∨ d.gross f = _ := close_neighbor (rounded d.direction f.income)
     simp only [Policy.source, ForeignIncome.treatyBase, Option.getD_some]
     omega
-  rw [capped l b r _ (nonneg p).1 (nonneg p).2 h0, capped k c s _ (nonneg q).1 (nonneg q).2 h0]
+  rw [capped l b u _ (nonneg p).1 (nonneg p).2 h0, capped k c v _ (nonneg q).1 (nonneg q).2 h0]
   have := eligible_gap p q f rate h0 h1
   grind
 

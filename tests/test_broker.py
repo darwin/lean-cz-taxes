@@ -391,7 +391,7 @@ varianta Oprava z Výpis
                 self.assertNotIn("zapocetZahranicniDane", data)
                 self.assertNotIn("akcie", data.get("ostatni", {}))
         first = current["varianty"][0]["osoby"]["ja"]
-        self.assertEqual(first["zapocet"], dict(citatel=599949, jmenovatel=40))
+        self.assertEqual(first["zapocet"], dict(citatel=1499873, jmenovatel=100))
         self.assertEqual(current["varianty"][3]["osoby"]["ja"]["zapocet"], 10000)
 
         rows = current["varianty"]

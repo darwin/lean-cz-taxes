@@ -117,7 +117,8 @@ def newAdvance_without_minimum := CzForms.ZdravotniPojistne.PrehledOsvc.newAdvan
 /-! ## Vyklady -/
 
 def simpleCredit_gap := CzViews.Zdp.Dpfo.ForeignCredit.simpleCredit_gap ⟨.up, false⟩ ⟨.down, false⟩ ⟨100.5, 20, 15.5⟩ 15
-  (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) 15000 15000 100000 100000 id id
+  (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  15000 15000 100000 100000 (· * ·) (· * ·)
 def both_enough := CzViews.SporeniNaStari.PovinnyPrispevek.both_enough ⟨[⟨8, 8, 3⟩], 10010⟩ ⟨[⟨8, 8, 3⟩], 10010⟩
   (by decide) (by decide) (by decide +kernel) (by decide +kernel)
 

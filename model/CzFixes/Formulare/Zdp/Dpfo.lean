@@ -27,7 +27,7 @@ def rentRule : Rule := {
 def ratioRule : Rule := {
   id := "formular.koeficient-zapoctu"
   periods := [2020, 2021, 2022, 2023, 2024, 2025, 2026]
-  reason := "EPO počítá na ř. 324 procentní podíl na dvě desetinná místa před určením stropu zápočtu." }
+  reason := "EPO zaokrouhlí na ř. 324 procentní podíl na dvě desetinná místa a na ř. 325 strop zápočtu na haléře." }
 
 def rules : List Rule := [businessRule, rentRule, ratioRule]
 
@@ -72,11 +72,14 @@ def prepare (t : Taxpayer) : Taxpayer × List Change :=
 
 def roundedRatio (x : Rat) : Rat := (nearest (x * 10000) : Rat) / 10000
 
-def ratioChange (base : Rat) (f : ForeignIncome) (state : String) (index : Nat) : Option Change := do
-  guard (0 < base)
-  let x := (f.income : Rat) / base
-  let y := roundedRatio x
-  guard (x != y)
-  return { rule := ratioRule, row := "324 (%)", exact := x * 100, adjusted := y * 100, state, index }
+/-- Radek 325 v halerich z podilu, ktery ukazuje radek 324. -/
+def creditCap (liability share : Rat) : Rat := (nearest (liability * roundedRatio share * 100) : Rat) / 100
+
+/-- Dan uznana k zapoctu za jeden stat. Bez zmeny zustane, omezila-li ji uz zaplacena dan nebo smlouva. -/
+def creditChange (liability base : Rat) (f : ForeignIncome) (state : String) (index : Nat) : Option Change := do
+  let exact := simpleCredit liability base f
+  let adjusted := simpleCredit liability base f creditCap
+  guard (exact != adjusted)
+  return { rule := ratioRule, row := "326", exact, adjusted, state, index }
 
 end CzFixes.Formulare.Zdp.Dpfo

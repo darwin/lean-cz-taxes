@@ -224,7 +224,7 @@ def Variant.paid (v : Variant) (p : Params) : Option TaxPayments :=
     let base := v.payments.getD { withheld := (slips.map (·.advance)).sum, bonuses := (slips.map (·.bonus)).sum }
     some { base with withheld := base.withheld + (v.separatePay p true).tax }
 
-def Variant.generalRatio (v : Variant) : Rat → Rat := if v.forms then roundedRatio else id
+def Variant.generalCap (v : Variant) : Rat → Rat → Rat := if v.forms then creditCap else (· * ·)
 
 /-- § 38b: z prijmu varianty uz nekdo dan nebo zalohu srazil, predepise se proto i mala dan. -/
 def Variant.collected (v : Variant) (p : Params) : Bool :=
@@ -318,18 +318,17 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let withPayments := { taxInput with withheld := taxInput.withheld || paid.any (·.withheld > 0) }
   let c := computeCredited p withPayments v.separateIncome
     (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))
-    v.generalRatio
+    v.generalCap
   let tax := if credited then c.result else compute p withPayments v.separateIncome
   let general := v.forms && !v.foreignGeneral.isEmpty
-  let ratios := if general then v.foreignGeneral.filterMap fun f =>
-      ratioChange tax.taxBase f.toForeignIncome f.state f.index
+  let credits := if general then v.foreignGeneral.filterMap fun f =>
+      creditChange (beforeCredit p withPayments) tax.taxBase f.toForeignIncome f.state f.index
     else []
-  -- Pri zmene zakladu po vylouceni § 10 nema prepocitany koeficient vlastni radek 324.
-  let ratio := if v.forms && partial10 taxInput p == 0 && v.foreignGeneral.all (·.income10 == 0)
-    then roundedRatio else id
-  let liability := lastKnownLiability p taxInput (v.foreignGeneral.map (·.toGeneralSource)) ratio
+  -- Pri zmene zakladu po vylouceni § 10 nema prepocitany strop vlastni radky 324 a 325.
+  let cap := if partial10 taxInput p == 0 && v.foreignGeneral.all (·.income10 == 0) then v.generalCap else (· * ·)
+  let liability := lastKnownLiability p taxInput (v.foreignGeneral.map (·.toGeneralSource)) cap
   let advances := (liability, incomeTaxAdvances liability (v.employmentShare p taxInput))
-  let assessed := { v with changes := v.changes ++ ratios }
+  let assessed := { v with changes := v.changes ++ credits }
   return {
     credit := if credited then some (c.generalCredit, c.separateCredit, c.unclaimed) else none
     advances := some advances

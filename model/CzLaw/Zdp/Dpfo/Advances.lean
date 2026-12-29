@@ -47,13 +47,13 @@ ze samostatneho zakladu podle § 16a. -/
 -- Podil prijmu a dane § 10 u kazdeho statu potvrzuje vstup. Smluvni sazba je pro obe casti stejna.
 -- Predpokladame radne priznani za cele zdanovaci obdobi, ktere je poslednim znamym.
 def taxForAdvances (p : Params) (t : Taxpayer) (general : List GeneralSource := [])
-    (ratio : Rat → Rat := id) : Result :=
-  (computeCredited p { t with other := {} } none (general.map GeneralSource.forAdvances) [] ratio).result
+    (cap : Rat → Rat → Rat := (· * ·)) : Result :=
+  (computeCredited p { t with other := {} } none (general.map GeneralSource.forAdvances) [] cap).result
 
 /-- § 38a odst. 1 a § 38f odst. 2: dan po zapoctu a slevach pred posouzenim § 38b. -/
 def lastKnownLiability (p : Params) (t : Taxpayer) (general : List GeneralSource := [])
-    (ratio : Rat → Rat := id) : Int :=
-  (taxForAdvances p t general ratio).taxComputed
+    (cap : Rat → Rat → Rat := (· * ·)) : Int :=
+  (taxForAdvances p t general cap).taxComputed
 
 /-- Vylouceni § 10 se tyka zakladu, zahranicnich prijmu i zaplacene dane. -/
 theorem liability_without_other (p : Params) (t : Taxpayer) (general : List GeneralSource) :
