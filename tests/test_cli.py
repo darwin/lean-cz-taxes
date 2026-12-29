@@ -824,6 +824,15 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("platbyDane", current["vstup"])
         self.assertTrue(any("§ 38a" in n for n in current["poznamky"]))
         self.assertNotIn("platbyDane", last["vstup"])
+        # § 23 odst. 8: nezaplacene pohledavky zvysi zaklad roku pred vstupem. Zadane stavy uz nepripominame.
+        def reminders(*entries):
+            return [[y["rok"] for n in y["poznamky"] if "základ roku" in n] for y in self.years_result(*entries)]
+        self.assertEqual(reminders(start, middle, end), [[], [2026], []])
+        self.assertEqual(reminders(start, middle, {"rok": 2027, "zmeny": {}}), [[], [2026], []])
+        known = {"rok": 2025, "varianta": {"osvc": {"zivnost": 1500000, "prechod": {"pohledavky": 0}}}}
+        self.assertEqual(reminders(known, middle, end), [[], [], []])
+        self.assertEqual(reminders({"rok": 2025, "varianta": {"zamestnani": 600000}},
+                                   {"rok": 2026, "varianta": {"osvc": {"zivnost": 1500000}, **change}}), [[], []])
         self.assertEqual(current, self.years_result(start, {"rok": 2026, "varianta": {**start["varianta"], **change}})[1])
         paid = {"dan": 1200, "duchodove": 0, "zdravotni": 0, "ostatniDanoveZalohy": 1234}
         failed = {"rok": 2026, "varianta": {"osvc": {"zivnost": 1600000}, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy": paid}}}
@@ -1132,6 +1141,12 @@ class CommandLineTests(unittest.TestCase):
         self.assertLessEqual(odvody(edge), band)
         self.assertGreater(odvody(edge + 1), band)
         self.assertEqual((result["lhutaOznameni"]["den"], result["lhutaOznameni"]["puvodni"]), ("2026-01-12", "2026-01-10"))
+        note, = result["poznamky"]
+        self.assertIn("základ daně za rok 2025 o nezaplacené pohledávky (§ 23 odst. 8)", note)
+        self.input.write_text(json.dumps({"rok": 2026, "predchoziRok": {"osvc": {"zivnost": 950000}}, "odhad": family}), encoding="utf-8")
+        self.assertTrue(self.tool("flat_regime.py", self.input).endswith(note + "\n"))
+        closed = decide({"zivnost": 2000001}, family)
+        self.assertEqual((closed["pripustnaPasma"], closed["poznamky"]), ([], []))
         # Zivnost s prijmy konciciho roku 1 500 001 Kc prvni pasmo v nabidce nema.
         single = {"osvc": {"zivnost": 1400000}, "pojistne": insurance}
         result = decide({"zivnost": 1500001}, single)

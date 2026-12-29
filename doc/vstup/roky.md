@@ -61,7 +61,8 @@ Počet měsíců výkonu pro důchodové zálohy přebírá nástroj z `platby.d
 hlavní i vedlejší činnost včetně měsíců vyloučených pro roční minimum. Pro zdravotní zálohy má přednost seznam
 `pojistne.zdravotniZalohy.cinnost`. Bez obou údajů počítá nástroj s činností po celý rok a uvede to. V roce s paušálním
 režimem se běžné zálohy podle § 38a do plateb automaticky nepřidají. Při nesplnění podmínek uveďte skutečné úhrady
-včetně případných `ostatniDanoveZalohy` v `pausalniRezim.zaplaceneZalohy`.
+včetně případných `ostatniDanoveZalohy` v `pausalniRezim.zaplaceneZalohy`. Při vstupu do režimu nástroj připomene
+[úpravu základu předchozího roku](prijmy.md#změna-způsobu-uplatnění-výdajů), dokud v něm nezadáte `osvc.prechod`.
 
 ### Výstup a přednost vlastních údajů
 

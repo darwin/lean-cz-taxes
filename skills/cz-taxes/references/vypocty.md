@@ -83,7 +83,7 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 | --- | --- | --- |
 | [Rozdělení odpočtů mezi manžele](../../../doc/plany.md#rozdělení-v-domácnosti) | `python3 -B tools/household.py vstup.json` | Dvě osoby a společné položky mimo jednotlivé varianty |
 | [Výběr nákupů akcií k prodeji](../../../doc/plany.md#prodej-akcií-po-jednotlivých-nákupech) | `python3 -B tools/share_lots.py vstup.json` | Nákupy, cílovou tržbu, den prodeje, dosavadní prodeje |
-| [Změna režimu na další rok](../../../doc/vstup/pausalni-rezim.md#paušální-režim-na-další-rok) | `python3 -B tools/flat_regime.py vstup.json` | Předchozí příjmy a odhad činnosti |
+| [Změna režimu na další rok](../../../doc/vstup/pausalni-rezim.md#paušální-režim-na-další-rok) | `python3 -B tools/flat_regime.py vstup.json` | Předchozí příjmy a odhad činnosti. Zeptejte se i na faktury nezaplacené na konci roku, ty zvýší základ [za rok před vstupem](../../../doc/vstup/prijmy.md#změna-způsobu-uplatnění-výdajů). |
 | [Měsíční paušální záloha](../../../doc/vstup/pausalni-rezim.md#měsíční-paušální-záloha) | `model/.lake/build/bin/alenka-model pausalni-zaloha 2027 1` | Rok a pásmo přímo na příkazové řádce |
 | [DPH a registrace](../../../doc/dph.md) | `model/.lake/build/bin/alenka-model dph vstup.json` | Jeden doklad, roční evidence nebo krátký seznam plnění pro registraci |
 | [DPH a peníze](../../../doc/dph.md#porovnání-s-podnikáním) | `./alenka dph examples/scenare/dph.md --formy --json` | Rozlišujte inkaso, přiznanou daň a skutečné platby. |

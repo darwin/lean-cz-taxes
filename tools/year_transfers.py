@@ -116,6 +116,14 @@ class PersonalTransfers:
             for origin, value, due in advances:
                 self.record("platbyDane.ostatniDanoveZalohy", value, origin, f"zaloha § 38a splatna v mesici {due}")
 
+    def regime_entry(self):
+        """§ 23 odst. 8: vstup do pausalniho rezimu upravuje zaklad predchoziho roku. Bez zadanych stavu se nepocita."""
+        business = self.previous["vstup"].get("osvc")
+        flat = self.previous["vysledek"]["radky"].get("pausalni: dan rovna pausalni § 7a/1") == "ano"
+        if "pausalniRezim" in self.variant and business and not flat and "prechod" not in business:
+            self.notes.append(f"Vstup do paušálního režimu zvyšuje základ roku {self.source} o nezaplacené pohledávky "
+                              f"(§ 23 odst. 8). Zadejte je v osvc.prechod roku {self.source}, i když jsou nulové.")
+
     def savings(self, payers):
         variant, year, source = self.variant, self.year, self.source
         # V propojenem planu patri uplatneni prava primo osobe a platce je ID firmy.

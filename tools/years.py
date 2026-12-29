@@ -96,6 +96,7 @@ def carry(previous, variant, year, month, pending, term, *, employer=False, paye
     transfers.losses()
     advances, later = due_advances(previous, year, pending, term)
     transfers.tax_advances(advances, employer)
+    transfers.regime_entry()
     transfers.savings(payers)
     transfers.insurance(month)
     return transfers.carried, transfers.notes, later

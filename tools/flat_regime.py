@@ -131,8 +131,12 @@ def decide(plan):
     if plan["skutecne"] is not None:
         fields.append("skutecneVydaje")
     notice = run_model({"rok": plan["rok"]}, "terminy")["oznameniPausalnihoRezimu"]
+    # Odhad je samostatny rok. Uprava zakladu za rok pred vstupem v nem byt nemuze.
+    before = plan["rok"] - 1
+    notes = [f"Vstup do paušálního režimu zvyšuje i základ daně za rok {before} o nezaplacené pohledávky (§ 23 odst. 8). "
+             "Odvody výše to nezahrnují."] if bands else []
     return {"rok": plan["rok"], "pripustnaPasma": bands, "volby": entries, "nejlepsi": winner,
-            "odstupy": [margin(plan, bands, field, winner) for field in fields], "lhutaOznameni": notice}
+            "odstupy": [margin(plan, bands, field, winner) for field in fields], "lhutaOznameni": notice, "poznamky": notes}
 
 
 def text(result):
@@ -157,7 +161,7 @@ def text(result):
     moved = f", posun z {notice['puvodni']}" if notice["posun"] else ""
     change = "" if single else " nebo o změně pásma"
     lines += ["", f"Oznámení o vstupu do paušálního režimu{change} pro rok {result['rok']}: "
-                  f"do {notice['den']} ({notice['ustanoveni']}{moved})"]
+                  f"do {notice['den']} ({notice['ustanoveni']}{moved})", *result["poznamky"]]
     return "\n".join(lines)
 
 

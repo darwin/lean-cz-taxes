@@ -101,6 +101,9 @@ V ukázce vychází se skutečnými výdaji 553 657 Kč stejných 109 928 Kč ja
 nižšími je pásmo o korunu levnější a nejnižší odvody 95 540 Kč mají výdaje paušálem.
 
 Řádky `Odstup` říkají, o kolik Kč se smí každé pole odhadu pohnout dolů a nahoru, než se nejlepší volba
-změní, a která volba ji vystřídá. Poslední řádek uvádí lhůtu oznámení o vstupu do paušálního režimu nebo o
+změní, a která volba ji vystřídá. Pod nimi najdete lhůtu oznámení o vstupu do paušálního režimu nebo o
 změně pásma, tedy desátý den roku posunutý na pracovní den. Pro rok 2026 je to pondělí 12. ledna. Volba
 `--json` vypíše stejné údaje strojově. [Předpoklady](../hranice-modelu.md#paušální-režim)
+
+**Vstup do režimu zvýší i daň za předchozí rok**, pokud klientům zbývá zaplatit vaše faktury. Nástroj to připomene,
+ale nepočítá. Kolik to bude, zjistíte v ročním scénáři přes [`osvc.prechod`](prijmy.md#změna-způsobu-uplatnění-výdajů).

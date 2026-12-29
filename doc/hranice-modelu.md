@@ -640,8 +640,9 @@ Body zvratu proti běžnému zdanění uvádí [přehled výsledků](vysledky.md
   odst. 7 písm. b). Poplatník, který je účetní jednotkou, zadá příjmy, jaké by měl, kdyby jí nebyl (§ 2a odst. 7 písm.
   a)).
 - [Rozhodování o dalším roce](vstup/pausalni-rezim.md#paušální-režim-na-další-rok) neposuzuje ostatní podmínky vstupu
-  ani setrvání v režimu a zvýšení zálohy podle § 2b nepočítá. Odstup hledá u každého pole zvlášť, nejvýše do změny o
-  2 000 000 Kč, a předpokládá v tomto rozsahu jedinou změnu nejlepší volby. Rok odhadu musí model obsahovat.
+  ani setrvání v režimu a zvýšení zálohy podle § 2b nepočítá. Úpravu základu za rok před vstupem (§ 23 odst. 8) jen
+  připomene. Odstup hledá u každého pole zvlášť, nejvýše do změny o 2 000 000 Kč, a předpokládá v tomto rozsahu jedinou
+  změnu nejlepší volby. Rok odhadu musí model obsahovat.
 - Z letošních příjmů roční výpočet určí, podle kterých pásem může být daň rovna paušální dani. Příjmy předchozího roku,
   které rozhodují při vstupu nebo změně pásma (§ 2a odst. 1 písm. b) a odst. 4), v roční variantě nezná a splnění
   podmínky přebírá.
