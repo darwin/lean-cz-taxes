@@ -128,8 +128,20 @@ def payout (p : Dpfo.Params) (profit : Int) (w : Payroll) (person : Dpfo.Persona
   let company := assess remaining policy p.period
   let ⟨after, available, dividend, retained⟩ := distribution (remaining - company.tax) policy true
   let withheld := dividendWithholding dividend
-  let tax := (Dpfo.compute p { employment := w.gross, employerPremium := if p.superGross then w.companySocial + w.companyHealth else 0, personal := person, withheld := w.withheldAdvances > 0 }).annualNet
-  ⟨w, remaining, company.rounded, company.tax, after, available, retained, dividend, withheld, tax, w.gross - w.employeeSocial - w.employeeHealth - tax + dividend - withheld⟩
+  let tax := (Dpfo.compute p {
+    employment := w.gross
+    employerPremium := if p.superGross then w.companySocial + w.companyHealth else 0
+    personal := person
+    withheld := w.withheldAdvances > 0 }).annualNet
+  { payroll := w
+    profitAfterWages := remaining
+    corporateBase := company.rounded
+    corporateTax := company.tax
+    profitAfterTax := after
+    available, retained, dividend
+    withholding := withheld
+    personalTaxAfterBonus := tax
+    net := w.gross - w.employeeSocial - w.employeeHealth - tax + dividend - withheld }
 
 /-- Nejvyssi shodna cela mesicni mzda, jejiz uplny naklad se vejde do rozpoctu. -/
 def affordableWage (p : Dpfo.Params) (months budget : Nat) : Nat :=
