@@ -32,4 +32,4 @@ ale o řádku přiznání, odpočtu a lhůtách rozhoduje i jeho vlastní postav
 
 ## Dopady
 
-Souběh rolí v jednom měsíci sleduje [otázka 19](../otazky.md#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem).
+Souběh rolí v jednom měsíci sleduje [otázka 19](../otazky/otazka_dph_io_platce.md).

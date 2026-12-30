@@ -12,7 +12,7 @@
 Čistý model zachová přesné zlomky koruny. Výchozí režim zaokrouhluje procentní výdaje § 7 po sazbách a § 9
 na celé koruny, od poloviny nahoru. Strop darů zůstává přesný v obou režimech. Snížený základ se zaokrouhlí
 na stovky dolů (§ 16 odst. 2). Rozdíl jedné stovky znamená na dani podle § 16 rozdíl 15 Kč, v horním pásmu
-23 Kč ([otázka 9](../otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
+23 Kč ([otázka 9](../otazky/otazka_dpfo_halere.md)).
 
 Daň podle § 16ab je roční vypočtená daň. Při dani do 200 Kč včetně nebo celkových zdanitelných příjmech do 50 000 Kč
 včetně (do roku 2022 do 15 000 Kč) se podle § 38b daň nepředepíše. Pole `vybranoSrazkou: true` označuje výjimku

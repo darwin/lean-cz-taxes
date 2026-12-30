@@ -42,4 +42,4 @@ nestačí na porovnání odvodů včetně pojistného zaměstnance.
 | Odděleně | 100 000 Kč | 40 000 Kč | 72 510 Kč | 72 516 Kč |
 
 Rozdíl v dani činí bez korekcí 6 000 Kč. Po zaokrouhlení koeficientu zahraničního zápočtu podle
-formuláře činí 6 004 Kč. Porovnání neřeší, [která plnění patří do stejného druhu](../../doc/otazky.md#17-deriváty-v--10).
+formuláře činí 6 004 Kč. Porovnání neřeší, [která plnění patří do stejného druhu](../../doc/otazky/otazka_dpfo_zdaneni_derivatu.md).

@@ -46,7 +46,7 @@ v [HTML zprávě](nastroje.md#zpráva-o-variantách) pod variantou „Skutečné
 
 **Proč u prvního pásma vidím i 390 056 Kč?** Tabulka porovnává roční odvody podle modelu.
 Po zaplacení dvanácti záloh po 9 162 Kč odejde celkem 109 944 Kč a z půlmilionu zbude 390 056 Kč.
-Při řádné úhradě ve stejném pásmu je saldo nulové. [Odkud se bere rozdíl 16 Kč](otazky.md#10-roční-pojistné-v-paušálním-režimu)
+Při řádné úhradě ve stejném pásmu je saldo nulové. [Odkud se bere rozdíl 16 Kč](otazky/otazka_pausal_saldo.md)
 
 **Další návštěva.** „Co když získám zakázku za 200 tisíc navíc a letos mi ji celou zaplatí?“
 Agent ověří dodatečné výdaje a zvolený základ. Přidá odvozenou variantu, upraví tržby i příjem peněz

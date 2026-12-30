@@ -13,7 +13,7 @@ navzájem podmíněných obchodů.
   a souhrn nejsou započtené podruhé. Nedoloženou část označit u celé strategie s důvodem.
 - Podle [podkladů k mechanismu plnění](../doc/derivaty.md#jak-ověřit-vypořádání) posoudit společné
   a oddělené zacházení. Samotné ID strategie daňové zařazení neurčuje. Přípustné alternativy vést
-  v `CzViews` s uvedením opory a [otevřených otázek](../doc/otazky.md#17-deriváty-v--10).
+  v `CzViews` s uvedením opory a [otevřených otázek](../doc/otazky/otazka_dpfo_zdaneni_derivatu.md).
 
 ## Ověření
 

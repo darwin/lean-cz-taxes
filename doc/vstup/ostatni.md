@@ -128,7 +128,7 @@ Při výpočtu záloh na daň se § 10 vynechává. Do dalšího roku se tyto ú
 Zadáním potvrzujete rok, samostatný druh, vyřešené osvobození a výdaje k těmto zdanitelným příjmům.
 Z obchodního výpisu nebo samotného čistého zisku tyto údaje nelze odvodit. Při nejasném zařazení
 opcí a futures, přelomu let či přiřazení prémie k akciím nechte údaje otevřené
-([otázka 17](../otazky.md#17-deriváty-v--10)). Zaměstnanecké opce sem nepatří.
+([otázka 17](../otazky/otazka_dpfo_zdaneni_derivatu.md)). Zaměstnanecké opce sem nepatří.
 
 #### Porovnání dvou skupin
 

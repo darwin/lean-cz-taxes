@@ -2,7 +2,7 @@
 
 U soukromého investora rozhoduje, co podle pravidel konkrétního trhu dostal, kdy to bylo definitivní
 a který výdaj k tomu patří. K 20. 12. 2026 jsme nenašli současné stanovisko ani rozsudek, který by
-přímo rozhodoval všechny tři otázky pro popsané burzovní obchody. [Otázka 17](otazky.md#17-deriváty-v--10)
+přímo rozhodoval všechny tři otázky pro popsané burzovní obchody. [Otázka 17](otazky/otazka_dpfo_zdaneni_derivatu.md)
 zůstává otevřená. I při stejném celkovém výsledku se může změnit daň v jednotlivých letech.
 
 [Rozhodnutí 0026](rozhodnuti/0026-2026-12-20-kontrakty.md) zavádí výslovnou volbu nad stejným výpisem.
@@ -91,7 +91,7 @@ které jsme sami neotevřeli, nesou poznámku „podle oponentury“.
   pak tvoří jeden druh. Zisk 100 000 Kč z prodeje opce a ztráta 40 000 Kč z kryptoaktiva dají základ 60 000 Kč.
   Věta o nezávislosti výsledku derivátů na kryptoaktivech v [ročním součtu](../doc/vstup/ostatni.md#deriváty)
   platí jen jako omezení vstupu na předem oddělenou skupinu, ne jako pravidlo zákona
-  ([otázka 5](../doc/otazky.md#5-kryptoaktiva-jako-druh-příjmu-v--10)).
+  ([otázka 5](otazky/otazka_dpfo_ztraty_krypto.md)).
 - **Plnění bez převodu míří spíš do zbytkového písmene.** Prostá expirace, peněžní vypořádání a definitivní
   denní vypořádání futures nepřevádějí existující právo. Zbývá pro ně písm. q) v letech 2024 a 2025 a r) od roku 2026.
   Vypsání opce zakládá nové právo protistrany, takže přijatá prémie také spíš spadá do zbytkového písmene.
@@ -122,7 +122,7 @@ které jsme sami neotevřeli, nesou poznámku „podle oponentury“.
 - § 10 odst. 4 a 5 i od roku 2026 řadí kurzový zisk a kurzovou ztrátu z účtu
   v cizí měně pod [písm. q)](../sources/esbirka/sb-1992-586/2026-01-01.md#-10), které nyní upravuje
   kvalifikované zaměstnanecké opce. Směna na regulovaném trhu je z obou vět vyňata. Řeší ji
-  [otázka 18](../doc/otazky.md#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5).
+  [otázka 18](otazky/otazka_dpfo_kurzove_rozdily.md).
 
 ### Převod koupeného práva
 

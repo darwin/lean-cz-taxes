@@ -35,7 +35,7 @@ najdete jen čtyři odstavce.
   [novelu, která ustanovení zrušila nebo přečíslovala](https://github.com/pavelkudrna83/lean-czech-law/blob/cf9113933af2c4bd44343349ee5d99c6b40f278e/docs/metoda.md#L57-L84).
 
 Někdy číslo odstavce sedí a změní se jeho obsah. V našem modelu sledujeme
-[odkaz na strop daňového bonusu](otazky.md#7-osiřelý-odkaz-v--35c-odst-7).
+[odkaz na strop daňového bonusu](otazky/otazka_dpfo_strop_bonusu.md).
 V § 35c odst. 7 zůstal odkaz na maximum podle odstavce 3. Odstavec 3 dál existuje, ale maximum z něj zmizelo.
 
 ## Kdy se výpočty rozejdou?

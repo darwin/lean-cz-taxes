@@ -295,7 +295,7 @@ Pole `od` a `do` uvádějí začátek účinnosti prvního a posledního znění
 nebo do posledního sledovaného znění. U přesunutého a změněného textu označují obě porovnávaná znění.
 
 Porovnání slov najde přesun nebo výraznou změnu textu. Drobnou změnu čísla nebo podmínky nezachytí. Proto má
-[odkaz na zrušený strop v § 35c odst. 7](otazky.md#7-osiřelý-odkaz-v--35c-odst-7) dál
+[odkaz na zrušený strop v § 35c odst. 7](otazky/otazka_dpfo_strop_bonusu.md) dál
 [vlastní kontrolu](../tools/findings.py): odstavec 3, na který míří, existuje, jen už neobsahuje maximum.
 
 ### Necitovaná ustanovení

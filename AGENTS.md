@@ -60,7 +60,8 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Ustanovení změněné během období cituj v každé podobě**, která v období platila, a doplň přechodné
   ustanovení, které mezi nimi rozhoduje (vzor: § 14 odst. 5 v `model/CzLaw/SocialniPojistne/Osvc/Quotes.lean`).
 - **Interpretace a zjednodušení se nepřikrývají.** Kde model zákon zužuje nebo vykládá, stojí to v komentáři
-  jako `-- MODEL:` a v `doc/hranice-modelu.md`. Otevřené výkladové otázky patří do `doc/otazky.md`.
+  jako `-- MODEL:` a v `doc/hranice-modelu.md`. Každou výkladovou otázku ulož do `doc/otazky/otazka_<slug>.md`
+  a přidej ji do [přehledu](doc/otazky.md#správa-otázek).
 - **Parametry roku** (průměrná mzda, minimální mzda) mají vlastní citaci prováděcího předpisu.
 - **Vnější případ je záznam, ne odhad.** Do `validation/formulare/` patří jen hodnoty, které oficiální
   formulář pro syntetický vstup skutečně zobrazil, s obdobím, dnem ověření a verzí formuláře. Do

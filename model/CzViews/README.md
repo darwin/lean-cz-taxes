@@ -19,7 +19,7 @@ téhož druhu.
 
 ## Celé koruny u zahraničního zápočtu
 
-[Otázka 16](../../doc/otazky.md#16-celé-koruny-u-zahraničního-zápočtu) má tři směry bez výchozí volby.
+[Otázka 16](../../doc/otazky/otazka_dpfo_zapocet_koruny.md) má tři směry bez výchozí volby.
 [Roční porovnání](../../doc/vstup/prijmy.md#porovnání-celých-korun) použije každý směr pro všechny
 nepotvrzené částky. Při shodě vstupů do celého výpočtu zachová další ID jako `shodneVyklady`.
 
@@ -57,7 +57,7 @@ a roste se základem. Ani zaokrouhlení daně na celé Kč a stejná sleva na po
 
 [První dvě hypotézy](Zdp/Dpfo/Derivatives.lean) přijímají dvě pojmenované nepřekrývající se skupiny
 už posouzených zdanitelných příjmů a výdajů. Předpokládají stejný rok, neměnné posouzení osvobození
-a oddělení od jiných druhů příjmů. [Otázka 17](../../doc/otazky.md#17-deriváty-v--10) zůstává otevřená.
+a oddělení od jiných druhů příjmů. [Otázka 17](../../doc/otazky/otazka_dpfo_zdaneni_derivatu.md) zůstává otevřená.
 
 - `derivatives.grouping.joint` sečte příjmy i výdaje před omezením ztráty.
 - `derivatives.grouping.separate` předá ročnímu výpočtu každý druh zvlášť.
@@ -73,9 +73,9 @@ Vstupy a příslušnou volbu zkontroluje [čtečka](../CzTax/ViewInput.lean) po 
 
 U dvou otevřených otázek nejde výklad ve scénáři zvolit. Lean u nich dokazuje, kdy na volbě záleží.
 
-- **[Bonus a samostatná záloha](Zdp/Mzdy/BonusRemittance.lean)** ([otázka 21](../../doc/otazky.md#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5)).
+- **[Bonus a samostatná záloha](Zdp/Mzdy/BonusRemittance.lean)** ([otázka 21](../../doc/otazky/otazka_mzdy_bonus_zaloha.md)).
   Věta `equal_iff` dává pro libovolnou řadu měsíců přesnou podmínku shody, `total_difference` rozdíl úhrnů.
-- **[Příspěvek při dvou vztazích](SporeniNaStari/PovinnyPrispevek.lean)** ([otázka 23](../../doc/otazky.md#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele)).
+- **[Příspěvek při dvou vztazích](SporeniNaStari/PovinnyPrispevek.lean)** ([otázka 23](../../doc/otazky/otazka_sporeni_vice_vztahu.md)).
   Podle `each_le` nepřidá samostatné posouzení víc než korunu. Věty `both_enough`, `one_enough`
   a `only_together` popisují jednotlivé případy.
 

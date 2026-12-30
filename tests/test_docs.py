@@ -216,6 +216,26 @@ class DocumentationTests(TerminalCase):
         files = {path.relative_to(folder).as_posix() for path in paths}
         self.assertEqual(files - set(LINK.findall(index)), set(), f"Doplňte odkazy v {folder.name}/README.md")
 
+    def test_question_index(self):
+        folder = ROOT / "doc/otazky"
+        index = folder.with_suffix(".md").read_text(encoding="utf-8")
+        entries = re.findall(r"\[(\d+)\. [^\]]+\]\(otazky/([^)]+)\) \| ([^|]+) \|", index)
+        self.assertTrue(entries)
+        self.assertCountEqual([name for _, name, _ in entries], [path.name for path in folder.glob("*.md")])
+        previous = 0
+        for number, name, state in entries:
+            self.assertGreater(int(number), previous, name)
+            previous = int(number)
+            self.assertRegex(name, r"^otazka_[a-z0-9]+(?:_[a-z0-9]+)*\.md$")
+            path = folder / name
+            text = path.read_text(encoding="utf-8")
+            info = f"[Výkladové otázky](../otazky.md) · Otázka {number} · {state}"
+            self.assertRegex(text, rf"^# \[{path.stem}\] .+\n\n{re.escape(info)}\n\n\S", name)
+
+        # Na tyto kotvy odkazuji i ulozene doklady vykladu CzViews.
+        check_link(ROOT / "doc/README.md", "otazky.md#16-celé-koruny-u-zahraničního-zápočtu")
+        check_link(ROOT / "doc/README.md", "otazky.md#17-deriváty-v--10")
+
     def test_decision_index(self):
         folder = ROOT / "doc/rozhodnuti"
         index = (folder / "README.md").read_text(encoding="utf-8")

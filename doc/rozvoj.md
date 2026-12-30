@@ -35,7 +35,7 @@ druhu příjmu a výdajů. U [výpisu brokera](vstup/prijmy.md#výpis-brokera) l
 prodeje akcií. [Rozdíl mezi základy](vysledky.md#jak-vysvětlit-rozdíl) vysvětluje obecná věta pro jednu dividendu.
 Při [návratu společníka](../tests/e2e/zadani/0023.md) zkoušíme opravu jednoho řádku výpisu
 a doplnění posouzených opcí ve stejném plánu jako mzdu a výplaty ze tří firem.
-Další rozšíření závisí na [výkladu opcí a futures](otazky.md#17-deriváty-v--10).
+Další rozšíření závisí na [výkladu opcí a futures](otazky/otazka_dpfo_zdaneni_derivatu.md).
 
 [Daň z nemovitých věcí](nemovitosti.md) počítáme pro jeden rok. Koeficienty obce přebíráme z podkladů
 pro dané místo a rok. [Mezi návrhy](../BACKLOG.md#daň-z-nemovitých-věcí) patří doložení přednosti

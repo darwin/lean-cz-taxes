@@ -53,7 +53,7 @@ na řádku 102 přílohy č. 1. Sledujte změny až k poslednímu řádku pojist
 
 EPO v tomto záznamu dokládá výdaje a daňový základ. Částku pojistného dopočítal model.
 [Věta `secondary_threshold_2025`](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazuje obě dvojice
-základů a pojistného pro tento vstup. Zbývající [otázkou výkladu](otazky.md#výdaje-procentem-a-dopad-na-pojistné) je, jaké zaokrouhlení
+základů a pojistného pro tento vstup. Zbývající [otázkou výkladu](otazky/otazka_dpfo_halere.md#výdaje-procentem-a-dopad-na-pojistné) je, jaké zaokrouhlení
 má oporu v předpisu. Samotné chování formuláře ji nerozhoduje.
 
 ## Jak si údaje dohledat

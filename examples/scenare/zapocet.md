@@ -29,5 +29,5 @@ V obou režimech korekcí dostanete tyto částky.
 | Bez mzdy | 1 000 Kč | 0 Kč | 1 001 Kč | 0 Kč |
 
 Bez mzdy pokryje zbývající daň sleva na poplatníka. Shodný výsledek nerozhoduje o
-[správném postupu](../../doc/otazky.md#16-celé-koruny-u-zahraničního-zápočtu).
+[správném postupu](../../doc/otazky/otazka_dpfo_zapocet_koruny.md).
 Pro jeden výpočet nahraďte `danPresne` potvrzenou částkou `dan` v celých Kč se zdrojem.

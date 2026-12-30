@@ -32,4 +32,4 @@ než ostatní odvody: čtvrtletně, ze základů předchozího čtvrtletí a saz
 ## Dopady
 
 [Návod](../propojene-scenare.md#úrazové-pojištění-zaměstnanců) popisuje vstup a výstup, [hranice modelu](../hranice-modelu.md#propojené-roční-plány) předpoklady. Sazby porovnáváme s převodníkem Kooperativy, výpočet a
-splatnosti s příklady odborných portálů. Posun z víkendu zůstává [otevřenou otázkou](../otazky.md#22-splatnost-úrazového-pojištění-o-víkendu).
+splatnosti s příklady odborných portálů. Posun z víkendu zůstává [otevřenou otázkou](../otazky/otazka_urazove_splatnost.md).

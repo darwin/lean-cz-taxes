@@ -28,7 +28,7 @@ U nájmu a živnosti ponechává čistý model výdaje přesné, Lexifina při v
 v pojistném lze izolovat. Zadáme-li přímo celoroční zisk vedlejší OSVČ 117 520 Kč, oba programy vrátí nulu. Při 117 521
 Kč oba vrátí 18 877 Kč. ČSSZ potvrzuje hranici účasti. Otevřený zůstává způsob přenosu zlomkové částky do přiznání a
 přehledu. [Procentní výdaje v Lexifině](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Tax.lean#L38-L43) · [ČSSZ k účasti OSVČ](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast) ·
-[Naše výkladová otázka a dosavadní pozorování ve formulářích](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
+[Naše výkladová otázka a dosavadní pozorování ve formulářích](otazky/otazka_dpfo_halere.md)
 
 ## Co přesně test porovnává
 

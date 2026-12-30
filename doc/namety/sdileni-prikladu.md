@@ -32,7 +32,7 @@ Vycházeli jsme z veřejného [příkladu domácnosti](../../examples/scenare/do
 I výchozí data jsou smyšlená. Mezi dvěma nabídkami se vždy mění jen cena prodeje.
 
 Vypustili jsme děti, hypotéku i společné podklady. Nové prodejní ceny jsme zvolili tisíc korun na každou stranu
-od [hranice osvobození](../otazky.md#2-co-se-počítá-do-limitu-100-000-kč-u-cenných-papírů-a-kryptoaktiv--4-odst-1-písm-t-a-zj)
+od [hranice osvobození](../otazky/otazka_dpfo_uhrn_prodeju.md)
 a pro obě nabídky jsme použili novou pořizovací cenu. Zkusili jsme dvě výše mzdy.
 
 | Roční mzda | Dílčí základ § 10 při nižší a vyšší ceně | Daň při nižší ceně | Daň při vyšší ceně |

@@ -9,7 +9,7 @@ rozhoduje právě spory o výklad a často uvede i částky. Myšlenku jsme pře
 [příbuzných projektů](../sledovani/techniky.md) (T30).
 
 První rozhodnutí odhalila dvě chyby ve výpočtu za rok 2020. Model neodečítal
-[ztrátu z minulých let](../otazky.md#34-ztráta-z-minulých-let-a-solidární-zvýšení-v-roce-2020--16a) u solidárního
+[ztrátu z minulých let](../otazky/otazka_dpfo_solidarni_zvyseni.md) u solidárního
 zvýšení daně, stejně jako pokyny k přiznání. Zdravotní pojistné OSVČ naopak zvyšoval o neuhrazené pohledávky.
 
 ## Rozhodnutí

@@ -14,7 +14,7 @@ uvádí průběžnou změnu hodnoty pozice bez platby.
   [peněžní tok](../doc/rozhodnuti/0024-2026-12-20-tok-brokera.md). U nejasného řádku uvést důvod neúplnosti.
 - Mechanismus ověřit na [pravidlech trhu](../doc/derivaty.md#jak-ověřit-vypořádání) a dokladu brokera.
   Oddělit [marži](backlog_dpfo_futures_marze.md) a daňové posouzení podle
-  [otázky 17](../doc/otazky.md#17-deriváty-v--10).
+  [otázky 17](../doc/otazky/otazka_dpfo_zdaneni_derivatu.md).
 
 ## Ověření
 

@@ -210,7 +210,7 @@ Pro samostatný pohled na obchod vyberte `--varianta Prodej`.
 
 Ve scénáři zapište název z tabulky. [Stálé ID výkladu](gramatika/v1.md#názvy-polí-a-voleb) najdete v dokladu
 a můžete ho použít i při zadání. Žádná volba není výchozí. Jde o pracovní
-hypotézy k [otevřené otázce 17](otazky.md#17-deriváty-v--10) pro soukromé obchody mimo zaměstnání.
+hypotézy k [otevřené otázce 17](otazky/otazka_dpfo_zdaneni_derivatu.md) pro soukromé obchody mimo zaměstnání.
 [Rešerše](derivaty.md) rozlišuje oporu jednotlivých kroků, období i výhrady.
 
 V úvodní ukázce uvidíte jen `podlePlneni` a `spolecnyDruh`. Další výklady porovnání nabídne, když pro ně výpis obsahuje

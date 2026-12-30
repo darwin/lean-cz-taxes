@@ -184,7 +184,7 @@ Nesedí  soubor 3
 
 - **Zadané údaje příkaz neověří.** K tomu potřebuje [scénář sestavený z podkladů](#podané-přiznání). Zadanou částku ohlásí
   jen tehdy, když ji výpočet zkrátí, třeba dar nad zákonným stropem. EPO takový dar převezme a upozorní na něj až
-  v [protokolu chyb](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026).
+  v [protokolu chyb](otazky/otazka_dpfo_halere.md#strop-darů-v-přiznání-za-roky-2025-a-2026).
 - **Výpis můžete poslat dál.** Částky, jména ani názvy souborů v něm nejsou, velikost rozdílu uvádí jen zhruba.
   I název řádku ale prozradí třeba slevu na invaliditu. Před odesláním si ho proto přečtěte.
 - **S volbou `--detail`** uvidíte všechny porovnané řádky i s částkami a u více přiznání také názvy souborů.
@@ -285,6 +285,6 @@ To platí i při shodě hypotéz. U jednotlivé varianty derivátů s uloženou
 hypotézou nechá návod od řádku 40 částky hlavní části prázdné, včetně daně a salda. Kontrola je označí
 jako neověřené. Export XML se zastaví i při shodě výsledků všech výkladů nebo při použití výchozího XML.
 
-Při nejednoznačném [zaokrouhlení daru](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
+Při nejednoznačném [zaokrouhlení daru](otazky/otazka_dpfo_halere.md)
 nabídne částky návod, export se zastaví. Kontrola neověřuje povinnost přiznání, osobní údaje,
 obsah příloh ani podmínky nároků. [Hranice modelu](hranice-modelu.md)

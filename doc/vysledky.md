@@ -197,7 +197,7 @@ Modul [`model/CzLaw/Zdp/PausalniRezim/`](../model/CzLaw/Zdp/PausalniRezim/). Mod
 - V příkladech za rok 2026 činí měsíční paušální zálohy 9 162, 16 745 a 27 139 Kč, shodně s částkami Finanční správy.
   Souhlasí i snížení zálohy prvního pásma z 9 984 Kč a přeplatek 4 932 Kč po šesti zálohách v původní výši.
 - Dvanáct předepsaných záloh stejného pásma převýší roční částku modelu o 16, 4 a 2 Kč.
-  [Vypořádání a zaokrouhlení](otazky.md#10-roční-pojistné-v-paušálním-režimu)
+  [Vypořádání a zaokrouhlení](otazky/otazka_pausal_saldo.md)
 - U živnosti s výdaji 60 % končí první pásmo na příjmech 1 500 000 Kč. Při příjmu o korunu vyšším a včasném oznámení
   druhého pásma vzrostou roční daň a pojistné o 91 008 Kč. Bez oznámení se daň vypočte běžně.
 - Živnosti s příjmy 1 500 000 Kč a platbami 1 000 000 Kč, které jsou zároveň skutečnými výdaji, zbude po řádném
@@ -258,7 +258,7 @@ dokazuje i celé pásmo cen do bodu zvratu pro tento scénář.
 ## Nálezy v textu zákona
 
 § 35c odst. 7 odkazuje na „maximální výši daňového bonusu podle odstavce 3“, kterou odstavec 3 od 1. 1. 2021 neobsahuje.
-Nález ověřuje [`tools/findings.py`](../tools/findings.py) při každém `just check`. [Otázka 7](otazky.md#7-osiřelý-odkaz-v--35c-odst-7)
+Nález ověřuje [`tools/findings.py`](../tools/findings.py) při každém `just check`. [Otázka 7](otazky/otazka_dpfo_strop_bonusu.md)
 
 § 23a odst. 5 písm. c) a § 23c odst. 8 písm. c) odkazují i po 1. 1. 2026 na § 34 odst. 5, který od tohoto dne v zákoně
 není. Další odkazy bez cíle v sousedních předpisech uvádí [evidence](../validation/odkazy.json), hledá je

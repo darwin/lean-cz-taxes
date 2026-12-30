@@ -8,7 +8,7 @@ V rešerši nesou poznámku „podle oponentury“, protože jsme je sami neotev
   řešit forwardy a swapy v rámci § 10 odst. 4. Ověřit znění a zda rozlišuje převod práva od peněžního vypořádání.
 - [Eva Sedláková a Drahomíra Martincová, ZDP po novelách s komentářem](https://www.i-poradce.cz/dokument/zakon-o-danich-z-prijmu-po-novelach-s-komentarem/165599),
   Poradce 2026 č. 9–10. Komentář k § 10 má u kurzového zisku i ztráty používat písm. r), přestože přetištěný
-  zákon uvádí q). Ověřit přesné místo a zda autorky rozpor zmiňují ([otázka 18](../doc/otazky.md#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5)).
+  zákon uvádí q). Ověřit přesné místo a zda autorky rozpor zmiňují ([otázka 18](../doc/otazky/otazka_dpfo_kurzove_rozdily.md)).
 - [Eva Sedláková, Příjmy z budoucího prodeje majetku a ZDP](https://www.i-poradce.cz/dokument/prijmy-z-budouciho-prodeje-majetku-a-zdp/165155),
   příklad 5. Má dovozovat zdanitelnost prodeje cenných papírů při smlouvě o smlouvě budoucí uzavřené
   do 3 let od nabytí. Ověřit datum vydání a použitelnost na krytý call

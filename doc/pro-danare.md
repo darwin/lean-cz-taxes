@@ -62,11 +62,11 @@ Při rozhovoru s klientkou myslete ještě na pár věcí:
   paušální daně. Za rok 2026 pak stačí podat dodatečné přiznání a zaplatit daň
   [do termínu přiznání za rok 2027](vstup/prijmy.md#změna-způsobu-uplatnění-výdajů). Podávají se i opravné přehledy
   pro ČSSZ a zdravotní pojišťovnu.
-- **Úhradu starých faktur počítáme do pásma.** [Zákon to výslovně neřeší](otazky.md#47-staré-faktury-zaplacené-v-paušálním-režimu--2a),
+- **Úhradu starých faktur počítáme do pásma.** [Zákon to výslovně neřeší](otazky/otazka_pausal_stare_faktury.md),
   do druhého pásma by ale klientka patřila i bez ní.
 - **Ostatní podmínky vstupu** ověřte sami. Alenka třeba nezjistí, [jestli je klientka plátkyní DPH](hranice-modelu.md#paušální-režim).
 - **Na zálohách** zaplatí za rok 2027 o 4 Kč víc, než uvádí tabulka, protože se
-  [zaokrouhlují každý měsíc](otazky.md#10-roční-pojistné-v-paušálním-režimu).
+  [zaokrouhlují každý měsíc](otazky/otazka_pausal_saldo.md).
 
 ## Březen: komu zavolat kvůli chybějící faktuře?
 

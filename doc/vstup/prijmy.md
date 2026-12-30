@@ -304,7 +304,7 @@ výdajích procentem z příjmů ho zvýší jen pohledávky (§ 23 odst. 8 pís
 Dopad ukáže varianta odvozená [ze základu](../vstup.md#varianta-ze-základu): živnost s příjmy 1 000 000 Kč a
 výdaji 600 000 Kč za rok 2025 zaplatí při pohledávkách 200 000 Kč a dluzích 50 000 Kč o 46 590 Kč více.
 Úhradu těchto pohledávek už do příjmů dalšího roku nezahrnujte. Jen v paušálním režimu ji zadejte, protože
-[se počítá do pásma](../otazky.md#47-staré-faktury-zaplacené-v-paušálním-režimu--2a). Z prodeje zásob, které základ
+[se počítá do pásma](../otazky/otazka_pausal_stare_faktury.md). Z prodeje zásob, které základ
 zvýšily, zahrňte jen částku nad jejich tehdejší cenu (§ 23 odst. 8 písm. b) bod 2).
 
 Přiznání za rok před změnou už bývá podané, úprava pak patří do dodatečného. Podáte-li ho a daň doplatíte nejpozději v
@@ -476,7 +476,7 @@ včetně společného stropu za rok 2025. Pro volbu ocenění dlouhodobých akci
    (v obecném základu rozdíl řádků 321 a 322 přílohy č. 3). Do `dan` zadejte skutečně zaplacenou daň. Na řádku 323
    se už uplatní smluvní omezení, které model počítá sám podle `sazbaSmlouvy`.
 3. Pro jeden výpočet zapište do `prijem`, `dan` i případných `prijem10` a `dan10` potvrzené celé Kč.
-   Směr převodu zůstává [otevřený](../otazky.md#16-celé-koruny-u-zahraničního-zápočtu). Neznámou částku
+   Směr převodu zůstává [otevřený](../otazky/otazka_dpfo_zapocet_koruny.md). Neznámou částku
    označte `?`. Pokud přesný přepočet znáte, můžete už teď zjistit, jak výsledek závisí na zaokrouhlení.
 
 #### Porovnání celých korun
