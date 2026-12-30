@@ -61,6 +61,53 @@ Kolega si pak může posuvníkem sám najít, při jakých vyšších tržbách 
   Částky se shodovaly. U obou krajních vstupů se v JSON lišila pouze cesta k
   [dokladu korekce](../../validation/formulare/dpfdp7-prilohy.json), který se mezitím přesunul do `validation/`.
 
+## Distribuce výpočetního modelu
+
+Jeden balíček pro dané vydání by mohl sloužit stránce v prohlížeči i [aplikaci Claude Cowork](claude-cowork.md)
+přes Node.js. V prohlížeči by vstup připravila stránka. V Coworku by stávající nástroje v Pythonu přeložily
+uživatelův Markdown a zkontrolovaly, zda jsou údaje pro jeho otázku úplné.
+
+### Co by stačilo pro první porovnání
+
+Začali bychom rozhraním [`alenka-model --data`](../vystup.md#co-předat-dalšímu-programu). Modul by přijal
+text JSON a vrátil výsledky s rozbaleným vstupem nebo chybu. JavaScript by předával text beze změny,
+aby se desetinné částky cestou nezaokrouhlily. Dědění variant i daňová pravidla by dál počítal Lean.
+
+Dne 30. 12. 2026 jsme v Leanu přímo zavolali [`assessAnnual`](../../model/CzTax/Views.lean)
+a [`assessmentData`](../../model/CzTax/Data.lean). Položku `vstup` jsme doplnili stejně jako
+v [hlavním programu](../../model/Main.lean).
+U pěti příkladů se výsledný JSON shodoval bajt po bajtu s výstupem `alenka-model --data`.
+Šlo o [živnost](../../examples/scenare/osvc.md), [nájem](../../examples/scenare/najem.md),
+[dar](../../examples/scenare/dar-v-podkladech.md), [práci](../../examples/scenare/prace.md)
+a [zaokrouhlení haléřů](../halere.md). Obě strany tohoto porovnání běžely mimo WebAssembly.
+
+U živnosti si příkazy `over`, `porovnej` a `spocitej --json --souhrn` vystačily s tímto rozhraním
+bez čtení textů předpisů. Pro takové porovnání bychom mohli vynechat znění z e-Sbírky. Pro
+[úplný doklad s citacemi](../vystup.md#doklad-v-json) používá Alenka také `--bundle` a příslušná znění.
+
+### Možnosti překladu
+
+- **[Lasm](https://github.com/Millillion/lasm).** Prototyp ve větvi `wasm` použil Lasm 0.11.0 s Leanem 4.35.0
+  v odděleném sestavení. Nejprve bychom ověřili, zda lze stejným postupem sestavit model pro prohlížeč i Node.js
+  s [verzí Leanu v projektu](../../model/lean-toolchain), při rešerši 4.36.0.
+- **[Lean VIR](https://github.com/leanprover/lean-vir/tree/v4.36.0).** Ve WASM běží interpret, který načte
+  mezikód vybraných funkcí. Z prohlížeče i Node.js ho lze volat přes
+  [rozhraní pro JavaScript](https://github.com/leanprover/lean-vir/blob/v4.36.0/docs/guides/JS_API.md).
+  [Příprava balíčku](https://github.com/leanprover/lean-vir/blob/v4.36.0/docs/reference/GENERATE_PACKAGE.md)
+  vyžaduje nový systém modulů Leanu. Při zkoušce Lean odmítl importovat `CzTax.Views` ze souboru s hlavičkou
+  `module`. Museli bychom prověřit i závislosti ročního výpočtu.
+- **[Emscripten](https://emscripten.org/docs/compiling/Building-Projects.html).** Lean už generuje kód v C.
+  Pro WASM bychom museli přeložit a spojit také běhové prostředí a potřebné knihovny.
+  [Nastavení sestavení Leanu](https://github.com/leanprover/lean4/blob/v4.36.0/src/CMakeLists.txt)
+  s Emscriptenem počítá. Tuto cestu jsme s Alenkou nezkoušeli.
+
+### Jak ověřit přenositelný balíček
+
+Při vydání bychom ověřili důkazy v Leanu a zvlášť porovnali výstup balíčku v prohlížeči i Node.js s nativním
+programem ze stejných zdrojů. Vedle částek kolem hranic a haléřů bychom kontrolovali rozbalené varianty,
+korekce i odmítnutí chybných vstupů. Ke [kontrole otisků](../rozhodnuti/0031-2026-12-20-sestaveny-model.md)
+by přibyly všechny části balíčku včetně spouštěcího skriptu a případného mezikódu.
+
 ## Otevřené otázky
 
 - Které údaje potřebuje člověk měnit sám a které má smysl nabídnout až při podrobnějším rozboru s poradcem?

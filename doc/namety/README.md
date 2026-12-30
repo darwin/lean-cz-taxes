@@ -16,6 +16,7 @@ Zápis neslibuje realizaci ani neurčuje pořadí práce.
 | 26. 12. 2026 | [Co lze rozhodnout bez potvrzení z banky](nezname-udaje.md) | Při prodeji akcií chce zaměstnanec vědět, zda na přesné výši úroků z hypotéky záleží. | Ze 101 částek změnila rozdíl daně jediná. Pořadí nabídek zůstalo stejné. Lean ověřil, kdy výjimka při zaokrouhlení nastane. |
 | 26. 12. 2026 | [Jak ukázat daňový problém bez vlastních údajů](sdileni-prikladu.md) | Investor se chce na překvapivý výsledek zeptat veřejně a rodinné finance si ponechat pro sebe. | Problém jsme zopakovali s jinými částkami bez dětí a hypotéky. Bez mzdy by rozdíl v dani zmizel. |
 | 26. 12. 2026 | [Zátěžová zkouška návrhu zákona](zkouska-navrhu-zakona.md) | Autor novely chce prověřit slib, že si žádný zaměstnanec ve vybrané skupině nepohorší. | Pro smyšlenou změnu slevy a sazby jsme v Leanu dokázali, od které mzdy daň vzroste a o kolik nejvýše. |
+| 30. 12. 2026 | [Alenka v Claude Cowork bez místní instalace](claude-cowork.md) | Živnostník chce v novém rozhovoru přidat zakázku k uloženému plánu bez práce s terminálem. | Pro porovnání variant živnosti stačil roční výpočet bez textů předpisů. Spuštění [přenositelného modelu](wasm-explorer.md#distribuce-výpočetního-modelu) v Coworku zbývá ověřit. |
 
 ## Jak přidat námět
 
