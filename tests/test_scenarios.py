@@ -2018,8 +2018,12 @@ varianta "Odhad" z "Čekám"
                 self.assertEqual((issue["radek"], issue["sloupec"]), position)
                 self.assertNotIn("neveřejné", str(error.exception))
         self.csv("").write_bytes(b"id;cena\nx;\xff")
-        with self.assertRaisesRegex(ScenarioError, "UTF-8"):
+        with self.assertRaisesRegex(ScenarioError, "CSV UTF-8"):
             compile_document(main)
+        for encoding in ("cp1250", "utf-16"):
+            main.write_bytes('rok 2026\nvarianta "Příjem"'.encode(encoding))
+            with self.subTest(encoding=encoding), self.assertRaisesRegex(ScenarioError, "znovu s kódováním UTF-8"):
+                compile_document(main)
         self.csv("prodej;id;castka\nchybi;a;1")
         with self.assertRaisesRegex(ScenarioError, "data.csv:2:1.*chybí doklad"):
             compile_document(self.write('rok 2026\nvarianta "A"\ndph.platby = csv "data.csv"', "platby.md"))

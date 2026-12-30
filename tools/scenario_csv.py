@@ -107,7 +107,8 @@ def table_rows(raw, name, table):
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeError:
-        raise Source(name).error("Tabulka musí být v UTF-8.") from None
+        raise Source(name).error("Tabulka musí být v UTF-8. "
+                                 "Uložte ji znovu s tímto kódováním, v Excelu jako typ CSV UTF-8.") from None
     first = text.lstrip("\r\n").partition("\n")[0]
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=";" if ";" in first else ",", strict=True)
     links = list(PARENTS.get(table, ()))

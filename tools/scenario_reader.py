@@ -416,7 +416,8 @@ def read_files(entry, root=None, fingerprints=None, *, imported_from=None):
         try:
             text = read_local(path, root, requested, fingerprints).decode("utf-8-sig")
         except UnicodeError:
-            raise requested.error(f"Nelze přečíst {name} jako UTF-8.") from None
+            raise requested.error(f"Nelze přečíst {name} jako UTF-8. "
+                                  "Uložte soubor v textovém editoru znovu s kódováním UTF-8.") from None
         version, commands = versioned_commands(text, name, expected, requested)
         return version, expand((*stack, path), commands, version, scope)
 
