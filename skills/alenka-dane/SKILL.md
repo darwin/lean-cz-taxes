@@ -22,11 +22,18 @@ postupuj takto.
 2. Ověř `python3 --version` a pomoz doplnit Python 3.9 nebo novější. U vydání porovnej značku nebo název archivu
    s `verzeAlenky`. Při neshodě nepokračuj.
 3. Spusť `./alenka diagnostika --json`. Při `ok` a nezměněných zdrojích přejdi k ukázce. Jinak ověř
-   [nástroje](../../doc/rychly-start.md#kontrola-instalace) a `PATH` v této relaci. Pomoz doplnit `elan`.
+   [nástroje](../../doc/rychly-start.md#kontrola-instalace) a `PATH` v této relaci. Pomoz doplnit `elan`
+   podle návodu, ne z `apt`, kde bývá starší.
    Verzi Leanu určuje `model/lean-toolchain`. Neměň výchozí Lean pro ostatní projekty.
 4. Spusť `./alenka sestav` a po dokončení zopakuj diagnostiku. Při neúspěchu řeš první chybu.
 5. Ověř `./alenka over examples/scenare/osvc.md` a spusť `./alenka porovnej examples/scenare/osvc.md`.
    Uveď umístění a verzi Alenky. Na smyšlené ukázce vysvětli rozdíl výsledků.
+
+**Na Windows** běží Alenka jen v [Ubuntu ve WSL](../../doc/rychly-start.md#windows). WSL poznáš podle slova `microsoft`
+ve výstupu `uname -r`. Projekt i soukromou složku drž v domovské složce Ubuntu, ne pod `/mnt/`. Soubory z Windows odtud
+můžeš číst. Uživateli předávej cestu k výstupu z `wslpath -w CESTA`, aby ho otevřel ve Windows. Pokud běžíš přímo
+ve Windows, spouštěj příkazy v Ubuntu přes `wsl.exe`. Chybí-li WSL, veď uživatele návodem. Instalace vyžaduje
+správce a restart, sám ji nespouštěj.
 
 ## Začni rozhodnutím
 
