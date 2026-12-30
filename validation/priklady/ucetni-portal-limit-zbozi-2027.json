@@ -1,0 +1,38 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Účetní Portál, nákup z EU za 5 000 Kč a povinnost přiznat českou DPH v lednu 2027, příklad z 19. 12. 2026",
+    "url": "https://www.ucetni-portal.cz/clanky/nakup-z-eu-za-5-000-kc-kdy-neplatce-v-lednu-2027-prizna-ceskou-dph"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "loni": {"nazev": "Hodnota zboží započítaná do limitu v roce 2026"},
+    "leden": {"nazev": "Cena židle v lednu 2027 bez daně"},
+    "porizeni": {"nazev": "Den pořízení a vystavení dokladu"},
+    "stav": {"nazev": "Lednové pořízení nepodléhá české DPH", "model": "nakupy[1].stav"},
+    "zaklad": {"nazev": "Základ pro přiznání české DPH v lednu", "model": "nakupy[1].udalosti[0].zaklad"},
+    "dan": {"nazev": "Česká DPH z pořízení židle", "model": "nakupy[1].udalosti[0].dan"}
+  },
+  "priklady": [
+    {
+      "nazev": "Přesně na hranici v předchozím roce",
+      "popis": "Loňské nákupy neplátce zastupuje jediný doklad se zvoleným prosincovým datem. Podnikatel si zdanění dobrovolně nezvolil. První lednový nákup podle článku české DPH nepodléhá. Porovnáváme stav bezDane a zahraniční daň ponecháváme stranou.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "nakupy": [{"id": "loni", "datum": "2026-12-10", "vystaveno": "2026-12-10", "zaklad": 326000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21}, {"id": "zidle", "datum": "2027-01-05", "vystaveno": "2027-01-05", "zaklad": 5000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21}]},
+      "zadano": {"loni": 326000, "leden": 5000, "porizeni": "2027-01-05"},
+      "hodnoty": {"loni": 326000, "leden": 5000, "porizeni": "2027-01-05", "stav": "bezDane"}
+    },
+    {
+      "nazev": "Překročení hranice v předchozím roce",
+      "popis": "Loňské nákupy opět zastupuje jediný prosincový doklad se zvoleným datem. Po překročení hranice podnikatel přizná českou DPH už z prvního lednového nákupu v Německu.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "nakupy": [{"id": "loni", "datum": "2026-12-10", "vystaveno": "2026-12-10", "zaklad": 327000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21}, {"id": "zidle", "datum": "2027-01-05", "vystaveno": "2027-01-05", "zaklad": 5000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21}]},
+      "zadano": {"loni": 327000, "leden": 5000, "porizeni": "2027-01-05"},
+      "hodnoty": {"loni": 327000, "leden": 5000, "porizeni": "2027-01-05", "zaklad": 5000, "dan": 1050}
+    }
+  ]
+}
