@@ -380,9 +380,14 @@ def text(result, command, detail=False):
         questions = {i["subjekt"]: PURPOSES[i["ucel"]][1] for i in result["kontrola"]["polozky"]}
         lines.extend(f"{k} · {q}" for k, q in questions.items())
         lines.append("V pořádku." if result["kontrola"]["srovnatelne"] else "Omezené srovnání.")
+    # Tataz veta muze patrit vic variantam a u domacnosti i jejim clenum.
+    grouped = {}
     for warning in result["kontrola"]["upozorneni"]:
         field = field_path(warning["pole"], result["subjekty"], czech=True)
-        lines.append(f"{warning['nazev']} · {review.notice_label(warning)} · {field} · {warning['zprava']}")
+        text = f"{review.notice_label(warning)} · {field} · {warning['zprava']}"
+        grouped.setdefault(text, {})[warning["nazev"]] = True
+    lines.extend(f"{review.everyone(names, result['kontrola']['polozky']) or ', '.join(names)} · {text}"
+                 for text, names in grouped.items())
     return "\n".join(safe(line) for line in lines)
 
 
@@ -445,7 +450,7 @@ def render(result, html, outcome=None):
     warnings = {}
     for entry in result["kontrola"]["upozorneni"]:
         field = field_path(entry["pole"], result["subjekty"], czech=True)
-        line = " · ".join([entry["nazev"], review.notice_label(entry), field, entry["zprava"]])
+        line = " · ".join([review.notice_label(entry), field, entry["zprava"]])
         warnings.setdefault(entry["nazev"], []).append(line)
     parts, start = survey_parts(outcome, plans, result["subjekty"][outcome.subject]["nazev"]) if outcome else ({}, None)
     data = dict(plans=plans, count=len(outcome.matrix.cells) if outcome else None, start=start, focus=result["vyber"], year=result["rok"],

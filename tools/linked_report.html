@@ -216,8 +216,12 @@ function render() {
   $("more").replaceChildren();
   if (chosen.error) { $("messages").textContent = chosen.error; return; }
   const warnings = name => Object.hasOwn(data.warnings,name) ? data.warnings[name] : [];
-  for (const line of new Set([...warnings(chosen.name), ...warnings(ref.name)]))
-    $("messages").append(element("div",line));
+  const own = warnings(chosen.name), other = warnings(ref.name);
+  // Vetu spolecnou obema zobrazenym variantam uvedeme jednou a bez nazvu.
+  for (const line of new Set([...own, ...other])) {
+    const name = !own.includes(line) ? ref.name : !other.includes(line) ? chosen.name : "";
+    $("messages").append(element("div",name ? name + " · " + line : line));
+  }
   for (const item of chosen.subjects) {
     $("cards").append(card(item,ref.subjects.find(r => r.key === item.key)));
   }

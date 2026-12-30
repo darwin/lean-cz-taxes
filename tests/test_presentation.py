@@ -276,6 +276,21 @@ varianta Více z Plán
                          [("Plán", "jan"), ("Více", "jan")])
         self.assertNotIn("Paušální zálohy", self.cli("spocitej", path, "--ucel", "dan"))
 
+    def test_shared_notices(self):
+        """Upozorneni spolecne vsem variantam vypise text i terminal jednou a bez vyctu jmen."""
+        both = "rok 2026\nvarianta A\n    zamestnani = 600 000\nvarianta B z A\n    zamestnani = 650 000\n"
+        for code, text, screen in ((both, ["všechny varianty"], "zamestnani · Roční mzda"),
+                                   (both + "varianta C z A\n    odeber zamestnani\n", ["A", "B"], "A, B · zamestnani · Roční mzda")):
+            path = self.write(code)
+            lines = [line for line in self.cli("over", path, "--ucel", "odvody").splitlines() if "mzda.pojistne" in line]
+            self.assertEqual([line.partition(" Neúplné · ")[0] for line in lines], ["- 2026 / " + name for name in text])
+            shown = self.tty("over", path, "--ucel", "odvody", NO_COLOR="1", columns=200)[0]
+            self.assertRegex(shown, r"(?m)^Omezení +" + screen)
+        plan = "\n".join(["rok 2026", "osoba jan Jan", "varianta Plán", "    jan.osvc.zivnost = 900 000",
+                          "    jan.pausalniRezim.pasmo = 1", "varianta Více z Plán", "    jan.osvc.zivnost = 950 000"])
+        shown = [line for line in self.cli("spocitej", self.write(plan)).splitlines() if "splnění podmínek vstupu" in line]
+        self.assertEqual([line.partition(" · ")[0] for line in shown], ["všechny varianty"])
+
     def test_private_report(self):
         for suffix, args in [("html", ("--html",)), ("md", ())]:
             path = self.root / ("zpráva." + suffix)

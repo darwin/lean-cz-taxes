@@ -301,22 +301,32 @@ def statuses(control):
 CHECK_SCOPE = "Kontrola ověřuje zápis a rozsah údajů pro zvolený účel. Správnost podkladů a nároky posuďte zvlášť."
 
 
+def everyone(names, items):
+    """Popis pro upozorneni, ktere maji vsechny z aspon dvou variant."""
+    variants = {i["nazev"] for i in items}
+    return "všechny varianty" if len(variants) > 1 and variants == set(names) else None
+
+
 def warnings(review, blocking_only=False, who=None):
-    """Upozorneni po variantach. `who` popise skupinu variant najednou, kazde upozorneni pak staci uvest jednou."""
+    """Upozorneni po variantach, spolecne vsem variantam roku jen jednou. `who` popise kazdou skupinu variant najednou."""
     if not blocking_only:
         for entry in review.get("vynechane", []):
             reason = skipped_reason(entry, lambda issue: notice_field(review, issue["pole"]))
             yield f"{entry['rok']} / {entry['nazev']} – vynecháno, {reason}."
-    groups = {}
+    rows, groups, labels = [], {}, {}
     for n in review["upozorneni"]:
         if blocking_only and n["druh"] == "predpoklad":
             continue
         text = f"{notice_label(n)} · [{n['id']}, {notice_field(review, n['pole'])}] {n['zprava']}"
+        rows.append((None if who else n["rok"], text, n["nazev"]))
+        groups.setdefault(rows[-1][:2], []).append(n["nazev"])
+    for (year, text), names in groups.items():
         if who:
-            groups.setdefault(text, []).append(n["nazev"])
-        else:
-            yield f"{n['rok']} / {n['nazev']} {text}"
-    yield from (f"{who(names)} {text}" for text, names in groups.items())
+            labels[year, text] = who(names)
+        elif shared := everyone(names, (i for i in review["polozky"] if i["rok"] == year)):
+            labels[year, text] = f"{year} / {shared}"
+    # Co se neopakuje u vsech, zustane v poradi variant.
+    yield from dict.fromkeys(f"{labels.get((year, text)) or f'{year} / {name}'} {text}" for year, text, name in rows)
 
 
 def with_warnings(text, review):

@@ -271,6 +271,29 @@ class ReportTests(TerminalCase):
         expect(family.locator("#cards")).to_contain_text("+15 204")
         expect(family.locator("#cards")).to_contain_text("600 000")
 
+    def test_linked_notices(self):
+        """Vetu spolecnou obema zobrazenym variantam uvede zprava jednou a bez nazvu."""
+        page = self.visit("notices", self.write("""rok 2026
+osoba jan Jan
+varianta Plán
+    jan.osvc.zivnost = 900 000
+    jan.pausalniRezim.pasmo = 1
+    jan.pausalniRezim.mesicu = 12
+varianta Více z Plán
+    jan.osvc.zivnost = 950 000
+varianta Mzda
+    jan.zamestnani = 600 000
+"""), "--ucel", "dan")
+        lines = page.locator("#messages div")
+        message = "Předpoklad · jan.pausalniRezim.pasmo · Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma."
+        expect(lines).to_have_text([message])
+        page.locator("#variant").select_option(label="Mzda")
+        expect(lines).to_have_text(["Plán · " + message])
+        page.locator("#pin").click()
+        expect(lines).to_have_count(0)
+        page.locator("#variant").select_option(label="Více")
+        expect(lines).to_have_text(["Více · " + message])
+
     def test_survey(self):
         """Prepinace i klik do tabulky vyberou kombinaci. Karta, verdikt, rozpis i hlavicka pak ukazuji tutez."""
         page = self.visit("pruzkum", *SURVEY)

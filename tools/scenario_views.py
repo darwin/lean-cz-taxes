@@ -134,19 +134,25 @@ def notices(term, control, describe=owners):
         lines.append(term.pair("Vynecháno", f"{entry['nazev']} · {reason}", "warn"))
     grouped = {}
     series = len({v["rok"] for v in control["polozky"]}) > 1
+
+    def column(entry):
+        return str(entry["rok"]) if series else entry["nazev"]
+    columns = {column(item) for item in control["polozky"]}
     for note in control["upozorneni"]:
         key = (note["id"], review.notice_field(control, note["pole"]), note["zprava"], review.notice_label(note))
         subject = control["polozky"][note["index"]].get("subjekt")
-        grouped.setdefault(key, []).append((str(note["rok"]) if series else note["nazev"], subject))
+        grouped.setdefault(key, []).append((column(note), subject))
     for (code, field, message, label), entries in grouped.items():
         who = describe(entries)
+        # Vycet vsech variant nebo let by nic nerekl. Koho se veta tyka, je u propojeneho planu v poli.
+        shared = describe is owners and {name for name, _ in entries} == columns
         if code == "vstup.odhad":
-            lines.append(term.pair("Odhad", f"{field} · {who}", "warn"))
+            lines.append(term.pair("Odhad", field if shared else f"{field} · {who}", "warn"))
         elif code.startswith("pausalni.") and "subjekt" not in control["polozky"][0]:
             lines.append(term.pair(who, message, "accent" if code == "pausalni.uhrada" else "warn"))
         else:
             heading = "Omezení" if label == "Neúplné" else label
-            lines.append(term.pair(heading, f"{who} · {field} · {message}", "warn"))
+            lines.append(term.pair(heading, " · ".join([*([] if shared else [who]), field, message]), "warn"))
     return "\n".join(lines)
 
 
