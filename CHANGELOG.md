@@ -8,9 +8,9 @@ Uvidíte, která změna rozhodla a z jakých pravidel výpočet vychází.
 
 - **V [galerii](doc/galerie.md)** najdete šest ukázek se smyšlenými údaji. U každé je snímek zprávy
   a příkaz, kterým si ji vytvoříte sami.
-- **Pro vlastní výpočty** stáhněte zdroje Alenky. [Instalaci](doc/rychly-start.md#instalace) na macOS nebo Ubuntu
-  můžete svěřit [svému agentovi](README.md#s-vlastním-agentem). Potřebujete Python 3.9 nebo novější
-  a `elan`. Alenka se sestaví místně příkazem `./alenka sestav`.
+- **Pro vlastní výpočty** stáhněte zdroje Alenky. [Instalaci](doc/rychly-start.md#instalace) na macOS, Ubuntu
+  nebo [Windows přes WSL](doc/rychly-start.md#windows) můžete svěřit [svému agentovi](README.md#s-vlastním-agentem).
+  Potřebujete Python 3.9 nebo novější a `elan`. Alenka se sestaví místně příkazem `./alenka sestav`.
 - **Pro první porovnání** spusťte `./alenka porovnej examples/scenare/osvc.md`. Pro vlastní situaci
   si [založte scénář](doc/podklady.md#začněte-šablonou) mimo složku projektu. Vlastní plány ani výstupy
   nezveřejňujte. [Chybu popište na smyšleném příkladu](CONTRIBUTING.md#jak-nahlásit-chybu).

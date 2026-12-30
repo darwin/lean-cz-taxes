@@ -102,7 +102,8 @@ stabilního vydání přímo číslo verze nebo větev `main`.
 ### V terminálu
 
 Pro [instalaci na macOS nebo Ubuntu](doc/rychly-start.md#instalace) potřebujete Python 3.9 nebo novější
-a správce verzí Leanu `elan`. Z kořene repozitáře `lean-cz-taxes` spusťte tyto příkazy.
+a správce verzí Leanu `elan`. Ve [Windows](doc/rychly-start.md#windows) běží Alenka v Ubuntu přes WSL.
+Z kořene repozitáře `lean-cz-taxes` spusťte tyto příkazy.
 
 ```bash
 ./alenka sestav

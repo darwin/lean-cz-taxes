@@ -19,8 +19,8 @@ i [jeho poskytovatel](s-agentem.md#první-návštěva). Než mu svěříte údaj
 dovoluje.
 
 Příkazy z článku spouštějte [po instalaci](rychly-start.md#instalace) v hlavní složce projektu. Alenka běží na macOS
-a Ubuntu a nainstalovat ji může [i agent](../README.md#s-vlastním-agentem). Postup pro Windows
-[zatím nemáme](../backlog/backlog_tech_windows_wsl.md), prohlédnout si ale můžete [ukázky zpráv](galerie.md).
+a Ubuntu, na [Windows přes WSL](rychly-start.md#windows). Nainstalovat ji může [i agent](../README.md#s-vlastním-agentem).
+Bez instalace si můžete prohlédnout [ukázky zpráv](galerie.md).
 
 ## Leden: má klientka vstoupit do paušálního režimu?
 

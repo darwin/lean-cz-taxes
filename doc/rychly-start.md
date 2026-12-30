@@ -18,6 +18,7 @@ Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použi
 
 Připravte si asi 5 GB místa na disku. Při prvním sestavení se stáhne Lean, ve kterém Alenka počítá.
 Archiv má asi 650 MB a po rozbalení přes 3 GB. Samotné sestavení pak trvá zhruba jednu až tři minuty.
+Při pomalejším připojení proto počítejte hlavně se stahováním, první spuštění může trvat i čtvrt hodiny.
 
 **S agentem** stačí zkopírovat [zadání pro první spuštění](../README.md#s-vlastním-agentem).
 Agent může instalaci ověřit na přiložené ukázce ještě předtím, než mu svěříte vlastní údaje.
@@ -28,10 +29,12 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
 1. Zjistěte, co už máte. V terminálu spusťte `python3 --version` a `elan --version`. Pro práci s vývojovou
    větví ověřte také `git --version`. Doplňte jen chybějící nástroje.
    - **macOS s Homebrew** podporuje `brew install python git elan-init`. [Elan v Homebrew](https://formulae.brew.sh/formula/elan-init)
-   - **Ubuntu 24.04** podporuje `sudo apt install python3 git curl ca-certificates`.
-     Pro `elan` použijte [instalační návod Leanu](https://lean-lang.org/install/manual/).
+   - **Ubuntu 24.04 a 26.04** podporuje `sudo apt install python3 git curl ca-certificates`.
+     Pro `elan` spusťte příkaz z [návodu Leanu](https://lean-lang.org/install/manual/)
+     `curl https://elan.lean-lang.org/elan-init.sh -sSf | sh` a potvrďte výchozí volbu klávesou Enter.
      V Bashi nebo zsh načtěte prostředí příkazem `source "$HOME/.elan/env"`.
-   - **Pro Windows** postup zatím nemáme. Počítáme s [Ubuntu ve WSL](../backlog/backlog_tech_windows_wsl.md).
+     Pokud vám Ubuntu nabídne `sudo apt install elan`, nepoužívejte ho. Balíček bývá starší.
+   - **Windows** potřebují [Ubuntu ve WSL](#windows). Připravte si ho a dál pokračujte podle bodu pro Ubuntu.
 2. Otevřete existující složku projektu, nebo si vyberte zdroje.
    - **Stabilní vydání.** V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
      zvolte poslední stabilní nebo konkrétní požadovanou verzi.
@@ -64,6 +67,34 @@ Příkazy `alenka` před výpočtem ověří sestavení stejně jako `diagnostik
 Po přímém `lake build` obnovte záznam příkazem `./alenka sestav`. Samotná binárka `alenka-model` tuto kontrolu nedělá.
 V terminálu si můžete zapnout [doplňování příkazů](#doplňování-příkazů).
 
+### Windows
+
+Ve Windows běží Alenka v Ubuntu, které si nainstalujete přes WSL. Linux k tomu znát nemusíte. Pro Ubuntu, Lean
+a Alenku si připravte asi 7 GB místa. Zatím jsme zkoušeli Windows 11.
+
+1. Klikněte v nabídce Start na PowerShell pravým tlačítkem a zvolte **Spustit jako správce**.
+   Zadejte `wsl --install` a po dokončení počítač restartujte.
+   [Podrobný návod Microsoftu](https://learn.microsoft.com/en-us/windows/wsl/install)
+2. Z nabídky Start otevřete **Ubuntu**. Při prvním spuštění si zvolte jméno a heslo. Heslo se při psaní nezobrazuje.
+   Budete ho potřebovat pro příkazy, které začínají `sudo`.
+3. V okně Ubuntu pokračujte [instalací](#instalace) podle bodu pro Ubuntu. Patří tam i všechny další příkazy
+   z dokumentace, do PowerShellu je nezadávejte.
+
+**Ubuntu se nespustí.** Otevřete Správce úloh a na kartě Výkon vyberte procesor. Pokud je virtualizace zakázaná,
+[zapněte ji v nastavení BIOS/UEFI](https://support.microsoft.com/windows/enable-virtualization-on-windows-c5578302-6e43-4b4b-a449-8ced115f58e1).
+U procesorů AMD se volba často jmenuje SVM Mode.
+
+**Projekt i vlastní scénáře nechte v domovské složce Ubuntu.** Najdete ji pod zkratkou `~` a okno Ubuntu se v ní otevře.
+Z disku Windows, který Ubuntu vidí jako `/mnt/c`, trvá každý výpočet znatelně déle. Neuloží se tam ani omezení, že
+soukromé výstupy smí číst jen jejich vlastník. Dokumenty a Plochu navíc může OneDrive posílat do cloudu.
+
+**Soubory z Ubuntu otevřete i ve Windows.** Přejděte do složky, třeba `cd ~/moje-dane`, a zadejte `explorer.exe .`
+včetně tečky. Otevře se Průzkumník, ze kterého můžete scénář upravit v Poznámkovém bloku nebo zobrazit
+[zprávu HTML](nastroje.md#zpráva-o-variantách) v prohlížeči. Cestu pro Windows vypíše `wslpath -w ~/moje-dane`.
+
+**Soubor stažený ve Windows** předáte Alence cestou, která začíná `/mnt/c/Users/`. Složka Stažené soubory se v ní
+jmenuje `Downloads`. Cestu s mezerou uzavřete do uvozovek.
+
 ## 1. Porovnejte tři varianty
 
 <!-- overit -->
@@ -85,11 +116,11 @@ Pokračujeme s vyplněnou ukázkou. Pro vlastní údaje můžete kdykoli spustit
 [`./alenka zaloz`](podklady.md#začněte-šablonou) a získat scénář s otazníky.
 
 Vytvořte si soukromou složku mimo projekt. Pokud v ní soubor `plan.md` už máte,
-vyberte jiné jméno. Příkaz `cp -n` existující soubor zachová.
+vyberte jiné jméno. Příkaz `cp -i` se před přepsáním existujícího souboru zeptá.
 
 ```bash
 mkdir -p ~/moje-dane/2026
-cp -n examples/scenare/osvc.md ~/moje-dane/2026/plan.md
+cp -i examples/scenare/osvc.md ~/moje-dane/2026/plan.md
 ```
 
 V textovém editoru otevřete **novou kopii**. Na konec přidejte celý následující úsek
