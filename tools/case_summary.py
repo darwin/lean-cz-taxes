@@ -34,6 +34,7 @@ class Coverage:
     sources: list = field(default_factory=list)
     touched: set = field(default_factory=set)
     rows: set = field(default_factory=set)
+    computed_rows: set = field(default_factory=set)
 
     def add_source(self, name, record, command):
         source = record["zdroj"]
@@ -49,13 +50,17 @@ class Coverage:
         compared, deviations = counts
         source["pripady"] += 1
         source["hodnoty"] += compared
-        source["dopocitane"] += len(comparison.selectors.keys() - comparison.case.get("zadano", {}).keys())
+        computed = comparison.selectors.keys() - comparison.case.get("zadano", {}).keys()
+        source["dopocitane"] += len(computed)
         source["odchylky"] += deviations
         self.touched.update(declared)
         if source["prikaz"] == "dpfo":
-            for selector in comparison.selectors.values():
+            for key, selector in comparison.selectors.items():
                 labels = selector.get("plus", []) + selector.get("minus", []) if isinstance(selector, dict) else [selector]
-                self.rows.update(family(label) for label in labels)
+                families = {family(label) for label in labels}
+                self.rows.update(families)
+                if key in computed:
+                    self.computed_rows.update(families)
 
 
 def totals(sources):
@@ -90,14 +95,19 @@ def summary(coverage, rules, labels):
     table = dict.fromkeys(map(family, labels))
     bare_rules = sorted(rules - coverage.touched)
     bare_rows = [label for label in table if label not in coverage.rows]
+    input_rows = [label for label in table if label in coverage.rows and label not in coverage.computed_rows]
     covered_rules = len(rules) - len(bare_rules)
     covered_rows = len(table) - len(bare_rows)
     lines.append(f"Deklarace s oporou pravidla: {len(rules)}, pripady se dotknou {covered_rules}. Bez pripadu {len(bare_rules)}:")
     lines += ["  " + name for name in bare_rules]
     lines.append(f"Radky tabulky: {len(table)} druhu, pripady porovnavaji {covered_rows}. Bez porovnani {len(bare_rows)}:")
     lines += ["  " + label for label in bare_rows]
+    lines.append(f"Radky porovnane pouze se zadanim zdroje ({len(input_rows)}):")
+    lines += ["  " + label for label in input_rows]
     doc += ["", f"Z {len(rules)} deklarací s oporou pravidla se varianty vnějších případů dotknou {covered_rules}.",
-            f"Z {len(table)} druhů řádků tabulky porovnávají případy {covered_rows}.", "",
+            f"Z {len(table)} druhů řádků tabulky porovnávají případy {covered_rows}.",
+            f"U {covered_rows - len(input_rows)} z nich porovnáváme řádek samostatně nebo v součtu s výsledkem, který zdroj dopočítal.",
+            f"U dalších {len(input_rows)} porovnáváme jen zadané hodnoty.", "",
             "<details>", "<summary>Jednotlivé zdroje a odkazy na záznamy</summary>", "",
             "| Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |", "| --- | --- | --- | ---: | ---: | ---: | --- |"]
     for s in coverage.sources:

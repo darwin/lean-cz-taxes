@@ -14,7 +14,7 @@ from fixtures import ROOT
 from case_comparison import Comparison, evidence, prepare, required_evidence
 from case_model import evaluate, path_value, text_values
 from case_records import VALIDATION, CaseError, check_case, check_record, form_number, read_record, record_paths
-from case_summary import family, project_scope, rule_declarations
+from case_summary import Coverage, family, project_scope, rule_declarations, summary
 from external_cases import collect
 from mutate_constants import CaseRequest, batch_report, mutations, step_size
 
@@ -240,8 +240,19 @@ class RecordTests(unittest.TestCase):
         self.assertIn("test.json: neshoda: radek other", errors[0])
         self.assertEqual(coverage.touched, {"a"})
         self.assertEqual(coverage.rows, {"mzda N: dan"})
+        self.assertEqual(coverage.computed_rows, coverage.rows)
         source, = coverage.sources
         self.assertEqual((source["pripady"], source["hodnoty"], source["dopocitane"]), (1, 1, 1))
+
+    def test_row_with_a_computed_result_is_not_input_only(self):
+        coverage = Coverage()
+        source = coverage.add_source("test.json", self.form, "dpfo")
+        for month, given in [(1, {"tax": 10, "income": 20}), (2, {"income": 30})]:
+            selectors = {key: f"mzda {month}: {label}" for key, label in [("tax", "dan"), ("income", "prijem"), ("net", "cista")]}
+            coverage.add_case(source, Comparison({"zadano": given}, selectors), set(), (3, 0))
+        self.assertEqual(coverage.computed_rows, {"mzda N: dan", "mzda N: cista"})
+        lines, _ = summary(coverage, set(), [*selectors.values(), "mzda 1: bonus"])
+        self.assertEqual(lines[-2:], ["Radky porovnane pouze se zadanim zdroje (1):", "  mzda N: prijem"])
 
 
 class CompanyCoverageTests(unittest.TestCase):

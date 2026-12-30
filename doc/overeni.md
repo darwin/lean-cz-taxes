@@ -71,6 +71,8 @@ Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 2
 
 Z 834 deklarací s oporou pravidla se varianty vnějších případů dotknou 629.
 Z 196 druhů řádků tabulky porovnávají případy 194.
+U 174 z nich porovnáváme řádek samostatně nebo v součtu s výsledkem, který zdroj dopočítal.
+U dalších 20 porovnáváme jen zadané hodnoty.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
