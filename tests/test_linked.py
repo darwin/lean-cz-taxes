@@ -1057,6 +1057,15 @@ varianta Smlouva z Bez smlouvy
             self.assertEqual([(r["uplatneno"], r["dalsi"]) for r in losses], [(40000, 20000)])
             self.assertEqual(compute(second["vstup"])["varianty"][0]["firmy"], row["firmy"])
 
+    def test_asset_register_only_when_supplied(self):
+        for data in ({}, {"majetek": []}):
+            with self.subTest(data=data):
+                plan = payout_plan(dilna=(100, 0))
+                plan["varianty"][0]["udaje"]["dilna"].update(vysledekPredMzdou=10000000, dppo=data)
+                company = linked.calculate(plan, "dppo", ["dilna"], False)["varianty"][0]["firmy"]["dilna"]
+                self.assertEqual(company.get("evidenceMajetku"), data.get("majetek"))
+                self.assertEqual("evidenceMajetku" in company, "majetek" in data)
+
     def test_retired_asset(self):
         """Plan ukaze kartu majetku se stavem pro dalsi rok. U vyrazene stavby pripomene, kdy zustatkovou cenu uplatnit nelze."""
         card = dict(id="hala", druh="stavba", zarazeno="2020-01-01", skupina=5, zatrideni="CZ-CC 1251", nadRok=True,

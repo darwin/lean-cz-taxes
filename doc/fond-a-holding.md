@@ -225,8 +225,8 @@ Pod `rozhodnuti.<id>` zadejte `zaverkaDne`, `rozhodnutoDne`, volitelně `rozhodn
 a vlastní úplnou `ucast`. Obě volitelná data jinak odpovídají dni rozhodnutí.
 Každá položka `platby.<id>` má `den` a `castka`. U příjemce použijte `vynosyZahrnuty = ne`, pokud mají
 být přijaté podíly teprve připočteny k výsledku. Zadejte `ano`, pokud už v něm jsou. Do `dppo.polozky`,
-`dppo.majetek` a `dppo.ztraty` patří [ostatní úpravy](dppo.md). Používají je firmy i české fondy. Odpisy a stav karet
-pro další rok najdete ve výstupu pod `evidenceMajetku`.
+`dppo.majetek` a `dppo.ztraty` patří [ostatní úpravy](dppo.md). Používají je firmy i české fondy. Když zadáte
+`dppo.majetek`, najdete odpisy a stav karet pro další rok ve výstupu pod `evidenceMajetku`.
 
 U tuzemské srážky zkontrolujte `srazkaDne` a `odvodDo` podle
 [§ 38d ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-38d). Při `drzbaSplnena = ne` může být

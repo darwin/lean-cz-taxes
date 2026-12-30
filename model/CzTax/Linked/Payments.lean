@@ -321,14 +321,16 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
   let foreignGross := (abroad.map (·.2.income)).sum
   -- Srazka z prijateho podilu je dan prijemce, i kdyz ji odvedl platce nebo cizi stat.
   let withheld := (incoming.filterMap (·.withheld)).sum
+  -- Bez zadane evidence nepridavame do starsich snimku zmenu s prazdnym seznamem.
+  let assets : Fields := if has options "majetek" then [("evidenceMajetku", toJson detail.assets)] else []
   return [("vysledek", toJson booked), ("osvobozeno", toJson exempt), ("souvisejici", exactNumber adjustment),
     ("zdanenoSrazkou", toJson (income - exempt - foreignGross)), ("polozky", toJson detail.entries),
     ("upravy", exactNumber (r.adjusted - booked)), ("poUpravach", exactNumber r.adjusted),
-    ("evidenceMajetku", toJson detail.assets), ("evidenceZtrat", ← Company.lossesJson term options detail.policy r),
+    ("evidenceZtrat", ← Company.lossesJson term options detail.policy r),
     ("vyuctovani", ← Company.settlement term options r),
     ("odecetZtrat", exactNumber r.deduction), ("ztrata", exactNumber r.loss),
     ("zaklad", exactNumber r.base), ("zaokrouhleno", toJson r.rounded), ("danObecna", toJson r.ordinary),
     ("zahranicniPodily", toJson foreignGross), ("zapocet", exactNumber credit), ("danSamostatna", toJson r.separate),
-    ("dan", toJson r.tax), ("poDani", toJson (booked - r.tax - withheld))]
+    ("dan", toJson r.tax), ("poDani", toJson (booked - r.tax - withheld))] ++ assets
 
 end CzTax.Linked
