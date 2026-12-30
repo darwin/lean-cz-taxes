@@ -33,6 +33,10 @@ co rozdíl v daních a pojistném způsobilo. Výpočet běží na vašem počí
 - **Vyvíjíte daňový software nebo AI agenta.** Dostanete výsledky v JSON s citacemi zákona a k porovnání
   stovky [případů s doloženým výsledkem](doc/overeni.md#vnější-případy).
 
+Kromě lidí se Alenka hodí zejména AI agentům. Když ji agent dostane jako nástroj, může pomoci
+[s vaší konkrétní situací](doc/s-agentem.md). Model a nástroje Alenky použije jako
+[zdroj pravdy](#proč-výsledkům-věřit) a nemusí spoléhat na to, co si o daních pamatuje nebo přečte na webu.
+
 Ať už projekt použijete k čemukoli, [za výsledky neručíme](#bez-záruky).
 
 ## Ukázky
