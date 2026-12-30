@@ -33,7 +33,13 @@ def calculate(data):
 
 def checked(data, purpose, notes, skipped=()):
     return scenario_ledgers.checked(data, "nemovitosti", purpose, notes, skipped, calculate,
-                                    lambda tax: tax["celkem"], lambda tax: [])
+                                    lambda tax: tax["celkem"], assumption_notices)
+
+
+def assumption_notices(tax):
+    """Uzemi a pozemky, u kterych mistni koeficient nikdo nezadal."""
+    return [dict(id="nemovitosti.koeficient", druh="predpoklad", pole="nemovitosti." + entry["predpokladPole"],
+                 zprava=entry["predpoklad"]) for entry in tax["predpoklady"]]
 
 
 def row_value(value):
@@ -71,6 +77,7 @@ def lines(tax, term):
             yield line(f"{part['kraj']} · {totals(part)}")
         yield from (line(f"{indent}Nejnižší daň za podíl {display(part[kind])} Kč · {LABELS[kind]}") for kind in part["nejnizsiDan"])
         yield from (line(indent + duty) for duty in duties(part))
+    yield from (line(f"Území {entry['uzemi']} · {', '.join(entry['nemovitosti'])} · {entry['predpoklad']}") for entry in tax["predpoklady"])
     for sheet in tax["listy"]:
         yield line(f"List {sheet['pismeno']} · {sheet['predmet']} · {sheet['uzemi']} · {', '.join(sheet['nemovitosti'])}  "
                    f"daň {display(sheet['dan'])} Kč", "bold")

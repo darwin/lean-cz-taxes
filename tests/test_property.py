@@ -112,6 +112,19 @@ class RuleTests(unittest.TestCase):
         self.refuse("očekávám 0,5 až 1,5", pozemky=[field(mistniKoeficient=2)])
         self.refuse("očekávám 0,5 až 5", stavby=[house(mistniKoeficient=5.1)])
 
+    def test_unstated_local_factor(self):
+        """Bez mistniho koeficientu plati 1. Vystup rekne, u ktereho uzemi a pozemku ho nikdo nezadal."""
+        def unstated(*areas, **tables):
+            return [(a["predpokladPole"], a["nemovitosti"]) for a in tax(areas=areas or (TOWN,), **tables)["predpoklady"]]
+        self.assertEqual(unstated(pozemky=[field(), field("louka", "trvalyTravniPorost")], stavby=[house()], jednotky=[flat()]),
+                         [("uzemi.obec.mistniKoeficient", ["dum", "byt"]), ("pozemky.pole.mistniKoeficient", ["pole", "louka"])])
+        # Koeficient uzemi se na pudu nevztahuje, ten u nemovitosti ma prednost.
+        known = dict(TOWN, mistniKoeficient=1)
+        self.assertEqual(unstated(known, pozemky=[field()], stavby=[house()]), [("pozemky.pole.mistniKoeficient", ["pole"])])
+        self.assertEqual(unstated(pozemky=[field(mistniKoeficient=1)], stavby=[house(mistniKoeficient=1)]), [])
+        # Kdo dan neplati, koeficient nepotrebuje.
+        self.assertEqual(unstated(pozemky=[field(osvobozeni={"pismeno": "k"}), field("pod", area=100, zastaveno=100)]), [])
+
     def test_town_factor(self):
         bare = [{"id": "obec"}]
         self.refuse("doplňte koeficientObce", areas=bare, stavby=[house()])

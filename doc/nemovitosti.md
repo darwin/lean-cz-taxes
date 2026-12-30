@@ -96,7 +96,8 @@ Všechna pole vypíše `./alenka katalog evidenceNemovitosti nemovitosti.stavby.
 ## Koeficienty
 
 Hodnoty pro své katastrální území najdete ve [vyhledávači Finanční správy](https://adisspr.mfcr.cz/pmd/vyhledani-koeficientu). Model je nedohledává, hlídá jen jejich
-zákonné meze.
+zákonné meze. Bez `mistniKoeficient` počítá s 1, jako by obec žádný nevyhlásila (§ 12 odst. 3), a uvede to mezi
+předpoklady. Když ho obec opravdu nemá, zapište 1.
 
 | Pole | Co znamená | Kde se použije |
 | --- | --- | --- |
@@ -172,7 +173,7 @@ zaokrouhluje na celé koruny nahoru, proto na rozdělení záleží. Společný 
 S `--json` má každý list `pismeno` předmětu daně, seznam `nemovitosti` a `radky` podle tiskopisu. Řádky 210 až 226 patří
 pozemkům, 307 až 328 stavbám a jednotkám. Pole `pozemky`, `stavby` a `celkem` v `kraje` odpovídají řádkům 401 až 403
 přiznání pro daný finanční úřad, `podani` a `platby` jeho termínům. V `mimoListy` najdete nemovitosti, které do přiznání
-nepatří, a důvod.
+nepatří, a důvod. V `predpoklady` jsou nemovitosti bez zadaného místního koeficientu a pole, kterým ho doplníte.
 
 Výpočet jsme porovnali s [formulářem EPO za rok 2026](../validation/formulare/dnedp6.json).
 [Přehled ověření](overeni.md#přehled-a-pokrytí)

@@ -1067,7 +1067,7 @@ poplatníkem nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
 - **property.landPrice** · Průměrnou cenu zemědělské půdy podle vyhlášky č. 298/2014 Sb. zadáváte sami.
 - **property.town** · Koeficient podle velikosti obce také. Kontrolujeme jen, zda jde o hodnotu, kterou zákon připouští.
 - **property.local** · Přednost mezi místními koeficienty podle § 12 odst. 4 až 8 neřešíme. Použijeme koeficient zapsaný
-  u nemovitosti a bez něj koeficient území.
+  u nemovitosti a bez něj koeficient území. [Chybí-li oba](nemovitosti.md#koeficienty), počítáme s 1.
 - **property.inflation** · Inflační koeficient je do roku 2027 1,0. Zvýšil by se, až by ceny od května 2023 vzrostly
   aspoň o desetinu ([`inflation_unchanged`](../model/CzLaw/Dnv/Vypocet/Theorems.lean)). Pozdější roky evidence nepočítá.
 - **property.storeys** · Počet dalších podlaží zadáváte už podle poměru k zastavěné ploše.

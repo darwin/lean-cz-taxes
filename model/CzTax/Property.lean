@@ -64,6 +64,8 @@ structure Item where
   /-- Casove omezene osvobozeni, ktere se letos v priznani uplatni poprve. -/
   firstClaim : Bool := false
   change : Option Change := none
+  /-- Mistni koeficient nikdo nezadal, plati proto 1 podle § 12 odst. 3. -/
+  unstated : Bool := false
 
 def areaKeys := ["id", "koeficientObce", "mistniKoeficient", "cenaPudy", "kraj"]
 def commonKeys := ["id", "uzemi", "druh", "podil", "koeficientObce", "mistniKoeficient", "osvobozeni", "zmena", "zapsano"]
@@ -218,7 +220,8 @@ private def ground (year : Nat) (areas : List Area) (a : InputObj) : Except Stri
   let own ← localValue a (if g.limitedLocal then farmLocalMaximum else localMaximum)
   let key : Key := { land := true, letter, object, area := place.id, town
                      terms := { share := ← share a, localFactor := localFactor g.limitedLocal place.localFactor own } }
-  let item : Item := { id, key, kind := .ground g, size, built }
+  let unstated := own.isNone && (g.limitedLocal || place.localFactor.isNone)
+  let item : Item := { id, key, kind := .ground g, size, built, unstated }
   if size = 0 then return { item with outside := some "Celý pozemek je zastavěný zdanitelnou stavbou." }
   if !given a "osvobozeni" then return item
   let r ← a.object "osvobozeni" reliefKeys
@@ -275,11 +278,12 @@ private def building (year : Nat) (areas : List Area) (a : InputObj) : Except St
   if protectedArea && u != .cottage && u != .cottageOutbuilding then
     throw s!"{a.path}.chraneneUzemi patří jen k rekreační budově"
   let storeys ← if given a "dalsiPodlazi" then requiredAmount a "dalsiPodlazi" else pure 0
+  let own ← localValue a
   let key : Key := { land := false, letter, object, area := place.id, town := ← chosenTown a place u.scaled
-                     terms := { share := ← share a, localFactor := localFactor false place.localFactor (← localValue a) }
+                     terms := { share := ← share a, localFactor := localFactor false place.localFactor own }
                      storeys := storeys.toNat, protectedArea }
   let item : Item := { id, key, kind := .building u, size := buildingArea u whole
-                       business := ← businessArea a (u == .house) }
+                       business := ← businessArea a (u == .house), unstated := (own.or place.localFactor).isNone }
   if item.size = 0 then
     return { item with outside := some s!"Příslušenství domu do {fmtAmount outbuildingFree} m² dani nepodléhá." }
   withRelief year a item u false
@@ -292,12 +296,13 @@ private def unit (year : Nat) (areas : List Area) (a : InputObj) : Except String
   let business ← businessArea a (u == .garage || u == .otherUnit)
   if size < business then throw s!"{a.path}.podnikaniPlocha převyšuje podlahovou plochu jednotky"
   let house ← if given a "budova" then requiredText a "budova" else pure ""
+  let own ← localValue a
   let key : Key := { land := false, letter, object, area := place.id, town := ← chosenTown a place u.scaled
-                     terms := { share := ← share a, localFactor := localFactor false place.localFactor (← localValue a) }
+                     terms := { share := ← share a, localFactor := localFactor false place.localFactor own }
                      sharedLand := ← requiredFlag a "podilNaPozemku"
                      -- Do roku 2025 tiskopis vyzadoval pro kazdou budovu samostatny list.
                      alone := if year ≤ 2025 then "budova " ++ house else "" }
-  withRelief year a { id, key, kind := .unit u, size, business } u true
+  withRelief year a { id, key, kind := .unit u, size, business, unstated := (own.or place.localFactor).isNone } u true
 
 /-- Doplni k nemovitosti zmenu proti poslednimu priznani. -/
 private def withChange (year : Nat) (a : InputObj) (item : Item) : Except String Item := do
@@ -452,6 +457,17 @@ private def amounts (offices : List Office) : List (String × Json) :=
   let buildings := (offices.map (·.buildings)).sum
   [("pozemky", toJson land), ("stavby", toJson buildings), ("celkem", toJson (land + buildings))]
 
+/-- Zdanene nemovitosti uzemi, u kterych mistni koeficient nikdo nezadal. Koeficient uzemi se na pudu, travni porosty
+a nevyuzitelne plochy nevztahuje, proto maji vlastni zaznam. -/
+private def unstatedLocal (items : List Item) (place : Area) : List Json :=
+  [false, true].filterMap fun limited =>
+    let ids := (items.filter fun i => i.unstated && i.key.area == place.id && i.outside.isNone && !i.whollyExempt &&
+      (match i.kind with | .ground g => g.limitedLocal | _ => false) == limited).map (·.id)
+    ids.head?.map fun first => Json.mkObj ([("uzemi", toJson place.id), ("nemovitosti", toJson ids)] ++
+      if limited then supposed s!"pozemky.{first}.mistniKoeficient"
+        "Počítáme s místním koeficientem 1. Ověřte, že obec pro tento druh pozemků nevyhlásila jiný."
+      else supposed s!"uzemi.{place.id}.mistniKoeficient" "Počítáme s místním koeficientem 1. Ověřte, že obec nevyhlásila jiný.")
+
 def years : List Nat := [2025, 2026, 2027]
 
 def keys := ["rok", "uzemi", "pozemky", "stavby", "jednotky", "prodane", "zemedelskaVyroba"]
@@ -484,6 +500,7 @@ def run (data : Json) : Except String Json := do
       ("nemovitosti", toJson (group.map fun (i : Item) => i.id)), ("radky", Json.mkObj rows), ("dan", toJson s.tax)]))),
     ("osvobozeni", toJson (items.filterMap fun (i : Item) => i.relief.map fun r => Json.mkObj (("id", toJson i.id) :: r))),
     ("mimoListy", toJson (items.filterMap fun (i : Item) => i.outside.map fun why => Json.mkObj [("id", toJson i.id), ("duvod", toJson why)])),
+    ("predpoklady", toJson (areas.flatMap (unstatedLocal items))),
     ("kraje", toJson (taxed.map fun (o : Office) => Json.mkObj (officeJson o ++ amounts [o])))] ++ amounts taxed)
 
 def command (data : Json) : Except String String := return (← run data).compress
