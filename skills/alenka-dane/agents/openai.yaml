@@ -1,0 +1,4 @@
+interface:
+  display_name: "Alenka – české daně"
+  short_description: "Porovnání čistých příjmů, daní a výplat z firem"
+  default_prompt: "Použij $alenka-dane a pomoz mi porovnat, kolik mi v různých variantách zůstane po dani a pojistném."

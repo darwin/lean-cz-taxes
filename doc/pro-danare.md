@@ -186,7 +186,7 @@ nebo popis situace, kterou Alenka neumí.
 
 S agentem můžete začít třeba takhle.
 
-> Přečti si `skills/cz-taxes/SKILL.md`. Klient zvažuje od ledna 2027 paušální režim. Vyptej se mě na údaje, které
+> Přečti si `skills/alenka-dane/SKILL.md`. Klient zvažuje od ledna 2027 paušální režim. Vyptej se mě na údaje, které
 > k tomu potřebuješ, i na faktury, které mu na konci roku 2026 nikdo nezaplatil. Porovnej oba roky dohromady.
 
 ## Další otázky z praxe

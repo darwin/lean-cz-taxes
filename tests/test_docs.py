@@ -173,7 +173,7 @@ class DocumentationTests(TerminalCase):
         pages = [path for path in documents() if path != record and not path.is_relative_to(E2E / "vysledky")]
         for path in [*pages, *(path for path in (ROOT / "tools").iterdir() if path.suffix in {".py", ".html"})]:
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                self.assertNotRegex(line, r"\./(berne|cz-tax)\b|\bberne-model\b|Berně", f"{path.relative_to(ROOT)}:{number}")
+                self.assertNotRegex(line, r"\./(berne|cz-tax)\b|\bberne-model\b|Berně|(?<!lean-)\bcz-taxes\b", f"{path.relative_to(ROOT)}:{number}")
 
     def test_template_index(self):
         page = (ROOT / "doc/podklady.md").read_text(encoding="utf-8")
@@ -192,7 +192,7 @@ class DocumentationTests(TerminalCase):
         years = year_list(sorted(FORMS_BY_YEAR)).replace("–", " až ")
         self.assertIn(f"**{years}**", (ROOT / "doc/epo.md").read_text(encoding="utf-8"))
         self.assertIn(f"EPO za roky {years}", (ROOT / "doc/README.md").read_text(encoding="utf-8"))
-        skill = (ROOT / "skills/cz-taxes/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "skills/alenka-dane/SKILL.md").read_text(encoding="utf-8")
         for code in SHORT_FORMS:
             years = sorted(y for y, (_, short) in FORMS_BY_YEAR.items() if short == code)
             period = year_list(years).replace("–", " až ")

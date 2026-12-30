@@ -224,7 +224,7 @@ Bez výslovného data zůstane seznam prázdný. Datum potvrzení nemusí odpov�
 Pro změny vůči dřívějšímu stavu [porovnejte snímky](#co-se-od-ledna-změnilo).
 Skutečnost proti plánu ve stejném souboru ukáže `porovnej`. I bez otazníků prověřte účel pomocí `over --striktni`.
 
-> Přečti si `skills/cz-taxes/SKILL.md` a můj plán v `~/moje-dane/2026/plan.md`.
+> Přečti si `skills/alenka-dane/SKILL.md` a můj plán v `~/moje-dane/2026/plan.md`.
 > Potvrzené úroky se změnily. Zachovej lednový odhad, přidej variantu s potvrzenou
 > částkou a ukaž rozdíl v roční dani. Pokud chybí podklad, zeptej se mě.
 

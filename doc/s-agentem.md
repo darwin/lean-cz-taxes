@@ -3,7 +3,7 @@
 [Dokumentace](README.md) · [Příběhy](pribehy.md) · [Soukromé podklady](podklady.md) · [Jak číst výsledky](vystup.md)
 
 Začněte [zadáním pro instalaci](../README.md#s-vlastním-agentem). Agent potřebuje přístup k projektu a terminálu,
-ke stažení chybějících nástrojů také připojení k síti. [Instrukce](../skills/cz-taxes/SKILL.md) ho provedou první kontrolou.
+ke stažení chybějících nástrojů také připojení k síti. [Instrukce](../skills/alenka-dane/SKILL.md) ho provedou první kontrolou.
 Přístup k soukromé složce se scénáři bude potřebovat až při práci s vašimi údaji.
 Vyberte si začátek rozhovoru pro [živnost](#první-návštěva) nebo [více firem](#když-máte-podíly-ve-více-firmách).
 
@@ -14,7 +14,7 @@ V [komentovaných přepisech](../examples/rozhovory.md) si můžete porovnat ot�
 
 ## První návštěva
 
-> Přečti si `skills/cz-taxes/SKILL.md`. Podnikám a chci vědět, kolik mi za rok 2026
+> Přečti si `skills/alenka-dane/SKILL.md`. Podnikám a chci vědět, kolik mi za rok 2026
 > zbude při skutečných výdajích a při výdajích procentem. Projdi se mnou chybějící údaje.
 > Co zatím nevím, nech s otazníkem. Plán ulož do `~/moje-dane/2026.md`.
 
@@ -32,7 +32,7 @@ Pak má následovat příčina a podmínky, které výsledek mohou změnit. Při
 
 Na [příkladu nájmu](spolehlivost.md) si můžete vyzkoušet, jak agent rozliší úplné a chybějící údaje.
 
-> Přečti si `skills/cz-taxes/SKILL.md` a použij `examples/scenare/najem.md`. Při kterých výdajích zaplatím
+> Přečti si `skills/alenka-dane/SKILL.md` a použij `examples/scenare/najem.md`. Při kterých výdajích zaplatím
 > méně na roční dani a kolik mi zbude na účtu? Pro každou otázku ověř, jestli podklady stačí. Nic neukládej.
 
 Pokud rok dosud nemá vyhlášené parametry, můžete požádat o [odhad](vstup/roky.md#rok-bez-vyhlášených-parametrů).
@@ -44,7 +44,7 @@ Pokud se mezitím změnila i verze Alenky, můžete před úpravou údajů pož�
 o [aktualizaci a přepočet původního zadání](rychly-start.md#aktualizace). Máte-li uložený
 [snímek výpočtu](podklady.md#stručné-porovnání-pro-agenta), začněte jím.
 
-> Přečti si `skills/cz-taxes/SKILL.md`. Snímek `~/moje-dane/snimek-2026.json` sám neotvírej.
+> Přečti si `skills/alenka-dane/SKILL.md`. Snímek `~/moje-dane/snimek-2026.json` sám neotvírej.
 > Předej jeho cestu přímo Alence a pracuj jen se souhrnem přepočtu. Změnila se po aktualizaci
 > roční daň u stejné varianty? Vysvětli, co se změnilo. Nic nepřepisuj.
 
@@ -69,7 +69,7 @@ Roční daň, doplatek a budoucí zálohy jsou [tři různé částky](vystup.md
 
 ## Když máte podíly ve více firmách
 
-> Přečti si `skills/cz-taxes/SKILL.md`. Mám podíly v několika firmách a rozhoduji se, odkud a kolik
+> Přečti si `skills/alenka-dane/SKILL.md`. Mám podíly v několika firmách a rozhoduji se, odkud a kolik
 > si letos vyplatit. Mám i investice v zahraničí. Pomoz mi ujasnit si možnosti a ptej se postupně.
 > Ukaž mi dopad na můj příjem, na každou firmu i na ostatní společníky.
 
@@ -93,6 +93,6 @@ Zkuste najít dvě možnosti, při kterých dostanete stejně a každá firma ro
 
 Pokud si chcete porovnání ponechat, zvolte soukromou složku. Při další návštěvě pak stačí doplnit změnu.
 
-> Přečti si `skills/cz-taxes/SKILL.md` a můj plán `~/moje-dane/firmy.md`. Přidej možnost, že firma B
+> Přečti si `skills/alenka-dane/SKILL.md` a můj plán `~/moje-dane/firmy.md`. Přidej možnost, že firma B
 > rozdělí mezi všechny společníky 400 tisíc Kč a firma A letos nic. Mzdy zůstanou stejné.
 > Kolik dostanu navíc oproti původnímu plánu? Které údaje o zahraniční investici ještě chybí?

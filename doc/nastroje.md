@@ -2,7 +2,7 @@
 
 [Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
-[Katalog příkazů s ukázkami](../skills/cz-taxes/references/vypocty.md) uvádí podporované formáty. Roční
+[Katalog příkazů s ukázkami](../skills/alenka-dane/references/vypocty.md) uvádí podporované formáty. Roční
 nástroje níže pracují s variantami po rozbalení základů. Číslování variant začíná jedničkou. Soukromé
 soubory i výsledky ukládejte mimo projekt.
 
@@ -63,7 +63,7 @@ rozdělením příjmů. Limity spolupráce podle § 13 hlídá už kontrola vstu
 ## Zpětný výpočet
 
 Při jakých tržbách zbude [živnostníkovi s výdajovým paušálem](../examples/scenare/osvc.md)
-alespoň 300 000 Kč? V [katalogu](../skills/cz-taxes/references/vypocty.md#co-se-změní) najdete první
+alespoň 300 000 Kč? V [katalogu](../skills/alenka-dane/references/vypocty.md#co-se-změní) najdete první
 průchod širším rozsahem. Okolí nalezené hranice můžete projít po koruně.
 
 <!-- overit: cil -->

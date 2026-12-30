@@ -134,4 +134,4 @@ Pro srovnání použijte [samostatný soubor](podklady.md#nový-rok-nebo-pokrač
 Pokud byste změnili jen `rok 2027 z 2026` na `rok 2027` uvnitř řady a opsali stejné vstupy,
 ztráta se pořád přenese.
 
-[Co znamenají částky](vystup.md) · [Další výpočty](../skills/cz-taxes/references/vypocty.md)
+[Co znamenají částky](vystup.md) · [Další výpočty](../skills/alenka-dane/references/vypocty.md)

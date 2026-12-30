@@ -113,7 +113,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | Nezávislé ověření | [Vnější případy](../validation/README.md), [formát záznamu](overeni.md#formát-záznamu) a [porovnání s modelem](../tools/external_cases.py) |
 | Přenosy, doklad, zpráva | [years.py](../tools/years.py), [receipt.py](../tools/receipt.py), [report.py](../tools/report.py) |
 | Kontroly | [Přehled testů](../tests/README.md), [zkoušky s agenty](../tests/e2e/README.md), [justfile](../justfile) a [ověření modelu](overeni.md) |
-| Návody | [Rozcestník](README.md), [instrukce pro agenta](../skills/cz-taxes/SKILL.md) a [katalog výpočtů](../skills/cz-taxes/references/vypocty.md) |
+| Návody | [Rozcestník](README.md), [instrukce pro agenta](../skills/alenka-dane/SKILL.md) a [katalog výpočtů](../skills/alenka-dane/references/vypocty.md) |
 
 ## Kontrola při vývoji
 

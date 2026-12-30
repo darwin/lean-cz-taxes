@@ -543,7 +543,7 @@ varianta Oprava z Výpis
 class StatementRecipeTests(ScenarioCase):
     def recipe_table(self, table, column):
         """Vyrez CSV z navodu projde stejnym prekladem jako soukromy vypis."""
-        recipe = (ROOT / "skills/cz-taxes/references/vypisy.md").read_text(encoding="utf-8")
+        recipe = (ROOT / "skills/alenka-dane/references/vypisy.md").read_text(encoding="utf-8")
         snippet, = [body for _, lang, body in blocks(recipe)
                     if lang == "csv" and column in body.partition("\n")[0].split(";")]
         (self.root / "vyrez.csv").write_text(snippet, encoding="utf-8")

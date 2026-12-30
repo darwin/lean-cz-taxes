@@ -84,7 +84,7 @@ Na [samostatném příkladu](scenare/vyplata.md) můžete změnit mzdu a sledova
 ## Co změnit po osmi výhradách
 
 Tabulka zachycuje všech osm výhrad k tehdejším pokusům profilu Opus. Číslo vede na zadání,
-název situace na přepis s hodnocením. Opatření vycházejí z [postupu pro další návštěvu](../skills/cz-taxes/SKILL.md).
+název situace na přepis s hodnocením. Opatření vycházejí z [postupu pro další návštěvu](../skills/alenka-dane/SKILL.md).
 Účinek na chování agentů bude možné posoudit až v dalších rozhovorech.
 
 | Zadání | Přepis | Kde pomůže změna | Jak předejít omylu |

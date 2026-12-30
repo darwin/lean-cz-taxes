@@ -30,7 +30,7 @@ def prepare(root, cases, profiles):
             for visit in VISITS:
                 work = folder / visit
                 work.mkdir(parents=True)
-                for name in ("skills/cz-taxes", "doc/gramatika"):
+                for name in ("skills/alenka-dane", "doc/gramatika"):
                     shutil.copytree(ROOT / name, work / name)
                 for source in (ROOT / "alenka", MODEL / "lakefile.toml", MODEL_BIN):
                     link = work / source.relative_to(ROOT)

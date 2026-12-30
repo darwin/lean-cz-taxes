@@ -4,7 +4,7 @@
 [Jak číst porovnání výkladů](vystup.md#jak-číst-porovnání-výkladů)
 
 Výpisem zde rozumíme tabulky projektu. Máte-li export brokera, začněte
-[návodem pro místní převod](../skills/cz-taxes/references/vypisy.md).
+[návodem pro místní převod](../skills/alenka-dane/references/vypisy.md).
 Na [syntetickém výpisu](../examples/scenare/kontrakty.md) zkontrolujte, které pozice se podařilo
 spojit, podle čeho a jaký byl jejich skutečný tok. K této kontrole nepotřebujete vybrat daňový výklad.
 
@@ -47,7 +47,7 @@ Volitelná pole `prijmy`, `vydaje` a `pocet` porovnají hrubé obraty a počet n
 Dividenda a nenulová srážka jsou dva pohyby. Dvě vynechané platby +100 a −100 ve stejné měně
 se v zůstatku ztratí, v obratech a počtu je uvidíte.
 
-Při [rozdělení jednoho nákupu mezi více prodejů](../skills/cz-taxes/references/vypisy.md#jeden-nákup-a-několik-prodejů)
+Při [rozdělení jednoho nákupu mezi více prodejů](../skills/alenka-dane/references/vypisy.md#jeden-nákup-a-několik-prodejů)
 musí součet dílů přesně odpovídat původní platbě. Model počítá každý nenulový díl jako samostatný pohyb.
 Pole `pocet` vyplňte jen tehdy, když výpis počítá pohyby stejně.
 
@@ -80,12 +80,12 @@ Roční výpočet i `kontrakty --striktni` počkají na doplnění. Posouzení n
 
 ### Kontrola mezisoučtů
 
-Ve [smyšlené rekapitulaci](../examples/scenare/rekapitulace.md) lze ověřit 14 mezisoučtů z 21 plateb. Při převodu dodržte [den platby a párování řádků](../skills/cz-taxes/references/vypisy.md#podle-kterého-dne-vést-hotovost).
+Ve [smyšlené rekapitulaci](../examples/scenare/rekapitulace.md) lze ověřit 14 mezisoučtů z 21 plateb. Při převodu dodržte [den platby a párování řádků](../skills/alenka-dane/references/vypisy.md#podle-kterého-dne-vést-hotovost).
 
 Z rekapitulace opište dostupné mezisoučty se znaménkem v původní měně. Například u výpisu s
 [jedním řádkem pro všechny srážky](../examples/scenare/srazky.md) ponechte dividendy a náhrady dividend zvlášť. Pro srážky z dividend, náhrad a úroků
 zadejte do `investicniVypis.mezisoucty` jeden společný údaj. Stejně lze zkontrolovat
-[dividendy včetně vrácení kapitálu](../skills/cz-taxes/references/vypisy.md#dividendy-včetně-vrácení-kapitálu).
+[dividendy včetně vrácení kapitálu](../skills/alenka-dane/references/vypisy.md#dividendy-včetně-vrácení-kapitálu).
 
 V [tabulce CSV](../examples/scenare/srazky/mezisoucty.csv) vyplňte na každém řádku buď `druh`, nebo
 `druhy` se seznamem odděleným mezerami. Sloupec `ucet` lze vynechat pro účet `hlavni`.

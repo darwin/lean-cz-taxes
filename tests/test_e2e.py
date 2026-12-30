@@ -307,7 +307,7 @@ class E2ETests(unittest.TestCase):
                                  {"skills", "doc", "alenka", "model"})
                 self.assertTrue((folder / name / "model/.lake/build/bin/alenka-model").samefile(MODEL_BIN))
                 self.assertTrue((folder / name / "model/lakefile.toml").samefile(ROOT / "model/lakefile.toml"))
-                self.assertTrue((folder / name / "skills/cz-taxes/SKILL.md").is_file())
+                self.assertTrue((folder / name / "skills/alenka-dane/SKILL.md").is_file())
                 self.assertTrue((folder / name / "alenka").samefile(ROOT / "alenka"))
             (folder / "prvni/plan.md").touch()
             self.assertFalse((folder / "druha/plan.md").exists())

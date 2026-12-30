@@ -140,7 +140,7 @@ najdete u příslušných polí.
 
 ## Výsledky a další výpočty
 
-[Katalog příkazů](../skills/cz-taxes/references/vypocty.md) uvádí příklady, formáty a omezení.
+[Katalog příkazů](../skills/alenka-dane/references/vypocty.md) uvádí příklady, formáty a omezení.
 
 - <a name="doklad-v-json"></a>[Doklad v JSON](vystup.md#doklad-v-json) · <a name="zpráva-o-variantách"></a>[Zpráva o variantách](nastroje.md#zpráva-o-variantách) ·
   <a name="další-příkazy"></a>[Další příkazy](nastroje.md#další-příkazy)

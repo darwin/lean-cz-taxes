@@ -5,7 +5,7 @@ přebírám z rekapitulace účtu nezávisle na [pohybech](kontrakty/udalosti.cs
 Počáteční pozice jsou prázdné. Používám stejný příklad jako v [kontrole kontraktů](kontrakty.md).
 
 Přepis si lze vyzkoušet na [smyšleném exportu XML](kontrakty/vypis.xml).
-[Návod pro agenta](../../skills/cz-taxes/references/vypisy.md#zkušební-převod-xml) popisuje význam jeho značek,
+[Návod pro agenta](../../skills/alenka-dane/references/vypisy.md#zkušební-převod-xml) popisuje význam jeho značek,
 přiřazení řádků a kontrolu výsledných tabulek.
 
 ```alenka

@@ -1,6 +1,6 @@
 ---
-name: cz-taxes
-description: Nainstaluj nebo aktualizuj Alenku ze zdrojů lean-cz-taxes. Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a DPH. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
+name: alenka-dane
+description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a DPH. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO. Nainstaluj nebo aktualizuj Alenku ze zdrojů lean-cz-taxes.
 ---
 
 # Česká daň a pojistné nad scénářem

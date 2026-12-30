@@ -3,7 +3,7 @@
 [Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 Každý příkaz níže má vlastní strukturu vstupu. Ukázkový objekt uložte samostatně do souboru a jeho cestu
-předejte danému nástroji. [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) shrnuje i příkazy nad
+předejte danému nástroji. [Katalog výpočtů](../skills/alenka-dane/references/vypocty.md) shrnuje i příkazy nad
 Markdownem.
 
 [DPH z dokladů](dph.md) · [Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) · [DPPO](dppo.md) · [Prodej akcií po jednotlivých nákupech](#prodej-akcií-po-jednotlivých-nákupech) ·

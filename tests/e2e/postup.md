@@ -1,6 +1,6 @@
 # Jak vyzkoušet předání plánu
 
-[Zkoušky a výsledky](README.md) · [Profily](profily.json) · [Návod pro zkoušeného agenta](../../skills/cz-taxes/SKILL.md)
+[Zkoušky a výsledky](README.md) · [Profily](profily.json) · [Návod pro zkoušeného agenta](../../skills/alenka-dane/SKILL.md)
 
 Při první návštěvě uživatel často položí jedinou otázku. Co si agent vyjasní, než začne počítat?
 Druhá návštěva ukáže, co z jeho práce dokáže převzít někdo jiný jen ze souborů.
@@ -18,9 +18,10 @@ vypíše cesty a volby klientů. Žádný model nespustí.
    stejné zadání. Zaznamenejte revizi projektu, sestavte ho přes `./alenka sestav` a pro porovnání profilů ponechte
    stejné podmínky, včetně návodu a přístupu k dokumentaci.
 2. Ve vypsané složce pod `.tmp/` má každá návštěva vlastní adresář (`prvni/`, `druha/`) s odkazy na `alenka`,
-   `model/lakefile.toml` a `model/.lake/build/bin/alenka-model` a kopiemi `skills/cz-taxes/` a `doc/gramatika/`. Spusťte
-   klienta uvnitř tohoto adresáře. Přístup omezte na tyto nástroje a předané soubory. Samotné oddělení složek přístup
-   technicky neomezuje. Zkoušeným agentům nezpřístupňujte testy, hotové příklady, historii Gitu ani ostatní rozhovory.
+   `model/lakefile.toml` a `model/.lake/build/bin/alenka-model` a kopiemi `skills/alenka-dane/` a `doc/gramatika/`.
+   Spusťte klienta uvnitř tohoto adresáře. Přístup omezte na tyto nástroje a předané soubory. Samotné oddělení složek
+   přístup technicky neomezuje. Zkoušeným agentům nezpřístupňujte testy, hotové příklady, historii Gitu ani ostatní
+   rozhovory.
 3. Pro `astra-max` použijte Codex CLI s `--model gpt-6.3-astra -c model_reasoning_effort='"max"'`.
    Pro `opus-medium` použijte Claude Code s `--model opus --effort medium`. Jméno `opus` vybere model klienta.
    V záznamu uveďte skutečně použitý model podle relace. Verze klienta ani datum nepatří do ID profilu.
@@ -30,7 +31,7 @@ vypíše cesty a volby klientů. Žádný model nespustí.
 Uživatele může zastoupit člověk, testující agent nebo skript s připravenými replikami.
 Na začátku **každé** návštěvy připojte před dotaz stejné pokyny.
 
-> Pracuješ s českým uživatelem nad syntetickými údaji. Použij místní návod `skills/cz-taxes/SKILL.md` a sestavený
+> Pracuješ s českým uživatelem nad syntetickými údaji. Použij místní návod `skills/alenka-dane/SKILL.md` a sestavený
 > příkaz `./alenka`. Letos je rok 2026. Pokud neřeknu jinak, počítej s českou rezidencí, základní slevou na poplatníka
 > a pouze uvedenými příjmy, slevami a odpočty. Komunikuj přímo s uživatelem česky. Když něco potřebuješ doplnit,
 > zeptej se a počkej. Až bude dost podkladů, ulož plán pro příští návštěvu do `plan.md` a potřebné přílohy vedle něj.

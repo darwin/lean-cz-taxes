@@ -1,6 +1,6 @@
 # Příklady podle situace
 
-[Rychlý start](../doc/rychly-start.md) · [Práce s agentem](../doc/s-agentem.md) · [Zápis scénáře](../doc/scenare.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
+[Rychlý start](../doc/rychly-start.md) · [Práce s agentem](../doc/s-agentem.md) · [Zápis scénáře](../doc/scenare.md) · [Katalog výpočtů](../skills/alenka-dane/references/vypocty.md)
 
 Všechny osobní příběhy a podklady jsou smyšlené. Hotové scénáře můžete spustit přímo z kořene projektu
 po `./alenka sestav`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).

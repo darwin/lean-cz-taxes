@@ -86,7 +86,7 @@ Alenku sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a termi
 
 > Připrav mi na tomto počítači Alenku z <https://github.com/darwin/lean-cz-taxes>.
 > Pokud už projekt mám, použij ho. Pro novou instalaci vyber poslední stabilní vydání.
-> Přečti si v projektu `skills/cz-taxes/SKILL.md`, pomoz mi doplnit chybějící nástroje a sestav model.
+> Přečti si v projektu `skills/alenka-dane/SKILL.md`, pomoz mi doplnit chybějící nástroje a sestav model.
 > Sděl mi používanou verzi, ověř instalaci a na přiložené ukázce OSVČ mi vysvětli rozdíl mezi výdajovým
 > paušálem a skutečnými výdaji. Zatím použij jen smyšlené údaje.
 

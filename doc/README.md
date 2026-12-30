@@ -16,7 +16,7 @@
 | Chci se podívat, jak vypadají výsledky | [Šest ukázek zpráv s příkazy](galerie.md) |
 | Pracuji v daňové kanceláři | [Tři případy od lednové konzultace po kontrolu přiznání](pro-danare.md) |
 | Chci, aby mi Alenku připravil agent | [Zadání pro první instalaci](../README.md#s-vlastním-agentem) a [aktualizaci](rychly-start.md#aktualizace) |
-| Mám vlastní částky a svého agenta | [První rozhovor](s-agentem.md#první-návštěva) a [instrukce přímo pro agenta](../skills/cz-taxes/SKILL.md) |
+| Mám vlastní částky a svého agenta | [První rozhovor](s-agentem.md#první-návštěva) a [instrukce přímo pro agenta](../skills/alenka-dane/SKILL.md) |
 | Chci si výpočet spustit sám | [Instalace](rychly-start.md#instalace) a [první srovnání](rychly-start.md#1-porovnejte-tři-varianty) |
 | Chci zjistit, proč mi vyšel doplatek | [Rozpis daně a záloh](vystup.md#jak-vznikl-doplatek) a [zpráva v HTML](nastroje.md#zpráva-o-variantách) |
 | Kdy se na výsledek mohu spolehnout? | [Kontrola před rozhodnutím na příkladu nájmu](spolehlivost.md) |
@@ -25,7 +25,7 @@
 
 ## Co mohu spočítat
 
-- [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) pomůže vybrat příkaz podle otázky.
+- [Katalog výpočtů](../skills/alenka-dane/references/vypocty.md) pomůže vybrat příkaz podle otázky.
 - [Příkazy a volby](prikazy.md) ukazují, co lze spustit nad jednotlivými typy scénářů a jaký výstup získáte.
 - [Příklady podle situace](../examples/README.md) vedou od hotových scénářů k vlastní šabloně.
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.

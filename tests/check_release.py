@@ -20,7 +20,7 @@ from doctor import project_version
 REQUIRED = {"alenka", "README.md", "LICENSE", "CHANGELOG.md", "AGENTS.md", "CLAUDE.md", "model/lean-toolchain",
             "model/lakefile.toml", "model/lake-manifest.json", "model/Main.lean", "tools/scenario_cli.py",
             "doc/gramatika/katalog-v1.json", "doc/galerie.md", "sources/manifest.json",
-            "skills/cz-taxes/SKILL.md", "examples/scenare/osvc.md"}
+            "skills/alenka-dane/SKILL.md", "examples/scenare/osvc.md"}
 
 
 def release_tag(version):

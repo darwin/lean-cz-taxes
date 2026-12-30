@@ -70,4 +70,4 @@ Výsledek má 21 pohybů a 14 ověřených mezisoučtů. Zůstatky jsou 1 397,58
 a 4,87999999999999999999 CHF. V místní kopii změňte C12 z `urok` na `vraceniKapitalu`.
 Zůstatky zůstanou stejné. U úroků bude chybět 0,50 EUR a u vrácení kapitálu přebývat 0,50 EUR.
 
-Další kontroly popisuje [návod k převodu](../../skills/cz-taxes/references/vypisy.md).
+Další kontroly popisuje [návod k převodu](../../skills/alenka-dane/references/vypisy.md).

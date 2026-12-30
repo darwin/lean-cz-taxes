@@ -12,7 +12,7 @@ bloky `alenka`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem pře
 ## Práce s agentem
 
 [První rozhovor, změna plánu a uzavření roku](s-agentem.md) obsahuje zadání, která můžete poslat vlastnímu agentovi. Agentovi stačí
-místní [instrukce](../skills/cz-taxes/SKILL.md). Pokud používáte samostatnou kopii, přiložte i `references/` a cestu k projektu.
+místní [instrukce](../skills/alenka-dane/SKILL.md). Pokud používáte samostatnou kopii, přiložte i `references/` a cestu k projektu.
 [Příklady rozhovorů s výsledky](pribehy.md)
 
 Při psaní vám pomůže [gramatika verze 1](gramatika/v1.md) s [ukázkami chyb](gramatika/priklady.md).

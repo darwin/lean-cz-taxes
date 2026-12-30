@@ -378,7 +378,7 @@ Při změně pásma během vypořádání najdete částky obou použitých pás
 s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil druhé pásmo, doklad propojí
 měsíční zálohy s částkami prvního pásma a roční povinnost s částkami druhého pásma.
 
-[Zpět do reference](vstup.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
+[Zpět do reference](vstup.md) · [Katalog výpočtů](../skills/alenka-dane/references/vypocty.md)
 
 ## Co obsahuje snímek
 

@@ -133,5 +133,5 @@ V soukromém `vyhled.md` nahraďte jen řádek převzetí pro rok 2026 zápisem
 v `ukaz`, odkud podklady pocházejí. Příkaz `snimek porovnej` nad snímkem pak samostatně ověří,
 zda by stejný roční vstup po aktualizaci modelu dal stejný výsledek.
 
-[Zápis scénářů](../../doc/scenare.md) · [Návod pro agenta](../../skills/cz-taxes/SKILL.md) ·
+[Zápis scénářů](../../doc/scenare.md) · [Návod pro agenta](../../skills/alenka-dane/SKILL.md) ·
 [Jak příběh ověřujeme](../../tests/test_planning.py)

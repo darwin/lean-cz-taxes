@@ -27,7 +27,7 @@ vstupu rozhodovala konverzace s agentem, jiný člověk by ho ze souboru nezopak
 
 ## Dopady
 
-[Instrukce pro agenta](../../skills/cz-taxes/SKILL.md) vedou k práci se stejnými
+[Instrukce pro agenta](../../skills/alenka-dane/SKILL.md) vedou k práci se stejnými
 soubory a příkazy, jaké má k dispozici uživatel. Změnu sdíleného podkladu uvidí
 každý scénář, který ho načte. Původ hodnot lze dohledat přes `ukaz`.
 
