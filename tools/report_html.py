@@ -58,6 +58,8 @@ def breakdown(receipt, links, order, bases):
     items = receipt["kontrola"]["polozky"]
     coverage = receipt["pokryti"]["polozky"]
     levies = {s.primary: s for s in review.annual_sections(receipt, receipt["pokryti"]) if s.comparable}
+    # Vynechany pocet mesicu pausalniho rezimu zna jen kontrola, ve vysledku chybi.
+    months = {n["index"]: [n["zprava"]] for n in receipt["kontrola"]["upozorneni"] if n["id"] == "pausalni.mesicu"}
     for i in order:
         v = receipt["varianty"][i]
         index = items[i]["oddil"]
@@ -65,7 +67,8 @@ def breakdown(receipt, links, order, bases):
         parts = [f'<article id="result-{i}" data-source="{index}"><div class="split">'
                  f'<h2>Jak vyšel výsledek <span>· {escape(v["nazev"])}</span></h2>'
                  f'<p class="links"><a href="#source-{index}">Ukázat podklady</a><a href="#laws">Použitá ustanovení</a></p></div>']
-        parts.extend(f'<p class="notice">{escape(note)}</p>' for note in [*conditions(v), *form_notes(v, correction_value)])
+        notes = [*conditions(v), *months.get(i, []), *form_notes(v, correction_value)]
+        parts.extend(f'<p class="notice">{escape(note)}</p>' for note in notes)
         if i in bases and (tax := tax_base_change(receipt["varianty"][bases[i]], v)):
             parts.append(f'<p class="small">{escape(tax)}</p>')
         primary, other = [], []

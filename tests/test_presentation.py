@@ -247,8 +247,13 @@ varianta "Další příjmy" z Pásmo
         note = summary["priRadneUhrade"]
         first, second = json.loads(self.cli("porovnej", OSVC, "--json"))
         self.assertEqual(first["upozorneni"], [])
-        self.assertEqual([n["zprava"] for n in second["upozorneni"]], [*summary["podminky"], note])
+        months, *others = second["upozorneni"]
+        self.assertEqual(months["id"], "pausalni.mesicu")
+        self.assertEqual([n["zprava"] for n in others], [*summary["podminky"], note])
         html = self.cli("zprava", OSVC, "--html")
+        # Nad vysledkem by podminky rezimu odsunuly castku z obrazovky telefonu.
+        self.assertNotIn('<aside class="notice">', html)
+        self.assertIn(months["zprava"], html.partition('<article id="result-2"')[2].partition("</article>")[0])
         for result in (self.tty("porovnej", OSVC, NO_COLOR="1", columns=48)[0],
                        self.cli("porovnej", OSVC, "--plain"), self.cli("spocitej", OSVC, "--plain"),
                        self.cli("zprava", OSVC), html):

@@ -577,6 +577,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertGreaterEqual(rows["s.r.o. nejvýhodnější mzda"]["cistaCastka"], 322428)
         # Vychozi hodnota tvrdi, ze za spolecnika plati pojisteni stat. Srovnani to musi rict.
         self.assertIn(legal_form.COVERED, result["predpoklady"])
+        self.assertNotIn(legal_form.TRADE, result["predpoklady"])
         self.input.write_text(json.dumps({"zisk": 500000, "mesicniMzda": 22400}))
         company = json.loads(subprocess.check_output([MODEL_BIN, "sro", self.input], text=True))
         self.assertEqual((company["dividenda"]["net"], company["mzdaAZbylaDividenda"]["net"]), (335750, 322428))
@@ -597,6 +598,8 @@ class CommandLineTests(unittest.TestCase):
 
         result = compare(prijmy=2185400, vydaje=1185400, zdravotniPojisteniJinak=False)
         self.assertTrue(result["presneMzdy"])
+        # Ani druh cinnosti uzivatel nezadal.
+        self.assertIn(legal_form.TRADE, result["predpoklady"])
         self.assertEqual(result["nejlepsi"], "s.r.o. nejvýhodnější mzda")
         winner, = (r for r in result["formy"] if r["forma"] == result["nejlepsi"])
         self.assertEqual((winner["mesicniMzda"], winner["cistaCastka"], winner["krokMzdy"]), (22422, 658271, 1))

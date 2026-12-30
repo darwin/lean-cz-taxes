@@ -184,7 +184,7 @@ class ToolTests(ScenarioCase):
 
     def test_report(self):
         control = json.loads(self.cli("spocitej", self.scenario(), "--ucel", "doplatek", "--json"))["kontrola"]
-        self.assertEqual([n["id"] for n in control["upozorneni"]], ["dan.zuctovani"])
+        self.assertEqual([n["id"] for n in control["upozorneni"]], ["zuctovani.doklady", "dan.zuctovani"])
         shown = self.cli("zprava", self.scenario())
         for text in ("Vyplaceno při ročním zúčtování −2 840 Kč", "Konečná daň po bonusu = 59 160 Kč"):
             self.assertIn(text, shown)

@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from cli_names import add_option
+import omissions
 from scenario_ledgers import LABELS
 from scenario_names import dictionary, field_path, leading_name
 
@@ -45,6 +46,13 @@ def over_ceiling(source, result):
     # Pri nizkem zisku se plati z minimalniho zakladu. Bez ucasti na pojisteni zaklad neni a nic se nekrati.
     base = row_cell(result, "duchodove: vymerovaci zaklad § 5b")
     return bool(base) and any(limit["id"] == "maximalniZaklad" and base + wage > limit["mez"] for limit in result["hranice"])
+
+
+def used(source, result):
+    """Nesplneny pausalni rezim se nepouzije, proto nezalezi ani na poctu jeho mesicu."""
+    from presentation import row_cell
+    failed = row_cell(result, "pausalni: duvody § 7a")
+    return {key: value for key, value in source.items() if key != "pausalniRezim"} if failed else source
 
 
 CEILING = ("Mzda a základ z podnikání spolu přesahují roční maximum důchodového pojištění. "
@@ -105,11 +113,6 @@ def evaluate(records, purpose):
                  "duchodoveHlavniMesicu nebo duchodoveVedlejsiMesicu.")
         if (both or purpose == "duchodove") and over_ceiling(source, result):
             note("osvc.maximum", "pojistne.zakladyZeZamestnani", CEILING)
-        # Pojistne na prohlaseni nezavisi.
-        if purpose not in ("zdravotni", "duchodove") and any("prohlaseni" not in m for m in source.get("mzdyPoMesicich", [])):
-            note("mzda.prohlaseni", "mzdyPoMesicich",
-                 "U mzdy bez pole prohlaseni počítáme s podepsaným prohlášením poplatníka. Bez podpisu zaměstnavatel "
-                 "měsíční slevy neuplatní a zpravidla musíte podat přiznání.", "predpoklad")
         if purpose in ("odvody", "tok"):
             if source.get("zamestnani"):
                 note("mzda.pojistne", "zamestnani",
@@ -117,11 +120,11 @@ def evaluate(records, purpose):
             if source.get("dpp") and any(k.startswith("DPP ") and k.endswith(": ucast") and v == "ano" for k, v in result["radky"].items()):
                 note("dpp.minimum", "dpp",
                      "U pojistného z DPP ověřte minimum. Pro výpočet podle dnů použijte prace.")
-            if any("doplatekZdravotniho" not in m for m in source.get("mzdyPoMesicich", [])):
-                note("mzda.minimum", "mzdyPoMesicich",
-                     "U mzdy bez doplatekZdravotniho se nepočítá případný doplatek do minima.", "predpoklad")
-            if purpose == "tok" and value is None:
-                note("tok.chybi", "tok", "Aby šlo určit, kolik zbude, zadejte tok.prijato i tok.zaplaceno podle skutečného pohybu peněz.")
+        # Druhou ze spolupracujicich osob ma skupina dpfo mimo, ma vlastni zaznam.
+        for code, field, message in omissions.notices(omissions.omitted("dpfo", used(source, result)), year, purpose):
+            note(code, field, message, "predpoklad")
+        if purpose == "tok" and value is None:
+            note("tok.chybi", "tok", "Aby šlo určit, kolik zbude, zadejte tok.prijato i tok.zaplaceno podle skutečného pohybu peněz.")
         if purpose == "doplatek" and value is None:
             if result["radky"].get("pausalni: dan rovna pausalni § 7a/1") == "ano":
                 note("dan.pausalni", "pausalniRezim",

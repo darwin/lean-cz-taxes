@@ -23,6 +23,7 @@ python3 -I tests/test_cli.py
 | Doklady | [Existence vět a povolené axiomy v Leanu](Proofs.lean), [splnitelné a potřebné předpoklady vět](Hypotheses.lean), [odmítnutí podvržené věty druhým jádrem](test_check_kernel.py), [vazby na použitá pravidla, zpráva a snímek](test_proofs.py), [důkaz výpočtu a odmítnutí podvržené částky](test_certificate.py), [odmítnutí pokaženého pravidla](test_mutate_rules.py), [věty nad návrhem zákona](test_proposals.py), [druhé čtení zákona](test_second_reading.py) bez volání druhého modelu |
 | Výpočty | [Příkazy modelu](test_cli.py), [roční zúčtování](test_settlement.py), [slevy na pojistném](test_premium_discounts.py), [riziková práce a příspěvek na spoření](test_hazardous_work.py), [odvody zaměstnavatele](test_remittances.py), [úrazové pojištění](test_accident_insurance.py), [firmy](test_business.py), [DPH](test_vat.py), [daň z nemovitých věcí](test_property.py), [přehled pro zdravotní pojišťovnu](test_health_report.py), [propojené subjekty a přenosy podle ID](test_linked.py) a [nezávislost na pořadí položek](test_order.py) |
 | Odmítnutý vstup | [Příklad pro každé hlášení o chybě](test_rejections.py), které při čtení vstupu vypisuje model |
+| Vynechané údaje | [Upozornění nebo důvod pro každou výchozí hodnotu](test_omissions.py), která něco říká o uživateli |
 | Scénáře | [Zápis, výsledky a návaznost roků](test_scenarios.py), [změny proti základu](test_changes.py), [průzkumy variant](test_matrix.py), [shoda názvů](test_names.py), [investiční výpis](test_broker.py), [plánování](test_planning.py) a [formáty snímků](test_snapshots.py) |
 | E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |
 | Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně přiřazení dokladů a upozornění za více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
@@ -58,5 +59,6 @@ a zprávy v Chromu mají vlastní příkazy, protože potřebují síť nebo dal
   [Kontrola záznamů](test_e2e.py) ověřuje i [předání souborů](e2e/postup.md).
   U snímků 0023 a 0024 pořízených před zavedením [kontroly hotovosti](../doc/kontrakty.md#kontrola-hotovosti)
   test ověří, že při přepočtu přibyl stav `neovereno` a odpovídající upozornění. Novější snímky už obojí
-  obsahují. V obou případech test porovná celý výsledek včetně dokladů. Uložené soubory zůstávají beze změny.
+  obsahují. U snímků 0007 a 0018 stejně přibyla upozornění na [vynechané údaje](../doc/scenare.md#co-výpočet-předpokládá).
+  Test vždy porovná celý výsledek včetně dokladů. Uložené soubory zůstávají beze změny.
   [Přehrání v CLI](fixtures/visits.py) se obejde bez volání agentů.

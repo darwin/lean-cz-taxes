@@ -235,9 +235,10 @@ class LinkedTests(ScenarioCase):
 
     def test_notice_positions(self):
         """Vynechana varianta ma oddil ve vstupu, ale neposouva poradi vypoctenych polozek."""
-        first = dict(nazev="Spolu", osoby=dict(jan=dict(danPoBonusu=0)), prevody=[],
+        plain = dict(udaje={}, hypoteky={})
+        first = dict(plain, nazev="Spolu", osoby=dict(jan=dict(danPoBonusu=0)), prevody=[],
                      domacnosti=dict(doma=dict(clenove=["jan", "eva"], danPoBonusu=0)))
-        last = dict(nazev="Zvlášť", osoby=dict(jan=dict(danPoBonusu=None)),
+        last = dict(plain, nazev="Zvlášť", osoby=dict(jan=dict(danPoBonusu=None)),
                     domacnosti=dict(doma=dict(clenove=["eva"], danPoBonusu=0)),
                     prevody=[dict(platce="firma", prijemce="eva", id="a", rezim="zahranicniPodil",
                                   kPosouzeni=True, statZdroje="DE")])
@@ -293,7 +294,8 @@ class LinkedTests(ScenarioCase):
         data = example("uroky", survey="Rozdělení v rodině")
         notes = [{"eva.zamestnani": {"stav": "odhad"}, "jan.zamestnani": {"stav": "odhad"}}]
         trial = linked.calculate(data, "dan", ["rodina"], True, notes)
-        self.assertEqual({w["pole"] for w in trial["kontrola"]["upozorneni"]}, {"jan.zamestnani"})
+        self.assertEqual({(w["id"], w["pole"]) for w in trial["kontrola"]["upozorneni"]},
+                         {("vstup.odhad", "jan.zamestnani"), ("rok.cely", "rodina.deti.klara.mesice")})
         first = json.loads(self.cli("ukaz", EXAMPLES / "fond.md", "--json"))["varianty"][0]["odvozeno"]
         self.assertNotIn("studium.plneni.listopad.den", first["prevody[0]"])
         self.assertIn("studium.plneni.zari.castka", first["prevody[1]"])

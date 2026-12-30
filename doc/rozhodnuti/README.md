@@ -91,6 +91,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0077 | 2026-12-29 | [Přepočet podaného přiznání bez scénáře](0077-2026-12-29-prepocet-priznani.md) |
 | 0078 | 2026-12-29 | [Rozdíl odvodů při stejné roční mzdě](0078-2026-12-29-stejna-rocni-mzda.md) |
 | 0079 | 2026-12-30 | [Kopie přiznání pro přepočet bez identifikátorů](0079-2026-12-30-kopie-priznani.md) |
+| 0080 | 2026-12-30 | [Výstup oznámí, co o uživateli předpokládá](0080-2026-12-30-vynechane-udaje.md) |
 
 ## Kdy zapsat rozhodnutí
 

@@ -1,6 +1,7 @@
 """Vyber subjektu, rozsah odpovedi a srovnatelnost variant propojeneho planu."""
 
 from cli_help import ChoiceError, closest
+import omissions
 from presentation import flat_notices
 import review
 from scenario_fields import within
@@ -163,6 +164,15 @@ def receipt_notices(record, member, item, notice):
             notice(f"Korekce {change['id']} není ověřena pro tento rok.", "korekce", "predpoklad")
 
 
+def effective(variant, receipts):
+    """Zadani, jak ho pouzil vypocet. Neplati v nem nesplneny pausalni rezim a u uveru je i uplatneny strop uroku."""
+    values = dict(variant["udaje"])
+    # Osoba, o ktere scenar nic nerika, v udajich chybi.
+    values.update((member, review.used(values.get(member, {}), record)) for member, record in receipts)
+    values.update((key, {**values[key], **loan}) for key, loan in variant["hypoteky"].items())
+    return values
+
+
 def check_subject(result, variant, key, question, *, membership, section, index):
     """Clenstvi srovnavame s prvni platnou variantou. Upozorneni patri k poradi vysledku, ne varianty."""
     who = subject(result, variant, key)
@@ -187,6 +197,9 @@ def check_subject(result, variant, key, question, *, membership, section, index)
                             index=index, pole=path or f"{key}.{field}", zprava=message))
 
     assumptions(result, who, key, notice)
+    given = omissions.of_members(result["subjekty"], effective(variant, receipts), members)
+    for code, path, message in omissions.notices(given, item["rok"], question):
+        notice(message, code, "predpoklad", path)
     if question == "dan" and amount is not None and who.get("danCelkem") not in (amount, None):
         notice("Část daně je mimo roční přiznání. Pro celkovou daň použijte --ucel dan-celkem.",
                "dan.mimo", "predpoklad")

@@ -838,6 +838,29 @@ U výsledku můžete vidět několik označení zároveň. **Odhad** se týká v
 Kontrola posuzuje rozsah podle zadaných činností. Nedokáže odhalit zcela opomenutý příjem, ověřit splnění
 podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situaci. [Hranice modelu](hranice-modelu.md)
 
+### Co výpočet předpokládá
+
+Vynechané pole většinou znamená nulu nebo ne. Některá pole ale o vás bez zadání něco říkají, třeba že nárok na dítě
+trval celý rok. Výstup to oznámí jako **předpoklad**, pokud údaj patří k vaší otázce a může změnit výsledek.
+Když předpoklad platí, zapište ho do scénáře a upozornění zmizí. Jinak údaj opravte.
+
+| Co jste vynechali | Co výpočet předpokládá |
+| --- | --- |
+| `mesice` u dítěte, `mesiceManzela`, `mesiceStudia`, `mesiceInvalidity` nebo `mesiceZtpp` u uplatněné slevy | Podmínky byly splněné celý rok. |
+| `urokyMesicu` nebo `urokyStareMesicu` u úroků z úvěru na bydlení | Úroky jste platili celý rok. |
+| `obstaranoDne` u úvěru v propojeném plánu, když úroky přesáhnou nižší strop | Bydlení jste obstarali od roku 2021. |
+| `mesicu` u paušálního režimu, `cinnost` nebo `mesice` v rozpisu záloh OSVČ | Podnikali jste celý rok. |
+| `prohlaseni` u mzdy po měsících | Prohlášení poplatníka je podepsané. |
+| `doplatekZdravotniho` u mzdy po měsících | Doplatek do zdravotního minima se neplatil. |
+| `doklady` u ročního zúčtování | Zaměstnavatel dostal doklady do 15. února. |
+| `zaklad` u zápočtu zahraniční daně, když máte příjem i v samostatném základu | Příjem patří do obecného základu. |
+| `pocetDomacnosti` u školkovného od roku 2027 | Dítě žije v jediné domácnosti. |
+| `urazovePojisteni` u firmy, která vyplácí mzdy | Náklad firmy toto pojistné nezahrnuje. |
+
+Předpoklad nemění výsledek ani to, jestli lze varianty porovnat. Ostatní [výchozí hodnoty](vstup.md#výchozí-hodnoty)
+výstup nevypisuje. Vlastní předpoklady uvádí i [srovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro) a
+[daň z nemovitých věcí](nemovitosti.md#koeficienty).
+
 ### Když znám jen roční mzdu
 
 Z ročního úhrnu `zamestnani` Alenka pojistné zaměstnance nespočítá, celkové odvody proto zůstanou neúplné. Přesto

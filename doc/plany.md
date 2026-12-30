@@ -191,7 +191,8 @@ formách. Vyzkoušejte následující zadání.
 }
 ```
 
-Pole `cinnost` je `zivnost`, `remeslo`, `jine` nebo `najemObchodni`.
+Pole `cinnost` je `zivnost`, `remeslo`, `jine` nebo `najemObchodni`. Bez něj srovnání počítá s živností, která není
+řemeslná, a uvede to mezi předpoklady.
 
 Volitelný objekt `osobni` má stejný formát jako v ročním přiznání, `nakladySro` jsou roční náklady na vedení
 společnosti a `zdravotniPojisteniJinak:false` odečte společníkovi bez mzdy pojistné osoby bez zdanitelných

@@ -20,6 +20,7 @@ ASSUMPTIONS = [
 COVERED = ("Za společníka bez mzdy platí zdravotní pojištění stát, třeba za studenta nebo důchodce. "
            "Jinak vypněte zdravotniPojisteniJinak a výpočet odečte pojistné osoby bez zdanitelných příjmů.")
 UNCOVERED = "Společník si v měsících bez mzdy platí zdravotní pojistné jako osoba bez zdanitelných příjmů."
+TRADE = "Výdajový paušál a pásma počítáme pro živnost, která není řemeslná. Jinou činnost zadejte v poli cinnost."
 
 
 def read_business(data, vat=None):
@@ -44,6 +45,8 @@ def read_business(data, vat=None):
         cash = vat["penize"]["proRocniModel"]
         data = {**data, "prijmy": cash["prijmy"], "vydaje": cash["vydaje"]}
         business["dph"] = vat
+    if "cinnost" not in data:
+        business["predpoklad"] = TRADE
     for key in ("prijmy", "vydaje"):
         if not isinstance(data.get(key), int) or isinstance(data[key], bool) or data[key] < 0:
             raise ValueError(f"{key} musí být nezáporné celé Kč")
@@ -206,6 +209,8 @@ def compare(business, upto=None, step=50000):
             "OSVČ má celoroční hlavní činnost s minimem a úlevou na obou pojistných za březen až srpen.",
             "Výdaje jsou daňově uznatelné v obou formách. Paušální režim je dostupný od roku 2021.",
             *result["predpoklady"][2:]]
+    if "predpoklad" in business:
+        result["predpoklady"] = [*result["predpoklady"], business["predpoklad"]]
     # Radky s.r.o. chybeji, kdyz by firma skoncila ve ztrate.
     if any(r["forma"].startswith("s.r.o.") for r in rows):
         result["predpoklady"] = [*result["predpoklady"], COVERED if business["jinak"] else UNCOVERED]

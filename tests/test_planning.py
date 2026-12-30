@@ -295,7 +295,7 @@ class DiaryTests(PlanningCase):
         self.assertNotIn("dary", future["vstup"]["odpocty"])
         self.assertEqual(future["vstup"]["osobni"]["deti"], [False])
         self.assertEqual([(n["rok"], n["pole"]) for n in live["kontrola"]["upozorneni"]],
-                         [(2027, "odpocty.uroky"), (2027, "osvc.zivnost")])
+                         [(2027, "osobni.deti"), (2027, "odpocty.uroky"), (2027, "osvc.zivnost")])
         history, frozen = self.root / "vyhled.json", self.plan.with_name("uzavreno.json")
         self.cli("snimek", "vytvor", self.timeline, *flags, "--vystup", history)
         self.assertEqual(set(json.loads(history.read_bytes())["podklady"]),

@@ -85,6 +85,8 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Model dostává hodnoty bez těchto doplňků. Neznámý údaj `?` nenahrazuj nulou.
 - **[Gramatiku scénářů](doc/gramatika/v1.md)** udržuj při změně zápisu v [EBNF](doc/gramatika/v1.ebnf).
   Při změně vstupů aktualizuj [katalog polí](doc/gramatika/katalog-v1.json) včetně výchozích hodnot a vazeb.
+  Výchozí hodnotu, která o uživateli něco tvrdí, zařaď v [omissions.py](tools/omissions.py) podle
+  [rozhodnutí 0080](doc/rozhodnuti/0080-2026-12-30-vynechane-udaje.md).
   Pole lze vyhledat přes `./alenka katalog varianta osvc.vydaje --json`. Ověř `just check-docs`.
 - **[Názvy vstupů](doc/rozhodnuti/0036-2026-12-22-nazvy-scenaru.md)** a pojmenované volby piš zavedenými
   českými výrazy bez diakritiky v `camelCase`. Další zápisy patří do `nazvoslovi` v katalogu.

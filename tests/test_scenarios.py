@@ -138,7 +138,7 @@ varianta Odhad z Plán
         self.assertEqual({n["id"] for n in scope["upozorneni"] if n["druh"] != "predpoklad"},
                          {"osvc.zdravotni", "osvc.duchodove"})
         self.assertEqual({n["id"] for n in scope["upozorneni"] if n["druh"] == "predpoklad"},
-                         {"pausalni.pasmo", "pausalni.uhrada"})
+                         {"pausalni.mesicu", "pausalni.pasmo", "pausalni.uhrada"})
         self.assertEqual(scope, json.loads(self.cli("spocitej", path, "--json"))["kontrola"])
         for command in [("over",), ("spocitej",), ("porovnej",), ("ukaz",), ("preloz",), ("snimek", "vytvor")]:
             error = json.loads(self.cli(*command, path, "--striktni", "--json", error=True))

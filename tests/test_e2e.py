@@ -214,6 +214,24 @@ def expect_applied_credits(result):
                 rows["uplatnene slevy § 35ba"] = min(rows["narok na slevy § 35ba"], rows["dan § 16"] - credit)
 
 
+def expect_omissions(result):
+    """Vystup nove rekne, co pocita za vynechane pole. V 0007 to jsou v kazde variante mesice deti, v 0018 urazove
+    pojisteni firmy."""
+    control = result["kontrola"]
+    added = []
+    for index, item in enumerate(control["polozky"]):
+        if item.get("subjekt") == "dilna":
+            code, field, message = ("mzda.urazove", "dilna.urazovePojisteni",
+                                    "Náklad firmy nezahrnuje úrazové pojištění zaměstnanců. Doplňte urazovePojisteni.")
+        elif "subjekt" not in item:
+            code, field, message = ("rok.cely", "osobni.deti",
+                                    "Zvýhodnění na děti počítáme za celý rok. Pokud to neplatí, doplňte mesice.")
+        else:
+            continue
+        added.append(dict(id=code, druh="predpoklad", rok=item["rok"], nazev=item["nazev"], index=index, pole=field, zprava=message))
+    control["upozorneni"][:0] = added
+
+
 def differences(comparison):
     """Model, predpisy a podklady popisuji puvod snimku, ne jeho vysledek."""
     origin = ("prepocet", "model", "predpisy", "podklady")
@@ -417,6 +435,8 @@ class E2ETests(unittest.TestCase):
                 expect_moved_lines(moved)
                 expect_employers(moved)
                 expect_applied_credits(moved)
+                if folder.parent.name in ("0007", "0018"):
+                    expect_omissions(moved)
                 self.assertEqual(differences(comparison), differences(
                     snapshots.compare(expected, dict(expected, vysledek=moved))))
 

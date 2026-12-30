@@ -1289,7 +1289,8 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   - Uhrazené částky se porovnávají za celé měsíce bez dne připsání. Penále, úrok z prodlení, vrácení přeplatku ani
     odvody z dohod nepočítáme.
 - [Úrazové pojištění](propojene-scenare.md#úrazové-pojištění-zaměstnanců) se počítá jen firmě, která ho zadá, a pouze ze
-  mzdových základů v plánu a v `dalsiZamestnanci`. Bez zadání v nákladu firmy chybí.
+  mzdových základů v plánu a v `dalsiZamestnanci`. Bez zadání v nákladu firmy chybí a výstup na to
+  [upozorní](scenare.md#co-výpočet-předpokládá).
   - **accident.code** · Sazbu vybírá nejpodrobnější skupina přílohy, do které kód OKEČ patří. Protektorování pneumatik
     uvádí příloha pod kódem 24.12, v klasifikaci má 25.12. Model používá 25.12.
   - **accident.hazardous** · Sazbu 10,5 ‰ pro práci s výbušninami, jedy nebo ve výškách z kódu neodvodíme. Pojišťovna ji
