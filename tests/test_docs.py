@@ -216,22 +216,37 @@ class DocumentationTests(TerminalCase):
         files = {path.relative_to(folder).as_posix() for path in paths}
         self.assertEqual(files - set(LINK.findall(index)), set(), f"Doplňte odkazy v {folder.name}/README.md")
 
+    def check_item_pages(self, folder, prefix, items):
+        self.assertCountEqual([name for name, _ in items], [path.name for path in folder.glob("*.md")])
+        for name, summary in items:
+            self.assertRegex(name, rf"^{prefix}_[a-z0-9]+(?:_[a-z0-9]+)*\.md$")
+            path = folder / name
+            text = path.read_text(encoding="utf-8")
+            info = f"{summary} · `{path.stem}`"
+            self.assertRegex(text, rf"^# .+\n\n{re.escape(info)}\n\n\S", name)
+            self.assertNotIn(f"{prefix}_", text.splitlines()[0], name)
+
+    def test_backlog_index(self):
+        index = (ROOT / "BACKLOG.md").read_text(encoding="utf-8")
+        items = []
+        for section in index.split("\n## ")[1:]:
+            state, _, body = section.partition("\n")
+            for name in re.findall(r"^- \[[^\]]+\]\(backlog/([^)]+)\)", body, re.M):
+                items.append((name, f"[Backlog](../BACKLOG.md) · {state}"))
+        self.check_item_pages(ROOT / "backlog", "backlog", items)
+
     def test_question_index(self):
         folder = ROOT / "doc/otazky"
         index = folder.with_suffix(".md").read_text(encoding="utf-8")
         entries = re.findall(r"\[(\d+)\. [^\]]+\]\(otazky/([^)]+)\) \| ([^|]+) \|", index)
         self.assertTrue(entries)
-        self.assertCountEqual([name for _, name, _ in entries], [path.name for path in folder.glob("*.md")])
+        items = []
         previous = 0
         for number, name, state in entries:
             self.assertGreater(int(number), previous, name)
             previous = int(number)
-            self.assertRegex(name, r"^otazka_[a-z0-9]+(?:_[a-z0-9]+)*\.md$")
-            path = folder / name
-            text = path.read_text(encoding="utf-8")
-            info = f"[Výkladové otázky](../otazky.md) · Otázka {number} · {state} · `{path.stem}`"
-            self.assertRegex(text, rf"^# .+\n\n{re.escape(info)}\n\n\S", name)
-            self.assertNotIn("otazka_", text.splitlines()[0], name)
+            items.append((name, f"[Výkladové otázky](../otazky.md) · Otázka {number} · {state}"))
+        self.check_item_pages(folder, "otazka", items)
 
         # Na tyto kotvy odkazuji i ulozene doklady vykladu CzViews.
         check_link(ROOT / "doc/README.md", "otazky.md#16-celé-koruny-u-zahraničního-zápočtu")

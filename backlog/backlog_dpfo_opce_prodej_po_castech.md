@@ -1,4 +1,6 @@
-# [backlog_dpfo_opce_prodej_po_castech] Prodej akcií z opce po částech
+# Prodej akcií z opce po částech
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dpfo_opce_prodej_po_castech`
 
 U [přímo nabytých akcií](../doc/vstup/prijmy.md#spárované-prodeje-akcií) už lze k prodané části přiřadit
 nákup. U [akcií z opce](../doc/kontrakty.md#vypořádání-akciemi) dnes jedna dávka připouští nejvýše

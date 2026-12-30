@@ -1,4 +1,6 @@
-# [backlog_esbirka_2027] Úplná znění předpisů od 1. 1. 2027
+# Úplná znění předpisů od 1. 1. 2027
+
+[Backlog](../BACKLOG.md) · Sledovat · `backlog_esbirka_2027`
 
 Až e-Sbírka zpracuje [zákony č. 271 a 273/2026 Sb.](../sources/README.md#novely-které-ve-zněních-ještě-nejsou),
 přiložit úplná znění účinná od 1. 1. 2027.

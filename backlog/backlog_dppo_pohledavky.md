@@ -1,4 +1,6 @@
-# [backlog_dppo_pohledavky] Opravné položky a daňový odpis pohledávek
+# Opravné položky a daňový odpis pohledávek
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_pohledavky`
 
 Po doplnění zákona o rezervách vyhodnotit [§ 8, § 8a a § 8c zákona č. 593/1992 Sb.](https://e-sbirka.gov.cz/sb/1992/593) spolu s [§ 24 a § 25 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-24).
 

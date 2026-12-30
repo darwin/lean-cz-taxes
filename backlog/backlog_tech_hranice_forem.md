@@ -1,4 +1,6 @@
-# [backlog_tech_hranice_forem] Úplné hranice mezi živností a firmou
+# Úplné hranice mezi živností a firmou
+
+[Backlog](../BACKLOG.md) · Technická vylepšení · `backlog_tech_hranice_forem`
 
 [Srovnání OSVČ a s. r. o.](../doc/plany.md#osvč-nebo-sro) s volbou `--hranice-do` hledá příjmy, od kterých vychází lépe
 druhá forma. Funkce `boundaries` v [`tools/legal_form.py`](../tools/legal_form.py) prochází příjmy po 50 000 Kč

@@ -1,4 +1,6 @@
-# [backlog_dppo_druhy] Veřejně prospěšné subjekty a osobní obchodní společnosti
+# Veřejně prospěšné subjekty a osobní obchodní společnosti
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_druhy`
 
 Základ běžné obchodní společnosti nelze bez úprav použít pro všechny [poplatníky podle § 17 až § 20 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-17a). Doplnit
 odlišné zacházení s příjmy podle druhu poplatníka.

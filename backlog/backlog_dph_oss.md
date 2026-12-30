@@ -1,4 +1,6 @@
-# [backlog_dph_oss] Ukončení OSS, dovozní režim a prodej ze skladu v EU
+# Ukončení OSS, dovozní režim a prodej ze skladu v EU
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dph_oss`
 
 [Prodej spotřebitelům do EU](../doc/dph.md#prodej-spotřebitelům-do-eu) se sídlem a skladem v Česku už evidence počítá. Zbývají případy podle
 [§ 8a a § 110a a násl.](../sources/esbirka/sb-2004-235/2026-01-01.md#-8a).

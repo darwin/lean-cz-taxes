@@ -1,4 +1,6 @@
-# [backlog_dnv_priznani] Daň z nemovitých věcí ve více letech a v kalendáři plateb
+# Daň z nemovitých věcí ve více letech a v kalendáři plateb
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dnv_priznani`
 
 [Evidence nemovitostí](../doc/nemovitosti.md#přiznání-a-platby) určí podání a splátky pro jeden rok z označených změn.
 Zbývá navázat roky na sebe a promítnout platby do [kalendáře](../doc/nastroje.md#platební-kalendář).

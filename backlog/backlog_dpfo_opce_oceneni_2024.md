@@ -1,4 +1,6 @@
-# [backlog_dpfo_opce_oceneni_2024] Ocenění akcií navázaných na opci k 31. 12. 2024
+# Ocenění akcií navázaných na opci k 31. 12. 2024
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dpfo_opce_oceneni_2024`
 
 [Běžný prodej z výpisu](../doc/vstup/prijmy.md#spárované-prodeje-akcií) i
 [ruční prodej](../doc/vstup/ostatni.md#akcie-podle-data-nabytí) už podporují `trzniHodnota2024`.

@@ -1,4 +1,6 @@
-# [backlog_dpfo_futures_preceneni] Průběžné přecenění futures
+# Průběžné přecenění futures
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dpfo_futures_preceneni`
 
 Model umí [definitivní denní a konečné vyrovnání](../doc/kontrakty.md#přelom-let). Řádek s
 `definitivni = ne` dnes zabrání rekonstrukci celé pozice. Chceme zpracovat i výpis, který vedle plateb

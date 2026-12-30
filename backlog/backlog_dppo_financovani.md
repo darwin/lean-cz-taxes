@@ -1,4 +1,6 @@
-# [backlog_dppo_financovani] Úroky mezi spojenými osobami a limit výpůjčních výdajů
+# Úroky mezi spojenými osobami a limit výpůjčních výdajů
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_financovani`
 
 Navázat na rozpis nákladů a daňové odpisy. Posoudit zvlášť podmínky financování mezi spojenými osobami a
 [omezení podle § 23e, § 23f a § 25 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-23e).

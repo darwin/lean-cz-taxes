@@ -1,4 +1,6 @@
-# [backlog_tech_galerie_pages] Interaktivní galerie posledního stabilního vydání na GitHub Pages
+# Interaktivní galerie posledního stabilního vydání na GitHub Pages
+
+[Backlog](../BACKLOG.md) · Technická vylepšení · `backlog_tech_galerie_pages`
 
 V [galerii](../doc/galerie.md) jsou zatím snímky a příkazy. Po prvním [stabilním vydání](../doc/vyvoj.md#příprava-vydání)
 si má návštěvník otevřít ukázky přímo v prohlížeči bez instalace Alenky.

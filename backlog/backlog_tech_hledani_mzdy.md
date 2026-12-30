@@ -1,4 +1,6 @@
-# [backlog_tech_hledani_mzdy] Rychlejší hledání nejvýhodnější mzdy
+# Rychlejší hledání nejvýhodnější mzdy
+
+[Backlog](../BACKLOG.md) · Technická vylepšení · `backlog_tech_hledani_mzdy`
 
 [Hledání mzdy](../doc/plany.md#hledání-mzdy) v příkazu `sro` zkouší všechny mzdy od minimální po nejvyšší z rozpočtu.
 Funkce `bestWage` v [modelu DPPO](../model/CzLaw/Zdp/Dppo/Model.lean) pro každou z nich znovu počítá mzdu měsíc

@@ -1,4 +1,6 @@
-# [backlog_zdroj_dauc_43891] Odpověď DAUČ k započtení derivátů s kryptoaktivy
+# Odpověď DAUČ k započtení derivátů s kryptoaktivy
+
+[Backlog](../BACKLOG.md) · Placené zdroje · `backlog_zdroj_dauc_43891`
 
 - Dotaz [ID 43891 „Druhy příjmů u tradingu v přiznání k daním z příjmů“](https://www.dauc.cz/detail-otazky/40709/druhy-prijmu-u-tradingu-v-priznani-k-danim-z-prijmu)
   z 8. 4. 2024 se ptá, zda lze zisk z kryptoměn snížit o ztrátu z derivátů. Podle oponentury

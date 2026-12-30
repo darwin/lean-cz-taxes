@@ -1,4 +1,6 @@
-# [backlog_oecd_rok_2026] Srovnání s OECD za rok příjmů 2026
+# Srovnání s OECD za rok příjmů 2026
+
+[Backlog](../BACKLOG.md) · Sledovat · `backlog_oecd_rok_2026`
 
 - Publikace *Taxing Wages 2026* z 22. 4. 2026 uvádí české výpočty za rok 2025 a je poslední vydanou. Rok příjmů 2026
   přinese vydání z roku 2027, podle dosavadního rytmu na jaře. [Srovnání za rok 2025](../doc/overeni.md#hromadné-srovnání-mezd-s-oecd)

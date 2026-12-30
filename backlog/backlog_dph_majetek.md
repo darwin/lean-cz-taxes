@@ -1,4 +1,6 @@
-# [backlog_dph_majetek] Opravy odpočtu po vypořádání a méně časté změny u majetku
+# Opravy odpočtu po vypořádání a méně časté změny u majetku
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dph_majetek`
 
 Evidence sleduje [změny u dlouhodobého majetku](../doc/dph.md#změny-u-majetku),
 [vyrovnání u zboží](../doc/dph.md#zboží-použité-jinak) i [zrušení registrace](../doc/dph.md#zrušení-registrace). Zbývají

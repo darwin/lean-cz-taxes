@@ -1,4 +1,6 @@
-# [backlog_tech_windows_wsl] Alenka na Windows přes WSL
+# Alenka na Windows přes WSL
+
+[Backlog](../BACKLOG.md) · Technická vylepšení · `backlog_tech_windows_wsl`
 
 [Instalaci](../doc/rychly-start.md#instalace) popisujeme pro macOS a Ubuntu 24.04, na kterém běží i
 [kontroly na GitHubu](../.github/workflows/check.yml). Na Windows má Alenka fungovat ve stejném Ubuntu přes WSL 2.

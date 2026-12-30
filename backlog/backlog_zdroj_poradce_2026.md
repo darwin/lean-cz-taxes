@@ -1,4 +1,6 @@
-# [backlog_zdroj_poradce_2026] Placené výklady Poradce k derivátům a kurzovým rozdílům
+# Placené výklady Poradce k derivátům a kurzovým rozdílům
+
+[Backlog](../BACKLOG.md) · Placené zdroje · `backlog_zdroj_poradce_2026`
 
 Tři dokumenty z [i-poradce.cz](https://www.i-poradce.cz) cituje oponentura GPT-6.3 Astra z 20. 12. 2026.
 V rešerši nesou poznámku „podle oponentury“, protože jsme je sami neotevřeli.

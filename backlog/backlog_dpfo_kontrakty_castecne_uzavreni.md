@@ -1,4 +1,6 @@
-# [backlog_dpfo_kontrakty_castecne_uzavreni] Dílčí uzávěrky s odlišným přiřazením nákladů
+# Dílčí uzávěrky s odlišným přiřazením nákladů
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dpfo_kontrakty_castecne_uzavreni`
 
 [Poměrné rozdělení](../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) pokrývá stejnorodé kusy,
 několik uzávěrek, expiraci i zůstatek na konci roku. Věta `Event.divide_conserved` v

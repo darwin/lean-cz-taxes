@@ -1,4 +1,6 @@
-# [backlog_dppo_vyzkum] Odpočty na výzkum, vývoj a odborné vzdělávání
+# Odpočty na výzkum, vývoj a odborné vzdělávání
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_vyzkum`
 
 K odečtu ztráty připojit další položky podle [§ 34 až § 34h ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-34a). Při výběru pravidel rozlišit období zahájení projektu,
 vznik výdajů a rok uplatnění.

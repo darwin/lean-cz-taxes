@@ -89,8 +89,12 @@ Výklady za placeným přístupem, na které odkazuje rešerše. Přístup zajis
 
 ## Správa položek
 
-Každá položka má stálé ID `backlog_<slug>`. Soubor `backlog/<id>.md` popisuje výchozí stav,
-rozsah, způsob ověření a zdroje. V oddílu [Sledovat](#sledovat) uveď, na jaký podklad čekáme.
+Každá položka má stálé ID `backlog_<slug>`. V souboru `backlog/<id>.md` dej do hlavního nadpisu jen název úkolu.
+Na řádek pod něj napiš odkaz na backlog, stav a ID zapsané jako kód. Stav odpovídá názvu oddílu druhé úrovně
+v tomto přehledu. Při přesunu úkolu do jiného oddílu uprav i stav v souboru.
+
+V zadání popiš výchozí stav, rozsah, způsob ověření a zdroje.
+V oddílu [Sledovat](#sledovat) uveď, na jaký podklad čekáme.
 V oddílu [Placené zdroje](#placené-zdroje) uveď, co má zdroj rozhodnout.
 Do oddílu [Technická vylepšení](#technická-vylepšení) patří úkoly, které nemění rozsah ani výsledky modelu.
 Do oddílu [Plánováno](#plánováno) patří obecná témata k případnému rozpracování.

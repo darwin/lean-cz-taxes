@@ -1,4 +1,6 @@
-# [backlog_dppo_priznani] Řádky přiznání DPPO a srovnání s EPO
+# Řádky přiznání DPPO a srovnání s EPO
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_priznani`
 
 [Doložené běhy EPO](../doc/overeni.md#pokrytí-podle-roku) začínají jedinou částkou na řádku 10. Propojit celý firemní výpočet s přiznáním.
 

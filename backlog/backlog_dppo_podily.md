@@ -1,4 +1,6 @@
-# [backlog_dppo_podily] Podíly na zisku, samostatný základ a zahraniční daň
+# Podíly na zisku, samostatný základ a zahraniční daň
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_podily`
 
 [Propojený roční plán](../doc/fond-a-holding.md) řeší i výplatu mezi českými s.r.o. a
 [vybrané zahraniční převody](../doc/fond-a-holding.md#zahraniční-převody). Rozšířit posouzení

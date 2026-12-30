@@ -1,4 +1,6 @@
-# [backlog_euromod_cz_2026] Hrubé srovnání s modelem EUROMOD
+# Hrubé srovnání s modelem EUROMOD
+
+[Backlog](../BACKLOG.md) · Sledovat · `backlog_euromod_cz_2026`
 
 - EUROMOD je jediný institucionální model s českým pojistným OSVČ. Stabilní vydání J2.0+ končí systémem roku 2025,
   systém `CZ_2026` je zatím jen ve veřejné betě J2.54+ ze září 2026. Beta drží roční minimum hlavní činnosti 235 044 Kč,

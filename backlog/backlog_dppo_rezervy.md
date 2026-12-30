@@ -1,4 +1,6 @@
-# [backlog_dppo_rezervy] Tvorba, čerpání a zrušení rezervy na opravu
+# Tvorba, čerpání a zrušení rezervy na opravu
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_rezervy`
 
 V [přiložených předpisech](../sources/README.md) chybí [zákon č. 593/1992 Sb., o rezervách](https://e-sbirka.gov.cz/sb/1992/593). Přidat potřebná znění a navázat jeho § 7 na
 daňové úpravy a kartu majetku.

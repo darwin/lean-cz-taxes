@@ -1,4 +1,6 @@
-# [backlog_dnv_koeficienty] Přednost místních koeficientů a jejich doklad
+# Přednost místních koeficientů a jejich doklad
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dnv_koeficienty`
 
 [Evidence nemovitostí](../doc/nemovitosti.md#koeficienty) přebírá výsledný koeficient ze vstupu a kontroluje jen jeho
 meze. Zbývá vybrat koeficient z několika pravidel obce podle

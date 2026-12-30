@@ -1,4 +1,6 @@
-# [backlog_dph_zbozi] Třístranný obchod, sklad v EU a zvláštní případy dovozu
+# Třístranný obchod, sklad v EU a zvláštní případy dovozu
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dph_zbozi`
 
 [Běžný nákup a prodej zboží přes hranice](../doc/dph.md#zboží-přes-hranice) už evidence počítá. Zbývají případy podle
 [§ 13, § 16 až § 19, § 71 až § 71g a § 84](../sources/esbirka/sb-2004-235/2026-01-01.md#-13).

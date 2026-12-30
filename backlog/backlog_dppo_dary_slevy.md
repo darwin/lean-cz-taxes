@@ -1,4 +1,6 @@
-# [backlog_dppo_dary_slevy] Dary, sazba daně a slevy právnické osoby
+# Dary, sazba daně a slevy právnické osoby
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dppo_dary_slevy`
 
 Uzavřít výpočet po odčitatelných položkách podle [§ 20, § 21 a § 35 až § 35b ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-20). [Finanční správa k DPPO](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pravnicke-osoby/obecne-informace) popisuje
 pořadí úprav a použití sazeb.

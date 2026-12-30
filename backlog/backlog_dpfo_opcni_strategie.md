@@ -1,4 +1,6 @@
-# [backlog_dpfo_opcni_strategie] Kombinované opční strategie
+# Kombinované opční strategie
+
+[Backlog](../BACKLOG.md) · K posouzení · `backlog_dpfo_opcni_strategie`
 
 [Výpis kontraktů](../doc/kontrakty.md#co-připravit-z-výpisu) přijímá pole `strategie`, ale označenou
 pozici vyřadí. Investor potřebuje vidět, co se stane s příjmy, výdaji a daní při různém posouzení
