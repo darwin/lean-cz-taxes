@@ -194,8 +194,10 @@ formách. Vyzkoušejte následující zadání.
 Pole `cinnost` je `zivnost`, `remeslo`, `jine` nebo `najemObchodni`.
 
 Volitelný objekt `osobni` má stejný formát jako v ročním přiznání, `nakladySro` jsou roční náklady na vedení
-společnosti a `zdravotniPojisteniJinak:false` přičte společníkovi bez mzdy pojistné osoby bez zdanitelných
-příjmů. Výstup uvádí výdajový paušál, skutečné výdaje, každé pásmo paušálního režimu, ve kterém je daň rovna
+společnosti a `zdravotniPojisteniJinak:false` odečte společníkovi bez mzdy pojistné osoby bez zdanitelných
+příjmů. Bez této volby srovnání počítá s tím, že za něj platí stát, a uvede to mezi předpoklady.
+
+Výstup uvádí výdajový paušál, skutečné výdaje, každé pásmo paušálního režimu, ve kterém je daň rovna
 paušální dani, a podle rozpočtu i s.r.o. se samou dividendou, s minimální mzdou a s nejlepší
 vyzkoušenou mzdou. Je-li ve výstupu `presneMzdy` rovno `false`, hledání některé mzdy přeskočilo.
 U výsledku zkontrolujte `krokMzdy`.

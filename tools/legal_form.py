@@ -17,6 +17,9 @@ ASSUMPTIONS = [
     "Roční náklady na vedení společnosti snižují její zisk před mzdou.",
     "DPH, ručení a budoucí důchodové nároky zůstávají mimo srovnání.",
 ]
+COVERED = ("Za společníka bez mzdy platí zdravotní pojištění stát, třeba za studenta nebo důchodce. "
+           "Jinak vypněte zdravotniPojisteniJinak a výpočet odečte pojistné osoby bez zdanitelných příjmů.")
+UNCOVERED = "Společník si v měsících bez mzdy platí zdravotní pojistné jako osoba bez zdanitelných příjmů."
 
 
 def read_business(data, vat=None):
@@ -203,6 +206,9 @@ def compare(business, upto=None, step=50000):
             "OSVČ má celoroční hlavní činnost s minimem a úlevou na obou pojistných za březen až srpen.",
             "Výdaje jsou daňově uznatelné v obou formách. Paušální režim je dostupný od roku 2021.",
             *result["predpoklady"][2:]]
+    # Radky s.r.o. chybeji, kdyz by firma skoncila ve ztrate.
+    if any(r["forma"].startswith("s.r.o.") for r in rows):
+        result["predpoklady"] = [*result["predpoklady"], COVERED if business["jinak"] else UNCOVERED]
     if upto is not None:
         result["hranice"] = {"od": business["prijmy"], "do": upto, "krok": step, "priblizne": True,
                              "zmeny": boundaries(business, business["prijmy"], upto, step)}

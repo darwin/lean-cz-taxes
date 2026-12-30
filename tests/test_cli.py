@@ -575,6 +575,8 @@ class CommandLineTests(unittest.TestCase):
             "s.r.o. samá dividenda", "s.r.o. minimální mzda")], [303980, 335876, 390072, 335750, 322428])
         self.assertEqual((result["nejlepsi"], result["ziskSro"]), ("OSVČ paušální režim, 1. pásmo", 500000))
         self.assertGreaterEqual(rows["s.r.o. nejvýhodnější mzda"]["cistaCastka"], 322428)
+        # Vychozi hodnota tvrdi, ze za spolecnika plati pojisteni stat. Srovnani to musi rict.
+        self.assertIn(legal_form.COVERED, result["predpoklady"])
         self.input.write_text(json.dumps({"zisk": 500000, "mesicniMzda": 22400}))
         company = json.loads(subprocess.check_output([MODEL_BIN, "sro", self.input], text=True))
         self.assertEqual((company["dividenda"]["net"], company["mzdaAZbylaDividenda"]["net"]), (335750, 322428))
@@ -606,8 +608,11 @@ class CommandLineTests(unittest.TestCase):
         rows = {r["forma"]: r["cistaCastka"] for r in result["formy"]}
         self.assertEqual((result["ziskSro"], rows["s.r.o. samá dividenda"], rows["OSVČ skutečné výdaje"]),
                          (440000, 295460 - 36288, 335876))
+        self.assertIn(legal_form.UNCOVERED, result["predpoklady"])
+        self.assertNotIn(legal_form.COVERED, result["predpoklady"])
         result = compare(prijmy=300000, vydaje=400000, osobni={"deti": [False]})
         self.assertFalse([r for r in result["formy"] if r["forma"].startswith("s.r.o.")])
+        self.assertNotIn(legal_form.COVERED, result["predpoklady"])
         text = self.tool("legal_form.py", self.input)
         self.assertIn("Předpoklady srovnání:", text)
         self.assertIn("zadržený zisk", text)
