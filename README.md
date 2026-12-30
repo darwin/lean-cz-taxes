@@ -255,5 +255,10 @@ Sedí  Souhlasí 16 z 16 dopočtených hodnot.
 Vzkažte kamarádovi, že všechny dopočtené řádky sedí. A že ho zdravím.
 ```
 
+**A ještě kamarádovi vzkažte, ať si s Alenkou vede vlastní scénář.** Klidně [několik let po sobě](doc/podklady.md).
+Ať do něj průběžně zapisuje údaje z dokladů a každé nové přiznání ještě před podáním
+[porovná se scénářem pro daný rok](doc/epo.md#kontrola-xml). Třeba tak odhalí
+[zapomenutý dar](#je-v-přiznání-všechno), i když všechny součty sedí.
+
 [ci]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml/badge.svg
 [kontroly]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml
