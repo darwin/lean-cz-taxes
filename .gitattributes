@@ -1,2 +1,6 @@
+# Git pro Windows by jinak vypsal soubory s CRLF. Skript alenka by pak ve WSL neslo spustit
+# a zdroje modelu by mely jiny otisk.
+* text=auto eol=lf
+
 # prilozene texty overuje just check podle SHA-256, proto bez prevodu koncu radku
 sources/esbirka/** -text
