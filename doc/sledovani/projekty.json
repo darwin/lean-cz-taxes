@@ -1,10 +1,24 @@
 {
   "mapa": {
     "repo": "lszoszk/lean-law-map",
-    "revize": "5fa1648c1954013ed9ae8382cb6d32594ad971b8",
-    "posouzeno": "2026-12-25"
+    "revize": "b4832d3c41361bb6eb53648e7f65d8a90c40f998",
+    "posouzeno": "2026-12-30"
   },
   "projekty": {
+    "andorra-l3wi": {
+      "repo": "l3wi/lean-ad",
+      "rozhodnuti": "sledovat",
+      "duvod": "Počítá daň z příjmů, odvody a odměnu zaměstnaného společníka. Zajímá nás věta, že se rozdělené peníze rovnají zisku, a prověrka hranic mezi pravidly. Licence chybí, přebíráme jen myšlenky.",
+      "techniky": [
+        "calc-properties",
+        "in-force",
+        "ref-resolve",
+        "source-fidelity",
+        "versions"
+      ],
+      "revize": "1eef8674c6d832631c96de88b085afad598d8f6a",
+      "posouzeno": "2026-12-30"
+    },
     "argentina-tax": {
       "repo": "augusto-rehfeldt/ar-law-proofs",
       "rozhodnuti": "sledovat",
@@ -104,8 +118,8 @@
         "conflicts",
         "llm-extraction"
       ],
-      "revize": "8f06b2a9aeccb47f2c89b6e8fd08ff4b670d0bd1",
-      "posouzeno": "2026-12-25"
+      "revize": "d7f0a0c50cc547725beced225e06cd0cffe738ea",
+      "posouzeno": "2026-12-30"
     },
     "cameroon-payroll": {
       "repo": "slj1618/lean_law",
@@ -405,8 +419,8 @@
         "three-valued",
         "versions"
       ],
-      "revize": "0c26e0601189889c8214d7c52ae755205d2bf8c5",
-      "posouzeno": "2026-12-25"
+      "revize": "28acf10072263b9a24c0cb94550b9cdcd93ec1fd",
+      "posouzeno": "2026-12-30"
     },
     "ireland-kirwan": {
       "repo": "miopiodio/irish-law",
@@ -455,8 +469,22 @@
         "open-texture",
         "ref-resolve"
       ],
-      "revize": "2a3a3d32c9c69cbeb41f62abaaad83bbf5abf667",
-      "posouzeno": "2026-12-25"
+      "revize": "4e69be5bfd892b07d0bbe3d3aa41dfd53e109379",
+      "posouzeno": "2026-12-30"
+    },
+    "italy-jyrki": {
+      "repo": "jyrkialakuijala/italian-law-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Vybraná pravidla celého italského práva včetně devíti daňových modulů. Zajímá nás kontrola výjimek v citovaných článcích a slepá zkouška pravidel na smyšlených dokumentech.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "ref-resolve",
+        "source-fidelity",
+        "three-valued"
+      ],
+      "revize": "55d9cef7d49e8bf17d1ced600ca897bbe45ac9dd",
+      "posouzeno": "2026-12-30"
     },
     "japan-conao3-lean-ritsuryo": {
       "repo": "conao3/lean-ritsuryo",
@@ -468,8 +496,8 @@
         "procedure",
         "source-fidelity"
       ],
-      "revize": "d4a84a673429071ed0142ef3591284b8376cf794",
-      "posouzeno": "2026-12-25"
+      "revize": "8c0eeafa10c0203eb60d92524778b8753a438de0",
+      "posouzeno": "2026-12-30"
     },
     "japan-lawascode-muratataturo": {
       "repo": "muratataturo/japan-law-as-code",
@@ -560,8 +588,8 @@
         "differential",
         "ref-resolve"
       ],
-      "revize": "4771f36b001581fd91cce1a6bb836fdf4b467364",
-      "posouzeno": "2026-12-25"
+      "revize": "a72b513676f64606a608806db49c9dde0635b6b1",
+      "posouzeno": "2026-12-30"
     },
     "mexico-fiscalisto": {
       "repo": "fiscalisto/leyes-mexico-lean",
@@ -621,8 +649,8 @@
         "differential",
         "proved-vs-read"
       ],
-      "revize": "6956c3c8f067eb7776320db7e5603f06728edaeb",
-      "posouzeno": "2026-12-25"
+      "revize": "af1e89e1ca214661ef83f3481ce062b398fce948",
+      "posouzeno": "2026-12-30"
     },
     "philippines-ph-compliance-raphaelmans": {
       "repo": "raphaelmans/ph-compliance-lean",
@@ -665,8 +693,8 @@
         "source-fidelity",
         "versions"
       ],
-      "revize": "109780b4fcfa83e2ca64f7c50ce06aef116f4d16",
-      "posouzeno": "2026-12-25"
+      "revize": "356669270b12a96f085b414eaa894c65ef2f6536",
+      "posouzeno": "2026-12-30"
     },
     "russia-rflaw": {
       "repo": "MicaelZaretsky/rflaw",
@@ -703,6 +731,20 @@
         "ref-resolve",
         "source-fidelity"
       ]
+    },
+    "spain-jyrki": {
+      "repo": "jyrkialakuijala/spanish-law-lean",
+      "rozhodnuti": "sledovat",
+      "duvod": "Vybraná pravidla celého španělského práva včetně 26 daňových modulů. Zajímá nás slepá zkouška na náhodně vylosovaných předpisech a kontrola výjimek v citovaných článcích.",
+      "techniky": [
+        "calc-properties",
+        "differential",
+        "ref-resolve",
+        "source-fidelity",
+        "three-valued"
+      ],
+      "revize": "78df2686f6f9bf5a28aa2da463085453ea43aff5",
+      "posouzeno": "2026-12-30"
     },
     "spain-leyprobada": {
       "repo": "mejiasd3v/spanish-law-lean",
@@ -868,8 +910,8 @@
         "source-fidelity",
         "three-valued"
       ],
-      "revize": "303e053e7b2fee62483b9217237be221ee427a32",
-      "posouzeno": "2026-12-25"
+      "revize": "6af23b0c013c3044d37b26d9e416f1796a590451",
+      "posouzeno": "2026-12-30"
     },
     "ustax-2024": {
       "repo": "arniber21/ustax",
