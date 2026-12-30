@@ -134,6 +134,10 @@ slouží `dppo`. Příkaz `sro` najde nejvyšší rovnoměrnou měsíční mzdu,
 zisku s `mesicniMzda` 0. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu,
 srážku, roční osobní daň po bonusu a čistou částku.
 
+Čistá částka, všechny daně, pojistné a zisk ponechaný ve firmě dají dohromady vždy zadaný zisk. Pokud si společník platí
+[pojistné za měsíce bez mzdy](#měsíce-bez-jiného-krytí), patří do součtu i to. Pro každou mzdu i výplatu to dokazují
+věty [`payout_conserved` a `coverage_conserved`](../model/CzLaw/Zdp/Dppo/Theorems.lean).
+
 Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný
 formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
 

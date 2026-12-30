@@ -76,6 +76,32 @@ theorem uncovered_months (p : Dpfo.Params) {m : Nat} (h : m < 12) :
   push_cast
   grind
 
+/-! ## Rozdeleni zisku -/
+
+/-- Zisk pred mzdou se beze zbytku rozdeli. Kazda koruna skonci u spolecnika, na jeho dani z prijmu, na srazce z podilu,
+na dani firmy nebo na pojistnem ze mzdy, a co se nevyplati, zustane ve firme. Plati i pri ztrate a danovem bonusu. -/
+theorem payout_conserved (p : Dpfo.Params) (profit : Int) (w : Payroll) (person : Dpfo.Personal) (policy : Policy) :
+    let r := payout p profit w person policy
+    profit = r.net + r.personalTaxAfterBonus + r.withholding + r.corporateTax +
+      (w.companySocial + w.employeeSocial + w.companyHealth + w.employeeHealth) + r.retained := by
+  simp only [payout, distribution, Payroll.cost]
+  omega
+
+/-- Totez pro castku, ze ktere si spolecnik v mesicich bez mzdy plati zdravotni pojisteni sam. -/
+theorem coverage_conserved (p : Dpfo.Params) (profit : Int) (months : Nat) (wage : Int) (person : Dpfo.Personal)
+    (covered : Bool) (policy : Policy) :
+    let r := payoutAt p profit months wage person policy
+    let w := r.payroll
+    profit = netAfterCoverage p profit months wage person covered policy +
+      (if covered then 0 else uncoveredPremium p (if wage = 0 then 0 else months)) +
+      r.personalTaxAfterBonus + r.withholding + r.corporateTax +
+      (w.companySocial + w.employeeSocial + w.companyHealth + w.employeeHealth) + r.retained := by
+  have h := payout_conserved p profit (if wage = 0 then {} else payroll p months wage) person policy
+  have e : (payoutAt p profit months wage person policy).payroll = if wage = 0 then {} else payroll p months wage := rfl
+  simp only [netAfterCoverage, payoutAt] at h e ⊢
+  rw [e]
+  omega
+
 /-! ## Upravy vysledku -/
 
 /-- Prijem mimo zaklad a neuznany naklad: po uprave zbude vysledek, jako by polozka ve vysledku vubec nebyla.

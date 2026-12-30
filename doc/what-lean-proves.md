@@ -23,7 +23,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 882 | Public theorems, 408 with parameters and 474 about concrete cases |
+| Theorems | 884 | Public theorems, 410 with parameters and 474 about concrete cases |
 | Rules | 834 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 3050 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 854 | Inputs with a published result, including explained differences |
@@ -60,7 +60,9 @@ Theorems cover selected properties, not the whole calculation. These examples sh
 - **Company losses and payouts.** Tax losses are used in the order given, for at most five following periods and only up
   to the remaining tax base ([`forward_order`](../model/CzLaw/Zdp/Dppo/Theorems.lean)). A profit share between two
   companies is exempt exactly when the conditions listed in `exempt_iff` hold. When withholding was missed,
-  `restored_base_exact` gives the base that leaves exactly the amount paid out.
+  `restored_base_exact` gives the base that leaves exactly the amount paid out. The profit of a company with a single
+  owner splits without remainder into the owner's net income, taxes, insurance on the wage and the profit kept in the
+  company, whatever the wage and payout (`payout_conserved`).
 - **Payroll that adds up.** For any number of employees and months, a company's wage cost equals the net pay, benefits
   in kind and payments to the tax office, insurers and pension companies ([`wage_cost_paid`](../model/CzLaw/Zdp/Mzdy/Cost.lean)). Child bonuses
   that the withheld tax has not covered yet are added separately. Statutory accident insurance is left out.
