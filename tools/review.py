@@ -105,6 +105,11 @@ def evaluate(records, purpose):
                  "duchodoveHlavniMesicu nebo duchodoveVedlejsiMesicu.")
         if (both or purpose == "duchodove") and over_ceiling(source, result):
             note("osvc.maximum", "pojistne.zakladyZeZamestnani", CEILING)
+        # Pojistne na prohlaseni nezavisi.
+        if purpose not in ("zdravotni", "duchodove") and any("prohlaseni" not in m for m in source.get("mzdyPoMesicich", [])):
+            note("mzda.prohlaseni", "mzdyPoMesicich",
+                 "U mzdy bez pole prohlaseni počítáme s podepsaným prohlášením poplatníka. Bez podpisu zaměstnavatel "
+                 "měsíční slevy neuplatní a zpravidla musíte podat přiznání.", "predpoklad")
         if purpose in ("odvody", "tok"):
             if source.get("zamestnani"):
                 note("mzda.pojistne", "zamestnani",

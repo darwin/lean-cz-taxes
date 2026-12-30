@@ -42,6 +42,7 @@ REASONS = {
     "osvc.duchodove": "Chybí údaje pro důchodové pojistné OSVČ.",
     "osvc.maximum": review.CEILING,
     "mzda.pojistne": "Pro pojistné zaměstnance chybějí měsíční údaje.",
+    "mzda.prohlaseni": "Ověřte, zda zaměstnanec podepsal prohlášení poplatníka.",
     "mzda.minimum": "Ověřte případný doplatek zdravotního pojistného do minima.",
     "dpp.minimum": "Ověřte minimum pojistného z dohody.",
     "tok.chybi": "Doplňte přijaté a zaplacené částky.",

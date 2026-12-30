@@ -22,8 +22,8 @@ zaokrouhlení jednotlivých měsíců, více plátců nebo mzda bez účasti na 
 
 Běžnou mzdu u jednoho zaměstnavatele za měsíc lze zadat polem `mzdyPoMesicich` místo ročního `zamestnani`.
 Každá položka má jedinečný `mesic` (1 až 12), `hrubaMzda`, volitelné měsíční `osobni` a `prohlaseni`
-(výchozí `true`). Roční základ zahrne součet mezd podléhajících běžné záloze. Roční nároky se zadávají u
-varianty.
+(výchozí `true`). Když ho vynecháte, výpočet mezi předpoklady připomene, že s podpisem počítá. Roční základ zahrne
+součet mezd podléhajících běžné záloze. Roční nároky se zadávají u varianty.
 
 Tabulka ukáže měsíční zálohy před slevami i po nich, bonusy a oba součty. Skutečné platby z potvrzení patří
 do `platbyDane`. Dvanáct mezd po 30 001 Kč dává při základní slevě zálohy 23 340 Kč a roční daň 23 160 Kč.

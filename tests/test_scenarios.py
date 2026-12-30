@@ -163,6 +163,19 @@ varianta Odhad z Plán
                 self.assertIn("Zbude po roční DPFO před pojistným</th><td>440 840 Kč", report)
             self.assertNotIn("136 860", report)
 
+    def test_unstated_declaration(self):
+        """Mzda bez pole prohlaseni pocita s podpisem. Vystup to rekne u kazdeho ucelu, na ktery ma podpis vliv."""
+        month = "    mzdyPoMesicich:\n        - mesic = 1\n          hrubaMzda = 80000\n          doplatekZdravotniho = zadny\n"
+        path = self.write("rok 2026\nvarianta Neuvedeno\n" + month + "".join(
+            f"varianta {name}\n{month}          prohlaseni = {value}\n" for name, value in (("Podepsano", "ano"), ("Nepodepsano", "ne"))))
+        for purpose, expected in (("dan", ["Neuvedeno"]), ("odvody", ["Neuvedeno"]), ("doplatek", ["Neuvedeno"]), ("zdravotni", [])):
+            control = json.loads(self.cli("over", path, "--ucel", purpose, "--json"))["kontrola"]
+            self.assertEqual([n["nazev"] for n in control["upozorneni"] if n["id"] == "mzda.prohlaseni"], expected, purpose)
+        plain = json.loads(self.cli("spocitej", path, "--ucel", "dan", "--json"))["varianty"]
+        returns = [v["radky"]["podat priznani § 38g"] for v in plain]
+        self.assertEqual(returns[0], returns[1])
+        self.assertNotEqual(returns[0], returns[2])
+
     def test_scope_by_purpose(self):
         path = self.write('rok 2026\nvarianta "A"\nzamestnani = 600000\n'
                           'varianta "B" z "A"\nplatbyDane.srazeneZalohy = 60000')
