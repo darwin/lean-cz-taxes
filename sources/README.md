@@ -41,8 +41,8 @@ neprojde. Příkaz `just check` navíc porovná období s modelem a zkontroluje 
 
 ### Novely, které ve zněních ještě nejsou
 
-E-Sbírka připravuje úplná znění až po vyhlášení novely. Vydání z 27. 12. 2026 proto neobsahuje změny ze dvou zákonů
-účinných od 1. 1. 2027. Model žádné z dotčených ustanovení nepoužívá.
+E-Sbírka připravuje úplná znění až po vyhlášení novely. [Přiložené vydání](manifest.json) proto neobsahuje změny ze dvou
+zákonů účinných od 1. 1. 2027. Model žádné z dotčených ustanovení nepoužívá.
 
 - [Zákon č. 273/2026 Sb.](https://www.psp.cz/sqw/sbirka.sqw?cz=273&r=2026) mění § 3c zákona č. 592/1992 Sb.,
   tedy vyměřovací základ pojistného hrazeného státem.

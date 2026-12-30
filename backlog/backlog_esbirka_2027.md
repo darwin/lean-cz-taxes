@@ -5,7 +5,7 @@
 Až e-Sbírka zpracuje [zákony č. 271 a 273/2026 Sb.](../sources/README.md#novely-které-ve-zněních-ještě-nejsou),
 přiložit úplná znění účinná od 1. 1. 2027.
 
-- Vydání z 27. 12. 2026 vedlo oba zákony jen jako hlavičku o čtyřech uzlech. Znění zákona č. 592/1992 Sb. od 1. 1. 2027
+- Vydání z 29. 12. 2026 vedlo oba zákony jen jako hlavičku o čtyřech uzlech. Znění zákona č. 592/1992 Sb. od 1. 1. 2027
   v něm chybělo a znění občanského zákoníku od téhož dne ještě nemělo změny ze zákona č. 271/2026 Sb.
 - [Přejít na novější vydání](../sources/README.md#jak-přejít-na-novější-vydání). Do manifestu doplnit znění zákona
   č. 592/1992 Sb. a nový počet uzlů občanského zákoníku.
