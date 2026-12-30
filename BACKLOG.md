@@ -21,6 +21,15 @@ a vybrané úkoly přesuneme do oddílu [Připraveno](#připraveno).
 - [Přednost místních koeficientů a jejich doklad](backlog/backlog_dnv_koeficienty.md)
 - [Poplatník a předmět daně z nemovitých věcí](backlog/backlog_dnv_predmet.md)
 
+### Investice od výpisu po přiznání
+
+[Výpis brokera](doc/vstup/prijmy.md#výpis-brokera) počítá dividendy a spárované prodeje akcií. Podklady k němu ale připravuje uživatel ručně a stejně tak
+doplňuje přílohy přiznání. Úkoly na sobě nezávisejí, řadíme je od nejméně pracného.
+
+- [Přílohy 2 až 4 v pracovním XML](backlog/backlog_epo_prilohy_dpfo.md)
+- [Kurzy ČNB a jednotný kurz u výpisu brokera](backlog/backlog_dpfo_kurzy_cnb.md)
+- [Párování nákupů a prodejů akcií](backlog/backlog_dpfo_parovani_akcii.md)
+
 ### Rozšíření výpisu kontraktů
 
 U [výpisu opcí a futures](doc/kontrakty.md) počítáme i dílčí peněžní uzávěrky stejných kusů a doložený
