@@ -1,0 +1,65 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, DPH u služeb a zboží v roce 2025, příklady 6 až 9 s plněními z roku 2024",
+    "url": "https://www.i-poradce.cz/dokument/dph-u-sluzeb-a-zbozi-v-roce-2025/164382"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "porizeni": {"nazev": "Den pořízení zboží"},
+    "vystaveno": {"nazev": "Den vystavení faktury"},
+    "doruceno": {"nazev": "Den obdržení faktury"},
+    "priznat": {"nazev": "Den vzniku povinnosti přiznat daň", "model": "nakupy[0].udalosti[0].datum"},
+    "a2": {"nazev": "Den povinnosti přiznat daň v části A.2", "model": "kontrolniHlaseni[0].casti.A2[0].den"},
+    "leden": {"nazev": "Lednový nákup v EUR"},
+    "srpen": {"nazev": "Srpnový nákup v EUR"},
+    "rijen": {"nazev": "Říjnový nákup v EUR"},
+    "registrace": {"nazev": "Vznik postavení identifikované osoby", "model": "identifikovanaOsoba.od"},
+    "dodani": {"nazev": "Den dodání zboží do EU"},
+    "vykazano": {"nazev": "Den přiznání dodání", "model": "prodeje[0].priznano"},
+    "radek": {"nazev": "Řádek přiznání pro dodání do EU", "model": "prodeje[0].udalosti[0].radek"},
+    "souhrnne": {"nazev": "Datum dodání vykazované v souhrnném hlášení", "model": "souhrnnaHlaseni[0].radky[0].doklady[0].datum"}
+  },
+  "priklady": [
+    {
+      "nazev": "Příklad 6. Faktura z Rakouska před patnáctým dnem",
+      "popis": "Přebíráme den pořízení, vystavení a doručení faktury. Volíme základ, sazbu, DIČ a číslo dokladu. Porovnáváme den přiznání daně a jeho vykázání v části A.2 kontrolního hlášení.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "zbozi", "datum": "2024-11-26", "zaklad": 10000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "vystaveno": "2024-12-02", "doruceno": "2024-12-04", "dic": "ATU12345678", "cisloDokladu": "F-1"}]},
+      "zadano": {"porizeni": "2024-11-26", "vystaveno": "2024-12-02", "doruceno": "2024-12-04"},
+      "hodnoty": {"porizeni": "2024-11-26", "vystaveno": "2024-12-02", "doruceno": "2024-12-04", "priznat": "2024-12-02", "a2": "2024-12-02"}
+    },
+    {
+      "nazev": "Příklad 7. Faktura z Polska po patnáctém dni",
+      "popis": "Přebíráme den pořízení, vystavení a doručení faktury. Volíme základ, sazbu, DIČ a číslo dokladu. Porovnáváme den přiznání daně a jeho vykázání v části A.2 kontrolního hlášení.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "zbozi", "datum": "2024-10-30", "zaklad": 10000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "vystaveno": "2024-11-20", "doruceno": "2024-11-22", "dic": "PL1234567890", "cisloDokladu": "F-1"}]},
+      "zadano": {"porizeni": "2024-10-30", "vystaveno": "2024-11-20", "doruceno": "2024-11-22"},
+      "hodnoty": {"porizeni": "2024-10-30", "vystaveno": "2024-11-20", "doruceno": "2024-11-22", "priznat": "2024-11-15", "a2": "2024-11-15"}
+    },
+    {
+      "nazev": "Příklad 8. Překročení limitu třetím nákupem z Německa",
+      "popis": "Přebíráme ceny v eurech a den říjnového nákupu. Volíme lednový a srpnový den, fakturaci v den pořízení a jednotný kurz 25 Kč za euro. Předchozí rok je bez nákupů a obratu. Porovnáváme den vzniku postavení identifikované osoby.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "nakupy": [{"id": "z0", "datum": "2024-01-10", "zaklad": 5000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "mena": "EUR", "kurz": 25, "denKurzu": "2024-01-10", "vystaveno": "2024-01-10", "dan": 0}, {"id": "z1", "datum": "2024-08-12", "zaklad": 3000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "mena": "EUR", "kurz": 25, "denKurzu": "2024-08-12", "vystaveno": "2024-08-12", "dan": 0}, {"id": "z2", "datum": "2024-10-10", "zaklad": 6000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "mena": "EUR", "kurz": 25, "denKurzu": "2024-10-10", "vystaveno": "2024-10-10"}], "obrat2023": []},
+      "zadano": {"leden": 5000, "srpen": 3000, "rijen": 6000, "porizeni": "2024-10-10"},
+      "hodnoty": {"leden": 5000, "srpen": 3000, "rijen": 6000, "porizeni": "2024-10-10", "registrace": "2024-10-10"}
+    },
+    {
+      "nazev": "Příklad 9. Dodání do Německa s fakturací v následujícím měsíci",
+      "popis": "Při doložené přepravě do Německa porovnáváme den přiznání, řádek osvobozeného dodání a datum dokladu v souhrnném hlášení. Volíme DIČ odběratele a částku po přepočtu na koruny.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "platceOd": "2020-01-01", "pravnickaOsoba": true, "prodeje": [{"id": "zbozi", "druh": "zbozi", "datum": "2024-11-27", "vystaveno": "2024-12-04", "cena": 10000, "odberatel": "registrovanyVEu", "kam": "jinyStatEU", "prepravaDolozena": true, "dic": "DE123456789"}]},
+      "zadano": {"dodani": "2024-11-27", "vystaveno": "2024-12-04"},
+      "hodnoty": {"dodani": "2024-11-27", "vystaveno": "2024-12-04", "vykazano": "2024-12-04", "radek": 20, "souhrnne": "2024-12-04"}
+    }
+  ]
+}

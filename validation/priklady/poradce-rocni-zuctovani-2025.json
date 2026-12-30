@@ -1,0 +1,69 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, Roční zúčtování záloh a daňového zvýhodnění za rok 2025, příklady B až D",
+    "url": "https://www.i-poradce.cz/dokument/rocni-zuctovani-zaloh-a-danoveho-zvyhodneni-za-rok-2025/165399"
+  },
+  "radky": {
+    "1": {"nazev": "Příjmy ze zaměstnání", "model": "zuctovani: mzdy celkem"},
+    "2": {"nazev": "Dary"},
+    "uroky": {"nazev": "Zaplacené úroky z úvěru na bytové potřeby"},
+    "3": {"nazev": "Uplatněné úroky"},
+    "penzijni": {"nazev": "Zaplacené příspěvky na penzijní spoření"},
+    "4": {"nazev": "Uplatněné příspěvky na penzijní spoření"},
+    "5": {"nazev": "Životní pojištění"},
+    "8": {"nazev": "Nezdanitelné části celkem", "model": "nezdanitelne casti § 15"},
+    "9": {"nazev": "Základ po odpočtech a zaokrouhlení", "model": "zaklad zaokr. § 16/2"},
+    "10": {"nazev": "Vypočtená daň", "model": "dan § 16"},
+    "11": {"nazev": "Sleva za zastavenou exekuci"},
+    "13": {"nazev": "Sleva na manželku", "model": "sleva na manzela § 35bb"},
+    "19": {"nazev": "Slevy celkem u příkladů bez zastavené exekuce", "model": "narok na slevy § 35ba"},
+    "vcetneExekuce": {"nazev": "Řádek 19 včetně slevy za zastavenou exekuci"},
+    "20": {"nazev": "Daň před zvýhodněním na děti", "model": "dan po slevach § 35ba"},
+    "21": {"nazev": "Sražené zálohy", "model": "zuctovani: srazene zalohy"},
+    "23": {"nazev": "Nárok na zvýhodnění na tři děti", "model": "narok na zvyhodneni § 35c"},
+    "24": {"nazev": "Zvýhodnění uplatněné jako sleva", "model": "uplatnena sleva na dite"},
+    "25": {"nazev": "Roční daňový bonus", "model": "zuctovani: rocni bonus"},
+    "26": {"nazev": "Daň po slevě na děti", "model": "zuctovani: dan po vsech slevach"},
+    "27": {"nazev": "Rozdíl na dani", "model": "zuctovani: rozdil na dani"},
+    "28": {"nazev": "Vyplacené měsíční bonusy", "model": "zuctovani: vyplacene mesicni bonusy"},
+    "29": {"nazev": "Rozdíl na bonusu", "model": "zuctovani: rozdil na bonusu"},
+    "30": {"nazev": "Vyplacený doplatek ze zúčtování", "model": "zuctovani: vyplaceno"}
+  },
+  "priklady": [
+    {
+      "nazev": "B. Přeplatek na dani i doplatek na bonusu",
+      "popis": "U jednoho zaměstnavatele se třemi dětmi porovnáváme obě složky doplatku. Do společného odpočtu za spoření vstupuje životní pojištění spolu s uznatelnou částí penzijního spoření z řádku 4.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 456720, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "osobni": {"deti": [false, false, false]}, "platbyDane": {"srazeneZalohy": 182, "vyplaceneBonusy": 18702}, "rocniZuctovani": {"zadost": true}, "odpocty": {"sporeni": 42000, "dary": 6000}},
+      "zadano": {"1": 456720, "2": 6000, "penzijni": 50400, "5": 12000, "21": 182, "23": 65364, "28": 18702},
+      "hodnoty": {"1": 456720, "2": 6000, "penzijni": 50400, "5": 12000, "21": 182, "23": 65364, "28": 18702, "4": 30000, "8": 48000, "9": 408700, "10": 61305, "19": 30840, "20": 30465, "24": 30465, "25": 34899, "26": 0, "27": 182, "29": 16197, "30": 16379}
+    },
+    {
+      "nazev": "C. Zachování měsíčních bonusů při nízkém ročním příjmu",
+      "popis": "Zaměstnanec pracoval sedm měsíců. Podle komentáře k řádku 25 je roční bonus nulový, vyplacené měsíční bonusy zůstávají zaměstnanci. Samotná sleva na poplatníka už pokrývá celou daň.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 103825, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "osobni": {"deti": [false, false, false]}, "platbyDane": {"srazeneZalohy": 100, "vyplaceneBonusy": 27405}, "rocniZuctovani": {"zadost": true}},
+      "zadano": {"1": 103825, "11": 150, "21": 100, "23": 65364, "28": 27405},
+      "hodnoty": {"1": 103825, "11": 150, "21": 100, "23": 65364, "28": 27405, "8": 0, "9": 103800, "10": 15570, "vcetneExekuce": 30990, "20": 0, "24": 0, "25": 0, "26": 0, "27": 100, "29": 0, "30": 100}
+    },
+    {
+      "nazev": "D. Vyšší sazba daně a omezení úroků",
+      "popis": "Zaplacené úroky vstupují v plné výši. Pro uvedenou celoroční slevu na manželku volíme společnou domácnost s dítětem do tří let a nulový příjem manželky. Celé zvýhodnění na děti se uplatní slevou.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 2375168, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "osobni": {"deti": [false, false, false], "manzelSDitetemDo3": true, "prijemManzela": 0}, "platbyDane": {"srazeneZalohy": 291311, "vyplaceneBonusy": 0}, "rocniZuctovani": {"zadost": true}, "odpocty": {"uroky": 201854, "dary": 20000, "sporeni": 24000}},
+      "zadano": {"1": 2375168, "2": 20000, "uroky": 201854, "5": 24000, "21": 291311, "23": 65364, "28": 0},
+      "hodnoty": {"1": 2375168, "2": 20000, "uroky": 201854, "5": 24000, "21": 291311, "23": 65364, "28": 0, "3": 150000, "8": 194000, "9": 2181100, "10": 367569, "13": 24840, "19": 55680, "20": 311889, "24": 65364, "25": 0, "26": 246525, "27": 44786, "29": 0, "30": 44786}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Penzijní příspěvky a zrušené odpočty v příkladu B", "duvod": "Přebíráme částku po snížení o měsíční hranici. Odborové příspěvky a poplatky za zkoušky mají v tabulce nulový odpočet a v modelu nemají vlastní vstup."},
+    {"nazev": "Sleva za zastavenou exekuci v příkladu C", "duvod": "Model počítá na řádku slev jen § 35ba. Samostatnou slevu podle § 35 odst. 4 a součet s ní proto pouze uchováváme."}
+  ]
+}

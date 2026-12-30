@@ -1,0 +1,24 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, obecné informace k paušální dani, úhrada záloh a vypořádání po skončení roku",
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace"
+  },
+  "radky": {
+    "mesicne": {"nazev": "Měsíční paušální záloha", "model": "pausalni: mesicni zaloha § 38lk"},
+    "pausalni": {"nazev": "Daň rovna paušální dani", "model": "pausalni: dan rovna pausalni § 7a/1"},
+    "saldo": {"nazev": "Doplatek nebo přeplatek při řádné úhradě záloh", "model": "pausalni: saldo pri radne uhrade stejneho pasma"},
+    "priznani": {"nazev": "Povinnost podat přiznání", "model": "podat priznani § 38g"}
+  },
+  "priklady": [
+    {
+      "nazev": "Řádně zaplacené zálohy v prvním pásmu",
+      "popis": "K měsíční částce v tabulce pro rok 2026 připojujeme slovní závěr Finanční správy při splnění všech podmínek. Bez doplatku a přeplatku znamená nulové saldo. Volíme příjem v prvním pásmu bez změny pásma po celý rok.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"jine": 850000}, "pausalniRezim": {"pasmo": 1}},
+      "hodnoty": {"mesicne": 9162, "pausalni": "ano", "saldo": 0, "priznani": "ne (pausalni dan)"}
+    }
+  ]
+}

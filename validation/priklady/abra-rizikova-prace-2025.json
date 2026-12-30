@@ -1,0 +1,46 @@
+{
+  "zdroj": {
+    "druh": "nezavisly-model",
+    "nazev": "ABRA Software, změny na pojistném od 1. 1. 2025, souhrnné mzdové listy, str. 6–7",
+    "url": "https://help.abra.eu/cs/26.1/G3/Content/PartP_PDF_prirucky/PDF_by_Hand/LegislativaMetodikaCZ/Zmeny_na_pojistnem_2025.pdf#page=6"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Vyměřovací základ pro sociální pojistné", "model": "mzdy: socialni zaklady"},
+    "celkem": {"nazev": "Odpracované hodiny celkem"},
+    "riziko": {"nazev": "Hodiny rizikové práce"},
+    "bezne": {"nazev": "Hodiny běžné práce"},
+    "zakladA": {"nazev": "Základ pro běžnou činnost", "model": "zvysena sazba: bezny zaklad"},
+    "zakladC": {"nazev": "Základ pro rizikové zaměstnání", "model": "zvysena sazba: prace 4. kategorie"},
+    "pojistneA": {"nazev": "Pojistné za běžnou činnost"},
+    "pojistneC": {"nazev": "Pojistné za rizikové zaměstnání"},
+    "zamestnavatel": {"nazev": "Pojistné zaměstnavatele", "model": "mzdy: socialni zamestnavatele"},
+    "zamestnanec": {"nazev": "Pojistné zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "odvod": {"nazev": "Celkem k odvodu", "model": {"plus": ["mzdy: socialni zamestnavatele", "mzdy: socialni zamestnance"]}}
+  },
+  "priklady": [
+    {
+      "nazev": "Rozdělení základu při 24 hodinách běžné práce",
+      "popis": "První snímek na str. 6 ukazuje základy a pojistné jednoho zaměstnance. Volíme leden a jediný pracovní poměr u zaměstnavatele, aby zaokrouhlení za firmu odpovídalo mzdovému listu.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 50738, "castka": 50738, "prohlaseni": false, "narocnaPrace": {"druh": "kategorie4", "hodiny": 136, "odpracovano": 160}}]}},
+      "zadano": {"zaklad": 50738, "celkem": 160, "riziko": 136, "bezne": 24},
+      "hodnoty": {"zaklad": 50738, "celkem": 160, "riziko": 136, "bezne": 24, "zakladA": 7610, "zakladC": 43128, "pojistneA": 1888, "pojistneC": 11559, "zamestnavatel": 13447}
+    },
+    {
+      "nazev": "Riziková práce a 31 hodin školení",
+      "popis": "Zadání na str. 6 uvádí hrubou mzdu 42 675 Kč. Výpočet a snímky mzdového listu na str. 7 pracují s 42 676 Kč. Přebíráme vstup i výsledky ze str. 7. Volíme leden a jednoho zaměstnance s jediným pracovním poměrem.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "url": "https://help.abra.eu/cs/26.1/G3/Content/PartP_PDF_prirucky/PDF_by_Hand/LegislativaMetodikaCZ/Zmeny_na_pojistnem_2025.pdf#page=7",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 42676, "castka": 42676, "prohlaseni": false, "narocnaPrace": {"druh": "kategorie4", "hodiny": 128.5, "odpracovano": 159.5}}]}},
+      "zadano": {"zaklad": 42676, "celkem": 159.5, "riziko": 128.5, "bezne": 31},
+      "hodnoty": {"zaklad": 42676, "celkem": 159.5, "riziko": 128.5, "bezne": 31, "zakladA": 8294, "zakladC": 34382, "pojistneA": 2057, "pojistneC": 9215, "zamestnavatel": 11272, "zamestnanec": 3030, "odvod": 14302}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Pojistné zaměstnavatele po sazbách", "duvod": "Roční tabulka uvádí základy odděleně a pojistné zaměstnavatele v součtu. Částky A a C uchováváme pro kontrolu mezivýpočtu."}
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "ABRA Flexi, Sleva pro pracující důchodce od 2025, příklady výpočtu 1 a 2",
+    "url": "https://podpora.flexibee.eu/cs/articles/10485415-sleva-pro-pracujici-duchodce-od-2025"
+  },
+  "radky": {
+    "mzda": {"nazev": "Hrubá mzda", "model": "mzdy: socialni zaklady"},
+    "pred": {"nazev": "Sociální pojistné před slevou", "model": "slevy na pojistnem: zamestnanec pred slevou"},
+    "sleva": {"nazev": "Sleva pracujícího důchodce", "model": "slevy na pojistnem: sleva zamestnance"},
+    "po": {"nazev": "Výsledný odvod zaměstnance", "model": "slevy na pojistnem: zamestnanec po sleve"}
+  },
+  "priklady": [
+    {
+      "nazev": "Příklad 1 bez zaokrouhlení",
+      "popis": "Volíme jeden pracovní poměr a žádost o slevu od prvního dne ledna 2025. Příklad uvádí zvlášť pojistné a slevu před odečtením.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 40000, "castka": 40000, "prohlaseni": false}], "slevyPojistneho": [{"druh": "starobniDuchodce", "platce": 1, "od": "2025-01-01", "zadost": "2025-01-01"}]}},
+      "zadano": {"mzda": 40000},
+      "hodnoty": {"mzda": 40000, "pred": 2840, "sleva": 2600, "po": 240}
+    },
+    {
+      "nazev": "Příklad 2 se zaokrouhlením pojistného i slevy nahoru",
+      "popis": "Volíme jeden pracovní poměr a žádost o slevu od prvního dne ledna 2025. Příklad uvádí zvlášť pojistné a slevu před odečtením.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 42555, "castka": 42555, "prohlaseni": false}], "slevyPojistneho": [{"druh": "starobniDuchodce", "platce": 1, "od": "2025-01-01", "zadost": "2025-01-01"}]}},
+      "zadano": {"mzda": 42555},
+      "hodnoty": {"mzda": 42555, "pred": 3022, "sleva": 2767, "po": 255}
+    }
+  ]
+}

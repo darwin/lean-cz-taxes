@@ -1,0 +1,56 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Compex, Možný způsob zaúčtování dovozu zboží mimo EU, aktualizace 3. 5. 2021, str. 1–2",
+    "url": "https://www.compex.cz/www/faq_dokumenty/Dovoz_zbozi_mimo_EU.pdf#page=1"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "faktura": {"nazev": "Cena na faktuře v Kč"},
+    "celni": {"nazev": "Základ pro vyměření cla v Kč"},
+    "clo": {"nazev": "Vyměřené clo"},
+    "doprava": {"nazev": "Přeprava do místa určení"},
+    "radek": {"nazev": "Řádek přiznání pro daň na výstupu", "model": "nakupy[0].udalosti[0].radek"},
+    "zaklad": {"nazev": "Základ daně na řádku 7", "model": "priznani[4].radky.7.zaklad"},
+    "dan": {"nazev": "Daň na řádku 7", "model": "priznani[4].radky.7.dan"},
+    "odpocet": {"nazev": "Řádek přiznání pro odpočet", "model": "nakupy[0].uplatneni[0].radek"},
+    "zakladOdpoctu": {"nazev": "Základ na řádku 43", "model": "priznani[4].radky.43.zaklad"},
+    "bezOdpoctu": {"nazev": "Neodpočtená daň", "model": "nakupy[0].neodpoctenaDan"}
+  },
+  "priklady": [
+    {
+      "nazev": "Dovoz s vyměřeným clem a přepravou",
+      "popis": "Přebíráme celní hodnotu po přepočtu dolarové faktury a vyměřené clo. Propuštění do volného oběhu volíme v květnu 2021 podle data aktualizace. Celou vypočtenou daň zadáváme také jako uplatněný odpočet a ověřujeme jeho zařazení.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "vstup": {"rok": 2021, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "dovoz", "datum": "2021-05-03", "zaklad": 21000, "plneni": "zbozi", "odkud": "tretiZeme", "ucel": "plny", "dodavatel": "ostatniNeusazeny", "sazba": 21, "celniHodnota": 21000, "clo": 2100, "vedlejsi": 3000, "uplatneni": [{"obdobi": "2021-05-31", "castka": 5481}]}]},
+      "zadano": {"celni": 21000, "clo": 2100, "doprava": 3000},
+      "hodnoty": {"celni": 21000, "clo": 2100, "doprava": 3000, "radek": 7, "zaklad": 26100, "dan": 5481, "odpocet": 43}
+    },
+    {
+      "nazev": "Druhé zadání, varianta a) s odpočtem",
+      "popis": "Faktura a celní doklad uvádějí rozdílné částky. Bez rozpisu cla a dopravy vkládáme celý základ z dokladu jako celní hodnotu. Volíme květen 2021 a uplatňujeme celý odpočet ve stejném přiznání.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "vstup": {"rok": 2021, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "dovoz", "datum": "2021-05-03", "zaklad": 1000, "plneni": "zbozi", "odkud": "tretiZeme", "ucel": "plny", "dodavatel": "ostatniNeusazeny", "sazba": 21, "celniHodnota": 1200, "uplatneni": [{"obdobi": "2021-05-31", "castka": 252}]}]},
+      "zadano": {"faktura": 1000, "zaklad": 1200},
+      "hodnoty": {"faktura": 1000, "zaklad": 1200, "radek": 7, "dan": 252, "odpocet": 43, "zakladOdpoctu": 1200}
+    },
+    {
+      "nazev": "Druhé zadání, varianta b) bez odpočtu",
+      "popis": "Základ z celního dokladu na str. 1 vkládáme celý jako celní hodnotu. U této varianty vstupuje daň do pořizovací ceny. Volíme květen 2021 a využití bez nároku na odpočet.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://www.compex.cz/www/faq_dokumenty/Dovoz_zbozi_mimo_EU.pdf#page=2",
+      "vstup": {"rok": 2021, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "dovoz", "datum": "2021-05-03", "zaklad": 1000, "plneni": "zbozi", "odkud": "tretiZeme", "ucel": "bezNaroku", "dodavatel": "ostatniNeusazeny", "sazba": 21, "celniHodnota": 1200}]},
+      "zadano": {"faktura": 1000, "zaklad": 1200},
+      "hodnoty": {"faktura": 1000, "zaklad": 1200, "radek": 7, "dan": 252, "bezOdpoctu": 252}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Účtování dovozu", "duvod": "Model sestavuje daňové přiznání, účetní zápisy na jednotlivé účty neprovádí."}
+  ]
+}

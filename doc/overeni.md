@@ -28,8 +28,10 @@ shodu všech řádků s formulářem ani pokrytí všech změn zákona.
 | Termíny v daném kalendářním roce | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | Lhůty za toto období jsou ověřené až v roce 2024. | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json) | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) a [oznámení](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
 
 Formulář DPH jen sečte zadané základy a daně. Výběr sazby, období a místa plnění ověřují
-[testy DPH](../tests/test_vat.py), zařazení do kontrolního hlášení
+[testy DPH](../tests/test_vat.py), den přiznání [příklady pořízení zboží z EU](../validation/priklady/dauc-dph-nakupy-z-eu.json) a zařazení do kontrolního hlášení
 [odpovědi Finanční správy](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json). Odpisy, ztráty a vyúčtování firmy mají [vlastní testy](../tests/test_business.py).
+U vozidel M1 porovnáváme také [tabulky odpisů Finanční správy](../validation/priklady/fs-odpisy-m1.json). Zdroj čísluje roky od pořízení, v modelu
+začínáme rokem 2024.
 
 [Rok 2027](hranice-modelu.md#rok-2027) má například vlastní limity a nové slevy.
 U [odhadu dalšího období](vstup/roky.md#rok-bez-vyhlášených-parametrů) zkontrolujte použitý rok pravidel
@@ -58,16 +60,17 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 28 | 225 | 1864 | 1499 | 36 | 4 |
-| úřední příklad | 39 | 287 | 767 | 700 | 6 | 28 |
+| úřední příklad | 42 | 298 | 803 | 735 | 7 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 40 | 114 | 500 | 485 | 25 | 10 |
+| výuka | 49 | 138 | 604 | 573 | 25 | 15 |
+| nezávislý model | 1 | 2 | 10 | 8 | 0 | 1 |
 | soudní rozhodnutí | 7 | 40 | 88 | 76 | 2 | 3 |
-| **celkem** | **119** | **683** | **3285** | **2824** | **70** | **53** |
+| **celkem** | **132** | **720** | **3435** | **2955** | **71** | **59** |
 
 Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 23×, převzal bez sporu 11×.
 
-Z 834 deklarací s oporou pravidla se varianty vnějších případů dotknou 587.
-Z 196 druhů řádků tabulky porovnávají případy 119.
+Z 834 deklarací s oporou pravidla se varianty vnějších případů dotknou 600.
+Z 196 druhů řádků tabulky porovnávají případy 135.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -102,14 +105,20 @@ Z 196 druhů řádků tabulky porovnávají případy 119.
 | [EPO, daň z příjmů právnických osob za rok 2026, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_D10) | formulář | `sro` | 2 | 12 | 0 | [dppd10.json](../validation/formulare/dppd10.json) |
 | [EPO, daň z příjmů právnických osob za rok 2020, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP8) | formulář | `sro` | 1 | 6 | 0 | [dppdp8.json](../validation/formulare/dppdp8.json) |
 | [EPO, daň z příjmů právnických osob za roky 2021, 2022, 2023, 2024 a 2025, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9) | formulář | `sro` | 6 | 36 | 0 | [dppdp9.json](../validation/formulare/dppdp9.json) |
+| [ABRA Flexi, Sleva pro pracující důchodce od 2025, příklady výpočtu 1 a 2](https://podpora.flexibee.eu/cs/articles/10485415-sleva-pro-pracujici-duchodce-od-2025) | výuka | `dpfo` | 2 | 8 | 0 | [abra-flexi-sleva-duchodce.json](../validation/priklady/abra-flexi-sleva-duchodce.json) |
+| [ABRA Software, změny na pojistném od 1. 1. 2025, souhrnné mzdové listy, str. 6–7](https://help.abra.eu/cs/26.1/G3/Content/PartP_PDF_prirucky/PDF_by_Hand/LegislativaMetodikaCZ/Zmeny_na_pojistnem_2025.pdf#page=6) | nezávislý model | `dpfo` | 2 | 10 | 0 | [abra-rizikova-prace-2025.json](../validation/priklady/abra-rizikova-prace-2025.json) |
 | [ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) | zkouška | `dpfo` | 1 | 4 | 0 | [acca-tx-cze-2025-12.json](../validation/priklady/acca-tx-cze-2025-12.json) |
 | [ACCA, Taxation – Czech (TX-CZE), zpráva zkoušejícího za červen 2026, registrace k DPH](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_j26.pdf#page=4) | zkouška | `dph` | 1 | 1 | 0 | [acca-tx-cze-2026-06-dph.json](../validation/priklady/acca-tx-cze-2026-06-dph.json) |
 | [ACCA, Taxation – Czech (TX-CZE), zpráva zkoušejícího za červen 2026](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_j26.pdf) | zkouška | `dpfo` | 1 | 1 | 0 | [acca-tx-cze-2026-06.json](../validation/priklady/acca-tx-cze-2026-06.json) |
+| [Compex, Možný způsob zaúčtování dovozu zboží mimo EU, aktualizace 3. 5. 2021, str. 1–2](https://www.compex.cz/www/faq_dokumenty/Dovoz_zbozi_mimo_EU.pdf#page=1) | výuka | `dph` | 3 | 13 | 0 | [compex-dph-dovoz.json](../validation/priklady/compex-dph-dovoz.json) |
+| [Consap, Zdravotní pojištění, pracovní listy, výpočet a odvod zdravotního pojištění, snímky 50–52](https://vzdelaniconsap.cz/wp-content/uploads/2024/08/3.lekce-Zdravotni-pojisteni-pracovni-listy.pdf#page=50) | výuka | `dpfo` | 4 | 11 | 0 | [consap-zdravotni-minimum-2024.json](../validation/priklady/consap-zdravotni-minimum-2024.json) |
 | [ČSSZ, minima a maxima důchodového pojištění OSVČ pro roky 2023 a 2024, strana 1](https://www.cssz.gov.cz/documents/20143/2571627/OSV%C4%8C23%2BTabulka%2Bminim.pdf/f13fc3a2-ba67-43d3-c3d5-63a8fa96a90a#page=1) | úřední příklad | `dpfo` | 7 | 21 | 0 | [cssz-minima-2024.json](../validation/priklady/cssz-minima-2024.json) |
+| [ČSSZ, Sleva na pojistném pro OSVČ, která je poživatelem starobního důchodu, příklad pro přehled za rok 2025](https://www.cssz.gov.cz/sleva-na-pojistnem-pro-osvc-ktera-je-pozivatelem-starobniho-duchodu) | úřední příklad | `dpfo` | 1 | 4 | 0 | [cssz-osvc-sleva-duchodce.json](../validation/priklady/cssz-osvc-sleva-duchodce.json) |
 | [ČSSZ, přehled o příjmech a výdajích OSVČ za rok 2025: lhůty podání](https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich) | úřední příklad | `terminy` | 3 | 3 | 0 | [cssz-prehled-lhuty-2025.json](../validation/priklady/cssz-prehled-lhuty-2025.json) |
 | [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../validation/priklady/cssz-rozhodne-castky-2025.json) |
 | [ČSSZ, slevy na pojistném včetně otázek a odpovědí, aktualizováno 15. 4. 2026](https://www.cssz.gov.cz/slevy-na-pojistnem) | úřední příklad | `dpfo` | 24 | 32 | 0 | [cssz-slevy-na-pojistnem.json](../validation/priklady/cssz-slevy-na-pojistnem.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 9 | 21 | 0 | [cssz-udaje-2027.json](../validation/priklady/cssz-udaje-2027.json) |
+| [DAUC, Nákupy z EU z pohledu DPH, příklady 5 a 6](https://www.dauc.cz/clanky/8899/nakupy-z-eu-z-pohledu-dph) | výuka | `dph` | 2 | 4 | 0 | [dauc-dph-nakupy-z-eu.json](../validation/priklady/dauc-dph-nakupy-z-eu.json) |
 | [DAUČ, článek Úpravy odpočtu, krácení a vyrovnání (2017)](https://www.dauc.cz/clanky/6401/upravy-odpoctu-kraceni-a-vyrovnani) | výuka | `dph` | 4 | 4 | 0 | [dauc-dph-uprava-odpoctu.json](../validation/priklady/dauc-dph-uprava-odpoctu.json) |
 | [DAUČ, články o snížení odpočtu při zrušení registrace (2020 a 2022)](https://www.dauc.cz/clanky/10843/snizeni-odpoctu-dane-pri-zruseni-registrace-platce) | výuka | `dph` | 3 | 5 | 0 | [dauc-dph-zruseni-registrace.json](../validation/priklady/dauc-dph-zruseni-registrace.json) |
 | [DAUČ, Kdy se podává souhrnné hlášení (12. 3. 2025), příklady 3 a 4 na služby pro firmy z EU](https://www.dauc.cz/clanky/14889/kdy-se-podava-souhrnne-hlaseni) | výuka | `dph` | 2 | 6 | 0 | [dauc-souhrnne-hlaseni-2025.json](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) |
@@ -137,7 +146,9 @@ Z 196 druhů řádků tabulky porovnávají případy 119.
 | [Finanční správa, Metodická informace k vyplnění kontrolního hlášení (platná od 1. 1. 2024), strana 19, příklad opravy podle § 46](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Metodicka_informace_k_vyplneni_KH_20240101.pdf#page=19) | úřední příklad | `dph` | 1 | 5 | 0 | [fs-kontrolni-hlaseni-nedobytna.json](../validation/priklady/fs-kontrolni-hlaseni-nedobytna.json) |
 | [Finanční správa, lhůty přiznání za roky 2023 až 2025, žádosti o roční zúčtování za rok 2025 a oznámení o paušálním režimu pro roky 2024 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 13 | 15 | 1 | [fs-lhuty-tiskove-zpravy.json](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
 | [Finanční správa, termíny přiznání a placení daně z nemovitých věcí v letech 2025 až 2027](https://financnisprava.gov.cz/cs/dane/dane/dan-z-nemovitych-veci/danove-priznani/termin-podani-danoveho-priznani) | úřední příklad | `nemovitosti` | 5 | 7 | 0 | [fs-nemovitosti-terminy.json](../validation/priklady/fs-nemovitosti-terminy.json) |
+| [Finanční správa, spojená verze ZDP s odůvodněním změn v konsolidačním balíčku, § 30e, tabulky odpisů na str. 39](https://financnisprava.gov.cz/assets/cs/prilohy/d-zakony/Spojena_verze_ZDP-konsolidacni_balicek.pdf#page=39) | úřední příklad | `sro` | 9 | 28 | 1 | [fs-odpisy-m1.json](../validation/priklady/fs-odpisy-m1.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 13 | 19 | 0 | [fs-pausalni-dan-dotazy.json](../validation/priklady/fs-pausalni-dan-dotazy.json) |
+| [Finanční správa, obecné informace k paušální dani, úhrada záloh a vypořádání po skončení roku](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace) | úřední příklad | `dpfo` | 1 | 4 | 0 | [fs-pausalni-saldo.json](../validation/priklady/fs-pausalni-saldo.json) |
 | [Finanční správa, měsíční paušální záloha v roce 2021](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/MP_k_poseckani_pausalnich_zaloh_c.j._71624_21.pdf#page=1) | úřední příklad | `pausalni-zaloha` | 1 | 4 | 0 | [fs-pausalni-zalohy-2021.json](../validation/priklady/fs-pausalni-zalohy-2021.json) |
 | [Finanční správa, měsíční paušální záloha v roce 2022](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/zmena-castky-pausalni-dane-a-pausalnich) | úřední příklad | `pausalni-zaloha` | 1 | 4 | 0 | [fs-pausalni-zalohy-2022.json](../validation/priklady/fs-pausalni-zalohy-2022.json) |
 | [Finanční správa, měsíční zálohy podle pásma paušálního režimu v roce 2023](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/informace-stanoviska-a-sdeleni/2022/informace-fo-zmeny-v-zakone-o-danich-z-prijmu-2023) | úřední příklad | `pausalni-zaloha` | 3 | 12 | 0 | [fs-pausalni-zalohy-2023.json](../validation/priklady/fs-pausalni-zalohy-2023.json) |
@@ -163,8 +174,10 @@ Z 196 druhů řádků tabulky porovnávají případy 119.
 | [Money.cz, článek DPH za poslední zdaňovací období roku 2020, 2. díl](https://money.cz/novinky-a-tipy/dane/dph-za-posledni-zdanovaci-obdobi-roku-2020-2-dil/) | výuka | `dph` | 3 | 3 | 0 | [money-dph-uprava-odpoctu.json](../validation/priklady/money-dph-uprava-odpoctu.json) |
 | [MPSV, otázky a odpovědi k povinnému příspěvku na produkty spoření na stáří](https://www.mpsv.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf) | úřední příklad | `propojene` | 7 | 16 | 0 | [mpsv-prispevek-na-sporeni.json](../validation/priklady/mpsv-prispevek-na-sporeni.json) |
 | [Norman, změny pro OSVČ v roce 2027, příklady výpočtu (právní stav k 23. 12. 2026)](https://norman.finance/cz/blog/zmeny-2027-osvc) | výuka | `dpfo` | 6 | 12 | 0 | [norman-osvc-2027.json](../validation/priklady/norman-osvc-2027.json) |
+| [Peníze.cz, Paušální daň 2025, tabulky měsíčních a ročních částek podle pásma](https://www.penize.cz/dan-z-prijmu-fyzickych-osob/465138-pausalni-dan-2025-prehled-vyse-dane-a-odvodu-podminky) | výuka | `dpfo` | 3 | 9 | 0 | [penize-pausalni-dan-2025.json](../validation/priklady/penize-pausalni-dan-2025.json) |
 | [Podvojné účetnictví v praxi, oddíly 10.3 a 10.4, výplata celého zisku majiteli](https://pfinvize.cz/edu/ucetnictvi#:~:text=Z%201%20000%20000%20K%C4%8D%20zisku) | výuka | `sro` | 1 | 5 | 0 | [pfinvize-zisk.json](../validation/priklady/pfinvize-zisk.json) |
 | [Podnikatel.cz, článek o místním koeficientu v Říčanech (24. 6. 2026)](https://www.podnikatel.cz/clanky/ricany-letos-omylem-zvysily-dan-z-nemovitosti-pro-rok-2027-schvalily-vyrazne-snizeni/) | výuka | `nemovitosti` | 3 | 3 | 1 | [podnikatel-ricany-nemovitosti.json](../validation/priklady/podnikatel-ricany-nemovitosti.json) |
+| [Podnikatel.cz, DPP podle zákona o zemědělství a uplatnění slevy na pojistném, odpověď ČSSZ ke dvěma souběžným dohodám](https://www.podnikatel.cz/clanky/dpp-podle-zakona-o-zemedelstvi-a-uplatneni-slevy-na-pojistnem/) | výuka | `dpfo` | 2 | 2 | 0 | [podnikatel-sezonni-dpp.json](../validation/priklady/podnikatel-sezonni-dpp.json) |
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../validation/priklady/podnikmag-fond.json) |
 | [Portál POHODA, články Odpočet DPH v krácené výši (2012) a Odpočet DPH a korekční mechanismy, 2. část (2022)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-v-kracene-vysi) | výuka | `dph` | 5 | 18 | 0 | [pohoda-dph-castecny-odpocet.json](../validation/priklady/pohoda-dph-castecny-odpocet.json) |
 | [Portál POHODA, článek Neuhrazené závazky a DPH (2025)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/neuhrazene-zavazky-a-dph/) | výuka | `dph` | 3 | 5 | 0 | [pohoda-dph-nezaplaceny-nakup.json](../validation/priklady/pohoda-dph-nezaplaceny-nakup.json) |
@@ -179,7 +192,10 @@ Z 196 druhů řádků tabulky porovnávají případy 119.
 | [Portál POHODA, Souhrnné hlášení, příklad počtu plnění u deseti dodávek a jednoho dobropisu](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/souhrnne-hlaseni) | výuka | `dph` | 1 | 1 | 0 | [pohoda-souhrnne-hlaseni.json](../validation/priklady/pohoda-souhrnne-hlaseni.json) |
 | [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../validation/priklady/pohoda-srazka-podil.json) |
 | [Portál POHODA, Zákonné pojištění odpovědnosti za pracovní úrazy](https://portal.pohoda.cz/zakon-a-pravo/pracovni-pravo/zakonne-pojisteni-odpovednosti-za-pracovni-urazy/) | výuka | `propojene` | 2 | 3 | 0 | [pohoda-urazove-pojisteni.json](../validation/priklady/pohoda-urazove-pojisteni.json) |
+| [Poradce, DPH u služeb a zboží v roce 2025, příklady 6 až 9 s plněními z roku 2024](https://www.i-poradce.cz/dokument/dph-u-sluzeb-a-zbozi-v-roce-2025/164382) | výuka | `dph` | 4 | 8 | 0 | [poradce-dph-zbozi.json](../validation/priklady/poradce-dph-zbozi.json) |
 | [Poradce, Podíl na zisku, příklad Neuznané náklady závisí na výši podílu na zisku](https://www.i-poradce.cz/dokument/podil-na-zisku/165702#:~:text=Neuznan%C3%A9%20n%C3%A1klady) | výuka | `propojene` | 1 | 2 | 0 | [poradce-holding.json](../validation/priklady/poradce-holding.json) |
+| [Poradce, Roční zúčtování záloh a daňového zvýhodnění za rok 2025, příklady B až D](https://www.i-poradce.cz/dokument/rocni-zuctovani-zaloh-a-danoveho-zvyhodneni-za-rok-2025/165399) | výuka | `dpfo` | 3 | 45 | 0 | [poradce-rocni-zuctovani-2025.json](../validation/priklady/poradce-rocni-zuctovani-2025.json) |
+| [Účetní Portál, Pořízení zboží z JČS – 2025, třída 1–004, str. 1](https://data.ucetni-portal.cz/posts/files/29421_raYDX0raxk.pdf#page=1) | výuka | `dph` | 1 | 4 | 0 | [ucetni-portal-porizeni-zbozi.json](../validation/priklady/ucetni-portal-porizeni-zbozi.json) |
 | [Účetnictví GD, Daňový kalendář 2026, zákonné pojištění odpovědnosti zaměstnavatele](https://www.ucetnictvi-gd.cz/danovy-kalendar/2026/) | výuka | `terminy` | 1 | 4 | 0 | [ucetnictvi-gd-kalendar-2026.json](../validation/priklady/ucetnictvi-gd-kalendar-2026.json) |
 | [Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41) | výuka | `dpfo` | 2 | 9 | 1 | [vetuni-pojistne-osvc-2025.json](../validation/priklady/vetuni-pojistne-osvc-2025.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf) | výuka | `dpfo` | 14 | 53 | 8 | [vfu-mesicni-mzdy-2026.json](../validation/priklady/vfu-mesicni-mzdy-2026.json) |
@@ -772,6 +788,15 @@ použije syntetický vstup, skutečně zobrazené řádky a verze formuláře. [
 [Zadání ČSSZ pro programátory, str. 2 až 9](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25+Zad%C3%A1n%C3%AD+pro+program%C3%A1tory.pdf/6a916774-8f0a-31a0-c914-26d0e545c1ea#page=2) se s modelem shoduje v rozdělení podle měsíců na řádku 22,
 v 55 % na řádku 25, v omezení řádku 31 zbytkem do maxima i ve slevě z poměrného základu podle řádku 21.
 Dvě místa, ve kterých se od zadání liší živý formulář, popisuje [záznam přehledu](../validation/formulare/cssz-osvc.json).
+
+V příručkách mzdových programů hledejte snímky vyplněných mzdových listů. U [rizikové práce v ABRA](../validation/priklady/abra-rizikova-prace-2025.json)
+lze z jednoho listu přečíst hodiny, rozdělení základu i odvod. Pozor na rozdíl mezi zadáním v textu a vstupem
+na snímku. Pro srovnání s jiným programem přebíráme vstup, ke kterému program skutečně ukázal výsledek.
+
+Další zadání navazují na převzaté příklady. [Consap na snímku 55](https://vzdelaniconsap.cz/wp-content/uploads/2024/08/3.lekce-Zdravotni-pojisteni-pracovni-listy.pdf#page=55) rozebírá odpočet u zaměstnanců s invalidním
+důchodem. Příklady se hodí po rozšíření modelu o [snížený zdravotní základ](hranice-modelu.md#pojistné-zaměstnance). [Příklad 7 na DAUC](https://www.dauc.cz/clanky/8899/nakupy-z-eu-z-pohledu-dph)
+rozlišuje tři nákupy vybavení hotelu podle nároku na odpočet. Pro ověření data je potřeba rozlišit den pořízení
+uvedený v zadání a pozdější doručení zboží.
 
 ## Porovnání s Lexifinou
 

@@ -1,0 +1,46 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Peníze.cz, Paušální daň 2025, tabulky měsíčních a ročních částek podle pásma",
+    "url": "https://www.penize.cz/dan-z-prijmu-fyzickych-osob/465138-pausalni-dan-2025-prehled-vyse-dane-a-odvodu-podminky"
+  },
+  "radky": {
+    "mesicne": {"nazev": "Měsíční paušální záloha", "model": "pausalni: mesicni zaloha § 38lk"},
+    "dan": {"nazev": "Daň z příjmů za rok", "model": "pausalni: pausalni dan § 7a/6"},
+    "duchodove": {"nazev": "Součet měsíčních záloh na důchodové pojistné"},
+    "zdravotni": {"nazev": "Součet měsíčních záloh na zdravotní pojistné"},
+    "celkem": {"nazev": "Celková paušální částka za rok", "model": "pausalni: uhrn zaloh § 38lk"}
+  },
+  "priklady": [
+    {
+      "nazev": "1. pásmo po celý rok",
+      "popis": "Příjem volíme uvnitř pásma. Obě roční částky pojistného v tabulce odpovídají dvanáctinásobku měsíčních záloh. Porovnáváme celkovou platbu za měsíc i rok a roční daň z příjmů.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"jine": 850000}, "pausalniRezim": {"pasmo": 1}},
+      "hodnoty": {"mesicne": 8716, "dan": 1200, "duchodove": 65676, "zdravotni": 37716, "celkem": 104592}
+    },
+    {
+      "nazev": "2. pásmo po celý rok",
+      "popis": "Příjem volíme uvnitř pásma. Obě roční částky pojistného v tabulce odpovídají dvanáctinásobku měsíčních záloh. Porovnáváme celkovou platbu za měsíc i rok a roční daň z příjmů.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"jine": 1250000}, "pausalniRezim": {"pasmo": 2}},
+      "hodnoty": {"mesicne": 16745, "dan": 59556, "duchodove": 98292, "zdravotni": 43092, "celkem": 200940}
+    },
+    {
+      "nazev": "3. pásmo po celý rok",
+      "popis": "Příjem volíme uvnitř pásma. Obě roční částky pojistného v tabulce odpovídají dvanáctinásobku měsíčních záloh. Porovnáváme celkovou platbu za měsíc i rok a roční daň z příjmů.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"jine": 1750000}, "pausalniRezim": {"pasmo": 3}},
+      "hodnoty": {"mesicne": 27139, "dan": 111840, "duchodove": 150324, "zdravotni": 63504, "celkem": 325668}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Roční úhrny záloh po jednotlivých pojištěních", "duvod": "Roční tabulka modelu uvádí úhrn všech záloh společně. Pojistné za rok vyčísluje z ročních základů, takže tyto řádky se součtem záloh nesrovnáváme."}
+  ]
+}

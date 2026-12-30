@@ -1,0 +1,38 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "DAUC, Nákupy z EU z pohledu DPH, příklady 5 a 6",
+    "url": "https://www.dauc.cz/clanky/8899/nakupy-z-eu-z-pohledu-dph"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "cena": {"nazev": "Cena v EUR"},
+    "porizeni": {"nazev": "Den pořízení zboží"},
+    "vystaveno": {"nazev": "Den vystavení dokladu"},
+    "priznat": {"nazev": "Den povinnosti přiznat daň", "model": "nakupy[0].udalosti[0].datum"},
+    "radek": {"nazev": "Řádek přiznání pro pořízení zboží", "model": "nakupy[0].udalosti[0].radek"},
+    "a2": {"nazev": "Den povinnosti přiznat daň v části A.2", "model": "kontrolniHlaseni[0].casti.A2[0].den"}
+  },
+  "priklady": [
+    {
+      "nazev": "Příklad 5. Doklad vystavený dva dny před pořízením stroje",
+      "popis": "Německý dodavatel zaslal fakturu spolu se strojem. Článek vychází u českého plátce ze dne vystavení i při dřívější fakturaci. Volíme pevný kurz 26 Kč za euro, základní sazbu, DIČ a číslo dokladu.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "vstup": {"rok": 2021, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "stroj", "datum": "2021-01-10", "zaklad": 10000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "vystaveno": "2021-01-08", "doruceno": "2021-01-10", "dic": "DE123456789", "cisloDokladu": "F-1", "mena": "EUR", "kurz": 26, "denKurzu": "2021-01-08"}]},
+      "zadano": {"cena": 10000, "porizeni": "2021-01-10", "vystaveno": "2021-01-08"},
+      "hodnoty": {"cena": 10000, "porizeni": "2021-01-10", "vystaveno": "2021-01-08", "priznat": "2021-01-08", "radek": 3, "a2": "2021-01-08"}
+    },
+    {
+      "nazev": "Příklad 6. Doklad vystavený dva dny po pořízení stroje",
+      "popis": "Dodavatel odeslal fakturu e-mailem v den vystavení. Přebíráme den povinnosti přiznat daň, který článek používá také pro přepočet měny. Volíme pevný kurz 26 Kč za euro, základní sazbu, DIČ a číslo dokladu.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "vstup": {"rok": 2021, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "stroj", "datum": "2021-02-01", "zaklad": 10000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "vystaveno": "2021-02-03", "doruceno": "2021-02-03", "dic": "DE123456789", "cisloDokladu": "F-1", "mena": "EUR", "kurz": 26, "denKurzu": "2021-02-03"}]},
+      "zadano": {"cena": 10000, "porizeni": "2021-02-01", "vystaveno": "2021-02-03"},
+      "hodnoty": {"cena": 10000, "porizeni": "2021-02-01", "vystaveno": "2021-02-03", "priznat": "2021-02-03"}
+    }
+  ]
+}

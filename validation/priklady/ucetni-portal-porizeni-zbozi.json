@@ -1,0 +1,34 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Účetní Portál, Pořízení zboží z JČS – 2025, třída 1–004, str. 1",
+    "url": "https://data.ucetni-portal.cz/posts/files/29421_raYDX0raxk.pdf#page=1"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "cena": {"nazev": "Cena v EUR"},
+    "porizeni": {"nazev": "Den pořízení zboží"},
+    "vystaveno": {"nazev": "Den vystavení dokladu"},
+    "priznat": {"nazev": "Den povinnosti přiznat daň", "model": "nakupy[0].udalosti[0].datum"},
+    "radek": {"nazev": "Řádek přiznání pro pořízení zboží", "model": "nakupy[0].udalosti[0].radek"},
+    "doruceno": {"nazev": "Doručení dokladu"},
+    "kurz": {"nazev": "Kurz u dne vystavení dokladu"},
+    "misto": {"nazev": "Místo plnění", "model": "nakupy[0].mistoPlneni"},
+    "odpocet": {"nazev": "Řádek odpočtu v přiznání", "model": "nakupy[0].uplatneni[0].radek"}
+  },
+  "priklady": [
+    {
+      "nazev": "Lednová příjemka a únorová faktura od německého plátce",
+      "popis": "V datech 202x volíme rok z názvu listu. Přebíráme kurz ze zadání a volíme DIČ. Pro ověření řádku 43 zadáváme plný odpočet ve výši 21 % z přepočtené ceny. Korunové částky v řešení zůstaly prázdné, porovnáváme jen místo, den a řádky přiznání.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "pravnickaOsoba": true, "nakupy": [{"id": "zbozi", "datum": "2025-01-29", "zaklad": 10000, "plneni": "zbozi", "odkud": "jinyStatEU", "ucel": "plny", "dodavatel": "registrovanyVEu", "sazba": 21, "vystaveno": "2025-02-02", "doruceno": "2025-02-05", "dic": "DE123456789", "cisloDokladu": "2223", "mena": "EUR", "kurz": 25.34, "denKurzu": "2025-02-02", "uplatneni": [{"obdobi": "2025-02-28", "castka": 53214}]}]},
+      "zadano": {"cena": 10000, "porizeni": "2025-01-29", "vystaveno": "2025-02-02", "doruceno": "2025-02-05", "kurz": 25.34},
+      "hodnoty": {"cena": 10000, "porizeni": "2025-01-29", "vystaveno": "2025-02-02", "doruceno": "2025-02-05", "kurz": 25.34, "priznat": "2025-02-02", "radek": 3, "misto": "tuzemsko", "odpocet": 43}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Účtování příjemky a kurzových rozdílů", "duvod": "Model pracuje s kurzem pro DPH. Skladovou evidenci nevede."}
+  ]
+}

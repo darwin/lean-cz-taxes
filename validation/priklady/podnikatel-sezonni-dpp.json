@@ -1,0 +1,34 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Podnikatel.cz, DPP podle zákona o zemědělství a uplatnění slevy na pojistném, odpověď ČSSZ ke dvěma souběžným dohodám",
+    "url": "https://www.podnikatel.cz/clanky/dpp-podle-zakona-o-zemedelstvi-a-uplatneni-slevy-na-pojistnem/"
+  },
+  "radky": {
+    "sezonni": {"nazev": "Odměna z DPP podle zákona o zemědělství"},
+    "dalsi": {"nazev": "Odměna z běžné DPP u stejného zaměstnavatele"},
+    "narok": {"nazev": "Měsíc s nárokem zaměstnance na slevu", "model": "slevy na pojistnem: mesice slevy zamestnance"}
+  },
+  "priklady": [
+    {
+      "nazev": "Varianta 1 s účastí na pojištění až po součtu odměn",
+      "popis": "ČSSZ potvrzuje nárok u první dohody při splnění podmínek sezónní práce. Volíme červen, takže kladné stanovisko zapisujeme měsícem 6. Výše slevy v odpovědi chybí.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "druh": "dpp", "mesic": 6, "prohlaseni": false, "castka": 8000}, {"platce": 1, "vztah": 2, "druh": "dpp", "mesic": 6, "prohlaseni": false, "castka": 7000}], "slevyPojistneho": [{"platce": 1, "vztah": 1, "druh": "ovoceZelenina", "od": "2026-06-01", "do": "2026-06-30"}]}},
+      "zadano": {"sezonni": 8000, "dalsi": 7000},
+      "hodnoty": {"sezonni": 8000, "dalsi": 7000, "narok": "6."}
+    },
+    {
+      "nazev": "Varianta 2 s vyšší odměnou na první dohodě",
+      "popis": "ČSSZ potvrzuje nárok u první dohody při splnění podmínek sezónní práce. Volíme červen, takže kladné stanovisko zapisujeme měsícem 6. Výše slevy v odpovědi chybí.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "druh": "dpp", "mesic": 6, "prohlaseni": false, "castka": 13000}, {"platce": 1, "vztah": 2, "druh": "dpp", "mesic": 6, "prohlaseni": false, "castka": 6000}], "slevyPojistneho": [{"platce": 1, "vztah": 1, "druh": "ovoceZelenina", "od": "2026-06-01", "do": "2026-06-30"}]}},
+      "zadano": {"sezonni": 13000, "dalsi": 6000},
+      "hodnoty": {"sezonni": 13000, "dalsi": 6000, "narok": "6."}
+    }
+  ]
+}

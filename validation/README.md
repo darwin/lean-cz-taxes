@@ -1,7 +1,7 @@
 # Vnější případy
 
 [Přehled pokrytí](../doc/overeni.md#přehled-a-pokrytí) · [Formát záznamu](../doc/overeni.md#formát-záznamu) ·
-[Korekce podle formulářů](../model/CzFixes/README.md)
+[Korekce podle formulářů](../model/CzFixes/README.md) · [Kde hledat další případy](../doc/overeni.md#další-zdroje-pro-vytvoření-případů)
 
 Každý soubor JSON zachycuje hodnoty z jednoho nezávislého zdroje, vstupy a datum ověření.
 

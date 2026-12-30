@@ -1,0 +1,109 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, spojená verze ZDP s odůvodněním změn v konsolidačním balíčku, § 30e, tabulky odpisů na str. 39",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-zakony/Spojena_verze_ZDP-konsolidacni_balicek.pdf#page=39"
+  },
+  "prikaz": "sro",
+  "radky": {
+    "cena": {"nazev": "Vstupní cena vozidla M1"},
+    "zhodnoceni": {"nazev": "Technické zhodnocení ve druhém roce"},
+    "zvysenaCena": {"nazev": "Zvýšená vstupní cena", "model": "majetek[0].vstupniCena"},
+    "odpis": {"nazev": "Standardní odpis", "model": "majetek[0].odpis"},
+    "uznanyOdpis": {"nazev": "Poměrná část odpisu", "model": "majetek[0].uznanyOdpis"},
+    "zustatek": {"nazev": "Zůstatková cena", "model": "majetek[0].zustatek"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rovnoměrné odpisy v 1. roce",
+      "popis": "Levá horní tabulka na str. 39. Zdroj čísluje roky od pořízení. Volíme zařazení do druhé skupiny na začátku roku 2024, nulový účetní odpis a zisk.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "rovnomerna", "cena": 3000000, "ucetniOdpis": 0}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 330000, "uznanyOdpis": 220000, "zustatek": 2670000}
+    },
+    {
+      "nazev": "Rovnoměrné odpisy v 2. roce",
+      "popis": "Levá horní tabulka na str. 39. U auta zařazeného na začátku roku 2024 přebíráme počáteční stav ze součtu předchozích řádků téže tabulky. Zisk a účetní odpis volíme nulové.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "rovnomerna", "cena": 3000000, "ucetniOdpis": 0, "odepsano": 330000, "let": 1, "uznano": 220000}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 667500, "uznanyOdpis": 445000, "zustatek": 2002500}
+    },
+    {
+      "nazev": "Rovnoměrné odpisy v 3. roce",
+      "popis": "Levá horní tabulka na str. 39. U auta zařazeného na začátku roku 2024 přebíráme počáteční stav ze součtu předchozích řádků téže tabulky. Zisk a účetní odpis volíme nulové.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "rovnomerna", "cena": 3000000, "ucetniOdpis": 0, "odepsano": 997500, "let": 2, "uznano": 665000}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 667500, "uznanyOdpis": 445000, "zustatek": 1335000}
+    },
+    {
+      "nazev": "Rovnoměrné odpisy v 4. roce",
+      "popis": "Levá horní tabulka na str. 39. U auta zařazeného na začátku roku 2024 přebíráme počáteční stav ze součtu předchozích řádků téže tabulky. Zisk a účetní odpis volíme nulové.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "rovnomerna", "cena": 3000000, "ucetniOdpis": 0, "odepsano": 1665000, "let": 3, "uznano": 1110000}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 667500, "uznanyOdpis": 445000, "zustatek": 667500}
+    },
+    {
+      "nazev": "Zrychlené odpisy v 1. roce",
+      "popis": "Levá dolní tabulka na str. 39. Zdroj čísluje roky od pořízení. Volíme zařazení do druhé skupiny na začátku roku 2024, nulový účetní odpis a zisk.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "zrychlena", "cena": 3000000, "ucetniOdpis": 0}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 600000, "uznanyOdpis": 400000, "zustatek": 2400000}
+    },
+    {
+      "nazev": "Zrychlené odpisy v 2. roce",
+      "popis": "Levá dolní tabulka na str. 39. U auta zařazeného na začátku roku 2024 přebíráme počáteční stav ze součtu předchozích řádků téže tabulky. Zisk a účetní odpis volíme nulové.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "zrychlena", "cena": 3000000, "ucetniOdpis": 0, "odepsano": 600000, "let": 1, "uznano": 400000}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 960000, "uznanyOdpis": 640000, "zustatek": 1440000}
+    },
+    {
+      "nazev": "Zrychlené odpisy v 3. roce",
+      "popis": "Levá dolní tabulka na str. 39. U auta zařazeného na začátku roku 2024 přebíráme počáteční stav ze součtu předchozích řádků téže tabulky. Zisk a účetní odpis volíme nulové.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "zrychlena", "cena": 3000000, "ucetniOdpis": 0, "odepsano": 1560000, "let": 2, "uznano": 1040000}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 720000, "uznanyOdpis": 480000, "zustatek": 720000}
+    },
+    {
+      "nazev": "Zrychlené odpisy v 4. roce",
+      "popis": "Levá dolní tabulka na str. 39. U auta zařazeného na začátku roku 2024 přebíráme počáteční stav ze součtu předchozích řádků téže tabulky. Zisk a účetní odpis volíme nulové.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "zrychlena", "cena": 3000000, "ucetniOdpis": 0, "odepsano": 2280000, "let": 3, "uznano": 1520000}]},
+      "zadano": {"cena": 3000000},
+      "hodnoty": {"cena": 3000000, "odpis": 480000, "uznanyOdpis": 320000, "zustatek": 240000}
+    },
+    {
+      "nazev": "Rovnoměrný odpis po technickém zhodnocení ve druhém roce",
+      "popis": "Pravá tabulka na str. 39. Po prvním roce odpisování se mění cena i poměr krácení. Zařazení volíme na začátku roku 2024, zisk a účetní odpis nulové. Stav před zhodnocením vychází z prvního řádku tabulky.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "zisk": 0, "mesicniMzda": 0, "majetek": [{"id": "auto", "druh": "m1", "zarazeno": "2024-01-01", "skupina": 2, "nadRok": true, "zatrideni": "CZ-CPA 29.10.2", "metoda": "rovnomerna", "cena": 3000000, "ucetniOdpis": 0, "odepsano": 330000, "let": 1, "uznano": 220000, "zhodnoceni": 200000}]},
+      "zadano": {"cena": 3000000, "zhodnoceni": 200000},
+      "hodnoty": {"cena": 3000000, "zhodnoceni": 200000, "zvysenaCena": 3200000, "odpis": 640000, "uznanyOdpis": 396934, "zustatek": 2230000},
+      "odchylky": {"model": {"uznanyOdpis": {"citatel": 113920000, "jmenovatel": 287}}, "duvod": "Tabulka uvádí poměrnou část odpisu v celých korunách. Model zachovává přesný součin odpisu a poměru zbývajícího limitu k výdajům po zhodnocení (178/287)."}
+    }
+  ]
+}

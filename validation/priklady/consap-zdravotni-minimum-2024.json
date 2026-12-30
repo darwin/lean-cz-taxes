@@ -1,0 +1,65 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Consap, Zdravotní pojištění, pracovní listy, výpočet a odvod zdravotního pojištění, snímky 50–52",
+    "url": "https://vzdelaniconsap.cz/wp-content/uploads/2024/08/3.lekce-Zdravotni-pojisteni-pracovni-listy.pdf#page=50"
+  },
+  "radky": {
+    "pomer": {"nazev": "Mzda z pracovního poměru"},
+    "dpc": {"nazev": "Příjem z DPČ"},
+    "dpc2": {"nazev": "Příjem z DPČ u druhého zaměstnavatele"},
+    "prosinec": {"nazev": "Vyměřovací základ za prosinec", "model": "mzda 12: zdravotni zaklad"},
+    "leden": {"nazev": "Vyměřovací základ za leden", "model": "mzda 1: zdravotni zaklad"},
+    "unor": {"nazev": "Vyměřovací základ za únor", "model": "mzda 2: zdravotni zaklad"},
+    "doplatekUnor": {"nazev": "Únorový doplatek do minima", "model": "mzda 2: doplatek zdravotniho"},
+    "bezDoplatku": {"nazev": "Únorová srážka zaměstnanci bez doplatku", "model": {"plus": ["mzdy: zdravotni zamestnance"], "minus": ["mzda 2: doplatek zdravotniho"]}},
+    "doplatekKveten": {"nazev": "Květnový doplatek do minima", "model": "mzda 5: doplatek zdravotniho"},
+    "zamestnanec": {"nazev": "Srážka zaměstnanci včetně doplatku", "model": "mzdy: zdravotni zamestnance"},
+    "zamestnavatel": {"nazev": "Pojistné hrazené zaměstnavateli", "model": "mzdy: zdravotni zamestnavatele"},
+    "celkem": {"nazev": "Pojistné celkem", "model": {"plus": ["mzdy: zdravotni zamestnance", "mzdy: zdravotni zamestnavatele"]}}
+  },
+  "priklady": [
+    {
+      "nazev": "Prosinec 2023 před zvýšením minima",
+      "popis": "Zkrácený pracovní úvazek a DPČ u stejného zaměstnavatele. Pro zdravotní pojištění vstupují do základu obě částky.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 12, "druh": "pomer", "sjednano": 13000, "castka": 13000, "prohlaseni": false}, {"platce": 1, "vztah": 2, "mesic": 12, "druh": "dpc", "sjednano": null, "castka": 5000, "prohlaseni": false}]}},
+      "zadano": {"pomer": 13000, "dpc": 5000},
+      "hodnoty": {"pomer": 13000, "dpc": 5000, "prosinec": 18000}
+    },
+    {
+      "nazev": "Leden 2024 po zvýšení minima",
+      "popis": "Při stejných příjmech jako v prosinci se v lednu základ zvyšuje na nové minimum.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 13000, "castka": 13000, "prohlaseni": false}, {"platce": 1, "vztah": 2, "mesic": 1, "druh": "dpc", "sjednano": null, "castka": 5000, "prohlaseni": false}]}},
+      "zadano": {"pomer": 13000, "dpc": 5000},
+      "hodnoty": {"pomer": 13000, "dpc": 5000, "leden": 18900}
+    },
+    {
+      "nazev": "Únor 2024 po snížení odměny z DPČ",
+      "popis": "Do vyměřovacího základu vstupuje jen pracovní poměr. Doplatek do minima nese zaměstnanec. Každý měsíc sledujeme samostatně.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "url": "https://vzdelaniconsap.cz/wp-content/uploads/2024/08/3.lekce-Zdravotni-pojisteni-pracovni-listy.pdf#page=51",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 13000, "castka": 13000, "prohlaseni": false}, {"platce": 1, "vztah": 2, "mesic": 2, "druh": "dpc", "sjednano": null, "castka": 3900, "prohlaseni": false}]}},
+      "zadano": {"pomer": 13000, "dpc": 3900},
+      "hodnoty": {"pomer": 13000, "dpc": 3900, "unor": 18900, "doplatekUnor": 797, "bezDoplatku": 585, "zamestnanec": 1382, "zamestnavatel": 1170, "celkem": 2552}
+    },
+    {
+      "nazev": "Květen 2024 se dvěma DPČ u různých zaměstnavatelů",
+      "popis": "Zaměstnanec pověřil doplatkem zaměstnavatele s vyšší odměnou. Porovnáváme doplatek a úhrny obou zaměstnání za celý měsíc.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "url": "https://vzdelaniconsap.cz/wp-content/uploads/2024/08/3.lekce-Zdravotni-pojisteni-pracovni-listy.pdf#page=52",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 5, "druh": "dpc", "sjednano": 8000, "castka": 8000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 5, "druh": "dpc", "sjednano": 6400, "castka": 6400, "prohlaseni": false}], "zdravotni": [{"mesic": 5, "presPlatce": 1}]}},
+      "zadano": {"dpc": 8000, "dpc2": 6400},
+      "hodnoty": {"dpc": 8000, "dpc2": 6400, "doplatekKveten": 608, "zamestnanec": 1256, "zamestnavatel": 1296}
+    }
+  ]
+}

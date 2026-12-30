@@ -1,0 +1,27 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, Sleva na pojistném pro OSVČ, která je poživatelem starobního důchodu, příklad pro přehled za rok 2025",
+    "url": "https://www.cssz.gov.cz/sleva-na-pojistnem-pro-osvc-ktera-je-pozivatelem-starobniho-duchodu"
+  },
+  "radky": {
+    "danovy": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "mesice": {"nazev": "Celé měsíce pobírání důchodu v plné výši při výkonu činnosti"},
+    "rocni": {"nazev": "Roční vyměřovací základ", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "mesicni": {"nazev": "Poměrná část základu na měsíc"},
+    "pomerny": {"nazev": "Vyměřovací základ připadající na měsíce s nárokem na slevu", "model": "duchodove: pomerny zaklad § 14bb"},
+    "sleva": {"nazev": "Sleva na pojistném", "model": "duchodove: sleva § 14bb"}
+  },
+  "priklady": [
+    {
+      "nazev": "Přiznání důchodu od 15. března při celoroční činnosti",
+      "popis": "ČSSZ počítá slevu za duben až prosinec. Devět měsíců přebíráme jako vstup. Činnost volíme do února hlavní a od března vedlejší. Zadaný daňový základ tvoří příjem ze živnosti s nulovými výdaji.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 360000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 2, "duchodoveVedlejsiMesicu": 10, "starobniDuchodMesicu": 9}},
+      "zadano": {"danovy": 360000, "mesice": 9},
+      "hodnoty": {"danovy": 360000, "mesice": 9, "rocni": 198000, "mesicni": 16500, "pomerny": 148500, "sleva": 9653}
+    }
+  ]
+}
