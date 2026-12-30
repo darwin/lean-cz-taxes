@@ -1,6 +1,6 @@
-# [otazka_dph_mala_pohledavka] Limit malé pohledávky po částečné úhradě (§ 46)
+# Limit malé pohledávky po částečné úhradě (§ 46)
 
-[Výkladové otázky](../otazky.md) · Otázka 27 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 27 · Otevřeno · `otazka_dph_mala_pohledavka`
 
 Po dvou výzvách lze daň opravit jen u pohledávky, která nepřesahuje limit včetně daně
 ([§ 46 odst. 1 písm. i)](../../sources/esbirka/sb-2004-235/2027-01-01.md#-46)). Co když faktura limit přesahuje, ale odběratel její část zaplatil?

@@ -1,6 +1,6 @@
-# [otazka_dph_oss_prihlaska] Konec lhůty pro přihlášku do OSS o víkendu (§ 110p)
+# Konec lhůty pro přihlášku do OSS o víkendu (§ 110p)
 
-[Výkladové otázky](../otazky.md) · Otázka 33 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 33 · Otevřeno · `otazka_dph_oss_prihlaska`
 
 První prodej do jiného státu EU proběhl v září 2026. Aby registrace platila už od něj, musí přihláška přijít do deseti
 dnů po konci měsíce ([§ 110p odst. 2 písm. b)](../../sources/esbirka/sb-2004-235/2027-01-01.md#-110p)), tedy do soboty 10. října. Stačí ji podat v pondělí?

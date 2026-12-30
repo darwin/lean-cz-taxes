@@ -1,6 +1,6 @@
-# [otazka_dppo_hospodarsky_rok] Pojistné zaměstnavatele při přechodu na hospodářský rok (§ 24 odst. 2 písm. f))
+# Pojistné zaměstnavatele při přechodu na hospodářský rok (§ 24 odst. 2 písm. f))
 
-[Výkladové otázky](../otazky.md) · Otázka 39 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 39 · Otevřeno · `otazka_dppo_hospodarsky_rok`
 
 Firma přešla od 1. dubna 2026 z kalendářního na hospodářský rok. Za leden až březen podá samostatné přiznání do 30.
 června ([§ 38ma](../../sources/esbirka/sb-1992-586/2026-08-01.md#-38ma)). Pojistné za březen zaplatila 20. května. Patří do nákladů těchto tří měsíců?

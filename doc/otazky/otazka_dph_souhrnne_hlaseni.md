@@ -1,6 +1,6 @@
-# [otazka_dph_souhrnne_hlaseni] Období souhrnného hlášení a den dodání zboží (§ 102)
+# Období souhrnného hlášení a den dodání zboží (§ 102)
 
-[Výkladové otázky](../otazky.md) · Otázka 37 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 37 · Otevřeno · `otazka_dph_souhrnne_hlaseni`
 
 Čtvrtletní plátce hlásí služby do EU po čtvrtletích. Jakmile „uskuteční“ dodání zboží do jiného státu EU, hlásí po
 měsících už od začátku téhož čtvrtletí ([§ 102 odst. 7](../../sources/esbirka/sb-2004-235/2026-01-01.md#-102)). Zboží dodal 28. března 2026, fakturu vystavil 2. dubna, a

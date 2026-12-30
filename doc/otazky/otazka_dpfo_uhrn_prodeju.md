@@ -1,6 +1,6 @@
-# [otazka_dpfo_uhrn_prodeju] Co se počítá do limitu 100 000 Kč u cenných papírů a kryptoaktiv (§ 4 odst. 1 písm. t a zj)
+# Co se počítá do limitu 100 000 Kč u cenných papírů a kryptoaktiv (§ 4 odst. 1 písm. t a zj)
 
-[Výkladové otázky](../otazky.md) · Otázka 2 · Částečně vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 2 · Částečně vyřešeno · `otazka_dpfo_uhrn_prodeju`
 
 **Cenné papíry: vyřešeno 9. 12. 2026.** Finanční správa u příjmu z převodu cenného papíru „nejprve posuzuje výši příjmu
 a následně dobu držby (časový test)“ a obě osvobození nedovoluje kombinovat. Do ročního úhrnu proto patří i prodeje,

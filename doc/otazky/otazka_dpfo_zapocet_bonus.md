@@ -1,6 +1,6 @@
-# [otazka_dpfo_zapocet_bonus] Zápočet zahraniční daně a daňový bonus (§ 35c odst. 3)
+# Zápočet zahraniční daně a daňový bonus (§ 35c odst. 3)
 
-[Výkladové otázky](../otazky.md) · Otázka 36 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 36 · Otevřeno · `otazka_dpfo_zapocet_bonus`
 
 Daňový bonus je rozdíl mezi zvýhodněním na děti a daní „vypočtenou podle § 16 sníženou o slevy na dani podle § 35
 a 35ba“ ([§ 35c odst. 3](../../sources/esbirka/sb-1992-586/2026-08-01.md#-35c)). Sníží tu daň nejdřív i započtená zahraniční daň (§ 38f)?

@@ -1,6 +1,6 @@
-# [otazka_dpfo_zalohy] Poslední známá daňová povinnost pro zálohy (§ 38a)
+# Poslední známá daňová povinnost pro zálohy (§ 38a)
 
-[Výkladové otázky](../otazky.md) · Otázka 12 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 12 · Otevřeno · `otazka_dpfo_zalohy`
 
 Otevřeno. Podle § 38a odst. 1 se výše a periodicita záloh určí z poslední známé daňové povinnosti. Poplatník z ní
 vyloučí příjmy a výdaje podle § 10 a nezahrnuje do ní daň ze samostatného základu podle § 16a. Zákon neříká, zda jde o

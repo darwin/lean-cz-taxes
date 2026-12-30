@@ -1,6 +1,6 @@
-# [otazka_dpfo_zdaneni_derivatu] Deriváty v § 10
+# Deriváty v § 10
 
-[Výkladové otázky](../otazky.md) · Otázka 17 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 17 · Otevřeno · `otazka_dpfo_zdaneni_derivatu`
 
 [§ 10 odst. 4 ZDP](../../sources/esbirka/sb-1992-586/2026-08-01.md#-10) omezuje uplatnění výdajů po druzích
 příjmů. Pokyny k příloze č. 2 za [2025](https://financnisprava.gov.cz/assets/tiskopisy/5405-P2_21.pdf#page=2)

@@ -1,6 +1,6 @@
-# [otazka_pausal_stare_faktury] Staré faktury zaplacené v paušálním režimu (§ 2a)
+# Staré faktury zaplacené v paušálním režimu (§ 2a)
 
-[Výkladové otázky](../otazky.md) · Otázka 47 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 47 · Otevřeno · `otazka_pausal_stare_faktury`
 
 Programátorka vstoupila od ledna 2027 do druhého pásma. Zákazníci jí tehdy dlužili 200 000 Kč, o které musela zvýšit
 základ daně za rok 2026 ([§ 23 odst. 8](../../sources/esbirka/sb-1992-586/2026-08-01.md#-23)). Za rok 2027 dostala 1 600 000 Kč včetně těchto starých faktur. První pásmo u

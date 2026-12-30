@@ -1,6 +1,6 @@
-# [otazka_dpfo_solidarni_zvyseni] Ztráta z minulých let a solidární zvýšení v roce 2020 (§ 16a)
+# Ztráta z minulých let a solidární zvýšení v roce 2020 (§ 16a)
 
-[Výkladové otázky](../otazky.md) · Otázka 34 · Částečně vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 34 · Částečně vyřešeno · `otazka_dpfo_solidarni_zvyseni`
 
 Solidární zvýšení činilo 7 % z rozdílu mezi součtem příjmů § 6 a výsledku § 7 a zákonnou hranicí
 ([§ 16a](../../sources/esbirka/sb-1992-586/2020-11-03.md#-16a)). Sníží ten součet i ztráta uplatněná z minulých let?

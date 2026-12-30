@@ -1,6 +1,6 @@
-# [otazka_dpfo_dohody_2027] Příjmy podle § 6 odst. 4 a povinnost podat přiznání od roku 2027 (§ 38g)
+# Příjmy podle § 6 odst. 4 a povinnost podat přiznání od roku 2027 (§ 38g)
 
-[Výkladové otázky](../otazky.md) · Otázka 14 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 14 · Otevřeno · `otazka_dpfo_dohody_2027`
 
 Do roku 2026 se příjem podle § 6 odst. 4 danil srážkou a § 38g odst. 1 ho z limitu pro podání přiznání výslovně
 vylučoval. Od 1. 1. 2027 je samostatným základem pro zálohu a do základu daně nepatří, pokud ho poplatník do přiznání

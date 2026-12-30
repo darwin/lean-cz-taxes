@@ -1,6 +1,6 @@
-# [otazka_dph_nakupy_2021] Novela DPH z roku 2021 a starší nákupy (čl. II bod 1 zákona č. 355/2021 Sb.)
+# Novela DPH z roku 2021 a starší nákupy (čl. II bod 1 zákona č. 355/2021 Sb.)
 
-[Výkladové otázky](../otazky.md) · Otázka 46 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 46 · Otevřeno · `otazka_dph_nakupy_2021`
 
 Plátce koupil v říjnu 2020 zboží za 121 000 Kč, odečetl 21 000 Kč DPH a nezaplatil. V říjnu 2021 mu skončila
 registrace. Musí odpočet vrátit?

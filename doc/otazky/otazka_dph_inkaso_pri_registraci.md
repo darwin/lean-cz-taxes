@@ -1,6 +1,6 @@
-# [otazka_dph_inkaso_pri_registraci] Zaokrouhlení a přechod na plátcovství DPH
+# Zaokrouhlení a přechod na plátcovství DPH
 
-[Výkladové otázky](../otazky.md) · Otázka 15 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 15 · Otevřeno · `otazka_dph_inkaso_pri_registraci`
 
 U zálohy před registrací zůstává do plnění celé inkaso příjmem. Pokud dílčí platby
 pokračují i po uskutečnění, přiřazuje jim [srovnání](../dph.md#porovnání-s-podnikáním)

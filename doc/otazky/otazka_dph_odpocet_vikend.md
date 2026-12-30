@@ -1,6 +1,6 @@
-# [otazka_dph_odpocet_vikend] Konec lhůty pro odpočet DPH o víkendu (§ 73 a § 74b)
+# Konec lhůty pro odpočet DPH o víkendu (§ 73 a § 74b)
 
-[Výkladové otázky](../otazky.md) · Otázka 40 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 40 · Otevřeno · `otazka_dph_odpocet_vikend`
 
 Odpočet vzniklý od roku 2025 lze uplatnit do konce druhého následujícího kalendářního roku ([§ 73 odst. 3](../../sources/esbirka/sb-2004-235/2026-01-01.md#-73)). Stejně
 dlouho lze zvýšit odpočet po opravě dodavatele nebo po zaplacení dluhu ([§ 74b odst. 8 a 9](../../sources/esbirka/sb-2004-235/2026-01-01.md#-74b)). U nároků z roku 2026 lhůta

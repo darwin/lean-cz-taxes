@@ -1,6 +1,6 @@
-# [otazka_dph_odpocet_naklady] Vrácený odpočet z nezaplacené faktury v dani z příjmů
+# Vrácený odpočet z nezaplacené faktury v dani z příjmů
 
-[Výkladové otázky](../otazky.md) · Otázka 25 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 25 · Otevřeno · `otazka_dph_odpocet_naklady`
 
 Dlužník vrátí odpočet podle [§ 74b zákona o DPH](../../sources/esbirka/sb-2004-235/2026-01-01.md#-74b) a po zaplacení ho znovu uplatní. Je vrácená částka mezitím nákladem?
 

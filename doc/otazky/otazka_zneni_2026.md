@@ -1,6 +1,6 @@
-# [otazka_zneni_2026] Které znění platí pro rok 2026
+# Které znění platí pro rok 2026
 
-[Výkladové otázky](../otazky.md) · Otázka 6 · Vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 6 · Vyřešeno · `otazka_zneni_2026`
 
 Vyřešeno 9. 12. 2026 pro kalendářní rok 2026.
 

@@ -1,6 +1,6 @@
-# [otazka_dnv_zemedelska_jednotka] Jiné podnikání v části zemědělské jednotky (§ 11a)
+# Jiné podnikání v části zemědělské jednotky (§ 11a)
 
-[Výkladové otázky](../otazky.md) · Otázka 31 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 31 · Otevřeno · `otazka_dnv_zemedelska_jednotka`
 
 Jednotka slouží převážně zemědělské prvovýrobě a menší část je prodejna. Zvyšuje prodejna daň?
 

@@ -1,6 +1,6 @@
-# [otazka_pausal_saldo] Roční pojistné v paušálním režimu
+# Roční pojistné v paušálním režimu
 
-[Výkladové otázky](../otazky.md) · Otázka 10 · Částečně vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 10 · Částečně vyřešeno · `otazka_pausal_saldo`
 
 Paušální záloha obsahuje zálohy na obě pojistná. Každá se zaokrouhluje nahoru, i když zákon o pojistném na zdravotní
 pojištění zaokrouhlení zálohy výslovně neupravuje (§ 2 odst. 2 a § 8a zákona č. 592/1992 Sb.). Je-li daň rovna paušální

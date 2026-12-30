@@ -1,6 +1,6 @@
-# [otazka_dpfo_soubeh_uveru] Souběh starých a nových úvěrů na bydlení (§ 15 odst. 4)
+# Souběh starých a nových úvěrů na bydlení (§ 15 odst. 4)
 
-[Výkladové otázky](../otazky.md) · Otázka 8 · Částečně vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 8 · Částečně vyřešeno · `otazka_dpfo_soubeh_uveru`
 
 Přechodné ustanovení zákona č. 386/2020 Sb. ponechává bytovým potřebám obstaraným před 1. 1. 2021 dosavadní limit 300
 000 Kč. Souběh s novým úvěrem výslovně neřeší. Podle metodiky Finanční správy se nejdřív uplatní nové úvěry do 150 000

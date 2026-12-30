@@ -1,6 +1,6 @@
-# [otazka_dpfo_prijmy_pro_bonus] „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
+# „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
-[Výkladové otázky](../otazky.md) · Otázka 1 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 1 · Otevřeno · `otazka_dpfo_prijmy_pro_bonus`
 
 > Daňový bonus může uplatnit poplatník, který ve zdaňovacím období měl příjem podle § 6 nebo 7 alespoň ve výši
 > šestinásobku minimální mzdy.

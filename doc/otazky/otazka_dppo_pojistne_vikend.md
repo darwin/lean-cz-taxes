@@ -1,6 +1,6 @@
-# [otazka_dppo_pojistne_vikend] Pojistné zaměstnavatele a konec lhůty o víkendu (§ 24 odst. 2 písm. f))
+# Pojistné zaměstnavatele a konec lhůty o víkendu (§ 24 odst. 2 písm. f))
 
-[Výkladové otázky](../otazky.md) · Otázka 35 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 35 · Otevřeno · `otazka_dppo_pojistne_vikend`
 
 Pojistné za zaměstnance je nákladem firmy jen tehdy, zaplatí-li ho do konce měsíce po skončení období
 ([§ 24 odst. 2 písm. f)](../../sources/esbirka/sb-1992-586/2026-08-01.md#-24)). Za rok 2026 tento den připadá na neděli 31. ledna 2027. Stačí zaplatit v pondělí?

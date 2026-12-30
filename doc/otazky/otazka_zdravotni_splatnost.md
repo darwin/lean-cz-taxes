@@ -1,6 +1,6 @@
-# [otazka_zdravotni_splatnost] Posun splatnosti zdravotního pojistného na pracovní den
+# Posun splatnosti zdravotního pojistného na pracovní den
 
-[Výkladové otázky](../otazky.md) · Otázka 13 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 13 · Otevřeno · `otazka_zdravotni_splatnost`
 
 Otevřeno. Zákon č. 592/1992 Sb. stanoví splatnost zálohy do osmého dne následujícího měsíce (§ 7 odst. 2), přehled do
 jednoho měsíce od uplynutí lhůty přiznání (§ 24 odst. 2) a doplatek do 8 dnů po podání přehledu (§ 8 odst. 5). Pravidlo

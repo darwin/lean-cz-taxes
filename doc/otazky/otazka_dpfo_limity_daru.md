@@ -1,6 +1,6 @@
-# [otazka_dpfo_limity_daru] Základ pro 2 % a 30 % u darů (§ 15 odst. 1)
+# Základ pro 2 % a 30 % u darů (§ 15 odst. 1)
 
-[Výkladové otázky](../otazky.md) · Otázka 4 · Vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 4 · Vyřešeno · `otazka_dpfo_limity_daru`
 
 Vyřešeno 9. 12. 2026. § 15 odst. 1 vztahuje dolní hranici darů k základu daně. Podle řádku 46 se obě procentní hranice
 počítají ze základu na řádku 42, včetně zaměstnání a před dalšími odpočty. Zvýšený strop pro rok 2026 stanoví zákon č.

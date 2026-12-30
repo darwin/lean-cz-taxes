@@ -1,6 +1,6 @@
-# [otazka_dpfo_kurzove_rozdily] Odkaz na písm. q) u kurzových rozdílů (§ 10 odst. 4 a 5)
+# Odkaz na písm. q) u kurzových rozdílů (§ 10 odst. 4 a 5)
 
-[Výkladové otázky](../otazky.md) · Otázka 18 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 18 · Otevřeno · `otazka_dpfo_kurzove_rozdily`
 
 Poslední věta [§ 10 odst. 4 ZDP](../../sources/esbirka/sb-1992-586/2026-01-01.md#-10) řadí kurzový zisk při směně
 peněz z účtu v cizí měně mimo obchodní majetek pod příjem podle odstavce 1 písm. q). Poslední věta odstavce 5

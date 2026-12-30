@@ -1,6 +1,6 @@
-# [otazka_dph_oss_zaloha] Záloha na zboží prodané do jiného státu EU (§ 24a)
+# Záloha na zboží prodané do jiného státu EU (§ 24a)
 
-[Výkladové otázky](../otazky.md) · Otázka 29 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 29 · Otevřeno · `otazka_dph_oss_zaloha`
 
 Zákazník z Německa zaplatí zboží v březnu a dostane ho v dubnu. Daň patří do Německa. Do kterého přiznání OSS prodej
 patří?

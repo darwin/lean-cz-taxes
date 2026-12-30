@@ -1,6 +1,6 @@
-# [otazka_dpfo_ztraty_krypto] Kryptoaktiva jako druh příjmu v § 10
+# Kryptoaktiva jako druh příjmu v § 10
 
-[Výkladové otázky](../otazky.md) · Otázka 5 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 5 · Otevřeno · `otazka_dpfo_ztraty_krypto`
 
 GFŘ řadí soukromý převod kryptoměny mimo podnikání mezi úplatné převody jiné věci podle § 10 odst. 1 písm. b) bodu 3 a
 výdaje připouští „pouze do výše tohoto příjmu“. Informace je z 30. 3. 2022. Je starší než osvobození podle § 4 odst. 1

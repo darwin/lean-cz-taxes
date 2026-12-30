@@ -1,6 +1,6 @@
-# [otazka_urazove_maximum] Roční maximum a úrazové pojištění (§ 12 vyhlášky č. 125/1993 Sb.)
+# Roční maximum a úrazové pojištění (§ 12 vyhlášky č. 125/1993 Sb.)
 
-[Výkladové otázky](../otazky.md) · Otázka 45 · Částečně vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 45 · Částečně vyřešeno · `otazka_urazove_maximum`
 
 Jediný zaměstnanec vydělal za první čtvrtletí 3 000 000 Kč, roční maximum sociálního pojistného je 2 350 416 Kč. Z čeho
 firma zaplatí úrazové pojištění za druhé čtvrtletí?

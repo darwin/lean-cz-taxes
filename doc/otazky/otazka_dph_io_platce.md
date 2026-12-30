@@ -1,6 +1,6 @@
-# [otazka_dph_io_platce] Měsíc, ve kterém se identifikovaná osoba stane plátcem
+# Měsíc, ve kterém se identifikovaná osoba stane plátcem
 
-[Výkladové otázky](../otazky.md) · Otázka 19 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 19 · Otevřeno · `otazka_dph_io_platce`
 
 Registrace identifikované osoby zaniká ke dni předcházejícímu dni, kdy se stala plátcem
 ([§ 107 odst. 4 ZDPH](../../sources/esbirka/sb-2004-235/2026-01-01.md#-107)). Obě role přitom mají za zdaňovací období

@@ -1,6 +1,6 @@
-# [otazka_socialni_nula_mesicu] Rozdělení základu bez započteného měsíce
+# Rozdělení základu bez započteného měsíce
 
-[Výkladové otázky](../otazky.md) · Otázka 11 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 11 · Otevřeno · `otazka_socialni_nula_mesicu`
 
 Při hlavní i vedlejší činnosti v témže roce se základ dělí podle počtu započtených měsíců. Co použít, pokud se pro účast
 podle § 10 odst. 2 nebo pro pojistné podle § 5b odst. 1 a 2 vyloučily všechny měsíce a OSVČ přesto vykázala nenulový

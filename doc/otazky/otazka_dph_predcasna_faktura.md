@@ -1,6 +1,6 @@
-# [otazka_dph_predcasna_faktura] Faktura vystavená před dodáním zboží z EU (§ 22 a § 25)
+# Faktura vystavená před dodáním zboží z EU (§ 22 a § 25)
 
-[Výkladové otázky](../otazky.md) · Otázka 26 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 26 · Otevřeno · `otazka_dph_predcasna_faktura`
 
 U zboží z jiného státu EU vzniká povinnost přiznat daň 15. den měsíce po pořízení. Byl-li doklad vystaven dřív,
 rozhoduje den vystavení [podle § 25 odst. 1](../../sources/esbirka/sb-2004-235/2026-01-01.md#-25). Pro prodej platí totéž podle § 22. Zákon neříká, zda se to týká i faktury,

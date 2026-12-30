@@ -1,6 +1,6 @@
-# [otazka_socialni_maximum_platci] Roční maximum sociálního pojistného u více zaměstnavatelů (§ 15a)
+# Roční maximum sociálního pojistného u více zaměstnavatelů (§ 15a)
 
-[Výkladové otázky](../otazky.md) · Otázka 42 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 42 · Otevřeno · `otazka_socialni_maximum_platci`
 
 Zaměstnanec má celý rok dva zaměstnavatele. U prvního dosáhl v listopadu ročního maxima, u druhého vydělal 110 000 Kč.
 První mu za prosinec zúčtoval dalších 100 000 Kč. Srazí mu z nich sociální pojistné?

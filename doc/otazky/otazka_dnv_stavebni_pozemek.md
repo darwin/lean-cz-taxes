@@ -1,6 +1,6 @@
-# [otazka_dnv_stavebni_pozemek] Osvobození zemědělského pozemku u stavebního pozemku (§ 4)
+# Osvobození zemědělského pozemku u stavebního pozemku (§ 4)
 
-[Výkladové otázky](../otazky.md) · Otázka 32 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 32 · Otevřeno · `otazka_dnv_stavebni_pozemek`
 
 Obec vyhláškou osvobodila zemědělské pozemky a žádné nevyloučila. Na části orné půdy smíte podle povolení postavit
 dům, je to tedy stavební pozemek. Platí osvobození i pro tuto část?

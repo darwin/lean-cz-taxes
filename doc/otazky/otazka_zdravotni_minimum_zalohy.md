@@ -1,6 +1,6 @@
-# [otazka_zdravotni_minimum_zalohy] Záloha OSVČ na zdravotní pojištění pod letošním minimem (§ 8)
+# Záloha OSVČ na zdravotní pojištění pod letošním minimem (§ 8)
 
-[Výkladové otázky](../otazky.md) · Otázka 44 · Částečně vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 44 · Částečně vyřešeno · `otazka_zdravotni_minimum_zalohy`
 
 Živnostník s hlavní činností měl za rok 2025 vyměřovací základ 279 342 Kč, v průměru 23 278,50 Kč na měsíc. Letošní
 minimum je 24 483,50 Kč. Z čeho platí zálohy po podání přehledu?

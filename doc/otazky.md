@@ -72,6 +72,6 @@ K otázkám 9, 10 a 12 uvádí strojový doklad u dotčených variant výklady `
 Každá otázka má stálé číslo a ID `otazka_<slug>`. Pro novou otázku zvolte další číslo a krátký, dosud nepoužitý
 slug podle tématu. Pište malými písmeny bez diakritiky a slova oddělujte podtržítky, například `dpfo_limity_daru`.
 
-Soubor `doc/otazky/otazka_<slug>.md` začněte nadpisem `# [otazka_<slug>] Název otázky`. Pod nadpis přidejte odkaz
-na přehled, číslo a stav. Do tabulky vložte odkaz na soubor, stav a stručný dopad. Při změně stavu aktualizujte
-obě místa. Číslo a ID zachovejte i po vyřešení otázky.
+Do hlavního nadpisu souboru `doc/otazky/otazka_<slug>.md` patří jen název otázky. Na řádek pod něj dejte odkaz
+na přehled, číslo, stav a ID zapsané jako kód. Do tabulky vložte odkaz na soubor, stav a stručný dopad.
+Při změně stavu aktualizujte obě místa. Číslo a ID zachovejte i po vyřešení otázky.

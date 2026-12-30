@@ -1,6 +1,6 @@
-# [otazka_dpfo_slevy_do_nuly] Slevy podle § 35ba snižují daň nejvýš na nulu
+# Slevy podle § 35ba snižují daň nejvýš na nulu
 
-[Výkladové otázky](../otazky.md) · Otázka 3 · Vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 3 · Vyřešeno · `otazka_dpfo_slevy_do_nuly`
 
 Vyřešeno 9. 12. 2026. Podle § 35c odst. 2 se sleva na dítě uplatní do výše daně po předchozích slevách. Pokyny k
 přiznání za rok 2026 pro řádek 71 výslovně předepisují při záporném rozdílu nulu. To odpovídá výpočtu

@@ -1,6 +1,6 @@
-# [otazka_dph_lhuta_uhrady_2027] Lhůta pro zaplacení u nákupů před rokem 2027 (§ 74b)
+# Lhůta pro zaplacení u nákupů před rokem 2027 (§ 74b)
 
-[Výkladové otázky](../otazky.md) · Otázka 24 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 24 · Otevřeno · `otazka_dph_lhuta_uhrady_2027`
 
 Od 1. ledna 2027 se lhůta, po které dlužník vrací odpočet, zkracuje ze šesti na tři měsíce
 [podle § 74b odst. 3](../../sources/esbirka/sb-2004-235/2027-01-01.md#-74b). Novela č. 180/2026 Sb. má k němu jen obecné přechodné ustanovení. Práva a povinnosti

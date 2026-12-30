@@ -1,6 +1,6 @@
-# [otazka_socialni_soubeh_slev] Souběh dvou slev zaměstnance u téhož plátce (§ 23o)
+# Souběh dvou slev zaměstnance u téhož plátce (§ 23o)
 
-[Výkladové otázky](../otazky.md) · Otázka 20 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 20 · Otevřeno · `otazka_socialni_soubeh_slev`
 
 Zaměstnanci v ovocnářství a při pěstování zeleniny, který splňuje i podmínky slevy pro starobní důchodce, náleží podle
 [§ 23o zákona č. 589/1992 Sb.](../../sources/esbirka/sb-1992-589/2026-11-01.md#-23o) sleva jen jednou, a to ta sezónní. Zákon neříká, co platí, když má důchodce u téhož

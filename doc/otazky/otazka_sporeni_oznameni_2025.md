@@ -1,6 +1,6 @@
-# [otazka_sporeni_oznameni_2025] Příspěvek na spoření oznámený už v roce 2025 (§ 4)
+# Příspěvek na spoření oznámený už v roce 2025 (§ 4)
 
-[Výkladové otázky](../otazky.md) · Otázka 38 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 38 · Otevřeno · `otazka_sporeni_oznameni_2025`
 
 Povinný příspěvek zavedl zákon účinný od 1. ledna 2026. Zaměstnavatel ho platí poprvé za měsíc, který následuje po dni,
 kdy mu zaměstnanec oznámí, že právo uplatňuje ([§ 4 odst. 1 zákona č. 324/2025 Sb.](../../sources/esbirka/sb-2025-324/2026-01-01.md#-4)). Zaměstnanec to písemně oznámil už

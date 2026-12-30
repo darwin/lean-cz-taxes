@@ -1,6 +1,6 @@
-# [otazka_dpfo_zapocet_koruny] Celé koruny u zahraničního zápočtu
+# Celé koruny u zahraničního zápočtu
 
-[Výkladové otázky](../otazky.md) · Otázka 16 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 16 · Otevřeno · `otazka_dpfo_zapocet_koruny`
 
 [§ 38 ZDP](../../sources/esbirka/sb-1992-586/2026-08-01.md#-38) upravuje volbu kurzu.
 [§ 146 odst. 3 daňového řádu](../../sources/esbirka/sb-2009-280/2026-01-01.md#-146) stanoví pro výsledek přepočtu

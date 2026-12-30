@@ -1,6 +1,6 @@
-# [otazka_socialni_sleva_maximum] Sleva zaměstnavatele nad ročním maximem (§ 7b)
+# Sleva zaměstnavatele nad ročním maximem (§ 7b)
 
-[Výkladové otázky](../otazky.md) · Otázka 43 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 43 · Otevřeno · `otazka_socialni_sleva_maximum`
 
 Zaměstnanci na poloviční úvazek zbývá do ročního maxima sociálního pojistného 10 000 Kč, protože dostal mimořádné
 odměny. Za červen má mzdu 30 000 Kč a firma na něj uplatňuje slevu 5 %. Z čeho se sleva počítá?

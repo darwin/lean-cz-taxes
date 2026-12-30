@@ -1,6 +1,6 @@
-# [otazka_mzdy_bonus_zaloha] Bonus a samostatná záloha od roku 2027 (§ 35d odst. 5)
+# Bonus a samostatná záloha od roku 2027 (§ 35d odst. 5)
 
-[Výkladové otázky](../otazky.md) · Otázka 21 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 21 · Otevřeno · `otazka_mzdy_bonus_zaloha`
 
 O vyplacený měsíční bonus plátce [podle § 35d odst. 5](../../sources/esbirka/sb-1992-586/2027-01-01.md#-35d) sníží odvod záloh na daň za příslušný měsíc. Od roku
 2027 je zálohou i daň z malých příjmů [podle § 6 odst. 4](../../sources/esbirka/sb-1992-586/2027-01-01.md#-6), dřív to byla srážková daň. [Daňový kalendář](https://financnisprava.gov.cz/cs/danovy-kalendar)

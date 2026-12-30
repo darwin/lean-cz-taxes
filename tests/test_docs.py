@@ -229,8 +229,9 @@ class DocumentationTests(TerminalCase):
             self.assertRegex(name, r"^otazka_[a-z0-9]+(?:_[a-z0-9]+)*\.md$")
             path = folder / name
             text = path.read_text(encoding="utf-8")
-            info = f"[Výkladové otázky](../otazky.md) · Otázka {number} · {state}"
-            self.assertRegex(text, rf"^# \[{path.stem}\] .+\n\n{re.escape(info)}\n\n\S", name)
+            info = f"[Výkladové otázky](../otazky.md) · Otázka {number} · {state} · `{path.stem}`"
+            self.assertRegex(text, rf"^# .+\n\n{re.escape(info)}\n\n\S", name)
+            self.assertNotIn("otazka_", text.splitlines()[0], name)
 
         # Na tyto kotvy odkazuji i ulozene doklady vykladu CzViews.
         check_link(ROOT / "doc/README.md", "otazky.md#16-celé-koruny-u-zahraničního-zápočtu")

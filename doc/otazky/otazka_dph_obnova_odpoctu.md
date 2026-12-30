@@ -1,6 +1,6 @@
-# [otazka_dph_obnova_odpoctu] Platba po snížení odpočtu z obou důvodů (§ 74b)
+# Platba po snížení odpočtu z obou důvodů (§ 74b)
 
-[Výkladové otázky](../otazky.md) · Otázka 28 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 28 · Otevřeno · `otazka_dph_obnova_odpoctu`
 
 Odběratel snížil odpočet nejdřív podle opravy dodavatele a po uplynutí lhůty i z nezaplaceného zbytku. Potom část dluhu
 zaplatí. Odpočet z části vrácené kvůli lhůtě smí zvýšit hned

@@ -1,6 +1,6 @@
-# [otazka_dpfo_halere] Přesnost mezivýsledků před zaokrouhlením základu (§ 16 odst. 2)
+# Přesnost mezivýsledků před zaokrouhlením základu (§ 16 odst. 2)
 
-[Výkladové otázky](../otazky.md) · Otázka 9 · Částečně vyřešeno
+[Výkladové otázky](../otazky.md) · Otázka 9 · Částečně vyřešeno · `otazka_dpfo_halere`
 
 > Daň se vypočte ze základu daně sníženého o nezdanitelné části základu daně a o odčitatelné položky od základu
 > daně a zaokrouhleného na celá sta Kč dolů

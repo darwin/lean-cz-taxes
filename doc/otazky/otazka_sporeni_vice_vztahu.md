@@ -1,6 +1,6 @@
-# [otazka_sporeni_vice_vztahu] Příspěvek na spoření při více vztazích u zaměstnavatele
+# Příspěvek na spoření při více vztazích u zaměstnavatele
 
-[Výkladové otázky](../otazky.md) · Otázka 23 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 23 · Otevřeno · `otazka_sporeni_vice_vztahu`
 
 Povinný příspěvek [podle § 3 zákona č. 324/2025 Sb.](../../sources/esbirka/sb-2025-324/2026-01-01.md#-3) náleží, když zaměstnanec v měsíci odpracoval aspoň tři směny
 rizikové práce. Zákon neříká, jak postupovat, má-li u téhož zaměstnavatele dva pracovní vztahy.

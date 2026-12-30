@@ -1,6 +1,6 @@
-# [otazka_dppo_srazka_vikend] Den srážky z podílu o víkendu (§ 38d)
+# Den srážky z podílu o víkendu (§ 38d)
 
-[Výkladové otázky](../otazky.md) · Otázka 30 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 30 · Otevřeno · `otazka_dppo_srazka_vikend`
 
 Z nevyplaceného podílu na zisku se daň srazí nejpozději do konce třetího měsíce po schválení závěrky a rozhodnutí
 ([§ 38d odst. 2](../../sources/esbirka/sb-1992-586/2026-08-01.md#-38d)). Co když ten den připadne na sobotu? Odvod je splatný do konce měsíce po měsíci srážky, rozhoduje

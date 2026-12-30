@@ -1,6 +1,6 @@
-# [otazka_dpfo_splatka_podilu] Výdaje u první splátky za podíl (§ 10 odst. 5)
+# Výdaje u první splátky za podíl (§ 10 odst. 5)
 
-[Výkladové otázky](../otazky.md) · Otázka 41 · Otevřeno
+[Výkladové otázky](../otazky.md) · Otázka 41 · Otevřeno · `otazka_dpfo_splatka_podilu`
 
 Podíl v s.r.o. prodáte v roce 2025 po deseti letech za 100 milionů Kč. Polovinu dostanete hned, druhou v květnu 2026.
 Tržní hodnota podílu ke konci roku 2024 byla 60 milionů Kč. Osvobození má v roce 2025 strop 40 milionů Kč, z první
