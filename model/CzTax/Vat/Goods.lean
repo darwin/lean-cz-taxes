@@ -20,9 +20,6 @@ def placeOf (a : InputObj) (k : String) : Except String Territory := do
   | "jinyStatEU" => return .member
   | _ => return .third
 
-/-- Podminka, kterou evidence jen predpoklada, a pole, kterym ji uzivatel dolozi. -/
-def supposed (field text : String) : List (String × Json) := [("predpoklad", toJson text), ("predpokladPole", toJson field)]
-
 /-- Zbozi ma jedinou cast ceny. Dan z uplaty predem vznika jen u zbozi, ktere uz bylo v tuzemsku. -/
 def goodsTerms (a : InputObj) (day_ : PlainDate) (value : Rat) (taxed : Bool) (advances := false)
     (whole : Option (PlainDate × Bool) := none) : Except String Terms := do

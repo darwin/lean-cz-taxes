@@ -176,7 +176,7 @@ už podklady stačí. Před rozhodnutím zkontrolujte [předpoklady](doc/hranice
 | --- | ---: | --- |
 | [Pravidla](doc/overeni.md#citace) | 834 | Deklarace s citací pravidla včetně konstant |
 | [Důkazy](doc/overeni.md#věty) | 882 | Veřejné věty v Leanu, z toho 408 obecných a 474 konkrétních příkladů |
-| [Citace](doc/overeni.md#citace) | 3048 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Citace](doc/overeni.md#citace) | 3049 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
 | [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 846 | Zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->

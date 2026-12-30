@@ -174,6 +174,8 @@ def quotes : List Quote := [
   ⟨.rule, [``charge], "sb-1992-586_2027-01-01", "norma/cast_3/par_24/odst_2/pism_b",
     "b) zůstatková cena hmotného majetku (§ 29 odst. 2), s výjimkou uvedenou v písmenu c) a § 25, a to u"⟩,
   ⟨.rule, [``charge], "sb-1992-586_2027-01-01", "norma/cast_3/par_24/odst_2/pism_b/bod_2",
-    "2. prodaného nebo zlikvidovaného hmotného majetku, který lze podle tohoto zákona odpisovat; v případě vypořádání hmotného majetku při zániku práva stavby se postupuje obdobně,"⟩]
+    "2. prodaného nebo zlikvidovaného hmotného majetku, který lze podle tohoto zákona odpisovat; v případě vypořádání hmotného majetku při zániku práva stavby se postupuje obdobně,"⟩,
+  ⟨.excluded, [``charge], "sb-1992-586_2027-01-01", "norma/cast_3/par_24/odst_2/pism_b/frag_2456111",
+    "Zůstatkovou cenu nebo její část nelze uplatnit v případě, kdy je stavební dílo (dům, budova, stavba) likvidováno zcela nebo zčásti v souvislosti s výstavbou nového stavebního díla nebo jeho technickým zhodnocením."⟩]
 
 end CzLaw.Zdp.Odpisy

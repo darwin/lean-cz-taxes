@@ -1057,6 +1057,26 @@ varianta Smlouva z Bez smlouvy
             self.assertEqual([(r["uplatneno"], r["dalsi"]) for r in losses], [(40000, 20000)])
             self.assertEqual(compute(second["vstup"])["varianty"][0]["firmy"], row["firmy"])
 
+    def test_retired_asset(self):
+        """Plan ukaze kartu majetku se stavem pro dalsi rok. U vyrazene stavby pripomene, kdy zustatkovou cenu uplatnit nelze."""
+        card = dict(id="hala", druh="stavba", zarazeno="2020-01-01", skupina=5, zatrideni="CZ-CC 1251", nadRok=True,
+                    metoda="rovnomerna", cena=10000000, ucetniOdpis=0, odepsano=1840000, let=6)
+
+        def result(**fields):
+            plan = payout_plan(dilna=(100, 0))
+            plan["varianty"][0]["udaje"]["dilna"].update(vysledekPredMzdou=10000000, dppo=dict(majetek=[dict(card, **fields)]))
+            row = linked.calculate(plan, "dppo", ["dilna"], False)
+            asset, = row["varianty"][0]["firmy"]["dilna"]["evidenceMajetku"]
+            return asset, [(n["id"], n["pole"]) for n in row["kontrola"]["upozorneni"]]
+
+        kept, notes = result()
+        self.assertEqual((kept["dalsi"]["odepsano"], kept["dalsi"]["let"], notes), (1840000 + kept["odpis"], 7, []))
+        retired, notes = result(vyrazeni="2026-06-30")
+        alone = run_model(dict(druh="sro", rezident=True, od="2026-01-01", do="2026-12-31", vysledek=10000000,
+                               majetek=[dict(card, vyrazeni="2026-06-30")]), "dppo")
+        self.assertEqual(alone["majetek"], [retired])
+        self.assertEqual(notes, [("majetek.vyrazeni", "dilna.dppo.majetek")])
+
     def test_company_founded_during_year(self):
         """Dan za osm mesicu od vzniku se do zaloh dalsiho roku prenese prepoctena na cely rok."""
         plan = payout_plan(dilna=(100, 0))

@@ -1238,8 +1238,10 @@ z ocenění věci zvýšeného o zhodnocení, nejvýš do této částky sníže
 ([§ 29 odst. 1 písm. f)](../sources/esbirka/sb-1992-586/2026-08-01.md#-29)). Takový strop karta neumí.
 
 Zda majetek jde odpisovat a kdo ho odpisuje (§ 27 a 28), určuje uživatel. Vyřadíte-li věc kvůli škodě,
-zákon uzná zůstatkovou cenu jen do výše náhrad (§ 24 odst. 2 písm. c)). Karta škodu nerozlišuje
-a uplatnila by celou zůstatkovou cenu, takové vyřazení proto nepočítáme.
+zákon uzná zůstatkovou cenu jen do výše náhrad (§ 24 odst. 2 písm. c)). U stavby odstraněné kvůli nové výstavbě nebo
+technickému zhodnocení ji neuzná vůbec (písm. b)). Karta důvod vyřazení nezná a uplatnila by celou zůstatkovou cenu,
+v obou případech proto vyřazení nepočítáme. Když karta zůstatkovou cenu uplatní, výstup na to upozorní v poli
+`predpoklad`.
 
 Změní-li se hlavní užívání stavby a s ním odpisová skupina, zadejte novou skupinu. Zvláštní pravidlo § 32 odst. 4
 pro zkrácenou dobu odpisování nepočítáme. Projeví se jen u zrychlených odpisů v kratším zdaňovacím období, pokud už

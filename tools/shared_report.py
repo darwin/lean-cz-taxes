@@ -48,6 +48,7 @@ REASONS = {
     "tok.chybi": "Doplňte přijaté a zaplacené částky.",
     "broker.hotovost": "Ověřte hotovost proti zůstatkům na účtu.",
     "domacnost.clenove": "Složení domácnosti se mezi variantami změnilo.",
+    "majetek.vyrazeni": "Ověřte, zda lze uplatnit celou zůstatkovou cenu vyřazeného majetku.",
     "zahranici.chybi": "Ověřte příjem ze zahraničí a režim platby.",
 }
 

@@ -92,7 +92,11 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
   if sold.isNone && bookRest != 0 then throw s!"{a.path}.ucetniZustatek vyžaduje vyřazení"
   let expense := if eligible c then r.allowed + r.deductibleResidual else (book + bookRest : Int) |> Int.cast
   let e : Entry := { id, reason := .depreciation, amount := (book + bookRest : Int), origin := t.finish, deductible := expense }
-  return (e, Json.mkObj [
+  let whole := if sold.isSome && 0 < r.deductibleResidual then supposed "vyrazeni" ("Zůstatkovou cenu uznáváme celou. " ++
+      (if c.building then "Po stavbě odstraněné kvůli nové výstavbě nebo technickému zhodnocení ji uplatnit nelze (§ 24 odst. 2 písm. b)). "
+        else "") ++ "Při škodě ji omezují náhrady (§ 24 odst. 2 písm. c)).")
+    else []
+  return (e, Json.mkObj ([
     ("id", toJson id), ("zatrideni", toJson code), ("zpusobile", toJson (eligible c)), ("doba", toJson schedule.years),
     ("vstupniCena", toJson r.price), ("odpis", toJson r.amount), ("uznanyOdpis", exactNumber r.allowed),
     ("zustatek", toJson r.residual), ("uznanyZustatek", toJson r.deductibleResidual),
@@ -100,7 +104,7 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
       let next := following c
       Json.mkObj [
         ("cena", toJson next.price), ("odepsano", toJson next.depreciated), ("let", toJson next.years),
-        ("uznano", exactNumber next.allowedBefore), ("zvysenaCena", toJson next.improved)])])
+        ("uznano", exactNumber next.allowedBefore), ("zvysenaCena", toJson next.improved)])] ++ whole))
 
 def entry (t : Term) (a : InputObj) : Except String Entry := do
   let id ← requiredText a "id"

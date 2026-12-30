@@ -113,6 +113,9 @@ def assumptions(result, who, key, notice):
                f"{estimate['rozhodnyPrijemDohody']}.", "pravidla.odhad", "predpoklad")
     for entry in assumption_notices(who["dph"], key + ".") if who.get("dph") else ():
         notice(entry["zprava"], entry["id"], entry["druh"], entry["pole"])
+    for card in who.get("evidenceMajetku", []):
+        if "predpoklad" in card:
+            notice(f"Majetek {card['id']}. {card['predpoklad']}", "majetek.vyrazeni", "predpoklad", key + ".dppo.majetek")
     for control in who.get("kontrolyDrzby", []):
         if control["rezim"] in ("podminene", "poruseniDrzby"):
             notice(f"Platba {control['id']} → {control['prijemce']}. " +

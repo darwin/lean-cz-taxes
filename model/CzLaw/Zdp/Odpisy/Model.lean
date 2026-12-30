@@ -110,7 +110,9 @@ def allowedRatio (c : Card) (left : Int) : Rat :=
 -- Prodej nebo likvidace celeho majetku. U omezenych M1 vyzadujeme neprerusovanou historii.
 -- Vychazime z nemenneho zacatku hospodarskeho roku, porizeni souhlasi s datem zarazeni.
 -- Zhodnoceni u mimoradnych odpisu vyzaduje samostatnou kartu podle § 30a odst. 3.
--- MODEL: [asset.reclassified] zkracenou dobu odpisovani po zmene uzivani stavby (§ 32 odst. 4) nerozlisujeme. -/
+-- MODEL: [asset.reclassified] zkracenou dobu odpisovani po zmene uzivani stavby (§ 32 odst. 4) nerozlisujeme.
+-- MODEL: [asset.disposal] zustatkovou cenu uznavame celou. Stavbu odstranenou kvuli nove vystavbe nebo technickemu
+-- zhodnoceni (§ 24 odst. 2 pism. b)) ani skodu (pism. c)) nerozlisujeme. -/
 def charge (c : Card) : Charge :=
   let price := c.price + c.costs + c.improvement
   let left := price - c.depreciated

@@ -528,6 +528,9 @@ def requiredText (o : InputObj) (key : String) : Except String String := do
   if value.trimAscii.isEmpty then throw s!"{o.path}.{key} nesmí být prázdné"
   return value.trimAscii.toString
 
+/-- Skutecnost, kterou vypocet jen predpoklada, a pole, kterym ji uzivatel dolozi. -/
+def supposed (field text : String) : List (String × Json) := [("predpoklad", toJson text), ("predpokladPole", toJson field)]
+
 def identifier (s : String) : Bool :=
   s.toList.head?.any Char.isAlpha && s.toList.all (fun c => c.isAlphanum || c == '_')
 

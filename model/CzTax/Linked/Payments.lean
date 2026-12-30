@@ -324,7 +324,7 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
   return [("vysledek", toJson booked), ("osvobozeno", toJson exempt), ("souvisejici", exactNumber adjustment),
     ("zdanenoSrazkou", toJson (income - exempt - foreignGross)), ("polozky", toJson detail.entries),
     ("upravy", exactNumber (r.adjusted - booked)), ("poUpravach", exactNumber r.adjusted),
-    ("evidenceZtrat", ← Company.lossesJson term options detail.policy r),
+    ("evidenceMajetku", toJson detail.assets), ("evidenceZtrat", ← Company.lossesJson term options detail.policy r),
     ("vyuctovani", ← Company.settlement term options r),
     ("odecetZtrat", exactNumber r.deduction), ("ztrata", exactNumber r.loss),
     ("zaklad", exactNumber r.base), ("zaokrouhleno", toJson r.rounded), ("danObecna", toJson r.ordinary),

@@ -56,6 +56,15 @@ class CompanyTests(unittest.TestCase):
         self.assertEqual(asset(zhodnoceni=90000)["odpis"], 69930)
         sold = asset(vyrazeni="2026-04-04")
         self.assertEqual((sold["odpis"], sold["uznanyZustatek"], sold["dalsi"]), (24000, 24000, None))
+        # Karta duvod vyrazeni nezna. U stavby zustatkovou cenu vylucuje i nova vystavba na jejim miste.
+        self.assertIn("Při škodě", sold["predpoklad"])
+        self.assertNotIn("výstavbě", sold["predpoklad"])
+        hall = dict(druh="stavba", skupina=5, zatrideni="CZ-CC 1251", cena=10000000, odepsano=1000000)
+        demolished = asset(**hall, vyrazeni="2026-04-04")
+        self.assertEqual((demolished["zustatek"], demolished["predpokladPole"]), (demolished["uznanyZustatek"], "vyrazeni"))
+        self.assertIn("nové výstavbě", demolished["predpoklad"])
+        self.assertNotIn("predpoklad", asset(**hall))
+        self.assertNotIn("predpoklad", asset(odepsano=120000, vyrazeni="2026-04-04"))
         self.assertFalse(asset(cena=80000, odepsano=0)["zpusobile"])
         self.assertFalse(asset(cena=50000, odepsano=0, zhodnoceni=30000)["zpusobile"])
         car = dict(druh="m1", skupina=2, zatrideni="CZ-CPA 29.10.2", zarazeno="2026-03-01",
