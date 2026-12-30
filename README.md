@@ -242,9 +242,6 @@ Alenka na vašem počítači porovná dopočtené řádky. Nic neodesílá.
 > daň, a ještě běží lhůta pro její stanovení, musíte **podat dodatečné přiznání a rozdíl doplatit**.
 > [Lhůty a povinnosti podle § 141 daňového řádu](doc/epo.md#když-přepočet-nesedí)
 
-Našli jste chybu v Alence? [Nahlaste nám ji prosím](CONTRIBUTING.md#jak-nahlásit-chybu) bez osobních údajů.
-**Přiznání ani výpis s volbou `--detail` nám neposílejte.**
-
 **Ptáte se pro kamaráda?** Doporučujeme, aby se na vaše XML pro změnu [zeptal on](doc/epo.md#ptám-se-pro-kamaráda).
 
 ```console
@@ -259,6 +256,11 @@ Vzkažte kamarádovi, že všechny dopočtené řádky sedí. A že ho zdravím.
 Ať do něj průběžně zapisuje údaje z dokladů a každé nové přiznání ještě před podáním
 [porovná se scénářem pro daný rok](doc/epo.md#kontrola-xml). Třeba tak odhalí
 [zapomenutý dar](#je-v-přiznání-všechno), i když všechny součty sedí.
+
+## Našli jste chybu v Alence?
+
+[Nahlaste nám ji prosím](CONTRIBUTING.md#jak-nahlásit-chybu) bez osobních údajů.
+**Přiznání ani výpis s volbou `--detail` nám neposílejte.**
 
 [ci]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml/badge.svg
 [kontroly]: https://github.com/darwin/lean-cz-taxes/actions/workflows/check.yml
