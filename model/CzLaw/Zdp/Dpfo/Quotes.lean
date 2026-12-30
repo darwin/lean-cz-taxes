@@ -1157,6 +1157,8 @@ private def assessmentQuotes : List Quote := [
 ]
 
 private def inputAndScopeQuotes : List Quote := [
+  ⟨.input, [``SelfEmployed.expenses], "sb-1992-586_2026-08-01", "norma/cast_1/par_12/odst_1",
+    "Pokud nejsou společné výdaje související se společnými příjmy ze společnosti nebo ze společenství jmění rozděleny mezi poplatníky stejně jako společné příjmy, mohou poplatníci uplatnit výdaje pouze v prokázané výši."⟩,
   ⟨.input, [``SelfEmployed.expenses], "sb-1992-586_2026-08-01", "norma/cast_1/par_12/odst_2",
     "pouze v prokázané výši"⟩,
   ⟨.input, [``Rent], "sb-1992-586_2026-08-01", "norma/cast_1/par_9/odst_2",
