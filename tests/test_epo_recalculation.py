@@ -389,6 +389,32 @@ class RecalculationTests(TerminalCase):
         self.assertEqual(errors, "")
         return output
 
+    def test_same_amounts_different_taxpayers(self):
+        form = filed(2026, zamestnani=600000)
+        first = self.save(fill(form, P={"prijmeni": "ALFA"}))
+        second = self.save(fill(form, P={"prijmeni": "BETA"}), "druhe.xml")
+        copy_path = self.root / "potvrzeni.p7s"
+        copy_path.write_bytes(sign(confirm(first.read_bytes())))
+        plain = self.report(first, second, copy_path, status=0)
+        self.assertIn("Sedí 2 z 2 přiznání.", plain)
+        data = self.report(first, second, copy_path, "--json", status=0)
+        self.assertEqual([item["soubory"] for item in json.loads(data)["priznani"]], [[1, 3], [2]])
+        for name in ("ALFA", "BETA"):
+            self.assertNotIn(name, plain + data)
+
+    def test_same_rows_different_forms(self):
+        # Bez atributu dokument ve VetaD se druh priznani pozna jen ze znacky formulare.
+        form = filed(2026, zamestnani=600000)
+        valid = self.save(fill(form, D={"dokument": None}))
+        form.tag = "DPFDP6"
+        unsupported = self.save(form, "stare.xml")
+        for paths in ((valid, unsupported), (unsupported, valid)):
+            with self.subTest(paths=paths):
+                data = json.loads(self.report(*paths, "--json"))
+                self.assertFalse(data["ok"])
+                self.assertCountEqual([(item["formular"], item["vysledek"]) for item in data["priznani"]],
+                                      [("DPFDP7", "sedi"), ("DPFDP6", "nelze")])
+
     def test_files(self):
         salary = {"zamestnani": 600000, "platbyDane": {"srazeneZalohy": 60000}}
         source = self.save(filed(2024, **salary))

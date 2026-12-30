@@ -12,6 +12,7 @@ from epo_transfer import STATES, compare, unmapped
 from model_cli import money_json, run_model, verified_model
 from presentation import signed
 from progress import track
+from snapshot_format import digest
 from terminal import Terminal
 
 RESULTS = {"sedi": ("Sedí", "ok"), "nesedi": ("Nesedí", "error"), "neuplne": ("Neúplné", "warn"),
@@ -120,28 +121,30 @@ def recalculate(form, detail=False):
             "radky": [public(row, detail) for row in (rows if detail else wrong)]}
 
 
-def content(form):
-    """Stejne priznani mivame v XML i v potvrzeni. Lisit se smi jen udaje o osobe a prilohy."""
-    return [(item.tag, sorted(item.attrib.items())) for item in form if item.tag not in ("VetaP", "VetaB", "Prilohy")]
+def return_digest(form):
+    """XML a potvrzeni spojime jen pro stejny formular a poplatnika. V pameti davky nechame jen otisk."""
+    rows = [[item.tag, item.attrib] for item in form if item.tag not in ("VetaB", "Prilohy")]
+    return digest([form.tag, rows])
 
 
 def evaluate(paths, detail, notify):
     """Necitelny soubor ostatni nezastavi. Bez nazvu souboru odkazuje vysledek na jejich poradi v prikazu."""
-    found = []
+    found, seen = [], {}
     for number, path in enumerate(track(paths, "Přepočítávám přiznání", notify), 1):
-        data, record = None, {"soubory": [number]}
+        record = {"soubory": [number]}
         try:
             form = epo_xml.read(path)
-            data = content(form)
-            if same := next((old for seen, old in found if seen == data), None):
-                same["soubory"].append(number)
+            key = return_digest(form)
+            if key in seen:
+                seen[key]["soubory"].append(number)
                 continue
+            seen[key] = record
             record.update(formular=form.tag, rok=int(form.find("VetaD").get("rok")))
             record.update(recalculate(form, detail))
         except ValueError as error:
             record.update(vysledek="nelze", duvod=str(error))
-        found.append((data, record))
-    return [record for _, record in found]
+        found.append(record)
+    return found
 
 
 def listed(numbers, names):

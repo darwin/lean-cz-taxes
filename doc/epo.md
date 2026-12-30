@@ -158,6 +158,7 @@ klidně za několik let nebo celou složku `*.xml` najednou.
 
 Příkaz převezme údaje, které jste do formuláře zadali, například příjmy, dary a sražené zálohy. Ostatní řádky z nich
 spočítá znovu a porovná. Když mu dáte totéž přiznání v XML i v potvrzení, započte ho jednou.
+Liší-li se druh formuláře nebo údaje v oddílu poplatníka, počítá přiznání zvlášť i při shodě všech částek.
 Bez cesty k souboru přečte jedno přiznání ze standardního vstupu, třeba [z roury](#ptám-se-pro-kamaráda).
 
 ```text
