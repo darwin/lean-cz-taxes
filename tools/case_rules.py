@@ -104,7 +104,7 @@ def output_rules(command, data, output, result):
         return property_rules(data, result)
     if command == "pausalni-zaloha":
         band = ("band-first", "band-second", "band-third")[data["pasmo"] - 1]
-        declared = names(receipt.BAND_RULES[band])
+        declared = names(receipt.band_rules(data["rok"])[band])
         if "eetOff" in data:
             declared |= names(SURCHARGE_RULES)
         return declared

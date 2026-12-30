@@ -199,6 +199,19 @@ class RecordTests(unittest.TestCase):
         self.assertIn("CzLaw.DanovyRad.Deadlines.filingDeadline", declared)
         self.assertNotIn("CzLaw.DanovyRad.Deadlines.taxDueDay", declared)
 
+    def test_flat_bands_use_the_base_for_the_year(self):
+        prefix = "CzLaw.SocialniPojistne.Osvc."
+        bases = {prefix + band + "BandMonthlyBase" + suffix for band in ("second", "third") for suffix in ("2023", "Later")}
+        for year, suffix in [(2023, "2023"), (2024, "Later")]:
+            annual = [dict(obdobiModelu=year, varianta={"osvc": {"jine": amount}, "pausalniRezim": {"pasmo": band}})
+                      for band, amount in enumerate((800000, 1200000, 1800000), 1)]
+            monthly = [dict(vstup={"rok": year, "pasmo": band}) for band in (1, 2, 3)]
+            for command, cases in [("dpfo", annual), ("pausalni-zaloha", monthly)]:
+                with self.subTest(year=year, command=command):
+                    declared = [result.declared & bases for result in evaluate(command, cases)]
+                    self.assertEqual(declared, [set(), {prefix + "secondBandMonthlyBase" + suffix},
+                                                {prefix + "thirdBandMonthlyBase" + suffix}])
+
     def test_every_record_counts(self):
         """Odebrani kterehokoli zaznamu zmeni souhrn."""
         paths = record_paths()

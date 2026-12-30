@@ -128,14 +128,6 @@ RULES = {
     "health-minimum": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "withMinimum"),
 }
 
-BAND_RULES = {
-    "band-first": ((FLAT, "firstBandTaxAdvance"), (PENSION, "firstBandMonthlyBase firstBandIncreasePct monthlyMinimumBase mainMinimumPct"),
-                   (HEALTH, "annualMinimumBase minimumMultiple minimumWagePct averageWage"),
-                   (DPFO, "Params.averageWage Params.assessmentBase Params.conversionCoefficient")),
-    "band-second": ((FLAT, "secondBandTaxAdvance"), (PENSION, "secondBandMonthlyBase"), (HEALTH, "secondBandBase")),
-    "band-third": ((FLAT, "thirdBandTaxAdvance"), (PENSION, "thirdBandMonthlyBase"), (HEALTH, "thirdBandBase")),
-}
-
 # Nektere vyklady plati jen pro uzsi vetev nez zbytek stejneho modulu.
 NOTE_GROUPS = {"ordinary.solidarity": "solidarity", "ordinary.solidarity-loss": "solidarity", "health.income-2020": "health-2020",
                "salary.annual-premium": "annual-premium", "health.annual-relief": "annual-relief", "flat.single": "single-flat",
@@ -288,11 +280,26 @@ def indexed_citations(quotes, year, needed):
     return by_name, replaced - by_name.keys()
 
 
+def band_rules(year):
+    """Doklad i prehled zaloh uvadeji vedle volby zakladu take konstantu prislusneho roku."""
+    suffix = "2023" if year == 2023 else "Later"
+    return {
+        "band-first": ((FLAT, "firstBandTaxAdvance"), (PENSION, "firstBandMonthlyBase firstBandIncreasePct monthlyMinimumBase mainMinimumPct"),
+                       (HEALTH, "annualMinimumBase minimumMultiple minimumWagePct averageWage"),
+                       (DPFO, "Params.averageWage Params.assessmentBase Params.conversionCoefficient")),
+        "band-second": ((FLAT, "secondBandTaxAdvance"), (PENSION, f"secondBandMonthlyBase secondBandMonthlyBase{suffix}"),
+                        (HEALTH, "secondBandBase")),
+        "band-third": ((FLAT, "thirdBandTaxAdvance"), (PENSION, f"thirdBandMonthlyBase thirdBandMonthlyBase{suffix}"),
+                       (HEALTH, "thirdBandBase")),
+    }
+
+
 def annual_rules(data, quotes):
     # Odhad cituje pravidla obdobi, ze ktereho vychazi. Predpoklad sam citaci nema,
     # proto doklad vynecha citace vyhlasenych hodnot, ktere predpoklad nahradil.
     estimate = data.get("odhad")
     year = estimate["pravidlaRoku"] if estimate else data["rok"]
+    bands = band_rules(year)
     notes = model_notes()
     if estimate:
         by_name, omitted = indexed_citations(quotes, year, None)
@@ -306,8 +313,8 @@ def annual_rules(data, quotes):
         for group in groups & RULES.keys():
             ns, names = RULES[group]
             ids.update(ns + name for name in names.split())
-        for group in groups & BAND_RULES.keys():
-            for ns, names in BAND_RULES[group]:
+        for group in groups & bands.keys():
+            for ns, names in bands[group]:
                 ids.update(ns + name for name in names.split())
         if "ordinary" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
