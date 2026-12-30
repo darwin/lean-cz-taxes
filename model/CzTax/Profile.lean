@@ -173,9 +173,13 @@ def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths :
     unless count ≤ min 6 months && months ≤ count + 6 do
       throw s!"{o.path}.{key}: počet měsíců od března do srpna neodpovídá ročnímu počtu"
     return count
-  let reliefMain ← relief "ulevaHlavniMesicu" ((main.map (·.worked)).getD 0)
-  let reliefSecondary ← relief "ulevaVedlejsiMesicu" ((secondary.map (·.worked)).getD 0)
-  if reliefMain + reliefSecondary > 6 || (p.superGross && pension.any (·.worked > reliefMain + reliefSecondary + 6)) then
+  -- MODEL: [pension-2020.relief] podle pokynu CSSZ k r. 23 a 34 kontrolujeme mesice ulevy proti
+  -- mesicum po vylouceni celych mesicu s davkou (r. 22), i kdyz cinnost trvala cely rok (r. 21).
+  let mainMonths := (main.map (·.forBase)).getD 0
+  let secondaryMonths := (secondary.map (·.forBase)).getD 0
+  let reliefMain ← relief "ulevaHlavniMesicu" mainMonths
+  let reliefSecondary ← relief "ulevaVedlejsiMesicu" secondaryMonths
+  if reliefMain + reliefSecondary > 6 || (p.superGross && mainMonths + secondaryMonths > reliefMain + reliefSecondary + 6) then
     throw s!"{o.path}: měsíce hlavní a vedlejší činnosti se překrývají"
   -- MODEL: [health.annual-relief] ve zkracenem vstupu plati minimalni zaloha prave v mesicich s minimem.
   let healthCredit ← if let some schedule := healthSchedule then do

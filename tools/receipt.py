@@ -333,6 +333,7 @@ def annual_rules(data, quotes):
                 if "third-child" in groups:
                     ids.add(DPFO + "earlierThird")
             if "pension" in groups:
+                groups.add("pension-2020")
                 ids.update(PENSION + k for k in ("mainRelief", "secondaryRelief", "pandemicReduction"))
             if "health" in groups:
                 groups.add("health-2020")

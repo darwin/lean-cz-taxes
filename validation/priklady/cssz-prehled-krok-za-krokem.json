@@ -1,0 +1,119 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, návody k vyplnění přehledu OSVČ krok za krokem za roky 2020 až 2025, oddíly D a E",
+    "url": "https://eportal.cssz.cz/documents/20122/0/OSVC_2025_Jak_vyplnit_a_podat_Prehled_o_prijmech_a_vydajich_OSVC_za_rok_2025_krok_za_krokem.pdf/fc91b83e-eba5-a927-e8cd-2eab428735bf?t=1767167136557#page=9"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "vykon": {"nazev": "Měsíce výkonu hlavní a vedlejší činnosti", "model": "duchodove: mesicu vykonu § 9"},
+    "nemoc": {"nazev": "Celé měsíce s nemocenským při hlavní činnosti"},
+    "mesice": {"nazev": "Měsíce pro výpočet základu po vyloučení", "model": "duchodove: mesicu cinnosti § 5b"},
+    "uleva": {"nazev": "Počty měsíců pro snížení pojistného v roce 2020"},
+    "hlavni": {"nazev": "Daňový základ hlavní činnosti", "model": "duchodove: danovy zaklad hlavni § 5b"},
+    "vedlejsi": {"nazev": "Daňový základ vedlejší činnosti", "model": "duchodove: danovy zaklad vedlejsi § 5b"},
+    "minimum": {"nazev": "Minimální vyměřovací základ", "model": "duchodove: minimalni zaklad § 5b"},
+    "vymerovaci": {"nazev": "Vyměřovací základ ze SVČ", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "pred": {"nazev": "Pojistné před snížením v roce 2020", "model": "duchodove: pred snizenim"},
+    "snizeni": {"nazev": "Snížení za březen až srpen 2020", "model": "duchodove: snizeni za brezen az srpen"},
+    "pojistne": {"nazev": "Pojistné na důchodové pojištění po případném snížení", "model": "duchodove: pojistne OSVC § 7/1"},
+    "zalohy": {"nazev": "Úhrn zaplacených záloh"},
+    "saldo": {"nazev": "Doplatek nebo záporný přeplatek"},
+    "prihlaska": {"nazev": "Přihlášení k dobrovolné účasti", "model": "duchodove: prihlaska k ucasti § 10/4"},
+    "rozhodna": {"nazev": "Rozhodná částka pro celoroční vedlejší činnost", "model": "duchodove: rozhodna castka § 10"},
+    "navic": {"nazev": "Minimální doplatek při přihlášení pod rozhodnou částkou", "model": "duchodove: navic proti povinnemu"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rok 2020, změna činnosti po dvou měsících nemocenského",
+      "popis": "Hlavní činnost do června, vedlejší od července. Celý březen a duben trvá nárok na nemocenské. Počty měsíců uvádíme v pořadí hlavní a vedlejší činnost. Základ zadáváme jako příjmy bez výdajů. Pro úlevu z řádku 23 zbývá květen a červen u hlavní činnosti a červenec a srpen u vedlejší.",
+      "obdobi": 2020,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2020,
+      "url": "https://eportal.cssz.gov.cz/cms/documents/ba553ec7-7fe8-fdc3-418a-009bdc05deb8/OSVC_2020_Jak_vyplnit_a_podat_Prehled_o_prijmech_a_vydajich_OSVC.pdf#page=3",
+      "varianta": {"osvc": {"zivnost": 162000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniVykonMesicu": 6, "duchodoveHlavniMesicu": 4, "duchodoveVedlejsiMesicu": 6, "ulevaHlavniMesicu": 2, "ulevaVedlejsiMesicu": 2}},
+      "zadano": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340, "uleva": "2 + 2"},
+      "hodnoty": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340, "uleva": "2 + 2", "mesice": "4 + 6", "hlavni": 64800, "vedlejsi": 97200, "minimum": 83436, "vymerovaci": 83436, "pojistne": 17240, "saldo": -10100, "pred": 24364, "snizeni": 7124}
+    },
+    {
+      "nazev": "Rok 2021, změna činnosti po dvou měsících nemocenského",
+      "popis": "Hlavní činnost do června, vedlejší od července. Celý březen a duben trvá nárok na nemocenské. Počty měsíců uvádíme v pořadí hlavní a vedlejší činnost. Základ zadáváme jako příjmy bez výdajů.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://eportal.cssz.gov.cz/cms/documents/98951fdf-3a4a-bfe8-1ae5-83f9a93d9885/OSVC_2021_Jak_vyplnit_a_podat_Prehled_o_prijmech_a_vydajich_OSVC_za_kalendarni_rok_2021.pdf#page=3",
+      "varianta": {"osvc": {"zivnost": 162000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniVykonMesicu": 6, "duchodoveHlavniMesicu": 4, "duchodoveVedlejsiMesicu": 6}},
+      "zadano": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340},
+      "hodnoty": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340, "mesice": "4 + 6", "hlavni": 64800, "vedlejsi": 97200, "minimum": 84044, "vymerovaci": 84044, "pojistne": 24541, "saldo": -2799}
+    },
+    {
+      "nazev": "Rok 2022, změna činnosti po dvou měsících nemocenského",
+      "popis": "Hlavní činnost do června, vedlejší od července. Celý březen a duben trvá nárok na nemocenské. Počty měsíců uvádíme v pořadí hlavní a vedlejší činnost. Základ zadáváme jako příjmy bez výdajů.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://eportal.cssz.gov.cz/cms/documents/087905a9-a7e5-2b44-4bb0-95ef40e95619/Jak_vyplnit_a_podat_Prehled_o_prijmech_a_vydajich_OSVC_za_rok_2022_krok_za_krokem.pdf#page=3",
+      "varianta": {"osvc": {"zivnost": 162000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniVykonMesicu": 6, "duchodoveHlavniMesicu": 4, "duchodoveVedlejsiMesicu": 6}},
+      "zadano": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340},
+      "hodnoty": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340, "mesice": "4 + 6", "hlavni": 64800, "vedlejsi": 97200, "minimum": 87512, "vymerovaci": 87512, "pojistne": 25554, "saldo": -1786}
+    },
+    {
+      "nazev": "Rok 2023, změna činnosti po dvou měsících nemocenského",
+      "popis": "Hlavní činnost do června, vedlejší od července. Celý březen a duben trvá nárok na nemocenské. Počty měsíců uvádíme v pořadí hlavní a vedlejší činnost. Základ zadáváme jako příjmy bez výdajů.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "url": "https://eportal.cssz.cz/documents/20122/35805/Jak_vyplnit_a_podat_Prehled_o_prijmech%2B_a_vydajich_OSVC_za_rok_2023_krok_za_%2Bkrokem.pdf#page=5",
+      "varianta": {"osvc": {"zivnost": 162000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniVykonMesicu": 6, "duchodoveHlavniMesicu": 4, "duchodoveVedlejsiMesicu": 6}},
+      "zadano": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340},
+      "hodnoty": {"zaklad": 162000, "vykon": "6 + 6", "nemoc": 2, "zalohy": 27340, "mesice": "4 + 6", "hlavni": 64800, "vedlejsi": 97200, "minimum": 88924, "vymerovaci": 88924, "pojistne": 25966, "saldo": -1374}
+    },
+    {
+      "nazev": "Rok 2024, minimální základ při změně činnosti",
+      "popis": "Oddíl D na s. 8. Přebíráme počty měsíců z řádků 21 a 22 v pořadí hlavní a vedlejší činnost. Základ zadáváme jako příjmy bez výdajů. Na další straně je jiný součet vyměřovacích základů, oba obrázky proto nespojujeme.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "url": "https://eportal.cssz.cz/documents/20122/35805/Jak_vyplnit_a_podat_Prehled_o_prijmech%2B_a_vydajich_OSVC_za_rok_2024.pdf/ef905506-aa52-242b-7f5a-5d5f5e28a93d?t=1742461566572#page=8",
+      "varianta": {"osvc": {"zivnost": 211200, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniVykonMesicu": 3, "duchodoveHlavniMesicu": 3, "duchodoveVedlejsiMesicu": 9}},
+      "zadano": {"zaklad": 211200, "vykon": "3 + 9", "mesice": "3 + 9"},
+      "hodnoty": {"zaklad": 211200, "vykon": "3 + 9", "mesice": "3 + 9", "hlavni": 52800, "vedlejsi": 158400, "minimum": 126693}
+    },
+    {
+      "nazev": "Rok 2024, doplatek po dobrovolném přihlášení",
+      "popis": "Upozornění v oddílu E na s. 9 uvádí minimální roční pojistné po přihlášení. Volíme celoroční vedlejší činnost se základem 50 000 Kč, bez zaplacených záloh a bez slevy. Povinná účast nevzniká, proto je celý doplatek navíc.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "url": "https://eportal.cssz.cz/documents/20122/35805/Jak_vyplnit_a_podat_Prehled_o_prijmech%2B_a_vydajich_OSVC_za_rok_2024.pdf/ef905506-aa52-242b-7f5a-5d5f5e28a93d?t=1742461566572#page=9",
+      "varianta": {"osvc": {"zivnost": 50000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodovaPrihlaska": true}},
+      "zadano": {"prihlaska": "ano"},
+      "hodnoty": {"prihlaska": "ano", "rozhodna": 105520, "navic": 16949}
+    },
+    {
+      "nazev": "Rok 2025, minimální základ při změně činnosti",
+      "popis": "Oddíl D na s. 8. Přebíráme počty měsíců z řádků 21 a 22 v pořadí hlavní a vedlejší činnost. Základ zadáváme jako příjmy bez výdajů. Na další straně je jiný součet vyměřovacích základů, oba obrázky proto nespojujeme.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "url": "https://eportal.cssz.cz/documents/20122/0/OSVC_2025_Jak_vyplnit_a_podat_Prehled_o_prijmech_a_vydajich_OSVC_za_rok_2025_krok_za_krokem.pdf/fc91b83e-eba5-a927-e8cd-2eab428735bf?t=1767167136557#page=8",
+      "varianta": {"osvc": {"zivnost": 296100, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniVykonMesicu": 8, "duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 4}},
+      "zadano": {"zaklad": 296100, "vykon": "8 + 4", "mesice": "6 + 4"},
+      "hodnoty": {"zaklad": 296100, "vykon": "8 + 4", "mesice": "6 + 4", "hlavni": 177660, "vedlejsi": 118440, "minimum": 162912}
+    },
+    {
+      "nazev": "Rok 2025, doplatek po dobrovolném přihlášení",
+      "popis": "Upozornění v oddílu E na s. 9 uvádí minimální roční pojistné po přihlášení. Volíme celoroční vedlejší činnost se základem 50 000 Kč, bez zaplacených záloh a bez slevy. Povinná účast nevzniká, proto je celý doplatek navíc.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "url": "https://eportal.cssz.cz/documents/20122/0/OSVC_2025_Jak_vyplnit_a_podat_Prehled_o_prijmech_a_vydajich_OSVC_za_rok_2025_krok_za_krokem.pdf/fc91b83e-eba5-a927-e8cd-2eab428735bf?t=1767167136557#page=9",
+      "varianta": {"osvc": {"zivnost": 50000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodovaPrihlaska": true}},
+      "zadano": {"prihlaska": "ano"},
+      "hodnoty": {"prihlaska": "ano", "rozhodna": 111736, "navic": 17948}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Zálohy a přeplatek při změně druhu činnosti v letech 2020 až 2023", "duvod": "Rozpis záloh důchodového pojištění a jejich vypořádání vyžadují jediný druh činnosti. Obě částky uchováváme bez porovnání."}
+  ]
+}

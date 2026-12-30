@@ -786,8 +786,8 @@
     "pojistne": {
       "zdroj": "model/CzTax/Profile.lean",
       "pole": {
-        "ulevaHlavniMesicu": {"typ": "pocetMesicu", "priVynechani": "Při celoroční hlavní činnosti 6, při části roku 2020 povinné.", "vyzaduje": ["duchodoveHlavniMesicu"], "popis": "Měsíce výkonu hlavní činnosti od března do srpna 2020, nejvýše 6."},
-        "ulevaVedlejsiMesicu": {"typ": "pocetMesicu", "priVynechani": "Při celoroční vedlejší činnosti 6, při části roku 2020 povinné.", "vyzaduje": ["duchodoveVedlejsiMesicu"], "popis": "Měsíce výkonu vedlejší činnosti od března do srpna 2020, nejvýše 6."},
+        "ulevaHlavniMesicu": {"typ": "pocetMesicu", "priVynechani": "V roce 2020 při 12 měsících po vyloučení 6, při 1 až 11 měsících povinné.", "vyzaduje": ["duchodoveHlavniMesicu"], "popis": "Měsíce hlavní činnosti od března do srpna 2020 po vyloučení celých měsíců s dávkou, nejvýše 6."},
+        "ulevaVedlejsiMesicu": {"typ": "pocetMesicu", "priVynechani": "V roce 2020 při 12 měsících po vyloučení 6, při 1 až 11 měsících povinné.", "vyzaduje": ["duchodoveVedlejsiMesicu"], "popis": "Měsíce vedlejší činnosti od března do srpna 2020 po vyloučení celých měsíců s dávkou, nejvýše 6."},
         "ulevaZdravotniMesicu": {"typ": "pocetMesicu", "priVynechani": "Odvozeno z rozpisu záloh nebo za celoroční minimum 6, při části roku 2020 bez rozpisu povinné.", "vyzaduje": ["zdravotniMinimumMesicu"], "vylucuje": ["zdravotniZalohy"], "popis": "Měsíce s minimální zálohou od března do srpna 2020, nejvýše 6."},
         "zdravotniMinimumMesicu": {"typ": "pocetMesicu", "priVynechani": "Odvozeno ze zdravotniZalohy, jinak se zdravotní OSVČ nepočítá."},
         "duchodoveHlavniMesicu": {"typ": "pocetMesicu", "priVynechani": "Tato činnost není zadána."},

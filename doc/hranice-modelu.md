@@ -74,6 +74,8 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
   podle [§ 28c](../sources/esbirka/sb-1992-592/2020-06-01.md). Zkrácený vstup předpokládá minimální zálohu
   právě v měsících s minimem. Pro jinou výši záloh zadejte rozpis. Zálohu zaplacenou za březen 2020 zákon přesouvá na
   září (§ 28c odst. 7), v ročním úhrnu `zaplaceno` se tím nic nemění.
+  Počty měsíců pro snížení důchodového pojistného přebíráme ze vstupu. Jejich meze kontrolujeme po vyloučení
+  celých měsíců s dávkou podle [pokynů ČSSZ k řádkům 23 a 34](https://eportal.cssz.cz/documents/20122/35805/OSVC_2020_Pokyny_k_vyplneni.pdf#page=2).
 - Uvádíme zákonné lhůty pro přiznání a přehledy. Pro zdravotní pojišťovnu platí
   [zvláštní lhůta podle § 28d](../sources/esbirka/sb-1992-592/2021-04-10.md) do 2. srpna 2021.
   [Prominutí sankcí při pozdějším podání](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/danova-priznani-rozcestnik-terminu)

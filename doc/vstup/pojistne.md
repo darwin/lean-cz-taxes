@@ -10,18 +10,21 @@ nespočítá. [Příklad vedlejší činnosti](../halere.md)
 
 ## Březen až srpen 2020
 
-Při celoroční hlavní nebo vedlejší činnosti model započítá šest měsíců úlevy. U části roku uveďte
-v `pojistne` počty měsíců výkonu v období od března do srpna včetně.
+Pro důchodové pojistné počítejte měsíce po vyloučení celých měsíců s dávkou jako na řádku 22 přehledu ČSSZ.
+Zbývá-li u jednoho druhu činnosti všech dvanáct měsíců, model započítá šest měsíců úlevy. Při jednom až
+jedenácti měsících uveďte v `pojistne`, kolik z nich připadá na březen až srpen včetně (řádek 23).
 
 | Pole | Kdy ho zadat |
 | --- | --- |
-| `ulevaHlavniMesicu` | Hlavní činnost jen v části roku. Za měsíc odečteme až 2 544 Kč z důchodového pojistného. |
-| `ulevaVedlejsiMesicu` | Vedlejší činnost jen v části roku. Za měsíc odečteme až 1 018 Kč. |
+| `ulevaHlavniMesicu` | U hlavní činnosti za každý započtený měsíc odečteme až 2 544 Kč z důchodového pojistného. |
+| `ulevaVedlejsiMesicu` | U vedlejší činnosti za každý započtený měsíc odečteme až 1 018 Kč. |
 | `ulevaZdravotniMesicu` | Zdravotní minimum jen v části roku bez rozpisu záloh. Za měsíc považujeme za zaplacených 2 352 Kč. |
 
 Při změně druhu činnosti může součet prvních dvou polí dosáhnout nejvýše šesti. Například při změně
-z hlavní činnosti na vedlejší 1. července uveďte čtyři měsíce hlavní a dva vedlejší. Úleva sníží důchodové pojistné
-nejvýš na nulu.
+z hlavní činnosti na vedlejší 1. července bez vyloučení uveďte čtyři měsíce hlavní a dva vedlejší.
+Pokud nemocenské trvalo celý březen a duben, uveďte dva měsíce hlavní a dva vedlejší jako
+v [příkladu ČSSZ](../../validation/priklady/cssz-prehled-krok-za-krokem.json).
+Úleva sníží důchodové pojistné nejvýš na nulu.
 
 Při použití `zdravotniZalohy` určí měsíce i částku rozpis. Nad minimální zálohu se platba odkládá
 do vypořádání. Do `zaplaceno` u obou pojištění patří pouze skutečně zaplacené zálohy započtené na tento rok.

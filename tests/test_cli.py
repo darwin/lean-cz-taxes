@@ -2739,6 +2739,16 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["duchodove: snizeni za brezen az srpen"], ["9 160"])
         self.assertEqual(rows["zdravotni: zapoctene zalohy § 28c"], ["7 056"])
 
+    def test_2020_relief_after_excluding_full_months_of_sickness(self):
+        insurance = dict(duchodoveHlavniVykonMesicu=12, duchodoveHlavniMesicu=10)
+        variants = [dict(pojistne=dict(insurance, ulevaHlavniMesicu=n)) for n in (4, 6)]
+        rows = self.table(*variants, year=2020)
+        self.assertEqual(rows["duchodove: snizeni za brezen az srpen"], ["10 176", "15 264"])
+        self.assert_error(self.calculate(dict(rok=2020, varianty=[dict(pojistne=insurance)])), 1, "ulevaHlavniMesicu")
+        for key in ("Hlavni", "Vedlejsi"):
+            months = {f"duchodove{key}VykonMesicu": 6, f"duchodove{key}Mesicu": 4, f"uleva{key}Mesicu": 5}
+            self.assert_error(self.calculate(dict(rok=2020, varianty=[dict(pojistne=months)])), 1, "neodpovídá")
+
     def test_2020_validation(self):
         for year, variant, detail in [
             (2020, dict(pausalniRezim=dict(pasmo=1)), "od roku 2021"),
