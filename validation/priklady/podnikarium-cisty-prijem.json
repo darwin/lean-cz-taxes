@@ -1,0 +1,181 @@
+{
+  "zdroj": {
+    "druh": "nezavisly-model",
+    "nazev": "Podnikárium, kalkulačka čistého příjmu OSVČ pro roky 2026 a 2027, osvc-math.js verze 1792346167",
+    "url": "https://podnikarium.cz/kalkulacky/prijmy-osvc/"
+  },
+  "radky": {
+    "prijmy": {"nazev": "Roční příjmy"},
+    "vydaje": {"nazev": "Skutečné roční výdaje"},
+    "zalohy": {"nazev": "Úhrn měsíčních záloh", "model": "pausalni: uhrn zaloh § 38lk"},
+    "poZalohach": {"nazev": "Čistý příjem po řádné úhradě záloh", "model": "penezni tok pri radne uhrade stejneho pasma"},
+    "dan": {"nazev": "Daň po slevách", "model": "dan poplatnika § 16ab"},
+    "socialni": {"nazev": "Roční důchodové pojistné", "model": "duchodove: pojistne OSVC § 7/1"},
+    "zdravotni": {"nazev": "Roční zdravotní pojištění", "model": "zdravotni: pojistne OSVC § 2"},
+    "odvody": {"nazev": "Daň a pojistné před bonusem", "model": {"plus": ["dan poplatnika § 16ab", "duchodove: pojistne OSVC § 7/1", "zdravotni: pojistne OSVC § 2"]}},
+    "bonus": {"nazev": "Bonus na děti", "model": "rocni narok na bonus"},
+    "cisty": {"nazev": "Čistý roční příjem po dani a pojistném", "model": "penezni tok po DPFO a pojistnem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rok 2026, 1. pásmo na příjmové hranici",
+      "popis": "Pásmo volíme ručně pro činnost se 40% výdaji přesně na jeho horní hranici. Kalkulačka odečítá od skutečného peněžního toku dvanáct měsíčních záloh.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 1000000, "zaplaceno": 85000}, "osvc": {"jine": 1000000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"prijmy": 1000000, "vydaje": 85000},
+      "hodnoty": {"prijmy": 1000000, "vydaje": 85000, "zalohy": 109944, "poZalohach": 805056}
+    },
+    {
+      "nazev": "Rok 2026, 2. pásmo na příjmové hranici",
+      "popis": "Pásmo volíme ručně pro činnost se 40% výdaji přesně na jeho horní hranici. Kalkulačka odečítá od skutečného peněžního toku dvanáct měsíčních záloh.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 1500000, "zaplaceno": 0}, "osvc": {"jine": 1500000}, "pausalniRezim": {"pasmo": 2}},
+      "zadano": {"prijmy": 1500000, "vydaje": 0},
+      "hodnoty": {"prijmy": 1500000, "vydaje": 0, "zalohy": 200940, "poZalohach": 1299060}
+    },
+    {
+      "nazev": "Rok 2026, 3. pásmo na příjmové hranici",
+      "popis": "Pásmo volíme ručně pro činnost se 40% výdaji přesně na jeho horní hranici. Kalkulačka odečítá od skutečného peněžního toku dvanáct měsíčních záloh.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 2000000, "zaplaceno": 450000}, "osvc": {"jine": 2000000}, "pausalniRezim": {"pasmo": 3}},
+      "zadano": {"prijmy": 2000000, "vydaje": 450000},
+      "hodnoty": {"prijmy": 2000000, "vydaje": 450000, "zalohy": 325668, "poZalohach": 1224332}
+    },
+    {
+      "nazev": "Rok 2026, 60% výdaje a zdravotní minimum",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 1200000, "zaplaceno": 120000}, "osvc": {"zivnost": 1200000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 1200000, "vydaje": 120000},
+      "hodnoty": {"prijmy": 1200000, "vydaje": 120000, "dan": 41160, "socialni": 77088, "zdravotni": 39664, "odvody": 157912, "cisty": 922088}
+    },
+    {
+      "nazev": "Rok 2026, 80% výdaje s horním limitem a dvě děti",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 2400000, "zaplaceno": 450000}, "osvc": {"remeslo": 2400000, "vydaje": "pausal"}, "osobni": {"deti": [false, false]}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 2400000, "vydaje": 450000},
+      "hodnoty": {"prijmy": 2400000, "vydaje": 450000, "dan": 51636, "socialni": 128480, "zdravotni": 54000, "odvody": 234116, "cisty": 1715884}
+    },
+    {
+      "nazev": "Rok 2026, 40% výdaje s horním limitem",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 3000000, "zaplaceno": 300000}, "osvc": {"jine": 3000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 3000000, "vydaje": 300000},
+      "hodnoty": {"prijmy": 3000000, "vydaje": 300000, "dan": 334136, "socialni": 353320, "zdravotni": 148500, "odvody": 835956, "cisty": 1864044}
+    },
+    {
+      "nazev": "Rok 2026, skutečné výdaje a dvě děti",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů. Kalkulačka přičítá bonus zvlášť až k čistému příjmu.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 1000000, "zaplaceno": 820000}, "osvc": {"zivnost": 1000000, "vydaje": "skutecne", "skutecneVydaje": 820000}, "osobni": {"deti": [false, false]}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 1000000, "vydaje": 820000},
+      "hodnoty": {"prijmy": 1000000, "vydaje": 820000, "dan": 0, "socialni": 60056, "zdravotni": 39664, "odvody": 99720, "cisty": 117804, "bonus": 37524}
+    },
+    {
+      "nazev": "Rok 2026, skutečné výdaje a strop sociálního pojištění",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"tok": {"prijato": 4900000, "zaplaceno": 550000}, "osvc": {"zivnost": 4900000, "vydaje": "skutecne", "skutecneVydaje": 550000}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 4900000, "vydaje": 550000},
+      "hodnoty": {"prijmy": 4900000, "vydaje": 550000, "dan": 828636, "socialni": 686322, "zdravotni": 293625, "odvody": 1808583, "cisty": 2541417}
+    },
+    {
+      "nazev": "Rok 2027, 1. pásmo na příjmové hranici",
+      "popis": "Pásmo volíme ručně pro činnost se 40% výdaji přesně na jeho horní hranici. Kalkulačka odečítá od skutečného peněžního toku dvanáct měsíčních záloh.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 1000000, "zaplaceno": 85000}, "osvc": {"jine": 1000000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"prijmy": 1000000, "vydaje": 85000},
+      "hodnoty": {"prijmy": 1000000, "vydaje": 85000, "zalohy": 115932, "poZalohach": 799068}
+    },
+    {
+      "nazev": "Rok 2027, 2. pásmo na příjmové hranici",
+      "popis": "Pásmo volíme ručně pro činnost se 40% výdaji přesně na jeho horní hranici. Kalkulačka odečítá od skutečného peněžního toku dvanáct měsíčních záloh.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 1500000, "zaplaceno": 0}, "osvc": {"jine": 1500000}, "pausalniRezim": {"pasmo": 2}},
+      "zadano": {"prijmy": 1500000, "vydaje": 0},
+      "hodnoty": {"prijmy": 1500000, "vydaje": 0, "zalohy": 200940, "poZalohach": 1299060}
+    },
+    {
+      "nazev": "Rok 2027, 3. pásmo na příjmové hranici",
+      "popis": "Pásmo volíme ručně pro činnost se 40% výdaji přesně na jeho horní hranici. Kalkulačka odečítá od skutečného peněžního toku dvanáct měsíčních záloh.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 2000000, "zaplaceno": 450000}, "osvc": {"jine": 2000000}, "pausalniRezim": {"pasmo": 3}},
+      "zadano": {"prijmy": 2000000, "vydaje": 450000},
+      "hodnoty": {"prijmy": 2000000, "vydaje": 450000, "zalohy": 325668, "poZalohach": 1224332}
+    },
+    {
+      "nazev": "Rok 2027, 60% výdaje a zdravotní minimum",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 1200000, "zaplaceno": 120000}, "osvc": {"zivnost": 1200000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 1200000, "vydaje": 120000},
+      "hodnoty": {"prijmy": 1200000, "vydaje": 120000, "dan": 41160, "socialni": 77088, "zdravotni": 41848, "odvody": 160096, "cisty": 919904}
+    },
+    {
+      "nazev": "Rok 2027, 80% výdaje s horním limitem a dvě děti",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 2400000, "zaplaceno": 450000}, "osvc": {"remeslo": 2400000, "vydaje": "pausal"}, "osobni": {"deti": [false, false]}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 2400000, "vydaje": 450000},
+      "hodnoty": {"prijmy": 2400000, "vydaje": 450000, "dan": 51636, "socialni": 128480, "zdravotni": 54000, "odvody": 234116, "cisty": 1715884}
+    },
+    {
+      "nazev": "Rok 2027, 40% výdaje s horním limitem",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 3000000, "zaplaceno": 300000}, "osvc": {"jine": 3000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 3000000, "vydaje": 300000},
+      "hodnoty": {"prijmy": 3000000, "vydaje": 300000, "dan": 326371, "socialni": 353320, "zdravotni": 148500, "odvody": 828191, "cisty": 1871809}
+    },
+    {
+      "nazev": "Rok 2027, skutečné výdaje a dvě děti",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů. Kalkulačka přičítá bonus zvlášť až k čistému příjmu.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 1000000, "zaplaceno": 820000}, "osvc": {"zivnost": 1000000, "vydaje": "skutecne", "skutecneVydaje": 820000}, "osobni": {"deti": [false, false]}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 1000000, "vydaje": 820000},
+      "hodnoty": {"prijmy": 1000000, "vydaje": 820000, "dan": 0, "socialni": 63363, "zdravotni": 41848, "odvody": 105211, "cisty": 112313, "bonus": 37524}
+    },
+    {
+      "nazev": "Rok 2027, skutečné výdaje a strop sociálního pojištění",
+      "popis": "Celoroční hlavní činnost bez sníženého minima pro začínající. Peněžní tok vychází ze skutečných výdajů.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"tok": {"prijato": 4900000, "zaplaceno": 550000}, "osvc": {"zivnost": 4900000, "vydaje": "skutecne", "skutecneVydaje": 550000}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijmy": 4900000, "vydaje": 550000},
+      "hodnoty": {"prijmy": 4900000, "vydaje": 550000, "dan": 820871, "socialni": 698610, "zdravotni": 293625, "odvody": 1813106, "cisty": 2536894}
+    }
+  ]
+}

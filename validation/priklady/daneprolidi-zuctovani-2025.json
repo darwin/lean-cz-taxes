@@ -1,0 +1,33 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Daně pro lidi, roční zúčtování daně ze závislé činnosti za rok 2025, příklady 1 a 2",
+    "url": "https://www.daneprolidi.cz/clanek/rocni-zuctovani-dane-ze-zavisle-cinnosti-2.htm"
+  },
+  "radky": {
+    "odmena": {"nazev": "Odměna z DPČ"},
+    "provede": {"nazev": "Možnost ročního zúčtování", "model": "zuctovani: provede platce"},
+    "posledni": {"nazev": "Zaměstnavatel, u něhož se provede roční zúčtování", "model": "zuctovani: posledni platce"}
+  },
+  "priklady": [
+    {
+      "nazev": "Postupní zaměstnavatelé a dodatečné prohlášení",
+      "popis": "Příklad 1. Plátce 1 vyplácí mzdu od ledna do dubna, u plátce 2 zaměstnanec učiní prohlášení dodatečně za květen až prosinec. Volíme měsíční mzdu 35 000 Kč a včasnou žádost.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": true, "slevy": true}, {"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": true, "slevy": true}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": true, "slevy": true}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": true, "slevy": true}, {"platce": 2, "vztah": 1, "mesic": 5, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}, {"platce": 2, "vztah": 1, "mesic": 6, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}, {"platce": 2, "vztah": 1, "mesic": 7, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}, {"platce": 2, "vztah": 1, "mesic": 8, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}, {"platce": 2, "vztah": 1, "mesic": 9, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}, {"platce": 2, "vztah": 1, "mesic": 10, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}, {"platce": 2, "vztah": 1, "mesic": 11, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}, {"platce": 2, "vztah": 1, "mesic": 12, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": false, "slevy": false}]}, "rocniZuctovani": {"zadost": true, "dodatecneProhlaseni": [2]}},
+      "hodnoty": {"provede": "ano", "posledni": 2}
+    },
+    {
+      "nazev": "Současná DPČ u druhého zaměstnavatele",
+      "popis": "Příklad 2. U obou zaměstnavatelů se odvádí záloha, prohlášení je pouze u prvního. Pro souběh volíme leden a mzdu v hlavním poměru 35 000 Kč.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 35000, "castka": 35000, "prohlaseni": true, "slevy": true}, {"platce": 2, "vztah": 1, "mesic": 1, "druh": "dpc", "sjednano": 15000, "castka": 15000, "prohlaseni": false}]}, "rocniZuctovani": {"zadost": true}},
+      "zadano": {"odmena": 15000},
+      "hodnoty": {"odmena": 15000, "provede": "ne (soubeh platcu, bez prohlaseni)"}
+    }
+  ]
+}

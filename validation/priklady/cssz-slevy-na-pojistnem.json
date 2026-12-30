@@ -11,7 +11,10 @@
     "limitHodin": {"nazev": "Limit odpracovaných hodin za část měsíce"},
     "odpracovano": {"nazev": "Odpracované hodiny ve všech poměrech"},
     "mesiceZamestnavatele": {"nazev": "Měsíce, za které náleží sleva zaměstnavateli", "model": "slevy na pojistnem: mesice slevy zamestnavatele"},
-    "mesiceZamestnance": {"nazev": "Měsíce, za které náleží sleva zaměstnanci", "model": "slevy na pojistnem: mesice slevy zamestnance"}
+    "mesiceZamestnance": {"nazev": "Měsíce, za které náleží sleva zaměstnanci", "model": "slevy na pojistnem: mesice slevy zamestnance"},
+    "sjednano": {"nazev": "Sjednaný počet hodin týdně"},
+    "sleva": {"nazev": "Sleva při nesplnění podmínek", "model": "slevy na pojistnem: sleva zamestnavatele"},
+    "bezSlevy": {"nazev": "Měsíc a důvod nepřiznání slevy", "model": "slevy na pojistnem: mesice bez slevy"}
   },
   "priklady": [
     {
@@ -240,6 +243,16 @@
       "popis": "Zaměstnavatel slevu odečte už za měsíc, v němž zaměstnanec požádá a doloží podmínky, a pak v dalších měsících. Důchod pobírá od ledna, měsíc žádosti a mzdu volíme.",
       "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 5, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}], "slevyPojistneho": [{"druh": "starobniDuchodce", "platce": 1, "od": "2025-01-01", "zadost": "2025-03-20"}]}},
       "hodnoty": {"mesiceZamestnance": "3., 4., 5."}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "nazev": "Sjednáno 35 hodin, odpracováno nejvýše 30 hodin týdně v průměru",
+      "popis": "ČSSZ v odpovědi k rozsahu pracovní doby vylučuje slevu i při menším skutečném rozsahu práce. Volíme březen, jednoho pracovníka staršího 55 let, mzdu 30 000 Kč, 120 hodin práce a včasné oznámení.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 35, "odpracovano": 120}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
+      "zadano": {"sjednano": 35},
+      "hodnoty": {"sjednano": 35, "sleva": 0, "bezSlevy": "za zamestnance u platce 1 (3.): tydenni doba mimo 8 az 30 hodin"}
     }
   ],
   "mimoModel": [

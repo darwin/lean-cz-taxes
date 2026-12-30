@@ -1,0 +1,33 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "VUT v Brně, Zdanění příjmů studentů v České republice, tabulka 29 a její výklad na s. 69",
+    "url": "https://www.vut.cz/www_base/zav_prace_soubor_verejne.php?file_id=281174#page=69"
+  },
+  "radky": {
+    "prijmy": {"nazev": "Příjmy ze živnosti"},
+    "druh": {"nazev": "Druh samostatné činnosti", "model": "duchodove: druh cinnosti § 9"},
+    "mesice": {"nazev": "Měsíce vedlejší činnosti pro účast", "model": "duchodove: mesicu pro ucast § 10"},
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "dan": {"nazev": "Daň před slevami", "model": "dan § 16"},
+    "poSleve": {"nazev": "Daň po slevách", "model": "dan poplatnika § 16ab"},
+    "rozhodna": {"nazev": "Rozhodná částka pro účast", "model": "duchodove: rozhodna castka § 10"},
+    "socialni": {"nazev": "Roční důchodové pojistné", "model": "duchodove: pojistne OSVC § 7/1"},
+    "zdravotni": {"nazev": "Roční zdravotní pojištění", "model": "zdravotni: pojistne OSVC § 2"},
+    "zalohy": {"nazev": "Povinné zálohy na zdravotní pojištění", "model": "zdravotni: soucet povinnych zaloh"},
+    "cisty": {"nazev": "Čistý roční příjem po dani a pojistném", "model": "penezni tok po DPFO a pojistnem"}
+  },
+  "priklady": [
+    {
+      "nazev": "První rok podnikání při studiu",
+      "popis": "Zdroj krátí rozhodnou částku o pět měsíců. Podle zadání na s. 68 počítáme podnikání od června do prosince. Po celou dobu platí pojistné i stát. Tabulka počítá čistý příjem bez peněžních výdajů.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 110000, "vydaje": "pausal"}, "pojistne": {"duchodoveVedlejsiMesicu": 7, "zdravotniZalohy": {"zahajeni": true, "cinnost": [6, 7, 8, 9, 10, 11, 12], "stat": [6, 7, 8, 9, 10, 11, 12]}}, "tok": {"prijato": 110000, "zaplaceno": 0}},
+      "zadano": {"prijmy": 110000, "druh": "vedlejsi", "mesice": 7},
+      "hodnoty": {"prijmy": 110000, "druh": "vedlejsi", "mesice": 7, "zaklad": 44000, "dan": 6600, "poSleve": 0, "rozhodna": 65180, "socialni": 0, "zdravotni": 2970, "zalohy": 0, "cisty": 107030},
+      "odchylky": {"model": {"rozhodna": 65176}, "duvod": "Text krátí roční částku o pět dvanáctin. Model za každý chybějící měsíc odečte jednu dvanáctinu zaokrouhlenou nahoru. Výsledek účasti se zde nemění."}
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Finance.cz, přeplatky na daňovém bonusu za rok 2023, příklady 1 až 3",
+    "url": "https://www.finance.cz/clanky/549352-rocni-danovy-bonus-2023/"
+  },
+  "radky": {
+    "mzda": {"nazev": "Hrubá měsíční mzda"},
+    "pojisteni": {"nazev": "Odpočet životního pojištění"},
+    "skolkovne": {"nazev": "Uplatněné školkovné"},
+    "mesicni": {"nazev": "Součet vyplacených měsíčních bonusů", "model": "mzdy: uhrn bonusu"},
+    "rocni": {"nazev": "Roční bonus jako záporná konečná daň", "model": {"minus": ["zuctovani: konecna dan po bonusu"]}},
+    "vyplaceno": {"nazev": "Částka k výplatě po zúčtování", "model": "zuctovani: vyplaceno"}
+  },
+  "priklady": [
+    {
+      "nazev": "Životní pojištění při dvou dětech",
+      "popis": "Příklad 1. Stejná mzda a měsíční zvýhodnění na dvě děti po všech dvanáct měsíců, odpočet až v ročním zúčtování.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 2, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 3, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 4, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 5, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 6, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 7, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 8, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 9, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 10, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 11, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}, {"mesic": 12, "hrubaMzda": 25000, "osobni": {"deti": [false, false]}}], "osobni": {"deti": [false, false]}, "priznani": {"prohlaseniUVsech": true}, "rocniZuctovani": {"zadost": true}, "odpocty": {"zivotniPojisteni": 12000}},
+      "zadano": {"mzda": 25000, "pojisteni": 12000},
+      "hodnoty": {"mzda": 25000, "pojisteni": 12000, "mesicni": 23364, "vyplaceno": 1800}
+    },
+    {
+      "nazev": "Školkovné za mladší dítě",
+      "popis": "Příklad 2. Při celoroční práci a zvýhodnění na dvě děti porovnáváme konečný nárok i doplatek po odečtení měsíčních bonusů.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 2, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 3, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 4, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 5, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 6, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 7, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 8, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 9, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 10, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 11, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}, {"mesic": 12, "hrubaMzda": 35000, "osobni": {"deti": [false, false]}}], "osobni": {"deti": [false, false], "skolkovne": [12000]}, "priznani": {"prohlaseniUVsech": true}, "rocniZuctovani": {"zadost": true}},
+      "zadano": {"mzda": 35000, "skolkovne": 12000},
+      "hodnoty": {"mzda": 35000, "skolkovne": 12000, "mesicni": 5364, "rocni": 17364, "vyplaceno": 12000}
+    },
+    {
+      "nazev": "Nástup v březnu a tři děti",
+      "popis": "Příklad 3. Měsíční bonusy se vyplácejí od března, roční zvýhodnění náleží i za leden a únor.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"mzdyPoMesicich": [{"mesic": 3, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 4, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 5, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 6, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 7, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 8, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 9, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 10, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 11, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}, {"mesic": 12, "hrubaMzda": 44000, "osobni": {"deti": [false, false, false]}}], "osobni": {"deti": [false, false, false]}, "priznani": {"prohlaseniUVsech": true}, "rocniZuctovani": {"zadost": true}},
+      "zadano": {"mzda": 44000},
+      "hodnoty": {"mzda": 44000, "mesicni": 14170, "vyplaceno": 10894},
+      "odchylky": {"model": {"vyplaceno": 16034}, "duvod": "Článek vyčíslil doplatek jen jako zvýhodnění na tři děti za dva měsíce. V ročním zúčtování model navíc využije i zbývající část celoroční slevy na poplatníka za oba měsíce bez mzdy."}
+    }
+  ]
+}

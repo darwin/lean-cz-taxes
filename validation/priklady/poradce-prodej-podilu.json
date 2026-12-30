@@ -1,0 +1,30 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, prodej cenných papírů a podílu obchodní korporace, příklad 1",
+    "url": "https://www.i-poradce.cz/dokument/prodej-cennych-papiru-a-podilu-obchodni-korporace/164055"
+  },
+  "radky": {
+    "puvodni": {"nazev": "Nabývací cena původního podílu"},
+    "navyseni": {"nazev": "Dodatečný vklad"},
+    "cena": {"nazev": "Celková cena podílu"},
+    "osvobozeno": {"nazev": "Osvobozený příjem ze starší části", "model": "podily: osvobozeno"},
+    "prijmy": {"nazev": "Zdanitelný příjem z navýšení", "model": "podily: ostatni prijmy"},
+    "vydaje": {"nazev": "Uznaná nabývací cena zdanitelné části", "model": "podily: ostatni vydaje"}
+  },
+  "priklady": [
+    {
+      "nazev": "Původní vklad splní časový test, navýšení nikoli",
+      "popis": "Zadáváme dvě části podílu s cenami už rozdělenými podle příkladu. Porovnáváme časový test a příslušnost výdajů k mladší části. Pro oba vklady volíme 1. leden daného roku a pro převod 1. listopad.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"ostatni": {"podily": [{"nabyti": "2017-01-01", "prevod": "2024-11-01", "cena": 66660, "nabyvaciCena": 50000}, {"nabyti": "2023-01-01", "prevod": "2024-11-01", "cena": 133340, "nabyvaciCena": 100000}]}},
+      "zadano": {"puvodni": 50000, "navyseni": 100000, "cena": 200000, "osvobozeno": 66660, "prijmy": 133340},
+      "hodnoty": {"puvodni": 50000, "navyseni": 100000, "cena": 200000, "osvobozeno": 66660, "prijmy": 133340, "vydaje": 100000}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Rozdělení celkové ceny podílu podle výše vkladů", "duvod": "Model dostává samostatnou prodejní cenu každé části, poměr ani jeho zaokrouhlení nepočítá."}
+  ]
+}

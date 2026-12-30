@@ -1,0 +1,29 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, sleva na pojistném zaměstnavatele v rámci JMHZ, příklad za květen na s. 1",
+    "url": "https://www.cssz.gov.cz/documents/20143/2100276/AKTUALITA_Sleva_na_pojistne%CC%81m_zame%CC%8Cstnavatele_%28zkra%CC%81cene%CC%81_u%CC%81vazky%29__uplatn%CC%8Cova%CC%81ni%CC%81_v_ra%CC%81mci_JMHZ.pdf/b0bab853-ffe1-43b3-1bfd-949f9b7500e7#page=1"
+  },
+  "prikaz": "propojene",
+  "radky": {
+    "prvni": {"nazev": "Vyměřovací základ prvního zaměstnance"},
+    "druhy": {"nazev": "Vyměřovací základ druhého zaměstnance"},
+    "uhrn": {"nazev": "Úhrn obou základů při mzdě bez dalších složek", "model": "firmy.podnik.mzdoveMesice[0].hrube"},
+    "sleva": {"nazev": "Sleva za oba zaměstnance", "model": "firmy.podnik.mzdoveOdvody.platby[0].slevaFirmy"}
+  },
+  "priklady": [
+    {
+      "nazev": "Sleva za dvě osoby v témže měsíci",
+      "popis": "Podle úpravy JMHZ v dokumentu volíme květen 2026. U obou osob zadáváme mzdu rovnou vyměřovacímu základu, věk alespoň 55 let, úvazek 20 hodin, 80 hodin práce a včasné oznámení. Jiné mzdy firma nemá.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "vstup": {"druh": "propojeny", "rok": 2026, "subjekty": {"clovek": {"druh": "osoba", "nazev": "Zaměstnanec"}, "podnik": {"druh": "firma", "nazev": "Podnik"}, "druhy": {"druh": "osoba", "nazev": "Druhý"}}, "varianty": [{"nazev": "Zkrácené úvazky", "udaje": {"clovek": {"pojistovna": "vzp", "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": "podnik", "od": "2026-05-01", "oznameno": "2026-05-01"}], "prohlaseniU": {"podnik": [5]}}, "podnik": {"starsiZisk": 0, "vyplataZisku": 0, "rozpisOdvodu": true, "mzda": {"clovek": [0, 0, 0, 0, {"castka": 20000, "hodiny": {"tydne": 20, "odpracovano": 80}}, 0, 0, 0, 0, 0, 0, 0], "druhy": [0, 0, 0, 0, {"castka": 30000, "hodiny": {"tydne": 20, "odpracovano": 80}}, 0, 0, 0, 0, 0, 0, 0]}}, "druhy": {"pojistovna": "vzp", "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": "podnik", "od": "2026-05-01", "oznameno": "2026-05-01"}], "prohlaseniU": {"podnik": [5]}}}}]},
+      "zadano": {"prvni": 20000, "druhy": 30000},
+      "hodnoty": {"prvni": 20000, "druhy": 30000, "uhrn": 50000, "sleva": 2500}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Oprava individualizované části hlášení", "duvod": "Případ ověřuje výši slevy. Model neposuzuje přijetí ani opravy jednotlivých částí JMH."}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, OSVČ z pohledu daně z příjmů a pojištění v roce 2024, příklad 49",
+    "url": "https://www.i-poradce.cz/dokument/osvc-z-pohledu-dane-z-prijmu-a-pojisteni-v-roku-2024/163477"
+  },
+  "radky": {
+    "pasmo": {"nazev": "Zvolené pásmo", "model": "pausalni: zvolene pasmo § 2a/1"},
+    "mesice": {"nazev": "Měsíce v režimu", "model": "pausalni: mesicu v rezimu § 7a/6"},
+    "zaloha": {"nazev": "Měsíční paušální záloha", "model": "pausalni: mesicni zaloha § 38lk"},
+    "rovnost": {"nazev": "Daň odpovídá paušální dani", "model": "pausalni: dan rovna pausalni § 7a/1"},
+    "duvod": {"nazev": "Důvod nesplnění podmínek", "model": "pausalni: duvody § 7a"},
+    "priznani": {"nazev": "Povinnost podat přiznání", "model": "podat priznani § 38g"},
+    "dan": {"nazev": "Zaplacené zálohy na daň", "model": "z pausalnich zaloh: dan (r. 86)"},
+    "duchodove": {"nazev": "Započtené zálohy na důchodové pojištění", "model": "z pausalnich zaloh: duchodove"},
+    "zdravotni": {"nazev": "Započtené zálohy na zdravotní pojištění", "model": "z pausalnich zaloh: zdravotni"}
+  },
+  "priklady": [
+    {
+      "nazev": "Zaměstnání od září a všech dvanáct paušálních záloh",
+      "popis": "Při vstupu od ledna volíme příjmy ze živnosti 600 000 Kč a za čtyři měsíce zaměstnání úhrn 160 000 Kč. Tři roční částky ze zdroje předáváme jako skutečně uhrazené. Ověřujeme jejich započtení při nesplnění podmínek.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 600000}, "zamestnani": 160000, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy": {"dan": 1200, "duchodove": 53160, "zdravotni": 35616}}},
+      "zadano": {"pasmo": 1, "zaloha": 7498, "dan": 1200, "duchodove": 53160, "zdravotni": 35616},
+      "hodnoty": {"pasmo": 1, "zaloha": 7498, "dan": 1200, "duchodove": 53160, "zdravotni": 35616, "mesice": 12, "rovnost": "ne (pism. b)", "duvod": "zamestnani", "priznani": "ano (dalsi prijmy)"}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Infoportál, Pojistné na sociální pojištění u zaměstnavatelů a zaměstnanců, příklad změny zaměstnavatele v září 2026",
+    "url": "https://www.infoportal.cz/avs2/33/pojistne-na-socialni-pojisteni-u-zamestnavatelu-a-zamestnancu-uniqueidmRRWSbk196FNf8-jVUh4EtZkJFYKrujDfeTHvK5ZwKOkukZUzLWmsA/?coolurl=1&forcedesktop=on&sekce=33&uniqueid=mRRWSbk196FNf8-jVUh4EtZkJFYKrujDfeTHvK5ZwKOkukZUzLWmsA"
+  },
+  "radky": {
+    "prvni": {"nazev": "Mzda do srpna"},
+    "druhy": {"nazev": "Mzda od září"},
+    "potvrzeniA": {"nazev": "Úhrn u prvního zaměstnavatele"},
+    "potvrzeniB": {"nazev": "Úhrn u druhého zaměstnavatele"},
+    "uhrn": {"nazev": "Součet základů u obou zaměstnavatelů", "model": "mzdy: socialni zaklady"},
+    "preplatek": {"nazev": "Nárok na vrácení pojistného", "model": "mzdy: preplatek"},
+    "vraceno": {"nazev": "Vyplacená částka po vyřízení žádosti", "model": "mzdy: vraceno"}
+  },
+  "priklady": [
+    {
+      "nazev": "Vratka za rok 2026 po podání žádosti v roce 2027",
+      "popis": "Podle příkladu volíme stav po vrácení celého přeplatku na žádost v následujícím roce. Do modelu zadáváme obě potvrzení a vyplacenou částku. Z mezd model počítá součet základů a samotný nárok. Den výplaty ani peněžní tok neporovnáváme.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 5, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 6, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 7, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 8, "druh": "pomer", "sjednano": 250000, "castka": 250000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 9, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 10, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 11, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 12, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}], "potvrzeni": [{"platce": 1, "zaklad": 2000000}, {"platce": 2, "zaklad": 960000}], "vraceno": 43281}},
+      "zadano": {"prvni": 250000, "druhy": 240000, "vraceno": 43281},
+      "hodnoty": {"prvni": 250000, "druhy": 240000, "vraceno": 43281, "potvrzeniA": 2000000, "potvrzeniB": 960000, "uhrn": 2960000, "preplatek": 43281}
+    }
+  ]
+}

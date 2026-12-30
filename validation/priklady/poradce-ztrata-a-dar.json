@@ -1,0 +1,32 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, Daně v praxi, oddíl 4.1 o odpočtu daru a části ztráty v roce 2026",
+    "url": "https://www.i-poradce.cz/dokument/dane-v-praxi/166014"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "ztrata": {"nazev": "Neuplatněná ztráta z roku 2024"},
+    "dar": {"nazev": "Poskytnutý dar"},
+    "odecet": {"nazev": "Volba odpočtu ztráty", "model": "ztrata 2024: uplatneno"},
+    "zbyva": {"nazev": "Nevyčerpaná ztráta do dalších let", "model": "ztrata 2024: pro dalsi rok"},
+    "poZtrate": {"nazev": "Základ po odpočtu ztráty", "model": {"plus": ["zaklad dane § 5"], "minus": ["ztrata 2024: uplatneno"]}},
+    "odecteno": {"nazev": "Uplatněná hodnota daru", "model": "nezdanitelne casti § 15"},
+    "poDaru": {"nazev": "Celkový základ po zaokrouhlení", "model": "zaklad zaokr. § 16/2"},
+    "dan": {"nazev": "Daň před slevou", "model": "dan § 16"},
+    "sleva": {"nazev": "Uplatněná sleva na poplatníka", "model": "uplatnene slevy § 35ba"},
+    "povinnost": {"nazev": "Daňová povinnost", "model": "dan poplatnika § 16ab"}
+  },
+  "priklady": [
+    {
+      "nazev": "Částečný odpočet ztráty zachová celý odpočet daru",
+      "popis": "Ztrátu přiřazujeme roku 2024 podle zadání, nadpisu i závěru. Jediný řádek tabulky uvádí 2023. Základ živnosti zadáváme bez výdajů a volbu výše odpočtu přebíráme ze zdroje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 305000, "vydaje": "skutecne", "skutecneVydaje": 0}, "odpocty": {"dary": 20000}, "drivejsiZtraty": [{"rok": 2024, "zustatek": 105000, "uplatnit": 79400}]},
+      "zadano": {"zaklad": 305000, "ztrata": 105000, "dar": 20000, "odecet": 79400},
+      "hodnoty": {"zaklad": 305000, "ztrata": 105000, "dar": 20000, "odecet": 79400, "zbyva": 25600, "poZtrate": 225600, "odecteno": 20000, "poDaru": 205600, "dan": 30840, "sleva": 30840, "povinnost": 0}
+    }
+  ]
+}

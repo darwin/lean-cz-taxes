@@ -1,0 +1,27 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Ministerstvo financí, povinný příspěvek na produkty spoření na stáří, souběh s dosavadním příspěvkem",
+    "url": "https://mf.gov.cz/cs/financni-trh/soukrome-penzijni-systemy/iii-pilir-doplnkove-penzijni-sporeni-a-p/povinny-prispevek-zamestnavatele-na-produkty-spore"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Únorový vyměřovací základ"},
+    "mesic": {"nazev": "Měsíce s povinným příspěvkem", "model": "prispevek na sporeni: mesice"},
+    "prispevek": {"nazev": "Povinný příspěvek za jediný měsíc s nárokem", "model": "prispevek na sporeni: za rok"}
+  },
+  "priklady": [
+    {
+      "nazev": "Penzijní připojištění s nárokem za únor",
+      "popis": "Volíme oznámení v polovině ledna, v obou měsících stejnou mzdu a tři osmihodinové rizikové směny. Jediným měsícem s nárokem je únor.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 25000, "castka": 25000, "prohlaseni": false, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}, {"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 25000, "castka": 25000, "prohlaseni": false, "rizikoveSmeny": [{"pocet": 3, "delka": 8}]}], "prispevekNaSporeni": [{"platce": 1, "uplatneno": "2026-01-15", "produkt": "penzijniPripojisteni"}]}},
+      "zadano": {"zaklad": 25000},
+      "hodnoty": {"zaklad": 25000, "mesic": "2.", "prispevek": 1000}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Započtení dosavadního příspěvku v březnu", "duvod": "Roční tabulka určuje nárok, nepáruje ho s platbou zaměstnavatele penzijní společnosti."}
+  ]
+}

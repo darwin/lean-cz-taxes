@@ -1,0 +1,26 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "EURODANĚ, maximální vyměřovací základ a vrácení přeplatku, praktický příklad 2",
+    "url": "https://www.eurodane.cz/cz/blog/socialni-pojisteni-maximalni-vymerovaci-zaklad-a-vraceni-preplatku/"
+  },
+  "radky": {
+    "prvni": {"nazev": "Měsíční mzda od ledna do července"},
+    "druhy": {"nazev": "Měsíční mzda od srpna do prosince"},
+    "uhrn": {"nazev": "Úhrn základů u obou zaměstnavatelů", "model": "mzdy: socialni zaklady"},
+    "preplatek": {"nazev": "Přeplatek zaměstnance nad ročním maximem", "model": "mzdy: preplatek"}
+  },
+  "priklady": [
+    {
+      "nazev": "Změna zaměstnavatele v srpnu",
+      "popis": "Podle použitého maxima jde o rok 2024. U každého zaměstnavatele volíme jeden pracovní poměr. Článek uvádí nárok, skutečné vrácení nedokládá.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 255000, "castka": 255000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 255000, "castka": 255000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 255000, "castka": 255000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 255000, "castka": 255000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 5, "druh": "pomer", "sjednano": 255000, "castka": 255000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 6, "druh": "pomer", "sjednano": 255000, "castka": 255000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 7, "druh": "pomer", "sjednano": 255000, "castka": 255000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 8, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 9, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 10, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 11, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 12, "druh": "pomer", "sjednano": 240000, "castka": 240000, "prohlaseni": false}]}},
+      "zadano": {"prvni": 255000, "druhy": 240000},
+      "hodnoty": {"prvni": 255000, "druhy": 240000, "uhrn": 2985000, "preplatek": 62095},
+      "odchylky": {"model": {"preplatek": 62096}, "duvod": "Při sazbě 7,1 % z přesahu 874 584 Kč článek uvádí celé koruny bez zaokrouhlení nahoru. Model zaokrouhluje pojistné z přesahu nahoru."}
+    }
+  ]
+}

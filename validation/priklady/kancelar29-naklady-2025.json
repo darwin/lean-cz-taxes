@@ -1,0 +1,68 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Kancelář 29, měsíční náklady zaměstnavatele v roce 2025, části 1 až 3",
+    "url": "https://kancelar29.cz/kolik-stoji-udrzeni-zamestnance-v-roce-2025/"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá mzda nebo odměna"},
+    "socialniFirma": {"nazev": "Sociální pojištění zaměstnavatele", "model": "mzdy: socialni zamestnavatele"},
+    "zdravotniFirma": {"nazev": "Zdravotní pojištění zaměstnavatele", "model": "mzdy: zdravotni zamestnavatele"},
+    "odvody": {"nazev": "Odvody zaměstnavatele", "model": "mzdy: pojistne zamestnavatele"},
+    "naklad": {"nazev": "Náklady na pracovní poměr", "model": "mzda 1: naklad zamestnavatele"},
+    "celkem": {"nazev": "Celkový náklad zaměstnavatele", "model": "mzdy: naklad zamestnavatele"}
+  },
+  "priklady": [
+    {
+      "nazev": "Plný úvazek",
+      "popis": "Část 1. Volíme lednovou mzdu bez prohlášení.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 40000, "castka": 40000, "prohlaseni": false}]}},
+      "zadano": {"hruba": 40000},
+      "hodnoty": {"hruba": 40000, "socialniFirma": 9920, "zdravotniFirma": 3600, "odvody": 13520, "naklad": 53520}
+    },
+    {
+      "nazev": "Částečný úvazek pod rozhodným příjmem",
+      "popis": "Část 2, první příklad. Částečný úvazek zadáváme jako lednový pracovní poměr se sjednanou mzdou.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 4000, "castka": 4000, "prohlaseni": false}]}},
+      "zadano": {"hruba": 4000},
+      "hodnoty": {"hruba": 4000, "odvody": 0, "naklad": 4000},
+      "odchylky": {"model": {"odvody": 360, "naklad": 4360}, "duvod": "Článek uvádí nulové odvody bez upřesnění vztahu. Při zvoleném pracovním poměru model i pod hranicí nemocenského pojištění započte zdravotní pojištění zaměstnavatele."}
+    },
+    {
+      "nazev": "Částečný úvazek nad rozhodným příjmem",
+      "popis": "Část 2, druhý příklad. Opět volíme lednový pracovní poměr.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 6000, "castka": 6000, "prohlaseni": false}]}},
+      "zadano": {"hruba": 6000},
+      "hodnoty": {"hruba": 6000, "socialniFirma": 1488, "zdravotniFirma": 540, "odvody": 2028, "naklad": 8028}
+    },
+    {
+      "nazev": "Dohoda bez odvodů",
+      "popis": "Část 3, první příklad. Jedinou dohodu zúčtujeme v lednu bez prohlášení.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [10000], "prohlaseni": false}]},
+      "zadano": {"hruba": 10000},
+      "hodnoty": {"hruba": 10000, "odvody": 0, "celkem": 10000}
+    },
+    {
+      "nazev": "Dohoda s odvody",
+      "popis": "Část 3, druhý příklad. Opět volíme leden a jedinou dohodu bez prohlášení.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12000], "prohlaseni": false}]},
+      "zadano": {"hruba": 12000},
+      "hodnoty": {"hruba": 12000, "socialniFirma": 2976, "zdravotniFirma": 1080, "odvody": 4056, "celkem": 16056}
+    }
+  ]
+}

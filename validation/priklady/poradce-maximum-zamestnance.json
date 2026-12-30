@@ -1,0 +1,40 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, Pojištění – zdravotní, sociální, nemocenské, příklady 39 a 40 k maximálnímu vyměřovacímu základu",
+    "url": "https://www.i-poradce.cz/dokument/pojisteni-zdravotni-socialni-nemocenske/165782"
+  },
+  "radky": {
+    "mzda": {"nazev": "Měsíční mzda"},
+    "prvni": {"nazev": "Úhrn u prvního zaměstnavatele"},
+    "druhy": {"nazev": "Úhrn u druhého zaměstnavatele"},
+    "uhrn": {"nazev": "Součet základů, ze kterých bylo pojistné skutečně sraženo", "model": "mzdy: socialni zaklady"},
+    "vypocet": {"nazev": "Součet použitý ve výpočtu přesahu"},
+    "socialni": {"nazev": "Sociální pojištění zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "socialniFirma": {"nazev": "Sociální pojištění zaměstnavatele", "model": "mzdy: socialni zamestnavatele"},
+    "preplatek": {"nazev": "Přeplatek zaměstnance na sociálním pojištění", "model": "mzdy: preplatek"}
+  },
+  "priklady": [
+    {
+      "nazev": "Strop u jednoho zaměstnavatele",
+      "popis": "Příklad 39. Stejná mzda po celý rok. V listopadu se odvede pojistné už jen z části mzdy, v prosinci se neodvádí.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 5, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 6, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 7, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 8, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 9, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 10, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 11, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 12, "druh": "pomer", "sjednano": 220000, "castka": 220000, "prohlaseni": false}]}},
+      "zadano": {"mzda": 220000},
+      "hodnoty": {"mzda": 220000, "uhrn": 2350416, "socialni": 166880, "socialniFirma": 582904}
+    },
+    {
+      "nazev": "Strop překročený až součtem u dvou zaměstnavatelů",
+      "popis": "Příklad 40. Pro roční úhrny volíme jednorázové mzdy v lednu a červenci. Porovnáváme nárok na vrácení. Skutečnou výplatu zdroj neuvádí.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 1150000, "castka": 1150000, "prohlaseni": false}, {"platce": 2, "vztah": 1, "mesic": 7, "druh": "pomer", "sjednano": 1310000, "castka": 1310000, "prohlaseni": false}]}},
+      "zadano": {"prvni": 1150000, "druhy": 1310000},
+      "hodnoty": {"prvni": 1150000, "druhy": 1310000, "uhrn": 1460000, "vypocet": 2460000, "preplatek": 7781},
+      "odchylky": {"model": {"uhrn": 2460000}, "duvod": "Text při sčítání základů uvádí o milion nižší součet než ve výpočtu přesahu v následujícím odstavci. Výpočet přesahu používá stejný součet jako model. Přeplatek souhlasí."}
+    }
+  ]
+}

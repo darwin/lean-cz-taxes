@@ -1,0 +1,22 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Finanční zápisník, osoba bez zdanitelných příjmů, výpočet za celý rok 2026",
+    "url": "https://www.financnizapisnik.cz/osoba-bez-zdanitelnych-prijmu-zdravotni-pojisteni/"
+  },
+  "radky": {
+    "mesic": {"nazev": "Měsíční pojistné", "model": "OBZP: mesic 1"},
+    "rok": {"nazev": "Roční pojistné", "model": "OBZP: rok"}
+  },
+  "priklady": [
+    {
+      "nazev": "Dvanáct měsíců bez zdanitelných příjmů",
+      "popis": "Po celý rok trvá povinnost platit pojistné jako OBZP. Měsíční částku porovnáváme za leden.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"obzp": {"trvalyPobyt": true, "zamestnani": [], "osvc": [], "stat": []}},
+      "hodnoty": {"mesic": 3024, "rok": 36288}
+    }
+  ]
+}

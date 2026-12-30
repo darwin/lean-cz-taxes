@@ -1,0 +1,333 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "UTB ve Zlíně, Uplatnění paušální daně u fyzické osoby, čtyři případové studie v kapitole 9, s. 42–62",
+    "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=42"
+  },
+  "radky": {
+    "prijem": {"nazev": "Příjmy ze samostatné činnosti"},
+    "druh": {"nazev": "Druh samostatné činnosti", "model": "duchodove: druh cinnosti § 9"},
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "polovina": {"nazev": "Polovina základu před použitím minima", "model": "duchodove: 50 % zakladu § 7"},
+    "dan": {"nazev": "Výsledná daň po odečtení bonusu", "model": "rocni dan minus narok na bonus"},
+    "socialni": {"nazev": "Roční důchodové pojistné", "model": "duchodove: pojistne OSVC § 7/1"},
+    "zdravotni": {"nazev": "Roční zdravotní pojištění", "model": "zdravotni: pojistne OSVC § 2"},
+    "celkem": {"nazev": "Celková daň a pojistné po započtení bonusu", "model": {"plus": ["rocni dan minus narok na bonus", "duchodove: pojistne OSVC § 7/1", "zdravotni: pojistne OSVC § 2"]}},
+    "pausalniPrijem": {"nazev": "Příjem v paušálním režimu", "model": "pausalni: prijmy § 7a/1"},
+    "mesice": {"nazev": "Počet měsíců v paušálním režimu", "model": "pausalni: mesicu v rezimu § 7a/5"},
+    "limit": {"nazev": "Příjmy umožňují paušální režim", "model": "pausalni: splnen prijmovy limit § 2a/1"},
+    "pausalniDan": {"nazev": "Roční daňová část v paušálním režimu", "model": "pausalni: pausalni dan § 7a/5"},
+    "mesicne": {"nazev": "Měsíční paušální záloha", "model": "pausalni: mesicni zaloha § 38lk"},
+    "zalohy": {"nazev": "Celková platba za rok v paušálním režimu", "model": "pausalni: uhrn zaloh § 38lk"}
+  },
+  "priklady": [
+    {
+      "nazev": "Studie 1, rok 2021, výdaje 80 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 7 na s. 44, daň po bonusu a odvody tabulka 8 na s. 45–46.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=45",
+      "varianta": {"osvc": {"remeslo": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 200000, "polovina": 100000, "dan": 2160, "socialni": 31049, "zdravotni": 28708, "celkem": 61917}
+    },
+    {
+      "nazev": "Studie 1, rok 2021, výdaje 60 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 7 na s. 44, daň po bonusu a odvody tabulka 8 na s. 45–46.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=45",
+      "varianta": {"osvc": {"zivnost": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 400000, "polovina": 200000, "dan": 32160, "socialni": 58400, "zdravotni": 28708, "celkem": 119268}
+    },
+    {
+      "nazev": "Studie 1, rok 2021, výdaje 40 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 7 na s. 44, daň po bonusu a odvody tabulka 8 na s. 45–46.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=45",
+      "varianta": {"osvc": {"jine": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 600000, "polovina": 300000, "dan": 62160, "socialni": 87600, "zdravotni": 40500, "celkem": 190260}
+    },
+    {
+      "nazev": "Studie 1, paušální režim v roce 2021",
+      "popis": "Pro celoroční režim v tabulce 8 na s. 45–46 volíme volnou živnost. Zadání je na s. 42, měsíční a roční částky v tabulce 5 na s. 36. U pojistného uvádí zdroj součty záloh.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=45",
+      "varianta": {"osvc": {"zivnost": 1000000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"pausalniPrijem": 1000000, "mesice": 12},
+      "hodnoty": {"pausalniPrijem": 1000000, "mesice": 12, "limit": "ano", "pausalniDan": 1200, "mesicne": 5469, "zalohy": 65628}
+    },
+    {
+      "nazev": "Studie 1, rok 2022, výdaje 80 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 7 na s. 44, daň po bonusu a odvody tabulka 9 na s. 47.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=47",
+      "varianta": {"osvc": {"remeslo": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 200000, "polovina": 100000, "dan": 0, "socialni": 34087, "zdravotni": 31518, "celkem": 65605}
+    },
+    {
+      "nazev": "Studie 1, rok 2022, výdaje 60 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 7 na s. 44, daň po bonusu a odvody tabulka 9 na s. 47.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=47",
+      "varianta": {"osvc": {"zivnost": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 400000, "polovina": 200000, "dan": 29160, "socialni": 58400, "zdravotni": 31518, "celkem": 119078}
+    },
+    {
+      "nazev": "Studie 1, rok 2022, výdaje 40 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 7 na s. 44, daň po bonusu a odvody tabulka 9 na s. 47.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=47",
+      "varianta": {"osvc": {"jine": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 600000, "polovina": 300000, "dan": 59160, "socialni": 87600, "zdravotni": 40500, "celkem": 187260}
+    },
+    {
+      "nazev": "Studie 1, paušální režim v roce 2022",
+      "popis": "Pro celoroční režim v tabulce 9 na s. 47 volíme volnou živnost. Zadání je na s. 42, měsíční a roční částky v tabulce 5 na s. 36. U pojistného uvádí zdroj součty záloh.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=47",
+      "varianta": {"osvc": {"zivnost": 1000000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"pausalniPrijem": 1000000, "mesice": 12},
+      "hodnoty": {"pausalniPrijem": 1000000, "mesice": 12, "limit": "ano", "pausalniDan": 1200, "mesicne": 5994, "zalohy": 71928}
+    },
+    {
+      "nazev": "Studie 2, rok 2021, výdaje 80 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 11 na s. 49, daň po bonusu a odvody tabulka 12 na s. 50–51.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=50",
+      "varianta": {"osvc": {"remeslo": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 200000, "polovina": 100000, "dan": -35364, "socialni": 31049, "zdravotni": 28708, "celkem": 24393}
+    },
+    {
+      "nazev": "Studie 2, rok 2021, výdaje 60 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 11 na s. 49, daň po bonusu a odvody tabulka 12 na s. 50–51.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=50",
+      "varianta": {"osvc": {"zivnost": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 400000, "polovina": 200000, "dan": -5364, "socialni": 58400, "zdravotni": 28708, "celkem": 81744}
+    },
+    {
+      "nazev": "Studie 2, rok 2021, výdaje 40 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 11 na s. 49, daň po bonusu a odvody tabulka 12 na s. 50–51.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=50",
+      "varianta": {"osvc": {"jine": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 600000, "polovina": 300000, "dan": 24636, "socialni": 87600, "zdravotni": 40500, "celkem": 152736}
+    },
+    {
+      "nazev": "Studie 2, rok 2022, výdaje 80 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 11 na s. 49, daň po bonusu a odvody tabulka 13 na s. 51–52.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=51",
+      "varianta": {"osvc": {"remeslo": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 200000, "polovina": 100000, "dan": -37524, "socialni": 34087, "zdravotni": 31518, "celkem": 28081}
+    },
+    {
+      "nazev": "Studie 2, rok 2022, výdaje 60 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 11 na s. 49, daň po bonusu a odvody tabulka 13 na s. 51–52.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=51",
+      "varianta": {"osvc": {"zivnost": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 400000, "polovina": 200000, "dan": -8364, "socialni": 58400, "zdravotni": 31518, "celkem": 81554}
+    },
+    {
+      "nazev": "Studie 2, rok 2022, výdaje 40 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 11 na s. 49, daň po bonusu a odvody tabulka 13 na s. 51–52.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=51",
+      "varianta": {"osvc": {"jine": 1000000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 1000000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 1000000, "druh": "hlavni", "zaklad": 600000, "polovina": 300000, "dan": 21636, "socialni": 87600, "zdravotni": 40500, "celkem": 149736}
+    },
+    {
+      "nazev": "Studie 3, rok 2021, výdaje 80 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 15 na s. 54, daň po bonusu a odvody tabulka 16 na s. 55.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=55",
+      "varianta": {"osvc": {"remeslo": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 120000, "polovina": 60000, "dan": 0, "socialni": 31049, "zdravotni": 28708, "celkem": 59757}
+    },
+    {
+      "nazev": "Studie 3, rok 2021, výdaje 60 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 15 na s. 54, daň po bonusu a odvody tabulka 16 na s. 55.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=55",
+      "varianta": {"osvc": {"zivnost": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 240000, "polovina": 120000, "dan": 8160, "socialni": 35040, "zdravotni": 28708, "celkem": 71908}
+    },
+    {
+      "nazev": "Studie 3, rok 2021, výdaje 40 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 15 na s. 54, daň po bonusu a odvody tabulka 16 na s. 55.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=55",
+      "varianta": {"osvc": {"jine": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 360000, "polovina": 180000, "dan": 26160, "socialni": 52560, "zdravotni": 28708, "celkem": 107428}
+    },
+    {
+      "nazev": "Studie 3, paušální režim v roce 2021",
+      "popis": "Pro celoroční režim v tabulce 16 na s. 55 volíme volnou živnost. Zadání je na s. 42, měsíční a roční částky v tabulce 5 na s. 36. U pojistného uvádí zdroj součty záloh.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=55",
+      "varianta": {"osvc": {"zivnost": 600000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"pausalniPrijem": 600000, "mesice": 12},
+      "hodnoty": {"pausalniPrijem": 600000, "mesice": 12, "limit": "ano", "pausalniDan": 1200, "mesicne": 5469, "zalohy": 65628}
+    },
+    {
+      "nazev": "Studie 3, rok 2022, výdaje 80 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 15 na s. 54, daň po bonusu a odvody tabulka 17 na s. 56–57.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=56",
+      "varianta": {"osvc": {"remeslo": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 120000, "polovina": 60000, "dan": 0, "socialni": 34087, "zdravotni": 31518, "celkem": 65605}
+    },
+    {
+      "nazev": "Studie 3, rok 2022, výdaje 60 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 15 na s. 54, daň po bonusu a odvody tabulka 17 na s. 56–57.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=56",
+      "varianta": {"osvc": {"zivnost": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 240000, "polovina": 120000, "dan": 5160, "socialni": 35040, "zdravotni": 31518, "celkem": 71718}
+    },
+    {
+      "nazev": "Studie 3, rok 2022, výdaje 40 %, jen sleva na poplatníka",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 15 na s. 54, daň po bonusu a odvody tabulka 17 na s. 56–57.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=56",
+      "varianta": {"osvc": {"jine": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 360000, "polovina": 180000, "dan": 23160, "socialni": 52560, "zdravotni": 31518, "celkem": 107238}
+    },
+    {
+      "nazev": "Studie 3, paušální režim v roce 2022",
+      "popis": "Pro celoroční režim v tabulce 17 na s. 56–57 volíme volnou živnost. Zadání je na s. 42, měsíční a roční částky v tabulce 5 na s. 36. U pojistného uvádí zdroj součty záloh.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=56",
+      "varianta": {"osvc": {"zivnost": 600000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"pausalniPrijem": 600000, "mesice": 12},
+      "hodnoty": {"pausalniPrijem": 600000, "mesice": 12, "limit": "ano", "pausalniDan": 1200, "mesicne": 5994, "zalohy": 71928}
+    },
+    {
+      "nazev": "Studie 4, rok 2021, výdaje 80 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 19 na s. 59, daň po bonusu a odvody tabulka 20 na s. 60–61.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=60",
+      "varianta": {"osvc": {"remeslo": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 120000, "polovina": 60000, "dan": -37524, "socialni": 31049, "zdravotni": 28708, "celkem": 22233}
+    },
+    {
+      "nazev": "Studie 4, rok 2021, výdaje 60 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 19 na s. 59, daň po bonusu a odvody tabulka 20 na s. 60–61.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=60",
+      "varianta": {"osvc": {"zivnost": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 240000, "polovina": 120000, "dan": -29364, "socialni": 35040, "zdravotni": 28708, "celkem": 34384}
+    },
+    {
+      "nazev": "Studie 4, rok 2021, výdaje 40 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 19 na s. 59, daň po bonusu a odvody tabulka 20 na s. 60–61.",
+      "obdobi": 2021,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=60",
+      "varianta": {"osvc": {"jine": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 360000, "polovina": 180000, "dan": -11364, "socialni": 52560, "zdravotni": 28708, "celkem": 69904}
+    },
+    {
+      "nazev": "Studie 4, rok 2022, výdaje 80 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 19 na s. 59, daň po bonusu a odvody tabulka 21 na s. 61–62.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=61",
+      "varianta": {"osvc": {"remeslo": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 120000, "polovina": 60000, "dan": -37524, "socialni": 34087, "zdravotni": 31518, "celkem": 28081}
+    },
+    {
+      "nazev": "Studie 4, rok 2022, výdaje 60 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 19 na s. 59, daň po bonusu a odvody tabulka 21 na s. 61–62.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=61",
+      "varianta": {"osvc": {"zivnost": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 240000, "polovina": 120000, "dan": -32364, "socialni": 35040, "zdravotni": 31518, "celkem": 34194}
+    },
+    {
+      "nazev": "Studie 4, rok 2022, výdaje 40 %, dvě děti",
+      "popis": "Celoroční hlavní činnost podle zadání na s. 42. Základy uvádí tabulka 19 na s. 59, daň po bonusu a odvody tabulka 21 na s. 61–62.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "url": "https://digilib.k.utb.cz/bitstream/handle/10563/51837/kili%C3%A1nov%C3%A1_2022_dp.pdf?sequence=-1#page=61",
+      "varianta": {"osvc": {"jine": 600000, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "osobni": {"deti": [false, false]}},
+      "zadano": {"prijem": 600000, "druh": "hlavni"},
+      "hodnoty": {"prijem": 600000, "druh": "hlavni", "zaklad": 360000, "polovina": 180000, "dan": -14364, "socialni": 52560, "zdravotni": 31518, "celkem": 69714}
+    }
+  ]
+}

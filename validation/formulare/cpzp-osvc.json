@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "ČPZP, přehled OSVČ za rok 2025 pro neregistrované uživatele",
-    "struktura": "Webový přehled 2025, výpočetní skript 2025.js?v=1v2.172.0",
+    "struktura": "Webový přehled 2025, výpočetní skript 2025.js?v=1v2.172.0 pro ověření 12. 12. a 2025.js?v=1v2.173.0 pro ověření 30. 12. 2026",
     "url": "https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2025/"
   },
   "radky": {
@@ -15,6 +15,8 @@
     "16": {"nazev": "Pojistné", "model": "zdravotni: pojistne OSVC § 2"},
     "41": {"nazev": "Zaplacené zálohy"},
     "43": {"nazev": "Přeplatek nebo záporný doplatek", "model": {"minus": ["zdravotni: doplatek/preplatek"]}},
+    "41 po paušálu": {"nazev": "Platby započtené z paušálních záloh", "model": "z pausalnich zaloh: zdravotni"},
+    "43 po paušálu": {"nazev": "Výsledek po započtení paušálních záloh se znaménkem ČPZP", "model": {"minus": ["vyporadani: doplatek/preplatek zdravotni"]}},
     "51": {"nazev": "Doporučená záloha před volbou typu"},
     "nová": {"nazev": "Nová výše zálohy podle zvoleného typu", "model": "zdravotni: zaloha 4"},
     "3 pro zálohu": {"nazev": "Řádek 3 předchozího roku"}
@@ -99,6 +101,36 @@
       "varianta": {"pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "prehled": {"mesic": 4, "vymerovaciZaklad": 400000, "mesicuVykonu": 12}}}},
       "zadano": {"3 pro zálohu": 800000, "4": 12},
       "hodnoty": {"3 pro zálohu": 800000, "4": 12, "51": 4500, "nová": 4500}
+    },
+    {
+      "nazev": "Přeplatek při ročním minimu po paušálním režimu",
+      "popis": "V přehledu ponecháváme celý rok bez výjimek a zadáváme započtené platby na řádku 41. V modelu pocházejí z prvního pásma. Příjmy nad limitem a skutečné výdaje volíme tak, aby vznikl základ z řádku 3. ČPZP zobrazuje doplatek záporně.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 2100000, "vydaje": "skutecne", "skutecneVydaje": 1600000}, "pojistne": {"zdravotniMinimumMesicu": 12}, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy": {"dan": 1200, "duchodove": 65676, "zdravotni": 37716}}},
+      "zadano": {"3": 500000, "4": 12, "5": 12, "41 po paušálu": 37716},
+      "hodnoty": {"3": 500000, "4": 12, "5": 12, "6": 12, "9": 279342, "14": 279342, "16": 37712, "41 po paušálu": 37716, "43 po paušálu": 4, "51": 2813}
+    },
+    {
+      "nazev": "Doplatek nad ročním minimem po paušálním režimu",
+      "popis": "V přehledu ponecháváme celý rok bez výjimek a zadáváme započtené platby na řádku 41. V modelu pocházejí z prvního pásma. Příjmy nad limitem a skutečné výdaje volíme tak, aby vznikl základ z řádku 3. ČPZP zobrazuje doplatek záporně.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 2100000, "vydaje": "skutecne", "skutecneVydaje": 1500000}, "pojistne": {"zdravotniMinimumMesicu": 12}, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy": {"dan": 1200, "duchodove": 65676, "zdravotni": 37716}}},
+      "zadano": {"3": 600000, "4": 12, "5": 12, "41 po paušálu": 37716},
+      "hodnoty": {"3": 600000, "4": 12, "5": 12, "6": 12, "9": 279342, "14": 300000, "16": 40500, "41 po paušálu": 37716, "43 po paušálu": -2784, "51": 3375}
+    },
+    {
+      "nazev": "Doplatek při vysokém základu po paušálním režimu",
+      "popis": "V přehledu ponecháváme celý rok bez výjimek a zadáváme započtené platby na řádku 41. V modelu pocházejí z prvního pásma. Příjmy nad limitem a skutečné výdaje volíme tak, aby vznikl základ z řádku 3. ČPZP zobrazuje doplatek záporně.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 2100000, "vydaje": "skutecne", "skutecneVydaje": 500000}, "pojistne": {"zdravotniMinimumMesicu": 12}, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy": {"dan": 1200, "duchodove": 65676, "zdravotni": 37716}}},
+      "zadano": {"3": 1600000, "4": 12, "5": 12, "41 po paušálu": 37716},
+      "hodnoty": {"3": 1600000, "4": 12, "5": 12, "6": 12, "9": 279342, "14": 800000, "16": 108000, "41 po paušálu": 37716, "43 po paušálu": -70284, "51": 9000}
     }
   ],
   "mimoModel": [

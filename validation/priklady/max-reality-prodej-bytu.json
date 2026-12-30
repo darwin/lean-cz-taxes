@@ -1,0 +1,55 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "MAX Reality, daň z prodeje nemovitosti, příklady prodeje pronajímaného bytu v roce 2026",
+    "url": "https://www.max-reality.cz/dan-z-prodeje-nemovitosti/"
+  },
+  "radky": {
+    "cena": {"nazev": "Prodejní cena", "model": "nemovitosti: prijem z prodeje"},
+    "porizeni": {"nazev": "Pořizovací cena"},
+    "provize": {"nazev": "Provize včetně DPH"},
+    "advokat": {"nazev": "Advokát a úschova"},
+    "penb": {"nazev": "Průkaz energetické náročnosti"},
+    "mzda": {"nazev": "Dílčí základ daně ze zaměstnání", "model": "dilci zaklad § 6"},
+    "zaklad": {"nazev": "Zdanitelný zisk z prodeje", "model": "nemovitosti: zaklad § 10"},
+    "celkem": {"nazev": "Celkový základ po zaokrouhlení", "model": "zaklad zaokr. § 16/2"},
+    "dan": {"nazev": "Daň při jediném příjmu z prodeje", "model": "dan poplatnika § 16ab"},
+    "priznani": {"nazev": "Povinnost podat přiznání", "model": "podat priznani § 38g"}
+  },
+  "priklady": [
+    {
+      "nazev": "Prodej po sedmi letech",
+      "popis": "V letech uvedených v článku volíme nákup i prodej 1. března. Ve variantě je pouze osvobozený prodej.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"ostatni": {"nemovitosti": [{"nabyti": "2019-03-01", "prodej": "2026-03-01", "cena": 5200000, "nabyvaciCena": 3000000, "vydaje": 0}]}},
+      "zadano": {"cena": 5200000, "porizeni": 3000000},
+      "hodnoty": {"cena": 5200000, "porizeni": 3000000, "dan": 0, "priznani": "ne (do limitu)"}
+    },
+    {
+      "nazev": "Prodej po čtyřech letech",
+      "popis": "Volíme nákup i prodej 1. března. Do výdajů zahrnujeme provizi, právní služby a průkaz energetické náročnosti podle rozpisu zdroje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"ostatni": {"nemovitosti": [{"nabyti": "2022-03-01", "prodej": "2026-03-01", "cena": 5400000, "nabyvaciCena": 4200000, "vydaje": 285360}]}, "zamestnani": 600000},
+      "zadano": {"cena": 5400000, "porizeni": 4200000, "provize": 261360, "advokat": 18000, "penb": 6000, "mzda": 600000},
+      "hodnoty": {"cena": 5400000, "porizeni": 4200000, "provize": 261360, "advokat": 18000, "penb": 6000, "mzda": 600000, "zaklad": 914640, "celkem": 1514600}
+    },
+    {
+      "nazev": "Stejný prodej při vyšší mzdě",
+      "popis": "Volíme nákup i prodej 1. března. Do výdajů zahrnujeme provizi, právní služby a průkaz energetické náročnosti podle rozpisu zdroje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"ostatni": {"nemovitosti": [{"nabyti": "2022-03-01", "prodej": "2026-03-01", "cena": 5400000, "nabyvaciCena": 4200000, "vydaje": 285360}]}, "zamestnani": 1400000},
+      "zadano": {"cena": 5400000, "porizeni": 4200000, "provize": 261360, "advokat": 18000, "penb": 6000, "mzda": 1400000},
+      "hodnoty": {"cena": 5400000, "porizeni": 4200000, "provize": 261360, "advokat": 18000, "penb": 6000, "mzda": 1400000, "zaklad": 914640, "celkem": 2314600}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Dodatečná daň z prodeje a čistý výnos prodávajícího", "duvod": "Roční tabulka jedné varianty neodděluje daň připadající jen na prodej."},
+    {"nazev": "Částečná reinvestice", "duvod": "Model předpokládá použití celé částky na vlastní bytovou potřebu, nebo žádné."}
+  ]
+}

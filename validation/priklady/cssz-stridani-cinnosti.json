@@ -1,0 +1,32 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, Výkon samostatné výdělečné činnosti a starobní důchod, Národní pojištění 7/2017, příklady na s. 8 (PDF s. 2)",
+    "url": "https://www.cssz.gov.cz/documents/20143/247194/NP_7_2017_7_10.pdf/c29286a6-48fe-7c92-cde3-51517ac42424#page=2"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "vykon": {"nazev": "Měsíce výkonu hlavní a vedlejší činnosti", "model": "duchodove: mesicu vykonu § 9"},
+    "nemoc": {"nazev": "Celé měsíce s dávkou při vedlejší činnosti"},
+    "mesice": {"nazev": "Započtené měsíce hlavní a vedlejší činnosti", "model": "duchodove: mesicu pro ucast § 10"},
+    "prijem": {"nazev": "Příjem z vedlejší činnosti pro posouzení účasti", "model": "duchodove: prijem vedlejsi pro ucast § 10"},
+    "rozhodna": {"nazev": "Rozhodná částka v roce 2017"},
+    "ucast": {"nazev": "Účast v roce 2017"}
+  },
+  "priklady": [
+    {
+      "nazev": "Střídání činností s celým měsícem nemocenské",
+      "popis": "Daňový základ zadáváme jako příjmy bez výdajů. Ze šesti měsíců vedlejší činnosti je jeden celý krytý dávkou, pro účast počítáme pět. Počty měsíců uvádíme v pořadí hlavní a vedlejší činnost.",
+      "obdobi": 2017,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2021,
+      "varianta": {"osvc": {"zivnost": 62150, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 5, "duchodoveVedlejsiVykonMesicu": 6, "duchodoveRozhodneMesicu": 5}},
+      "zadano": {"zaklad": 62150, "vykon": "6 + 6", "nemoc": 1},
+      "hodnoty": {"zaklad": 62150, "vykon": "6 + 6", "nemoc": 1, "mesice": "6 + 5", "prijem": 28250, "rozhodna": 28227, "ucast": "hlavni i vedlejsi"},
+      "srovnatelnost": "Pro příjem podle § 10 používá článek i model za rok 2021 stejný poměr pěti měsíců z jedenácti. Porovnáváme pouze rozdělení základu a měsíce. Hranice účasti se mezi roky liší."
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Rozhodná částka a účast za rok 2017", "duvod": "Model nemá parametry roku 2017. Původní hranici a výsledek účasti uchováváme bez porovnání."}
+  ]
+}

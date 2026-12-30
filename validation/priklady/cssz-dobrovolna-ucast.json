@@ -1,0 +1,26 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, chyby v přehledu vedlejší činnosti za rok 2025, přihlášení k účasti v části E, s. 1",
+    "url": "https://www.cssz.gov.cz/documents/20143/2100276/Chyba%2Bp%C5%99i%2Bvypln%C4%9Bn%C3%AD%2Bp%C5%99ehledu%2BOSV%C4%8C%2Bvykon%C3%A1vaj%C3%ADc%C3%AD%2Bvedlej%C5%A1%C3%AD%2B%C4%8Dinnost%2Bse%2Bm%C5%AF%C5%BEe%2Bprodra%C5%BEit.pdf/ce5131f2-4b03-dc24-5fb2-59f78b2eed4d#page=1"
+  },
+  "radky": {
+    "prihlaska": {"nazev": "Volba přihlášení k účasti", "model": "duchodove: prihlaska k ucasti § 10/4"},
+    "ucast": {"nazev": "Vznik účasti na důchodovém pojištění", "model": "duchodove: ucast na pojisteni § 10"}
+  },
+  "priklady": [
+    {
+      "nazev": "Zaškrtnutí přihlášky pod rozhodnou částkou",
+      "popis": "Podle druhé popsané chyby vyplní OSVČ v části E přihlášku, přestože příjmy povinnou účast nezakládají. Volíme celoroční vedlejší činnost a daňový základ 60 000 Kč.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 60000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodovaPrihlaska": true}},
+      "zadano": {"prihlaska": "ano"},
+      "hodnoty": {"prihlaska": "ano", "ucast": "ano"}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Neodvolatelnost přihlášky po podání přehledu", "duvod": "Model posuzuje jedno zadání bez řízení o opravném přehledu."}
+  ]
+}

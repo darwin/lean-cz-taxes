@@ -1,0 +1,37 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Účto 2000, dohoda o pracovní činnosti mimo zaměstnání malého rozsahu, příklady odměn za únor 2025",
+    "url": "https://www.ucto2000.cz/UCTOINFO/pk25020.htm"
+  },
+  "radky": {
+    "hruba": {"nazev": "Zúčtovaná odměna"},
+    "socialni": {"nazev": "Sociální pojištění zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "zdravotni": {"nazev": "Zdravotní pojištění zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "srazka": {"nazev": "Sražená daň ponechaná mimo přiznání", "model": "mzdy: dan mimo rocni DPFO"},
+    "zaloha": {"nazev": "Zálohová daň", "model": "mzda 2: zaloha po slevach"},
+    "cista": {"nazev": "Čistá mzda", "model": "mzda 2: cista mzda"}
+  },
+  "priklady": [
+    {
+      "nazev": "Odměna korunu pod hranicí pro zdravotní pojištění",
+      "popis": "Volíme sjednanou odměnu 4 500 Kč, bez prohlášení a s výjimkou ze zdravotního minima díky samostatné činnosti. Skutečně zúčtovaná odměna se řídí tabulkou.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "dpc", "sjednano": 4500, "castka": 4499, "prohlaseni": false}], "zdravotni": [{"mesic": 2, "osvcMinimum": true}]}},
+      "zadano": {"hruba": 4499},
+      "hodnoty": {"hruba": 4499, "socialni": 320, "zdravotni": 0, "cista": 3505, "srazka": 674}
+    },
+    {
+      "nazev": "Odměna na hranici pro zdravotní pojištění",
+      "popis": "Volíme sjednanou odměnu 4 500 Kč, bez prohlášení a s výjimkou ze zdravotního minima díky samostatné činnosti. Skutečně zúčtovaná odměna se řídí tabulkou.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "dpc", "sjednano": 4500, "castka": 4500, "prohlaseni": false}], "zdravotni": [{"mesic": 2, "osvcMinimum": true}]}},
+      "zadano": {"hruba": 4500},
+      "hodnoty": {"hruba": 4500, "socialni": 320, "zdravotni": 203, "cista": 3302, "zaloha": 675}
+    }
+  ]
+}

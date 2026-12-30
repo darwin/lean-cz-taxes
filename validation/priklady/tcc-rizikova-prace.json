@@ -1,0 +1,27 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "TCC, důchodová reforma a vyšší odvod za organizaci, příklad za leden 2025",
+    "url": "https://tcc.cz/en/inspirace/mzdy-a-pracovni-pravo/639-duchodova-reforma-rizikove-prace-a-vyssi-mira-odvodu-pojistneho-za-organizaci-od-ledna-2025"
+  },
+  "radky": {
+    "mzda": {"nazev": "Hrubá mzda", "model": "mzdy: socialni zaklady"},
+    "hodiny": {"nazev": "Hodiny rizikové práce"},
+    "celkem": {"nazev": "Odpracované hodiny celkem"},
+    "bezny": {"nazev": "Základ pro běžnou sazbu", "model": "zvysena sazba: bezny zaklad"},
+    "vyssi": {"nazev": "Základ pro zvýšenou sazbu", "model": "zvysena sazba: zachranari a hasici"},
+    "mesic": {"nazev": "Měsíc se zvýšenou sazbou", "model": "zvysena sazba: mesice"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rozdělení mzdy podle hodin v riziku",
+      "popis": "Zdroj u příkladu uvádí zvýšenou sazbu 28,8 %. Pro tuto sazbu v lednu 2025 volíme záchranáře. Ověřujeme rozdělení základu při necelých hodinách.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 48454, "castka": 48454, "prohlaseni": false, "narocnaPrace": {"druh": "zachranar", "hodiny": 37.5, "odpracovano": 172.5}}]}},
+      "zadano": {"mzda": 48454, "hodiny": 37.5, "celkem": 172.5, "mesic": "1."},
+      "hodnoty": {"mzda": 48454, "hodiny": 37.5, "celkem": 172.5, "mesic": "1.", "bezny": 37920, "vyssi": 10534}
+    }
+  ]
+}

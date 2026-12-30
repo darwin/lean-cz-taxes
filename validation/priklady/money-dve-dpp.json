@@ -1,0 +1,30 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Money, dvě dohody o provedení práce u jednoho zaměstnavatele v roce 2026",
+    "url": "https://money.cz/novinky-a-tipy/mzdy-a-personalistika/dohody-o-provedeni-prace-od-1-1-2025/"
+  },
+  "radky": {
+    "prvni": {"nazev": "První odměna"},
+    "druha": {"nazev": "Druhá odměna"},
+    "hruba": {"nazev": "Hrubá měsíční odměna", "model": "mzdy: socialni zaklady"},
+    "zaloha": {"nazev": "Záloha po slevách", "model": "DPP 1/1: zaloha"},
+    "socialni": {"nazev": "Sociální pojištění zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "zdravotni": {"nazev": "Zdravotní pojištění zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "cista": {"nazev": "Čistá odměna", "model": "DPP 1/1: cista odmena"},
+    "odvody": {"nazev": "Odvody zaměstnavatele", "model": "mzdy: pojistne zamestnavatele"},
+    "naklad": {"nazev": "Náklady zaměstnavatele na dohodu", "model": "DPP 1/1: naklad"}
+  },
+  "priklady": [
+    {
+      "nazev": "Dvě podlimitní dohody společně zakládají účast",
+      "popis": "Obě odměny bez prohlášení zúčtujeme v lednu. Článek počítá zdravotní pojištění bez doplatku do minima.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [8000, 5000], "prohlaseni": false}]},
+      "zadano": {"prvni": 8000, "druha": 5000},
+      "hodnoty": {"prvni": 8000, "druha": 5000, "hruba": 13000, "zaloha": 1950, "socialni": 923, "zdravotni": 585, "cista": 9542, "odvody": 4394, "naklad": 17394}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "22HLAV, paušální daň pro rok 2022, měsíční platba a vypořádání po skončení roku",
+    "url": "https://www.22hlav.cz/termin-pro-prihlaseni-k-pausalni-dani-v-roce-2022-10-1-2022"
+  },
+  "radky": {
+    "zaloha": {"nazev": "Měsíční paušální záloha", "model": "pausalni: mesicni zaloha § 38lk"},
+    "saldo": {"nazev": "Doplatek či přeplatek při řádné úhradě", "model": "pausalni: saldo pri radne uhrade"},
+    "priznani": {"nazev": "Povinnost podat přiznání", "model": "podat priznani § 38g"}
+  },
+  "priklady": [
+    {
+      "nazev": "Celoroční paušální režim před zavedením pásem",
+      "popis": "Volíme příjmy ze živnosti 900 000 Kč a splnění všech podmínek. Zdroj při pravidelných úhradách vylučuje přeplatek i nedoplatek.",
+      "obdobi": 2022,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2022,
+      "varianta": {"osvc": {"zivnost": 900000}, "pausalniRezim": {"pasmo": 1}},
+      "hodnoty": {"zaloha": 5994, "saldo": 0, "priznani": "ne (pausalni dan)"}
+    }
+  ]
+}

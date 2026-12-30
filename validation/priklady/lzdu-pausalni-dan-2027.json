@@ -1,0 +1,55 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "LZDU, paušální daň v roce 2027, tabulka plateb a výpočet roční přirážky za EET OFF",
+    "url": "https://lzdu.cz/blog/pausalni-dan-2027"
+  },
+  "radky": {
+    "pasmo": {"nazev": "Posuzované pásmo", "model": "pausalni: posuzovana pasma § 7a"},
+    "zaloha": {"nazev": "Měsíční paušální záloha", "model": "pausalni: mesicni zaloha § 38lk"},
+    "celkem": {"nazev": "Úhrn měsíčních záloh", "model": "pausalni: uhrn zaloh § 38lk"},
+    "prirazka": {"nazev": "Roční příplatek za EET OFF", "model": "pausalni: prirazka za rok § 2b a § 16ab/4"}
+  },
+  "priklady": [
+    {
+      "nazev": "První pásmo bez přirážky",
+      "popis": "Příjmy volíme uvnitř pásma pro činnost se 40% výdaji. Porovnáváme dvanáct měsíčních plateb včetně případné přirážky.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"jine": 800000}, "pausalniRezim": {"pasmo": 1, "prirazka": false}},
+      "zadano": {"pasmo": 1},
+      "hodnoty": {"pasmo": 1, "zaloha": 9661, "celkem": 115932}
+    },
+    {
+      "nazev": "První pásmo s EET OFF",
+      "popis": "Příjmy volíme uvnitř pásma pro činnost se 40% výdaji. Porovnáváme dvanáct měsíčních plateb včetně případné přirážky.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"jine": 800000}, "pausalniRezim": {"pasmo": 1, "prirazka": true}},
+      "zadano": {"pasmo": 1},
+      "hodnoty": {"pasmo": 1, "zaloha": 11061, "celkem": 132732, "prirazka": 16800}
+    },
+    {
+      "nazev": "Druhé pásmo",
+      "popis": "Příjmy volíme uvnitř pásma pro činnost se 40% výdaji. Porovnáváme dvanáct měsíčních plateb včetně případné přirážky.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"jine": 1200000}, "pausalniRezim": {"pasmo": 2, "prirazka": false}},
+      "zadano": {"pasmo": 2},
+      "hodnoty": {"pasmo": 2, "zaloha": 16745, "celkem": 200940}
+    },
+    {
+      "nazev": "Třetí pásmo",
+      "popis": "Příjmy volíme uvnitř pásma pro činnost se 40% výdaji. Porovnáváme dvanáct měsíčních plateb včetně případné přirážky.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"jine": 1800000}, "pausalniRezim": {"pasmo": 3, "prirazka": false}},
+      "zadano": {"pasmo": 3},
+      "hodnoty": {"pasmo": 3, "zaloha": 27139, "celkem": 325668}
+    }
+  ]
+}

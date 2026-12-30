@@ -1,0 +1,25 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, dotazy a zajímavosti, zahájení vedlejší činnosti od 1. března 2027",
+    "url": "https://www.cssz.gov.cz/dotazy-a-zajimavosti"
+  },
+  "radky": {
+    "zprosteni": {"nazev": "Zproštění povinnosti platit zálohy v roce zahájení", "model": "duchodove: zprosteni zaloh za zahajeni § 14/9"},
+    "zalohy": {"nazev": "Povinné zálohy na důchodové pojištění za rok", "model": "duchodove: soucet povinnych zaloh"}
+  },
+  "priklady": [
+    {
+      "nazev": "První rok po pěti letech bez činnosti",
+      "popis": "Pro příklad ČSSZ s činností od března volíme poslední předchozí rok 2021 a příjmy nad hranicí účasti. Ověřujeme pouze první rok zproštění.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"osvc": {"zivnost": 500000}, "pojistne": {"duchodoveVedlejsiMesicu": 10, "zahajeniOsvc": {"rok": 2027, "posledniPredchoziRok": 2021}, "duchodoveZalohy": {"mesice": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}},
+      "hodnoty": {"zprosteni": "ano", "zalohy": 0}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Rok 2028", "duvod": "Navazující rok zproštění leží mimo období modelu."}
+  ]
+}

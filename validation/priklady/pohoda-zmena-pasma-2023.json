@@ -1,0 +1,30 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, zvýšení limitu pro registraci DPH a související novinky, příklad 3",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/zvyseni-limitu-pro-registraci-dph-a-souvisejici-novinky/"
+  },
+  "radky": {
+    "prijem": {"nazev": "Příjem advokáta", "model": "pausalni: rozhodne prijmy § 2a/5"},
+    "zvolene": {"nazev": "Zvolené pásmo", "model": "pausalni: zvolene pasmo § 2a/1"},
+    "oznamene": {"nazev": "Oznámené pásmo", "model": "pausalni: oznamene pasmo § 38ldb"},
+    "zaplaceno": {"nazev": "Úhrn měsíčních záloh", "model": "pausalni: uhrn zaloh § 38lk"},
+    "pripustne": {"nazev": "Přípustné pásmo podle příjmů", "model": "pausalni: pripustna pasma § 2a/5"},
+    "pasmo": {"nazev": "Pásmo pro roční daň", "model": "pausalni: pasmo pausalni dane § 7a/6"},
+    "dan": {"nazev": "Roční daň včetně obou pojistných", "model": "pausalni: dan a pojistne za rok"},
+    "doplatek": {"nazev": "Nedoplatek při přechodu do vyššího pásma", "model": "pausalni: rozdil rocniho modelu proti zaloham"},
+    "priznani": {"nazev": "Povinnost podat přiznání", "model": "podat priznani § 38g"}
+  },
+  "priklady": [
+    {
+      "nazev": "Přechod ze druhého do třetího pásma po skončení roku",
+      "popis": "Druhá možnost řešení v příkladu. Poplatník podává oznámení o jiné výši paušální daně. Všech dvanáct záloh uhradil ve druhém pásmu.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"osvc": {"jine": 1800000}, "pausalniRezim": {"pasmo": 2, "oznamenePasmo": 3}},
+      "zadano": {"prijem": 1800000, "zvolene": 2, "oznamene": 3, "zaplaceno": 192000},
+      "hodnoty": {"prijem": 1800000, "zvolene": 2, "oznamene": 3, "zaplaceno": 192000, "pripustne": 3, "pasmo": 3, "dan": 312000, "doplatek": 120000, "priznani": "ne (pausalni dan)"}
+    }
+  ]
+}

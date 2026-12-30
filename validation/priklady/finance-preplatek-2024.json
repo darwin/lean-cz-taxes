@@ -1,0 +1,25 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Finance.cz, přeplatek na zdravotním pojištění OSVČ za rok 2024, příklad 6",
+    "url": "https://www.finance.cz/clanky/552612-ktere-osvc-mohou-obdrzet-preplatek-na-zdravotnim-pojisteni-za-rok-2024/"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "zaplaceno": {"nazev": "Zaplacené zálohy na zdravotní pojištění"},
+    "pojistne": {"nazev": "Roční zdravotní pojištění", "model": "zdravotni: pojistne OSVC § 2"},
+    "preplatek": {"nazev": "Přeplatek na pojistném", "model": {"minus": ["zdravotni: doplatek/preplatek"]}}
+  },
+  "priklady": [
+    {
+      "nazev": "Nižší zisk a vratka záloh",
+      "popis": "Zisk zapisujeme jako příjmy bez výdajů. Zálohy pro vstup rozkládáme rovnoměrně na celý rok. Vratku porovnáváme kladně.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 750000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 4450, "zaplaceno": 53400}}},
+      "zadano": {"zaklad": 750000, "zaplaceno": 53400},
+      "hodnoty": {"zaklad": 750000, "zaplaceno": 53400, "pojistne": 50625, "preplatek": 2775}
+    }
+  ]
+}

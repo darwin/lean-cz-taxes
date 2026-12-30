@@ -1,0 +1,121 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Finance.cz, deset příkladů zdanění měsíční odměny z DPP v roce 2027",
+    "url": "https://www.finance.cz/clanky/kolik-si-vydelate-na-dpp-v-roce-2027-zdaneni-v-10-praktickych-prikladech/"
+  },
+  "radky": {
+    "odmena": {"nazev": "Hrubá měsíční odměna"},
+    "socialni": {"nazev": "Sociální pojištění zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "zdravotni": {"nazev": "Zdravotní pojištění zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "zaloha": {"nazev": "Záloha po slevách", "model": "DPP 1/1: zaloha"},
+    "samostatna": {"nazev": "Samostatná záloha mimo roční daň", "model": "DPP 1/1: srazka"},
+    "bonus": {"nazev": "Měsíční daňový bonus", "model": "DPP 1/1: bonus"},
+    "cista": {"nazev": "Čistá odměna", "model": "DPP 1/1: cista odmena"},
+    "obzp": {"nazev": "Platba osoby bez zdanitelných příjmů", "model": "OBZP: mesic 1"},
+    "zbyva": {"nazev": "Odměna po zaplacení pojistného OBZP", "model": {"plus": ["DPP 1/1: cista odmena"], "minus": ["OBZP: mesic 1"]}},
+    "rovnost": {"nazev": "Daň odpovídá paušální dani", "model": "pausalni: dan rovna pausalni § 7a/1"}
+  },
+  "priklady": [
+    {
+      "nazev": "Předčasný důchod a odměna bez pojistného",
+      "popis": "Příklad 1. Pro měsíční výpočet volíme leden.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12400], "prohlaseni": true}]},
+      "zadano": {"odmena": 12400},
+      "hodnoty": {"odmena": 12400, "socialni": 0, "zdravotni": 0, "cista": 12400, "zaloha": 0}
+    },
+    {
+      "nazev": "Podlimitní přivýdělek u jiného zaměstnavatele",
+      "popis": "Příklad 2. Pro měsíční výpočet volíme leden. U druhého plátce není podepsáno prohlášení. Hlavní práci do samostatného výpočtu brigády nezahrnujeme.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12400], "prohlaseni": false}]},
+      "zadano": {"odmena": 12400},
+      "hodnoty": {"odmena": 12400, "socialni": 0, "zdravotni": 0, "cista": 10540, "samostatna": 1860}
+    },
+    {
+      "nazev": "Pracující starobní důchodce",
+      "popis": "Příklad 3. Pro měsíční výpočet volíme leden. Volíme doložení nároku na slevu již 1. ledna a celý měsíc se státní platbou.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "druh": "dpp", "castka": 22000, "mesic": 1, "prohlaseni": true, "slevy": true}], "zdravotni": [{"mesic": 1, "doby": [{"duvod": "stat"}]}], "slevyPojistneho": [{"druh": "starobniDuchodce", "platce": 1, "od": "2027-01-01", "zadost": "2027-01-01"}]}},
+      "zadano": {"odmena": 22000},
+      "hodnoty": {"odmena": 22000, "socialni": 132, "zdravotni": 990, "cista": 20148, "zaloha": 730}
+    },
+    {
+      "nazev": "Jediná dohoda s doplatkem do zdravotního minima",
+      "popis": "Příklad 4. Pro měsíční výpočet volíme leden.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "druh": "dpp", "castka": 22000, "mesic": 1, "prohlaseni": true, "slevy": true}]}},
+      "zadano": {"odmena": 22000},
+      "hodnoty": {"odmena": 22000, "socialni": 1562, "zdravotni": 1382, "cista": 18326, "zaloha": 730}
+    },
+    {
+      "nazev": "Brigáda s pojistným u druhého zaměstnavatele",
+      "popis": "Příklad 5. Pro měsíční výpočet volíme leden. U druhého plátce není podepsáno prohlášení. Hlavní práci do samostatného výpočtu brigády nezahrnujeme.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [28000], "prohlaseni": false}]},
+      "zadano": {"odmena": 28000},
+      "hodnoty": {"odmena": 28000, "socialni": 1988, "zdravotni": 1260, "cista": 20552, "zaloha": 4200}
+    },
+    {
+      "nazev": "Bonus na dvě děti",
+      "popis": "Příklad 6. Pro měsíční výpočet volíme leden. Porovnáváme jeden ze dvou měsíců s prohlášením a zvýhodněním na obě děti.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [34000], "prohlaseni": true, "osobni": {"deti": [false, false]}}]},
+      "zadano": {"odmena": 34000},
+      "hodnoty": {"odmena": 34000, "socialni": 2414, "zdravotni": 1530, "cista": 30653, "zaloha": 0, "bonus": 597}
+    },
+    {
+      "nazev": "Vysokoškolský student nad limitem",
+      "popis": "Příklad 7. Pro měsíční výpočet volíme leden.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [34000], "prohlaseni": true, "osobni": {"student": true}}]},
+      "zadano": {"odmena": 34000},
+      "hodnoty": {"odmena": 34000, "socialni": 2414, "zdravotni": 1530, "cista": 27861, "zaloha": 2195}
+    },
+    {
+      "nazev": "Podlimitní odměna a povinnost platit jako OBZP",
+      "popis": "Příklad 8. Pro měsíční výpočet volíme leden. Pasivní příjmy mimo dohodu pro výpočet měsíční odměny a pojistného nepotřebujeme.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12400], "prohlaseni": true}], "obzp": {"trvalyPobyt": true, "zamestnani": [], "stat": [], "osvc": []}},
+      "zadano": {"odmena": 12400},
+      "hodnoty": {"odmena": 12400, "socialni": 0, "zdravotni": 0, "cista": 12400, "zaloha": 0, "obzp": 3362, "zbyva": 9038}
+    },
+    {
+      "nazev": "Přivýdělek v prvním pásmu paušálního režimu",
+      "popis": "Příklad 9. Pro měsíční výpočet volíme leden. Příjmy ze živnosti volíme uvnitř prvního pásma, dohoda je bez prohlášení.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12000], "prohlaseni": false}], "osvc": {"zivnost": 600000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"odmena": 12000},
+      "hodnoty": {"odmena": 12000, "socialni": 0, "zdravotni": 0, "cista": 10200, "samostatna": 1800, "rovnost": "ano"}
+    },
+    {
+      "nazev": "Brigáda vedle živnosti v běžném režimu",
+      "popis": "Příklad 10. Pro měsíční výpočet volíme leden. Porovnáváme samotnou dohodu s prohlášením, příjem ze živnosti zdroj neuvádí.",
+      "obdobi": 2027,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2027,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [30000], "prohlaseni": true}]},
+      "zadano": {"odmena": 30000},
+      "hodnoty": {"odmena": 30000, "socialni": 2130, "zdravotni": 1350, "cista": 24590, "zaloha": 1930}
+    }
+  ]
+}

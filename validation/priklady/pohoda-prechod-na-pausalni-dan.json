@@ -1,0 +1,29 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, úprava základu daně při přechodu na paušální daň, příklad 1",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/uprava-zakladu-dane-pri-prechodu-na-pausalni-dan/"
+  },
+  "radky": {
+    "uhrazene": {"nazev": "Pohledávky uhrazené v následujícím roce"},
+    "neuhrazene": {"nazev": "Neuhrazené pohledávky"},
+    "insolvence": {"nazev": "Pohledávky v insolvenčním řízení"},
+    "vyloucene": {"nazev": "Nevymahatelná pohledávka po zemřelém"},
+    "uprava": {"nazev": "Zvýšení základu v dodatečném přiznání za rok 2020", "model": "uprava zakladu § 23/8"}
+  },
+  "priklady": [
+    {
+      "nazev": "Od výdajů procentem k paušální dani",
+      "popis": "Volíme příjmy ze živnosti 500 000 Kč. Do přechodu zadáváme součet tří skupin pohledávek, které zdroj zahrnul. Ověřujeme zvýšení základu v roce před změnou režimu.",
+      "obdobi": 2020,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2020,
+      "varianta": {"osvc": {"zivnost": 500000, "vydaje": "pausal", "prechod": {"pohledavky": 150000, "zasoby": 0, "dluhy": 0}}},
+      "zadano": {"uhrazene": 100000, "neuhrazene": 20000, "insolvence": 30000, "vyloucene": 5000},
+      "hodnoty": {"uhrazene": 100000, "neuhrazene": 20000, "insolvence": 30000, "vyloucene": 5000, "uprava": 150000}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Vymahatelnost jednotlivých pohledávek", "duvod": "Částku pohledávek vstupujících do úpravy přebírá model souhrnně."}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Podnikatel.cz, rozdělení vyměřovacího základu u náročných profesí, příklad za březen 2025",
+    "url": "https://www.podnikatel.cz/clanky/zmeny-ve-vypoctu-vymerovaciho-zakladu-u-narocnych-profesi-od-roku-2025/"
+  },
+  "radky": {
+    "mzda": {"nazev": "Hrubá mzda", "model": "mzdy: socialni zaklady"},
+    "hodiny": {"nazev": "Hodiny rizikové práce"},
+    "celkem": {"nazev": "Odpracované hodiny celkem"},
+    "bezny": {"nazev": "Základ pro běžnou sazbu", "model": "zvysena sazba: bezny zaklad"},
+    "vyssi": {"nazev": "Základ pro zvýšenou sazbu", "model": "zvysena sazba: prace 4. kategorie"},
+    "mesic": {"nazev": "Měsíc se zvýšenou sazbou", "model": "zvysena sazba: mesice"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rozdělení mzdy podle hodin v riziku",
+      "popis": "Volíme čtvrtou kategorii. Do odpracovaných hodin včetně školení nevstupuje dovolená ani lékařské vyšetření. Článek přiřazuje vyššímu základu sazbu 29,8 %, která této volbě v roce 2025 neodpovídá. Porovnáváme jen rozdělení základů.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 43000, "castka": 43000, "prohlaseni": false, "narocnaPrace": {"druh": "kategorie4", "hodiny": 136, "odpracovano": 144}}]}},
+      "zadano": {"mzda": 43000, "hodiny": 136, "celkem": 144, "mesic": "3."},
+      "hodnoty": {"mzda": 43000, "hodiny": 136, "celkem": 144, "mesic": "3.", "bezny": 2388, "vyssi": 40612}
+    }
+  ]
+}

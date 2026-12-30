@@ -1,0 +1,41 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Spočti si, časový test při prodeji nemovitosti, dva pronajímané byty nabyté rok po sobě",
+    "url": "https://spoctisi.cz/magazin/casovy-test-prodej-nemovitosti"
+  },
+  "radky": {
+    "cena": {"nazev": "Prodejní cena", "model": "nemovitosti: prijem z prodeje"},
+    "porizeni": {"nazev": "Pořizovací cena"},
+    "vydaje": {"nazev": "Náklady na prodej"},
+    "mzda": {"nazev": "Dílčí základ daně ze zaměstnání", "model": "dilci zaklad § 6"},
+    "osvobozeno": {"nazev": "Osvobozený příjem z prodeje", "model": "nemovitosti: osvobozeny prijem"},
+    "zaklad": {"nazev": "Zdanitelný zisk z prodeje", "model": "nemovitosti: zaklad § 10"},
+    "od": {"nazev": "První den pro osvobozený prodej po uplynutí časového testu", "model": "nemovitost 1: osvobozeno od"}
+  },
+  "priklady": [
+    {
+      "nazev": "Byt koupený v červnu 2020",
+      "popis": "Prodej 17. srpna 2026 po uplynutí pětileté lhůty. Zdroj osvobozuje celý příjem z prodeje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"ostatni": {"nemovitosti": [{"nabyti": "2020-06-01", "prodej": "2026-08-17", "cena": 3800000, "nabyvaciCena": 2900000, "vydaje": 60000}]}},
+      "zadano": {"cena": 3800000, "porizeni": 2900000, "vydaje": 60000},
+      "hodnoty": {"cena": 3800000, "porizeni": 2900000, "vydaje": 60000, "osvobozeno": 3800000}
+    },
+    {
+      "nazev": "Stejný prodej při koupi o rok později",
+      "popis": "Pro byt nabytý v roce 2021 výpočet uvádí zisk podléhající dani a také den, do kterého by prodávající musel počkat na osvobození.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"ostatni": {"nemovitosti": [{"nabyti": "2021-06-01", "prodej": "2026-08-17", "cena": 3800000, "nabyvaciCena": 2900000, "vydaje": 60000}]}, "zamestnani": 600000},
+      "zadano": {"cena": 3800000, "porizeni": 2900000, "vydaje": 60000, "mzda": 600000},
+      "hodnoty": {"cena": 3800000, "porizeni": 2900000, "vydaje": 60000, "mzda": 600000, "zaklad": 840000, "od": "2031-06-02"}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Přírůstek daně po prodeji", "duvod": "Zdroj uvádí rozdíl daní s prodejem a bez něj. Roční tabulka jedné varianty vrací daň ze všech příjmů."}
+  ]
+}

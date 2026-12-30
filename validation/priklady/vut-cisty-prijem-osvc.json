@@ -1,0 +1,44 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "VUT v Brně, Optimální forma podnikání pro nově založený tetovací salon, tabulky 19 a 22",
+    "url": "https://www.vut.cz/www_base/zav_prace_soubor_verejne.php?file_id=267045#page=63"
+  },
+  "radky": {
+    "prijmy": {"nazev": "Roční příjmy"},
+    "vydaje": {"nazev": "Skutečné peněžní výdaje"},
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "vym": {"nazev": "Vyměřovací základ před uplatněním minima", "model": "duchodove: 55 % zakladu § 7"},
+    "dan": {"nazev": "Daň před slevami", "model": "dan § 16"},
+    "poSleve": {"nazev": "Daň po slevách", "model": "dan poplatnika § 16ab"},
+    "zdravotni": {"nazev": "Roční zdravotní pojištění", "model": "zdravotni: pojistne OSVC § 2"},
+    "socialni": {"nazev": "Roční důchodové pojistné", "model": "duchodove: pojistne OSVC § 7/1"},
+    "odvody": {"nazev": "Odvody a daň", "model": {"plus": ["dan poplatnika § 16ab", "duchodove: pojistne OSVC § 7/1", "zdravotni: pojistne OSVC § 2"]}},
+    "cisty": {"nazev": "Čistý roční příjem po dani a pojistném", "model": "penezni tok po DPFO a pojistnem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Skutečné výdaje",
+      "popis": "Tabulka 19 na s. 63. Zadáváme celoroční hlavní činnost a běžné výdaje bez jednorázových zřizovacích nákladů.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 601500, "vydaje": "skutecne", "skutecneVydaje": 279240}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "tok": {"prijato": 601500, "zaplaceno": 279240}},
+      "zadano": {"prijmy": 601500, "vydaje": 279240},
+      "hodnoty": {"prijmy": 601500, "vydaje": 279240, "zaklad": 322260, "vym": 177243, "dan": 48330, "poSleve": 17490, "zdravotni": 35616, "socialni": 51755, "odvody": 104861, "cisty": 217399},
+      "odchylky": {"model": {"zdravotni": 35614, "odvody": 104859, "cisty": 217401}, "duvod": "Tabulka nákladů počítá s dvanácti minimálními zálohami na zdravotní pojištění. Do peněžního toku modelu vstupuje zaokrouhlené roční pojistné."}
+    },
+    {
+      "nazev": "Výdaje ve výši 60 % příjmů",
+      "popis": "Tabulka 22 na s. 66 a vyměřovací základ na s. 65. Mění se daňové výdaje. Při výpočtu čistého příjmu zůstávají skutečně vynaložené částky stejné.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "url": "https://www.vut.cz/www_base/zav_prace_soubor_verejne.php?file_id=267045#page=66",
+      "varianta": {"osvc": {"zivnost": 601500, "vydaje": "pausal"}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}, "tok": {"prijato": 601500, "zaplaceno": 279240}},
+      "zadano": {"prijmy": 601500, "vydaje": 279240},
+      "hodnoty": {"prijmy": 601500, "vydaje": 279240, "zaklad": 240600, "vym": 132330, "dan": 36090, "poSleve": 5250, "zdravotni": 35616, "socialni": 46224, "odvody": 87090, "cisty": 235170},
+      "odchylky": {"model": {"zdravotni": 35614, "socialni": 46222, "odvody": 87086, "cisty": 235174}, "duvod": "Obě pojistná ve studii odpovídají součtu dvanácti minimálních záloh. Model vychází u obou z ročních minim a pojistné zaokrouhluje za celý rok."}
+    }
+  ]
+}

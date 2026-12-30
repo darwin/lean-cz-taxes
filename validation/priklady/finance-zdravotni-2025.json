@@ -1,0 +1,49 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Finance.cz, zdravotní pojištění OSVČ za rok 2025 v příkladech",
+    "url": "https://www.finance.cz/clanky/zdravotni-pojisteni-za-rok-2025-v-prikladech-v-cem-muze-byt-problem/"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "zaplaceno": {"nazev": "Zaplacené zálohy na zdravotní pojištění"},
+    "pojistne": {"nazev": "Roční zdravotní pojištění", "model": "zdravotni: pojistne OSVC § 2"},
+    "zaloha": {"nazev": "Měsíční záloha", "model": "zdravotni: zaloha 1"},
+    "zalohy": {"nazev": "Povinné zálohy za rok", "model": "zdravotni: soucet povinnych zaloh"},
+    "skutecny": {"nazev": "Skutečný vyměřovací základ", "model": "zdravotni: 50 % zakladu § 7"},
+    "minimum": {"nazev": "Minimální vyměřovací základ", "model": "zdravotni: minimalni zaklad § 3a"},
+    "doplatek": {"nazev": "Nedoplatek", "model": "zdravotni: doplatek/preplatek"}
+  },
+  "priklady": [
+    {
+      "nazev": "Podnikající zaměstnanec",
+      "popis": "Volíme celý rok se zaměstnáním jako hlavním zdrojem a odvodem alespoň z minima. Zisk zadáváme jako příjmy bez výdajů.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 240000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"zamestnaniHlavniZdroj": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "zamestnaniSMinimem": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}},
+      "zadano": {"zaklad": 240000},
+      "hodnoty": {"zaklad": 240000, "zalohy": 0, "pojistne": 16200}
+    },
+    {
+      "nazev": "Hlavní činnost s minimální zálohou",
+      "popis": "Volíme zahájení hlavní činnosti v lednu a příjmy bez výdajů. Lednovou zálohu necháme spočítat z minima.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 500000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"zahajeni": true}}},
+      "zadano": {"zaklad": 500000},
+      "hodnoty": {"zaklad": 500000, "skutecny": 250000, "minimum": 279342, "zaloha": 3143, "pojistne": 37712}
+    },
+    {
+      "nazev": "Vysoký nedoplatek",
+      "popis": "Volíme celoroční hlavní činnost bez výdajů a dosavadní zálohu 5 000 Kč. Zdroj uvádí skutečně zaplacenou částku za rok, předpis jednotlivých záloh neporovnáváme.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 1400000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 5000, "zaplaceno": 61400}}},
+      "zadano": {"zaklad": 1400000, "zaplaceno": 61400},
+      "hodnoty": {"zaklad": 1400000, "zaplaceno": 61400, "pojistne": 94500, "doplatek": 33100}
+    }
+  ]
+}

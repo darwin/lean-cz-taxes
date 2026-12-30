@@ -1,0 +1,44 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Forvis Mazars v e15, letní brigáda, srovnávací tabulka a rozpis pojistného z 23. 6. 2026",
+    "url": "https://www.forvismazars.com/cz/cs/prehledy/forvis-mazars-v-mediich/archiv-2026/proc-si-u-letni-brigady-hlidat-hranici-vydelku"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá odměna"},
+    "pojistne": {"nazev": "Pojistné zaměstnance", "model": "DPP 1/1: pojistne"},
+    "socialni": {"nazev": "Sociální pojištění zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "zdravotni": {"nazev": "Zdravotní pojištění zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "zaloha": {"nazev": "Záloha po slevách", "model": "DPP 1/1: zaloha"},
+    "cista": {"nazev": "Čistá odměna", "model": "DPP 1/1: cista odmena"},
+    "odvody": {"nazev": "Odvody zaměstnavatele", "model": "mzdy: pojistne zamestnavatele"},
+    "socialniFirma": {"nazev": "Sociální pojištění zaměstnavatele", "model": "mzdy: socialni zamestnavatele"},
+    "zdravotniFirma": {"nazev": "Zdravotní pojištění zaměstnavatele", "model": "mzdy: zdravotni zamestnavatele"},
+    "naklad": {"nazev": "Náklady zaměstnavatele na dohodu", "model": "DPP 1/1: naklad"}
+  },
+  "priklady": [
+    {
+      "nazev": "Koruna pod hranicí účasti",
+      "popis": "Pro měsíční srovnání volíme leden a podepsané prohlášení.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [11999], "prohlaseni": true}]},
+      "zadano": {"hruba": 11999},
+      "hodnoty": {"hruba": 11999, "pojistne": 0, "cista": 11999, "odvody": 0, "naklad": 11999}
+    },
+    {
+      "nazev": "Dosažení hranice účasti",
+      "popis": "Stejný měsíc s podepsaným prohlášením, bez doplatku do zdravotního minima. Náklad přebíráme ze srovnávací tabulky.",
+      "obdobi": 2026,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2026,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12000], "prohlaseni": true}]},
+      "zadano": {"hruba": 12000},
+      "hodnoty": {"hruba": 12000, "pojistne": 1392, "socialni": 852, "zdravotni": 540, "zaloha": 0, "cista": 10608, "odvody": 4056, "socialniFirma": 2976, "zdravotniFirma": 1080, "naklad": 16056}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Orientační náklad včetně úrazového pojistného v textu nad tabulkou", "duvod": "Řádek nákladů DPP v roční DPFO úrazové pojistné nezahrnuje. Článek uvádí jen jeho odhad."}
+  ]
+}

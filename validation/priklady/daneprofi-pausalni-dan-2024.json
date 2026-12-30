@@ -1,0 +1,50 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Daně profi, Paušální režim a optimalizace daně z příjmů fyzických osob, tabulky výše paušální daně na rok 2024",
+    "url": "https://www.dane.du.cz/33/pausalni-rezim-a-optimalizace-dane-z-prijmu-fyzickych-osob-osvobozeni-od-eet-uniqueidmRRWSbk196FNf8-jVUh4Erh15QSgtZoWZi_PLlijiKpZwRYsMFH_3w/?serp=1&uri_view_type=18&version_year=2023"
+  },
+  "radky": {
+    "pasmo": {"nazev": "Posuzované pásmo", "model": "pausalni: posuzovana pasma § 7a"},
+    "zaloha": {"nazev": "Měsíční paušální záloha", "model": "pausalni: mesicni zaloha § 38lk"},
+    "dan": {"nazev": "Roční daň z příjmů", "model": "pausalni: pausalni dan § 7a/6"},
+    "duchodove": {"nazev": "Roční důchodové pojistné", "model": "pausalni: duchodove pojistne § 5b/3"},
+    "zdravotni": {"nazev": "Roční zdravotní pojistné", "model": "pausalni: zdravotni pojistne § 3a/5"},
+    "celkem": {"nazev": "Roční daň včetně obou pojistných", "model": "pausalni: dan a pojistne za rok"}
+  },
+  "priklady": [
+    {
+      "nazev": "Záloha a roční částky v 1. pásmu",
+      "popis": "Sloupec za rozhodné období porovnáváme s roční daní a pojistným. Volíme celoroční činnost s výdaji 40 % a příjmy uvnitř pásma, bez následné změny pásma.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"jine": 800000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"pasmo": 1},
+      "hodnoty": {"pasmo": 1, "zaloha": 7498, "dan": 1200, "duchodove": 53160, "zdravotni": 35616, "celkem": 89976},
+      "odchylky": {"model": {"duchodove": 53156, "zdravotni": 35614, "celkem": 89970}, "duvod": "Tabulka uvádí za rok součet dvanácti zaokrouhlených záloh. Měsíční částka souhlasí. Model u ročního pojistného zaokrouhluje až výsledek z ročního základu. Rozdíl není vratkou záloh."}
+    },
+    {
+      "nazev": "Záloha a roční částky v 2. pásmu",
+      "popis": "Sloupec za rozhodné období porovnáváme s roční daní a pojistným. Volíme celoroční činnost s výdaji 40 % a příjmy uvnitř pásma, bez následné změny pásma.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"jine": 1200000}, "pausalniRezim": {"pasmo": 2}},
+      "zadano": {"pasmo": 2},
+      "hodnoty": {"pasmo": 2, "zaloha": 16745, "dan": 59556, "duchodove": 98292, "zdravotni": 43092, "celkem": 200940},
+      "odchylky": {"model": {"duchodove": 98288, "celkem": 200936}, "duvod": "Tabulka uvádí za rok součet dvanácti zaokrouhlených záloh. Měsíční částka souhlasí. Model u ročního pojistného zaokrouhluje až výsledek z ročního základu. Rozdíl není vratkou záloh."}
+    },
+    {
+      "nazev": "Záloha a roční částky v 3. pásmu",
+      "popis": "Sloupec za rozhodné období porovnáváme s roční daní a pojistným. Volíme celoroční činnost s výdaji 40 % a příjmy uvnitř pásma, bez následné změny pásma.",
+      "obdobi": 2024,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"jine": 1800000}, "pausalniRezim": {"pasmo": 3}},
+      "zadano": {"pasmo": 3},
+      "hodnoty": {"pasmo": 3, "zaloha": 27139, "dan": 111840, "duchodove": 150324, "zdravotni": 63504, "celkem": 325668},
+      "odchylky": {"model": {"duchodove": 150322, "celkem": 325666}, "duvod": "Tabulka uvádí za rok součet dvanácti zaokrouhlených záloh. Měsíční částka souhlasí. Model u ročního pojistného zaokrouhluje až výsledek z ročního základu. Rozdíl není vratkou záloh."}
+    }
+  ]
+}

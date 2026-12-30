@@ -1,0 +1,47 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, OSVČ a paušální daň, tabulka roční paušální daně a veřejných pojistných za rok 2023",
+    "url": "https://www.i-poradce.cz/dokument/osvc-pausalni-dan/161778"
+  },
+  "radky": {
+    "pasmo": {"nazev": "Posuzované pásmo", "model": "pausalni: posuzovana pasma § 7a"},
+    "dan": {"nazev": "Roční daň z příjmů", "model": "pausalni: pausalni dan § 7a/6"},
+    "duchodove": {"nazev": "Roční důchodové pojistné", "model": "pausalni: duchodove pojistne § 5b/3"},
+    "zdravotni": {"nazev": "Roční zdravotní pojistné", "model": "pausalni: zdravotni pojistne § 3a/5"},
+    "celkem": {"nazev": "Roční daň včetně obou pojistných", "model": "pausalni: dan a pojistne za rok"}
+  },
+  "priklady": [
+    {
+      "nazev": "Roční povinnost v 1. pásmu",
+      "popis": "Tabulka roční výše za rok 2023. Volíme celoroční činnost s výdaji 40 % a příjmy uvnitř pásma, bez následného oznámení jiného pásma.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"osvc": {"jine": 800000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"pasmo": 1},
+      "hodnoty": {"pasmo": 1, "dan": 1200, "duchodove": 40632, "zdravotni": 32664, "celkem": 74496},
+      "odchylky": {"model": {"duchodove": 40626, "zdravotni": 32663, "celkem": 74489}, "duvod": "V prvním pásmu se roční hodnoty pojistného v tabulce rovnají dvanáctinásobku zaokrouhlených záloh. Model počítá obě roční pojistná z ročních základů. Rozdíl není vratkou záloh."}
+    },
+    {
+      "nazev": "Roční povinnost v 2. pásmu",
+      "popis": "Tabulka roční výše za rok 2023. Volíme celoroční činnost s výdaji 40 % a příjmy uvnitř pásma, bez následného oznámení jiného pásma.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"osvc": {"jine": 1200000}, "pausalniRezim": {"pasmo": 2}},
+      "zadano": {"pasmo": 2},
+      "hodnoty": {"pasmo": 2, "dan": 59556, "duchodove": 89352, "zdravotni": 43092, "celkem": 192000}
+    },
+    {
+      "nazev": "Roční povinnost v 3. pásmu",
+      "popis": "Tabulka roční výše za rok 2023. Volíme celoroční činnost s výdaji 40 % a příjmy uvnitř pásma, bez následného oznámení jiného pásma.",
+      "obdobi": 2023,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2023,
+      "varianta": {"osvc": {"jine": 1800000}, "pausalniRezim": {"pasmo": 3}},
+      "zadano": {"pasmo": 3},
+      "hodnoty": {"pasmo": 3, "dan": 111840, "duchodove": 136656, "zdravotni": 63504, "celkem": 312000}
+    }
+  ]
+}

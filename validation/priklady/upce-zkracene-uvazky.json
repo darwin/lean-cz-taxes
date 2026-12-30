@@ -1,0 +1,59 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Univerzita Pardubice, Daňové zatížení a další vybrané aspekty zaměstnávání, modelové mzdy v roce 2025, s. 59–66",
+    "url": "https://dk.upce.cz/server/api/core/bitstreams/0ce2a712-2983-4438-bc82-950b9eac2583/content#page=59"
+  },
+  "radky": {
+    "mzda": {"nazev": "Hrubá mzda v měsíci nástupu", "model": "mzdy: socialni zaklady"},
+    "socialni": {"nazev": "Sociální pojištění zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "zdravotni": {"nazev": "Zdravotní pojištění zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "zaloha": {"nazev": "Záloha po slevách", "model": "mzdy: uhrn zaloh"},
+    "cista": {"nazev": "Čistá mzda", "model": "mzdy: uhrn cistych mezd"},
+    "pred": {"nazev": "Pojistné zaměstnavatele před slevou", "model": "slevy na pojistnem: zamestnavatel pred slevou"},
+    "po": {"nazev": "Pojistné zaměstnavatele po slevě", "model": "slevy na pojistnem: zamestnavatel po sleve"},
+    "zdravotniFirma": {"nazev": "Zdravotní pojištění zaměstnavatele", "model": "mzdy: zdravotni zamestnavatele"},
+    "odmena": {"nazev": "Hrubá odměna z DPP"},
+    "srazka": {"nazev": "Srážková daň z dohody", "model": "DPP 1/10: srazka"},
+    "prijem": {"nazev": "Čistý roční příjem ze samotné dohody", "model": "penezni tok po rocni DPFO"}
+  },
+  "priklady": [
+    {
+      "nazev": "Třicet hodin týdně, nástup 6. ledna",
+      "popis": "Oddíl 4.2.1, s. 59. Za dvacet dnů práce po šesti hodinách zadáváme hrubou mzdu z příkladu. Pro posouzení účasti počítáme se sjednaným měsíčním příjmem alespoň ve výši lednové mzdy. Volíme včasné oznámení slevy za péči o dítě.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 33480, "castka": 33480, "prohlaseni": true, "od": 6, "slevy": true, "osobni": {"deti": [false]}, "hodiny": {"tydne": 30, "odpracovano": 120}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "diteDo10", "platce": 1, "vztah": 1, "od": "2025-01-06", "oznameno": "2025-01-06"}]}},
+      "zadano": {"mzda": 33480},
+      "hodnoty": {"mzda": 33480, "zaloha": 1188, "socialni": 2378, "zdravotni": 1507, "pred": 8303.04, "po": 6629.04, "zdravotniFirma": 3013, "cista": 28407},
+      "odchylky": {"model": {"pred": 8304, "po": 8304}, "duvod": "Studie ponechává odvod zaměstnavatele v haléřích a odečítá slevu. Model zaokrouhluje odvod za jediného zaměstnance nahoru. Při nástupu 6. ledna také krátí limit 138 hodin podle délky zaměstnání. Odpracovaných 120 hodin jej překračuje."}
+    },
+    {
+      "nazev": "Deset hodin týdně, nástup 15. února",
+      "popis": "Oddíl 4.2.1, s. 60. Pro účast volíme sjednaný měsíční příjem 5 000 Kč podle čtyř týdnů při sazbě 125 Kč za hodinu. V únoru je zúčtována odměna za 20 hodin, pojištění platí i stát. Sleva za péči o dítě je oznámena při nástupu.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "url": "https://dk.upce.cz/server/api/core/bitstreams/0ce2a712-2983-4438-bc82-950b9eac2583/content#page=60",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 5000, "castka": 2500, "prohlaseni": true, "od": 15, "slevy": true, "osobni": {"deti": []}, "hodiny": {"tydne": 10, "odpracovano": 20}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "diteDo10", "platce": 1, "vztah": 1, "od": "2025-02-15", "oznameno": "2025-02-15"}], "zdravotni": [{"mesic": 2, "doby": [{"duvod": "stat"}]}]}},
+      "zadano": {"mzda": 2500},
+      "hodnoty": {"mzda": 2500, "zaloha": 0, "socialni": 225, "zdravotni": 113, "pred": 620, "po": 495, "zdravotniFirma": 178, "cista": 2209},
+      "odchylky": {"model": {"socialni": 178, "zdravotniFirma": 225}, "duvod": "V textu na s. 60 jsou částky sociálního pojištění zaměstnance a zdravotního pojištění zaměstnavatele oproti modelu prohozené. Uvedená čistá mzda odpovídá srážce sociálního pojištění podle modelu."}
+    },
+    {
+      "nazev": "Říjnová dohoda bez prohlášení",
+      "popis": "Čistý příjem porovnáváme za jedinou dohodu z posledního sloupce tabulky 4 na s. 66. Pro hrubou odměnu používáme údaj z téže tabulky odpovídající 40 hodinám po 279 Kč. Text na s. 64 uvádí odlišnou odměnu 11 116 Kč. Srážku ze s. 65 ponecháváme mimo přiznání.",
+      "obdobi": 2025,
+      "overeno": "2026-12-30",
+      "obdobiModelu": 2025,
+      "url": "https://dk.upce.cz/server/api/core/bitstreams/0ce2a712-2983-4438-bc82-950b9eac2583/content#page=66",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 10, "odmeny": [11160], "prohlaseni": false}], "tok": {"prijato": 11160, "zaplaceno": 0}},
+      "zadano": {"odmena": 11160},
+      "hodnoty": {"odmena": 11160, "srazka": 1674, "prijem": 9486}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Nárok na dovolenou", "duvod": "Rozsah dovolené z délky pracovního poměru ani z hodin na dohodě model neurčuje."}
+  ]
+}
