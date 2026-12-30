@@ -34,6 +34,8 @@ def opening_rules(purchases, opened):
 
 def cross_border_rules(data, foreign, abroad):
     """Sluzby prijate ze zahranici a poskytnute do zahranici."""
+    foreign = [x for x in foreign if x.get("plneni") != "zbozi"]
+    abroad = [x for x in abroad if x.get("druh") != "zbozi"]
     if not (foreign or abroad):
         return set()
     declared = declarations("MistoPlneni", "general place")
@@ -55,6 +57,30 @@ def cross_border_rules(data, foreign, abroad):
         if any("dic" in x for x in abroad):
             declared |= declarations("PoskytnuteSluzby", "reportPeriod reportTotal")
     return declared
+
+
+def goods_rules(result):
+    """Dovoz vychazi z celni hodnoty. U porizeni z EU se den priznani urcuje az u zdaneneho nakupu."""
+    rules = ""
+    for purchase in result.get("nakupy", []):
+        if "dovoz" in purchase:
+            rules += " Import.base"
+        elif "odkud" in purchase:
+            rules += " scope"
+            if purchase["odkud"] == "jinyStatEU" and purchase["dodavatel"] == "registrovanyVEu":
+                rules += " acquisitionLimit taxableFrom taxedAcquisition"
+                if any(step["radek"] in (3, 4) for step in purchase["udalosti"]):
+                    rules += " declaredOn acquiredOn"
+    for sale in result.get("prodeje", []):
+        if "kam" in sale:
+            rules += " exemption"
+        if sale.get("rezim") in ("dodaniDoEu", "vyvoz"):
+            rules += " suppliedOn"
+        if sale.get("rezim") == "dodaniDoEu":
+            rules += " declaredOn"
+    if result.get("souhrnnaHlaseni"):
+        rules += " reportPeriod reportDeadline"
+    return declarations("Zbozi", rules)
 
 
 def partial_deduction_rules(sales, purchases):
@@ -202,7 +228,9 @@ def adjustment_rules(purchases, output):
 
 def vat_output_rules(data, output, result):
     """Znacky ve vystupu se mohou objevit i uvnitr jednotlivych dokladu."""
-    declared = set()
+    if isinstance(result, str):
+        return set()
+    declared = goods_rules(result)
     purchases = data.get("nakupy", [])
     if '"vyrovnani"' in output:
         declared |= declarations("Majetek", "levelled levelling")

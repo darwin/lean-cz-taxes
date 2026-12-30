@@ -231,6 +231,22 @@ class RecordTests(unittest.TestCase):
         self.assertEqual((source["pripady"], source["hodnoty"], source["dopocitane"]), (1, 1, 1))
 
 
+class CompanyCoverageTests(unittest.TestCase):
+    def declared(self, **card):
+        data = {"rok": 2025, "mesicniMzda": 0, "majetek": [card]}
+        with patch("case_model.run", return_value='{"majetek": [{"zpusobile": true}]}'):
+            return evaluate("sro", [{"vstup": data}])[0].declared
+
+    def test_vehicle_limit_depends_on_acquisition(self):
+        car = {"druh": "m1", "skupina": 2, "metoda": "rovnomerna"}
+        old = self.declared(**car, zarazeno="2023-12-31")
+        new = self.declared(**car, zarazeno="2024-01-01")
+        self.assertIn("CzLaw.Zdp.Odpisy.annual", old & new)
+        self.assertEqual(new - old, {"CzLaw.Zdp.Odpisy.vehicleLimit"})
+        self.assertNotIn("CzLaw.Zdp.Odpisy.priceRatio", new)
+        self.assertNotIn("CzLaw.Zdp.Odpisy.earlyRate", new)
+
+
 class VatCoverageTests(unittest.TestCase):
     def declared(self, data, result):
         output = result if isinstance(result, str) else json.dumps(result)
@@ -243,6 +259,32 @@ class VatCoverageTests(unittest.TestCase):
         self.assertEqual(old - new, {"CzLaw.Dph.Tuzemsko.application"})
         self.assertEqual(new - old, {"CzLaw.Dph.Registrace.immediateLimit"})
         self.assertNotIn("CzLaw.Dph.Tuzemsko.periods", old | new)
+
+    def test_import_is_not_a_service_or_eu_acquisition(self):
+        purchase = {"plneni": "zbozi", "odkud": "tretiZeme", "dodavatel": "ostatniNeusazeny", "ucel": "plny"}
+        rules = self.declared({"rok": 2025, "nakupy": [purchase]}, {"nakupy": [dict(purchase, dovoz={})]})
+        self.assertIn("CzLaw.Dph.Zbozi.Import.base", rules)
+        self.assertNotIn("CzLaw.Dph.PrijateSluzby.scope", rules)
+        self.assertNotIn("CzLaw.Dph.Zbozi.acquiredOn", rules)
+
+    def test_acquisition_date_needs_a_taxable_purchase(self):
+        purchase = {"plneni": "zbozi", "odkud": "jinyStatEU", "dodavatel": "registrovanyVEu", "ucel": "plny"}
+        data = {"rok": 2024, "nakupy": [purchase]}
+        below = self.declared(data, {"nakupy": [dict(purchase, udalosti=[])]})
+        above = self.declared(data, {"nakupy": [dict(purchase, udalosti=[{"radek": 3}])]})
+        self.assertIn("CzLaw.Dph.Zbozi.acquisitionLimit", below & above)
+        self.assertEqual(above - below, {"CzLaw.Dph.Zbozi.declaredOn", "CzLaw.Dph.Zbozi.acquiredOn"})
+
+    def test_shipment_and_export(self):
+        sale = {"druh": "zbozi", "odberatel": "registrovanyVEu", "kam": "jinyStatEU"}
+        shipped = self.declared({"rok": 2024, "prodeje": [sale]},
+                                {"prodeje": [dict(sale, rezim="dodaniDoEu")], "souhrnnaHlaseni": [{}]})
+        export = dict(sale, odberatel="mimoEu", kam="tretiZeme")
+        exported = self.declared({"rok": 2024, "prodeje": [export]}, {"prodeje": [dict(export, rezim="vyvoz")]})
+        self.assertIn("CzLaw.Dph.Zbozi.suppliedOn", shipped & exported)
+        self.assertNotIn("CzLaw.Dph.PoskytnuteSluzby.ownScope", shipped | exported)
+        self.assertIn("CzLaw.Dph.Zbozi.declaredOn", shipped - exported)
+        self.assertIn("CzLaw.Dph.Zbozi.reportPeriod", shipped - exported)
 
     def test_unpaid_purchase_needs_output(self):
         data = {"rok": 2026, "nakupy": [{"datum": "2026-01-02", "splatnost": "2026-01-29", "ucel": "kraceny"}]}

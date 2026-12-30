@@ -65,6 +65,23 @@ def property_rules(data, result):
     return names([(PROPERTY, " ".join(rules)), (PROPERTY_FILING, "filingDay" if submitted else "")])
 
 
+def depreciation_rules(cards, assets):
+    """Odpisy v prikazu sro, ktery pracuje s kalendarnim rokem."""
+    rules = "schedules eligible charge bounded allowedRatio"
+    for card, asset in zip(cards, assets):
+        if card["druh"] != "stavba":
+            rules += " threshold"
+        if card["druh"] == "m1" and card["zarazeno"] >= "2024-01-01":
+            rules += " vehicleLimit"
+            if "cenaVozidla" in card:
+                rules += " priceRatio"
+        if asset["zpusobile"] and not card.get("prerusit"):
+            rules += " annual raised"
+            if card["metoda"] == "mimoradna" and (card["skupina"] != 1 or card["zarazeno"] >= "2024-01-01"):
+                rules += " earlyRate lateRate"
+    return names([("CzLaw.Zdp.Odpisy.", rules)])
+
+
 def input_rules(command, data):
     """Pravidla rozpoznatelna z prikazu a jeho vstupu."""
     if command == "dph":
@@ -81,6 +98,8 @@ def output_rules(command, data, output, result):
     """Dalsi pravidla podle vysledku prikazu."""
     if command == "dph":
         return vat_output_rules(data, output, result)
+    if command == "sro" and data.get("majetek"):
+        return depreciation_rules(data["majetek"], result["majetek"])
     if command == "nemovitosti":
         return property_rules(data, result)
     if command == "pausalni-zaloha":
