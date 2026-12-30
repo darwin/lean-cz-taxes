@@ -4,7 +4,6 @@
 import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 from http.client import HTTPConnection, HTTPException
 from ipaddress import ip_address
 import json
@@ -19,7 +18,7 @@ from urllib.parse import quote, unquote, urldefrag, urljoin, urlsplit
 
 from fixtures import ROOT
 from fixtures.markdown import anchors, links
-from fixtures.web import HASHES
+from fixtures.web import HASHES, fingerprint
 
 from check_markdown import documents
 
@@ -130,7 +129,7 @@ def request(url, method, digest):
                     raise ValueError("Podklad překročil limit 16 MiB.")
                 if response.length:
                     raise OSError("Server odeslal jen část souboru.")
-                return Reply(200, digest=hashlib.sha256(content).hexdigest())
+                return Reply(200, digest=fingerprint(content))
             if method == "GET" and response.status == 404 and url.startswith(OECD):
                 return Reply(404, no_records=response.read(64).strip() == b"NoRecordsFound")
             return Reply(response.status, response.getheader("Location"))

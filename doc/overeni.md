@@ -468,7 +468,8 @@ U [dotazů na dosud nevydaná data OECD](../backlog/backlog_oecd_rok_2026.md) ro
 `NoRecordsFound`. Běžná 404, chybějící revize nebo změna otisku ukončí kontrolu s chybou.
 
 U vybraných PDF a schémat XSD se porovnává [uložený otisk SHA-256](../tests/fixtures/web.py)
-s celým staženým souborem i po přesměrování. Při neshodě ověřte vydání, období a dopad změny
+s celým staženým souborem i po přesměrování. Kódy příloh ve schématu před výpočtem otisku seřadíme, protože
+je server nevydává vždy ve stejném pořadí. Při neshodě ověřte vydání, období a dopad změny
 na odkazované příklady. Teprve poté upravte otisk. U schématu znovu spusťte `just check-epo`.
 Kontrola sama otisky ani [záznamy vnějších případů](../validation/README.md) nemění.
 
@@ -489,7 +490,7 @@ Navíc `just check-epo` stáhne přes `curl` schémata
 [DPFDP6](https://adisspr.mfcr.cz/adis/jepo/schema/dpfdp6_epo2.xsd),
 [DPFZC1](https://adisspr.mfcr.cz/adis/jepo/schema/dpfzc1_epo2.xsd),
 [DPFDP7](https://adisspr.mfcr.cz/adis/jepo/schema/dpfdp7_epo2.xsd) a
-[DPFZC2](https://adisspr.mfcr.cz/adis/jepo/schema/dpfzc2_epo2.xsd). Ověří jejich SHA-256,
+[DPFZC2](https://adisspr.mfcr.cz/adis/jepo/schema/dpfzc2_epo2.xsd). Ověří jejich [otisky](#kontrola-webových-odkazů),
 existenci atributů a pomocí `xmllint --nonet` i strukturu syntetických exportů s kódem úřadu.
 Věcnou kontrolu je potřeba spustit přímo v EPO. Prohlížečový test `just check-report`
 ověřuje také rozmístění polí, přechod na další neshodu, kopírování částek a tisk obou pohledů.

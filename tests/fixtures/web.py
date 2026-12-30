@@ -1,18 +1,30 @@
 """Overene otisky verejnych podkladu. Zmeny posuzujeme rucne, kontrola je neprepisuje."""
 
+import hashlib
+import re
+
 from epo_xml import FULL, SHORT, FULL_2020, OLD_FULL, OLD_SHORT, ORDER
 
 SCHEMAS = {form: f"https://adisspr.mfcr.cz/adis/jepo/schema/{form.lower()}_epo2.xsd" for form in ORDER}
 CSSZ = "https://www.cssz.gov.cz/documents/20143/3201321/"
 FORMS = "https://financnisprava.gov.cz/assets/tiskopisy/"
 
+ATTACHMENTS = re.compile(rb"\((PP_\w+(?:\|PP_\w+)+)\)")
+
+
+def fingerprint(content):
+    """Server EPO nevydava kody priloh ve schematu vzdy ve stejnem poradi. Pred vypoctem otisku je seradime."""
+    ordered = ATTACHMENTS.sub(lambda codes: b"(" + b"|".join(sorted(codes[1].split(b"|"))) + b")", content)
+    return hashlib.sha256(ordered).hexdigest()
+
+
 # XSD sdilime s testy EPO. Otisky PDF overeny 20. 12. 2026.
 HASHES = {
-    SCHEMAS[FULL_2020]: "b5204e2a5336e36b1ed012e0027c6ddec8aed2f1cc2c59d7ab402e6013a9db17",
-    SCHEMAS[OLD_FULL]: "bc380d7137aafe49703285687c44c45bf28667ff564281f4c8a99e16be51425c",
-    SCHEMAS[OLD_SHORT]: "81d344bd2c0d3229c5a8cd35e2d58abefe389d15cee4fa479e9c691826bb1c3f",
-    SCHEMAS[FULL]: "31da46eee620bd8d72f136345f3387ddaf9ea4ad8be53df6f457370b6d9b8870",
-    SCHEMAS[SHORT]: "1f265b785ffccb64f562dc872b0813bada039d671a125cab2880a632de4309cb",
+    SCHEMAS[FULL_2020]: "6ecf72925e2f0dcb7e9500a8b62e64f7cb75d0bf6ca816269b7caf7291ec17a3",
+    SCHEMAS[OLD_FULL]: "160ca471e7f6903fe610487dea41f471c68825345325b71345fc554309c42b8a",
+    SCHEMAS[OLD_SHORT]: "ff93f40284d96e699daf22a27e7fd2851535d981b7fbe1017012af9bd583080c",
+    SCHEMAS[FULL]: "78e5a93bf6614b1ba1a611fef5af63652786dced31578273437d6d63ac2b23c0",
+    SCHEMAS[SHORT]: "62b2d86ee269c2e46a078edc93aabc75f3f386c2362ec7b0a78e80bd90cd980e",
     FORMS + "5405-1_33.pdf": "7cbb7b21f221e41149cb44e4e422be2ec2c6a1ef39b60a0b215b83d7c863968a",
     FORMS + "5405-1_34.pdf": "331dc641b4510007ceaa04774843f7c12e4c67bd5d886dc01c58a3276ae70204",
     FORMS + "5405-D-1_10.pdf": "08f3d093f2f22e52097354d65ed3a0c02962da3e613de0c0fb5fa1b0e9eeba54",

@@ -2,7 +2,6 @@
 """Regrese porovnani, navodu a pracovniho XML nad syntetickymi scenari."""
 
 from decimal import Decimal
-import hashlib
 import json
 import re
 import subprocess
@@ -13,7 +12,7 @@ import xml.etree.ElementTree as ET
 from fixtures import ROOT
 from fixtures.console import PLAN, TerminalCase
 from fixtures.epo import archived_row, confirm, sign, streamed
-from fixtures.web import HASHES, SCHEMAS
+from fixtures.web import HASHES, SCHEMAS, fingerprint
 
 from epo_fields import FULL, SHORT, from_scenario, project
 from epo_form import Form
@@ -34,7 +33,7 @@ class EpoTests(TerminalCase):
         if not schema.exists():
             url = SCHEMAS[plan.form]
             raw = subprocess.check_output(["curl", "-q", "--fail", "--silent", "--show-error", "--max-time", "40", url])
-            self.assertEqual(hashlib.sha256(raw).hexdigest(), HASHES[url], "Zkontrolujte novou verzi XSD.")
+            self.assertEqual(fingerprint(raw), HASHES[url], "Zkontrolujte novou verzi XSD.")
             schema.write_bytes(raw)
         x = "{http://www.w3.org/2001/XMLSchema}"
         root = ET.parse(schema).getroot()

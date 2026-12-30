@@ -12,7 +12,7 @@ from unittest.mock import call, patch
 import check_links as web
 from check_links import Reply
 from fixtures import temporary_directory
-from fixtures.web import HASHES, SCHEMAS
+from fixtures.web import HASHES, SCHEMAS, fingerprint
 
 from case_records import VALIDATION, read_record
 
@@ -116,6 +116,13 @@ odkaz]({URL}#a)
             self.assertIn("doc/epo.md:1", output.getvalue())
         with patch.object(web, "request", return_value=Reply(206)):
             self.assertEqual(web.inspect(url)["stav"], "chyba")
+
+    def test_schema_fingerprint(self):
+        """Na poradi kodu priloh nezalezi, jiny kod nebo jina hodnota ve schematu otisk zmeni."""
+        schema = b'<xs:length value="1"/><xs:pattern value="(PP_DAR|PP_LOTO|PP_USNEXE){1}"/>'
+        self.assertEqual(fingerprint(schema), fingerprint(schema.replace(b"PP_DAR|PP_LOTO", b"PP_LOTO|PP_DAR")))
+        for old, new in [(b"PP_LOTO", b"PP_UVER"), (b"PP_LOTO|", b""), (b'"1"', b'"2"')]:
+            self.assertNotEqual(fingerprint(schema), fingerprint(schema.replace(old, new)), new)
 
     @patch.object(web, "connect")
     @patch.object(web, "HTTPConnection")
