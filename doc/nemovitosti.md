@@ -75,6 +75,9 @@ varianta Dům se zahradou
   nebo j), stavebním pozemkem není (§ 1a odst. 2).
 - **Zpevněná plocha.** Jako `zpevnenaPlocha` zadejte jen plochu, kterou užíváte k podnikání nebo máte v obchodním
   majetku (§ 1a odst. 1 písm. o)). Soukromý dvůr nebo příjezd zadejte druhem pozemku z katastru.
+- **Zastavěná plocha stavby.** Zadejte půdorys nadzemní části i s obvodovými zdmi, lodžiemi a arkýři, bez balkonů.
+  Stavební zákon sice od 1. ledna 2027 arkýře vynechává, pro stavby dokončené nebo užívané dřív ale
+  [platí původní definice](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/91154_26_MP_urceni_zastavene_plochy.pdf#page=4) (§ 19c).
 - **Příslušenství domu.** U kolny nebo dílny zadejte celou zastavěnou plochu. Prvních 16 m² každé budovy model odečte.
 - **Další podlaží.** Počítejte nadzemní podlaží nad prvním, která přesahují dvě třetiny zastavěné plochy. U staveb
   pro podnikání stačí třetina. Patří k nim i ustoupené podlaží a účelově určené podkroví. První nadzemní podlaží
