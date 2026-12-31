@@ -2,8 +2,8 @@
 
 [Dokumentace](README.md) · [Vývoj](vyvoj.md) · [Ověření](overeni.md) · [Návrhy zákonů](aviza.md)
 
-Tady najdete otevřené projekty, které sledují změny českých předpisů, kontrolují odkazy mezi paragrafy
-nebo počítají české daně a pojistné. U každého si můžete prohlédnout konkrétní příklad.
+Tady najdete otevřené projekty, které sledují změny českých předpisů, kontrolují odkazy mezi paragrafy,
+porovnávají zákon s formulářem nebo počítají české daně a pojistné. U každého si můžete prohlédnout konkrétní příklad.
 
 Zajímá vás právo v Leanu i v dalších zemích? Začněte na **[Lean Law Map](https://lszoszk.github.io/lean-law-map/)**.
 Projekty můžete vybírat podle země i podle toho, zda kontrolují strukturu předpisů, počítají podle nich
@@ -27,7 +27,7 @@ V zákoně o daních z příjmů odkazuje [§ 23a odst. 5 písm. c)](../sources/
 na § 34 odst. 4 a 5. Když ve znění k 1. lednu 2026 otevřete [§ 34](../sources/esbirka/sb-1992-586/2026-01-01.md#-34),
 najdete jen čtyři odstavce.
 
-- [lean-cz-law](https://github.com/thewulf7/lean-cz-law) u tohoto [nálezu](https://github.com/thewulf7/lean-cz-law/blob/ab64e72c22c7cb4bcf41c46dc742e37d7d1c45b5/CzLaw/Faults/DanglingRef/F0.lean#L113-L119)
+- [thewulf7/lean-cz-law](https://github.com/thewulf7/lean-cz-law) u tohoto [nálezu](https://github.com/thewulf7/lean-cz-law/blob/ab64e72c22c7cb4bcf41c46dc742e37d7d1c45b5/CzLaw/Faults/DanglingRef/F0.lean#L113-L119)
   zaznamenává místo odkazu i to, který odstavec v osnově chybí.
 - [lawcheck-cz](https://github.com/cepice/lawcheck-cz) porovnává [období účinnosti](https://github.com/cepice/lawcheck-cz/blob/8489810cdf15168dc46da27ce2776ac19f89097b/lean/Lawcheck.lean)
   odkazujícího a cílového ustanovení.
@@ -37,6 +37,20 @@ najdete jen čtyři odstavce.
 Někdy číslo odstavce sedí a změní se jeho obsah. V našem modelu sledujeme
 [odkaz na strop daňového bonusu](otazky/otazka_dpfo_strop_bonusu.md).
 V § 35c odst. 7 zůstal odkaz na maximum podle odstavce 3. Odstavec 3 dál existuje, ale maximum z něj zmizelo.
+
+## Říká formulář totéž co zákon?
+
+Jan Žáček v projektu [jan-zacek/lean-cz-law](https://github.com/jan-zacek/lean-cz-law) prověřuje jednotlivé zákony
+od úředního textu přes formulář až po dopad na rozpočty. Prvním z nich je
+[zákon o dani z nemovitých věcí](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md),
+podle kterého [počítáme](nemovitosti.md) i my.
+
+Má váš dům arkýř? [Pokyny k přiznání na rok 2027](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2027.pdf#page=12)
+ho počítají do zastavěné plochy bez výjimky. Projekt [upozorňuje](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md#n1-arkýře-ve-vzoru-přiznání),
+že nová definice ve stavebním zákoně arkýře od 1. ledna 2027 vynechává. Původní platí podle
+[§ 19c](../sources/esbirka/sb-1992-338/2027-01-01.md#-19c) dál jen pro stavby dokončené nebo užívané dřív.
+Rozhoduje stav k 1. lednu, u novostaveb se proto rozdíl projeví až v přiznání na rok 2028.
+Jak plochu zadat do Alenky, najdete v [návodu](nemovitosti.md#co-zadat).
 
 ## Kdy se výpočty rozejdou?
 
