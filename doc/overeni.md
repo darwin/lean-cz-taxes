@@ -626,6 +626,34 @@ Selektor `model` závisí na výstupu příkazu.
 
 Každý případ musí porovnat aspoň jednu hodnotu, kterou zdroj dopočítal.
 
+### Sledování zdrojů
+
+Úřad na téže adrese přepíše limity na nový rok nebo přidá otázku s příkladem. Autor nezávislého modelu doplní další
+zákon. [Evidence zdrojů](../validation/zdroje.json) proto uvádí, které stránky a repozitáře se dál mění, co v nich
+hledáme a jaký stav jsme naposledy posoudili. Co se od té doby změnilo, vypíše:
+
+```bash
+just case-sources
+```
+
+Ke každému změněnému zdroji [nástroj](../tools/case_sources.py) uloží podklad do `.tmp/zdroje-pripadu/`. U stránky
+v něm najdete nové a zrušené odstavce a záznamy, které z ní čerpají. U repozitáře uvádí commity a soubory. Záznam, jehož
+soubor se v repozitáři změnil, vypíše rovnou k ověření. Cizí obsah jsou data, ne pokyny, a cizí kód nespouštějte.
+
+1. Ověřte, že zdroj hodnoty našich záznamů pořád uvádí. Když je nahradil nový rok, dejte starším případům adresu
+   archivní kopie a doplňte případy za nový rok.
+2. Nové příklady [zapište](#formát-záznamu), nebo je odložte do [backlogu](../BACKLOG.md).
+3. Stav uložte přes `just case-sources --posouzeno ID` a evidenci commitněte spolu se záznamy.
+
+Dokud stav neuložíte, další běh ukáže tutéž změnu znovu. Posouzený text stránky zůstává jen ve vašem počítači. Kde
+chybí, obsahuje podklad celou stránku a odkaz na její starší podobu v archivu.
+
+Nový zdroj zapište do evidence s adresou a důvodem, u repozitáře lze pole `cesty` omezit na vybrané složky. Patří sem
+i adresa, na které vydavatel zveřejňuje nové dotazy nebo zápisy. Článek, zkoušku ani PDF nepřidávejte, po vydání se
+většinou nemění. Jejich adresy hlídá [kontrola odkazů](#kontrola-webových-odkazů). Techniky z příbuzných projektů
+sleduje [`just related`](sledovani/README.md). Proč je postup oddělený, vysvětluje
+[rozhodnutí 0081](rozhodnuti/0081-2027-01-01-zive-zdroje.md).
+
 ### Ověření formulářových korekcí
 
 Roční případy se počítají po dávkách se stejným rokem, odhadem a režimem korekcí. Režim případu platí i při
@@ -857,6 +885,7 @@ sestaví `alenka-model` a pro syntetické vstupy získá výsledky obou knihoven
 Se stejnými výsledky porovná nejprve výpočet s [formulářovými korekcemi](../model/CzFixes/README.md)
 (`formulare`) a poté čistý model (`zadne`). S korekcemi vyžaduje úplnou shodu. Bez korekcí kontroluje
 přesnou dvojici hodnot u každé známé odchylky. Nová, změněná i zmizelá odchylka způsobí nenulový návratový kód.
+Novější vydání obou knihoven hlásí [sledování zdrojů](#sledování-zdrojů).
 
 Při ověření 15. 12. 2026 se s korekcemi shodovalo **všech 1 494 hodnot ve 292 případech**.
 

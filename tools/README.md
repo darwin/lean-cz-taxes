@@ -69,6 +69,7 @@ Běžné příkazy [`alenka`](../alenka) vystačí s Pythonem 3.9 a jeho standar
    U příkazů bez ročního dokladu určí dotčená pravidla [case_rules.py](case_rules.py).
    U DPH je podle témat rozlišuje [case_vat.py](case_vat.py).
    [case_summary.py](case_summary.py) spočítá pokrytí a sestaví přehledy pro terminál a dokumentaci.
+   Změny v [živých zdrojích případů](../doc/overeni.md#sledování-zdrojů) hlásí [case_sources.py](case_sources.py).
    K dalším srovnáním slouží [české kalkulačky a OpenFisca](compare_calculators.py),
    [Lexifina](compare_lexifina.py) a [OECD Taxing Wages](compare_oecd.py).
 4. [related_projects.py](related_projects.py) sleduje [příbuzné projekty](../doc/sledovani/README.md), připraví podklady

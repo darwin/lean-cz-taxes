@@ -1,0 +1,141 @@
+{
+  "cpzp-osvc": {
+    "url": "https://www.cpzp.cz/clanek/72-0-Informace-pro-OSVC.html",
+    "duvod": "Termín přehledu a splatnost záloh pro aktuální rok.",
+    "otisk": "74445274b9c821ad139c147cc3d905d80a7d4a88e6476677f490904904e570b7",
+    "posouzeno": "2027-01-01"
+  },
+  "cssz-dotazy": {
+    "url": "https://www.cssz.gov.cz/dotazy-a-zajimavosti",
+    "duvod": "Odpovědi s příklady k pojistnému a důchodům, další přibývají.",
+    "otisk": "32e2f7e70762a8cac2a597c45c67f8159aea417697e0220a0640c263ed051551",
+    "posouzeno": "2027-01-01"
+  },
+  "cssz-prehled-osvc": {
+    "url": "https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich",
+    "duvod": "Lhůty přehledu OSVČ se každý rok přepíší na stejné stránce.",
+    "otisk": "5b8356b88b144b014820e43f33a04d57b92c546b9d29a179a9f2918aa6e2c441",
+    "posouzeno": "2027-01-01"
+  },
+  "cssz-sleva-osvc-duchodce": {
+    "url": "https://www.cssz.gov.cz/sleva-na-pojistnem-pro-osvc-ktera-je-pozivatelem-starobniho-duchodu",
+    "duvod": "Příklad výpočtu slevy pro přehled za poslední rok.",
+    "otisk": "f06b8856f588dfa6d7d3928cc8adaa12fe137c818f3a30d50cb37d13264b6878",
+    "posouzeno": "2027-01-01"
+  },
+  "cssz-slevy-duchodci": {
+    "url": "https://www.cssz.gov.cz/web/cz/slevy-pro-pracujici-duchodce",
+    "duvod": "Příklad slevy pracujícího důchodce a podmínky pro zaměstnavatele.",
+    "otisk": "c70f7da70240290040db20edfe59013be595b6a6313505b5e1cfbdb69d04dcc3",
+    "posouzeno": "2027-01-01"
+  },
+  "cssz-slevy-na-pojistnem": {
+    "url": "https://www.cssz.gov.cz/slevy-na-pojistnem",
+    "duvod": "Limity slevy se každý rok přepíší, datum aktualizace na stránce přitom zůstává.",
+    "otisk": "67b528eb3559105cea65184f81c07471511c11d4d8511d650dc107a6837eede4",
+    "posouzeno": "2027-01-01"
+  },
+  "czech-zacek": {
+    "url": "https://github.com/jan-zacek/lean-cz-law",
+    "duvod": "Nezávislý český model daně z nemovitých věcí. Přidává další zákony s číselnými příklady.",
+    "revize": "8c03ce69b82e4a26abbba5534b037ff04b8cc2f0",
+    "posouzeno": "2026-12-31"
+  },
+  "fs-danovy-kalendar": {
+    "url": "https://financnisprava.gov.cz/cs/danovy-kalendar",
+    "duvod": "Lhůty pro další rok, koncem roku se seznam celý vymění.",
+    "otisk": "fb9d77a9e1c17d11ff62748bcb3b306f7788467759d8497d6703853db8f1c43e",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-dotazy-verejnosti": {
+    "url": "https://app.fs.gov.cz/dotazy-verejnosti/",
+    "duvod": "Počty dotazů podle daní a nejnovější odpovědi. Změna počtu znamená nový dotaz.",
+    "otisk": "38d2d442f9670b8f0398657848e93a1ba12db39d8ad820ba1e3fdaf7681d3afd",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-dpfo-dotazy": {
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/dotazy-a-odpovedi/dan-z-prijmu-fyzickych-osob",
+    "duvod": "Rozcestník dotazů k dani z příjmů fyzických osob, každý rok přibude nová stránka.",
+    "otisk": "cbea8c3ef3128b34be840956a7fe7daca29460f3ffdbf7de7393757bf2481943",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-kontrolni-hlaseni": {
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/caste-dotazy-a-odpovedi",
+    "duvod": "Dotazy ke kontrolnímu hlášení s vyplněnými příklady.",
+    "otisk": "76c9d94796306866205c80729cfa537ee7c6120a11d154584c13ae31376ad695",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-kv-kdp": {
+    "url": "https://financnisprava.gov.cz/cs/dane/prispevky-kv-kdp/zapisy-z-jednani/2026",
+    "duvod": "Zápisy z jednání s Komorou daňových poradců, příspěvky v nich mívají číselné příklady. Každý rok má vlastní stránku."
+  },
+  "fs-nemovitosti-terminy": {
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-nemovitych-veci/danove-priznani/termin-podani-danoveho-priznani",
+    "duvod": "Termín přiznání k dani z nemovitých věcí pro aktuální rok.",
+    "otisk": "8d42a38ae81e0310a2eb80aefa75b82268184ce2203525a9e43e46cfcad98847",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-pausalni-dan-dotazy": {
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani",
+    "duvod": "Dotazy k paušální dani, doplňují se po novelách.",
+    "otisk": "c5910c475cbabcf2bc8e8fe3a15b85995a877082b8f5db98950b7a75be998efe",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-pausalni-dan-informace": {
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace",
+    "duvod": "Podmínky paušálního režimu, zálohy a vypořádání pro aktuální rok.",
+    "otisk": "5c962b8601a1860b1f55f5293113d265f7767f59c65f973283336744a94aac88",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-pausalni-zalohy": {
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok",
+    "duvod": "Výše záloh podle pásma, pro každý rok přibude nový oddíl.",
+    "otisk": "3431771a8d857a68f6a94e5447d934a494054d565bf84a46663a8c9b5552fa75",
+    "posouzeno": "2027-01-01"
+  },
+  "fs-zamestnanci": {
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace",
+    "duvod": "Zálohy, slevy a příklady výpočtu ze mzdy pro aktuální rok.",
+    "otisk": "f29f717f6bcaef3bab42e799c95a27ba96d40e06107bdb46b00c956d0670a8c8",
+    "posouzeno": "2027-01-01"
+  },
+  "lexifina-tax-models": {
+    "url": "https://github.com/lexifina/lean-tax-models",
+    "duvod": "Český výpočet daní a pojistného, se kterým nás porovnává compare_lexifina.py.",
+    "cesty": [
+      "global/europe/cz"
+    ],
+    "revize": "29d07f179e5acff7b4886e99310751d5471aa00a",
+    "posouzeno": "2026-12-11"
+  },
+  "mf-povinny-prispevek": {
+    "url": "https://mf.gov.cz/cs/financni-trh/soukrome-penzijni-systemy/iii-pilir-doplnkove-penzijni-sporeni-a-p/povinny-prispevek-zamestnavatele-na-produkty-spore",
+    "duvod": "Otázky k povinnému příspěvku na spoření na stáří, který platí teprve od roku 2026.",
+    "otisk": "1928fa716579f33dafab74da59b06364b0e70cab4c1e6d88daa7952e1f17017f",
+    "posouzeno": "2027-01-01"
+  },
+  "openfisca-czechia": {
+    "url": "https://github.com/vlki/openfisca-czechia",
+    "duvod": "Výpočet mezd a dohod, se kterým nás porovnává compare_calculators.py.",
+    "revize": "9ed947e8c008ecc9abdbdc0dfb43564a75746a02",
+    "posouzeno": "2026-12-15"
+  },
+  "osvc-kalkulacka": {
+    "url": "https://github.com/fertek/osvc-kalkulacka",
+    "duvod": "Výpočet daně a pojistného OSVČ, se kterým nás porovnává compare_calculators.py.",
+    "revize": "77b69f94a65b34ac4be6cd3647afde5dce7a4953",
+    "posouzeno": "2026-12-15"
+  },
+  "podnikarium": {
+    "url": "https://podnikarium.cz/wp-content/plugins/podnikarium-kalkulacky/assets/osvc-math.js",
+    "duvod": "Skript kalkulačky čistého příjmu OSVČ, ze které vychází podnikarium-cisty-prijem.json.",
+    "otisk": "e32a26ece8a3b5c9487472389d31756790287fc0fa13e7be3adf515949c413b5",
+    "posouzeno": "2027-01-01"
+  },
+  "vzp-prehled": {
+    "url": "https://www.vzp.cz/platci/informace/osvc/prehled-o-vysi-danoveho-zakladu-osvc-a-doplatek-pojistneho/aktualni-terminy-pro-podani-prehledu",
+    "duvod": "Termín podání přehledu OSVČ pro aktuální rok.",
+    "otisk": "7ed2f2c2875afa0e33a5be2ee95290688e5e1a03d741a9b6e431397a7ecbb154",
+    "posouzeno": "2027-01-01"
+  }
+}

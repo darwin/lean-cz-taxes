@@ -17,7 +17,8 @@ Po `./alenka sestav` spusťte z kořene projektu `python3 -BEs tools/external_ca
 [Kontrola](../tools/external_cases.py) porovná záznamy s výsledky modelu a ověří doklady korekcí.
 Je součástí `just check`.
 
-Čtyři evidence vnější případy neobsahují. [Evidence odkazů](odkazy.json) uvádí důvody k nálezům
+Pět evidencí vnější případy neobsahuje. [Evidence zdrojů](zdroje.json) drží naposledy posouzený stav
+[stránek a repozitářů, které se dál mění](../doc/overeni.md#sledování-zdrojů). [Evidence odkazů](odkazy.json) uvádí důvody k nálezům
 [kontroly odkazů mezi ustanoveními](../doc/overeni.md#odkazy-mezi-ustanoveními) a [evidence ustanovení](ustanoveni.json)
 posouzení [necitovaných ustanovení](../doc/overeni.md#necitovaná-ustanovení). [Pokažené definice](pokazene-definice.json)
 vyjmenovávají změny výpočtu, které [věty nemusejí odmítnout](../doc/overeni.md#které-chyby-odmítnou-věty).

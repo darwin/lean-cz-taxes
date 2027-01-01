@@ -28,7 +28,7 @@ python3 -I tests/test_cli.py
 | E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |
 | Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně přiřazení dokladů a upozornění za více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
 | Rozhraní | [Shoda českých a anglických názvů](test_aliases.py), [instalace, přenos modelu, soukromý plán a doplňování](test_environment.py), [terminál](test_terminal.py), [pořadí variant, odkazy a obsah zpráv](test_presentation.py), [pracovní XML pro EPO](test_epo.py) a [přepočet podaných přiznání](test_epo_recalculation.py) |
-| Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py), [odkazy mezi ustanoveními](test_check_references.py), [necitovaná ustanovení](test_check_provisions.py) a [vnější případy](test_external_cases.py) |
+| Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py), [odkazy mezi ustanoveními](test_check_references.py), [necitovaná ustanovení](test_check_provisions.py), [vnější případy](test_external_cases.py) a [změny jejich zdrojů](test_case_sources.py) bez sítě |
 | Příbuzné projekty | [Výběr, změny a kontrola zprávy](test_related_projects.py) nad místními repozitáři bez sítě |
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py), [přehled příkazů](command_reference.py) a [gramatika a katalog polí](test_grammar.py) |
 | Spouštění kontrol | [Úplnost seznamu a rozdělených sad, hlášení selhání](test_run_checks.py) |

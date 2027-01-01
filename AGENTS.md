@@ -72,7 +72,8 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   do `odchylky`; hodnoty zdroje neupravuj. Část zdroje, kterou model nepočítá, zapiš s důvodem do `mimoModel`.
   Do formuláře nezadávej osobní údaje a nic neodesílej. Formát popisuje
   [doc/overeni.md](doc/overeni.md#formát-záznamu), přehled v něm obnoví
-  `python3 -BEs tools/external_cases.py --write-doc`.
+  `python3 -BEs tools/external_cases.py --write-doc`. Změny ve zdrojích hlásí `just case-sources`
+  podle [postupu](doc/overeni.md#sledování-zdrojů).
 - **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se skutečnými
   částkami drží uživatel mimo repo a nástroji ho předává cestou (`model/.lake/build/bin/alenka-model <soubor.json>`); do
   repa, commitů ani reportů se jeho obsah nepropisuje.

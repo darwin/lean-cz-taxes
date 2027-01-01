@@ -132,6 +132,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 - `just fetch` a `just sources` stáhnou exporty e-Sbírky a obnoví [přiložená znění](../sources/README.md).
 - `just second-reading` nechá [zákon přečíst dalším modelem](overeni.md#druhé-čtení-zákona) a vypíše, co ještě nikdo
   neposoudil.
+- `just case-sources` vypíše, co se změnilo ve [zdrojích vnějších případů](overeni.md#sledování-zdrojů).
 - `just related` projde [změny v příbuzných projektech](sledovani/README.md) a nechá agenta napsat zprávu o technikách,
   které se nám hodí.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
@@ -306,7 +307,8 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
       Přidání období samo o sobě nevyžaduje změnu výchozího roku JSON.
 - [ ] **Vnější ověření.** K ověřeným obdobím každé korekce přidejte rok až s odpovídajícím
   [záznamem formuláře](overeni.md#ověření-formulářových-korekcí). Nedostupné podklady evidujte
-  v [backlogu](../BACKLOG.md#sledovat).
+  v [backlogu](../BACKLOG.md#sledovat). Spusťte `just case-sources`, úřady s novým rokem přepisují
+  [limity a lhůty na svých stránkách](overeni.md#sledování-zdrojů).
 - [ ] **Regrese a návody.** Porovnejte starší období, nový rok a odhad následujícího roku.
   Aktualizujte [rozsah](../README.md#co-model-pokrývá), [parametry](hranice-modelu.md#parametry-jednotlivých-let),
   [ověření podle roku](overeni.md#pokrytí-podle-roku), příklady a instrukce pro agenta.

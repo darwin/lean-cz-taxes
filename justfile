@@ -86,6 +86,10 @@ bench: build
 check *args: rumdl build
     python3 -BEs tools/run_checks.py vse "$@"
 
+# vypise zmeny ve zdrojich vnejsich pripadu, volba --posouzeno ID ulozi stav po jejich projiti
+case-sources *args:
+    python3 -BEs tools/case_sources.py "$@"
+
 # obnovi pribuzne projekty, necha agenta napsat zpravu o zmenach a posune posouzene revize
 related *args:
     python3 -BEs tools/related_projects.py run "$@"

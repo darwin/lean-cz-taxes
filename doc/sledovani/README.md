@@ -9,6 +9,8 @@ Výchozím seznamem je [Lean Law Map](https://lszoszk.github.io/lean-law-map/). 
 u každého kandidáta rozhodnutí, zda ho sledujeme, důvod a naposledy posouzenou revizi.
 [Přehled technik](techniky.md) říká, co jsme už našli a jak jsme s tím naložili.
 
+Nové příklady a částky k porovnání hlídá samostatně [`just case-sources`](../overeni.md#sledování-zdrojů).
+
 ## Jak pustit další běh
 
 Příkaz `just related` udělá všechno najednou. Obnoví mapu a klony, a pokud se něco změnilo, nechá agenta napsat zprávu
