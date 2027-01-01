@@ -44,8 +44,11 @@ def current_section(version, changelog):
 
 
 def notice(version, changelog, page):
-    """Odkazujeme na stejnou stranku posledniho vydani, nikdy na pripravovanou znacku."""
+    """Ze stabilniho README vedeme na vyvoj, z vyvoje na stejnou stranku posledniho vydani."""
     if not version.endswith("-dev"):
+        if page == "README.md":
+            return (f"> [!NOTE]\n> **Toto je stabilní verze Alenky {version}.**\n"
+                    f"> Vývoj probíhá na [větvi `dev`]({REPOSITORY}/tree/dev).\n")
         return ""
     text = f"> [!WARNING]\n> **Vývojová verze {version}**\n>\n"
     previous = re.search(r"^## Alenka ([1-9][0-9]{3}\.[1-9][0-9]*)$", changelog, re.M)
