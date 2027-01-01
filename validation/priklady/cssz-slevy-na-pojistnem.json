@@ -39,23 +39,45 @@
     },
     {
       "obdobi": 2026,
-      "overeno": "2026-12-23",
+      "overeno": "2027-01-01",
       "obdobiModelu": 2026,
       "nazev": "Měsíční mzda přesně na limitu",
       "popis": "Stránka uvádí 1,5násobek průměrné mzdy 73 451 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "url": "https://web.archive.org/web/20261028182203/https://www.cssz.gov.cz/slevy-na-pojistnem",
       "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 73451, "castka": 73451, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
       "zadano": {"mzda": 73451},
       "hodnoty": {"mzda": 73451, "limitMzdy": 73451, "mesiceZamestnavatele": "3."}
     },
     {
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "nazev": "Měsíční mzda přesně na limitu",
+      "popis": "Stránka uvádí 1,5násobek průměrné mzdy 77 495 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 77495, "castka": 77495, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2027-03-01", "oznameno": "2027-03-01"}]}},
+      "zadano": {"mzda": 77495},
+      "hodnoty": {"mzda": 77495, "limitMzdy": 77495, "mesiceZamestnavatele": "3."}
+    },
+    {
       "obdobi": 2026,
-      "overeno": "2026-12-23",
+      "overeno": "2027-01-01",
       "obdobiModelu": 2026,
       "nazev": "Měsíční mzda korunu nad limitem",
       "popis": "Stránka uvádí 1,5násobek průměrné mzdy 73 451 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "url": "https://web.archive.org/web/20261028182203/https://www.cssz.gov.cz/slevy-na-pojistnem",
       "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 73452, "castka": 73452, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
       "zadano": {"mzda": 73452},
       "hodnoty": {"mzda": 73452, "limitMzdy": 73451, "mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "nazev": "Měsíční mzda korunu nad limitem",
+      "popis": "Stránka uvádí 1,5násobek průměrné mzdy 77 495 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 77496, "castka": 77496, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2027-03-01", "oznameno": "2027-03-01"}]}},
+      "zadano": {"mzda": 77496},
+      "hodnoty": {"mzda": 77496, "limitMzdy": 77495, "mesiceZamestnavatele": "zadny"}
     },
     {
       "obdobi": 2023,
@@ -79,23 +101,46 @@
     },
     {
       "obdobi": 2026,
-      "overeno": "2026-12-23",
+      "overeno": "2027-01-01",
       "obdobiModelu": 2026,
       "nazev": "Výdělek na hodinu do limitu",
       "popis": "Stránka uvádí 1,15 % průměrné mzdy 564 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "url": "https://web.archive.org/web/20261028182203/https://www.cssz.gov.cz/slevy-na-pojistnem",
       "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 56400, "castka": 56400, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
       "zadano": {"mzda": 56400},
       "hodnoty": {"mzda": 56400, "limitHodiny": 564, "mesiceZamestnavatele": "3."}
     },
     {
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "nazev": "Výdělek na hodinu do limitu",
+      "popis": "Stránka uvádí 1,15 % průměrné mzdy 594 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 59400, "castka": 59400, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2027-03-01", "oznameno": "2027-03-01"}]}},
+      "zadano": {"mzda": 59400},
+      "hodnoty": {"mzda": 59400, "limitHodiny": 594, "mesiceZamestnavatele": "3."}
+    },
+    {
       "obdobi": 2026,
-      "overeno": "2026-12-23",
+      "overeno": "2027-01-01",
       "obdobiModelu": 2026,
       "nazev": "Výdělek na hodinu nad limitem",
       "popis": "Stránka uvádí 1,15 % průměrné mzdy 564 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "url": "https://web.archive.org/web/20261028182203/https://www.cssz.gov.cz/slevy-na-pojistnem",
       "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 56401, "castka": 56401, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
       "zadano": {"mzda": 56401},
       "hodnoty": {"mzda": 56401, "limitHodiny": 564, "mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "nazev": "Výdělek na hodinu nad limitem",
+      "popis": "Stránka uvádí 1,15 % průměrné mzdy 594 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 59401, "castka": 59401, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2027-03-01", "oznameno": "2027-03-01"}]}},
+      "zadano": {"mzda": 59401},
+      "hodnoty": {"mzda": 59401, "limitHodiny": 594, "mesiceZamestnavatele": "zadny"},
+      "odchylky": {"model": {"mesiceZamestnavatele": "3."}, "duvod": "1,15 % z 51 663 Kč je 594,12 Kč. Zákon v § 7a odst. 3 písm. b) limit zaokrouhluje na celé koruny nahoru, tedy na 595 Kč. Stránka uvádí totéž pravidlo, částku ale zaokrouhlila dolů."}
     },
     {
       "obdobi": 2026,

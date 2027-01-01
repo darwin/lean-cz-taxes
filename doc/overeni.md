@@ -60,12 +60,12 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 28 | 230 | 1906 | 1535 | 36 | 4 |
-| úřední příklad | 48 | 312 | 869 | 782 | 7 | 34 |
+| úřední příklad | 48 | 319 | 880 | 789 | 8 | 34 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 83 | 239 | 1124 | 1016 | 56 | 23 |
 | nezávislý model | 2 | 18 | 74 | 72 | 0 | 1 |
 | soudní rozhodnutí | 7 | 40 | 88 | 76 | 2 | 3 |
-| **celkem** | **173** | **856** | **4127** | **3545** | **102** | **73** |
+| **celkem** | **173** | **863** | **4138** | **3552** | **103** | **73** |
 
 Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 23×, převzal bez sporu 11×.
 
@@ -119,10 +119,10 @@ U dalších 20 porovnáváme jen zadané hodnoty.
 | [ČSSZ, minima a maxima důchodového pojištění OSVČ pro roky 2023 a 2024, strana 1](https://www.cssz.gov.cz/documents/20143/2571627/OSV%C4%8C23%2BTabulka%2Bminim.pdf/f13fc3a2-ba67-43d3-c3d5-63a8fa96a90a#page=1) | úřední příklad | `dpfo` | 7 | 21 | 0 | [cssz-minima-2024.json](../validation/priklady/cssz-minima-2024.json) |
 | [ČSSZ, Sleva na pojistném pro OSVČ, která je poživatelem starobního důchodu, příklad pro přehled za rok 2025](https://www.cssz.gov.cz/sleva-na-pojistnem-pro-osvc-ktera-je-pozivatelem-starobniho-duchodu) | úřední příklad | `dpfo` | 1 | 4 | 0 | [cssz-osvc-sleva-duchodce.json](../validation/priklady/cssz-osvc-sleva-duchodce.json) |
 | [ČSSZ, návody k vyplnění přehledu OSVČ krok za krokem za roky 2020 až 2025, oddíly D a E](https://eportal.cssz.cz/documents/20122/0/OSVC_2025_Jak_vyplnit_a_podat_Prehled_o_prijmech_a_vydajich_OSVC_za_rok_2025_krok_za_krokem.pdf/fc91b83e-eba5-a927-e8cd-2eab428735bf?t=1767167136557#page=9) | úřední příklad | `dpfo` | 8 | 52 | 0 | [cssz-prehled-krok-za-krokem.json](../validation/priklady/cssz-prehled-krok-za-krokem.json) |
-| [ČSSZ, přehled o příjmech a výdajích OSVČ za rok 2025: lhůty podání](https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich) | úřední příklad | `terminy` | 3 | 3 | 0 | [cssz-prehled-lhuty-2025.json](../validation/priklady/cssz-prehled-lhuty-2025.json) |
+| [ČSSZ, přehled o příjmech a výdajích OSVČ za roky 2025 a 2026: lhůty podání](https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich) | úřední příklad | `terminy` | 6 | 6 | 0 | [cssz-prehled-lhuty.json](../validation/priklady/cssz-prehled-lhuty.json) |
 | [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../validation/priklady/cssz-rozhodne-castky-2025.json) |
 | [ČSSZ, sleva na pojistném zaměstnavatele v rámci JMHZ, příklad za květen na s. 1](https://www.cssz.gov.cz/documents/20143/2100276/AKTUALITA_Sleva_na_pojistne%CC%81m_zame%CC%8Cstnavatele_%28zkra%CC%81cene%CC%81_u%CC%81vazky%29__uplatn%CC%8Cova%CC%81ni%CC%81_v_ra%CC%81mci_JMHZ.pdf/b0bab853-ffe1-43b3-1bfd-949f9b7500e7#page=1) | úřední příklad | `propojene` | 1 | 2 | 0 | [cssz-sleva-zkracene-uvazky.json](../validation/priklady/cssz-sleva-zkracene-uvazky.json) |
-| [ČSSZ, slevy na pojistném včetně otázek a odpovědí, aktualizováno 15. 4. 2026](https://www.cssz.gov.cz/slevy-na-pojistnem) | úřední příklad | `dpfo` | 25 | 34 | 0 | [cssz-slevy-na-pojistnem.json](../validation/priklady/cssz-slevy-na-pojistnem.json) |
+| [ČSSZ, slevy na pojistném včetně otázek a odpovědí, aktualizováno 15. 4. 2026](https://www.cssz.gov.cz/slevy-na-pojistnem) | úřední příklad | `dpfo` | 29 | 42 | 1 | [cssz-slevy-na-pojistnem.json](../validation/priklady/cssz-slevy-na-pojistnem.json) |
 | [ČSSZ, Výkon samostatné výdělečné činnosti a starobní důchod, Národní pojištění 7/2017, příklady na s. 8 (PDF s. 2)](https://www.cssz.gov.cz/documents/20143/247194/NP_7_2017_7_10.pdf/c29286a6-48fe-7c92-cde3-51517ac42424#page=2) | úřední příklad | `dpfo` | 1 | 4 | 0 | [cssz-stridani-cinnosti.json](../validation/priklady/cssz-stridani-cinnosti.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 9 | 21 | 0 | [cssz-udaje-2027.json](../validation/priklady/cssz-udaje-2027.json) |
 | [ČSSZ, dotazy a zajímavosti, zahájení vedlejší činnosti od 1. března 2027](https://www.cssz.gov.cz/dotazy-a-zajimavosti) | úřední příklad | `dpfo` | 1 | 2 | 0 | [cssz-zprosteni-zaloh.json](../validation/priklady/cssz-zprosteni-zaloh.json) |
