@@ -232,7 +232,20 @@ Krátce před vydáním [přejděte na aktuální vydání e-Sbírky](../sources
    [CI](../.github/workflows/check.yml) porovná jméno s verzí projektu a zopakuje kontrolu archivu.
    Před publikováním vydání ověřte výsledek pro značku a odkazy v popisu. Na GitHubu stačí automatické
    archivy zdrojů. Po zveřejnění vydání posuňte `main` rovnou na druhý commit. CI na `main` vyžaduje `-dev`.
-   Zveřejněnou značku nepřesouvejte, opravu vydejte s novým číslem.
+   Zveřejněnou značku nepřesouvejte. [Jak oznámit chybu ve vydaném výpočtu](#chyba-ve-vydaném-výpočtu)
+
+### Chyba ve vydaném výpočtu
+
+Uživatel může počítat offline i se starší verzí. [Rychlý start](rychly-start.md#před-podáním-přiznání)
+ho proto před podáním odkazuje na popis jeho vydání.
+
+1. Po potvrzení chyby zjistěte na smyšleném příkladu, kterých vydání, období a vstupů se týká.
+   Na začátek popisu **každého dotčeného vydání** na GitHubu přidejte varování hned, i když oprava ještě není hotová.
+2. Uveďte, podle čeho uživatel svůj případ pozná, který výsledek je chybný a zda může být vyšší, nižší nebo obojí.
+   Napište, co ověřit ručně a co bude potřeba přepočítat. Příklady ani popis nesmějí obsahovat údaje uživatelů.
+3. Přidejte regresní test a opravu vydejte pod novým číslem. Do [přehledu změn](../CHANGELOG.md) opravené verze
+   zapište rozsah chyby, její dopad a postup přepočtu. Po zveřejnění doplňte do všech varování odkaz na opravené
+   vydání. Původní varování ponechte čitelné i pro lidi, kteří se ke staré verzi vrátí později.
 
 ## Místní přenos sestavení při vývoji
 

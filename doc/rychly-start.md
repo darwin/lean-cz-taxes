@@ -182,6 +182,12 @@ Pokud už v ní máte `srovnani.html`, zvolte pro zprávu jiné jméno.
 Ve složce `~/moje-dane/2026` otevřete dvojklikem `srovnani.html`. Vyberte řádek **Další zakázka**.
 Nad tabulkou uvidíte stejný rozdíl proti variantě **Skutečné výdaje** jako v terminálu.
 
+## Před podáním přiznání
+
+Zjistěte číslo své verze příkazem `./alenka --version`. V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
+otevřete popis téže verze a zkontrolujte, jestli u ní není upozornění na chybu ve výpočtu. Pokud se vás týká,
+postupujte podle něj. Po [aktualizaci](#aktualizace) přepočítejte původní scénář se stejnými vstupy.
+
 ## Kontrola instalace
 
 Pro agenty a skripty vrací `./alenka --version --json` objekt `cz-tax.version/1` i před sestavením modelu.
