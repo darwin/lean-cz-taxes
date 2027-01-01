@@ -5,6 +5,9 @@
 [![Licence MIT](doc/obrazky/mit.svg)](LICENSE)
 
 <!-- verze -->
+> [!NOTE]
+> **Toto je stabilní verze Alenky 2027.1.**
+> Vývoj probíhá na [větvi `dev`](https://github.com/darwin/lean-cz-taxes/tree/dev).
 <!-- /verze -->
 
 ## Kolik mi po daních zbude čistého?

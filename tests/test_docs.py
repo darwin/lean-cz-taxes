@@ -436,7 +436,17 @@ class DocumentationTests(TerminalCase):
         self.assertIn("První stabilní vydání", first)
         self.assertIn("větev `dev`", first)
         self.assertNotIn("https://", first)
-        self.assertEqual(notice("2027.1", "## Alenka 2027.1\n", "README.md"), "")
+        self.assertNotIn("[!NOTE]", first)
+        for version in ("2027.1", "2027.10"):
+            released = f"## Alenka {version}\n"
+            stable = notice(version, released, "README.md")
+            self.assertTrue(stable.startswith("> [!NOTE]\n"))
+            self.assertIn(f"stabilní verze Alenky {version}.", stable)
+            self.assertIn("[větvi `dev`](https://github.com/darwin/lean-cz-taxes/tree/dev)", stable)
+            self.assertNotIn("[!WARNING]", stable)
+            for page in release_docs.PAGES:
+                if page != "README.md":
+                    self.assertEqual(notice(version, released, page), "")
         log = "## Připravujeme 2027.10\n\n## Alenka 2027.9\n\n## Alenka 2027.8\n"
         next_release = notice("2027.10-dev", log, "doc/rychly-start.md")
         self.assertIn("/blob/v2027.9/doc/rychly-start.md", next_release)

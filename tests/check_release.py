@@ -82,8 +82,8 @@ def git(*args):
 
 
 def first_release_transition(tag, pointed, head):
-    """Vydana v2027.1 jeste na main vyzadovala -dev. Povolime jen primy prechod podle rozhodnuti 0083."""
-    if tag != "v2027.1" or git("show", "-s", "--format=%P", head).decode().strip() != pointed:
+    """Pri rozdeleni vetvi smi nad v2027.1 pribyt jen vyjmenovane kontroly a navody podle rozhodnuti 0083."""
+    if tag != "v2027.1" or git("merge-base", pointed, head).decode().strip() != pointed:
         return False
     allowed = {
         ".github/workflows/check.yml", "tests/check_release.py", "tests/release_docs.py",

@@ -177,9 +177,9 @@ class EnvironmentTests(ScenarioCase):
             for changes in (b"model/Main.lean\0", b"tools/doctor.py\0README.md\0", b"doc/gramatika/katalog-v1.json\0"):
                 git.side_effect = [b"123456\n", changes]
                 self.assertFalse(check_release.first_release_transition("v2027.1", "123456", "abcdef"))
-            for parents in (b"654321\n", b"123456 654321\n"):
-                git.side_effect = [parents]
-                self.assertFalse(check_release.first_release_transition("v2027.1", "123456", "abcdef"))
+            git.side_effect = [b"654321\n"]
+            self.assertFalse(check_release.first_release_transition("v2027.1", "123456", "abcdef"))
+            git.assert_called_with("merge-base", "123456", "abcdef")
 
     def test_snapshot_after_update(self):
         """Zmenu vydani pozname i bez Gitu. Stejny vypocet zustane shodny a snimek se neprepise."""
