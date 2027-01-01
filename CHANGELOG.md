@@ -1,5 +1,7 @@
 # Změny pro uživatele
 
+## Připravujeme 2027.2
+
 ## Alenka 2027.1
 
 **První stabilní vydání Alenky** má pevně dané zdroje, které prošly [kontrolami](doc/overeni.md) a zkouškou instalace.

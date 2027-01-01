@@ -1,6 +1,12 @@
 # Galerie Alenky
 
 <!-- verze -->
+> [!WARNING]
+> **Vývojová verze 2027.2-dev**
+>
+> Pro běžnou práci doporučujeme stabilní vydání **2027.1**.
+> [Dokumentace 2027.1](https://github.com/darwin/lean-cz-taxes/blob/v2027.1/doc/galerie.md) ·
+> [Stáhnout zdroje (ZIP)](https://github.com/darwin/lean-cz-taxes/archive/refs/tags/v2027.1.zip)
 <!-- /verze -->
 
 U každé ze šesti otázek najdete snímek zprávy a příkaz, kterým si ji můžete vytvořit. Všechna data jsou smyšlená.

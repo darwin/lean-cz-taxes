@@ -5,6 +5,12 @@
 [![Licence MIT](doc/obrazky/mit.svg)](LICENSE)
 
 <!-- verze -->
+> [!WARNING]
+> **Vývojová verze 2027.2-dev**
+>
+> Pro běžnou práci doporučujeme stabilní vydání **2027.1**.
+> [Dokumentace 2027.1](https://github.com/darwin/lean-cz-taxes/blob/v2027.1/README.md) ·
+> [Stáhnout zdroje (ZIP)](https://github.com/darwin/lean-cz-taxes/archive/refs/tags/v2027.1.zip)
 <!-- /verze -->
 
 ## Kolik mi po daních zbude čistého?
