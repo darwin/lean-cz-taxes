@@ -5,7 +5,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from epo_fields import MANUAL
-from epo_xml import encode, new, serialize, value
+from epo_xml import SHORT_FORMS, encode, new, serialize, value
 
 STATES = {"shoda": "Shoda", "rozdil": "Rozdíl", "odchylka": "Odchylka", "neovereno": "Nelze ověřit"}
 
@@ -34,6 +34,9 @@ def unmapped(form, fields):
             if tag == "VetaA" and key in ("vyzdite_prijmeni", "vyzdite_jmeno", "vyzdite_r_cislo", "vyzdite_d_nar"):
                 continue
             if tag == "Vetac" and key == "c_nace_dal" and (tag, i, "prijmy7") in mapped:
+                continue
+            # EPO doplnuje na r. 30 zapornou odpoved i pri prazdnem vstupu.
+            if tag == "VetaD" and key == "prop_zahr" and raw == "N" and form.tag not in SHORT_FORMS:
                 continue
             if tag in ("VetaD", "VetaO", "VetaS", "VetaT", "VetaV"):
                 if not key.startswith(("kc_", "da_", "m_", "vyd", "pr_", "celk_", "uhrn_", "kod_popl", "prop_zahr")):

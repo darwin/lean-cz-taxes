@@ -110,6 +110,10 @@ Zkontrolujte nejdřív ř. 84 a odpovídající řádek podkladu `platbyDane.sra
 Když tyto dvě změny přesně odpovídají jedna druhé a ostatní řádky souhlasí, kontrola je propojí.
 U zjednodušeného přiznání jde o řádky 52 a 55.
 
+V plném přiznání zkontrolujte také ř. 30 o transakcích se zahraničními spojenými osobami.
+EPO může samo doplnit „ne“. Tato odpověď nebrání porovnání ani použití souboru s `--zaklad`.
+Při odpovědi „ano“ označí Alenka kontrolu za neúplnou a export do kopie zastaví.
+
 | Stav | Význam |
 | --- | --- |
 | Shoda | Obě hodnoty se rovnají. |

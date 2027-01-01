@@ -195,6 +195,28 @@ platbyDane.srazeneZalohy = 250000""")
                 missing = self.mismatch(SALARY, path, *KNOWN)
                 self.assertEqual(missing["pocty"]["neovereno"], 1)
 
+    def test_foreign_related_parties(self):
+        plan = from_scenario(PLAN, None, "Skutečnost", FULL)
+        xml, _ = export(plan, None, "451", ["621090"])
+        form = ET.fromstring(xml)[0]
+        header = form.find("VetaD")
+        self.assertIsNone(header.get("prop_zahr"))
+        # EPO po prepoctu samo doplnilo na r. 30 odpoved "ne".
+        header.set("prop_zahr", "N")
+        self.assertTrue(compare(plan, form)["ok"])
+        updated, _ = export(plan, form, None, [])
+        self.assertEqual(ET.fromstring(updated)[0].find("VetaD").get("prop_zahr"), "N")
+        header.set("prop_zahr", "A")
+        self.assertIn("VetaD", str(compare(plan, form)["omezeni"]))
+        with self.assertRaisesRegex(ValueError, "nemapované"):
+            export(plan, form, None, [])
+        # Zkracene priznani tento prepinac nema.
+        short = from_scenario(SALARY, None, "Znám sražené zálohy", SHORT)
+        xml, _ = export(short, None, "451", [])
+        form = ET.fromstring(xml)[0]
+        form.find("VetaD").set("prop_zahr", "N")
+        self.assertIn("VetaD", str(compare(short, form)["omezeni"]))
+
     def test_base(self):
         base, out = self.root / "start.xml", self.root / "end.xml"
         self.cli("epo", "export", PLAN, *ACTUAL, "--fu", "451", "--nace", "12345", "--vystup", base)
