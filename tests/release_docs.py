@@ -50,7 +50,7 @@ def notice(version, changelog, page):
     text = f"> [!WARNING]\n> **Vývojová verze {version}**\n>\n"
     previous = re.search(r"^## Alenka ([1-9][0-9]{3}\.[1-9][0-9]*)$", changelog, re.M)
     if not previous:
-        return (text + "> První stabilní vydání teprve připravujeme. Do té doby použijte větev `main`.\n"
+        return (text + "> První stabilní vydání teprve připravujeme. Do té doby použijte větev `dev`.\n"
                 "> Dokumentace i chování Alenky se mohou změnit.\n")
     stable = previous[1]
     if tuple(map(int, stable.split("."))) >= tuple(map(int, version.removesuffix("-dev").split("."))):
@@ -84,20 +84,28 @@ def check_documents(version):
 
 def planned_version(version):
     if not version.endswith("-dev"):
-        raise ValueError(f"Na větvi main očekávám vývojovou verzi s příponou -dev. Nalezena verze {version}.")
+        raise ValueError(f"Na větvi dev očekávám vývojovou verzi s příponou -dev. Nalezena verze {version}.")
     return version.removesuffix("-dev")
+
+
+def release_tag(version):
+    if version == "?":
+        raise ValueError("V model/lakefile.toml nastavte verzi YYYY.R.0 s číslem revize od 1.")
+    if version.endswith("-dev"):
+        raise ValueError(f"Alenka {version} je vývojová verze. Vydat lze jen stabilní verzi bez přípony -dev.")
+    return f"v{version}"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="Obnoví odznak a upozornění v dokumentaci.")
-    mode.add_argument("--main", action="store_true", help="Ověří vývojovou verzi na hlavní větvi.")
+    mode.add_argument("--main", action="store_true", help="Ověří označení stabilního vydání na větvi main.")
     args = parser.parse_args()
     current = project_version()
     try:
         if args.main:
-            planned_version(current)
+            release_tag(current)
             check_documents(current)
         else:
             for path, content in documents(current).items():

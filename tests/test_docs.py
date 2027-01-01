@@ -434,7 +434,7 @@ class DocumentationTests(TerminalCase):
         first = notice("2027.1-dev", "## Připravujeme 2027.1\n", "README.md")
         self.assertIn("Vývojová verze 2027.1-dev", first)
         self.assertIn("První stabilní vydání", first)
-        self.assertIn("větev `main`", first)
+        self.assertIn("větev `dev`", first)
         self.assertNotIn("https://", first)
         self.assertEqual(notice("2027.1", "## Alenka 2027.1\n", "README.md"), "")
         log = "## Připravujeme 2027.10\n\n## Alenka 2027.9\n\n## Alenka 2027.8\n"

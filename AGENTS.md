@@ -8,6 +8,8 @@ drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 ## Pravidla
 
+- **Vyvíjej na větvi `dev`.** Výchozí větev `main` sleduje poslední stabilní vydání. Postup pro obě větve
+  popisuje [příprava vydání](doc/vyvoj.md#příprava-vydání).
 - **[Rozhodnutí o modelu a nástrojích](doc/rozhodnuti/README.md)** eviduj v `doc/rozhodnuti/` se stálým číslem,
   datem a odkazem z přehledu. U změn zápisu dodržuj
   [pravidla verzování scénářů](doc/rozhodnuti/0017-2026-12-15-verze-scenaru.md).

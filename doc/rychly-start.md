@@ -36,9 +36,9 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
      Stáhněte `Source code (zip)` nebo `Source code (tar.gz)`.
      Rozbalte archiv do prázdné složky a přejděte do adresáře s `README.md`. V terminálu Ubuntu rozbalíte
      ZIP příkazem `unzip název-souboru.zip`. Git k tomu nepotřebujete.
-   - **Průběžný vývoj.** Větev `main` obsahuje i dosud nevydané změny. Vyberte ji na
-     [stránce projektu](https://github.com/darwin/lean-cz-taxes) nebo použijte
-     `git clone https://github.com/darwin/lean-cz-taxes.git` a `cd lean-cz-taxes`.
+   - **S Gitem.** Výchozí větev `main` sleduje poslední stabilní vydání. Pro průběžný vývoj včetně dosud
+     nevydaných změn vyberte na [stránce projektu](https://github.com/darwin/lean-cz-taxes) větev `dev`
+     nebo použijte `git clone --branch dev https://github.com/darwin/lean-cz-taxes.git` a `cd lean-cz-taxes`.
 3. V kořeni projektu, kde leží soubor `alenka`, spusťte následující příkazy.
 
 ```bash
@@ -223,9 +223,11 @@ připojení a volné místo na disku. Po opravě zopakujte `./alenka sestav` a `
    Vlastní scénáře a výstupy mějte [mimo projekt](podklady.md). Chcete-li později porovnat výsledek,
    uložte ještě ve staré verzi [snímek výpočtu](podklady.md#snímek-výpočtu).
 2. Vyberte zdroje, se kterými chcete počítat.
-   - **Vývojová větev v Gitu.** Zkontrolujte `git status --short --branch`. Na čisté větvi `main` sledující
-     `origin/main` z původního projektu spusťte `git pull --ff-only`. Při místních změnách nebo rozchodu historie
-     se před aktualizací zastavte a projděte rozdíly.
+   - **Větev v Gitu.** Zkontrolujte `git status --short --branch`. Pro stabilní vydání sledujte na `main`
+     větev `origin/main`, pro vývoj na `dev` větev `origin/dev`. Na čisté větvi sledující odpovídající větev
+     původního projektu spusťte `git pull --ff-only`. Při místních změnách nebo rozchodu historie se zastavte
+     a projděte rozdíly. Pokud máte z doby před rozdělením větví na `main` verzi `2027.2-dev`, původní commit
+     najdete na `dev`. Pro stabilní vydání můžete ponechat starou složku stranou a použít archiv.
    - **Konkrétní vydání.** [Stáhněte nový archiv](#instalace) a starou složku ponechte stranou.
      Soubory ze dvou vydání nemíchejte.
 3. Zopakujte [sestavení a kontrolu](#instalace) včetně ukázky OSVČ. Přes `./alenka --version` ověřte novou verzi.

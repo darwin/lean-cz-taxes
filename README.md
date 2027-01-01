@@ -94,7 +94,7 @@ Alenku sestavíte přímo ze zdrojů. Agentovi s přístupem k souborům a termi
 > paušálem a skutečnými výdaji. Zatím použij jen smyšlené údaje.
 
 Chcete-li [konkrétní vydání nebo průběžný vývoj](doc/rychly-start.md#instalace), uveďte místo posledního
-stabilního vydání přímo číslo verze nebo větev `main`.
+stabilního vydání přímo číslo verze nebo vývojovou větev `dev`.
 
 [První vlastní scénář s agentem](doc/s-agentem.md#první-návštěva) · [Aktualizace](doc/rychly-start.md#aktualizace)
 

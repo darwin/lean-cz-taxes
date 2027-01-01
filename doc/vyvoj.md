@@ -197,27 +197,29 @@ Bezpečnostní chyby lze [hlásit soukromě](../CONTRIBUTING.md#jak-nahlásit-ch
 
 ## Příprava vydání
 
-Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). Na `main` má [verze Alenky](rozhodnuti/0074-2026-12-27-cislo-vydani.md)
-příponu `-dev`. První oddíl v [přehledu změn](../CHANGELOG.md) se jmenuje `## Připravujeme YYYY.R`.
+Vydáváme [zdroje](rozhodnuti/0072-2026-12-26-instalace.md). Výchozí větev `main` sleduje poslední stabilní vydání.
+Na [vývojové větvi `dev`](rozhodnuti/0083-2027-01-01-vetve.md) má [verze Alenky](rozhodnuti/0074-2026-12-27-cislo-vydani.md)
+příponu `-dev` a první oddíl v [přehledu změn](../CHANGELOG.md) se jmenuje `## Připravujeme YYYY.R`.
 [Verze zápisu scénářů](rozhodnuti/0017-2026-12-15-verze-scenaru.md) má vlastní pravidla.
 
-**Zkouška na `main`.** Na čisté pracovní kopii spusťte `just check-release --preview`. Ověří vývojové označení
+**Zkouška na `dev`.** Na čisté pracovní kopii spusťte `just check-release --preview`. Ověří vývojové označení
 v dokumentaci a stejný obsah zdrojového archivu jako při vydání. Odmítne i připravované číslo, pro které už
 v místním Gitu existuje značka. Zkouška nevypisuje text vydání, nemění soubory ani nevytváří značku.
-Na `main` ji spouští i CI.
+Na `dev` ji spouští i CI. Na `main` ověří `just check-release --main` stabilní verzi, archiv a shodu se značkou.
 
 Krátce před vydáním [přejděte na aktuální vydání e-Sbírky](../sources/README.md#jak-přejít-na-novější-vydání).
 
-1. **Připravte commit vydání.** V [nastavení Lake](../model/lakefile.toml) změňte například `2027.1.0-dev`
-   na `2027.1.0`. První oddíl přejmenujte na `## Alenka 2027.1`. Doplňte odkaz na instalaci, omezení
-   a případný přechod ze starší verze. Spusťte `just update-previews`. Obnoví [odznak](obrazky/verze.svg),
+1. **Připravte commit vydání.** Z ověřeného konce `dev` založte místní větev `release/v2027.2`.
+   V [nastavení Lake](../model/lakefile.toml) změňte `2027.2.0-dev` na `2027.2.0`. První oddíl přejmenujte
+   na `## Alenka 2027.2`. Doplňte odkaz na instalaci, omezení a případný přechod ze starší verze.
+   Spusťte `just update-previews`. Obnoví [odznak](obrazky/verze.svg),
    odstraní upozornění na vývoj a aktualizuje náhledy. Projděte změny a uložte je do commitu.
    Všechny podklady musí být veřejné nebo smyšlené.
 2. **Ověřte konkrétní commit.** Na čisté pracovní kopii spusťte `just check` a `just check-report`.
    Projděte také [odkazy a otisky](overeni.md#kontrola-webových-odkazů) přes `just check-links --scope core`
    a [schémata EPO](overeni.md#kontrola-pracovního-xml) přes `just check-epo`. Při změně instalace vyzkoušejte
    [první spuštění](rychly-start.md#instalace) bez předchozího sestavení.
-3. **Zkontrolujte zdroje.** `just check-release v2027.1` odmítne vývojovou verzi i nesprávnou značku.
+3. **Zkontrolujte zdroje.** `just check-release v2027.2` odmítne vývojovou verzi i nesprávnou značku.
    Pro stabilní verzi vytvoří v paměti ZIP z `HEAD` pomocí `git archive`.
    [Kontrola](../tests/check_release.py) porovná soubory s pracovní kopií, ověří právo spuštění `alenka`
    a hlídá vybrané cesty včetně `report/`, `.tmp/` a `.lake/`. Obsah soukromých údajů nerozpoznává.
@@ -225,19 +227,21 @@ Krátce před vydáním [přejděte na aktuální vydání e-Sbírky](../sources
    na tuto značku. Odkazy začnou fungovat po jejím zveřejnění. Řádky každého odstavce spojí, protože GitHub
    by v popisu vydání zalomil text na jejich koncích.
 4. **Ověřte commit na GitHubu před vytvořením značky.** Po schválení zveřejnění odešlete commit vydání
-   na [dočasnou větev](rozhodnuti/0082-2027-01-01-overeni-vydani.md) `release/v2027.1`. Zkontrolujte, že běh
+   na [dočasnou větev](rozhodnuti/0082-2027-01-01-overeni-vydani.md) `release/v2027.2`. Zkontrolujte, že běh
    [Kontrola modelu](../.github/workflows/check.yml) uspěl pro přesný otisk commitu včetně kontroly archivu.
    Při chybě opravte problém a ověření zopakujte. Značku vytvořte až na úspěšně ověřeném commitu.
-5. **Otevřete další vývoj ve druhém commitu.** Pro další revizi nastavte `2027.2.0-dev` a nad dokončené vydání
-   přidejte `## Připravujeme 2027.2`. Znovu spusťte `just update-previews`. [Upozornění](../tests/release_docs.py)
-   nabídne dokumentaci a zdroje posledního vydání podle prvního oddílu `## Alenka YYYY.R`.
-   Projděte změny, spusťte `just check` a uložte druhý commit.
-6. **Zveřejnění je samostatný krok.** Značka `v2027.1` patří prvnímu, ověřenému commitu. Po jejím odeslání
+5. **Zveřejněte vydání.** Po odeslání značky `v2027.2` na ověřeném commitu
    [CI](../.github/workflows/check.yml) porovná jméno s verzí projektu a zopakuje kontrolu archivu.
    Před publikováním vydání ověřte výsledek pro značku a odkazy v popisu. Na GitHubu stačí automatické
-   archivy zdrojů. Po zveřejnění vydání posuňte `main` rovnou na druhý commit. CI na `main` vyžaduje `-dev`.
-   Po úspěchu této kontroly odstraňte ověřovací větev, pokud stále ukazuje na vydaný commit.
-   Zveřejněnou značku nepřesouvejte. [Jak oznámit chybu ve vydaném výpočtu](#chyba-ve-vydaném-výpočtu)
+   archivy zdrojů. Zveřejněnou značku nepřesouvejte. [Jak oznámit chybu ve vydaném výpočtu](#chyba-ve-vydaném-výpočtu)
+6. **Posuňte `main` na vydaný commit.** Po zveřejnění vydání přepněte na `main` a spusťte
+   `git merge --ff-only v2027.2`. Ověřte `just check-release --main` a odešlete `main`.
+7. **Otevřete další vývoj na `dev`.** Na větvi `dev` spusťte `git merge --ff-only v2027.2`. Při rozchodu historie
+   se zastavte a projděte rozdíly. Nastavte `2027.3.0-dev` a nad dokončené vydání přidejte `## Připravujeme 2027.3`.
+   Spusťte `just update-previews`. [Upozornění](../tests/release_docs.py) nabídne dokumentaci a zdroje posledního
+   vydání podle prvního oddílu `## Alenka YYYY.R`. Projděte změny, spusťte `just check`, uložte commit a ověřte
+   `just check-release --preview`. Odešlete `dev` až s vývojovou verzí. Po úspěchu CI obou větví odstraňte ověřovací
+   větev, pokud stále ukazuje na vydaný commit.
 
 ### Chyba ve vydaném výpočtu
 

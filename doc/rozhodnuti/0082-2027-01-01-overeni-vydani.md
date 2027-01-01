@@ -4,8 +4,8 @@ Datum: 2027-01-01 · Stav: přijato
 
 ## Kontext
 
-Na `main` vyžadujeme [vývojovou verzi](0074-2026-12-27-cislo-vydani.md). Zveřejněnou značku `v*`
-chrání GitHub před přesunutím i smazáním. Při chybě zjištěné až na značce by opravené zdroje potřebovaly
+[Vývojová větev](0083-2027-01-01-vetve.md) vyžaduje příponu `-dev` a `main` už vydanou verzi. Zveřejněnou
+značku `v*` chrání GitHub před přesunutím i smazáním. Při chybě zjištěné až na značce by opravené zdroje potřebovaly
 nové číslo vydání.
 
 ## Rozhodnutí
@@ -16,8 +16,8 @@ na commit, pro který kontroly uspěly. Po jejím odeslání ověříme i skute�
 
 ## Zamítnuté alternativy
 
-Pouhé místní ověření nepokrývá prostředí GitHubu. Při odeslání stabilní verze nejdřív na `main`
-bychom museli uvolnit kontrolu vývojové verze.
+Pouhé místní ověření nepokrývá prostředí GitHubu. Odesláním kandidáta na `dev` bychom porušili kontrolu
+vývojové verze. Na `main` by se neověřený kandidát dostal k uživatelům.
 
 ## Dopady
 
