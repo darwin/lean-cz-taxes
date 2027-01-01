@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně",
-    "struktura": "DPFDP7, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Za rok 2024 vzor č. 29. Běhy za rok 2026 a běhy z 29. 12. 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026.",
+    "struktura": "DPFDP7, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Za rok 2024 vzor č. 29. Prosincová ověření za rok 2026 a všechny běhy z 29. 12. 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026. Dne 1. 1. 2027 EPO 52.3.1.14357 ze dne 22. 12. 2026 načetlo verzePis 01.01.02 a uložilo 01.01.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7"
   },
@@ -41,6 +41,7 @@
     "70": {"nazev": "Úhrn slev na dani podle § 35, § 35a, § 35b a § 35ba zákona", "model": "narok na slevy § 35ba"},
     "71": {"nazev": "Daň po uplatnění slev podle § 35, § 35a, 35b, a § 35ba zákona (ř. 60 - ř. 70)", "model": "dan po slevach § 35ba"},
     "děti: 1. dítě, měsíců": {"nazev": "Tabulka č. 2, počet měsíců v pořadí prvního dítěte"},
+    "VetaD.m_deti": {"nazev": "Tabulka č. 2, součet měsíců v pořadí prvního dítěte"},
     "děti: 2. dítě, měsíců": {"nazev": "Tabulka č. 2, počet měsíců v pořadí druhého dítěte"},
     "děti: 3. dítě se ZTP/P, měsíců": {"nazev": "Tabulka č. 2, počet měsíců v pořadí třetího a dalšího dítěte s průkazem ZTP/P"},
     "72": {"nazev": "Daňové zvýhodnění na vyživované dítě", "model": "narok na zvyhodneni § 35c"},
@@ -54,6 +55,9 @@
     "84": {"nazev": "Úhrn sražených záloh na daň z příjmů ze závislé činnosti (po slevách na dani)"},
     "85": {"nazev": "Na zbývajících zálohách zaplaceno poplatníkem celkem"},
     "91": {"nazev": "Zbývá doplatit", "model": "doplatek/preplatek DPFO (r. 91)"},
+    "VetaT.vyd7proc": {"nazev": "Příloha č. 1, uplatňuji výdaje procentem z příjmů"},
+    "VetaT.celk_pr_prij7": {"nazev": "Příloha č. 1, oddíl B, příjmy celkem"},
+    "VetaT.celk_pr_vyd7": {"nazev": "Příloha č. 1, oddíl B, výdaje celkem"},
     "příjmy hlavní činnosti": {"nazev": "Příloha č. 1, oddíl B: příjmy hlavní (převažující) činnosti"},
     "sazba hlavní činnosti": {"nazev": "Příloha č. 1, oddíl B: sazba výdajů % z příjmů hlavní činnosti"},
     "výdaje hlavní činnosti": {"nazev": "Příloha č. 1, oddíl B: výdaje hlavní činnosti"},
@@ -745,6 +749,16 @@
       "zadano": {"31": 600000, "401a": 100050, "406": 100050, "411": 60030, "412": 12000},
       "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 5996, "75": 65156, "77": 65156, "77a": 0, "91": 65156, "401a": 100050, "406": 100050, "409": 100000, "410": 15000, "411": 60030, "412": 12000, "413": 9004.5, "414": 5996},
       "overujeKorekce": {"formular.zapocet-samostatny": "413"}
+    },
+    {
+      "nazev": "2026 – přepočet XML živnostníka s darem, úroky a dítětem",
+      "popis": "Varianta „Skutečnost“ z examples/denik/2026/plan.md, finanční úřad 451 a činnost 621090 z číselníku EPO. Po načtení exportu z Alenky a volbě „Přepočet“ se uložilo pracovní XML. Druhý běh jen se zadanými údaji bez vypočtených částek dal totožné řádky. EPO samo doplnilo na ř. 30 „ne“. Bez identifikace poplatníka a dítěte hlásil protokol chyby 69, 419, 442 a 443, které brání kontrole méně závažných chyb. Bez podání.",
+      "obdobi": 2026,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2026,
+      "varianta": {"odpocty": {"dary": 12000, "uroky": 34500, "urokyMesicu": 12}, "osobni": {"deti": [{"mesice": [7, 8, 9, 10, 11, 12], "poradi": 1}]}, "osvc": {"vydaje": "pausal", "zivnost": 1320000}, "platbyDane": {"ostatniDanoveZalohy": 28200, "srazeneZalohy": 0}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"VetaT.vyd7proc": "A", "příjmy hlavní činnosti": 1320000, "sazba hlavní činnosti": 60, "46": 12000, "47": 34500, "47 měsíců": 12, "64": 30840, "děti: 1. dítě, měsíců": 6, "85": 28200},
+      "hodnoty": {"VetaT.vyd7proc": "A", "příjmy hlavní činnosti": 1320000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 792000, "VetaT.celk_pr_prij7": 1320000, "VetaT.celk_pr_vyd7": 792000, "101": 1320000, "102": 792000, "104": 528000, "113": 528000, "37": 528000, "41": 528000, "42": 528000, "45": 528000, "46": 12000, "47": 34500, "47 měsíců": 12, "54": 46500, "55": 481500, "56": 481500, "57": 72225, "58": 72225, "60": 72225, "61": 0, "64": 30840, "70": 30840, "71": 41385, "děti: 1. dítě, měsíců": 6, "VetaD.m_deti": 6, "72": 7602, "73": 7602, "74": 33783, "75": 33783, "76": 0, "77": 33783, "77a": 0, "85": 28200, "91": 5583}
     }
   ],
   "mimoModel": [

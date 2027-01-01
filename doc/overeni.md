@@ -59,13 +59,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 28 | 228 | 1885 | 1514 | 36 | 4 |
+| formulář | 28 | 230 | 1906 | 1535 | 36 | 4 |
 | úřední příklad | 48 | 312 | 869 | 782 | 7 | 34 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 83 | 239 | 1124 | 1016 | 56 | 23 |
 | nezávislý model | 2 | 18 | 74 | 72 | 0 | 1 |
 | soudní rozhodnutí | 7 | 40 | 88 | 76 | 2 | 3 |
-| **celkem** | **173** | **854** | **4106** | **3524** | **102** | **73** |
+| **celkem** | **173** | **856** | **4127** | **3545** | **102** | **73** |
 
 Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 23×, převzal bez sporu 11×.
 
@@ -96,11 +96,11 @@ U dalších 20 porovnáváme jen zadané hodnoty.
 | [Přiznání k dani z příjmů fyzických osob za rok 2020, přílohy č. 1 až 3, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP5) | formulář | `dpfo` | 6 | 56 | 0 | [dpfdp5-prilohy.json](../validation/formulare/dpfdp5-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, přílohy č. 1 až 4, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP6) | formulář | `dpfo` | 19 | 163 | 0 | [dpfdp6-prilohy.json](../validation/formulare/dpfdp6-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 1 | 9 | 1 | [dpfdp7-pausal.json](../validation/formulare/dpfdp7-pausal.json) |
-| [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 61 | 679 | 16 | [dpfdp7-prilohy.json](../validation/formulare/dpfdp7-prilohy.json) |
+| [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 62 | 693 | 16 | [dpfdp7-prilohy.json](../validation/formulare/dpfdp7-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 2 | 16 | 6 | [dpfdp7.json](../validation/formulare/dpfdp7.json) |
 | [Přiznání k dani z příjmů fyzických osob za rok 2020, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1) | formulář | `dpfo` | 1 | 14 | 0 | [dpfzc1-2020.json](../validation/formulare/dpfzc1-2020.json) |
 | [Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1) | formulář | `dpfo` | 3 | 33 | 0 | [dpfzc1.json](../validation/formulare/dpfzc1.json) |
-| [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 8 | 76 | 13 | [dpfzc2.json](../validation/formulare/dpfzc2.json) |
+| [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 9 | 83 | 13 | [dpfzc2.json](../validation/formulare/dpfzc2.json) |
 | [EPO, přiznání k dani z přidané hodnoty za březen 2026, oddíl C s opravou daně z nezaplacených prodejů](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 1 | 24 | 0 | [dphdp3-nedobytna.json](../validation/formulare/dphdp3-nedobytna.json) |
 | [EPO, přiznání k dani z přidané hodnoty za roky 2020, 2021, 2022, 2023, 2024 a 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 21 | 221 | 0 | [dphdp3.json](../validation/formulare/dphdp3.json) |
 | [EPO, kontrolní hlášení DPH za květen 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_KH1) | formulář | `dph` | 2 | 19 | 0 | [dphkh1.json](../validation/formulare/dphkh1.json) |

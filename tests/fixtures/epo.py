@@ -4,6 +4,9 @@
 def archived_row(field):
     if field.tag == "VetaA":
         return "děti: " + field.label + ", měsíců"
+    if field.row in ("B", "Děti"):
+        # Kazdy soucet a prepinac bez vlastniho cisla radku rozlisi nazev pole v XML.
+        return field.xml
     if field.row.startswith("B."):
         activity = "hlavní" if field.row == "B.1" else field.row[2:] + "."
         part = "sazba" if field.unit == "%" else "příjmy" if field.label.startswith("Příjem") else "výdaje"

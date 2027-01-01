@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně",
-    "struktura": "DPFZC2, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Běhy za rok 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026.",
+    "struktura": "DPFZC2, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Prosincová ověření za rok 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026. Dne 1. 1. 2027 EPO 52.3.1.14357 ze dne 22. 12. 2026 načetlo verzePis 01.01.02 a uložilo 01.01.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2"
   },
@@ -119,6 +119,16 @@
       "zadano": {"22": 300142, "25": 90043, "36": 30840},
       "hodnoty": {"22": 300142, "24": 300142, "25": 90043, "31": 90043, "32": 210000, "33": 31500, "34": 31500, "36": 30840, "44": 30840, "45": 660, "48": 660, "55": 660},
       "odchylky": {"duvod": "Model uplatní přesný strop daru. EPO použilo celou částku zadanou poplatníkem v celých Kč. Ruční zadání nedokládá zaokrouhlení stropu formulářem.", "model": {"31": 90042.6}}
+    },
+    {
+      "nazev": "2026 – přepočet XML zaměstnance s přeplatkem",
+      "popis": "Varianta „Znám sražené zálohy“ z doc/vystup.md, finanční úřad 451. Po načtení exportu z Alenky a volbě „Přepočet“ se uložilo pracovní XML. Při druhém načtení jen s příjmem, slevou na poplatníka a sraženými zálohami EPO dopočítalo stejné řádky. Bez rodného čísla hlásil protokol chybu 78, která brání kontrole méně závažných chyb. Bez podání.",
+      "obdobi": 2026,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2026,
+      "varianta": {"platbyDane": {"srazeneZalohy": 60000}, "zamestnani": 600000},
+      "zadano": {"22": 600000, "36": 30840, "52": 60000},
+      "hodnoty": {"22": 600000, "24": 600000, "32": 600000, "33": 90000, "34": 90000, "36": 30840, "44": 30840, "45": 59160, "48": 59160, "52": 60000, "55": -840}
     }
   ]
 }

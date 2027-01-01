@@ -74,7 +74,9 @@ def recorded(form, case):
     data, result = solved(year, case["varianta"])
     root = new(form, year)
     for field in project(form, year, data, result, {}).fields:
-        shown = field.expected if isinstance(field.expected, str) else values.get(archived_row(field))
+        # Starsi zaznamy nemaji samostatny udaj pro volbu vydaju procentem.
+        default = field.expected if isinstance(field.expected, str) else None
+        shown = values.get(archived_row(field), default)
         if shown is not None and (shown or field.active):
             element(root, field, create=True).set(field.attr, str(shown))
     rows = dict(ANNEXES)
