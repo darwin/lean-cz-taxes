@@ -16,9 +16,10 @@ Neshoduje-li se verze s požadovaným vydáním, zastav se před výpočtem. Jin
 Při [instalaci](../../doc/rychly-start.md#instalace) nebo [aktualizaci](../../doc/rychly-start.md#aktualizace)
 postupuj takto.
 
-1. Použij [místní projekt](#soukromí-a-místní-výpočet). Aktualizuj ho jen na žádost, zachovej místní změny a plány. Pro novou instalaci vyber
-   požadované nebo [poslední stabilní vydání](https://github.com/darwin/lean-cz-taxes/releases). Větev `main` použij jen na výslovnou žádost. Chybějící vydání nenahrazuj
-   jiným. Pokud vydání nelze ověřit, řekni to. Nevyvozuj, že ještě nevyšlo.
+1. Použij [místní projekt](#soukromí-a-místní-výpočet). Aktualizuj ho jen na žádost, zachovej místní změny a plány.
+   Pro novou instalaci vyber požadované nebo [poslední stabilní vydání](https://github.com/darwin/lean-cz-taxes/releases).
+   Větev `main` sleduje stabilní vydání. Vývojovou větev `dev` použij jen na výslovnou žádost.
+   Chybějící vydání nenahrazuj jiným. Pokud vydání nelze ověřit, řekni to. Nevyvozuj, že ještě nevyšlo.
 2. Ověř `python3 --version` a pomoz doplnit Python 3.9 nebo novější. U vydání porovnej značku nebo název archivu
    s `verzeAlenky`. Při neshodě nepokračuj.
 3. Spusť `./alenka diagnostika --json`. Při `ok` a nezměněných zdrojích přejdi k ukázce. Jinak ověř

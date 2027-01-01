@@ -43,6 +43,8 @@ popsat slovy. Podívejte se nejdřív, jestli už není mezi [otevřenými otáz
 
 ## Jak navrhnout opravu
 
+- Změnu připravte z větve `dev` a do ní také nasměrujte pull request. Výchozí větev `main` sleduje
+  [poslední stabilní vydání](doc/vyvoj.md#příprava-vydání).
 - V [průvodci vývojem](doc/vyvoj.md#struktura) najděte příslušnou část projektu. Podle
   [pravidel projektu](AGENTS.md) doplňte [test](tests/README.md), na kterém je chyba vidět.
 - Při změně výpočtu uveďte období a dotčené pravidlo. Pokud se liší zákonný výpočet a úřední formulář,

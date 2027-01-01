@@ -17,8 +17,9 @@ a zdržoval každý commit i CI. Většinu času zabíraly čtyři dlouhé sady 
 - Každý záznam E2E zkoušky má vlastní test, aby se jejich přehrání dalo rozdělit.
 - Pomocné programy v Leanu nástroj sestaví ještě před rozdělením práce. Souběžné linkování téhož programu končilo
   náhodnou chybou.
-- [CI](../../.github/workflows/check.yml) začíná od posledního sestavení větve `main`. Lake porovná otisky zdrojů
-  a přeloží jen změněné moduly a ty, které je importují. Mezipaměť ukládá jen push do `main`.
+- [CI](../../.github/workflows/check.yml) vychází z dostupného sestavení. Lake porovná otisky zdrojů
+  a přeloží jen změněné moduly a ty, které je importují. Mezipaměť ukládá push do
+  [větví `main` a `dev`](0083-2027-01-01-vetve.md).
 - Jednou týdně CI sestaví model od začátku bez mezipaměti.
 
 ## Zamítnuté alternativy

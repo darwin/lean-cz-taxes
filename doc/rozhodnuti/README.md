@@ -94,6 +94,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0080 | 2026-12-30 | [Výstup oznámí, co o uživateli předpokládá](0080-2026-12-30-vynechane-udaje.md) |
 | 0081 | 2027-01-01 | [U živých zdrojů hlídáme změny od posledního posouzení](0081-2027-01-01-zive-zdroje.md) |
 | 0082 | 2027-01-01 | [Ověření vydání před vytvořením značky](0082-2027-01-01-overeni-vydani.md) |
+| 0083 | 2027-01-01 | [Stabilní vydání na main a vývoj na dev](0083-2027-01-01-vetve.md) |
 
 ## Kdy zapsat rozhodnutí
 
