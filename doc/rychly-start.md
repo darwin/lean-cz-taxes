@@ -186,7 +186,7 @@ Nad tabulkou uvidíte stejný rozdíl proti variantě **Skutečné výdaje** jak
 ## Před podáním přiznání
 
 Zjistěte číslo své verze příkazem `./alenka --version`. V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
-otevřete popis téže verze a zkontrolujte, jestli u ní není upozornění na chybu ve výpočtu. Pokud se vás týká,
+otevřete popis téže verze a zkontrolujte, jestli na jeho konci není upozornění na chybu ve výpočtu. Pokud se vás týká,
 postupujte podle něj. Po [aktualizaci](#aktualizace) přepočítejte původní scénář se stejnými vstupy.
 
 ## Kontrola instalace

@@ -248,8 +248,8 @@ Krátce před vydáním [přejděte na aktuální vydání e-Sbírky](../sources
 Uživatel může počítat offline i se starší verzí. [Rychlý start](rychly-start.md#před-podáním-přiznání)
 ho proto před podáním odkazuje na popis jeho vydání.
 
-1. Po potvrzení chyby zjistěte na smyšleném příkladu, kterých vydání, období a vstupů se týká.
-   Na začátek popisu **každého dotčeného vydání** na GitHubu přidejte varování hned, i když oprava ještě není hotová.
+1. Po potvrzení chyby zjistěte na smyšleném příkladu, kterých vydání, období a vstupů se týká. Varování přidejte hned,
+   i když oprava ještě není hotová. Patří na konec popisu **každého dotčeného vydání** na GitHubu pod vodorovnou čáru.
 2. Uveďte, podle čeho uživatel svůj případ pozná, který výsledek je chybný a zda může být vyšší, nižší nebo obojí.
    Napište, co ověřit ručně a co bude potřeba přepočítat. Příklady ani popis nesmějí obsahovat údaje uživatelů.
 3. Přidejte regresní test a opravu vydejte pod novým číslem. Do [přehledu změn](../CHANGELOG.md) opravené verze
