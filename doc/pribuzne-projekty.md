@@ -43,7 +43,8 @@ V § 35c odst. 7 zůstal odkaz na maximum podle odstavce 3. Odstavec 3 dál exis
 Jan Žáček v projektu [jan-zacek/lean-cz-law](https://github.com/jan-zacek/lean-cz-law) prověřuje jednotlivé zákony
 od úředního textu přes formulář až po dopad na rozpočty. Prvním z nich je
 [zákon o dani z nemovitých věcí](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md),
-podle kterého [počítáme](nemovitosti.md) i my.
+podle kterého [počítáme](nemovitosti.md) i my. Daň jeho [modelových poplatníků](../validation/priklady/zacek-nemovitosti.json)
+vychází v Alence stejně.
 
 Má váš dům arkýř? [Pokyny k přiznání na rok 2027](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2027.pdf#page=12)
 ho počítají do zastavěné plochy bez výjimky. Projekt [upozorňuje](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md#n1-arkýře-ve-vzoru-přiznání),

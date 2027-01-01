@@ -178,5 +178,6 @@ pozemkům, 307 až 328 stavbám a jednotkám. Pole `pozemky`, `stavby` a `celkem
 přiznání pro daný finanční úřad, `podani` a `platby` jeho termínům. V `mimoListy` najdete nemovitosti, které do přiznání
 nepatří, a důvod. V `predpoklady` jsou nemovitosti bez zadaného místního koeficientu a pole, kterým ho doplníte.
 
-Výpočet jsme porovnali s [formulářem EPO za rok 2026](../validation/formulare/dnedp6.json).
+Výpočet jsme porovnali s [formulářem EPO za rok 2026](../validation/formulare/dnedp6.json) a s
+[nezávislým modelem Jana Žáčka pro rok 2027](../validation/priklady/zacek-nemovitosti.json).
 [Přehled ověření](overeni.md#přehled-a-pokrytí)

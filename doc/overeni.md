@@ -63,9 +63,9 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | úřední příklad | 48 | 319 | 880 | 789 | 8 | 34 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 83 | 239 | 1124 | 1016 | 56 | 23 |
-| nezávislý model | 2 | 18 | 74 | 72 | 0 | 1 |
+| nezávislý model | 3 | 36 | 92 | 90 | 0 | 2 |
 | soudní rozhodnutí | 7 | 40 | 88 | 76 | 2 | 3 |
-| **celkem** | **173** | **863** | **4138** | **3552** | **103** | **73** |
+| **celkem** | **174** | **881** | **4156** | **3570** | **103** | **74** |
 
 Výsledek v soudních rozhodnutích: sám dovodil 6×, potvrdil proti námitce 23×, převzal bez sporu 11×.
 
@@ -243,6 +243,7 @@ U dalších 20 porovnáváme jen zadané hodnoty.
 | [Veterinární univerzita Brno, Ekonomika, cvičení 3: roční zúčtování za rok 2025 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf) | výuka | `dpfo` | 5 | 52 | 1 | [vfu-rocni-zuctovani-2025.json](../validation/priklady/vfu-rocni-zuctovani-2025.json) |
 | [VUT v Brně, Optimální forma podnikání pro nově založený tetovací salon, tabulky 19 a 22](https://www.vut.cz/www_base/zav_prace_soubor_verejne.php?file_id=267045#page=63) | výuka | `dpfo` | 2 | 16 | 7 | [vut-cisty-prijem-osvc.json](../validation/priklady/vut-cisty-prijem-osvc.json) |
 | [VUT v Brně, Zdanění příjmů studentů v České republice, tabulka 29 a její výklad na s. 69](https://www.vut.cz/www_base/zav_prace_soubor_verejne.php?file_id=281174#page=69) | výuka | `dpfo` | 1 | 10 | 1 | [vut-prijmy-studentu.json](../validation/priklady/vut-prijmy-studentu.json) |
+| [Jan Žáček, lean-cz-law, daň z nemovitých věcí na rok 2027, modeloví poplatníci a skoky na hranicích](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md#modeloví-poplatníci-kč-ročně) | nezávislý model | `nemovitosti` | 18 | 18 | 0 | [zacek-nemovitosti.json](../validation/priklady/zacek-nemovitosti.json) |
 | [Zdravotní pojišťovny VZP, ČPZP a ZP MV: termíny přehledu OSVČ a splatnost záloh](https://www.vzp.cz/platci/informace/osvc/prehled-o-vysi-danoveho-zakladu-osvc-a-doplatek-pojistneho/aktualni-terminy-pro-podani-prehledu) | úřední příklad | `terminy` | 10 | 10 | 0 | [zp-prehled-a-zalohy.json](../validation/priklady/zp-prehled-a-zalohy.json) |
 | [Zdravotní pojišťovna ministerstva vnitra ČR, souhrn změn v platbách pojistného od 1. 1. 2027](https://www.zpmvcr.cz/o-nas/aktuality/souhrn-zmen-v-platbach-pojistneho-od-112027) | úřední příklad | `dpfo` | 6 | 7 | 0 | [zpmv-platby-2027.json](../validation/priklady/zpmv-platby-2027.json) |
 | [Rozsudek Městského soudu v Praze, daň z nemovitých věcí](https://vyhledavac.nssoud.cz/) | soudní rozhodnutí | `nemovitosti` | 1 | 4 | 0 | [dan-z-bytu.json](../validation/rozsudky/dan-z-bytu.json) |
