@@ -224,14 +224,19 @@ Krátce před vydáním [přejděte na aktuální vydání e-Sbírky](../sources
    Na chybový výstup vypíše verzi, značku a identifikátor commitu. Na standardní výstup dá text vydání s odkazy
    na tuto značku. Odkazy začnou fungovat po jejím zveřejnění. Řádky každého odstavce spojí, protože GitHub
    by v popisu vydání zalomil text na jejich koncích.
-4. **Otevřete další vývoj ve druhém commitu.** Pro další revizi nastavte `2027.2.0-dev` a nad dokončené vydání
+4. **Ověřte commit na GitHubu před vytvořením značky.** Po schválení zveřejnění odešlete commit vydání
+   na [dočasnou větev](rozhodnuti/0082-2027-01-01-overeni-vydani.md) `release/v2027.1`. Zkontrolujte, že běh
+   [Kontrola modelu](../.github/workflows/check.yml) uspěl pro přesný otisk commitu včetně kontroly archivu.
+   Při chybě opravte problém a ověření zopakujte. Značku vytvořte až na úspěšně ověřeném commitu.
+5. **Otevřete další vývoj ve druhém commitu.** Pro další revizi nastavte `2027.2.0-dev` a nad dokončené vydání
    přidejte `## Připravujeme 2027.2`. Znovu spusťte `just update-previews`. [Upozornění](../tests/release_docs.py)
    nabídne dokumentaci a zdroje posledního vydání podle prvního oddílu `## Alenka YYYY.R`.
    Projděte změny, spusťte `just check` a uložte druhý commit.
-5. **Zveřejnění je samostatný krok.** Značka `v2027.1` patří prvnímu, ověřenému commitu. Po jejím odeslání
+6. **Zveřejnění je samostatný krok.** Značka `v2027.1` patří prvnímu, ověřenému commitu. Po jejím odeslání
    [CI](../.github/workflows/check.yml) porovná jméno s verzí projektu a zopakuje kontrolu archivu.
    Před publikováním vydání ověřte výsledek pro značku a odkazy v popisu. Na GitHubu stačí automatické
    archivy zdrojů. Po zveřejnění vydání posuňte `main` rovnou na druhý commit. CI na `main` vyžaduje `-dev`.
+   Po úspěchu této kontroly odstraňte ověřovací větev, pokud stále ukazuje na vydaný commit.
    Zveřejněnou značku nepřesouvejte. [Jak oznámit chybu ve vydaném výpočtu](#chyba-ve-vydaném-výpočtu)
 
 ### Chyba ve vydaném výpočtu

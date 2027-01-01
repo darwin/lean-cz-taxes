@@ -27,9 +27,9 @@ jobs:
           use-github-cache: 'false'
           use-mathlib-cache: 'false'
       - run: sudo apt-get update && sudo apt-get install -y just
-      - name: Značka vydání a obsah zdrojového archivu
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: just check-release "$GITHUB_REF_NAME"
+      - name: Verze a zdrojový archiv na ověřovací větvi i značce
+        if: startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')
+        run: just check-release "${GITHUB_REF_NAME#release/}"
       - name: Instalace nástrojů pro Markdown a HTML
         run: |
           if ! command -v uv >/dev/null; then pipx install uv; fi
