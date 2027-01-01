@@ -81,21 +81,6 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def first_release_transition(tag, pointed, head):
-    """Vydana v2027.1 jeste na main vyzadovala -dev. Povolime jen primy prechod podle rozhodnuti 0083."""
-    if tag != "v2027.1" or git("show", "-s", "--format=%P", head).decode().strip() != pointed:
-        return False
-    allowed = {
-        ".github/workflows/check.yml", "tests/check_release.py", "tests/release_docs.py",
-        "tests/test_environment.py", "tests/test_docs.py", "AGENTS.md", "CONTRIBUTING.md", "README.md",
-        "skills/alenka-dane/SKILL.md", "doc/rychly-start.md", "doc/vyvoj.md", "doc/rozhodnuti/README.md",
-        "doc/rozhodnuti/0059-2026-12-25-soubezna-kontrola.md", "doc/rozhodnuti/0074-2026-12-27-cislo-vydani.md",
-        "doc/rozhodnuti/0082-2027-01-01-overeni-vydani.md", "doc/rozhodnuti/0083-2027-01-01-vetve.md",
-    }
-    changed = git("diff", "--no-renames", "--name-only", "-z", pointed, head).decode().split("\0")
-    return all(name in allowed for name in changed if name)
-
-
 def check_sources(expected, *, preview, on_main=False):
     if not (ROOT / ".git").exists():
         raise ValueError("Kontrolu vydání spusťte v repozitáři s Gitem.")
@@ -106,7 +91,7 @@ def check_sources(expected, *, preview, on_main=False):
         if preview:
             raise ValueError(f"Značka {expected} už existuje. Pro vývoj použijte novější číslo vydání.")
         pointed = git("rev-parse", f"refs/tags/{expected}^{{commit}}").decode().strip()
-        if pointed != head and not (on_main and first_release_transition(expected, pointed, head)):
+        if pointed != head:
             raise ValueError(f"Značka {expected} už označuje jinou revizi.")
     elif on_main:
         raise ValueError(f"Na větvi main chybí značka vydání {expected}.")

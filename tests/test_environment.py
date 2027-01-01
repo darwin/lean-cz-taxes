@@ -162,24 +162,13 @@ class EnvironmentTests(ScenarioCase):
             git.side_effect = [b"", b"abcdef", b""]
             with self.assertRaisesRegex(ValueError, "chybí značka vydání v2027.2"):
                 check_release.check_sources("v2027.2", preview=False, on_main=True)
-            git.side_effect = [b"", b"abcdef", b"v2027.2", b"123456"]
-            with self.assertRaisesRegex(ValueError, "jinou revizi"):
-                check_release.check_sources("v2027.2", preview=False, on_main=True)
+            for tag in ("v2027.1", "v2027.2"):
+                git.side_effect = [b"", b"abcdef", tag.encode(), b"123456"]
+                with self.assertRaisesRegex(ValueError, "jinou revizi"):
+                    check_release.check_sources(tag, preview=False, on_main=True)
             for on_main, tag in [(True, [b"v2027.2", b"abcdef"]), (False, [b""])]:
                 git.side_effect = [b"", b"abcdef", *tag, b"alenka\0", b""]
                 self.assertEqual(check_release.check_sources("v2027.2", preview=False, on_main=on_main), ("abcdef", 42))
-
-    def test_first_release_transition(self):
-        """Jednorazove smi na main pribyt pokyny a kontroly. Zdroje i puvodni znacka zustavaji stejne."""
-        with patch("check_release.git") as git:
-            git.side_effect = [b"123456\n", b".github/workflows/check.yml\0README.md\0"]
-            self.assertTrue(check_release.first_release_transition("v2027.1", "123456", "abcdef"))
-            for changes in (b"model/Main.lean\0", b"tools/doctor.py\0README.md\0", b"doc/gramatika/katalog-v1.json\0"):
-                git.side_effect = [b"123456\n", changes]
-                self.assertFalse(check_release.first_release_transition("v2027.1", "123456", "abcdef"))
-            for parents in (b"654321\n", b"123456 654321\n"):
-                git.side_effect = [parents]
-                self.assertFalse(check_release.first_release_transition("v2027.1", "123456", "abcdef"))
 
     def test_snapshot_after_update(self):
         """Zmenu vydani pozname i bez Gitu. Stejny vypocet zustane shodny a snimek se neprepise."""
