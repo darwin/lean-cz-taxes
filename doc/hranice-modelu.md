@@ -859,6 +859,8 @@ Vstupy · [Nezaplacený nákup](dph.md#nezaplacený-nákup) · Lhůta v letech 2
 
 - Tříměsíční lhůtu použijeme u nároku vzniklého od roku 2027, u starších ponecháme šest měsíců.
   [Otázka 24](otazky/otazka_dph_lhuta_uhrady_2027.md)
+- Končí-li lhůta k zaplacení až v dalším roce, uvádíme den platný pro měsíčního plátce, protože délku příštích období
+  neznáme. Kdo zůstane čtvrtletním plátcem, má čas do konce čtvrtletí.
 - Vrácený odpočet nezvyšuje náklady ani výdaje. [Otázka 25](otazky/otazka_dph_odpocet_naklady.md)
 - Platby kryjí nejdřív část ceny s nejstarší splatností. Odpočet uplatněný až po lhůtě se u nezaplacené části v témže
   přiznání zase vrátí.

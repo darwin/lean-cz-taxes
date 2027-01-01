@@ -2516,6 +2516,14 @@ class OverdueTests(DebtCase):
             with self.subTest(day=day, value=value):
                 self.assertEqual(self.found(self.bought(platby=self.paid((day, value))), **quarterly), expected)
 
+    def test_deadline_next_year(self):
+        """Lhuta, ktera konci az v dalsim roce, je i u ctvrtletniho platce do konce mesice. Jeho pristi obdobi nezname."""
+        for due, monthly, quarterly in (("2026-02-15", "2026-08-31", "2026-09-30"), ("2026-07-15", "2027-01-31", "2027-01-31")):
+            for fields, expected in (({}, monthly), (QUARTERLY, quarterly)):
+                with self.subTest(due=due, **fields):
+                    parts = self.adjusted(self.bought(due=due), **fields)["nakupy"][0]["neuhrazeno"]["casti"]
+                    self.assertEqual([x["zaplatitDo"] for x in parts], [expected])
+
     def test_parts(self):
         """Castecna uhrada, splatky s vlastni splatnosti a pozastavka."""
         part = self.bought(platby=self.paid(("2026-05-31", 60000), ("2026-09-10", 30500), ("2026-11-10", 30500)))

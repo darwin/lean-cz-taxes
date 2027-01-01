@@ -102,7 +102,9 @@ private def Applied.mark (x : Applied) (p : Purchase) (e : Record) : Record :=
 
 /-- § 74b v poradi dnu.
 -- MODEL: [vat.overdue-claim] odpocet uplatneny az po lhute se u nezaplacene casti v tomtez priznani zase snizi.
--- MODEL: [vat.overdue-restore] odpocet po zaplaceni zvysujeme v nejblizsim priznani, ackoli zakon dava delsi lhutu. -/
+-- MODEL: [vat.overdue-restore] odpocet po zaplaceni zvysujeme v nejblizsim priznani, ackoli zakon dava delsi lhutu.
+-- MODEL: [vat.overdue-period] delku obdobi v jinem roce nezname. Lhutu, ktera v nem konci, proto pocitame jako u mesicniho
+-- platce. Na stav ke konci roku to nema vliv. -/
 def Purchase.overdue (p : Purchase) (r : Regime) (k : Reduction) (discounts : List (PlainDate × Rat)) : Except String (Option Overdue) := do
   let some arisen := p.arisen | return none
   if (p.parts.isEmpty && p.notices.isEmpty) || p.amount.gross ≤ 0 then return none
@@ -110,7 +112,6 @@ def Purchase.overdue (p : Purchase) (r : Regime) (k : Reduction) (discounts : Li
   let whole := (p.payments ++ discounts).mergeSort fun a b => day a.1 ≤ day b.1
   let paid := whole.filter (day ·.1 ≤ day last)
   let limit (x : Pohledavky.Part) := (Pohledavky.lapse arisen x.due).map (later arisen)
-  -- Delku obdobi v jinych letech nezname a na stav ke konci roku nema vliv.
   let finish (d : PlainDate) := (containing d (d.year.toInt == r.year && quarterlyAt r d)).finish
   let scope := if p.opened.isSome then Scope.revision else .domestic
   let debts : List Step := (p.parts.flatMap fun x => (limit x).elim [] fun d => Pohledavky.changes x d (finish d) paid).map
