@@ -168,6 +168,12 @@ def bad_debt_rules(sales):
     return declared
 
 
+def small_claim_rules(year):
+    """Nabidka opravy po dvou vyzvach u nezaplaceneho prodeje, ktery uvadi jen splatnost."""
+    limits = "shortReminder smallClaim" if year >= 2027 else "longReminder smallClaim2026"
+    return declarations("NedobytnePohledavky", "wording Ground.available Ground.waiting smallEnough extended limit correctionYears " + limits)
+
+
 def consumer_rules(data, result):
     """Pravidla prodeje spotrebitelum do EU, ktera vysledek opravdu pouzil."""
     rules = "euroLimit Tally.add Tally.foreign destinations" if result["prodejDoEu"]["roky"] else ""
@@ -183,7 +189,8 @@ def consumer_rules(data, result):
 
 def unpaid_purchase_rules(data, result):
     """Opravy z neuhrazenych nakupu podle splatnosti a skutecnych zmen odpoctu."""
-    due = [x for x in data.get("nakupy", []) if "splatnost" in x or "splatky" in x]
+    purchases = data.get("nakupy", [])
+    due = [x for x in purchases if "splatnost" in x or "splatky" in x]
     late = any(x["datum"] >= "2027" for x in due)
     rules = "grace lapse " + ("shortGrace" if late else "longGrace") if due else ""
     changed = [e for x in result["nakupy"] for e in x.get("neuhrazeno", {}).get("zmeny", [])]
@@ -197,8 +204,8 @@ def unpaid_purchase_rules(data, result):
     if supplier:
         rules += " applied documentless"
     if any("nejpozdeji" in e for e in supplier):
-        rules += " increaseLimit" + (" increaseYears" if any(x["datum"] < "2025" for x in data["nakupy"]) else "")
-    if any(step.get("postoupeno") for x in data["nakupy"] for step in x.get("nedobytnost", [])):
+        rules += " increaseLimit" + (" increaseYears" if any(x["datum"] < "2025" for x in purchases) else "")
+    if any(step.get("postoupeno") for x in purchases for step in x.get("nedobytnost", [])):
         rules += " assigned"
     return declarations("Pohledavky", rules)
 
@@ -240,6 +247,8 @@ def vat_output_rules(data, output, result):
         unpaid = [x for x in data.get("prodeje", []) if "nedobytnost" in x]
         if unpaid:
             declared |= bad_debt_rules(unpaid)
+    if '"moznaOprava"' in output:
+        declared |= small_claim_rules(data["rok"])
     if '"zruseniRegistrace"' in output:
         declared |= closing_rules(purchases)
     if '"uprava"' in output:

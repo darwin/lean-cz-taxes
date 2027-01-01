@@ -319,6 +319,16 @@ class VatCoverageTests(unittest.TestCase):
         self.assertIn("CzLaw.Dph.Pohledavky.restoreLimit", after - before)
         self.assertNotIn("CzLaw.Dph.Pohledavky.increaseLimit", after)
 
+    def test_small_claim_without_purchases(self):
+        """Nabidka opravy u prodeje pouziva klic neuhrazeno stejne jako nakup. Vstup pritom nakupy mit nemusi."""
+        sale = {"datum": "2026-01-10", "splatnost": "2026-01-31"}
+        offer = {"prodeje": [{"nedobytnost": {"moznaOprava": {"neuhrazeno": 10000}}}], "nakupy": []}
+        before, after = (self.declared({"rok": year, "prodeje": [sale]}, offer) for year in (2026, 2027))
+        self.assertIn("CzLaw.Dph.NedobytnePohledavky.smallEnough", before & after)
+        self.assertIn("CzLaw.Dph.NedobytnePohledavky.smallClaim2026", before - after)
+        self.assertIn("CzLaw.Dph.NedobytnePohledavky.smallClaim", after - before)
+        self.assertNotIn("CzLaw.Dph.Pohledavky.grace", before | after)
+
     def test_reminder_uses_delivery_day(self):
         step = {"duvod": "vyzvy", "datum": "2026-12-30"}
         sale = {"datum": "2025-01-02", "nedobytnost": [step]}
