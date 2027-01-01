@@ -1144,8 +1144,8 @@ Vstupy · [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Z
   č. 171/2026 Sb.). Zvýšení odpočtu darů na 30 % podle zákona č. 128/2022 Sb. rokem 2026 končí, platí 15 % z § 15
   odst. 1.
 - U zákonů č. 592/1992 Sb. a 48/1997 Sb. vycházíme ze znění účinných od 1. 11. 2026. Druhý z nich se k 1. 1. 2027
-  nemění, v prvním se mění jen pojistné hrazené státem (§ 3c), které nepočítáme. Znění s touto změnou e-Sbírka
-  [ještě nevydala](../sources/README.md#novely-které-ve-zněních-ještě-nejsou).
+  nemění, v prvním se mění jen pojistné hrazené státem (§ 3c), které nepočítáme. Znění s touto změnou
+  [v otevřených datech e-Sbírky zatím chybí](../sources/README.md#novely-které-ve-zněních-ještě-nejsou).
 - Částku rozhodnou pro účast z dohody o provedení práce pro rok 2027, 12 500 Kč, vyhlásilo sdělení č. 184/2026 Sb. podle
   § 7a odst. 1 zákona č. 187/2006 Sb.
 - Příjem podle § 6 odst. 4 je od roku 2027 samostatným základem pro zálohu sazbou podle § 38h, ne základem srážkové
