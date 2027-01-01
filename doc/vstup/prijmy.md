@@ -168,6 +168,13 @@ nich hodinový výdělek. `vykonPrace` je doba pro měsíční limit 138 hodin. 
 práce považují: dovolená, svátky, nemoc, ošetřování a další překážky v práci. Když ho vynecháte, použije se
 `odpracovano`. Změní-li se úvazek během měsíce, zadejte ten, který podmínku 8 až 30 hodin nesplňuje.
 
+> [!IMPORTANT]
+> **Hodinový limit slevy zaměstnavatele v roce 2027.** [ČSSZ](https://www.cssz.gov.cz/slevy-na-pojistnem)
+> uváděla k 1. lednu 594 Kč. Alenka používá **595 Kč**, protože 1,15 % z průměrné mzdy 51 663 Kč
+> zaokrouhluje podle [§ 7a odst. 3 písm. b)](../../sources/esbirka/sb-1992-589/2027-01-01.md#-7a)
+> na celé koruny nahoru. Při hodinovém výdělku nad 594 Kč až do 595 Kč včetně může rozdíl rozhodnout
+> o slevě za celý měsíc. [Příklad s odlišným výsledkem](../../validation/priklady/cssz-slevy-na-pojistnem.json)
+
 [Důchodce na částečný úvazek](../../examples/scenare/slevy.md) od října do prosince 2026 ukazuje obě slevy:
 
 | Varianta | Sleva zaměstnance | Čistá mzda | Sleva zaměstnavatele | Náklad zaměstnavatele |

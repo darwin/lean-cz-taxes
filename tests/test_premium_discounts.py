@@ -123,7 +123,6 @@ class DiscountTests(unittest.TestCase):
         self.granted([3], job(3, 9000, kind="dpc"), job(3, contract=2, hours=(30, 138)), claims=[claim])
 
     def test_wage_limits(self):
-        claim = [employer("2023-02-01")]
         for year, limit in ((2023, 60486), (2026, 73451)):
             for reason in ("vek55", "vekDo21"):
                 with self.subTest(year=year, reason=reason):
@@ -131,10 +130,11 @@ class DiscountTests(unittest.TestCase):
                     self.granted([3], job(3, limit, hours=(30, 138)), claims=claim, year=year)
                     self.refused([WAGE], job(3, limit + 1, hours=(30, 138)), claims=claim, year=year)
         # Hodinovy limit je v roce 2023 presne 463,726 Kc, od roku 2024 se vydelek i limit zaokrouhluji nahoru.
-        self.granted([3], job(3, 46372, hours=(25, 100)), claims=claim, year=2023)
-        self.refused([HOURLY], job(3, 46373, hours=(25, 100)), claims=claim, year=2023)
-        self.granted([3], job(3, 56400, hours=(25, 100)), claims=claim)
-        self.refused([HOURLY], job(3, 56401, hours=(25, 100)), claims=claim)
+        claim = [employer("2023-02-01")]
+        for year, amount in ((2023, 46372), (2026, 56400), (2027, 59500)):
+            with self.subTest(year=year, hours=100):
+                self.granted([3], job(3, amount, hours=(25, 100)), claims=claim, year=year)
+                self.refused([HOURLY], job(3, amount + 1, hours=(25, 100)), claims=claim, year=year)
         # Oba limity plati za vsechny pomery u platce dohromady. Bez odpracovane hodiny se hodinovy nesleduje.
         self.refused([WAGE], job(3, 40000, hours=(15, 80)), job(3, 33452, contract=2, hours=(15, 58)), claims=claim)
         self.granted([3], job(3, 60000, hours=(20, 0)), claims=claim)
