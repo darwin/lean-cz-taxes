@@ -42,12 +42,14 @@ def fullFrom : Int := 95
 /-- § 76 odst. 5: koeficient od 95 % se povazuje za 100 %. -/
 def lifted (percentage : Int) : Int := if fullFrom ≤ percentage then 100 else percentage
 
-/-- § 76 odst. 3 a 5: podil plneni s narokem na odpocet na vsech zapocitanych plnenich.
--- MODEL: [vat.coefficient-negative] zaporny citatel i jmenovatel zakon vyslovne neresi. Bez osvobozenych plneni nechavame
--- plny odpocet. -/
+/-- § 76 odst. 3 a 5: podil plneni s narokem na odpocet na vsech zapocitanych plnenich. Kdyz jsou citatel i jmenovatel
+zaporne, odstavec 5 zvlastni hodnotu nestanovi a plati jejich podil.
+-- MODEL: [vat.coefficient-zero] zaporny citatel a nulovy jmenovatel zakon neresi. Nechavame plny odpocet. -/
 def coefficient (credit exempt : Rat) : Int :=
   let whole := credit + exempt
-  if whole ≤ 0 then 100 else if credit ≤ 0 then 0 else lifted (percent credit whole)
+  if 0 < whole ∧ credit ≤ 0 then 0
+  else if whole = 0 ∨ whole < 0 ∧ 0 ≤ credit then 100
+  else lifted (percent credit whole)
 
 /-- § 76 odst. 3 pism. a) a odst. 4: vlastni plneni s narokem na odpocet vcetne zdanenych uplat predem. -/
 def credits (r : Record) : Bool :=
@@ -84,44 +86,56 @@ ktera uskutecnil od zacatku roku. Tuzemsky neplatce je v nem od roku 2025.
 def earlier (start : PlainDate) (supply : PlainDate) : Bool :=
   2025 ≤ start.year.toInt && supply.year.toInt == start.year.toInt && day supply < day start
 
-private theorem percent_bounds (part whole : Rat) (hp : 0 < part) (hw : 0 < whole) (h : part ≤ whole) :
-    0 ≤ percent part whole ∧ percent part whole ≤ 100 := by
+private theorem percent_pos (part whole : Rat) (hp : 0 < part) (hw : 0 < whole) : 0 < percent part whole := by
   unfold percent
-  constructor
-  · have : 0 < (100 * part / whole).ceil := by
-      rw [Rat.lt_ceil_iff, Rat.intCast_zero, Rat.lt_div_iff hw, Rat.zero_mul]
-      grind
-    omega
-  · rw [Rat.ceil_le_iff, Rat.div_def]
-    have hi : 0 ≤ whole⁻¹ := Rat.le_of_lt (Rat.inv_pos.2 hw)
-    calc 100 * part * whole⁻¹ ≤ 100 * whole * whole⁻¹ := Rat.mul_le_mul_of_nonneg_right (by grind) hi
-      _ = ((100 : Int) : Rat) := by rw [Rat.mul_assoc, Rat.mul_inv_cancel _ (by grind), Rat.mul_one]; rfl
+  rw [Rat.lt_ceil_iff, Rat.intCast_zero, Rat.lt_div_iff hw, Rat.zero_mul]
+  grind
+
+private theorem percent_neg (part whole : Rat) : percent (-part) (-whole) = percent part whole := by
+  unfold percent
+  congr 1
+  grind
+
+/-- § 76 odst. 3: maji-li citatel a jmenovatel stejne znamenko, rozhoduje jejich podil. -/
+theorem coefficient_ratio (credit exempt : Rat)
+    (h : 0 < credit ∧ 0 < credit + exempt ∨ credit < 0 ∧ credit + exempt < 0) :
+    coefficient credit exempt = lifted (percent credit (credit + exempt)) := by
+  unfold coefficient
+  rw [ite_eq_right (by grind), ite_eq_right (by grind)]
 
 /-- Koeficient je vzdy mezi nulou a stem. -/
-theorem coefficient_range (credit exempt : Rat) (h : 0 ≤ exempt) :
+theorem coefficient_range (credit exempt : Rat) :
     0 ≤ coefficient credit exempt ∧ coefficient credit exempt ≤ 100 := by
-  unfold coefficient lifted fullFrom
-  by_cases hw : credit + exempt ≤ 0
-  · simp [hw]
-  by_cases hc : credit ≤ 0
-  · simp [hw, hc]
-  have := percent_bounds credit (credit + exempt) (by grind) (by grind) (by grind)
-  simp only [hw, hc, ite_false]
-  split <;> omega
+  have bound (k : Int) (h : 0 < k) : 0 ≤ lifted k ∧ lifted k ≤ 100 := by
+    unfold lifted fullFrom; split <;> omega
+  unfold coefficient; dsimp only
+  split
+  · decide
+  split
+  · decide
+  · by_cases hw : 0 < credit + exempt
+    · exact bound _ (percent_pos _ _ (by grind) hw)
+    · rw [← percent_neg]
+      exact bound _ (percent_pos _ _ (by grind) (by grind))
 
 /-- Kdo nema plneni osvobozena bez naroku, odpocet nekrati. -/
 theorem no_exempt (credit : Rat) : coefficient credit 0 = 100 := by
-  unfold coefficient
-  by_cases hw : credit + 0 ≤ 0
-  · simp [hw]
-  have hc : ¬credit ≤ 0 := by grind
-  have : percent credit (credit + 0) = 100 := by
-    unfold percent
-    have : 100 * credit / (credit + 0) = (100 : Int) := by
-      rw [Rat.add_zero, Rat.mul_div_cancel (by grind)]; rfl
-    rw [this, Rat.ceil_intCast]
-  simp only [hw, hc, ite_false, this]
-  decide
+  unfold coefficient; dsimp only
+  split
+  · grind
+  split
+  · rfl
+  · have : percent credit (credit + 0) = 100 := by
+      unfold percent
+      have : 100 * credit / (credit + 0) = (100 : Int) := by
+        rw [Rat.add_zero, Rat.mul_div_cancel (by grind)]; rfl
+      rw [this, Rat.ceil_intCast]
+    rw [this]; decide
+
+/-- Rok, ve kterem se jen vrati vsechna plneni minuleho roku, ma stejny koeficient jako minuly rok. -/
+theorem reversed (credit exempt : Rat) (hc : 0 < credit) (hw : 0 < credit + exempt) :
+    coefficient (-credit) (-exempt) = coefficient credit exempt := by
+  rw [coefficient_ratio _ _ (.inl ⟨hc, hw⟩), coefficient_ratio _ _ (.inr (by grind)), ← Rat.neg_add, percent_neg]
 
 /-- Bez kraceneho sloupce na koeficientu nezalezi. -/
 theorem unreduced (rs : List Record) (coefficient settled : Int) (h : ∀ r ∈ rs, r.reduced = false) :
@@ -179,6 +193,14 @@ theorem aligned_total (tax : Rat) (used final : Int) :
 theorem coefficient_examples :
     [(9400, 600), (940001, 59999), (1, 2), (0, 0), (0, 50), (-100, 500), (100, 0)].map
       (fun ((c : Rat), e) => coefficient c e) = [94, 100, 34, 100, 0, 0, 100] := by decide +kernel
+
+/-- § 76 odst. 5: kdyz dobropisy srazi plneni s narokem na -100 000 Kc, rozhodnou o celem odpoctu dve koruny osvobozenych
+plneni. Pri zapornem citateli i jmenovateli plati jejich podil a od 95 % se odpocet nekrati. -/
+theorem negative_examples :
+    [(-100000, 99999), (-100000, 100000), (-100000, 100001), (0, -5), (100, -500)].map
+        (fun ((c : Rat), e) => coefficient c e) = [100, 100, 0, 100, 100] ∧
+      [(-30000, -70000), (-94, -6), (-95, -5), (-5, 0)].map
+        (fun ((c : Rat), e) => coefficient c e) = [30, 94, 100, 100] := by decide +kernel
 
 /-- Odhad 80 %: skutecnych 70 a 90 % se u bezneho nakupu neopravuje, 69 a 91 % ano. U majetku od roku 2025 se opravi
 kazdy rozdil, do konce roku 2024 mel stejnou toleranci. -/

@@ -2,6 +2,14 @@
 
 ## Připravujeme 2027.2
 
+**Oprava kráceného odpočtu DPH.** Alenka 2027.1 mohla u nákupů s účelem `kraceny` odečíst víc DPH, než je správně.
+Odpočet nekrátila v roce, za který vyšel záporný součet plnění s nárokem na odpočet i osvobozených plnění bez nároku.
+To se stane třeba po stornu loňského prodeje s daní a loňské osvobozené služby do zahraničí.
+
+- **Svůj případ poznáte** v souhrnu `kraceni` ve výsledku DPH. Jsou-li `sNarokem` i `bezNaroku` záporné, rok
+  přepočítejte.
+- **Nový vypořádací koeficient** zadejte i jako zálohový pro následující rok.
+
 ## Alenka 2027.1
 
 **První stabilní vydání Alenky** má pevně dané zdroje, které prošly [kontrolami](doc/overeni.md) a zkouškou instalace.

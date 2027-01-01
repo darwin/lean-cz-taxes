@@ -780,8 +780,9 @@ Vstupy · [Krácený a poměrný odpočet](dph.md#krácený-a-poměrný-odpočet
 - Jaká plnění jsou osvobozená, zda mají nárok na odpočet a zda jde o příležitostnou doplňkovou činnost nebo prodej
   dlouhodobého majetku, říká vstup. Příležitostný doplňkový prodej s daní do koeficientu započteme, vynecháme jen
   osvobozený.
-- Jsou-li čitatel i jmenovatel koeficientu záporné, například v roce s pouhým dobropisem, § 76 odst. 5 výsledek neuvádí.
-  Necháváme celý odpočet.
+- Je-li čitatel koeficientu záporný a jmenovatel nulový, § 76 výsledek neuvádí. Necháváme celý odpočet. Jsou-li záporné
+  oba, například po stornu loňských plnění, počítáme jejich podíl podle odstavce 3, protože odstavec 5 pro ně výjimku
+  nemá.
 - Plnění před registrací (§ 79 odst. 7) do koeficientu nepočítáme. Zákon to výslovně neuvádí, vycházíme z
   [informace Finanční správy](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/informace-stanoviska-a-sdeleni/informace-ke-zmenam-v-oblasti-dph-od-01012025/povinnosti-nove-registrovanych-platcu-dph).
 - Zálohový koeficient změněný během roku podle § 76 odst. 6 nepřijmeme, platí jeden pro celý rok. Vypořádání při zrušení

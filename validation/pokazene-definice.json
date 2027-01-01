@@ -66,12 +66,6 @@
         "duvod": "Období končí posledním dnem čtvrtletí, takže oba dny leží v prvním měsíci dalšího čtvrtletí."
       },
       {
-        "deklarace": "CzLaw.Dph.Kraceni.coefficient",
-        "pred": "credit ≤ 0",
-        "po": "credit < 0",
-        "duvod": "Nulový čitatel dá nulový koeficient i výpočtem."
-      },
-      {
         "deklarace": "CzLaw.Dph.Kraceni.proportional",
         "pred": "if share = 100 then x else   { base := CzLaw.Dph.Tuzemsko.cents (x.base * ↑share / 100), tax := CzLaw.Dph.Tuzemsko.cents (x.tax * ↑share / 100) }",
         "po": "{ base := CzLaw.Dph.Tuzemsko.cents (x.base * ↑share / 100), tax := CzLaw.Dph.Tuzemsko.cents (x.tax * ↑share / 100) }",

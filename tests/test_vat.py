@@ -1333,6 +1333,16 @@ class PartialDeductionTests(StatementCase):
         refund = correction("d", "storno", vystaveno="2026-04-30")
         self.assertEqual(cut(sale(price=500), exempt(price=500), opravy=[refund])["vyporadaciKoeficient"], 0)
 
+    def test_reversed_supplies(self):
+        """§ 76 odst. 3 a 5: storno lonskych plneni dostane pod nulu oba soucty. Plati jejich podil, ne cely odpocet."""
+        abroad = without(export(id="uver", plneni="osvobozenaSluzba", odberatel="mimoEu", rezim="osvobozenoOstatni",
+                                datum="2025-11-30", cena=70000), "dic")
+        result = payer(prodeje=[sale(date="2025-11-30", price=30000), abroad], zalohovyKoeficient=100, nakupy=[shared()],
+                       opravy=[correction("d", "storno"), correction("e", "storno", puvodni="uver")])
+        self.assertEqual(result["kraceni"], {"zalohovyKoeficient": 100, "vyporadaciKoeficient": 30, "sNarokem": -30000,
+                                             "bezNaroku": -70000, "vyporadani": -14700})
+        self.assertEqual(deducted(result), 6300)
+
     def test_house_example(self):
         """Tabulka v prikladu domu: odpocet ze strechy v cervnu, prosincove vyporadani a soucet za rok."""
         path = ROOT / "examples/scenare/dph-najem.md"
