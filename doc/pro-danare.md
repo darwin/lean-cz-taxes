@@ -109,8 +109,8 @@ shánět.
 
 ## Před podáním: co v přiznání chybí?
 
-Uložte přiznání fyzických osob z daňového softwaru nebo z EPO jako XML do jedné složky
-a [přepočítejte je najednou](epo.md#přepočet-bez-scénáře).
+Uložte přiznání fyzických osob do jedné složky v [podporovaném formátu XML pro EPO](epo.md#co-přenášíme)
+a [zkontrolujte dopočtené řádky u všech přiznání najednou](epo.md#přepočet-bez-scénáře).
 
 ```bash
 ./alenka epo prepocitej ~/priznani-2026/*.xml

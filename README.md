@@ -20,22 +20,26 @@ co rozdíl v daních a pojistném způsobilo. Výpočet běží na vašem počí
 **[Galerie šesti ukázek](doc/galerie.md)** · [První vlastní výpočet](doc/rychly-start.md) ·
 [Instalace s agentem](#s-vlastním-agentem) · [Dokumentace](doc/README.md) · [English](#english-overview)
 
+**Co znamená stabilní vydání?** Má pevně dané zdroje, které prošly [kontrolami](doc/overeni.md) a zkouškou instalace.
+Pravidla i důkazy píšou jazykové modely. Projekt zatím formálně neposoudil žádný daňový odborník.
+[Co ověřit před rozhodnutím](doc/spolehlivost.md#před-rozhodnutím)
+
 ## Komu se hodí
 
 - **Řešíte vlastní daně a pojistné.** [Spočítáte si](doc/rychly-start.md), kolik zaplatíte a která možnost vyjde lépe.
-- **Přiznání k dani z příjmů vám připravil poradce.** Požádejte ho o XML a Alenka přiznání
-  [přepočítá](doc/epo.md#přepočet-bez-scénáře). Když jí popíšete i své podklady,
-  [upozorní](doc/epo.md#podané-přiznání), co v něm chybí.
-- **Jste daňový poradce.** S klientem projdete varianty a před podáním zkontrolujete celou složku přiznání.
+- **Přiznání k dani z příjmů vám připravil poradce.** Požádejte ho o XML pro EPO a Alenka přiznání
+  [přepočítá](doc/epo.md#přepočet-bez-scénáře). Chybějící dar může odhalit až
+  [porovnání s vašimi podklady](doc/epo.md#podané-přiznání).
+- **Jste daňový poradce.** S klientem projdete varianty a u více přiznání najednou zkontrolujete
+  [dopočtené řádky](doc/epo.md#přepočet-bez-scénáře).
   [Tři případy z jedné sezony](doc/pro-danare.md)
 - **Zkoumáte právo nebo připravujete zákony.** Uvidíte [dopad novely](doc/aviza.md) na konkrétní poplatníky i to,
   která dokázaná tvrzení by po změně přestala platit.
 - **Vyvíjíte daňový software nebo AI agenta.** Dostanete výsledky v JSON s citacemi zákona a k porovnání
   stovky [případů s doloženým výsledkem](doc/overeni.md#vnější-případy).
 
-Kromě lidí se Alenka hodí zejména AI agentům. Když ji agent dostane jako nástroj, může pomoci
-[s vaší konkrétní situací](doc/s-agentem.md). Model a nástroje Alenky použije jako
-[zdroj pravdy](#proč-výsledkům-věřit) a nemusí spoléhat na to, co si o daních pamatuje nebo přečte na webu.
+S [vaší konkrétní situací](doc/s-agentem.md) vám může pomoci i AI agent. V Alence spočítá varianty
+a ukáže vám, [z jakých pravidel výsledek vychází](#proč-výsledkům-věřit), včetně citací předpisů.
 
 Ať už projekt použijete k čemukoli, [za výsledky neručíme](#bez-záruky).
 
@@ -163,9 +167,8 @@ Podívejte se na [parametry jednotlivých let](doc/hranice-modelu.md#parametry-j
 
 ### Proč výsledkům věřit
 
-**Model včetně důkazů píšou jazykové modely.** Jádro Leanu kontroluje důkazy o funkcích, které počítají
-vaše výsledky. Správnost výkladu zákona tím zaručit nelze. Proto vedle důkazů ověřujeme doslovné citace
-proti e-Sbírce a výsledky porovnáváme s formuláři a publikovanými příklady.
+Jádro Leanu kontroluje důkazy o funkcích, které počítají vaše výsledky. Správnost výkladu zákona tím zaručit nelze.
+Proto vedle důkazů ověřujeme doslovné citace proti e-Sbírce a výsledky porovnáváme s formuláři a publikovanými příklady.
 
 [Kdy se na výsledek mohu spolehnout?](doc/spolehlivost.md) Na příkladu nájmu poznáte, na které otázky
 už podklady stačí. Před rozhodnutím zkontrolujte [předpoklady](doc/hranice-modelu.md) a
@@ -206,7 +209,9 @@ Když král u soudu přečte pravidlo číslo 42, Alenka ho odmítne, protože s
 ## English overview
 
 The `-dev` suffix on the [version badge](doc/obrazky/verze.svg) marks a development build.
-For routine use, prefer a [stable source release](https://github.com/darwin/lean-cz-taxes/releases).
+Each [stable release](https://github.com/darwin/lean-cz-taxes/releases) fixes the source revision and has passed
+the project's tests and installation checks. Language models write the rules and proofs. The project has yet to
+undergo a formal review by a tax professional.
 
 Alenka is the Czech name of Alice, who fell down the rabbit hole in *Alice in Wonderland* by Lewis Carroll.
 The tool compares Czech tax and insurance scenarios for 2020–2027. The [gallery](doc/galerie.md) shows six reports
@@ -228,9 +233,6 @@ Právní předpisy jsou úředními díly a autorskoprávní ochraně nepodléha
 **Projekt používáte na vlastní odpovědnost.** Za správnost výpočtů, dokumentace ani výkladu zákona neručíme
 a výsledky nejsou daňové ani právní poradenství. Za přiznání, radu nebo program, které na nich postavíte,
 odpovídáte vy. Záruku i odpovědnost za škodu vylučuje také [licence MIT](LICENSE).
-
-Projekt zatím formálně neposoudil žádný daňový expert. Než se podle výsledku rozhodnete, projděte si,
-[co je potřeba ověřit](doc/spolehlivost.md#před-rozhodnutím).
 
 ## Pomozte nám ověřit Alenku
 
