@@ -1,11 +1,6 @@
 # Dokumentace Alenky
 
 <!-- verze -->
-> [!WARNING]
-> **Vývojová verze 2027.1-dev**
->
-> První stabilní vydání teprve připravujeme. Do té doby použijte větev `main`.
-> Dokumentace i chování Alenky se mohou změnit.
 <!-- /verze -->
 
 [O projektu](../README.md) · [První vlastní výpočet](rychly-start.md) · [Práce s agentem](s-agentem.md) · [Tahák](tahak.md) ·

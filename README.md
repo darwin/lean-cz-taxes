@@ -5,11 +5,6 @@
 [![Licence MIT](doc/obrazky/mit.svg)](LICENSE)
 
 <!-- verze -->
-> [!WARNING]
-> **Vývojová verze 2027.1-dev**
->
-> První stabilní vydání teprve připravujeme. Do té doby použijte větev `main`.
-> Dokumentace i chování Alenky se mohou změnit.
 <!-- /verze -->
 
 ## Kolik mi po daních zbude čistého?
