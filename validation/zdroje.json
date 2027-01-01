@@ -37,9 +37,9 @@
   },
   "czech-zacek": {
     "url": "https://github.com/jan-zacek/lean-cz-law",
-    "duvod": "Nezávislý český model daně z nemovitých věcí. Přidává další zákony s číselnými příklady.",
-    "revize": "8c03ce69b82e4a26abbba5534b037ff04b8cc2f0",
-    "posouzeno": "2026-12-31"
+    "duvod": "Nezávislý český model daně z nemovitých věcí a DPH. Přidává další zákony s číselnými příklady.",
+    "revize": "be77affdab55fdb9cdd0347b5ea95cfbb741694a",
+    "posouzeno": "2027-01-01"
   },
   "fs-danovy-kalendar": {
     "url": "https://financnisprava.gov.cz/cs/danovy-kalendar",

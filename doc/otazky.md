@@ -60,6 +60,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Název otázky odkazuj
 | <a name="45-roční-maximum-a-úrazové-pojištění--12-vyhlášky-č-1251993-sb"></a>[45. Roční maximum a úrazové pojištění](otazky/otazka_urazove_maximum.md) | Částečně vyřešeno | Model podle obou pojišťoven roční maximum neuplatní. Doslovné čtení by pojistné u vysokých mezd snížilo. |
 | <a name="46-novela-dph-z-roku-2021-a-starší-nákupy-čl-ii-bod-1-zákona-č-3552021-sb"></a>[46. Novela DPH z roku 2021](otazky/otazka_dph_nakupy_2021.md) | Otevřeno | Kdo zrušil registraci od října 2021, vrací v modelu odpočet i z nezaplacených nákupů z doby před červencem 2021. Podle jiného čtení by ho vracet nemusel. |
 | <a name="47-staré-faktury-zaplacené-v-paušálním-režimu--2a"></a>[47. Staré faktury v paušálním režimu](otazky/otazka_pausal_stare_faktury.md) | Otevřeno | Faktury zdaněné už za rok před vstupem počítáme při zaplacení do pásma. Jiné čtení by někomu dovolilo nižší pásmo. |
+| <a name="48-lhůta-pro-přihlášku-k-dph-po-plnění-s-nárokem--94-odst-2"></a>[48. Lhůta pro přihlášku k DPH](otazky/otazka_dph_lhuta_prihlasky.md) | Částečně vyřešeno | Model ji počítá od překročení obratu stejně jako Finanční správa. Podle textu zákona by mohla skončit dřív, než povinnost vznikla. |
 
 ## Výklady v dokladu
 

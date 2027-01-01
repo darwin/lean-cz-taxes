@@ -336,7 +336,8 @@ plné výši, součet kráceného sloupce najdete v řádku 52. Souhrn `kraceni`
 s nárokem (`sNarokem`) a bez nároku (`bezNaroku`) a částku ročního vypořádání. Nákup má v `kraceni.odpocet` skutečný
 odpočet za rok a v `pomer.oprava` opravu odhadu. Neodečtená daň zvyšuje náklad nebo pořizovací cenu.
 
-Výpočet odpovídá [příkladům Finanční správy](../validation/priklady/fs-dph-castecny-odpocet.json), [článkům portálu POHODA](../validation/priklady/pohoda-dph-castecny-odpocet.json) a [formuláři EPO](../validation/formulare/dphdp3.json). [Co výpočet neposuzuje](hranice-modelu.md#krácený-a-poměrný-odpočet)
+Výpočet odpovídá [příkladům Finanční správy](../validation/priklady/fs-dph-castecny-odpocet.json), [článkům portálu POHODA](../validation/priklady/pohoda-dph-castecny-odpocet.json), [nezávislému modelu Jana Žáčka](../validation/priklady/zacek-dph.json) a
+[formuláři EPO](../validation/formulare/dphdp3.json). [Co výpočet neposuzuje](hranice-modelu.md#krácený-a-poměrný-odpočet)
 
 ## Nákupy před registrací
 

@@ -41,10 +41,13 @@ V § 35c odst. 7 zůstal odkaz na maximum podle odstavce 3. Odstavec 3 dál exis
 ## Říká formulář totéž co zákon?
 
 Jan Žáček v projektu [jan-zacek/lean-cz-law](https://github.com/jan-zacek/lean-cz-law) prověřuje jednotlivé zákony
-od úředního textu přes formulář až po dopad na rozpočty. Prvním z nich je
-[zákon o dani z nemovitých věcí](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md),
-podle kterého [počítáme](nemovitosti.md) i my. Daň jeho [modelových poplatníků](../validation/priklady/zacek-nemovitosti.json)
-vychází v Alence stejně.
+od úředního textu přes formulář až po dopad na rozpočty. Patří mezi ně
+[daň z nemovitých věcí](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md)
+a [DPH](https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md),
+které [počítáme](../README.md#co-model-pokrývá) i my. Jeho [modeloví poplatníci](../validation/priklady/zacek-nemovitosti.json)
+i [příklady k DPH](../validation/priklady/zacek-dph.json) vycházejí v Alence stejně. Jen u lhůty pro přihlášku k registraci
+se [odchylujeme od doslovného textu zákona](otazky/otazka_dph_lhuta_prihlasky.md), na který projekt upozorňuje. Jeho
+[rozbor záporných součtů](https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#n2-koeficient-pro-krácení-odpočtu-není-určen-když-je-čitatel-záporný-a-jmenovatel-nula) nám pomohl najít chybu v [krácení odpočtu](../CHANGELOG.md).
 
 Má váš dům arkýř? [Pokyny k přiznání na rok 2027](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/dne/dp6/doc/pokyny_dnedp6_2027.pdf#page=12)
 ho počítají do zastavěné plochy bez výjimky. Projekt [upozorňuje](https://github.com/jan-zacek/lean-cz-law/blob/8c03ce69b82e4a26abbba5534b037ff04b8cc2f0/zakony/338-1992-dan-z-nemovitych-veci/README.md#n1-arkýře-ve-vzoru-přiznání),
@@ -52,6 +55,10 @@ ho počítají do zastavěné plochy bez výjimky. Projekt [upozorňuje](https:/
 [§ 19c](../sources/esbirka/sb-1992-338/2027-01-01.md#-19c) dál jen pro stavby dokončené nebo užívané dřív.
 Rozhoduje stav k 1. lednu, u novostaveb se proto rozdíl projeví až v přiznání na rok 2028.
 Jak plochu zadat do Alenky, najdete v [návodu](nemovitosti.md#co-zadat).
+
+Stali jste se během roku plátcem DPH? V prvním přiznání uvedete i prodeje z téhož roku před registrací. Pokyny je
+z krácení odpočtu vyřazují, zákon ale [neříká](https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#n5-zákon-neříká-zda-plnění-z-doby-před-registrací-snižují-odpočet), zda ho mají snížit.
+Alenka se [drží pokynů](hranice-modelu.md#krácený-a-poměrný-odpočet), tedy výkladu výhodnějšího pro plátce.
 
 ## Kdy se výpočty rozejdou?
 

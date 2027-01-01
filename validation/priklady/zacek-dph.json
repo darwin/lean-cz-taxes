@@ -1,0 +1,126 @@
+{
+  "zdroj": {
+    "druh": "nezavisly-model",
+    "nazev": "Jan Žáček, lean-cz-law, daň z přidané hodnoty na rok 2027, nálezy a skoky na hranicích",
+    "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "koeficient": {"nazev": "Koeficient pro krácení odpočtu v procentech", "model": "kraceni.vyporadaciKoeficient"},
+    "odpocet": {"nazev": "Krácený odpočet za rok", "model": "nakupy[0].kraceni.odpocet"},
+    "uprava": {"nazev": "Roční úprava odpočtu u majetku", "model": "nakupy[0].uprava.castka"},
+    "drobna": {"nazev": "Drobná pohledávka, u které lze daň opravit", "model": "prodeje[0].nedobytnost.moznaOprava.neuhrazeno"},
+    "platce": {"nazev": "Den, od kterého je osoba plátcem", "model": "konecRoku.platceOd"},
+    "prihlaska": {"nazev": "Poslední den k podání přihlášky k registraci", "model": "konecRoku.prihlaskaDo"}
+  },
+  "priklady": [
+    {
+      "nazev": "Nález N5: osvobozená plnění před dobrovolnou registrací",
+      "popis": "Před registrací osvobozená plnění za 1 900 000 Kč, po ní zdanitelná za 1 000 000 Kč a osvobozená za 100 000 Kč. Krátí se daň 100 000 Kč. Hodnoty platí pro výklad, kterým se řídí vzor přiznání. Dny, zařazení a zálohový koeficient jsou zvolené.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#n5-zákon-neříká-zda-plnění-z-doby-před-registrací-snižují-odpočet",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "rozhodnuti": "2027-06-30", "zalohovyKoeficient": 91, "prodeje": [{"id": "predRegistraci", "datum": "2027-05-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 1900000, "sDani": false, "rezim": "osvobozenoObrat"}, {"id": "zdanitelna", "datum": "2027-09-30", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 1000000, "sDani": false, "sazba": 21}, {"id": "osvobozena", "datum": "2027-09-30", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 100000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "spolecny", "datum": "2027-08-31", "doruceno": "2027-08-31", "sazba": 21, "zaklad": 476190.48, "dan": 100000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2027-08-31", "castka": 100000}]}]},
+      "hodnoty": {"koeficient": 91, "odpocet": 91000}
+    },
+    {
+      "nazev": "Nález N2: záporný součet plnění s nárokem a osvobozená plnění za 99 999 Kč",
+      "popis": "Součet plnění s nárokem je −100 000 Kč, tady kvůli stornu prodeje z minulého roku. Jmenovatel vychází −1 Kč. Dny a zařazení jsou zvolené.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#n2-koeficient-pro-krácení-odpočtu-není-určen-když-je-čitatel-záporný-a-jmenovatel-nula",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2025-01-01", "prodeje": [{"id": "loni", "datum": "2026-11-30", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 100000, "sDani": false, "sazba": 21, "dic": "CZ12345678"}, {"id": "osvobozena", "datum": "2027-03-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 99999, "sDani": false, "rezim": "osvobozenoObrat"}], "opravy": [{"id": "dobropis", "puvodni": "loni", "duvod": "storno", "datum": "2027-02-28", "usili": "2027-02-28", "vystaveno": "2027-02-28", "zjisteno": "2027-02-28", "doruceno": "2027-02-28"}]},
+      "hodnoty": {"koeficient": 100}
+    },
+    {
+      "nazev": "Nález N2: záporný součet plnění s nárokem a osvobozená plnění za 100 001 Kč",
+      "popis": "Stejný případ o dvě koruny osvobozených plnění dál. Jmenovatel vychází 1 Kč.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#n2-koeficient-pro-krácení-odpočtu-není-určen-když-je-čitatel-záporný-a-jmenovatel-nula",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2025-01-01", "prodeje": [{"id": "loni", "datum": "2026-11-30", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 100000, "sDani": false, "sazba": 21, "dic": "CZ12345678"}, {"id": "osvobozena", "datum": "2027-03-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 100001, "sDani": false, "rezim": "osvobozenoObrat"}], "opravy": [{"id": "dobropis", "puvodni": "loni", "duvod": "storno", "datum": "2027-02-28", "usili": "2027-02-28", "vystaveno": "2027-02-28", "zjisteno": "2027-02-28", "doruceno": "2027-02-28"}]},
+      "hodnoty": {"koeficient": 0}
+    },
+    {
+      "nazev": "Podíl plnění s nárokem 94,01 %",
+      "popis": "Plný odpočet podle zdroje začíná už nad 94 %. Částky 9 401 Kč a 599 Kč, dny a zařazení jsou zvolené.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#vlastnosti-které-plynou-ze-zákona",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2025-01-01", "prodeje": [{"id": "sNarokem", "datum": "2027-03-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 9401, "sDani": false, "sazba": 21}, {"id": "bezNaroku", "datum": "2027-03-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 599, "sDani": false, "rezim": "osvobozenoObrat"}]},
+      "hodnoty": {"koeficient": 100}
+    },
+    {
+      "nazev": "Stavba s daní 2 100 000 Kč, využití nižší o 10 procentních bodů",
+      "popis": "Změna ze 100 na 90 % se neupravuje. Rok pořízení je zvolený.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#vlastnosti-které-plynou-ze-zákona",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2025-01-01", "nakupy": [{"id": "stavba", "datum": "2026-02-10", "doruceno": "2026-02-10", "sazba": 21, "zaklad": 10000000, "dan": 2100000, "ucel": "plny", "majetek": true, "nemovitost": true, "vyuziti": [{"od": "2027-01-01", "ucel": "plny", "pomer": 90}], "uplatneni": [{"obdobi": "2026-02-10", "castka": 2100000, "ctvrtletne": false}]}]},
+      "hodnoty": {"uprava": 0}
+    },
+    {
+      "nazev": "Stavba s daní 2 100 000 Kč, využití nižší o 11 procentních bodů",
+      "popis": "Změna ze 100 na 89 % se upraví celá, každý rok o desetinu. Směr změny uvádí věta skok_upravy_odpoctu v P4/Vety235.lean. Rok pořízení je zvolený.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#vlastnosti-které-plynou-ze-zákona",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2025-01-01", "nakupy": [{"id": "stavba", "datum": "2026-02-10", "doruceno": "2026-02-10", "sazba": 21, "zaklad": 10000000, "dan": 2100000, "ucel": "plny", "majetek": true, "nemovitost": true, "vyuziti": [{"od": "2027-01-01", "ucel": "plny", "pomer": 89}], "uplatneni": [{"obdobi": "2026-02-10", "castka": 2100000, "ctvrtletne": false}]}]},
+      "hodnoty": {"uprava": -23100}
+    },
+    {
+      "nazev": "Drobná pohledávka 20 000 Kč včetně daně",
+      "popis": "Nejvyšší pohledávka, u které lze po dvou výzvách opravit daň. U pohledávky vyšší o korunu výpočet opravu nenabídne. Dny a zařazení jsou zvolené.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#vlastnosti-které-plynou-ze-zákona",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2025-01-01", "prodeje": [{"id": "faktura", "datum": "2027-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 20000, "sDani": true, "sazba": 21, "splatnost": "2027-01-31", "dic": "CZ12345678", "cisloDokladu": "1"}]},
+      "hodnoty": {"drobna": 20000}
+    },
+    {
+      "nazev": "Obrat 2 536 500 Kč bez žádosti o dřívější plátcovství",
+      "popis": "Obrat překročil 2 000 000 Kč, ale ne 2 536 500 Kč. Osoba je proto plátcem až od ledna dalšího roku. Den plnění je zvolený.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/P4/README.md",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "prodeje": [{"id": "sluzba", "datum": "2027-06-15", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 2536500, "sDani": false, "sazba": 21}]},
+      "hodnoty": {"platce": "2028-01-01"}
+    },
+    {
+      "nazev": "Obrat 2 536 501 Kč bez žádosti o dřívější plátcovství",
+      "popis": "Při obratu vyšším o korunu je osoba plátcem už den po jeho překročení. Den plnění je zvolený.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/P4/README.md",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "prodeje": [{"id": "sluzba", "datum": "2027-06-15", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 2536501, "sDani": false, "sazba": 21}]},
+      "hodnoty": {"platce": "2027-06-16"}
+    },
+    {
+      "nazev": "Nález N4: pronajímatel bytů s jednou službou s nárokem na odpočet",
+      "popis": "Službu prodal 1. 2. 2027, obrat 2 000 000 Kč překročil až v září. Částky a den v září jsou zvolené.",
+      "url": "https://github.com/jan-zacek/lean-cz-law/blob/be77affdab55fdb9cdd0347b5ea95cfbb741694a/zakony/235-2004-dan-z-pridane-hodnoty/README.md#n4-lhůta-k-registraci-může-podle-textu-skončit-dřív-než-povinnost-vznikne",
+      "obdobi": 2027,
+      "overeno": "2027-01-01",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "prodeje": [{"id": "sluzba", "datum": "2027-02-01", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 10000, "sDani": false, "sazba": 21}, {"id": "najem", "datum": "2027-09-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 2000000, "sDani": false, "rezim": "osvobozenoObrat"}]},
+      "hodnoty": {"prihlaska": "2027-02-15"},
+      "odchylky": {"duvod": "Zdroj ukazuje, že podle textu § 94 odst. 2 by lhůta skončila dřív, než povinnost vznikla. Navrhuje ji počítat od pozdější z obou událostí a tak ji počítá i model (otázka 48).", "model": {"prihlaska": "2027-09-24"}}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Nález N2: osvobozená plnění za 100 000 Kč a nulový jmenovatel", "duvod": "Zákon koeficient neurčuje a zdroj proto žádný neuvádí. Model nechává celý odpočet."},
+    {"nazev": "Nález N5: výklad s koeficientem 34 % a odpočtem 34 000 Kč", "duvod": "Model se drží informace Finanční správy, podle které plnění před registrací koeficient nemění."},
+    {"nazev": "Nález N3: lhůta pro přiznání za zemřelého plátce", "duvod": "Přiznání osoby spravující pozůstalost (§ 101b odst. 4) model nezahrnuje."},
+    {"nazev": "Pozorování O6: oprava pořízeného zboží po zrušení registrace", "duvod": "Opravy cen po zrušení registrace (§ 42a) evidence neumí."},
+    {"nazev": "Pokuty za kontrolní hlášení", "duvod": "Sankce model nepočítá."}
+  ]
+}

@@ -718,6 +718,8 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
 § 6 odst. 3 do obratu patřit. Osvobozenou službu do ciziny považujeme za plnění bez nároku. Překročení limitu za rok
 2024 se do roku 2025 nepřenáší, § 6 odst. 3 písm. b) bod 3 použijeme poprvé v roce 2026 za obrat roku 2025. Vychází to
 ze stran 4 a 8 [informace GFŘ č. j. 11977/25](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=4).
+Předcházelo-li plnění s nárokem překročení limitu, počítáme lhůtu pro přihlášku až od překročení.
+[Otázka 48](otazky/otazka_dph_lhuta_prihlasky.md)
 
 ### Doklady, odpočet a platby
 

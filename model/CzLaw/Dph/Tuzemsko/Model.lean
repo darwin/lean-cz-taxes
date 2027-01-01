@@ -109,7 +109,9 @@ i pri prvnim pozdejsim plneni s narokem. U samotnych osvobozenych plneni bez nar
 se ceka na rozhodne plneni. `outside` jsou dny plneni s narokem na odpocet mimo obrat, hlavne sluzeb do ciziny.
 -- MODEL: [vat.status] tuzemska osoba bez zruseni registrace, stav pred prvnim rokem doklada vstup.
 -- MODEL: [vat.mixed] od roku 2025 vyluci plneni mimo obrat § 6 odst. 3, jen kdyz nastalo nejpozdeji v den
--- prekroceni. Pozdejsi plneni musi podle pismen a) a b) do obratu patrit. -/
+-- prekroceni. Pozdejsi plneni musi podle pismen a) a b) do obratu patrit.
+-- MODEL: [vat.mixed-application] kdyz plneni s narokem predchazi prekroceni obratu, pocitame lhutu prihlasky az od prekroceni
+-- (doc/otazky.md, otazka 48). -/
 def status (year : Nat) (turns : List Turn) (known decision election : Option PlainDate)
     (deferred : Bool) (month : Nat := 12) (earlyChoice := false) (outside : List PlainDate := []) : Status :=
   let events := turns.filter fun x => x.date.year.toInt == (year : Int) && included x
