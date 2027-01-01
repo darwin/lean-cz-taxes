@@ -513,7 +513,17 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(len(check["varianty"]), 4)
         result, _ = self.tty("porovnej", *selection, "--no-color")
         self.assertEqual(result.split("\n\n")[1] + "\n", expected)
-        self.assertIn("+130 294", expected)
+        delta = "+130 294"
+        self.assertIn(delta, expected)
+
+        report = self.root / "srovnani.html"
+        command = ("zprava", *selection, "--html", "--vystup", report)
+        example = " ".join(map(str, ("./alenka", *command))).replace(str(self.root), "~/moje-dane/2026")
+        self.assertIn(example, text.splitlines())
+        self.cli(*command)
+        page = report.read_text(encoding="utf-8")
+        self.assertIn("Další zakázka", page)
+        self.assertIn(f"{delta} Kč", page)
 
     def test_reliability(self):
         page = (ROOT / "doc/spolehlivost.md").read_text(encoding="utf-8")

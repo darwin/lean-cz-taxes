@@ -26,10 +26,10 @@ Agent může instalaci ověřit na přiložené ukázce ještě předtím, než 
 **V terminálu** použijte následující postup. Alenku sestavíte ze zdrojů přímo na svém počítači.
 Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `elan`, který zajistí Lean 4 a Lake.
 
-1. Zjistěte, co už máte. V terminálu spusťte `python3 --version` a `elan --version`. Pro práci s vývojovou
-   větví ověřte také `git --version`. Doplňte jen chybějící nástroje.
-   - **macOS s Homebrew** podporuje `brew install python git elan-init`. [Elan v Homebrew](https://formulae.brew.sh/formula/elan-init)
-   - **Ubuntu 24.04 a 26.04** podporuje `sudo apt install python3 git curl ca-certificates`.
+1. V terminálu spusťte `python3 --version` a `elan --version`. Doplňte jen chybějící nástroje.
+   Chcete-li projekt klonovat, ověřte také `git --version` a podle potřeby přidejte k instalaci `git`.
+   - **macOS s Homebrew** podporuje `brew install python elan-init`. [Elan v Homebrew](https://formulae.brew.sh/formula/elan-init)
+   - **Ubuntu 24.04 a 26.04** podporuje `sudo apt install python3 curl ca-certificates unzip`.
      Pro `elan` spusťte příkaz z [návodu Leanu](https://lean-lang.org/install/manual/)
      `curl https://elan.lean-lang.org/elan-init.sh -sSf | sh` a potvrďte výchozí volbu klávesou Enter.
      V Bashi nebo zsh načtěte prostředí příkazem `source "$HOME/.elan/env"`.
@@ -39,7 +39,8 @@ Potřebujete Python 3.9 nebo novější se standardní knihovnou a nástroj `ela
    - **Stabilní vydání.** V [přehledu vydání](https://github.com/darwin/lean-cz-taxes/releases)
      zvolte poslední stabilní nebo konkrétní požadovanou verzi.
      Stáhněte `Source code (zip)` nebo `Source code (tar.gz)`.
-     Rozbalte archiv do prázdné složky a přejděte do adresáře s `README.md`. Git k tomu nepotřebujete.
+     Rozbalte archiv do prázdné složky a přejděte do adresáře s `README.md`. V terminálu Ubuntu rozbalíte
+     ZIP příkazem `unzip název-souboru.zip`. Git k tomu nepotřebujete.
    - **Průběžný vývoj.** Větev `main` obsahuje i dosud nevydané změny. Vyberte ji na
      [stránce projektu](https://github.com/darwin/lean-cz-taxes) nebo použijte
      `git clone https://github.com/darwin/lean-cz-taxes.git` a `cd lean-cz-taxes`.
@@ -168,6 +169,18 @@ Další zakázka    Skutečné výdaje   +69 706  +130 294
 Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 Kč navíc**.
 Pokud se částka liší, ověřte přes `./alenka ukaz ~/moje-dane/2026/plan.md`, odkud se převzaly
 příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých polí a u `spocitej` mezivýsledky.
+
+## 4. Otevřete výsledek v prohlížeči
+
+Z upraveného plánu vytvořte [zprávu o variantách](nastroje.md#zpráva-o-variantách) ve stejné složce.
+Pokud už v ní máte `srovnani.html`, zvolte pro zprávu jiné jméno.
+
+```bash
+./alenka zprava ~/moje-dane/2026/plan.md --ucel tok --striktni --html --vystup ~/moje-dane/2026/srovnani.html
+```
+
+Ve složce `~/moje-dane/2026` otevřete dvojklikem `srovnani.html`. Vyberte řádek **Další zakázka**.
+Nad tabulkou uvidíte stejný rozdíl proti variantě **Skutečné výdaje** jako v terminálu.
 
 ## Kontrola instalace
 
